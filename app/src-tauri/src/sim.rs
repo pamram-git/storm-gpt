@@ -685,7 +685,10 @@ pub fn encode(engine: &Engine, frame: u32, paused: bool, level: u8, downgraded: 
         // iff-v1), bit 2 neutral (point 26.33: once identified; a neutral answers the IFF).
         let neutral = engine.neutral_track(t);
         let iff = !neutral && storm_core::engine::sense::iff_hostile(t, engine.tick());
-        let flags = u8::from(!t.solved) | (u8::from(iff) << 1) | (u8::from(neutral && t.class == Class::Identified) << 2);
+        // F-34: bits 3 to 5, the player's posture on the contact (0 none, 1 hostile, 2 neutral,
+        // 3 assumed friend, 4 ignored).
+        let posture = engine.posture(PLAYER_SIDE, t.contact).map_or(0u8, posture_code);
+        let flags = u8::from(!t.solved) | (u8::from(iff) << 1) | (u8::from(neutral && t.class == Class::Identified) << 2) | (posture << 3);
         b.extend_from_slice(&[t.domain, t.class as u8, t.by, flags]);
         for v in [t.lat / DEG, t.lon / DEG, t.alt, t.spd] { b.extend_from_slice(&(v as f32).to_le_bytes()); }
         b.extend_from_slice(&(((t.hdg / DEG).rem_euclid(360.0) * 100.0) as u16).to_le_bytes());
@@ -2540,6 +2543,61 @@ pub fn sim_roster(sim: tauri::State<'_, Sim>, ids: Option<Vec<u32>>) -> Result<V
     })
 }
 
+/// F-34: code of a posture in the map frame (1 hostile, 2 neutral, 3 assumed friend, 4 ignored).
+fn posture_code(p: storm_core::engine::weapons::Posture) -> u8 {
+    use storm_core::engine::weapons::Posture as P;
+    match p { P::Hostile => 1, P::Neutral => 2, P::Friend => 3, P::Ignore => 4 }
+}
+
+/// F-34: the player's posture on one of his contacts (`posture` "hostile", "neutral", "friend",
+/// "ignore", or None / "none" back to the classification).
+#[tauri::command(async)]
+pub fn sim_posture(sim: tauri::State<'_, Sim>, seq: u32, contact: u32, posture: Option<String>) -> Result<(), String> {
+    use storm_core::engine::weapons::Posture;
+    let posture = match posture.as_deref() { None | Some("none") | Some("") => None, Some(x) => Some(Posture::parse(x).ok_or_else(|| format!("unknown posture {x}"))?) };
+    sim.send(Ctl::Order(seq, Command::SetPosture { side: PLAYER_SIDE, contact, posture }))
+}
+
+/// F-34: a zone of engagement of the player's side, as the doctrine window and the map show it.
+#[derive(serde::Serialize)]
+pub struct RoeZoneRow { id: u32, name: String, roe: &'static str, lat: f64, lon: f64, radius_km: f64, polygon: Vec<[f64; 2]> }
+
+/// F-34: the zones of engagement of the player's side (degrees, km).
+#[tauri::command(async)]
+pub fn sim_roe_zones(sim: tauri::State<'_, Sim>) -> Result<Vec<RoeZoneRow>, String> {
+    sim.inspect(|e| e.roe_ext().zones.iter().filter(|(_, z)| z.side == PLAYER_SIDE).map(|(id, z)| RoeZoneRow {
+        id: *id, name: z.name.clone(), roe: z.level.label(), lat: z.lat / DEG, lon: z.lon / DEG, radius_km: z.radius / 1000.0,
+        polygon: z.polygon.iter().map(|p| [p.0 / DEG, p.1 / DEG]).collect(),
+    }).collect())
+}
+
+/// F-34: define (`id` None: a new one) or redefine a zone of engagement of the player's side:
+/// `level` free, tight or hold; a circle (`lat`, `lon` in degrees, `radius_km`) or a polygon of
+/// three points or more ([lat, lon] in degrees). Returns the zone's number.
+#[tauri::command(async)]
+#[allow(clippy::too_many_arguments)]
+pub fn sim_roe_zone_set(sim: tauri::State<'_, Sim>, seq: u32, id: Option<u32>, level: String, lat: f64, lon: f64, radius_km: f64, polygon: Vec<[f64; 2]>) -> Result<u32, String> {
+    use storm_core::engine::weapons::{RoeLevel, ROE_ZONE_POINTS};
+    let level = RoeLevel::parse(&level).ok_or("unknown level")?;
+    if polygon.len() > ROE_ZONE_POINTS { return Err(format!("at most {ROE_ZONE_POINTS} points")); }
+    if polygon.len() < 3 && radius_km <= 0.0 { return Err("a circle of positive radius or a polygon of three points or more".into()); }
+    let id = match id { Some(i) => i, None => sim.inspect(|e| e.next_roe_zone_id())? };
+    let radius = if polygon.len() >= 3 { 0.0 } else { radius_km * 1000.0 };
+    sim.send(Ctl::Order(seq, Command::DefineRoeZone { id, side: PLAYER_SIDE, level, lat: lat * DEG, lon: lon * DEG, radius }))?;
+    if polygon.len() >= 3 {
+        for p in &polygon { sim.send(Ctl::Order(seq, Command::AddRoeZonePoint { id, lat: p[0] * DEG, lon: p[1] * DEG }))?; }
+    }
+    Ok(id)
+}
+
+/// F-34: remove a zone of engagement of the player's side.
+#[tauri::command(async)]
+pub fn sim_roe_zone_remove(sim: tauri::State<'_, Sim>, seq: u32, id: u32) -> Result<(), String> {
+    let mine = sim.inspect(move |e| e.roe_ext().zones.get(&id).is_some_and(|z| z.side == PLAYER_SIDE))?;
+    if !mine { return Err(format!("no zone {id}")); }
+    sim.send(Ctl::Order(seq, Command::RemoveRoeZone { id }))
+}
+
 /// Outcome of an attack order to several units (lot P9.3): how many took it, how many have
 /// nothing that reaches the contact.
 #[derive(serde::Serialize)]
@@ -2557,7 +2615,9 @@ pub fn sim_attack(sim: tauri::State<'_, Sim>, seq: u32, ids: Vec<u32>, contact: 
 #[derive(serde::Serialize)]
 pub struct ContactRow { contact: u32, platform: Option<String>, domain: u8, cls: u8, by: u8, passive: bool, lat: f64, lon: f64, alt: f64, spd: f64, hdg: f64, age: f64, error: f64,
     /// Point 26.33: an identified neutral.
-    neutral: bool }
+    neutral: bool,
+    /// F-34: the player's posture on the contact ("hostile", "neutral", "friend", "ignore").
+    posture: Option<&'static str> }
 
 /// The player's confirmed contacts (lot P9.1: the contacts window), as in the map frame.
 #[tauri::command(async)]
@@ -2572,6 +2632,7 @@ pub fn sim_contacts(sim: tauri::State<'_, Sim>) -> Result<Vec<ContactRow>, Strin
             domain: t.domain, cls: t.class as u8, by: t.by, passive: !t.solved, lat: t.lat / DEG, lon: t.lon / DEG, alt: t.alt, spd: t.spd,
             hdg: (t.hdg / DEG).rem_euclid(360.0), age: now.saturating_sub(t.last.0) as f64 * TICK_S, error: t.error,
             neutral: t.class == Class::Identified && e.neutral_track(t),
+            posture: e.posture(PLAYER_SIDE, t.contact).map(|p| p.key()),
         }).collect()
     })
 }
@@ -2589,6 +2650,8 @@ pub struct ContactCard {
     /// Lot M26 (point 26.25): silhouette of an identified combat vehicle (its type is known), drawn
     /// with the damage level seen only (point 14.30).
     veh: Option<VehShape>,
+    /// F-34: the player's posture on the contact.
+    posture: Option<&'static str>,
 }
 
 #[derive(serde::Serialize)]
@@ -2620,6 +2683,7 @@ pub fn sim_contact_card(sim: tauri::State<'_, Sim>, contact: u32) -> Result<Opti
             contact, unit: t.src.0, lat: t.lat / DEG, lon: t.lon / DEG, alt: t.alt, spd: t.spd, hdg: (t.hdg / DEG).rem_euclid(360.0),
             age: now.saturating_sub(t.last.0) as f64 * TICK_S, error: t.error, by: t.by, passive: !t.solved, seen, seen_systems,
             veh: base.as_deref().and_then(|_| veh_shape(e, t.src)),
+            posture: e.posture(PLAYER_SIDE, contact).map(|p| p.key()),
         })
     })
 }

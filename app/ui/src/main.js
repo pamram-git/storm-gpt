@@ -233,7 +233,7 @@ function decode(buf) {
     for (let i = 0; i < nc; i++, o += size) {
       const pl = v.getUint32(o + 4, true);
       const c = { contact: v.getUint32(o, true), platform: pl === 0xffffffff ? null : pl, domain: v.getUint8(o + 8),
-        cls: v.getUint8(o + 9), by: v.getUint8(o + 10), passive: (v.getUint8(o + 11) & 1) === 1, iff: (v.getUint8(o + 11) & 2) === 2, neutral: (v.getUint8(o + 11) & 4) === 4, lat: v.getFloat32(o + 12, true), lon: v.getFloat32(o + 16, true),
+        cls: v.getUint8(o + 9), by: v.getUint8(o + 10), passive: (v.getUint8(o + 11) & 1) === 1, iff: (v.getUint8(o + 11) & 2) === 2, neutral: (v.getUint8(o + 11) & 4) === 4, posture: POSTURES[(v.getUint8(o + 11) >> 3) & 7] || null, lat: v.getFloat32(o + 12, true), lon: v.getFloat32(o + 16, true),
         alt: v.getFloat32(o + 20, true), spd: v.getFloat32(o + 24, true), hdg: v.getUint16(o + 28, true) / 100,
         age: v.getUint16(o + 30, true), error: v.getFloat32(o + 32, true) };
       // Version 3: last bearing (observer, bearing, length of the line).
@@ -564,6 +564,12 @@ const DOM_NAME = { Air: 'dom.air', Surface: 'dom.surface', Subsurface: 'dom.subs
 /** Age of a contact: "45 s" or "3 min". */
 const fmtAge = (a) => (a < 120 ? t('unit.s', a) : t('unit.min', Math.round(a / 60)));
 
+/** F-34: postures of the frame's contact flags (bits 3 to 5), and the APP-6 identity letter each
+ *  gives the symbol (assumed friend A, neutral N, hostile H; an ignored contact keeps its own). */
+const POSTURES = [null, 'hostile', 'neutral', 'friend', 'ignore'];
+const POSTURE_ID = { hostile: 'H', neutral: 'N', friend: 'A' };
+const withIdentity = (s, l) => (s && s.length > 2 && l ? `${s[0]}${l}${s.slice(2)}` : s);
+
 /** The neutral version of a symbol code (point 26.33): identity letter N. */
 const neutralSidc = (s) => (s && s.length > 2 ? `${s[0]}N${s.slice(2)}` : s);
 
@@ -577,6 +583,8 @@ function contactIcon(c) {
     const m = pm ? { domain: pm.domain, sidc: pm.sidc_hostile, side: s } : { domain: DOM_BITS[c.domain] || 'Surface', sidc: DOM_SIDC[c.domain] || '', side: s };
     return ntdsKey(m);
   }
+  // F-34: the player's posture sets the frame's identity.
+  if (c.posture && POSTURE_ID[c.posture]) return withIdentity(c.cls === 0 || !c.domain ? 'SUZP------' : pm ? pm.sidc_hostile : (DOM_SIDC[c.domain] || 'SUZP------'), POSTURE_ID[c.posture]);
   if (c.cls === 0 || !c.domain) return 'SUZP------';
   // Point 26.33: an identified neutral in the neutral frame.
   if (c.neutral && pm) return neutralSidc(pm.sidc_hostile);
@@ -601,7 +609,7 @@ function contactFeatures(f) {
       lines.push({ type: 'Feature', properties: { contact: c.contact, stale: Math.min(1, c.age / 600) }, geometry: { type: 'LineString', coordinates: line } });
     }
     const pm = c.platform != null && SIM.info && SIM.info.platforms ? SIM.info.platforms[c.platform] : null;
-    const label = `C${c.contact}${pm ? ' ' + pm.name : ''}${c.passive ? ` (${t('contact.bearing_only')})` : ''}${c.age > 30 ? ` (${fmtAge(c.age)})` : ''}`;
+    const label = `C${c.contact}${pm ? ' ' + pm.name : ''}${c.posture ? ` [${t(`posture.short.${c.posture}`)}]` : ''}${c.passive ? ` (${t('contact.bearing_only')})` : ''}${c.age > 30 ? ` (${fmtAge(c.age)})` : ''}`;
     const up = c.domain === 1 && !c.passive && airborne3d(c.alt) ? 1 : 0;
     pts.push({ type: 'Feature', id: c.contact, properties: { contact: c.contact, s: contactIcon(c), n: label, hdg: c.hdg, spd: Math.round(c.spd * 3.6), up, alt: c.alt, side: c.neutral ? 2 : 1,
       stale: Math.min(1, c.age / 600) + (c.passive ? 0.5 : 0) }, geometry: { type: 'Point', coordinates: [c.lon, c.lat] } });
@@ -1168,7 +1176,7 @@ async function startSim(map) {
     const by = SENSOR_KEYS.filter((_, i) => c.by & (1 << i)).map((k) => t(k)).join(', ') || t('contact.no_sensor');
     const deg = (x) => String(Math.round(x || 0) % 360).padStart(3, '0');
     const err = fmtDist(c.error);
-    cpop.setLngLat(e.lngLat).setHTML(`<b>${t('contact.title', c.contact)}</b> — ${CLASS_KEYS[c.cls] ? t(CLASS_KEYS[c.cls]) : ''}${pm ? ' : ' + pm.name : c.domain ? ' : ' + (DOMAIN_KEYS[c.domain] ? t(DOMAIN_KEYS[c.domain]) : '') : ''}${c.iff && c.cls < 2 ? ` · ${t('contact.iff_hostile')}` : ''}${c.neutral ? ` · ${t('side.neutral')}` : ''}`
+    cpop.setLngLat(e.lngLat).setHTML(`<b>${t('contact.title', c.contact)}</b> — ${CLASS_KEYS[c.cls] ? t(CLASS_KEYS[c.cls]) : ''}${pm ? ' : ' + pm.name : c.domain ? ' : ' + (DOMAIN_KEYS[c.domain] ? t(DOMAIN_KEYS[c.domain]) : '') : ''}${c.iff && c.cls < 2 ? ` · ${t('contact.iff_hostile')}` : ''}${c.neutral ? ` · ${t('side.neutral')}` : ''}${c.posture ? ` · ${t(`posture.${c.posture}`)}` : ''}`
       + (c.passive ? `<br>${t('contact.passive', deg(c.brg))}` : `<br>${t('contact.track', err, fmtSpd(c.spd || 0, c.domain === 8), deg(c.hdg))}`)
       + `<br>${by}${c.age > 0 ? ` · ${t('contact.seen', fmtAge(c.age))}` : ''}`).addTo(map);
   });
@@ -1184,6 +1192,7 @@ async function startSim(map) {
   startBases(map);
   startGnss();
   refreshTerritories();
+  refreshRoeZones();
   startSpace();
   startAi();
   startOcean(map);
@@ -1684,6 +1693,67 @@ function setTerritories(on) {
   refreshTerritories();
 }
 
+// ---- Zones of engagement (F-34): rules of the player's side by zone, shown on demand ----------
+const RZONE = { on: (() => { try { return localStorage.getItem('storm.roezones') !== '0'; } catch { return true; } })(), data: [], timer: null };
+// Free green, tight amber, hold red.
+const RZONE_COL = { 'roe.free': '#6fbf73', 'roe.tight': '#e0b04a', 'roe.hold': '#d9534f' };
+
+function drawRoeZones() {
+  const map = SIM.map;
+  if (!map || !map.getSource) return;
+  const zs = RZONE.on ? RZONE.data || [] : [];
+  const feats = zs.map((z) => {
+    const coords = z.polygon && z.polygon.length >= 3 ? [[...z.polygon.map(([la, lo]) => [lo, la]), [z.polygon[0][1], z.polygon[0][0]]]] : [ring(z.lon, z.lat, z.radius_km * 1000)];
+    return { type: 'Feature', properties: { c: RZONE_COL[z.roe] || '#8b9097', t: `${z.name || t('rz.zone_n', z.id)} · ${t(z.roe)}` }, geometry: { type: 'Polygon', coordinates: coords } };
+  });
+  const fc = { type: 'FeatureCollection', features: feats };
+  try {
+    if (!map.getSource('roe_zones')) {
+      map.addSource('roe_zones', { type: 'geojson', data: fc });
+      const before = map.getLayer('selected') ? 'selected' : undefined;
+      map.addLayer({ id: 'roe_zones_fill', type: 'fill', source: 'roe_zones', paint: { 'fill-color': ['get', 'c'], 'fill-opacity': 0.08 } }, before);
+      map.addLayer({ id: 'roe_zones_line', type: 'line', source: 'roe_zones', paint: { 'line-color': ['get', 'c'], 'line-width': 1.5, 'line-opacity': 0.85, 'line-dasharray': [6, 3] } }, before);
+      map.addLayer({ id: 'roe_zones_label', type: 'symbol', source: 'roe_zones', layout: { 'text-field': ['get', 't'], 'text-size': 11, 'symbol-placement': 'line', 'text-font': ['Noto Sans Regular'] },
+        paint: { 'text-color': ['get', 'c'], 'text-halo-color': '#16181b', 'text-halo-width': 1 } }, before);
+    } else map.getSource('roe_zones').setData(fc);
+  } catch { /* style being replaced: redrawn at the next refresh */ }
+}
+
+/** Zones of engagement fetched every 3 s while the layer is on. */
+function refreshRoeZones() {
+  clearTimeout(RZONE.timer);
+  if (!RZONE.on || !tauri) { drawRoeZones(); return; }
+  tauri.core.invoke('sim_roe_zones').then((d) => { RZONE.data = d || []; drawRoeZones(); }).catch((e) => report('roe_zones', e))
+    .finally(() => { RZONE.timer = setTimeout(refreshRoeZones, 3000); });
+}
+
+function setRoeZones(on) {
+  RZONE.on = on;
+  try { localStorage.setItem('storm.roezones', on ? '1' : '0'); } catch { /* storage unavailable */ }
+  MENUBAR.check('layer:roezones', on);
+  refreshRoeZones();
+}
+
+/** F-34: the Doctrine window asks for a zone of engagement drawn on the map (circle or polygon). */
+function startDrawRoeZone(map, spec) {
+  cancelDraw();
+  if (spec.shape === 'polygon') {
+    PLANS.draw = { roez: spec, path: [], closed: true };
+    map.doubleClickZoom.disable();
+    map.getCanvas().style.cursor = 'crosshair';
+    notice(t('ed.pick_polygon'));
+    return;
+  }
+  PLANS.draw = { roez: spec };
+  map.getCanvas().style.cursor = 'crosshair';
+  notice(t('rz.draw_circle'));
+}
+
+function sendRoeZone(spec, shape) {
+  tauri.core.invoke('sim_roe_zone_set', { seq: ++SIM.seq, id: spec.id ?? null, level: spec.level || 'hold', ...shape })
+    .then(() => { notice(t('rz.created')); if (!RZONE.on) setRoeZones(true); else setTimeout(refreshRoeZones, 300); }).catch((err) => report('roe_zone', err));
+}
+
 function refreshGnss() {
   clearTimeout(GNSS.timer);
   if (!GNSS.on || !tauri) { drawGnss(null); return; }
@@ -2167,6 +2237,8 @@ function finishPath(map) {
   if (d.path.length < (d.closed ? 3 : 2)) { notice(t(d.closed ? 'ed.pick_polygon_few' : 'ed.pick_line_few')); return; }
   const { editor: tag, path } = d;
   cancelDraw();
+  // F-34: a polygon zone of engagement.
+  if (d.roez) { sendRoeZone(d.roez, { lat: path[0][0], lon: path[0][1], radiusKm: 0, polygon: path }); return; }
   tauri.event.emit('editor_picked', { tag, points: path.map(([la, lo]) => [Math.round(la * 1e4) / 1e4, Math.round(lo * 1e4) / 1e4]) }).catch(() => {});
   notice(t('ed.picked'));
 }
@@ -2310,6 +2382,7 @@ function startPlans(map) {
   startFlightPlanEdit(map);
   tauri.event.listen('draw_mission', (e) => startDrawMission(map, e.payload));
   tauri.event.listen('draw_objective', (e) => startDrawMission(map, e.payload));
+  tauri.event.listen('draw_roe_zone', (e) => startDrawRoeZone(map, e.payload || {}));
   // Lot P10.96: the launcher card asks for a search zone for its loitering munition.
   tauri.event.listen('draw_loiter', (e) => {
     cancelDraw();
@@ -2461,6 +2534,7 @@ function startPlans(map) {
           .then((n) => { notice(t('intel.sent', n)); setTimeout(refreshIntel, 400); }).catch((err) => { notice(t('intel.refused_now')); report('intel', err); });
         return;
       }
+      if (spec.roez) { sendRoeZone(spec.roez, { lat: c.lat, lon: c.lng, radiusKm: rad / 1000, polygon: [] }); return; }
       if (spec.loiter) { loiterHere(spec.loiter.unit, { launcher: spec.loiter.launcher, name: spec.loiter.name, range_km: [spec.loiter.reach_km] }, c, rad); return; }
       if (spec.editor) { tauri.event.emit('editor_picked', { tag: spec.editor, lat: c.lat, lon: c.lng, radius_km: rad / 1000 }).catch(() => {}); notice(t('ed.picked')); return; }
       const zone = { lat: c.lat, lon: c.lng, radiusKm: rad / 1000 };
@@ -2595,6 +2669,7 @@ function syncChecks() {
   }
   MENUBAR.check('opt:compact', document.body.dataset.compact === '1');
   MENUBAR.check('layer:territories', TERR.on);
+  MENUBAR.check('layer:roezones', RZONE.on);
   MENUBAR.check('opt:flashes', FLASH.on);
   if (typeof LEGEND !== 'undefined') MENUBAR.check('view:legend', LEGEND.on);
   for (const k of WXF.SUBS) MENUBAR.check(`wx:${k}`, WXF.sub[k]);
@@ -2978,6 +3053,7 @@ function doMenu(id) {
   }
   if (id === 'time:stops') { openStops(); return; }
   if (id === 'layer:territories') { setTerritories(!TERR.on); return; }
+  if (id === 'layer:roezones') { setRoeZones(!RZONE.on); return; }
   if (id.startsWith('space:sel:')) { selectSat(Number(id.slice(10)), true); return; }
   if (id.startsWith('intel:goto:')) {
     const [lon, lat, km] = id.slice(11).split(':').map(Number);
@@ -3217,6 +3293,11 @@ async function orderModel(map, point, lngLat, hit) {
     const sectors = [
       { icon: '⌖', label: ids.length ? t('rad.attack_n', ids.length) : t('rad.attack'), disabled: !ids.length, run: () => attack(c, ids) },
       { icon: '◎', label: t('rad.centre'), run: () => map.flyTo({ center: [c.lon, c.lat], duration: 500 }) },
+      // F-34: the player's posture on the contact, for the decision to open fire on the units' own.
+      { icon: '⚑', label: t('rad.posture'), sub: ['hostile', 'neutral', 'friend', 'ignore', 'none'].map((k) => ({
+        label: `${c.posture === k || (k === 'none' && !c.posture) ? '✓ ' : ''}${t(`posture.${k}`)}`,
+        run: () => tauri.core.invoke('sim_posture', { seq: ++SIM.seq, contact: c.contact, posture: k === 'none' ? null : k })
+          .then(() => notice(t('posture.set', c.contact, t(`posture.${k}`)))).catch((e) => report('posture', e)) })) },
     ];
     if (ids.length === 1) sectors.splice(1, 0, { icon: '⊕', label: t('rad.attack_with'), sub: await attackWithItems(c, ids[0]) });
     // Lot P12.6: cyber operations against the unit behind the contact, when the geopolitics is on.

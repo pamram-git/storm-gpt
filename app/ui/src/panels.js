@@ -138,6 +138,11 @@ function AiLog() {
 }
 
 // ---- Contacts -----------------------------------------------------------------------------------
+/** F-34: postures the player may set on a contact (engine names), and the order setting one. */
+const POSTURE_KEYS = ['hostile', 'neutral', 'friend', 'ignore'];
+const setPosture = (contact, posture) => invoke('sim_posture', { seq: 0, contact, posture: posture === 'none' ? null : posture }).catch((e) => report('posture', e));
+const postureSelect = (c) => html`<select class="posture" value=${c.posture || 'none'} onClick=${(e) => e.stopPropagation()} onChange=${(e) => setPosture(c.contact, e.target.value)}>
+  <option value="none">${t('posture.none')}</option>${POSTURE_KEYS.map((k) => html`<option value=${k}>${t(`posture.${k}`)}</option>`)}</select>`;
 function Contacts() {
   const list = usePoll('sim_contacts', () => ({}), 1000);
   if (!list) return html`<div class="pane"></div>`;
@@ -150,6 +155,7 @@ function Contacts() {
     { key: 'error', label: t('col.error'), sort: (c) => c.error, cell: (c) => (c.passive ? t('contact.bearing_only') : fmtDist(c.error)) },
     { key: 'by', label: t('col.sensors'), cell: (c) => SENSOR_KEYS.filter((_, i) => c.by & (1 << i)).map((k) => t(k)).join(', ') || '—' },
     { key: 'age', label: t('col.age'), sort: (c) => c.age, cell: (c) => (c.age < 5 ? t('contact.live') : c.age < 120 ? t('unit.s', Math.round(c.age)) : t('unit.min', Math.round(c.age / 60))) },
+    { key: 'posture', label: t('col.posture'), sort: (c) => c.posture || '', cell: postureSelect },
   ];
   return html`<div class="pane" id="contactlist"><div class="hd"><b>${t('panel.contacts')}</b><span>${list.length}</span></div>
     <${STORM_UI.SortableTable} cols=${cols} rows=${list} rowKey=${(c) => c.contact} onRow=${focus} empty=${t('contact.none')}
@@ -719,8 +725,19 @@ const DOC_LEVELS = [['inherit', 'doc.inherit'], ['free', 'btn.roe_free'], ['tigh
 function Doctrine() {
   useTick(1000);
   const v = usePoll('sim_doctrine', () => ({}), 1500);
+  // F-34: zones of engagement of the side.
+  const zones = usePoll('sim_roe_zones', () => ({}), 2000) || [];
   const [overwrite, setOverwrite] = useState(false);
+  const [zlevel, setZlevel] = useState('hold');
   if (!v) return html`<div class="pane"></div>`;
+  const drawZone = (shape) => tauri.event.emitTo('main', 'draw_roe_zone', { level: zlevel, shape }).catch((e) => report('draw', e));
+  const zoneLevel = (z, level) => invoke('sim_roe_zone_set', { seq: 0, id: z.id, level, lat: z.lat, lon: z.lon, radiusKm: z.radius_km, polygon: z.polygon }).catch((e) => report('roe_zone', e));
+  const zoneRemove = (z) => invoke('sim_roe_zone_remove', { seq: 0, id: z.id }).catch((e) => report('roe_zone', e));
+  const zrow = (z) => html`<div class="drow" key=${`z${z.id}`}><b>${z.name || t('rz.zone_n', z.id)}</b>
+    <span class="n">${z.polygon.length >= 3 ? t('rz.polygon_n', z.polygon.length) : t('rz.circle_km', fmtNum(z.radius_km, 0))}</span>
+    <span class="seg">${DOC_LEVELS.slice(1).map(([k, l]) => html`<button class=${z.roe === `roe.${k}` ? 'on' : ''} onClick=${() => zoneLevel(z, k)}>${t(l)}</button>`)}</span>
+    <button class="mini" title=${t('rad.centre')} onClick=${() => tauri.event.emit('focus', { lon: z.lon, lat: z.lat })}>◎</button>
+    <button class="mini" title=${t('rz.remove')} onClick=${() => zoneRemove(z)}>✕</button></div>`;
   const set = (scope, id, level) => invoke('sim_doctrine_set', { seq: 0, scope, id, level, overwrite }).catch((e) => report('doctrine', e));
   const setDom = (scope, id, domain, level) => invoke('sim_doctrine_domain', { seq: 0, scope, id, domain, level }).catch((e) => report('doctrine', e));
   // Lot P9.5: emission posture kept by the level (applied to its units now, and to units that
@@ -787,6 +804,11 @@ function Doctrine() {
     <div class="lab sect">${t('doc.side')}</div>
     <div class="drow"><b>${t('doc.side_name')}</b><span class="seg">${DOC_LEVELS.slice(1).map(([k, l]) => html`<button class=${v.side === `roe.${k}` ? 'on' : ''} onClick=${() => set('side', 0, k)}>${t(l)}</button>`)}</span></div>
     ${doms('side', 0, v.side_dom)}<div class="ddom">${emc('side', 0, v.side_emcon)}</div>
+    <div class="lab sect">${t('rz.title')}</div>
+    <div class="note">${t('rz.note')}</div>
+    <div class="tools"><span class="seg">${DOC_LEVELS.slice(1).map(([k, l]) => html`<button class=${zlevel === k ? 'on' : ''} onClick=${() => setZlevel(k)}>${t(l)}</button>`)}</span>
+      <button onClick=${() => drawZone('circle')}>${t('rz.draw_circle_btn')}</button><button onClick=${() => drawZone('polygon')}>${t('rz.draw_polygon_btn')}</button></div>
+    ${zones.length ? zones.map(zrow) : html`<div class="empty">${t('rz.none')}</div>`}
     <div class="lab sect">${t('doc.weapons')}</div>
     <div class="note">${t('doc.weapons_note')}</div>
     <div class="ddom wdoc">${W_DOMS.map(wrow)}</div>
@@ -3168,6 +3190,8 @@ async function contactCard(el, cid) {
   row(t('col.type'), `${dbLink(u.category, u.platform_key)}${u.nations ? ' · ' + esc(u.nations) : ''}`);
   if (u.vehicle && u.vehicle.class) row(t('card.class'), esc(u.vehicle.class));
   row(t('card.contact'), `C${c.contact} · ${t('card.contact_age', Math.round(c.age))}${c.error > 0 ? ` · ± ${fmtDist(c.error)}` : ''}`);
+  // F-34: the player's posture on the contact, changed here too.
+  row(t('col.posture'), `<select class="posture" data-posture="${c.contact}"><option value="none"${c.posture ? '' : ' selected'}>${esc(t('posture.none'))}</option>${POSTURE_KEYS.map((k) => `<option value="${k}"${c.posture === k ? ' selected' : ''}>${esc(t(`posture.${k}`))}</option>`).join('')}</select>`);
   row(t('card.position'), `${fmtNum(c.lat, 3)}° N ${fmtNum(c.lon, 3)}° E`);
   if (u.kind === 'air') row(t('card.altitude'), `${fmtAlt(c.alt)} · FL${String(Math.max(0, Math.round(c.alt / 30.48))).padStart(3, '0')}`);
   else if (u.kind === 'sea' && c.alt < -1) row(t('card.depth'), fmtAlt(-c.alt));
@@ -3950,6 +3974,8 @@ function startCard() {
       if (id != null) invoke('sim_air_tactic', { seq: 0, scope: 'unit', id, tactic: r.dataset.airtac, on: r.value }).then(() => refreshCard()).catch((e) => report('tactics', e));
       return;
     }
+    // F-34: posture on the contact shown by the card.
+    if (r.matches('select[data-posture]')) { CARD.sliding = false; setPosture(Number(r.dataset.posture), r.value); setTimeout(() => refreshCard(), 300); return; }
     if (r.matches('select[data-domroe]')) {
       const id = ST.ui.selected[0];
       if (id != null) invoke('sim_doctrine_domain', { seq: 0, scope: 'unit', id, domain: r.dataset.domroe, level: r.value }).catch((e) => report('roe', e));

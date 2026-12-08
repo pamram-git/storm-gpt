@@ -244,3 +244,46 @@ width_m = 600
 | `mine_channel: unknown side "…"` | camp ou camp de `known_by` inconnu |
 | `channel: at least two points` | moins de deux points |
 | `channel: width … m (50 to 5000)` | largeur hors bornes |
+
+## 7.7 Les zones d'engagement : `[[roe_zone]]`
+
+:::fiche [[roe_zone]]
+**Rôle** : associe à une zone une règle d'engagement d'un camp, valable pour les contacts situés dans la zone.
+**Clés obligatoires** : `side`, `roe`, `zone`.
+**Clés facultatives** : `name`.
+**Défauts** : sans ligne, aucune zone : les règles habituelles s'appliquent.
+**Contrôles** : camp connu, règle connue, zone valide (cercle de rayon positif ou polygone de trois points au moins, sur le globe).
+**Voir aussi** : volume 2 (6.1.8).
+:::
+
+| Clé | Type | Valeurs | Rôle |
+|---|---|---|---|
+| `side` | chaîne | camp | camp dont les unités appliquent la règle |
+| `roe` | chaîne | `libres`, `restreintes`, `tenues` (ou `free`, `tight`, `hold`) | règle pour les contacts situés dans la zone |
+| `zone` | zone (6.2.3) | cercle `lat`, `lon`, `radius_km`, ou `polygon` de points [lat, lon] | étendue de la zone |
+| `name` | chaîne | texte libre | nom affiché sur la carte et dans la fenêtre « Doctrine et ROE » |
+
+La règle d'une zone prime sur celles du camp, des missions et des formations, jamais sur la règle propre d'une unité (`roe` de `[[unit]]` ou de `[[formation]]`). Là où plusieurs zones d'un même camp se chevauchent, la plus restrictive s'applique. Les zones sont numérotées dans l'ordre du fichier ; le joueur peut les modifier ou les supprimer en cours de simulation.
+
+```toml
+# (extrait)
+[[roe_zone]]
+side = "blue"
+name = "Gdańsk"
+roe = "tenues"
+zone = { lat = 54.35, lon = 18.65, radius_km = 25 }
+
+[[roe_zone]]
+side = "blue"
+roe = "libres"
+zone = { polygon = [[55.2, 19.0], [55.2, 20.0], [55.6, 20.0], [55.6, 19.0]] }
+```
+
+Le premier réglage interdit au camp bleu tout tir automatique sur les contacts au-dessus de la ville ; le second libère le feu dans un couloir au large, quelle que soit la règle du camp.
+
+| Message | Cause |
+|---|---|
+| `roe_zone: unknown side "…"` | camp inconnu |
+| `roe_zone …: unknown roe "…" (free, tight, hold)` | règle inconnue |
+| `roe_zone …: a polygon zone needs at least 3 points [lat, lon] (… given)` | polygone de moins de trois points |
+| `roe_zone …: zone radius_km … (more than 0; or a polygon of 3 points or more)` | cercle sans rayon |
