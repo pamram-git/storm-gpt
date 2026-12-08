@@ -1585,6 +1585,8 @@ impl Engine {
 
     /// Carry out one order at tick `t`; false when it is refused.
     fn exec(&mut self, t: Tick, c: Command) -> bool {
+        // Registry 27.7b: a fibre drone's move order stops at the end of its fibre.
+        let c = self.tether_goto(c);
         match c {
             Command::AssignMission { unit, mission } => return self.assign(unit, Some(mission)),
             Command::LeaveMission { unit } => { let had = self.mission_of(unit).is_some(); return self.assign(unit, None) && had && { self.release_unit(unit); true }; }
@@ -2424,3 +2426,5 @@ mod tests_m31h;
 mod tests_v0a;
 #[cfg(test)]
 mod tests_v0b_link;
+#[cfg(test)]
+mod tests_v0b_fiber;

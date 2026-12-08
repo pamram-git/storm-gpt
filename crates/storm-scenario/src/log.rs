@@ -253,8 +253,10 @@ pub fn lines(e: &Engine, names: &BTreeMap<u32, String>, platform_name: &dyn Fn(u
         use storm_core::engine::linkloss::{LinkEventKind as L, HOLD_S};
         let mins = format!("{:.0}", HOLD_S / 60.0);
         for ev in e.link_loss().events.iter().filter(|ev| viewer.is_none_or(|v| ev.side == v)) {
-            let key = match ev.kind { L::Lost => "log.link_lost", L::Returning => "log.link_returning", L::Resumed => "log.link_resumed", L::Home => "log.link_home", L::Restored => "log.link_restored" };
-            out.push(Line { unit: Some(ev.unit.0), tick: ev.tick.0, text: t(key, &[&unit_name(ev.unit), &mins]), own: true, kind: "auto" });
+            let key = match ev.kind { L::Lost => "log.link_lost", L::Returning => "log.link_returning", L::Resumed => "log.link_resumed", L::Home => "log.link_home", L::Restored => "log.link_restored", L::FiberLimit => "log.fiber_limit" };
+            // Registry 27.7b: the fibre length (km) for a drone stopped at the end of its fibre.
+            let arg = if ev.kind == L::FiberLimit { format!("{:.1}", e.fiber_length(ev.unit).unwrap_or(0.0) / 1000.0) } else { mins.clone() };
+            out.push(Line { unit: Some(ev.unit.0), tick: ev.tick.0, text: t(key, &[&unit_name(ev.unit), &arg]), own: true, kind: "auto" });
         }
     }
     // Lot P11.3: adverse intelligence satellites over the theatre, ten minutes ahead of each
