@@ -137,6 +137,9 @@ pub fn checks(b: &Base) -> (usize, String) {
         // unit; it keeps the bounds of the installations (a runway is 2 500 m long).
         let dom = if p.key.starts_with("dbs:facility:") { Domain::Facility } else { p.domain };
         let mut chk = |field: &str, v: f64, s: &Source| {
+            // Lot V0c: a fixed ground station (Pole-21 jamming modules on masts) publishes a top speed
+            // of exactly 0 (`speed_max_road`); that is a fact, not a data error.
+            if dom == Domain::Ground && field == "max_speed" && v == 0.0 { return; }
             if let Some((lo, hi)) = bounds(dom, field).filter(|(lo, hi)| !(*lo..=*hi).contains(&v)) {
                 let (src, r) = src_text(s);
                 out.push(format!("| {} | {} | {field} | {v} | {lo} – {hi} | {src} {r} |", p.name, p.key));
@@ -157,7 +160,8 @@ pub fn checks(b: &Base) -> (usize, String) {
             for e in &t.value {
                 // Lot B5: a battery or reactor plant gives its consumption as a power (W), not a fuel
                 // flow; an afterburning bomber burns up to about 80 kg/s (Tu-160, 4 x NK-32).
-                if matches!(e.kind, EngineKind::Electric | EngineKind::Nuclear) { continue; }
+                // Registry 27.9: so does an air-independent plant (aip-reserve-v1 store in J, flows in W).
+                if matches!(e.kind, EngineKind::Electric | EngineKind::Nuclear | EngineKind::AirIndependent) { continue; }
                 let flow_max = if p.domain == Domain::Air { 6000.0 } else { 2000.0 };
                 for r in &e.performance {
                     if r.speed > 1100.0 || r.consumption * 60.0 > flow_max {
