@@ -263,7 +263,7 @@ pub fn advance_sea(u: &Unit, m: &SeaModel, env: &Env) -> (Unit, Event) {
     // A submarine never goes below the sea floor (less a clearance): the ordered depth is capped
     // by the depth of the water where it is; it rises when the floor comes up under it.
     let depth = match (m.submarine, seabed_limit(env, u.lat, u.lon, m.length)) { (true, Some(lim)) => u.cmd_alt.max(lim), _ => u.cmd_alt };
-    let ns = naval::step(m, &s, &SeaControl { speed: speed.min(u.max_speed.max(0.0)), depth, hdg: hdg_c }, naval::sea_state(env.weather.at(env.tick, u.lat, u.lon).wind_speed), DT_SLOW);
+    let ns = naval::step(m, &s, &SeaControl { speed: speed.min(u.max_speed.max(0.0)), depth, hdg: hdg_c }, naval::sea_state(env.weather.at(env.tick, u.lat, u.lon).wind_speed, u.lat, u.lon), DT_SLOW);
     let step = ns.v * DT_SLOW;
     match target {
         Some((lat, lon, d)) if d <= step.max(1.0) => {

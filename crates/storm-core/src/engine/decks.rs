@@ -126,7 +126,7 @@ impl Decks {
 }
 
 /// Sea state (Douglas) at a point and time.
-fn sea_at(weather: &crate::weather::Weather, t: Tick, lat: f64, lon: f64) -> f64 { crate::naval::sea_state(weather.at(t, lat, lon).wind_speed) }
+fn sea_at(weather: &crate::weather::Weather, t: Tick, lat: f64, lon: f64) -> f64 { crate::naval::sea_state(weather.at(t, lat, lon).wind_speed, lat, lon) }
 
 impl Decks {
     /// Whether the sea lets an aircraft of a flight deck take off from it or land on it (lot M12):

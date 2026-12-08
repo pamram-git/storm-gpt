@@ -830,13 +830,14 @@ pub const TL_FILE_FORMAT: u32 = 3;
 fn sonar_pd(m: &SensorModel, sp: SonarPhys, sg: &Signature, s: &Unit, tg: &Unit, r: f64, env: &Light, ac: &Acoustics, month: u32, battery_noise: Option<&[[f64; 4]; 4]>) -> f64 {
     let (mlat, mlon) = (0.5 * (s.lat + tg.lat), tg.lon + 0.5 * math::wrap_pi(s.lon - tg.lon));
     let c = env.weather.at(env.tick, mlat, mlon);
-    let ss = crate::naval::sea_state(c.wind_speed);
+    let ss = crate::naval::sea_state(c.wind_speed, mlat, mlon);
+    let ship_db = crate::naval::Basin::at(mlat, mlon).shipping_db();
     let zr = if sp.depth > 0.0 { sp.depth } else { (-s.alt).max(5.0) };
     let zt = (-tg.alt).max(3.0);
     let rel = bearing(tg, s) - tg.hdg;
     let kn = s.spd / 0.514_444;
     let noise = |band: usize| {
-        let amb = crate::acoustic::ambient_spectrum(crate::acoustic::BAND_HZ[band], ss);
+        let amb = crate::acoustic::ambient_spectrum(crate::acoustic::BAND_HZ[band], ss, ship_db);
         let own = if sp.hull { sp.self_noise + 20.0 * math::log10((kn / 5.0).max(1.0)) } else { sp.self_noise };
         10.0 * math::log10(math::pow(10.0, amb / 10.0) + math::pow(10.0, own / 10.0))
     };
@@ -896,10 +897,11 @@ fn ping_intercept_pd(sp: SonarPhys, pg: (f64, usize, f64), s: &Unit, tg: &Unit, 
     if sp.bands == 0 { return 0.0; }
     let (mlat, mlon) = (0.5 * (s.lat + tg.lat), tg.lon + 0.5 * math::wrap_pi(s.lon - tg.lon));
     let c = env.weather.at(env.tick, mlat, mlon);
-    let ss = crate::naval::sea_state(c.wind_speed);
+    let ss = crate::naval::sea_state(c.wind_speed, mlat, mlon);
+    let ship_db = crate::naval::Basin::at(mlat, mlon).shipping_db();
     let zr = if sp.depth > 0.0 { sp.depth } else { (-s.alt).max(5.0) };
     let kn = s.spd / 0.514_444;
-    let amb = crate::acoustic::ambient_spectrum(crate::acoustic::BAND_HZ[b], ss);
+    let amb = crate::acoustic::ambient_spectrum(crate::acoustic::BAND_HZ[b], ss, ship_db);
     let own = if sp.hull { sp.self_noise + 20.0 * math::log10((kn / 5.0).max(1.0)) } else { sp.self_noise };
     let nl = 10.0 * math::log10(math::pow(10.0, amb / 10.0) + math::pow(10.0, own / 10.0)) + 27.0 - sp.di;
     let off_band = if sp.bands & (1 << b) != 0 { 0.0 } else { PING_OFF_BAND_DB };
@@ -1225,7 +1227,7 @@ fn radar_pd(rp: RadarPhys, em: Option<&Emitter>, jam: &[JamSource], rcs: &[f64; 
     // Lot M30a (point 27.21): a pulse-Doppler airborne radar searches the sea in its sea-search
     // mode (low repetition rate, no Doppler notch), against the sea clutter, with a small loss.
     if rp.doppler && dom == SURFACE {
-        loss_db += 1.5 * crate::naval::sea_state(c.wind_speed) + SEA_SEARCH_LOSS_DB;
+        loss_db += 1.5 * crate::naval::sea_state(c.wind_speed, mlat, mlon) + SEA_SEARCH_LOSS_DB;
     } else if rp.doppler {
         if s.alt > tg.alt + 300.0 || dom != AIR {
             let radial = tg.spd * math::cos(rel);
@@ -1239,7 +1241,7 @@ fn radar_pd(rp: RadarPhys, em: Option<&Emitter>, jam: &[JamSource], rcs: &[f64; 
             }
         }
     } else if dom == SURFACE || dom == AIR && low {
-        loss_db += 1.5 * crate::naval::sea_state(c.wind_speed);
+        loss_db += 1.5 * crate::naval::sea_state(c.wind_speed, mlat, mlon);
     } else if dom == LAND {
         loss_db += 10.0;
     }
