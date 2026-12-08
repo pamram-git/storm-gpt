@@ -456,3 +456,14 @@ body[data-theme=jour] #packs{background:rgba(200,203,207,.55)}
 #sightbox[hidden]{display:none}
 #sightbox small{display:block;color:var(--t4);font-size:12px;margin-top:2px}
 #sightbox svg{display:block;margin-top:6px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+/* Lot V0d: replay bar (F-05, F-141) and seed of the launch (F-172). */
+#replaybar{position:fixed;z-index:9;bottom:42px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:8px;padding:6px 10px;background:var(--panel);border:1px solid var(--un);color:var(--t0);font-size:13px;box-shadow:0 8px 24px rgba(0,0,0,.35);min-width:720px}
+#replaybar[hidden]{display:none}
+#replaybar button.mini{height:24px;min-width:28px;padding:0 8px;background:var(--raised);color:var(--t1);border:1px solid var(--edge);cursor:pointer}
+#replaybar select{height:24px;background:var(--raised);color:var(--t1);border:1px solid var(--edge)}
+#replaybar input[type=range]{flex:1;min-width:220px}
+#replaybar .rt{font-variant-numeric:tabular-nums;white-space:nowrap}
+#replaybar .rs{color:var(--t2);font-size:12px;max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#home .hm-seed{display:flex;flex-direction:column;gap:2px;margin:6px 0 10px}
+#home .hm-seed input{width:180px;margin-left:6px}
+#home .hm-seed small{color:var(--t2)}

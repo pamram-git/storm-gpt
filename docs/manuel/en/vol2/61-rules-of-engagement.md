@@ -85,10 +85,11 @@ The cards of enemy units show their rule without letting you change it.
 |---|---|
 | 1 | the unit's own rule for that domain |
 | 2 | the unit's own general rule |
-| 3 | its formation's rule for that domain, else its mission's for that domain |
-| 4 | its formation's general rule, else its mission's |
-| 5 | the side's rule for that domain |
-| 6 | the side's general rule |
+| 3 | the rule of the side's zone of engagement the contact lies in (6.1.8) |
+| 4 | its formation's rule for that domain, else its mission's for that domain |
+| 5 | its formation's general rule, else its mission's |
+| 6 | the side's rule for that domain |
+| 7 | the side's general rule |
 
 A unit that belongs both to a formation and to a mission therefore takes the formation's setting. A mission's rule applies only to its units and only while the mission is active; a unit that joins it inherits it, a unit that leaves it loses it.
 **Values**: default rule of the side: "weapons tight".
@@ -189,5 +190,28 @@ A scenario sets only some of these settings at the start (volume 4):
 | Air tactics | `[[air_tactics]]` | 7.2 |
 | Air logistics | `[[air_logistics]]`, and the mission's keys | 7.3, 6.8 |
 | Automatic depth | `[[sub_reflex]]` | 7.4 |
+| Zones of engagement | `[[roe_zone]]`: `side`, `roe`, `zone`, optional `name` | 7.7 |
 
 The side's rules of engagement ("weapons tight" at the start), those of missions and formations as levels, and the rules by domain of contact have no key: they are set in the "Doctrine and ROE" window once the scenario is running. In the scenario editor, the "ROE" field of a unit or a formation offers "default", "Free", "Tight", "Hold".
+
+### 6.1.8 Zones of engagement
+
+A zone of engagement ties a rule ("Free", "Tight", "Hold") to an area of the map, for the contacts inside it. It serves, for instance, to forbid fire over a city, or to free fire in an enemy transit corridor without lifting the restrictions elsewhere.
+
+**Creating a zone.** In the "Zones of engagement" section of the "Doctrine and ROE" window, choose the rule, then "Draw a circle" (press at the centre and drag to the radius) or "Draw a polygon" (one click per vertex, double click or Enter to close, Backspace to remove the last point, Esc to cancel). The zone appears in the list: the rule buttons change it, ◎ centres the map on it, ✕ removes it. A scenario may also provide zones from the start (volume 4, 7.7).
+
+**Priority.** The zone's rule applies to the contact inside it, by the position your side estimates for it. It comes before the rules of the side, missions and formations, but never before a unit's own setting (table in 6.1.3, rank 3). Where several zones of your side overlap, the most restrictive applies: "Hold", then "Tight", then "Free". Zones apply to automatic fire and to direct fire; an attack order ignores them.
+
+**Map.** Your side's zones are drawn dashed, in green ("Free"), amber ("Tight") or red ("Hold"), with their name and rule. The layer is shown or hidden with View › "Zones of engagement".
+
+### 6.1.9 Posture by contact
+
+The posture is your judgement on one contact. It replaces its classification in a unit's decision to open fire on its own:
+
+| Posture | Automatic fire |
+|---|---|
+| "As classified" | rule of engagement applied as usual (6.1.4) |
+| "Hostile" | engaged as an identified hostile contact: under weapons free or tight, not under weapons hold |
+| "Neutral", "Assumed friend", "Ignore" | never engaged on the unit's own |
+
+The posture is set in the "Posture" column of the Contacts window, in the card of an identified contact, or with the "Posture" entry of the contact's menu on the map. It shows on the symbol: its frame takes the chosen identity (hostile, neutral, assumed friend) and its label carries a short mark (HOS, NEU, FRD?, IGN). It applies to your whole side and clears by itself when the contact is lost. An attack order engages the contact whatever its posture; an actual neutral unit is never engaged on a unit's own, even when set "Hostile".

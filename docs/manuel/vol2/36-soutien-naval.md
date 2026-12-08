@@ -72,9 +72,33 @@ Le fonctionnement du sonar trempé est décrit en 3.3.6. En pratique :
 Autour d'un groupe, un anneau de stations à 15 km tenu par deux hélicoptères diamétralement opposés, changeant de station toutes les dix minutes, est la conduite que suit l'IA. Elle couvre la zone où un sous-marin se placerait pour tirer sur le groupe.
 :::
 
-### 3.6.4 Escorte des transports
+### 3.6.4 Escorte des transports et convoyage
 
-Vous escortez un transport en donnant à vos escorteurs des ordres de route qui le précèdent, ou par une patrouille sur sa route. L'IA, elle, a un comportement d'escorte automatique (3.7) : elle place ses escorteurs à 3 km devant le transport, étalés sur son avant, en choisissant d'abord des bâtiments anti-sous-marins si des sous-marins ennemis sont connus.
+Vous escortez un transport en donnant à vos escorteurs des ordres de route qui le précèdent, ou par une patrouille sur sa route. Plus simplement, confiez le groupe à une **mission de convoyage**. L'IA, elle, a un comportement d'escorte automatique (3.7) : elle place ses escorteurs à 3 km devant le transport, étalés sur son avant, en choisissant d'abord des bâtiments anti-sous-marins si des sous-marins ennemis sont connus.
+
+:::fiche Mission de convoyage
+**Déclenchement** : fenêtre Missions, type « convoyage » (vitesse et seuil de pertes réglables) : appuyez au point de rassemblement, puis cliquez la destination ; dans le fichier du scénario, points de départ et d'arrivée et, au besoin, les points de l'itinéraire. Affectez-y les navires du convoi et leurs escorteurs.
+**Ce que font les unités** :
+- **Rôles** : les escorteurs sont ceux que le scénario désigne ; à défaut, les navires armés (armes contre la surface ou les sous-marins) qui ne portent pas de cargaison pour les autres. Les autres navires forment le convoi. Un groupe de navires tous armés forme le convoi sans escorte.
+- **Rassemblement** : chaque navire du convoi rejoint sa place dans la formation au premier point ; quand tous y sont, le convoi part.
+- **Route** : la formation (rangs de trois navires de front, 1 km d'intervalle) va de point en point jusqu'à la destination, à la vitesse de la mission, ou à celle du navire le plus lent si elle est plus basse.
+- **Écran** : les escorteurs tiennent des postes régulièrement répartis sur un cercle autour du centre du convoi (le premier droit devant), à 4 km au-delà de la formation ; loin de leur poste, ils y vont à pleine vitesse, sinon à la vitesse du convoi plus 2 kt.
+**Valeurs** :
+
+| Grandeur | Valeur |
+|---|---|
+| Vitesse commune | 1 à 40 kt (10 kt par défaut) |
+| Seuil de pertes | 0 à 100 % (50 % par défaut) |
+| Intervalle dans la formation | 1 km, trois navires de front |
+| Rassemblement atteint à | 1,5 km de sa place |
+| Rayon de l'écran | 4 km au-delà de la formation |
+
+Hypothèses STORM.
+**Fin** : réussie quand tous les navires du convoi encore à flot sont arrivés ; échouée dès que la part des navires du convoi perdus dépasse le seuil (avec 50 %, la perte d'un navire sur deux ne suffit pas, celle de deux sur trois si).
+**Journal** : « Mission {0} : convoi arrivé, {1} navire(s) à destination, {2} perdu(s) sur {3} » ou « Mission {0} échouée : pertes du convoi au-delà du seuil (…) ». La carte trace l'itinéraire en tirets ; la fenêtre Missions montre « 3/4 navires, 1 perdu(s) ».
+**IA** : avec l'option de doctrine `naval_missions`, l'IA met ses transports en route dans une mission de convoyage avec leurs escorteurs (3.7).
+**Limites** : pas de zigzag ni de changement de route devant une menace ; un navire du convoi qui quitte la mission n'est pas compté comme perdu ; les escorteurs ne chassent pas d'eux-mêmes un contact (leurs règles d'engagement s'appliquent).
+:::
 
 ### 3.6.5 Le pont d'envol vu du navire
 
@@ -115,5 +139,5 @@ Un porte-avions qui a perdu la moitié de ses points de dommage ferme son pont, 
 
 - Munitions à la mer : lanceurs seulement (pas les réserves ni les soutes) ; pas de ravitaillement au port.
 - Pas de ravitaillement en flèche (par l'arrière) ni par hélicoptère.
-- Les patrouilles n'ont ni écran anti-sous-marin ni zigzag.
+- Les patrouilles n'ont ni écran anti-sous-marin ni zigzag ; un convoi a un écran mais ne zigzague pas.
 - Le vent sur le pont et l'orientation du navire pendant les opérations aériennes ne sont pas modélisés.

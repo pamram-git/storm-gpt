@@ -2,7 +2,7 @@
 
 The debriefing is the window that takes stock of the simulation: the verdict, each side's objectives, the losses, the chronology of hits and the decisions of the opposing commander. It is usually associated with the end of the simulation, but it can be consulted at any time: while the simulation is running, it gives the state of the situation at the present moment.
 
-This chapter describes the window, tab by tab, then the **Losses summary** window, which follows losses during the simulation. End conditions and the end panel are described in chapter 4 (4.4); how hits are assessed is covered in volume 2, chapter 6.
+This chapter describes the window, tab by tab, then the **Losses summary** window, which follows losses during the simulation, the replay of the simulation on the map and the seed that lets you run it again identically. End conditions and the end panel are described in chapter 4 (4.4); how hits are assessed is covered in volume 2, chapter 6.
 
 ## 16.1 Opening the debriefing
 
@@ -156,3 +156,53 @@ The bottom line recalls the rule that applies to the whole window: “Losses inf
 :::conseil
 Keep the **Losses summary** window open in a corner of the screen during combat phases. You can see at a glance what you have lost and what you have fired, without having to go through the engagement log.
 :::
+
+## 16.7 The replay
+
+The replay brings the simulation back to life on the map, from its start up to the moment you open it: the movements of the units, the contacts, the munitions in flight and the hits play again as they happened. It is the way to understand afterwards what took place, for example to watch an attack again through the opponent's eyes.
+
+The replay opens in two ways:
+
+| Action | When |
+|---|---|
+| **Replay** button of the debriefing, beside the tabs | at any time, whether the simulation is running or over |
+| **STORM › Replay** menu | at any time |
+
+When it opens, the simulation is paused and a replay bar appears at the bottom of the map. As long as the replay stays open, the map shows the replay and not the running simulation, and no order reaches your units: an order given on the map is refused with the message “Replay open: close it to give orders to the simulation.”. The replay does not change the running simulation in any way: when you close it, you find the simulation exactly where you left it, still paused.
+
+### 16.7.1 The replay bar
+
+From left to right:
+
+| Element | Role |
+|---|---|
+| **⏮** | back to the start of the simulation |
+| **▶ / ❚❚** | plays or pauses; the Space key and the play button of the time bar do the same |
+| speed | simulated time per real second, from ×1 (real time) to ×10 min/s; the **+** and **−** buttons of the time bar change it too |
+| time slider | position of the replay between its start and its end; drag it to jump to an instant |
+| time | simulated time shown, followed by the end time of the replay |
+| eyes | **Ares (truth)**, **Blue side view** or **Red side view** |
+| **✕** | closes the replay and gives the map back to the simulation |
+
+During the replay, the time bar at the top of the screen shows “replay” and the chosen speed in place of the compression.
+
+A jump back is almost immediate. A long jump forward means computing the simulation again up to the chosen instant: the bar says so (“computing up to …”) and the map follows the computation up to the instant asked. At the end, the replay stops; pressing **▶** again starts over from the beginning.
+
+### 16.7.2 The views
+
+- **Ares (truth)** shows every unit of both sides and every munition, like Ares mode (chapter 10).
+- **Blue side view** and **Red side view** show what that side saw at that moment: its own units, its contacts as its sensors held them, its munitions and those it detected.
+
+Comparing the opponent's view with the truth is the best way to learn when you were detected, and what the opponent did not know.
+
+### 16.7.3 Replay and saves
+
+A save keeps what is needed to replay the simulation from its start: you can load a save, then open the replay. A save made with an older version of STORM can only be replayed from the moment it was made; the bar says so (“from the loaded save (older format)”).
+
+The replay ends at the moment it was opened. To watch the rest of a simulation that went on, close it and open it again.
+
+## 16.8 The seed of the simulation
+
+Everything left to chance in STORM (detections, hits, failures…) depends on one number, the **seed** of the simulation. With the same seed and the same orders, a simulation unfolds in exactly the same way.
+
+The seed is shown in the briefing and in the toolbar of the debriefing (“Seed: …”), and the tooltip of the replay bar recalls it. To play a game again with the same seed, or on the contrary to try your luck with another, type it in the **Seed** field of the scenario sheet, on the home screen, before clicking the start button. The field accepts a decimal number, or a hexadecimal one after `0x`. Left empty, it keeps the seed the scenario provides, shown greyed in the field.

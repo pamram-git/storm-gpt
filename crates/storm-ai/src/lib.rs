@@ -369,14 +369,16 @@ fn radar_comm_jammers(view: &SideView, th: &mut Thought) {
     for u in &own {
         if !view.reachable(u.id) { continue; }
         // Lot M31d (point 26.10): a jammer run by its escort mission is left to it.
-        if let Some(on) = view.radar_jammer(u.id).filter(|_| !view.escort_jamming(u.id)) {
+        // Lot V0d: so are the jammers of an electronic support mission's aircraft.
+        let ews = view.ew_support_jamming(u.id);
+        if let Some(on) = view.radar_jammer(u.id).filter(|_| !ews && !view.escort_jamming(u.id)) {
             let threat = contacts.iter().any(|c| c.domain & (AIR | SURFACE) != 0 && distance(u.lat, u.lon, c.lat, c.lon) <= RADAR_JAM_REACH);
             if threat != on {
                 th.orders.push(Command::SetJammer { unit: u.id, kind: storm_core::engine::JAM_RADAR, on: threat });
                 th.decisions.push((Level::Tactical, msg(if threat { "ai.radar_jam_on" } else { "ai.radar_jam_off" }, &[&format!("{:.0}", RADAR_JAM_REACH / 1000.0)])));
             }
         }
-        if let Some(on) = view.comm_jammer(u.id) {
+        if let Some(on) = view.comm_jammer(u.id).filter(|_| !ews) {
             let enemy = contacts.iter().any(|c| c.domain & (LAND | SURFACE) != 0 && distance(u.lat, u.lon, c.lat, c.lon) <= COMM_JAM_REACH);
             let want = enemy;
             if want != on {

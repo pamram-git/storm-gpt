@@ -25,7 +25,9 @@ pub mod combat;
 pub mod comms;
 pub mod logistics;
 pub mod missions;
+pub mod landmis;
 pub mod navalops;
+pub mod navmissions;
 pub mod reflexes;
 pub mod motion;
 pub mod save;
@@ -38,11 +40,14 @@ pub mod intel;
 pub mod gnss;
 pub mod satcom;
 pub mod linkloss;
+pub mod events;
 pub mod early_warning;
 pub mod emplace;
+pub mod ewsupport;
 pub mod weaponloc;
 pub mod counterspace;
 pub mod geopol;
+pub mod groups;
 pub mod cyber;
 pub mod weapons;
 
@@ -366,6 +371,36 @@ pub enum Command {
     /// Registry 27.3: an aircraft on the ground takes off once its turnaround is over and the
     /// runways allow it, and circles over its base. Appended last.
     TakeOff { unit: UnitId },
+    /// F-34: zone of engagement `id` of `side` (replaced if it exists): rules `level` for the
+    /// contacts inside it; a circle (centre in radians, radius m), or a polygon when the
+    /// `AddRoeZonePoint` that follow give it three points or more (radius 0 then). Headquarters:
+    /// no order delay. Appended last.
+    DefineRoeZone { id: u32, side: u8, level: weapons::RoeLevel, lat: f64, lon: f64, radius: f64 },
+    /// F-34: one more point (radians) of the polygon of zone `id`. Appended last.
+    AddRoeZonePoint { id: u32, lat: f64, lon: f64 },
+    /// F-34: remove zone of engagement `id`. Appended last.
+    RemoveRoeZone { id: u32 },
+    /// F-34: posture of `side` on its contact `contact` (None: back to the classification).
+    /// Appended last.
+    SetPosture { side: u8, contact: u32, posture: Option<weapons::Posture> },
+    /// Lot V0d (F-41): attach an open mission to an objective of its side, `None` to take the
+    /// attachment off; `stop`: the mission ends once the objective is decided (see `groups`).
+    /// Headquarters: no order delay. Appended last.
+    SetMissionObjective { id: u32, objective: Option<u32>, stop: bool },
+    /// Lot V0d (F-24): form group `id` (the next formation number) of `side`, led by `leader`
+    /// (taken out of its group if it had one); name as `groups::group_name_bytes`; `style` its
+    /// shape on the way for ships and aircraft (`groups::STYLE_*`). Appended last.
+    FormGroup { id: u32, side: u8, leader: UnitId, name: [u8; 32], style: u8 },
+    /// Lot V0d (F-24): a unit of the group's side and medium joins it (leaving its other group).
+    GroupAdd { group: u32, unit: UnitId },
+    /// Lot V0d (F-24): a unit leaves the group; the last one leaving dissolves it.
+    GroupRemove { group: u32, unit: UnitId },
+    /// Lot V0d (F-24): a member becomes the leader of its group.
+    SetGroupLeader { group: u32, unit: UnitId },
+    /// Lot V0d (F-24): shape on the way of a group of ships or aircraft (`groups::STYLE_*`).
+    SetGroupStyle { group: u32, style: u8 },
+    /// Lot V0d (F-24): dissolve a group (its units stay where they are, with their orders).
+    DissolveGroup { group: u32 },
 }
 
 /// Kinds of jammers of `Command::SetJammer` (lot M30a, point 27.22).
@@ -404,7 +439,10 @@ impl Command {
             | Command::RequestEscalation { .. } | Command::RequestDeescalation { .. } | Command::GeoDecision { .. }
             | Command::CyberStart { .. } | Command::CyberCancel { .. } | Command::SetCyberPosture { .. } | Command::SetMissionLinks { .. } | Command::DefineCoordGroup { .. }
             | Command::SetStrikePlan { .. } | Command::SetGroupTot { .. } | Command::SetAirLogistics { .. } | Command::SetMissionLoadout { .. } | Command::EditFlightPlan { .. } | Command::SetEscortJam { .. }
-            | Command::DelegateUnit { .. } | Command::Delegate { .. } | Command::DeclareChannel { .. } | Command::RetaskMission { .. } => UnitId(u32::MAX),
+            | Command::DelegateUnit { .. } | Command::Delegate { .. } | Command::DeclareChannel { .. } | Command::RetaskMission { .. }
+            | Command::DefineRoeZone { .. } | Command::AddRoeZonePoint { .. } | Command::RemoveRoeZone { .. } | Command::SetPosture { .. } => UnitId(u32::MAX),
+            | Command::SetMissionObjective { .. } | Command::FormGroup { .. } | Command::GroupAdd { .. } | Command::GroupRemove { .. }
+            | Command::SetGroupLeader { .. } | Command::SetGroupStyle { .. } | Command::DissolveGroup { .. } => UnitId(u32::MAX),
             Command::SetWeaponDoctrine { unit, .. } | Command::SetAirTactic { unit, .. } | Command::SetSubReflex { unit, .. } | Command::SetShootScoot { unit, .. } => unit.unwrap_or(UnitId(u32::MAX)),
         }
     }
@@ -557,6 +595,11 @@ impl Engine {
         world.insert_resource(gnss::GnssJam::default());
         world.insert_resource(satcom::SatcomJam::default());
         world.insert_resource(linkloss::LinkLoss::default());
+        world.insert_resource(weapons::RoeExt::default());
+        world.insert_resource(events::ScenarioEvents::default());
+        world.insert_resource(navmissions::NavMissions::default());
+        world.insert_resource(groups::GroupOps::default());
+        world.insert_resource(landmis::LandMissions::default());
         world.insert_resource(early_warning::EarlyWarning::default());
         world.insert_resource(counterspace::CounterSpace::default());
         world.insert_resource(geopol::Geopolitics::default());
@@ -1038,6 +1081,69 @@ impl Engine {
             for f in v.iter_mut() { if let Some(m) = models.get(f.model as usize) { f.on = sense::emcon_allows(m, level); } }
         }
     }
+    /// F-34: zones of engagement and postures by contact.
+    pub fn roe_ext(&self) -> &weapons::RoeExt { self.world.resource::<weapons::RoeExt>() }
+    /// F-34: posture of `side` on one of its contacts.
+    pub fn posture(&self, side: u8, contact: u32) -> Option<weapons::Posture> { self.world.resource::<weapons::RoeExt>().posture(side, contact) }
+    /// F-34: next free number of a zone of engagement (zones and orders waiting included).
+    pub fn next_roe_zone_id(&self) -> u32 {
+        let z = self.world.resource::<weapons::RoeExt>().zones.keys().next_back().copied().unwrap_or(0);
+        let p = self.world.resource::<Orders>().pending.values().filter_map(|c| match c { Command::DefineRoeZone { id, .. } => Some(*id), _ => None }).max().unwrap_or(0);
+        z.max(p) + 1
+    }
+    /// F-34: a zone of engagement set by the scenario (no order): replaced if `id` exists.
+    pub fn set_roe_zone(&mut self, id: u32, zone: weapons::RoeZone) { self.world.resource_mut::<weapons::RoeExt>().zones.insert(id, zone); }
+    /// F-34: rules of a unit against a contact of its side's picture (zones of engagement included).
+    pub fn roe_at_contact(&self, unit: UnitId, contact: u32) -> Option<weapons::RoeLevel> {
+        let u = self.unit(unit)?;
+        let tr = self.world.resource::<sense::Pictures>().0.get(&u.side)?.tracks.get(&contact)?;
+        Some(self.world.resource::<weapons::Roe>().at_contact(&u, self.world.resource::<weapons::Doctrine>(), self.world.resource::<weapons::DomainRoe>(),
+            self.world.resource::<weapons::RoeExt>(), tr.domain, (tr.lat, tr.lon)))
+    }
+    fn exec_roe_ext(&mut self, c: Command) -> bool {
+        match c {
+            Command::DefineRoeZone { id, side, level, lat, lon, radius } => {
+                if !(lat.is_finite() && lon.is_finite() && radius.is_finite() && radius >= 0.0) { return false; }
+                let name = self.world.resource::<weapons::RoeExt>().zones.get(&id).map(|z| z.name.clone()).unwrap_or_default();
+                self.world.resource_mut::<weapons::RoeExt>().zones.insert(id, weapons::RoeZone { side, level, name, lat, lon, radius, polygon: Vec::new() });
+                true
+            }
+            Command::AddRoeZonePoint { id, lat, lon } => {
+                if !(lat.is_finite() && lon.is_finite()) { return false; }
+                let mut rx = self.world.resource_mut::<weapons::RoeExt>();
+                let Some(z) = rx.zones.get_mut(&id) else { return false };
+                if z.polygon.len() >= weapons::ROE_ZONE_POINTS { return false; }
+                z.polygon.push((lat, lon));
+                if z.polygon.len() >= 3 {
+                    let (la, lo, r) = shapes::enclosing(&z.polygon);
+                    (z.lat, z.lon, z.radius) = (la, lo, r);
+                }
+                true
+            }
+            Command::RemoveRoeZone { id } => self.world.resource_mut::<weapons::RoeExt>().zones.remove(&id).is_some(),
+            Command::SetPosture { side, contact, posture } => {
+                let known = self.world.resource::<sense::Pictures>().0.get(&side).is_some_and(|p| p.tracks.contains_key(&contact));
+                let mut rx = self.world.resource_mut::<weapons::RoeExt>();
+                match posture {
+                    Some(p) if known => { rx.postures.insert((side, contact), p); true }
+                    Some(_) => false,
+                    None => rx.postures.remove(&(side, contact)).is_some(),
+                }
+            }
+            _ => false,
+        }
+    }
+    /// F-34: a posture is dropped with its contact.
+    fn drop_lost_postures(&mut self) {
+        if self.world.resource::<weapons::RoeExt>().postures.is_empty() { return; }
+        let lost: Vec<(u8, u32)> = {
+            let pics = self.world.resource::<sense::Pictures>();
+            self.world.resource::<weapons::RoeExt>().postures.keys().filter(|(s, c)| pics.0.get(s).is_none_or(|p| !p.tracks.contains_key(c))).copied().collect()
+        };
+        if lost.is_empty() { return; }
+        let mut rx = self.world.resource_mut::<weapons::RoeExt>();
+        for k in lost { rx.postures.remove(&k); }
+    }
     /// Rules of a unit against a contact of `domain` (a sense bit).
     pub fn roe_against(&self, unit: UnitId, domain: u8) -> Option<weapons::RoeLevel> {
         let u = self.unit(unit)?;
@@ -1219,6 +1325,8 @@ impl Engine {
         self.run_space(t);
         // Registry 27.7a: drones that lost their operator link hold, then return, every second.
         self.run_link_loss(t);
+        // F-34: postures on contacts lost are dropped.
+        self.drop_lost_postures();
         // Lot P11.7: early warning of ballistic missile launches, every second.
         self.run_early_warning(t);
         self.run_weapon_locating(t);
@@ -1230,6 +1338,8 @@ impl Engine {
         self.run_geo_acts(t);
         // Lot P12.4: cyber operations, every second.
         self.run_cyber(t);
+        // F-132: declarative scenario events, every second.
+        self.run_declared_events(t);
         // Missions end and units come and go: the inherited rules follow, once a second.
         if t.0 % 100 == 75 { self.refresh_doctrine(); }
         self.world.resource_mut::<Clock>().tick = Tick(t.0 + 1);
@@ -1454,10 +1564,18 @@ impl Engine {
             let v = members.iter().fold(speed.max(0.1), |v, u| v.min(u.max_speed.max(0.1)));
             let brg = motion::distance_bearing(members[0].lat, members[0].lon, lat, lon).1;
             let n = members.len() as f64;
+            // Lot V0d (F-24): a group of ships or aircraft may keep a column or a wedge.
+            let style = self.group_style(f);
             for (k, u) in members.iter().enumerate() {
-                let off = (k as f64 - 0.5 * (n - 1.0)) * gap;
-                let h = if off >= 0.0 { brg + 0.5 * crate::math::PI } else { brg - 0.5 * crate::math::PI };
-                let (la, lo) = if off == 0.0 { (lat, lon) } else { motion::move_by(lat, lon, crate::math::wrap_tau(h), off.abs()) };
+                let (la, lo) = if style == groups::STYLE_ABREAST {
+                    let off = (k as f64 - 0.5 * (n - 1.0)) * gap;
+                    let h = if off >= 0.0 { brg + 0.5 * crate::math::PI } else { brg - 0.5 * crate::math::PI };
+                    if off == 0.0 { (lat, lon) } else { motion::move_by(lat, lon, crate::math::wrap_tau(h), off.abs()) }
+                } else {
+                    let (along, across) = Engine::group_offset(style, k, members.len(), gap);
+                    let (a, b) = if along == 0.0 { (lat, lon) } else { motion::move_by(lat, lon, crate::math::wrap_tau(brg + crate::math::PI), -along) };
+                    if across == 0.0 { (a, b) } else { motion::move_by(a, b, crate::math::wrap_tau(if across > 0.0 { brg + 0.5 * crate::math::PI } else { brg - 0.5 * crate::math::PI }), across.abs()) }
+                };
                 let parked = matches!(u.task, Task::Grounded { .. }) && !self.world.resource::<decks::Decks>().hosted.contains_key(&u.id);
                 if parked {
                     // As a delayed take-off of the scenario: off the ground now, on its way one
@@ -1698,6 +1816,22 @@ impl Engine {
         if let Command::ClearRoe { unit } = c {
             return self.world.resource_mut::<weapons::Roe>().units.remove(&unit).is_some();
         }
+        // Lot V0d: missions attached to objectives, groups formed during the simulation.
+        if let Command::SetMissionObjective { id, objective, stop } = c { return self.set_mission_objective(id, objective, stop).is_ok(); }
+        let group_change = match c {
+            Command::FormGroup { id, side, leader, name, style } => Some(self.form_group(id, side, leader, &missions::coord_name_str(&name), style)),
+            Command::GroupAdd { group, unit } => Some(self.group_add(group, unit)),
+            Command::GroupRemove { group, unit } => Some(self.group_remove(group, unit)),
+            Command::SetGroupLeader { group, unit } => Some(self.set_group_leader(group, unit)),
+            Command::SetGroupStyle { group, style } => Some(self.set_group_style(group, style)),
+            Command::DissolveGroup { group } => Some(self.dissolve_group(group)),
+            _ => None,
+        };
+        if let Some(ok) = group_change {
+            // Rules set on a formation follow its members.
+            if ok { self.refresh_doctrine(); }
+            return ok;
+        }
         if let Command::DefineMission { id, side, kind } = c {
             if id >> 24 != u32::from(side) { return false; }
             let name = format!("{}-{}", kind.code(), id & 0x00ff_ffff);
@@ -1772,7 +1906,9 @@ impl Engine {
             let mut p = self.world.resource_mut::<missions::Plans>();
             let n = p.objectives.len();
             p.objectives.retain(|o| o.id != id);
-            return p.objectives.len() < n;
+            let gone = p.objectives.len() < n;
+            if gone { self.world.resource_mut::<groups::GroupOps>().links.retain(|_, l| l.objective != id); }
+            return gone;
         }
         if let Command::SetRoads { unit, roads } = c {
             let ok = self.unit(unit).is_some_and(|u| u.alive && matches!(u.motion, Motion::Ground(_)));
@@ -1958,6 +2094,7 @@ impl Engine {
         if let Command::RetaskMission { id, kind } = c { return self.retask_mission(id, kind).is_ok(); }
         if let Command::StayOnGround { unit } = c { return self.stay_on_ground(unit); }
         if let Command::TakeOff { unit } = c { return self.take_off(unit, t); }
+        if let Command::DefineRoeZone { .. } | Command::AddRoeZonePoint { .. } | Command::RemoveRoeZone { .. } | Command::SetPosture { .. } = c { return self.exec_roe_ext(c); }
         // Lot 123 ter: an aircraft waiting on a flight deck keeps its transit for its launch.
         let on_deck = self.world.resource::<decks::Decks>().hosted.contains_key(&c.unit());
         let ok = match self.index.get(&c.unit()).copied() {
@@ -2018,10 +2155,56 @@ impl Engine {
                 f.add(u64::from_le_bytes(w));
             }
         }
+        // F-34: zones of engagement and postures, once there is one (unchanged before).
+        let rx = self.world.resource::<weapons::RoeExt>();
+        if !rx.is_empty() {
+            for b in bincode::serialize(rx).expect("roe zones serialise").chunks(8) {
+                let mut w = [0u8; 8];
+                w[..b.len()].copy_from_slice(b);
+                f.add(u64::from_le_bytes(w));
+            }
+        }
         // Registry 27.7a: drones without their operator link, once there is one (unchanged before).
         let ll = &self.world.resource::<linkloss::LinkLoss>().lost;
         if !ll.is_empty() {
             for b in bincode::serialize(ll).expect("link loss serialises").chunks(8) {
+                let mut w = [0u8; 8];
+                w[..b.len()].copy_from_slice(b);
+                f.add(u64::from_le_bytes(w));
+            }
+        }
+        // F-132: scenario events, once a scenario has some (unchanged fingerprint before).
+        let se = self.world.resource::<events::ScenarioEvents>();
+        if !se.is_empty() {
+            for b in bincode::serialize(se).expect("scenario events serialise").chunks(8) {
+                let mut w = [0u8; 8];
+                w[..b.len()].copy_from_slice(b);
+                f.add(u64::from_le_bytes(w));
+            }
+        }
+        // Requirement F-30: naval missions, once there is one (unchanged fingerprint before).
+        let nm = self.world.resource::<navmissions::NavMissions>();
+        if !nm.is_empty() {
+            for b in bincode::serialize(nm).expect("naval missions serialise").chunks(8) {
+                let mut w = [0u8; 8];
+                w[..b.len()].copy_from_slice(b);
+                f.add(u64::from_le_bytes(w));
+            }
+        }
+        // Lot V0d: missions attached to objectives and groups formed during the simulation, with
+        // the formations then, once there is one (unchanged fingerprint before).
+        let go = self.world.resource::<groups::GroupOps>();
+        if !go.is_empty() {
+            for b in bincode::serialize(&(go, self.world.resource::<Formations>())).expect("groups serialise").chunks(8) {
+                let mut w = [0u8; 8];
+                w[..b.len()].copy_from_slice(b);
+                f.add(u64::from_le_bytes(w) ^ 54 << 56);
+            }
+        }
+        // Requirement F-31: screen and support missions, once one ran (unchanged fingerprint before).
+        let lm = self.world.resource::<landmis::LandMissions>();
+        if !lm.is_empty() {
+            for b in bincode::serialize(lm).expect("land missions serialise").chunks(8) {
                 let mut w = [0u8; 8];
                 w[..b.len()].copy_from_slice(b);
                 f.add(u64::from_le_bytes(w));
@@ -2378,7 +2561,10 @@ fn apply(u: &mut Unit, c: Command) {
         | Command::SetStrikePlan { .. } | Command::SetGroupTot { .. } | Command::SetAirTactic { .. } | Command::SetAirLogistics { .. } | Command::SetMissionLoadout { .. } | Command::SetSubReflex { .. } | Command::EditFlightPlan { .. } | Command::DemolishBridge { .. }
         | Command::DelegateUnit { .. } | Command::Delegate { .. } | Command::DeclareChannel { .. } | Command::RetaskMission { .. }
         | Command::SetShootScoot { .. } | Command::SetEscortJam { .. } | Command::AirRefuel { .. }
-        | Command::StayOnGround { .. } | Command::TakeOff { .. } => {} // applied by `exec`
+        | Command::StayOnGround { .. } | Command::TakeOff { .. }
+        | Command::DefineRoeZone { .. } | Command::AddRoeZonePoint { .. } | Command::RemoveRoeZone { .. } | Command::SetPosture { .. } => {} // applied by `exec`
+        | Command::SetMissionObjective { .. } | Command::FormGroup { .. } | Command::GroupAdd { .. } | Command::GroupRemove { .. }
+        | Command::SetGroupLeader { .. } | Command::SetGroupStyle { .. } | Command::DissolveGroup { .. } => {} // applied by `exec`
         Command::HoldOnGround { until, .. } => if let (Motion::Air(_), Some((la, lo, h))) = (u.motion, u.home) {
             u.task = Task::Grounded { until };
             (u.lat, u.lon, u.alt, u.spd, u.vs) = (la, lo, h, 0.0, 0.0);
@@ -2428,3 +2614,15 @@ mod tests_v0a;
 mod tests_v0b_link;
 #[cfg(test)]
 mod tests_v0b_fiber;
+#[cfg(test)]
+mod tests_f34;
+#[cfg(test)]
+mod tests_v0d_events;
+#[cfg(test)]
+mod tests_v0d_navmis;
+#[cfg(test)]
+mod tests_v0d;
+#[cfg(test)]
+mod tests_v0d_ews;
+#[cfg(test)]
+mod tests_v0d_landmis;

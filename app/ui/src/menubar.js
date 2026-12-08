@@ -8,12 +8,12 @@ const MENUBAR = (() => {
   const L = 'later', C = 'check';
   const TREE = [
     ['game', [[ 'game:home' ], [ 'game:new' ], [ 'game:create' ], [ 'game:open' ], [ 'game:briefing' ], '-',
-      [ 'game:save', 'act', 'Ctrl+S' ], [ 'game:load', 'act', 'Ctrl+O' ], '-', [ 'game:debrief' ], '-', [ 'game:quit', 'act', 'Alt+F4' ]]],
+      [ 'game:save', 'act', 'Ctrl+S' ], [ 'game:load', 'act', 'Ctrl+O' ], '-', [ 'game:debrief' ], [ 'game:replay' ], '-', [ 'game:quit', 'act', 'Alt+F4' ]]],
     ['time', [[ 'time:play', 'act', 'Space' ], [ 'time:faster', 'act', '+' ], [ 'time:slower', 'act', '−' ], '-', [ 'time:until', 'act' ], [ 'time:stops', 'act' ]]],
     ['view', [{ sub: 'menu.view.ui', items: [[ 'view:ui:nuit' ], [ 'view:ui:jour' ], '-', [ 'view:ui_theme_next' ], [ 'view:ui_theme_prev' ]] },
       { sub: 'menu.view.theme', items: [[ 'view:theme:standard' ], [ 'view:theme:modern' ], [ 'view:theme:futurist' ], [ 'view:theme:jour' ], '-', [ 'view:theme:graphite-nuit' ], [ 'view:theme:graphite-jour' ], '-', [ 'view:map_theme_next' ], [ 'view:map_theme_prev' ]] },
       { sub: 'menu.view.symbols', items: [[ 'view:symb:ntds' ], [ 'view:symb:app6' ]] }, [ 'view:3d', C ], { sub: 'menu.view.exag', items: [[ 'view:exag:1', C ], [ 'view:exag:1.5', C ], [ 'view:exag:2', C ], [ 'view:exag:3', C ], [ 'view:exag:5', C ]] }, { sub: 'menu.view.fly', items: [[ 'view:fly:0.6', C ], [ 'view:fly:6', C ], [ 'view:fly:10', C ], [ 'view:fly:15', C ]] }, [ 'view:altstalk', C ], '-',
-      [ 'layer:night', C ], [ 'layer:weather', C ], { sub: 'menu.view.weather', items: [[ 'wx:precip', C ], [ 'wx:cloud', C ], [ 'wx:wind', C ], [ 'wx:fronts', C ]] }, [ 'layer:landcover', C ], [ 'layer:nets', C ], [ 'layer:gnss', C ], [ 'layer:space', C ], [ 'layer:territories', C ], [ 'layer:ai', C ], [ 'layer:ranges', C ], '-',
+      [ 'layer:night', C ], [ 'layer:weather', C ], { sub: 'menu.view.weather', items: [[ 'wx:precip', C ], [ 'wx:cloud', C ], [ 'wx:wind', C ], [ 'wx:fronts', C ]] }, [ 'layer:landcover', C ], [ 'layer:nets', C ], [ 'layer:gnss', C ], [ 'layer:space', C ], [ 'layer:territories', C ], [ 'layer:roezones', C ], [ 'layer:ai', C ], [ 'layer:ranges', C ], '-',
       [ 'view:legend', C ], [ 'view:ares', C ], [ 'view:banner', C ], '-', [ 'act:ruler', 'act' ], [ 'act:sight', C ], [ 'act:track', 'act' ], [ 'act:labels', 'act' ], [ 'act:zoom_in', 'act' ], [ 'act:zoom_out', 'act' ]]],
     ['windows', [[ 'panel:oob', 'act', 'F6' ], [ 'panel:card', 'act', 'F2' ], [ 'panel:contacts', 'act', 'F3' ], [ 'panel:journal', 'act', 'F4' ], [ 'panel:ai', 'act', 'F5' ], '-',
       [ 'panel:table', 'act', 'F7' ], [ 'panel:todo', 'act', 'F8' ], [ 'panel:losses', 'act', 'F12' ], [ 'panel:space', 'act' ], [ 'panel:geo', 'act' ], [ 'panel:dbsheet', 'act', 'Ctrl+I' ], '-', [ 'panel:missions', 'act', 'F9' ], [ 'panel:plan', 'act' ], [ 'panel:objectives', 'act' ], [ 'panel:doctrine', 'act', 'F11' ], [ 'panel:why', 'act', 'F10' ]]],

@@ -85,10 +85,11 @@ Les fiches des unités adverses affichent leur règle sans permettre de la chang
 |---|---|
 | 1 | règle propre de l'unité pour ce milieu |
 | 2 | règle propre générale de l'unité |
-| 3 | règle de sa formation pour ce milieu, sinon de sa mission pour ce milieu |
-| 4 | règle générale de sa formation, sinon de sa mission |
-| 5 | règle du camp pour ce milieu |
-| 6 | règle générale du camp |
+| 3 | règle de la zone d'engagement du camp où se trouve le contact (6.1.8) |
+| 4 | règle de sa formation pour ce milieu, sinon de sa mission pour ce milieu |
+| 5 | règle générale de sa formation, sinon de sa mission |
+| 6 | règle du camp pour ce milieu |
+| 7 | règle générale du camp |
 
 Une unité qui appartient à la fois à une formation et à une mission prend donc le réglage de la formation. La règle d'une mission ne vaut que pour ses unités et tant que la mission est en cours ; une unité qui la rejoint en hérite, une unité qui la quitte la perd.
 **Valeurs** : règle du camp par défaut : « armes restreintes ».
@@ -189,5 +190,28 @@ Un scénario ne fixe au départ que certains de ces réglages (volume 4) :
 | Tactiques aériennes | `[[air_tactics]]` | 7.2 |
 | Logistique aérienne | `[[air_logistics]]`, et clés de la mission | 7.3, 6.8 |
 | Immersion automatique | `[[sub_reflex]]` | 7.4 |
+| Zones d'engagement | `[[roe_zone]]` : `side`, `roe`, `zone`, `name` facultatif | 7.7 |
 
 Les règles d'engagement du camp (« armes restreintes » au départ), celles des missions et des formations en tant que niveaux, et les règles par milieu de contact n'ont pas de clé : elles se règlent dans la fenêtre « Doctrine et ROE » une fois le scénario lancé. Dans l'éditeur de scénarios, le champ « ROE » d'une unité ou d'une formation propose « par défaut », « Libres », « Restreintes », « Tenues ».
+
+### 6.1.8 Les zones d'engagement
+
+Une zone d'engagement associe à une portion de la carte une règle (« Libres », « Restreintes », « Tenues ») valable pour les contacts qui s'y trouvent. Elle sert par exemple à interdire le tir au-dessus d'une ville, ou à libérer le feu dans un couloir de transit adverse sans lever les restrictions ailleurs.
+
+**Créer une zone.** Dans la rubrique « Zones d'engagement » de la fenêtre « Doctrine et ROE », choisissez la règle, puis « Tracer un cercle » (appuyez au centre et faites glisser jusqu'au rayon) ou « Tracer un polygone » (un clic par sommet, double-clic ou Entrée pour fermer, Retour arrière pour retirer le dernier point, Échap pour annuler). La zone apparaît dans la liste : les boutons de règle la modifient, ◎ centre la carte sur elle, ✕ la supprime. Un scénario peut aussi en fournir dès le départ (volume 4, 7.7).
+
+**Priorité.** La règle de la zone s'applique au contact qui s'y trouve, selon sa position estimée par votre camp. Elle l'emporte sur les règles du camp, des missions et des formations, mais jamais sur le réglage propre d'une unité (tableau de 6.1.3, rang 3). Là où plusieurs zones de votre camp se chevauchent, la plus restrictive s'applique : « Tenues », puis « Restreintes », puis « Libres ». Les zones valent pour le tir automatique et pour le tir direct ; un ordre d'attaque n'en tient pas compte.
+
+**Carte.** Les zones de votre camp sont tracées en tirets, en vert (« Libres »), ambre (« Restreintes ») ou rouge (« Tenues »), avec leur nom et leur règle. La couche s'active ou se masque par Affichage › « Zones d'engagement ».
+
+### 6.1.9 La posture par contact
+
+La posture est votre jugement sur un contact précis. Elle remplace sa classification dans la décision d'une unité d'ouvrir le feu d'elle-même :
+
+| Posture | Tir automatique |
+|---|---|
+| « Selon la classification » | règle d'engagement appliquée normalement (6.1.4) |
+| « Hostile » | engagé comme un contact identifié hostile : en armes libres ou restreintes, pas en armes tenues |
+| « Neutre », « Ami supposé », « À ignorer » | jamais engagé de lui-même |
+
+La posture se fixe dans la colonne « Posture » de la fenêtre Contacts, dans la fiche d'un contact identifié, ou par l'entrée « Posture » du menu du contact sur la carte. Elle apparaît sur le symbole : son cadre prend l'identité choisie (hostile, neutre, ami supposé) et l'étiquette porte une marque courte (HOS, NEU, AMI?, IGN). Elle vaut pour tout votre camp et s'efface d'elle-même quand le contact est perdu. Un ordre d'attaque engage le contact quelle que soit sa posture ; une unité neutre réelle n'est jamais engagée d'elle-même, même posée « Hostile ».

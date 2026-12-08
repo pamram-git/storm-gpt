@@ -240,7 +240,7 @@ What each state switches on or off, and what it changes for detection, is explai
 
 ### 6.8.1 Formations
 
-The scenario groups land units into **formations** (a company, for example). With the map zoomed out, a formation fits into one symbol; with the map zoomed in, you see its vehicles, circled when it is selected. Its common orders are given in its card (section 6.2.4); its behaviour on the ground is described in volume 2, chapter 4.
+The scenario groups land units into **formations** (a company, for example); you can also form your own groups (section 6.8.3). With the map zoomed out, a formation fits into one symbol; with the map zoomed in, you see its vehicles, circled when it is selected. Its common orders are given in its card (section 6.2.4); its behaviour on the ground is described in volume 2, chapter 4.
 
 ### 6.8.2 The formation view
 
@@ -261,3 +261,20 @@ Above the table, orders apply to the whole selection:
 :::conseil
 Select a force with the frame and keep the formation view open beside the map: you can follow its fuel, its rounds and its damage at a glance.
 :::
+
+### 6.8.3 Forming, changing and dissolving a group
+
+During the simulation, you can gather your units into **groups** commanded like a formation. A group takes only living units of your side and of one medium: aircraft, ships (surface or submarine) or land units.
+
+**Forming a group.** Select the units (frame, or Shift + click), the first one selected becoming the **leader**. The card of the selection shows a **Group** section: **Form a group (n)** asks for a name, then creates the group. If the selection mixes media, the section says so and offers nothing.
+
+**Commanding the group.** Once selected (a click on its symbol, or **F** from one of its units), the group takes the orders of a formation: a destination given on the map, **Stop**, the rules, the conduct (speed, heading, altitude, depth). Its card adds:
+
+- for ships, the **Formation on the way**: **Line abreast**, **Line ahead** or **Wedge**; for aircraft, the **Flight formation**: **Line abreast**, **Trail** or **Vic**. The group keeps this shape behind its leader on the way to its destination, 1 km between ships and 500 m between aircraft;
+- **Mission**: the list of your side's active missions, where choosing a mission assigns every unit of the group to it, and **Leave the mission**;
+- the list of units, the leader marked ★: the **★** button of another unit makes it the leader, the **✕** button takes it out of the group;
+- **Dissolve the group**, after confirmation: the units stay where they are, with their orders.
+
+**Adding units.** Select the group and the units to add (Shift + click), then, in the card of the selection, choose the group under **Add to** and click **Add**. A unit belongs to one group only: joining one takes it out of the other. **Take out of their group (n)** takes the selected units out of their group. The last member taken out dissolves the group.
+
+The scenario's formations are changed in the same way. Groups and their settings are recorded with the save.

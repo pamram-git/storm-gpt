@@ -18,8 +18,8 @@ Three rules matter to the designer:
 
 :::fiche [[mission]]
 **Role**: creates a mission for a side and assigns units to it.
-**Required keys**: `side`, `name`, `kind`; depending on the type: `zone`, `lead`, `fallback`, `from`, `to`, `load`.
-**Optional keys**: `units`, `alt`, `domains`, `delay_min`, `after`, `after_on`, `after_delay_min`, `take_units`, `cancel_with`, `coord`, `flight_size`, `min_launch`, `tot_min`, `auto_loadout`, `continuous`, `refuel`, `relief_pool`, `loadout`, `waypoints`, `repeat`.
+**Required keys**: `side`, `name`, `kind`; depending on the type: `zone` (or `axis`), `lead`, `fallback`, `from`, `to`, `load`, `count`, `start`, `destination`, `line`, `supported`.
+**Optional keys**: `units`, `alt`, `domains`, `depth_m`, `ratio`, `delay_min`, `after`, `after_on`, `after_delay_min`, `take_units`, `cancel_with`, `coord`, `objective`, `on_objective`, `flight_size`, `min_launch`, `tot_min`, `auto_loadout`, `continuous`, `refuel`, `relief_pool`, `loadout`, `waypoints`, `repeat`, `spacing_m`, `sweep`, `channel`, `channel_width_m`, `route`, `axis`, `speed_kt`, `loss_pct`, `escorts`, `start_min`, `end_min`.
 **Defaults**: `alt = 6000`; `domains` surface and land for a strike; no delay; links, planning and logistics: those of the side, or none.
 **Checks**: known type, zone and type-specific keys present, named units and missions existing and of the same side, positive values (6.9).
 **See also**: 2.8 (Missions tab), volume 2 (2.3, 2.4, 2.6, 3.6, 4.2), volume 3 (8.6).
@@ -35,7 +35,11 @@ Three rules matter to the designer:
 | `alt` | number | m | 6,000 | altitude of air missions |
 | `domains` | list | — | `["surface", "terre"]` | domains targeted by a strike |
 | `lead` | string | — | — | escort: escorted mission |
-| `fallback` | zone | — | — | delaying action: fallback zone |
+| `fallback` | zone | — | — | delaying action, screen: fallback zone |
+| `line` | two points [lat, lon] | ° | — | screen: line held |
+| `depth_m` | number | m | 2,000 | screen: depth watched on either side of the line |
+| `ratio` | number | — | 3 | screen: enemy contacts per unit that trigger the fall-back |
+| `supported` | string | — | — | fire support: mission supported |
 | `from`, `to` | strings | — | — | resupply: departure and arrival bases |
 | `load` | list of `{ weapon, count }` | — | — | resupply: load per rotation |
 | `repeat` | boolean | — | `false` | resupply: rotations until cancelled |
@@ -43,9 +47,14 @@ Three rules matter to the designer:
 | `after`, `after_on`, `after_delay_min`, `take_units` | 6.7 | — | — | chaining |
 | `cancel_with` | string | — | — | linked cancellation |
 | `coord` | string | — | — | coordination group |
+| `objective`, `on_objective` | 6.7.3 | — | — | objective the mission works towards |
 | `flight_size`, `min_launch`, `tot_min` | 6.3.3 | — | — | launch planning |
+| `axis`, `speed_kt`, `start_min`, `end_min` | 6.3.4 | — | — | electronic support: axis, speed, jammers on, end |
 | `auto_loadout`, `continuous`, `refuel`, `relief_pool`, `loadout` | 6.8 | — | side setting | air logistics of the mission |
 | `waypoints` | array of points (6.4) | — | generated plan | flight plan |
+| `count`, `spacing_m` | 6.6.1 | —, m | —, 150 | mine laying: number of mines, spacing |
+| `sweep`, `channel`, `channel_width_m` | 6.6.2 | —, °, m | `false` | mine clearance: sweeping, channel to search |
+| `start`, `destination`, `route`, `speed_kt`, `loss_pct`, `escorts` | 6.6.3 | °, knots, % | —, —, none, 10, 50, none | convoy |
 
 Note that the altitude of a mission is written `alt`, not `alt_m` as for a unit or a waypoint.
 
@@ -60,19 +69,25 @@ Note that the altitude of a mission is written `alt`, not `alt_m` as for a unit 
 | `suppression`, `sead` | suppression of enemy air defences | required | `alt` |
 | `guet-aerien`, `guet-aérien`, `aew` | airborne early warning (racetrack of the early warning aircraft) | required | `alt` |
 | `ravitailleur`, `ravitaillement-en-vol`, `tanker`, `aar` | air-to-air refuelling (racetrack of the tanker) | required | `alt` |
+| `soutien-electronique`, `soutien-électronique`, `ew-support`, `ews` | electronic support (jamming racetrack) | `zone` or `axis` | `alt`, `axis`, `speed_kt`, `start_min`, `end_min` |
 | `reconnaissance`, `recon` | reconnaissance | required | — |
 | `patrouille-navale` | surface patrol | required | — |
 | `anti-sous-marine`, `asw` | anti-submarine patrol | required | — |
 | `attaque`, `attack` | land attack | required | — |
 | `defense`, `défense`, `defend` | land defence | required | — |
 | `freinage`, `delay` | delaying action | required | `fallback` (required) |
+| `couverture`, `screen` | screen on a line | none | `line`, `fallback` (required), `depth_m`, `ratio` |
+| `soutien`, `appui`, `support` | fire support of another mission by artillery | none | `supported` (required) |
 | `ravitaillement`, `resupply` | resupply of a base by air | none | `from`, `to`, `load`, `repeat` |
+| `minage`, `mine-laying` | laying of a minefield | required | `count` (required), `spacing_m` |
+| `deminage`, `déminage`, `mine-clearance`, `mcm` | search of a zone or a channel | required, or `channel` | `sweep`, `channel`, `channel_width_m` |
+| `convoi`, `convoyage`, `convoy` | convoy from one point to another | none | `start`, `destination` (required), `route`, `speed_kt`, `loss_pct`, `escorts` |
 
 The editor writes the French form; it displays an English form read from a file under its French name, and keeps it as it is as long as the type is not changed.
 
 **Domains of a strike.** `domains` lists the domains of the targets: `air`, `surface`, `sous-marin` (or `subsurface`), `terre` (or `land`). Without the key, a strike targets surface and land. The editor only offers surface and land.
 
-**The escort** has no zone: it follows the mission designated by `lead`, which must be written **before** it in the file.
+**The escort** has no zone: it follows the mission designated by `lead`, which must be written **before** it in the file. Likewise, the mission named by a fire support's `supported` must be written before it.
 
 ### 6.2.2 The delay: `delay_min`
 
@@ -177,6 +192,40 @@ With `tot_min`, each aircraft takes off at the time calculated backwards from it
 The loader does not compare `min_launch` with the number of units of the mission: a threshold greater than the number of assigned aircraft prevents the mission from ever leaving. The editor reports it; the file does not.
 :::
 
+### 6.3.4 Electronic support
+
+An **electronic support** places jamming aircraft on a racetrack, across its zone or along an axis, and switches their radar and communications jammers on (volume 2, 2.3.2). It has a **station**: its waypoints can redraw it (6.4), and it can be kept as a **continuous patrol** (6.8).
+
+| Key | Type | Unit | Default | Role |
+|---|---|---|---|---|
+| `axis` | two points `[lat, lon]` | degrees | — | axis of the racetrack, instead of `zone`; 10 km at least |
+| `speed_kt` | number | kt | patrol speed | speed on the racetrack |
+| `start_min` | number | min | — | jammers on, in minutes after the start |
+| `end_min` | number | min | — | end of the mission, in minutes after the start |
+
+Without `start_min`, the jammers go on when a linked mission is under way: a mission of the same coordination group (`coord`, 6.7) or linked by `cancel_with` either way; with no linked mission, as soon as the aircraft reaches the racetrack. Without `end_min`, the mission ends when all its linked missions are over, or when it is cancelled. These four keys on another mission type make the loading fail.
+
+```toml
+# (extract)
+[[mission]]
+side = "blue"
+name = "North axis jamming"
+kind = "soutien-electronique"
+axis = [[44.90, 33.20], [44.90, 33.90]]
+alt = 9000
+speed_kt = 300
+coord = "North raid"
+units = ["Growler 1"]
+
+[[mission]]
+side = "blue"
+name = "North strike"
+kind = "frappe"
+zone = { lat = 44.616, lon = 33.525, radius_km = 10 }
+coord = "North raid"
+units = ["Fencer 1", "Fencer 2"]
+```
+
 ## 6.4 Waypoints: `[[mission.waypoints]]`
 
 Waypoints redraw the **flight plan** of an air mission. Without them, the engine generates the plan: departure from the base, direct transit, target (centre of the zone) or station, return. With them, you impose a route: bypassing a defence, initial point before the attack, egress over the sea.
@@ -276,6 +325,8 @@ repeat = true
 | defence | the units defend the zone | volume 2, 4.2 |
 | delaying action | the units delay the enemy in the zone, then fall back towards the centre of the fallback zone (`fallback`) | volume 2, 4.2 |
 | reconnaissance | the units reconnoitre the zone; a reconnaissance aircraft can be given waypoints | volume 2, 2.3 and 4.2 |
+| screen | the ground units hold posts along the line, report contacts and fall back to `fallback` when the local balance of forces turns bad | volume 1, 9.1.1 |
+| fire support | the artillery fires first for the units of the mission supported, then for the side's other ground units, within the rules of engagement in force | volume 1, 9.1.1 |
 
 The fallback zone of a delaying action is written like a zone, but only its centre counts:
 
@@ -288,6 +339,87 @@ kind = "freinage"
 zone = { lat = 54.35, lon = 22.70, radius_km = 8 }
 fallback = { lat = 54.45, lon = 22.40 }
 units = ["Leopard 1", "Leopard 2"]
+```
+
+A screen and the fire support of a defence:
+
+```toml
+# (extract)
+[[mission]]
+side = "blue"
+name = "Defence of Gołdap"
+kind = "defense"
+zone = { lat = 54.31, lon = 22.30, radius_km = 3 }
+units = ["Leopard 1", "Leopard 2"]
+
+[[mission]]
+side = "blue"
+name = "North screen"
+kind = "couverture"
+line = [[54.40, 22.15], [54.40, 22.45]]
+fallback = { lat = 54.33, lon = 22.30 }
+depth_m = 3000
+ratio = 3
+units = ["Rosomak 1", "Rosomak 2", "Rosomak 3"]
+
+[[mission]]
+side = "blue"
+name = "Gołdap support"
+kind = "soutien"
+supported = "Defence of Gołdap"
+units = ["Krab 1", "Krab 2"]
+```
+
+The units of a screen must be ground units, those of a fire support must carry field artillery or a rocket launcher (an indirect-fire weapon reaching 100 km at most). A screen has no `zone`; nor has a fire support.
+
+### 6.6.1 Mine laying
+
+The layers of the mission (ships, submarines or aircraft carrying mines) share a field of `count` mines (1 to 10,000) laid in the zone, one every `spacing_m` metres (50 to 2,000; 150 by default). The mission succeeds once the field is laid, and fails when all its layers have finished short of it (mines spent, unsuitable floor, layers lost). See volume 2, 3.5.8.
+
+```toml
+# (extract)
+[[mission]]
+side = "red"
+name = "Strait barrier"
+kind = "minage"
+zone = { lat = 55.10, lon = 18.20, radius_km = 2 }
+count = 24
+spacing_m = 200
+units = ["Layer 1", "Layer 2"]
+```
+
+### 6.6.2 Mine clearance
+
+The minehunters of the mission search the zone lane after lane, hunting (by default) or sweeping (`sweep = true`), then neutralise the known mines left in it. Instead of a zone, a **channel** is described by its centre line (`channel`, at least two [lat, lon] points) and its width (`channel_width_m`, 100 to 20,000 m); a zone and a channel exclude each other. The mission succeeds once the zone (or the channel) is searched and no known mine is left in it. See volume 2, 3.5.8.
+
+```toml
+# (extract)
+[[mission]]
+side = "blue"
+name = "Approach channel"
+kind = "deminage"
+channel = [[54.60, 18.70], [54.75, 18.90]]
+channel_width_m = 800
+units = ["Hunter 1", "Hunter 2"]
+```
+
+### 6.6.3 Convoy
+
+The ships of the mission gather at the `start` point, then sail to `destination` through the points of `route` (optional, [lat, lon]) at the common speed `speed_kt` (1 to 40 knots, 10 by default; lower if a ship is slower). The escorts are the units listed in `escorts`, which must also be in `units`; without `escorts`, they are the armed ships carrying no cargo. The mission succeeds once the convoy ships still afloat have arrived, and fails as soon as the share of ships lost exceeds `loss_pct` (0 to 100; 50 by default). See volume 2, 3.6.4.
+
+```toml
+# (extract)
+[[mission]]
+side = "blue"
+name = "Gdynia convoy"
+kind = "convoi"
+start = { lat = 55.40, lon = 16.80 }
+destination = { lat = 54.55, lon = 18.60 }
+route = [[55.20, 17.60]]
+speed_kt = 12
+loss_pct = 34
+units = ["Freighter 1", "Freighter 2", "Freighter 3", "Frigate 1"]
+escorts = ["Frigate 1"]
 ```
 
 ## 6.7 Chaining and coordination
@@ -370,6 +502,29 @@ name = "Raid nord"
 tot_min = 75
 ```
 
+### 6.7.3 The objective of a mission
+
+| Key | Type | Default | Role |
+|---|---|---|---|
+| `objective` | string | — | name of an objective (`[[objective]]`, chapter 10) of the same side that the mission works towards |
+| `on_objective` | string | `continue` | what the mission does once the objective is decided: `continue` (`continuer`) it goes on; `stop` (`arreter`, `arrêter`) it stops |
+
+An attached mission is listed under its objective in the Missions and objectives window. With `on_objective = "stop"`, it ends as soon as the objective is decided: **done** if it is achieved, **cancelled** if it failed; its aircraft go home, its other units stop, and the log records it. A **hold** or **deny** objective is achieved once it has held for one hour without a break; any objective of a phase already passed counts as achieved; **protect** fails only when a protected unit is lost and is achieved only when its phase is passed. A mission done on its objective fires the chains that wait for it (6.7.1).
+
+The objective is looked up by its name among those of the mission's side; an unknown name, an unknown value of `on_objective`, or `on_objective` without `objective` makes the loading fail.
+
+```toml
+[[mission]]
+side = "red"
+name = "Balayage du couloir"
+kind = "balayage"
+zone = { lat = 54.2, lon = 22.9, radius_km = 40 }
+objective = "Prendre le couloir de Suwałki"
+on_objective = "stop"
+```
+
+The missions the AI creates during the simulation attach themselves to the objective of their side nearest to their zone (within 30 km of its edge) and go on once the objective is decided.
+
 ## 6.8 The air logistics of a mission
 
 Five keys set, for a single mission, the air logistics behaviours that the side sets through `[[air_logistics]]` (7.3). A missing key lets the side's setting apply; a key that is present overrides it, including against the doctrine of an AI side (volume 3, 8.5.6).
@@ -409,7 +564,26 @@ All mission messages begin with `mission` followed by the name of the mission.
 | `mission …: unknown kind "…"` | unknown type (see 6.2.1) |
 | `mission …: zone needed` | zone missing for a type that requires it |
 | `mission …: lead must name an earlier mission` | escort without `lead`, or escorted mission written further down or non-existent |
-| `mission …: fallback needed` | delaying action without a fallback zone |
+| `mission …: fallback needed` | delaying action or screen without a fallback zone |
+| `mission …: count needed (mines of the field)`, `mission …: count … (1 to 10000)` | mine laying without a number of mines, or a number out of bounds |
+| `mission …: spacing_m … (50 to 2000)` | spacing out of bounds |
+| `mission …: a zone or a channel, not both`, `mission …: a channel needs at least 2 points [lat, lon]`, `mission …: channel_width_m needed`, `mission …: channel_width_m … (100 to 20000)` | mine clearance channel badly described |
+| `mission …: start needed`, `mission …: destination needed` | convoy without a gathering point or a destination |
+| `mission …: speed_kt … (1 to 40)`, `mission …: loss_pct … (0 to 100)`, `mission …: route point … outside the globe` | convoy: speed, threshold or itinerary point out of bounds |
+| `mission …: escort "…" is not a unit of the mission` | escort missing from `units` |
+| `mission …: keys of another kind of mission (…)` | key of another kind of naval mission |
+| `mission …: air keys and waypoints are not for a naval mission` | air logistics or waypoints on a naval mission |
+| `mission …: line needs 2 points [lat, lon] (… given)` | screen without a line, or a line without exactly two points |
+| `mission …: a screen holds a line …, not a zone` | screen with a `zone` |
+| `mission …: screen: line of … km (0.2 to 100 km)` | screen line too short or too long |
+| `mission …: depth_m …`, `mission …: ratio …` | depth outside 0 to 20,000 m, ratio outside 0.5 to 20 |
+| `mission …: line, depth_m and ratio are for a screen (couverture)` | screen key on another type |
+| `mission …: supported needed …`, `mission …: supported must name an earlier mission` | fire support without a mission supported, or a mission written further down or missing |
+| `mission …: support: mission … is a support mission itself` | fire support of another fire support |
+| `mission …: supported is for a fire support (soutien)` | `supported` on another type |
+| `mission …: unit "…" is not a ground unit` | non-ground unit in a screen |
+| `mission …: unit "…" carries no field or rocket artillery` | unit without artillery in a fire support |
+| `mission …: fallback is for a delaying action (freinage) and a screen (couverture)` | `fallback` on another type |
 | `mission …: from needed`, `mission …: to needed` | resupply without a departure or arrival base |
 | `mission …: no air base named "…"` | unknown resupply base |
 | `mission …: the two bases are the same` | identical (or coinciding) departure and arrival bases |
@@ -432,5 +606,10 @@ All mission messages begin with `mission` followed by the name of the mission.
 | `mission …: waypoint speed and altitude must be positive` | zero or negative speed, negative altitude |
 | `mission …: transit points come before the station and egress points` | order of the points |
 | `mission …: at most 30 waypoints` | plan too long |
+| `mission …: zone or axis needed`, `… a zone or an axis, not both` | electronic support with neither a zone nor an axis, or with both |
+| `mission …: axis takes two [lat, lon] points (… given)`, `… axis point … outside the globe`, `… the axis must be at least 10 km long` | malformed axis |
+| `mission …: speed_kt … (more than 0)`, `… start_min … (0 or more)`, `… end_min must come after start_min` | invalid speed or times |
+| `mission …: axis, start_min and end_min are for electronic support missions (soutien-electronique)` | electronic support key on another type |
+| `mission …: speed_kt is for convoy (convoi) and electronic support missions (soutien-electronique)` | `speed_kt` on a type other than the convoy or the electronic support |
 
 For links and planning, the name of the mission can appear twice in the message (`mission Frappe: mission Frappe: the chain loops back to it`): the first comes from the loader, the second from the engine.

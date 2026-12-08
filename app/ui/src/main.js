@@ -233,7 +233,7 @@ function decode(buf) {
     for (let i = 0; i < nc; i++, o += size) {
       const pl = v.getUint32(o + 4, true);
       const c = { contact: v.getUint32(o, true), platform: pl === 0xffffffff ? null : pl, domain: v.getUint8(o + 8),
-        cls: v.getUint8(o + 9), by: v.getUint8(o + 10), passive: (v.getUint8(o + 11) & 1) === 1, iff: (v.getUint8(o + 11) & 2) === 2, neutral: (v.getUint8(o + 11) & 4) === 4, lat: v.getFloat32(o + 12, true), lon: v.getFloat32(o + 16, true),
+        cls: v.getUint8(o + 9), by: v.getUint8(o + 10), passive: (v.getUint8(o + 11) & 1) === 1, iff: (v.getUint8(o + 11) & 2) === 2, neutral: (v.getUint8(o + 11) & 4) === 4, posture: POSTURES[(v.getUint8(o + 11) >> 3) & 7] || null, lat: v.getFloat32(o + 12, true), lon: v.getFloat32(o + 16, true),
         alt: v.getFloat32(o + 20, true), spd: v.getFloat32(o + 24, true), hdg: v.getUint16(o + 28, true) / 100,
         age: v.getUint16(o + 30, true), error: v.getFloat32(o + 32, true) };
       // Version 3: last bearing (observer, bearing, length of the line).
@@ -564,6 +564,12 @@ const DOM_NAME = { Air: 'dom.air', Surface: 'dom.surface', Subsurface: 'dom.subs
 /** Age of a contact: "45 s" or "3 min". */
 const fmtAge = (a) => (a < 120 ? t('unit.s', a) : t('unit.min', Math.round(a / 60)));
 
+/** F-34: postures of the frame's contact flags (bits 3 to 5), and the APP-6 identity letter each
+ *  gives the symbol (assumed friend A, neutral N, hostile H; an ignored contact keeps its own). */
+const POSTURES = [null, 'hostile', 'neutral', 'friend', 'ignore'];
+const POSTURE_ID = { hostile: 'H', neutral: 'N', friend: 'A' };
+const withIdentity = (s, l) => (s && s.length > 2 && l ? `${s[0]}${l}${s.slice(2)}` : s);
+
 /** The neutral version of a symbol code (point 26.33): identity letter N. */
 const neutralSidc = (s) => (s && s.length > 2 ? `${s[0]}N${s.slice(2)}` : s);
 
@@ -577,6 +583,8 @@ function contactIcon(c) {
     const m = pm ? { domain: pm.domain, sidc: pm.sidc_hostile, side: s } : { domain: DOM_BITS[c.domain] || 'Surface', sidc: DOM_SIDC[c.domain] || '', side: s };
     return ntdsKey(m);
   }
+  // F-34: the player's posture sets the frame's identity.
+  if (c.posture && POSTURE_ID[c.posture]) return withIdentity(c.cls === 0 || !c.domain ? 'SUZP------' : pm ? pm.sidc_hostile : (DOM_SIDC[c.domain] || 'SUZP------'), POSTURE_ID[c.posture]);
   if (c.cls === 0 || !c.domain) return 'SUZP------';
   // Point 26.33: an identified neutral in the neutral frame.
   if (c.neutral && pm) return neutralSidc(pm.sidc_hostile);
@@ -601,7 +609,7 @@ function contactFeatures(f) {
       lines.push({ type: 'Feature', properties: { contact: c.contact, stale: Math.min(1, c.age / 600) }, geometry: { type: 'LineString', coordinates: line } });
     }
     const pm = c.platform != null && SIM.info && SIM.info.platforms ? SIM.info.platforms[c.platform] : null;
-    const label = `C${c.contact}${pm ? ' ' + pm.name : ''}${c.passive ? ` (${t('contact.bearing_only')})` : ''}${c.age > 30 ? ` (${fmtAge(c.age)})` : ''}`;
+    const label = `C${c.contact}${pm ? ' ' + pm.name : ''}${c.posture ? ` [${t(`posture.short.${c.posture}`)}]` : ''}${c.passive ? ` (${t('contact.bearing_only')})` : ''}${c.age > 30 ? ` (${fmtAge(c.age)})` : ''}`;
     const up = c.domain === 1 && !c.passive && airborne3d(c.alt) ? 1 : 0;
     pts.push({ type: 'Feature', id: c.contact, properties: { contact: c.contact, s: contactIcon(c), n: label, hdg: c.hdg, spd: Math.round(c.spd * 3.6), up, alt: c.alt, side: c.neutral ? 2 : 1,
       stale: Math.min(1, c.age / 600) + (c.passive ? 0.5 : 0) }, geometry: { type: 'Point', coordinates: [c.lon, c.lat] } });
@@ -857,6 +865,98 @@ const LOADER = {
 };
 LOADER.begin('');
 
+// ---- Replay (lot V0d, F-05 and F-141) ----------------------------------------------------------
+// A copy of the simulation replayed from its start (or from the save it was loaded from) up to the
+// moment the replay was opened, drawn on the map in place of the live picture: play, pause,
+// speed, jump to an instant, Ares view or the view of one side. The running simulation is paused
+// and receives no order while the replay is open; closing the replay gives the map back.
+const REPLAY = {
+  on: false, st: null, el: null, poll: null, dragging: false,
+  async open() {
+    if (this.on) return;
+    try {
+      const ch = new tauri.core.Channel();
+      ch.onmessage = (buf) => { if (REPLAY.on) SIM.latest = buf; };
+      const st = await tauri.core.invoke('replay_open', { channel: ch });
+      this.on = true; this.st = st;
+      this.bar();
+      this.poll = setInterval(() => this.refresh(), 250);
+      const al = document.getElementById('alert'); al.textContent = t('replay.opened'); setTimeout(() => { al.textContent = ''; }, 5000);
+    } catch (e) { report('replay', e); window.alert(`${t('replay.failed')} ${e}`); }
+  },
+  async close() {
+    if (!this.on) return;
+    this.on = false;
+    clearInterval(this.poll);
+    if (this.el) this.el.hidden = true;
+    await tauri.core.invoke('replay_close').catch(() => {});
+    // The live picture comes back at the next frame of the engine.
+    SIM.latest = SIM.lastBuf = null;
+  },
+  ctl(args) { return tauri.core.invoke('replay_control', args).catch((e) => report('replay', e)); },
+  toggle() { if (this.st) this.ctl({ play: !this.st.playing }); },
+  step(dir) {
+    if (!this.st) return;
+    const sp = this.st.speeds, i = Math.max(0, sp.indexOf(this.st.speed));
+    this.ctl({ speed: sp[Math.max(0, Math.min(sp.length - 1, i + dir))] });
+  },
+  speedLabel(v) { return v >= 60 ? `×${v / 60} min/s` : `×${v}`; },
+  bar() {
+    if (!this.el) {
+      this.el = document.createElement('div');
+      this.el.id = 'replaybar';
+      document.body.appendChild(this.el);
+    }
+    const st = this.st;
+    this.el.innerHTML = `<b>${esc(t('replay.title'))}</b>
+      <button class="mini" data-a="start" title="${esc(t('replay.to_start'))}">⏮</button>
+      <button class="mini" data-a="play" title="${esc(t('replay.play'))}">▶</button>
+      <select data-a="speed" title="${esc(t('replay.speed'))}">${st.speeds.map((v) => `<option value="${v}">${esc(this.speedLabel(v))}</option>`).join('')}</select>
+      <input type="range" data-a="seek" min="${st.start}" max="${st.end}" step="100" value="${st.tick}" title="${esc(t('replay.seek'))}">
+      <span class="rt" data-a="time"></span>
+      <select data-a="view" title="${esc(t('replay.view'))}"><option value="ares">${esc(t('replay.view_ares'))}</option><option value="blue">${esc(t('replay.view_blue'))}</option><option value="red">${esc(t('replay.view_red'))}</option></select>
+      <span class="rs" data-a="status"></span>
+      <button class="mini" data-a="close" title="${esc(t('replay.close'))}">✕</button>`;
+    this.el.hidden = false;
+    const q = (a) => this.el.querySelector(`[data-a="${a}"]`);
+    q('start').onclick = () => this.ctl({ seek: st.start });
+    q('play').onclick = () => this.toggle();
+    q('speed').value = String(st.speed);
+    q('speed').onchange = (e) => this.ctl({ speed: Number(e.target.value) });
+    const seek = q('seek');
+    seek.oninput = () => { this.dragging = true; q('time').textContent = this.timeText(Number(seek.value)); };
+    seek.onchange = () => { this.dragging = false; this.ctl({ seek: Number(seek.value) }); };
+    q('view').value = st.view;
+    q('view').onchange = (e) => this.ctl({ view: e.target.value });
+    q('close').onclick = () => this.close();
+    this.refresh();
+  },
+  timeText(tick) { return `${fmtClock(tick)} / ${fmtClock(this.st.end)}`; },
+  async refresh() {
+    if (!this.on || !this.el) return;
+    const st = await tauri.core.invoke('replay_state').catch(() => null);
+    if (!st || !this.on) return;
+    if (!st.open) { this.close(); return; }
+    this.st = st;
+    const q = (a) => this.el.querySelector(`[data-a="${a}"]`);
+    q('play').textContent = st.playing ? '❚❚' : '▶';
+    if (!this.dragging) { q('seek').value = String(st.busy ? st.target : st.tick); q('time').textContent = this.timeText(st.tick); }
+    if (document.activeElement !== q('speed')) q('speed').value = String(st.speed);
+    const notes = [];
+    if (st.busy) notes.push(t('replay.computing', fmtClock(st.target)));
+    if (!st.from_start) notes.push(t('replay.from_save'));
+    if (st.error) notes.push(st.error);
+    q('status').textContent = notes.join(' · ');
+    q('status').title = t('replay.seed', String(st.seed));
+  },
+  /** The time block of the bar shows the replay's speed. */
+  time(f) {
+    if (!this.st) return;
+    document.getElementById('level').textContent = this.speedLabel(this.st.speed);
+    document.getElementById('held').textContent = t('replay.badge');
+  },
+};
+
 async function startSim(map) {
   // Frames the map actually draws per second (all causes: pictures, panning, zoom).
   let renders = 0;
@@ -872,7 +972,8 @@ async function startSim(map) {
   for (const u of info.units) SIM.meta.set(u.id, u);
   setFormations(info);
   const ch = new tauri.core.Channel();
-  ch.onmessage = (buf) => { SIM.latest = buf; };
+  // Lot V0d: while the replay is on the map, the live frames wait (the simulation is paused).
+  ch.onmessage = (buf) => { if (!REPLAY.on) SIM.latest = buf; };
   await tauri.core.invoke('sim_subscribe', { channel: ch });
   startAlerts();
   // The picture goes once the first image of the world is on the map (6 s at most).
@@ -894,7 +995,7 @@ async function startSim(map) {
       const f = decode(SIM.latest instanceof ArrayBuffer ? SIM.latest : new Uint8Array(SIM.latest).buffer);
       SIM.latest = null;
       SIM.frame = f;
-      if (!replay) { checkStops(f); checkUntil(f); checkEnd(); }
+      if (!replay && !REPLAY.on) { checkStops(f); checkUntil(f); checkEnd(); }
       for (const [seq, t0] of SIM.sent) {
         if (f.lastSeq >= seq) { SIM.latency = performance.now() - t0; SIM.sent.delete(seq); }
       }
@@ -933,6 +1034,7 @@ async function startSim(map) {
         if (pos.length) map.jumpTo({ center: [pos.reduce((a, u) => a + u.lon, 0) / pos.length, pos.reduce((a, u) => a + u.lat, 0) / pos.length] }); else KBD.track = false; }
       map.triggerRepaint();
       showTime(f);
+      if (REPLAY.on) REPLAY.time(f);
       const dt = performance.now() - now0;
       SIM.drawMs = SIM.drawMs == null ? dt : 0.9 * SIM.drawMs + 0.1 * dt;
     }
@@ -947,9 +1049,10 @@ async function startSim(map) {
   requestAnimationFrame(tick);
 
   const control = (args) => tauri.core.invoke('sim_control', args).catch((e) => report('control', e));
-  document.getElementById('play').onclick = () => control({ paused: !(SIM.frame && SIM.frame.paused) });
-  document.getElementById('slower').onclick = () => SIM.frame && control({ level: Math.max(0, SIM.frame.level - 1) });
-  document.getElementById('faster').onclick = () => SIM.frame && control({ level: Math.min(SIM.levels.length - 1, SIM.frame.level + 1) });
+  // Lot V0d: during the replay, the time controls drive the replay (play, speed).
+  document.getElementById('play').onclick = () => (REPLAY.on ? REPLAY.toggle() : control({ paused: !(SIM.frame && SIM.frame.paused) }));
+  document.getElementById('slower').onclick = () => (REPLAY.on ? REPLAY.step(-1) : SIM.frame && control({ level: Math.max(0, SIM.frame.level - 1) }));
+  document.getElementById('faster').onclick = () => (REPLAY.on ? REPLAY.step(1) : SIM.frame && control({ level: Math.min(SIM.levels.length - 1, SIM.frame.level + 1) }));
   // Save and load (lot P2, end-of-lot demonstration): STORMSAV files in Documents\STORM\sauvegardes.
   const flash = (t) => { const el = document.getElementById('alert'); el.textContent = t; setTimeout(() => { el.textContent = ''; }, 4000); };
   document.getElementById('save').onclick = async () => {
@@ -1168,7 +1271,7 @@ async function startSim(map) {
     const by = SENSOR_KEYS.filter((_, i) => c.by & (1 << i)).map((k) => t(k)).join(', ') || t('contact.no_sensor');
     const deg = (x) => String(Math.round(x || 0) % 360).padStart(3, '0');
     const err = fmtDist(c.error);
-    cpop.setLngLat(e.lngLat).setHTML(`<b>${t('contact.title', c.contact)}</b> — ${CLASS_KEYS[c.cls] ? t(CLASS_KEYS[c.cls]) : ''}${pm ? ' : ' + pm.name : c.domain ? ' : ' + (DOMAIN_KEYS[c.domain] ? t(DOMAIN_KEYS[c.domain]) : '') : ''}${c.iff && c.cls < 2 ? ` · ${t('contact.iff_hostile')}` : ''}${c.neutral ? ` · ${t('side.neutral')}` : ''}`
+    cpop.setLngLat(e.lngLat).setHTML(`<b>${t('contact.title', c.contact)}</b> — ${CLASS_KEYS[c.cls] ? t(CLASS_KEYS[c.cls]) : ''}${pm ? ' : ' + pm.name : c.domain ? ' : ' + (DOMAIN_KEYS[c.domain] ? t(DOMAIN_KEYS[c.domain]) : '') : ''}${c.iff && c.cls < 2 ? ` · ${t('contact.iff_hostile')}` : ''}${c.neutral ? ` · ${t('side.neutral')}` : ''}${c.posture ? ` · ${t(`posture.${c.posture}`)}` : ''}`
       + (c.passive ? `<br>${t('contact.passive', deg(c.brg))}` : `<br>${t('contact.track', err, fmtSpd(c.spd || 0, c.domain === 8), deg(c.hdg))}`)
       + `<br>${by}${c.age > 0 ? ` · ${t('contact.seen', fmtAge(c.age))}` : ''}`).addTo(map);
   });
@@ -1184,6 +1287,7 @@ async function startSim(map) {
   startBases(map);
   startGnss();
   refreshTerritories();
+  refreshRoeZones();
   startSpace();
   startAi();
   startOcean(map);
@@ -1684,6 +1788,67 @@ function setTerritories(on) {
   refreshTerritories();
 }
 
+// ---- Zones of engagement (F-34): rules of the player's side by zone, shown on demand ----------
+const RZONE = { on: (() => { try { return localStorage.getItem('storm.roezones') !== '0'; } catch { return true; } })(), data: [], timer: null };
+// Free green, tight amber, hold red.
+const RZONE_COL = { 'roe.free': '#6fbf73', 'roe.tight': '#e0b04a', 'roe.hold': '#d9534f' };
+
+function drawRoeZones() {
+  const map = SIM.map;
+  if (!map || !map.getSource) return;
+  const zs = RZONE.on ? RZONE.data || [] : [];
+  const feats = zs.map((z) => {
+    const coords = z.polygon && z.polygon.length >= 3 ? [[...z.polygon.map(([la, lo]) => [lo, la]), [z.polygon[0][1], z.polygon[0][0]]]] : [ring(z.lon, z.lat, z.radius_km * 1000)];
+    return { type: 'Feature', properties: { c: RZONE_COL[z.roe] || '#8b9097', t: `${z.name || t('rz.zone_n', z.id)} · ${t(z.roe)}` }, geometry: { type: 'Polygon', coordinates: coords } };
+  });
+  const fc = { type: 'FeatureCollection', features: feats };
+  try {
+    if (!map.getSource('roe_zones')) {
+      map.addSource('roe_zones', { type: 'geojson', data: fc });
+      const before = map.getLayer('selected') ? 'selected' : undefined;
+      map.addLayer({ id: 'roe_zones_fill', type: 'fill', source: 'roe_zones', paint: { 'fill-color': ['get', 'c'], 'fill-opacity': 0.08 } }, before);
+      map.addLayer({ id: 'roe_zones_line', type: 'line', source: 'roe_zones', paint: { 'line-color': ['get', 'c'], 'line-width': 1.5, 'line-opacity': 0.85, 'line-dasharray': [6, 3] } }, before);
+      map.addLayer({ id: 'roe_zones_label', type: 'symbol', source: 'roe_zones', layout: { 'text-field': ['get', 't'], 'text-size': 11, 'symbol-placement': 'line', 'text-font': ['Noto Sans Regular'] },
+        paint: { 'text-color': ['get', 'c'], 'text-halo-color': '#16181b', 'text-halo-width': 1 } }, before);
+    } else map.getSource('roe_zones').setData(fc);
+  } catch { /* style being replaced: redrawn at the next refresh */ }
+}
+
+/** Zones of engagement fetched every 3 s while the layer is on. */
+function refreshRoeZones() {
+  clearTimeout(RZONE.timer);
+  if (!RZONE.on || !tauri) { drawRoeZones(); return; }
+  tauri.core.invoke('sim_roe_zones').then((d) => { RZONE.data = d || []; drawRoeZones(); }).catch((e) => report('roe_zones', e))
+    .finally(() => { RZONE.timer = setTimeout(refreshRoeZones, 3000); });
+}
+
+function setRoeZones(on) {
+  RZONE.on = on;
+  try { localStorage.setItem('storm.roezones', on ? '1' : '0'); } catch { /* storage unavailable */ }
+  MENUBAR.check('layer:roezones', on);
+  refreshRoeZones();
+}
+
+/** F-34: the Doctrine window asks for a zone of engagement drawn on the map (circle or polygon). */
+function startDrawRoeZone(map, spec) {
+  cancelDraw();
+  if (spec.shape === 'polygon') {
+    PLANS.draw = { roez: spec, path: [], closed: true };
+    map.doubleClickZoom.disable();
+    map.getCanvas().style.cursor = 'crosshair';
+    notice(t('ed.pick_polygon'));
+    return;
+  }
+  PLANS.draw = { roez: spec };
+  map.getCanvas().style.cursor = 'crosshair';
+  notice(t('rz.draw_circle'));
+}
+
+function sendRoeZone(spec, shape) {
+  tauri.core.invoke('sim_roe_zone_set', { seq: ++SIM.seq, id: spec.id ?? null, level: spec.level || 'hold', ...shape })
+    .then(() => { notice(t('rz.created')); if (!RZONE.on) setRoeZones(true); else setTimeout(refreshRoeZones, 300); }).catch((err) => report('roe_zone', err));
+}
+
 function refreshGnss() {
   clearTimeout(GNSS.timer);
   if (!GNSS.on || !tauri) { drawGnss(null); return; }
@@ -1978,6 +2143,15 @@ function drawAi(v) {
 // ---- The player's missions on the map, and drawing a new one (lot P9.4) ----------------------
 const PLANS = { timer: null, draw: null };
 
+/** Requirement F-30: progress of a naval mission (mines laid, lanes searched, ships of a convoy). */
+function navText(m) {
+  const p = m.naval;
+  if (!p) return '';
+  if (m.kind === 'mk.mine_lay') return t('nav.laid', p.laid, p.count);
+  if (m.kind === 'mk.convoy') return t('nav.convoy', p.ships - p.lost, p.ships, p.lost);
+  return t('nav.lanes', p.lanes, p.total);
+}
+
 function drawPlans(v) {
   const map = SIM.map;
   if (!map || !map.getSource) return;
@@ -1988,10 +2162,16 @@ function drawPlans(v) {
   // Point 26.16: airborne early warning racetracks too (a thin line in a wide pale band, the
   // radar's cover suggested), distinct from the patrols and the tankers.
   const isAew = (m) => m.kind === 'mk.aew';
+  // Lot V0d: electronic support racetracks (zone or axis): a dotted double line between the ends
+  // of the racetrack, its zone drawn as the others; brighter while its aircraft jam.
+  const ewt = act.filter((m) => m.ew).map((m) => ({ type: 'Feature', properties: { units: m.units.length, jam: m.ew.jamming > 0 ? 1 : 0 },
+    geometry: { type: 'LineString', coordinates: m.ew.track.map((p) => [p[1], p[0]]) } }));
   const azones = act.filter(isAew).map((m) => ({ type: 'Feature', properties: { units: m.units.length }, geometry: { type: 'Polygon', coordinates: [zoneRing(m, m.radius_km * 1000)] } }));
-  const zones = act.filter((m) => !isTk(m) && !isAew(m)).map((m) => ({ type: 'Feature', properties: { units: m.units.length }, geometry: { type: 'Polygon', coordinates: [zoneRing(m, m.radius_km * 1000)] } }));
+  const zones = act.filter((m) => !isTk(m) && !isAew(m) && !(m.ew && m.ew.axis) && !m.screen).map((m) => ({ type: 'Feature', properties: { units: m.units.length }, geometry: { type: 'Polygon', coordinates: [zoneRing(m, m.radius_km * 1000)] } }));
   const tzones = act.filter(isTk).map((m) => ({ type: 'Feature', properties: { units: m.units.length }, geometry: { type: 'Polygon', coordinates: [zoneRing(m, m.radius_km * 1000)] } }));
-  const labels = act.map((m) => ({ type: 'Feature', properties: { t: isTk(m) ? `${m.name} · ${t('al.track')} (${m.units.length})${m.offload_kg != null ? ` · ${t('al.track_offload', fmtNum(m.offload_kg / 1000, 1))}` : ''}` : `${m.name} · ${t(m.kind)} (${m.units.length})` }, geometry: { type: 'Point', coordinates: [m.lon, m.lat] } }));
+  const labels = act.map((m) => ({ type: 'Feature', properties: { t: isTk(m) ? `${m.name} · ${t('al.track')} (${m.units.length})${m.offload_kg != null ? ` · ${t('al.track_offload', fmtNum(m.offload_kg / 1000, 1))}` : ''}`
+    : m.ew ? `${m.name} · ${t('ews.track')} (${m.units.length})${m.ew.jamming > 0 ? ` · ${t('ews.jamming', m.ew.jamming)}` : ''}`
+    : `${m.name} · ${t(m.kind)} (${m.units.length})${m.naval ? ` · ${navText(m)}` : ''}` }, geometry: { type: 'Point', coordinates: [m.lon, m.lat] } }));
   // Point 7.4: waiting missions dashed and paler; a thin dashed line from the zone of A to the
   // zone of each live mission chained after it (edge to edge when the zones are circles).
   const wait = v ? v.missions.filter((m) => m.state === 'waiting' && m.radius_km > 0) : [];
@@ -2019,12 +2199,26 @@ function drawPlans(v) {
     lzones.push({ type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [ring(z.lon, z.lat, z.radius_km * 1000)] } });
     labels.push({ type: 'Feature', properties: { t: `${z.name} · ${t('mines.label')}` }, geometry: { type: 'Point', coordinates: [z.lon, z.lat] } });
   }
+  // Requirement F-30: the itinerary of each active convoy (dashed line from its gathering point
+  // to its destination, labelled at both ends).
+  for (const m of (v ? v.missions : []).filter((x) => (x.state === 'active' || x.state === 'waiting') && x.route && x.route.length >= 2)) {
+    lzones.push({ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: m.route.map((p) => [p[1], p[0]]) } });
+    const a = m.route[0], b = m.route[m.route.length - 1];
+    labels.push({ type: 'Feature', properties: { t: `${m.name} · ${t(m.kind)} (${m.units.length})${m.naval ? ` · ${navText(m)}` : ''}` }, geometry: { type: 'Point', coordinates: [a[1], a[0]] } });
+    labels.push({ type: 'Feature', properties: { t: `${m.name} · ${t('nav.destination')}` }, geometry: { type: 'Point', coordinates: [b[1], b[0]] } });
+  }
   // Registry 26.18: channels the side knows (dashed lines, labelled).
   for (const ch of (v && v.channels) || []) {
     if (ch.points.length < 2) continue;
     lzones.push({ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: ch.points.map((p) => [p[1], p[0]]) } });
     const a = ch.points[0], b = ch.points[ch.points.length - 1];
     labels.push({ type: 'Feature', properties: { t: t('channel.label', fmtNum(ch.width_m / 1000, 1)) }, geometry: { type: 'Point', coordinates: [(a[1] + b[1]) / 2, (a[0] + b[0]) / 2] } });
+  }
+  // Requirement F-31: the line of each live screen (dashed) and its fallback point, labelled.
+  for (const m of (v ? v.missions : []).filter((x) => (x.state === 'active' || x.state === 'waiting') && x.screen)) {
+    const [a, b] = m.screen.line;
+    lzones.push({ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: [[a[1], a[0]], [b[1], b[0]]] } });
+    labels.push({ type: 'Feature', properties: { t: `${m.name} · ${t('land.fallback')}` }, geometry: { type: 'Point', coordinates: [m.screen.fallback[1], m.screen.fallback[0]] } });
   }
   const mpts = ((v && v.mines) || []).map((x) => ({ type: 'Feature', properties: { own: x.own ? 1 : 0 }, geometry: { type: 'Point', coordinates: [x.lon, x.lat] } }));
   try {
@@ -2072,6 +2266,16 @@ function drawPlans(v) {
       map.getSource('plan_aew').setData(fc(azones));
       map.setPaintProperty('plan_aew_band', 'line-color', c);
       map.setPaintProperty('plan_aew', 'line-color', c);
+    }
+    if (!map.getSource('plan_ew')) {
+      const before = map.getLayer('plan_labels') ? 'plan_labels' : undefined;
+      map.addSource('plan_ew', { type: 'geojson', data: fc(ewt) });
+      map.addLayer({ id: 'plan_ew_band', type: 'line', source: 'plan_ew', paint: { 'line-color': c, 'line-width': 9, 'line-opacity': ['case', ['>', ['get', 'jam'], 0], 0.3, 0.12] } }, before);
+      map.addLayer({ id: 'plan_ew', type: 'line', source: 'plan_ew', paint: { 'line-color': c, 'line-width': 2, 'line-dasharray': [1, 1.5], 'line-opacity': ['case', ['>', ['get', 'units'], 0], 0.95, 0.5] } }, before);
+    } else {
+      map.getSource('plan_ew').setData(fc(ewt));
+      map.setPaintProperty('plan_ew_band', 'line-color', c);
+      map.setPaintProperty('plan_ew', 'line-color', c);
     }
     if (!map.getSource('plan_wait')) {
       const before = map.getLayer('plan_labels') ? 'plan_labels' : undefined;
@@ -2127,6 +2331,14 @@ function refreshPlans() {
  *  `spec`: { kind, alt, domains, assign } from the missions window. */
 function startDrawMission(map, spec) {
   cancelDraw();
+  // Lot V0d: an electronic support along an axis is drawn as a line (its first and last points).
+  if (spec.kind === 'ew_support' && spec.axis) {
+    PLANS.draw = { ...spec, path: [], closed: false };
+    map.doubleClickZoom.disable();
+    map.getCanvas().style.cursor = 'crosshair';
+    notice(t('ews.draw_axis_hint'));
+    return;
+  }
   PLANS.draw = spec;
   map.getCanvas().style.cursor = 'crosshair';
   notice(spec.objective ? t('obj.draw_hint', t(`obj.${spec.objective}`)) : t('mission.draw_hint', t(`mk.${spec.kind === 'asw_patrol' ? 'asw_patrol' : spec.kind}`)));
@@ -2167,6 +2379,14 @@ function finishPath(map) {
   if (d.path.length < (d.closed ? 3 : 2)) { notice(t(d.closed ? 'ed.pick_polygon_few' : 'ed.pick_line_few')); return; }
   const { editor: tag, path } = d;
   cancelDraw();
+  // F-34: a polygon zone of engagement.
+  if (d.roez) { sendRoeZone(d.roez, { lat: path[0][0], lon: path[0][1], radiusKm: 0, polygon: path }); return; }
+  // Lot V0d: the axis of an electronic support (not the editor's).
+  if (!tag && d.kind === 'ew_support') {
+    const a = path[0], b = path[path.length - 1];
+    createMission(d, { lat: (a[0] + b[0]) / 2, lon: (a[1] + b[1]) / 2, radiusKm: 1 }, { axis: [a, b] });
+    return;
+  }
   tauri.event.emit('editor_picked', { tag, points: path.map(([la, lo]) => [Math.round(la * 1e4) / 1e4, Math.round(lo * 1e4) / 1e4]) }).catch(() => {});
   notice(t('ed.picked'));
 }
@@ -2310,6 +2530,7 @@ function startPlans(map) {
   startFlightPlanEdit(map);
   tauri.event.listen('draw_mission', (e) => startDrawMission(map, e.payload));
   tauri.event.listen('draw_objective', (e) => startDrawMission(map, e.payload));
+  tauri.event.listen('draw_roe_zone', (e) => startDrawRoeZone(map, e.payload || {}));
   // Lot P10.96: the launcher card asks for a search zone for its loitering munition.
   tauri.event.listen('draw_loiter', (e) => {
     cancelDraw();
@@ -2461,6 +2682,7 @@ function startPlans(map) {
           .then((n) => { notice(t('intel.sent', n)); setTimeout(refreshIntel, 400); }).catch((err) => { notice(t('intel.refused_now')); report('intel', err); });
         return;
       }
+      if (spec.roez) { sendRoeZone(spec.roez, { lat: c.lat, lon: c.lng, radiusKm: rad / 1000, polygon: [] }); return; }
       if (spec.loiter) { loiterHere(spec.loiter.unit, { launcher: spec.loiter.launcher, name: spec.loiter.name, range_km: [spec.loiter.reach_km] }, c, rad); return; }
       if (spec.editor) { tauri.event.emit('editor_picked', { tag: spec.editor, lat: c.lat, lon: c.lng, radius_km: rad / 1000 }).catch(() => {}); notice(t('ed.picked')); return; }
       const zone = { lat: c.lat, lon: c.lng, radiusKm: rad / 1000 };
@@ -2470,11 +2692,22 @@ function startPlans(map) {
           .then(() => { notice(t('obj.created')); refreshPlans(); }).catch((err) => report('objective', err));
         return;
       }
-      // Delaying action (lot P9.4): then the fallback point.
-      if (spec.kind === 'ground_delay') {
-        PLANS.draw = { fallbackFor: spec, zone };
+      // Requirement F-31: a screen's line goes from the point pressed to the point released (at
+      // least 1.5 km, else 10 km to the east), then its fallback point is clicked.
+      if (spec.kind === 'screen') {
+        const p = map.unproject([m.clientX - r.left, m.clientY - r.top]);
+        const end = haversineM(c, p) >= 1500 ? { lat: p.lat, lng: p.lng } : { lat: c.lat, lng: c.lng + 10 / (111.2 * Math.cos(c.lat * Math.PI / 180)) };
+        PLANS.draw = { fallbackFor: { ...spec, lineLat: end.lat, lineLon: end.lng }, zone };
         map.getCanvas().style.cursor = 'crosshair';
         notice(t('mission.pick_fallback'));
+        return;
+      }
+      // Delaying action (lot P9.4): then the fallback point. Convoy (requirement F-30): the zone's
+      // centre is the gathering point, then the destination is clicked.
+      if (spec.kind === 'ground_delay' || spec.kind === 'convoy') {
+        PLANS.draw = { fallbackFor: spec, zone };
+        map.getCanvas().style.cursor = 'crosshair';
+        notice(t(spec.kind === 'convoy' ? 'mission.pick_destination' : 'mission.pick_fallback'));
         return;
       }
       createMission(spec, zone, {});
@@ -2487,7 +2720,12 @@ function startPlans(map) {
 async function createMission(spec, zone, extra) {
   try {
     const id = await tauri.core.invoke('sim_mission_new', { seq: ++SIM.seq, kind: spec.kind, lat: zone.lat, lon: zone.lon, radiusKm: zone.radiusKm, alt: spec.alt ?? null, domains: spec.domains ?? null,
-      lead: null, fallbackLat: extra.fallbackLat ?? null, fallbackLon: extra.fallbackLon ?? null });
+      lead: null, fallbackLat: extra.fallbackLat ?? null, fallbackLon: extra.fallbackLon ?? null,
+      count: spec.count ?? null, spacingM: spec.spacing ?? null, speedKt: spec.speedKt ?? null, lossPct: spec.lossPct ?? null,
+      // Lot V0d: electronic support (axis, times; speed in speedKt above).
+      axis: extra.axis ?? null, startInMin: spec.startInMin ?? null, endInMin: spec.endInMin ?? null,
+      // Requirement F-31: a screen's line end, depth and ratio.
+      lineLat: spec.lineLat ?? null, lineLon: spec.lineLon ?? null, depthM: spec.depthM ?? null, ratio: spec.ratio ?? null });
     const ids = spec.assign ? ownSelection() : [];
     // The mission exists once its order is applied (next tick): the units join just after.
     if (ids.length) setTimeout(() => { const seq = ++SIM.seq; for (const unit of ids) tauri.core.invoke('sim_order', { seq, unit, kind: 'assign', mission: id }).catch(() => {}); }, 300);
@@ -2553,6 +2791,15 @@ function startCard() {
     else select(SIM.map, s.selected.length ? s.selected[0] : null);
   });
   tauri.event.listen('focus', (e) => SIM.map.flyTo({ center: [e.payload.lon, e.payload.lat], zoom: Math.max(SIM.map.getZoom(), 8), duration: 600 }));
+  // Lot V0d (F-24): a group formed, changed or dissolved: the formations are read again.
+  tauri.event.listen('formations', () => {
+    tauri.core.invoke('sim_formations').then((list) => {
+      setFormations({ formations: list });
+      if (SIM.selFormation != null && !SIM.formations.has(SIM.selFormation)) SIM.selFormation = null;
+      const src = SIM.map && SIM.map.getSource('formations');
+      if (src && SIM.frame) src.setData(formationFeatures(SIM.frame));
+    }).catch((e) => report('formations', e));
+  });
 }
 
 // ---- Panel windows and menu (lots P9.1 and P9.1 bis) ------------------------------------------
@@ -2597,6 +2844,7 @@ function syncChecks() {
   for (const k of [1, 1.5, 2, 3, 5]) MENUBAR.check(`view:exag:${k}`, RELIEF.k === k);
   for (const s of [0.6, 6, 10, 15]) MENUBAR.check(`view:fly:${s}`, FLY.s === s);
   MENUBAR.check('layer:territories', TERR.on);
+  MENUBAR.check('layer:roezones', RZONE.on);
   MENUBAR.check('opt:flashes', FLASH.on);
   if (typeof LEGEND !== 'undefined') MENUBAR.check('view:legend', LEGEND.on);
   for (const k of WXF.SUBS) MENUBAR.check(`wx:${k}`, WXF.sub[k]);
@@ -2991,6 +3239,7 @@ function doMenu(id) {
   }
   if (id === 'time:stops') { openStops(); return; }
   if (id === 'layer:territories') { setTerritories(!TERR.on); return; }
+  if (id === 'layer:roezones') { setRoeZones(!RZONE.on); return; }
   if (id.startsWith('space:sel:')) { selectSat(Number(id.slice(10)), true); return; }
   if (id.startsWith('intel:goto:')) {
     const [lon, lat, km] = id.slice(11).split(':').map(Number);
@@ -3064,6 +3313,7 @@ function doMenu(id) {
   // From the briefing window: the clock was started; forget a stale stop banner and take the keyboard.
   if (id === 'time:run') { const n = document.getElementById('stopnote'); if (n) n.hidden = true; UNTIL.tick = null; window.focus(); return; }
   if (id === 'game:debrief') { openPanel('debrief'); return; }
+  if (id === 'game:replay') { REPLAY.open(); return; }
   if (id.startsWith('view:ui:')) { setUiTheme(id.slice(8)); return; }
   // Ctrl + arrows (P, 26/11/2026): next or previous theme, in a loop.
   if (id === 'view:map_theme_next' || id === 'view:map_theme_prev') {
@@ -3230,6 +3480,11 @@ async function orderModel(map, point, lngLat, hit) {
     const sectors = [
       { icon: '⌖', label: ids.length ? t('rad.attack_n', ids.length) : t('rad.attack'), disabled: !ids.length, run: () => attack(c, ids) },
       { icon: '◎', label: t('rad.centre'), run: () => map.flyTo({ center: [c.lon, c.lat], duration: 500 }) },
+      // F-34: the player's posture on the contact, for the decision to open fire on the units' own.
+      { icon: '⚑', label: t('rad.posture'), sub: ['hostile', 'neutral', 'friend', 'ignore', 'none'].map((k) => ({
+        label: `${c.posture === k || (k === 'none' && !c.posture) ? '✓ ' : ''}${t(`posture.${k}`)}`,
+        run: () => tauri.core.invoke('sim_posture', { seq: ++SIM.seq, contact: c.contact, posture: k === 'none' ? null : k })
+          .then(() => notice(t('posture.set', c.contact, t(`posture.${k}`)))).catch((e) => report('posture', e)) })) },
     ];
     if (ids.length === 1) sectors.splice(1, 0, { icon: '⊕', label: t('rad.attack_with'), sub: await attackWithItems(c, ids[0]) });
     // Lot P12.6: cyber operations against the unit behind the contact, when the geopolitics is on.
@@ -3318,7 +3573,7 @@ async function orderModel(map, point, lngLat, hit) {
     ...(demolish ? [demolish] : []),
     channel,
     { icon: '➤', label: ids.length ? t('rad.go_n', ids.length) : t('rad.go'), disabled: !ids.length, run: () => SIM.moveSelection(lngLat) },
-    { icon: '⚑', label: t('rad.new_mission'), sub: ['air_patrol', 'sweep', 'strike', 'aew', 'tanker', 'recon', 'sea_patrol', 'asw_patrol', 'ground_attack', 'ground_defend'].map((k) => ({ label: t(`mk.${k}`), run: () => missionHere(k, lngLat, ids) })) },
+    { icon: '⚑', label: t('rad.new_mission'), sub: ['air_patrol', 'sweep', 'strike', 'aew', 'tanker', 'ew_support', 'recon', 'sea_patrol', 'asw_patrol', 'mine_lay', 'mine_hunt', 'mine_sweep', 'ground_attack', 'ground_defend'].map((k) => ({ label: t(`mk.${k}`), run: () => missionHere(k, lngLat, ids) })) },
     { icon: '≈', label: t('rad.point'), run: () => pointInfo(map, lngLat) },
     { icon: '◎', label: t('rad.centre'), run: () => map.flyTo({ center: [lngLat.lng, lngLat.lat], duration: 500 }) },
   ] };
@@ -3338,7 +3593,7 @@ async function missionItems(ids, rows) {
 /** A mission centred on a point (20 km), with the selection assigned (radial menu, lot P9.4). */
 async function missionHere(kind, ll, ids) {
   try {
-    const id = await tauri.core.invoke('sim_mission_new', { seq: ++SIM.seq, kind, lat: ll.lat, lon: ll.lng, radiusKm: 20, alt: null, domains: null, lead: null, fallbackLat: null, fallbackLon: null });
+    const id = await tauri.core.invoke('sim_mission_new', { seq: ++SIM.seq, kind, lat: ll.lat, lon: ll.lng, radiusKm: 20, alt: null, domains: null, lead: null, fallbackLat: null, fallbackLon: null, lineLat: null, lineLon: null, depthM: null, ratio: null });
     if (ids.length) setTimeout(() => { const seq = ++SIM.seq; for (const unit of ids) tauri.core.invoke('sim_order', { seq, unit, kind: 'assign', mission: id }).catch(() => {}); }, 300);
     notice(ids.length ? t('mission.created_assigned', ids.length) : t('mission.created'));
     refreshPlans();
@@ -3838,9 +4093,18 @@ function checkStops(f) {
       GEO.alerts = keys;
     }).catch(() => {});
   }
+  // Requirement F-132: a declarative scenario event fired (its message, or its name).
+  if (now - EVENTS.check > 2000 && tauri) {
+    EVENTS.check = now;
+    tauri.core.invoke('sim_scenario_events', {}).then((xs) => {
+      if (EVENTS.seen !== null && xs.length > EVENTS.seen && !f.paused) stopNow({ k: 'geo_event', text: xs[xs.length - 1].text, at: null });
+      EVENTS.seen = xs.length;
+    }).catch(() => {});
+  }
   if (!f.paused) for (const h of hit) { if (stopNow(h)) break; }
 }
 const GEO = { on: false, alerts: null, check: 0, allowed: 0 };
+const EVENTS = { seen: null, check: 0 };
 
 /** Pause and say why, with a button that centres the map on it. */
 function stopNow(h) {
@@ -4492,6 +4756,9 @@ const HOME = {
     this.el.querySelectorAll('.hm-row').forEach((b) => { b.onclick = () => { this.pick = b.dataset.id; this.render('scenarios'); }; b.ondblclick = () => this.launch(b.dataset.id); });
     const go = this.el.querySelector('.hm-go');
     if (go) go.onclick = () => this.launch(go.dataset.id);
+    // Lot V0d (F-172): seed of the random draws for this launch (empty: the scenario's).
+    const sd = this.el.querySelector('.hm-seed-in');
+    if (sd) { sd.oninput = () => { this.seed = sd.value.trim(); }; sd.onkeydown = (ev) => { ev.stopPropagation(); if (ev.key === 'Enter' && go) go.click(); }; }
     (this.el.querySelector('.hm-go') || this.el.querySelector('.hm-menu button')).focus();
   },
   detail(e) {
@@ -4512,6 +4779,8 @@ const HOME = {
         ${wline ? `<dt>${esc(t('home.weather_h'))}</dt><dd>${esc(wline)}</dd>` : ''}
         <dt>${esc(t('home.objectives'))}</dt><dd>${own.length ? own.map((o) => esc(o[1])).join('<br>') : esc(t('home.no_objective'))}</dd>
       </dl>
+      <div class="hm-seed"><label>${esc(t('home.seed'))} <input class="hm-seed-in" type="text" inputmode="numeric" spellcheck="false" placeholder="${esc(String(s.seed))}" value="${esc(this.seed || '')}"></label>
+        <small>${esc(t('home.seed_note', String(s.seed)))}</small></div>
       <div class="hm-acts"><button class="hm-go" data-id="${esc(e.id)}" ${this.busy ? 'disabled' : ''}>${esc(t(this.busy ? 'home.starting' : 'home.start'))}</button>
         <button class="hm-edit" data-id="${esc(e.id)}">${esc(t(e.builtin ? 'home.edit_copy' : 'home.edit'))}</button></div>
       <p class="hm-note">${esc(t('home.paused_note'))}</p>`;
@@ -4548,7 +4817,7 @@ const HOME = {
       const info = await tauri.core.invoke('sim_new_game', { id, nets: OPTS.read('realism.nets', 'full'), delays: delays === 'scenario' ? null : delays,
         reflexes: OPTS.read('realism.reflexes', 'on') === 'on', maxHours: Number(OPTS.read('maxhours', '96')) || 0,
         space: OPTS.read('realism.space', 'on') === 'on', intelDelay: OPTS.read('realism.intel_delay', 'priority'),
-        geopolitics: OPTS.read('realism.geopolitics', 'on') === 'on' });
+        geopolitics: OPTS.read('realism.geopolitics', 'on') === 'on', seed: this.seed || null });
       TERR.data = null; GEO.alerts = null;
       applyWorld(info);
       this.list.current = id;

@@ -325,7 +325,7 @@ pub fn keel_damage_share(explosive: f64, r: f64) -> f64 {
 }
 
 /// Whether a unit carries a mine-hunting sonar.
-fn hunter(fits: &Fits, smodels: &SensorModels, id: UnitId) -> bool {
+pub(crate) fn hunter(fits: &Fits, smodels: &SensorModels, id: UnitId) -> bool {
     fits.0.get(&id).is_some_and(|v| v.iter().any(|f| smodels.0.get(f.model as usize).is_some_and(|m| m.kind == SensorKind::MineHunting)))
 }
 
@@ -375,7 +375,7 @@ pub fn dipping(u: &Unit) -> bool { u.alt > 0.0 && u.alt <= DIP_ALT_MAX && u.spd 
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn naval_ops(mut q: Query<&mut Unit>, clock: Res<Clock>, mut ops: ResMut<NavalOps>, mut arsenals: ResMut<Arsenals>, models: Res<WeaponModels>,
                         sea: Res<SeaModels>, (fits, smodels): (Res<Fits>, Res<SensorModels>), ac: Res<Acoustics>, epoch: Res<Epoch>,
-                        (mut pending, mut log, mut ms, mut risk): (ResMut<PendingEffects>, ResMut<EngageLog>, ResMut<MineSettings>, ResMut<MineRisk>), (ch, mut logi): (Res<MineChannels>, ResMut<super::logistics::Logistics>)) {
+                        (mut pending, mut log, mut ms, mut risk): (ResMut<PendingEffects>, ResMut<EngageLog>, ResMut<MineSettings>, ResMut<MineRisk>), (ch, mut logi, mut nm): (Res<MineChannels>, ResMut<super::logistics::Logistics>, ResMut<super::navmissions::NavMissions>)) {
     if ops.quiet() { return; }
     let t = clock.tick;
     let seed = clock.seed;
@@ -421,7 +421,9 @@ pub(crate) fn naval_ops(mut q: Query<&mut Unit>, clock: Res<Clock>, mut ops: Res
         let d = super::motion::distance(u.lat, u.lon, lay.lat, lay.lon);
         if d <= lay.radius {
             // Drop a mine every MINE_SPACING metres where the floor suits it.
-            let far = lay.last.is_none_or(|(a, b)| super::motion::distance(u.lat, u.lon, a, b) >= MINE_SPACING);
+            // Requirement F-30: a minelaying mission sets its own spacing.
+            let spacing = nm.layers.get(&uid).map_or(MINE_SPACING, |x| x.1);
+            let far = lay.last.is_none_or(|(a, b)| super::motion::distance(u.lat, u.lon, a, b) >= spacing);
             // Point 25.3: nothing is dropped inside a channel of the layer's side.
             let lane = !ch.0.is_empty() && ch.in_lane(u.side, u.lat, u.lon);
             if far && !lane && let Some(water) = water_depth(&ac, &epoch, t, u.lat, u.lon) && water >= m.range_min[0] && water <= m.range_min[1].max(m.range_min[0]) {
@@ -435,6 +437,7 @@ pub(crate) fn naval_ops(mut q: Query<&mut Unit>, clock: Res<Clock>, mut ops: Res
                 lay.left -= 1;
                 lay.last = Some((u.lat, u.lon));
                 log.push(Event::MineLaid { t, unit: uid, mine: mid });
+                if let Some(&(mission, _)) = nm.layers.get(&uid) { *nm.laid.entry(mission).or_insert(0) += 1; }
             }
             // Next leg inside the zone when the current one is done.
             let arrived = match u.task { Task::Goto { lat, lon, .. } => super::motion::distance(u.lat, u.lon, lat, lon) < 2.0 * MINE_SPACING, _ => true };

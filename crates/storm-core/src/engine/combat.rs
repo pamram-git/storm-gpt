@@ -595,7 +595,7 @@ pub(crate) fn resolve_shots(mut q: Query<&mut Unit>, clock: Res<Clock>, land: Re
 // ---- Engagement (lot P6.9) ----
 
 /// Possible targets by cell: the vehicle and whether its contact is identified.
-type Cells = BTreeMap<(i32, i32), Vec<(UnitId, bool)>>;
+type Cells = BTreeMap<(i32, i32), Vec<(UnitId, bool, u32, f64, f64)>>;
 
 /// Cell of the target buckets of the engagement (rad of latitude and longitude: 0.1°).
 const CELL: f64 = 0.1 * math::DEG;
@@ -644,12 +644,12 @@ fn worth(m: &DirectModel, round: Round, r: f64, tv: &Vehicle, rel: f64) -> bool 
 /// and hurt — tanks before carriers before light vehicles, nearer first — with the round that
 /// fits, one main weapon (gun or missile) per second and its cannons and machine guns besides.
 /// A vehicle without a stabiliser halts to fire (10 s, renewed while it engages).
-#[allow(clippy::too_many_arguments)]
+#[allow(clippy::too_many_arguments, clippy::type_complexity)]
 pub(crate) fn auto_fire(q: Query<&Unit>, clock: Res<Clock>, land: Res<super::LandData>, memo: Res<super::sense::LosMemo>, models: Res<DirectModels>,
                         roe: Res<super::weapons::Roe>, pics: Res<super::sense::Pictures>, mut vehicles: ResMut<Vehicles>, mut bf: ResMut<Battlefield>,
                         mut log: ResMut<super::weapons::EngageLog>, comms: Res<super::comms::Comms>, attacks: Res<super::weapons::Attacks>, doc: Res<super::weapons::Doctrine>,
                         dr: Res<super::weapons::DomainRoe>,
-                        (geo, grid, plans, st): (Res<super::geopol::Geopolitics>, Res<super::geopol::GeoGrid>, Res<super::missions::Plans>, Res<super::damage::Structures>)) {
+                        (geo, grid, plans, st, rx): (Res<super::geopol::Geopolitics>, Res<super::geopol::GeoGrid>, Res<super::missions::Plans>, Res<super::damage::Structures>, Res<super::weapons::RoeExt>)) {
     use super::weapons::{Event, RoeLevel};
     if vehicles.0.is_empty() { return; }
     let caps = super::geopol::Caps { g: &geo, grid: grid.0.as_deref(), plans: &plans, st: &st };
@@ -666,7 +666,7 @@ pub(crate) fn auto_fire(q: Query<&Unit>, clock: Res<Clock>, land: Res<super::Lan
             let Some(tg) = units.get(&tr.src) else { continue };
             // Ground vehicles only: a helicopter firing through the direct-fire chain is not a target of it (lot P10.65).
             if !tg.alive || tg.side == *side || !vehicles.0.contains_key(&tg.id) || super::sense::domain_of(tg) & super::sense::LAND == 0 { continue; }
-            cells.entry(cell(tg.lat, tg.lon)).or_default().push((tg.id, tr.class == super::sense::Class::Identified));
+            cells.entry(cell(tg.lat, tg.lon)).or_default().push((tg.id, tr.class == super::sense::Class::Identified, tr.contact, tr.lat, tr.lon));
         }
     }
     for id in ids {
@@ -677,7 +677,9 @@ pub(crate) fn auto_fire(q: Query<&Unit>, clock: Res<Clock>, land: Res<super::Lan
         let level = roe.of_domain(s, &doc, &dr, super::sense::LAND);
         // Lot P9.3: the vehicle the player ordered it to attack, whatever the rules, first.
         let designated = attacks.0.get(&id).and_then(|c| pics.0.get(&s.side)?.tracks.get(c)).map(|tr| tr.src);
-        if level == RoeLevel::Hold && designated.is_none() { continue; }
+        // F-34: zones of engagement may open fire at contacts inside them.
+        let zoned = !rx.zones.is_empty() && roe.own(s, &dr, super::sense::LAND).is_none() && rx.zones.values().any(|z| z.side == s.side && z.level != RoeLevel::Hold);
+        if level == RoeLevel::Hold && designated.is_none() && !zoned { continue; }
         let Some(cells) = targets.get(&s.side) else { continue };
         let sv = vehicles.0[&id].clone();
         let reach = sv.guns.iter().filter(|g| g.rounds() > 0).filter_map(|g| models.0.get(g.model as usize)).map(|m| m.range).fold(0.0, f64::max);
@@ -690,9 +692,13 @@ pub(crate) fn auto_fire(q: Query<&Unit>, clock: Res<Clock>, land: Res<super::Lan
         for y in cy - ny..=cy + ny {
             for x in cx - nx..=cx + nx {
                 let Some(list) = cells.get(&(y, x)) else { continue };
-                for &(tid, identified) in list {
+                for &(tid, identified, contact, cla, clo) in list {
                     let forced = Some(tid) == designated;
-                    if !forced && (level == RoeLevel::Hold || (level != RoeLevel::Free && !identified)) { continue; }
+                    // F-34: rules at the contact's place and the player's posture on it.
+                    if !forced {
+                        let lv = if rx.zones.is_empty() { level } else { roe.at_contact(s, &doc, &dr, &rx, super::sense::LAND, (cla, clo)) };
+                        if !super::weapons::auto_allowed(lv, rx.posture(s.side, contact), identified) { continue; }
+                    }
                     // Lot P7.3: a contact the vehicle saw itself, or received over a tactical picture.
                     if !forced && !comms.knows(s.side, id, tid, super::comms::Q_PICTURE, t) { continue; }
                     let (Some(tg), Some(tv)) = (units.get(&tid), vehicles.0.get(&tid)) else { continue };

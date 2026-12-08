@@ -135,7 +135,7 @@ Le chargeur **refuse** : zone de rayon nul ou polygone de moins de trois points 
 | Les avions ne décollent pas | ni ordre ni mission ; mission en attente d'un enchaînement ; seuil de départ inaccessible | donner une patrouille, une destination ou une mission ; vérifier les liens et `min_launch` |
 | Un navire reste immobile | destination à terre, ou derrière une côte ; aucun ordre | test de dix minutes ; déplacer la destination |
 | L'IA ne fait rien | aucun objectif dans sa phase en cours | donner des objectifs (volume 3, 8.3) |
-| Une seconde vague part dès le début | délai mis sur une unité sans ordre ; renfort de géopolitique avec l'option désactivée | ajouter un ordre de départ ; mission différée (9.5) |
+| Une seconde vague part dès le début | délai mis sur une unité sans ordre ; renfort de géopolitique avec l'option désactivée | ajouter un ordre de départ ; mission différée ou renfort par `[[event]]` (9.5, 9.6) |
 | La simulation ne finit jamais avant la limite des Options | aucune fin, ou fin sur objectifs avec des objectifs « tenir » ou « interdire » | ajouter `hours` ou `at` |
 | Le verdict est toujours nul | objectifs absents ou de valeurs trop faibles d'un côté | équilibrer les valeurs (10.5) |
 | Un champ de mines compte moins de mines que demandé | peu d'eau au bon fond dans le cercle | agrandir le rayon, déplacer le centre |

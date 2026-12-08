@@ -16,6 +16,7 @@ Chaque tâche est activable par la **doctrine** du camp. Deux doctrines sont fou
 | Ravitaillement à la mer plutôt que retour au port | `replenish_at_sea` | oui | oui |
 | Hélicoptères à sonar trempé autour des patrouilles anti-sous-marines | `dipping_sonar` | oui | oui |
 | Escorteurs par transport en route | `convoy_escorts` | 1 | 2 |
+| Déminage et escorte confiés à des missions (déminage, convoyage) plutôt qu'à des ordres | `naval_missions` | non | non |
 
 La doctrine russe accorde deux escorteurs par transport (protection rapprochée des lignes de ravitaillement du bastion) ; elle met comme l'OTAN l'accent sur le minage défensif des approches. Le profil (prudent, agressif…) et la difficulté de l'IA ne changent pas ces comportements navals.
 
@@ -114,6 +115,8 @@ La zone est déclarée déminée quand il n'y a plus de mine connue et que la fo
 - « Unité {0} : transport {1} arrivé ou perdu, fin de l'escorte. »
 **Limites** : pas d'écran circulaire ni d'escorte arrière ; le poste est recalculé une fois par minute.
 :::
+
+**Option `naval_missions`.** Avec cette option de doctrine (absente des doctrines fournies), l'IA confie les mines connues près de ses navires ou de ses zones maritimes à une **mission de déminage** (zone couvrant les mines connues à moins de 5 km les unes des autres, 1 km de marge, le chasseur libre le plus proche) au lieu d'y envoyer le chasseur par ordres ; et un transport en route reçoit une **mission de convoyage** vers sa destination, avec le nombre d'escorteurs de la doctrine, seuil de pertes 50 % (3.5.8, 3.6.4). Journal : « Mission {0} : l'unité {1} déblaie {2} mine(s) connue(s) (à {3} km). » et « Mission {0} : le transport {1} fait route en convoi avec {2} escorteur(s) ({3} km à parcourir). »
 
 ### 3.7.8 Sous-marins de l'IA
 

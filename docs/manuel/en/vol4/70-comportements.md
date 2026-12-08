@@ -244,3 +244,46 @@ width_m = 600
 | `mine_channel: unknown side "…"` | unknown side or side in `known_by` |
 | `channel: at least two points` | fewer than two points |
 | `channel: width … m (50 to 5000)` | width out of bounds |
+
+## 7.7 Zones of engagement: `[[roe_zone]]`
+
+:::fiche [[roe_zone]]
+**Role**: ties a side's rule of engagement to a zone, for the contacts inside the zone.
+**Mandatory keys**: `side`, `roe`, `zone`.
+**Optional keys**: `name`.
+**Defaults**: without a line, no zone: the usual rules apply.
+**Checks**: known side, known rule, valid zone (circle of positive radius or polygon of three points or more, on the globe).
+**See also**: volume 2 (6.1.8).
+:::
+
+| Key | Type | Values | Role |
+|---|---|---|---|
+| `side` | string | side | side whose units apply the rule |
+| `roe` | string | `free`, `tight`, `hold` (or `libres`, `restreintes`, `tenues`) | rule for the contacts inside the zone |
+| `zone` | zone (6.2.3) | circle `lat`, `lon`, `radius_km`, or `polygon` of [lat, lon] points | extent of the zone |
+| `name` | string | free text | name shown on the map and in the "Doctrine and ROE" window |
+
+A zone's rule comes before those of the side, missions and formations, never before a unit's own rule (`roe` of `[[unit]]` or of `[[formation]]`). Where several zones of one side overlap, the most restrictive applies. Zones are numbered in the file's order; the player may change or remove them during the simulation.
+
+```toml
+# (excerpt)
+[[roe_zone]]
+side = "blue"
+name = "Gdańsk"
+roe = "hold"
+zone = { lat = 54.35, lon = 18.65, radius_km = 25 }
+
+[[roe_zone]]
+side = "blue"
+roe = "free"
+zone = { polygon = [[55.2, 19.0], [55.2, 20.0], [55.6, 20.0], [55.6, 19.0]] }
+```
+
+The first setting forbids the blue side any automatic fire at the contacts over the city; the second frees fire in an offshore corridor, whatever the side's rule.
+
+| Message | Cause |
+|---|---|
+| `roe_zone: unknown side "…"` | unknown side |
+| `roe_zone …: unknown roe "…" (free, tight, hold)` | unknown rule |
+| `roe_zone …: a polygon zone needs at least 3 points [lat, lon] (… given)` | polygon of fewer than three points |
+| `roe_zone …: zone radius_km … (more than 0; or a polygon of 3 points or more)` | circle without radius |

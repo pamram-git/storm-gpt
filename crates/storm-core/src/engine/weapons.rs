@@ -259,6 +259,98 @@ impl Roe {
         if dr.is_empty() { return self.of(u, doc) == RoeLevel::Free; }
         [sense::AIR, sense::SURFACE, sense::SUBSURFACE, sense::LAND].iter().any(|&d| self.of_domain(u, doc, dr, d) == RoeLevel::Free)
     }
+    /// The unit's own setting against a contact of `domain` (its domain setting, else its general
+    /// one), if it has one.
+    pub fn own(&self, u: &Unit, dr: &DomainRoe, domain: u8) -> Option<RoeLevel> {
+        DomainRoe::index(domain).and_then(|d| dr.units.get(&u.id).and_then(|a| DomainRoe::level(a[d]))).or_else(|| self.units.get(&u.id).copied())
+    }
+    /// F-34: rules of a unit against a contact of `domain` at `(lat, lon)` (radians), zones of
+    /// engagement included. Order of priority, from the first: the unit's own setting (domain,
+    /// then general), the zones of its side holding the contact (the most restrictive when they
+    /// overlap), the formation's or mission's setting (domain, then general), the side's (domain,
+    /// then general). Without zones, the same as `of_domain`.
+    pub fn at_contact(&self, u: &Unit, doc: &Doctrine, dr: &DomainRoe, ext: &RoeExt, domain: u8, (lat, lon): (f64, f64)) -> RoeLevel {
+        if ext.zones.is_empty() { return self.of_domain(u, doc, dr, domain); }
+        if let Some(l) = self.own(u, dr, domain) { return l; }
+        ext.zone_level(u.side, lat, lon).unwrap_or_else(|| self.of_domain(u, doc, dr, domain))
+    }
+    /// `any_open` widened to the zones (F-34): a unit without a setting of its own may fire in a
+    /// zone of its side that is not "hold" (an upper bound: the contact's own rules decide).
+    pub fn any_open_ext(&self, u: &Unit, doc: &Doctrine, dr: &DomainRoe, ext: &RoeExt) -> bool {
+        self.any_open(u, doc, dr) || (!self.units.contains_key(&u.id) && !dr.units.contains_key(&u.id)
+            && ext.zones.values().any(|z| z.side == u.side && z.level != RoeLevel::Hold))
+    }
+}
+
+/// F-34: posture the player sets on a contact of his side's picture; it stands in for the
+/// classification in the decision to open fire on the unit's own: hostile (engaged as an
+/// identified hostile contact, under weapons free or tight), neutral, assumed friend or ignored
+/// (none of these three engaged on the unit's own; an attack order still is). Not kept when the
+/// contact is lost.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+pub enum Posture { Hostile, Neutral, Friend, Ignore }
+
+/// F-34: most points of a zone of engagement drawn by the player.
+pub const ROE_ZONE_POINTS: usize = 64;
+
+impl Posture {
+    pub fn key(self) -> &'static str { match self { Posture::Hostile => "hostile", Posture::Neutral => "neutral", Posture::Friend => "friend", Posture::Ignore => "ignore" } }
+    pub fn parse(s: &str) -> Option<Posture> {
+        match s { "hostile" => Some(Posture::Hostile), "neutral" => Some(Posture::Neutral), "friend" => Some(Posture::Friend), "ignore" => Some(Posture::Ignore), _ => None }
+    }
+}
+
+/// F-34: a zone of engagement of a side: a circle (centre in radians, radius m), or a polygon of
+/// three points or more (radians), with the rules that apply to the contacts inside it.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct RoeZone {
+    pub side: u8,
+    pub level: RoeLevel,
+    pub name: String,
+    pub lat: f64,
+    pub lon: f64,
+    pub radius: f64,
+    pub polygon: Vec<(f64, f64)>,
+}
+
+impl RoeZone {
+    /// Whether (lat, lon) lies in the zone: the polygon when it has three points or more, else
+    /// the circle (none when its radius is 0).
+    pub fn contains(&self, lat: f64, lon: f64) -> bool {
+        if self.polygon.len() >= 3 { return super::shapes::in_polygon(&self.polygon, lat, lon); }
+        self.radius > 0.0 && super::missions::Zone { lat: self.lat, lon: self.lon, radius: self.radius }.contains(lat, lon)
+    }
+}
+
+/// F-34: zones of engagement (by number) and postures by contact ((side, contact) → posture).
+/// Empty unless the scenario or the player sets one: nothing changes then.
+#[derive(Resource, Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct RoeExt {
+    pub zones: BTreeMap<u32, RoeZone>,
+    pub postures: BTreeMap<(u8, u32), Posture>,
+}
+
+impl RoeExt {
+    pub fn is_empty(&self) -> bool { self.zones.is_empty() && self.postures.is_empty() }
+    /// Rules of the zones of `side` holding (lat, lon): the most restrictive (hold before tight
+    /// before free) when several overlap; None outside them.
+    pub fn zone_level(&self, side: u8, lat: f64, lon: f64) -> Option<RoeLevel> {
+        self.zones.values().filter(|z| z.side == side && z.contains(lat, lon)).map(|z| z.level).max()
+    }
+    pub fn posture(&self, side: u8, contact: u32) -> Option<Posture> { self.postures.get(&(side, contact)).copied() }
+}
+
+/// F-34: whether a unit opens fire on its own at a contact, under rules `level`, with the
+/// player's `posture` on it if any, `identified` telling whether the classification makes it
+/// an identified hostile (identified, or held by radar without answering the IFF).
+pub fn auto_allowed(level: RoeLevel, posture: Option<Posture>, identified: bool) -> bool {
+    match (level, posture) {
+        (RoeLevel::Hold, _) => false,
+        (_, Some(Posture::Neutral | Posture::Friend | Posture::Ignore)) => false,
+        (_, Some(Posture::Hostile)) => true,
+        (RoeLevel::Free, None) => true,
+        (RoeLevel::Tight, None) => identified,
+    }
 }
 
 /// Torpedo speeds (m/s) and runs (m) at cruise and full speed.
@@ -1025,12 +1117,25 @@ pub(crate) fn accept_fire(world: &mut World, unit: UnitId, launcher: u16, aim: A
     let Some(m) = world.resource::<WeaponModels>().0.get(l.weapon as usize) else { return false };
     // Rules of engagement: none under hold, identified hostile contacts only under tight;
     // self-defence against munitions always (lot P5.9).
-    let level = world.resource::<Roe>().of(shooter, world.resource::<Doctrine>());
+    let ext = world.resource::<RoeExt>();
+    let track = |c: u32| world.resource::<Pictures>().0.get(&shooter.side).and_then(|p| p.tracks.get(&c));
+    // F-34: in a zone of engagement of the side, its rules (unless the unit has its own).
+    let level = match aim {
+        Aim::Contact(c) if !ext.zones.is_empty() => {
+            let roe = world.resource::<Roe>();
+            match track(c) {
+                Some(tr) => roe.own(shooter, &DomainRoe::default(), 0).or_else(|| ext.zone_level(shooter.side, tr.lat, tr.lon)).unwrap_or_else(|| roe.of(shooter, world.resource::<Doctrine>())),
+                None => roe.of(shooter, world.resource::<Doctrine>()),
+            }
+        }
+        _ => world.resource::<Roe>().of(shooter, world.resource::<Doctrine>()),
+    };
     let allowed = match (aim, level) {
         (Aim::Munition(_), _) => true,
         (Aim::Contact(_), RoeLevel::Hold) => false,
         // Lot P10.109: or an air contact held by radar that does not answer the IFF (iff-v1).
-        (Aim::Contact(c), RoeLevel::Tight) => world.resource::<Pictures>().0.get(&shooter.side).and_then(|p| p.tracks.get(&c))
+        // F-34: or a contact the player set hostile.
+        (Aim::Contact(c), RoeLevel::Tight) => ext.posture(shooter.side, c) == Some(Posture::Hostile) || track(c)
             .is_some_and(|tr| tr.class == sense::Class::Identified || sense::iff_hostile(tr, t)),
         _ => true,
     };
@@ -2016,8 +2121,8 @@ pub const BALLISTIC_MARGIN: f64 = 0.4;
 pub(crate) fn auto_engage(q: Query<&Unit>, clock: Res<Clock>, models: Res<WeaponModels>, pics: Res<Pictures>, threats: Res<sense::Threats>,
                           roe: Res<Roe>, mun: Res<Munitions>, bats: Res<Batteries>, fits: Res<sense::Fits>, smodels: Res<sense::SensorModels>,
                           mut arsenals: ResMut<Arsenals>, mut reach: ResMut<ReachCache>, comms: Res<super::comms::Comms>,
-                          (attacks, doc, dr, log, loiter, hulls, ew, (geo, grid, plans, st, wdoc)): (Res<Attacks>, Res<Doctrine>, Res<DomainRoe>, Res<EngageLog>, Res<Loiterers>, Res<super::damage::Hulls>, Res<super::early_warning::EarlyWarning>,
-                              (Res<super::geopol::Geopolitics>, Res<super::geopol::GeoGrid>, Res<super::missions::Plans>, Res<super::damage::Structures>, Res<WeaponDoctrine>))) {
+                          (attacks, doc, dr, log, loiter, hulls, ew, (geo, grid, plans, st, wdoc, rx)): (Res<Attacks>, Res<Doctrine>, Res<DomainRoe>, Res<EngageLog>, Res<Loiterers>, Res<super::damage::Hulls>, Res<super::early_warning::EarlyWarning>,
+                              (Res<super::geopol::Geopolitics>, Res<super::geopol::GeoGrid>, Res<super::missions::Plans>, Res<super::damage::Structures>, Res<WeaponDoctrine>, Res<RoeExt>))) {
     use super::comms::{Q_AAW, Q_PICTURE};
     let reach = std::cell::RefCell::new(&mut reach.0);
     if arsenals.0.is_empty() { return; }
@@ -2089,7 +2194,7 @@ pub(crate) fn auto_engage(q: Query<&Unit>, clock: Res<Clock>, models: Res<Weapon
         // Point 27.19: "tight" means the same as in direct fire: the identified contacts (and the
         // air contacts held by radar that do not answer the IFF, as for a fire order) are engaged
         // on the unit's own; before, these weapons needed weapons free.
-        let free_somewhere = roe.any_open(u, &doc, &dr);
+        let free_somewhere = if rx.zones.is_empty() { roe.any_open(u, &doc, &dr) } else { roe.any_open_ext(u, &doc, &dr, &rx) };
         let a = arsenals.0.get_mut(&id).expect("key just read");
         // Choose a free launcher covering a point at `dist` (3D) on bearing `brg` in domain `d`.
         // `target_alt`: altitude of what is engaged; `margin`: share of the reach used.
@@ -2172,12 +2277,13 @@ pub(crate) fn auto_engage(q: Query<&Unit>, clock: Res<Clock>, models: Res<Weapon
             let chord = math::sqrt(math::sq(v[0] - uv[0]) + math::sq(v[1] - uv[1]) + math::sq(v[2] - uv[2])) * math::R_EARTH;
             chord <= reach_max[d] + 1.0
         };
-        let rest = pic.confirmed().filter(|tr| free_somewhere && Some(tr.contact) != ordered && within(tr) && match roe.of_domain(u, &doc, &dr, tr.domain) {
-                RoeLevel::Free => true,
+        let rest = pic.confirmed().filter(|tr| free_somewhere && Some(tr.contact) != ordered && within(tr) && {
+                // F-34: rules at the contact's place (zones of engagement) and the player's
+                // posture on it, which stands in for the classification.
+                let level = roe.at_contact(u, &doc, &dr, &rx, tr.domain, (tr.lat, tr.lon));
                 // Not a planned target (scenario intelligence, identified from the start): it is
                 // struck by the planned strikes and their timing, not on the unit's own.
-                RoeLevel::Tight => !tr.planned() && (tr.class == sense::Class::Identified || sense::iff_hostile(tr, t)),
-                RoeLevel::Hold => false,
+                auto_allowed(level, rx.posture(u.side, tr.contact), !tr.planned() && (tr.class == sense::Class::Identified || sense::iff_hostile(tr, t)))
             }
             && caps.auto_ok(u, units.get(&tr.src).copied(), tr.lat, tr.lon, t)
             // Point 26.33: a neutral is never engaged on the unit's own, only by an attack order

@@ -364,6 +364,8 @@ impl<'a> SideView<'a> {
     /// Lot M30a (point 27.22): radar jammers of an own unit: whether one is on.
     /// Lot M31d (point 26.10): whether an own unit's radar jammer is run by its escort mission.
     pub fn escort_jamming(&self, id: UnitId) -> bool { self.unit(id).is_some() && self.e.escort_jamming(id) }
+    /// Lot V0d: whether an own unit's jammers are run by its electronic support mission.
+    pub fn ew_support_jamming(&self, id: UnitId) -> bool { self.unit(id).is_some() && self.e.ew_support_unit(id) }
     /// Lot M31d (point 26.22): the side's own shoot-and-scoot setting (0 none, 1 on, 2 off).
     pub fn shoot_scoot_code(&self) -> u8 { self.e.emplacement().sides.get(&self.side).copied().unwrap_or(0) }
     pub fn radar_jammer(&self, id: UnitId) -> Option<bool> {
@@ -820,8 +822,11 @@ impl Engine {
         self.commanders = cmds;
         for (side, th) in out {
             for (id, name, kind) in th.missions {
-                if id >> 24 == u32::from(side) && self.define_mission(id, side, &name, kind).is_ok()
-                    && let Some(s) = self.world.resource_mut::<AiScopes>().0.get_mut(&side) { s.missions.insert(id); }
+                if id >> 24 == u32::from(side) && self.define_mission(id, side, &name, kind).is_ok() {
+                    if let Some(s) = self.world.resource_mut::<AiScopes>().0.get_mut(&side) { s.missions.insert(id); }
+                    // Lot V0d (F-41): attached to the nearest objective of the side.
+                    self.ai_attach(side, id);
+                }
             }
             for (id, l) in th.links {
                 if self.missions().get(&id).is_some_and(|m| m.side == side) && self.ai_mission(side, id) { let _ = self.set_mission_links(id, l); }

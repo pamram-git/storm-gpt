@@ -19,7 +19,7 @@ La fenêtre porte le titre **Missions et objectifs**, suivi de la **phase** en c
 
 ### 9.1.1 Créer une mission
 
-La partie **Nouvelle mission** propose quatorze types, un bouton chacun. Le bouton allumé est le type choisi.
+La partie **Nouvelle mission** propose seize types, un bouton chacun. Le bouton allumé est le type choisi.
 
 | Bouton | Milieu | Ce que demande la création |
 |---|---|---|
@@ -36,6 +36,8 @@ La partie **Nouvelle mission** propose quatorze types, un bouton chacun. Le bout
 | attaque | terre | une zone |
 | défense | terre | une zone |
 | freinage | terre | une zone, puis un point de repli |
+| couverture | terre | profondeur et rapport de repli, puis une ligne et un point de repli |
+| soutien | terre | la mission soutenue, sans zone |
 | ravitaillement | logistique | une base de départ, une base d'arrivée et un chargement |
 
 Selon le type, des lignes s'ajoutent sous les boutons :
@@ -46,13 +48,20 @@ Selon le type, des lignes s'ajoutent sous les boutons :
 
 Le bouton d'action dépend du type :
 
-- **Tracer la zone sur la carte**, pour tous les types à zone. Le curseur passe en croix et un message rappelle le geste : **appuyez au centre** de la zone, **glissez** pour en fixer le rayon (affiché pendant le glissé, « Rayon 35 km »), **relâchez**. Un simple clic donne une zone de 20 km de rayon. **Échap** abandonne le tracé. Pour un **freinage**, un second message demande ensuite de **cliquer le point de repli**.
+- **Tracer la zone sur la carte**, pour tous les types à zone. Le curseur passe en croix et un message rappelle le geste : **appuyez au centre** de la zone, **glissez** pour en fixer le rayon (affiché pendant le glissé, « Rayon 35 km »), **relâchez**. Un simple clic donne une zone de 20 km de rayon. **Échap** abandonne le tracé. Pour un **freinage**, un second message demande ensuite de **cliquer le point de repli**. Pour une **couverture**, le geste trace une ligne : **appuyez** à une extrémité, **relâchez** à l'autre (un simple clic donne une ligne de 10 km vers l'est), puis **cliquez le point de repli**. Deux cases précèdent le tracé : **Profondeur (m)**, 2 000 par défaut, et **Rapport de repli**, 3 par défaut.
+- **Créer le soutien**, pour un soutien. La ligne **Mission soutenue** propose les missions en cours ou en attente de votre camp, sauf les autres soutiens.
 - **Créer l'escorte**, pour une escorte. La ligne **Mission escortée** propose la liste des missions aériennes en cours de votre camp ; s'il n'y en a aucune, le bouton est grisé et la fenêtre l'indique.
 - **Créer le ravitaillement**, pour un ravitaillement : la fenêtre affiche un formulaire **De … vers …** (deux listes de vos bases aériennes), le stock de munitions de la base de départ avec une case de quantité par arme, et la case **Rotations jusqu'à annulation**. Le bouton reste grisé tant qu'aucune quantité n'est saisie, ou au-delà de quatre armes. Il faut au moins deux bases aériennes de votre camp ; le chapitre 11 décrit ce formulaire.
 
 La zone de messages confirme la création. La mission reçoit un nom court formé d'un code et d'un numéro, par exemple **CAP-1** pour une patrouille aérienne.
 
 La fenêtre n'est pas le seul moyen de créer une mission : le menu radial, sur un point de la carte, propose **Nouvelle mission ici**, qui crée une mission de 20 km de rayon centrée sur ce point et y affecte la sélection (section 6.3.3).
+
+#### Couverture et soutien
+
+**Couverture.** Les unités terrestres de la mission prennent des postes répartis à intervalles égaux le long de la ligne (dans l'ordre de leurs numéros), s'y rendent et les tiennent. Elles signalent au journal chaque contact terrestre que votre camp connaît à moins de la profondeur plus 5 km de la ligne, une fois par contact ; la ligne de la mission dans la liste indique le nombre de contacts signalés. Quand les contacts terrestres ennemis à moins de 5 km de ses unités atteignent le rapport de repli multiplié par le nombre d'unités de la couverture (3 pour 1 par défaut), toute la couverture se replie vers le point de repli, le dit au journal et y reste ; elle ne revient pas d'elle-même sur la ligne. Une unité perdue libère son poste : les postes sont répartis de nouveau entre les unités restantes. La mission ne change pas les règles d'engagement de ses unités et dure jusqu'à son annulation. Sur la carte, la ligne est tracée en tirets et le point de repli porte une étiquette.
+
+**Soutien.** Les unités d'artillerie (canons et lance-roquettes de 100 km de portée au plus) affectées à un soutien tirent d'abord pour les unités de la mission soutenue, puis pour les autres unités terrestres de votre camp. Une demande de tir est un contact terrestre ennemi connu de votre camp, localisé à 500 m près, à moins de 4 km d'une unité terrestre amie et à plus de 400 m de toute unité amie. Chaque demande reçoit l'unité prête la plus proche qui l'atteint aux trois quarts de sa portée, par un ordre d'attaque ordinaire : le tir, ses effets et l'évaluation des dégâts sont ceux du moteur. Les règles d'engagement en vigueur s'appliquent (armes restreintes : contact identifié ou hostile à l'IFF ; armes tenues : aucun tir), ainsi que le niveau d'escalade permis quand la géopolitique est active. Chaque tir donné pour la mission soutenue est inscrit au journal. Le journal signale aussi, une fois à chaque changement, qu'une pièce sert une autre unité que la mission soutenue, et, quand une pièce quitte un ordre de tir que vous lui aviez donné pour une demande de la mission soutenue, que votre ordre a été remplacé. Le soutien se termine (accompli) quand la mission soutenue se termine, et ses unités s'arrêtent. L'IA ne donne pas d'ordre de tir aux unités d'un soutien.
 
 ### 9.1.2 La mission sur la carte
 
@@ -120,6 +129,17 @@ La partie **Liens**, dans le détail de toute mission en cours ou en attente, re
 
 **Appliquer les liens** transmet le tout ; **Retirer les liens** efface les trois liens. Pour une mission déjà en cours avec des unités, les quatre premiers champs sont grisés et une note le rappelle : seuls l'annulation liée et le groupe de coordination se modifient encore. Un message sous les boutons confirme l'envoi ou explique un refus.
 
+### 9.1.7 L'objectif d'une mission
+
+La rubrique **Objectif**, dans le détail de toute mission en cours ou en attente, rattache la mission à un objectif de votre camp (section 9.3) : choisissez-le dans la liste, ou **aucun** pour retirer le rattachement. Une fois un objectif choisi, la ligne **Une fois tranché** propose deux boutons :
+
+- **Continuer** (par défaut) : la mission se poursuit quand l'objectif est tranché ;
+- **S'arrêter** : la mission se termine dès que l'objectif est tranché, **accomplie** s'il est atteint, **annulée** s'il a échoué. Ses avions rentrent à leur base, ses autres unités s'arrêtent, et le journal l'indique (« Mission … terminée : objectif … atteint »).
+
+Un objectif **tenir** ou **interdire** est atteint après avoir tenu une heure sans interruption ; tout objectif d'une phase dépassée compte comme atteint ; un objectif **protéger** échoue à la perte d'une unité protégée et n'est atteint qu'au passage de sa phase. Une mission accomplie sur son objectif déclenche les missions enchaînées qui l'attendent (9.1.6).
+
+Dans la liste, une mission rattachée porte le nom de son objectif après le signe ◎, suivi de ⏹ si elle doit s'arrêter. Les missions que l'IA adverse crée se rattachent d'elles-mêmes à l'objectif de leur camp le plus proche de leur zone.
+
 ## 9.2 Le plan des missions
 
 La fenêtre **Plan des missions** place les missions sur une ligne de temps. Elle se consulte seulement : on n'y modifie rien. Son titre rappelle ce qu'elle montre, **votre camp** ou, en mode Ares, **toutes les forces (mode Ares)**, suivi du groupe date-heure.
@@ -141,6 +161,8 @@ Les entrées **Objectifs et phases** des menus Fenêtres et Commandement ouvrent
 ### 9.3.1 Lire les objectifs
 
 Chaque objectif tient sur une ligne : son **nom**, son **type**, sa **phase** et sa **valeur**, puis son état, **en cours**, **atteint** ou **manqué**. Un objectif d'une phase à venir est atténué. Un clic sur le nom d'un objectif de zone centre la carte sur cette zone. Les objectifs que vous avez créés portent un bouton **✕** qui les retire ; ceux du scénario ne se retirent pas. Sans objectif, la fenêtre indique « Aucun objectif dans ce scénario ».
+
+Sous un objectif, la ligne **Missions :** nomme les missions qui y concourent (section 9.1.7), suivies de ⏹ pour celles qui s'arrêteront une fois l'objectif tranché ; un clic sur l'une d'elles ouvre son détail.
 
 La phase en cours est rappelée dans le titre de la fenêtre. Les objectifs du scénario sont aussi présentés au briefing (chapitre 1) et jugés au débriefing (chapitre 16).
 

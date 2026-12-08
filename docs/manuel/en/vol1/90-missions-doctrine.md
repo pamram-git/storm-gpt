@@ -19,7 +19,7 @@ The window bears the title **Missions and objectives**, followed by the current 
 
 ### 9.1.1 Creating a mission
 
-The **New mission** part offers fourteen types, one button each. The lit button is the type chosen.
+The **New mission** part offers sixteen types, one button each. The lit button is the type chosen.
 
 | Button | Domain | What creation requires |
 |---|---|---|
@@ -36,6 +36,8 @@ The **New mission** part offers fourteen types, one button each. The lit button 
 | attack | land | a zone |
 | defence | land | a zone |
 | delaying action | land | a zone, then a fallback point |
+| screen | land | depth and fall-back ratio, then a line and a fallback point |
+| fire support | land | the mission supported, no zone |
 | resupply | logistics | a departure base, an arrival base and a load |
 
 Depending on the type, rows are added under the buttons:
@@ -46,13 +48,20 @@ Depending on the type, rows are added under the buttons:
 
 The action button depends on the type:
 
-- **Draw the zone on the map**, for all types with a zone. The cursor becomes a cross and a message reminds you of the gesture: **press at the centre** of the zone, **drag** to set its radius (displayed while dragging, “Radius 35 km”), **release**. A simple click gives a zone with a 20 km radius. **Escape** abandons the drawing. For a **delaying action**, a second message then asks you to **click the fallback point**.
+- **Draw the zone on the map**, for all types with a zone. The cursor becomes a cross and a message reminds you of the gesture: **press at the centre** of the zone, **drag** to set its radius (displayed while dragging, “Radius 35 km”), **release**. A simple click gives a zone with a 20 km radius. **Escape** abandons the drawing. For a **delaying action**, a second message then asks you to **click the fallback point**. For a **screen**, the gesture draws a line: **press** at one end, **release** at the other (a simple click gives a 10 km line to the east), then **click the fallback point**. Two boxes come before the drawing: **Depth (m)**, 2,000 by default, and **Fall-back ratio**, 3 by default.
+- **Create the fire support**, for a fire support. The **Mission supported** row offers your side's active or waiting missions, other fire supports excepted.
 - **Create the escort**, for an escort. The **Escorted mission** row offers the list of your side's active air missions; if there are none, the button is greyed out and the window says so.
 - **Create the resupply**, for a resupply: the window shows a **From … to …** form (two lists of your air bases), the ammunition stock of the departure base with a quantity box per weapon, and the **Rotations until cancelled** box. The button stays greyed out as long as no quantity is entered, or beyond four weapons. At least two air bases of your side are required; chapter 11 describes this form.
 
 The message area confirms the creation. The mission receives a short name made of a code and a number, for example **CAP-1** for a combat air patrol.
 
 The window is not the only way to create a mission: the radial menu, on a point of the map, offers **New mission here**, which creates a mission with a 20 km radius centred on that point and assigns the selection to it (section 6.3.3).
+
+#### Screen and fire support
+
+**Screen.** The ground units of the mission take posts spread at equal intervals along the line (in the order of their numbers), move to them and hold them. They report in the log each land contact your side knows within the depth plus 5 km of the line, once per contact; the mission's row in the list gives the number of contacts reported. When the enemy land contacts within 5 km of its units reach the fall-back ratio times the number of units of the screen (3 to 1 by default), the whole screen falls back to the fallback point, says so in the log and stays there; it does not return to the line by itself. A unit lost frees its post: the posts are shared again among the units left. The mission does not change its units' rules of engagement and lasts until cancelled. On the map, the line is dashed and the fallback point is labelled.
+
+**Fire support.** The artillery units (guns and rocket launchers reaching 100 km at most) assigned to a fire support fire first for the units of the mission supported, then for your side's other ground units. A call for fire is an enemy land contact known to your side, located within 500 m, within 4 km of a friendly ground unit and more than 400 m from any friendly unit. Each call gets the nearest ready unit that reaches it within three quarters of its range, through an ordinary attack order: the fire, its effects and the damage assessment are the engine's. The rules of engagement in force apply (weapons tight: an identified or IFF-hostile contact; weapons hold: no fire), and so does the escalation level allowed when geopolitics are on. Each fire given for the mission supported is written in the log. The log also says, once at each change, that a unit serves a unit other than the mission supported, and, when a unit leaves an attack order you gave it for a call of the mission supported, that your order was replaced. The fire support ends (accomplished) when the mission supported ends, and its units stop. The AI gives no fire order to the units of a fire support.
 
 ### 9.1.2 The mission on the map
 
@@ -120,6 +129,17 @@ The **Links** part, in the detail of any active or waiting mission, links this m
 
 **Apply links** sends everything; **Remove links** clears the three links. For a mission already active with units, the first four fields are greyed out and a note points this out: only the linked cancellation and the coordination group can still be changed. A message under the buttons confirms the sending or explains a refusal.
 
+### 9.1.7 The objective of a mission
+
+The **Objective** section, in the detail of any active or waiting mission, attaches the mission to an objective of your side (section 9.3): choose it in the list, or **none** to take the attachment off. Once an objective is chosen, the **Once decided** row offers two buttons:
+
+- **Continue** (the default): the mission goes on when the objective is decided;
+- **Stop**: the mission ends as soon as the objective is decided, **accomplished** if it is achieved, **cancelled** if it failed. Its aircraft return to their base, its other units stop, and the log says so (“Mission … ended: objective … achieved”).
+
+A **hold** or **deny** objective is achieved once it has held for one hour without a break; any objective of a phase already passed counts as achieved; a **protect** objective fails when a protected unit is lost and is achieved only when its phase is passed. A mission accomplished on its objective fires the chained missions that wait for it (9.1.6).
+
+In the list, an attached mission shows the name of its objective after the sign ◎, followed by ⏹ if it is to stop. The missions the opposing AI creates attach themselves to the objective of their side nearest to their zone.
+
 ## 9.2 The mission plan
 
 The **Mission plan** window places the missions on a timeline. It is for consultation only: nothing is changed in it. Its title states what it shows, **your side** or, in Ares mode, **all forces (Ares mode)**, followed by the date-time group.
@@ -141,6 +161,8 @@ The **Objectives and phases** entries of the Windows and Command menus open the 
 ### 9.3.1 Reading the objectives
 
 Each objective fits on one row: its **name**, its **type**, its **phase** and its **value**, then its state, **pending**, **achieved** or **failed**. An objective of a phase still to come is dimmed. A click on the name of a zone objective centres the map on that zone. The objectives you have created carry a **✕** button that removes them; those of the scenario cannot be removed. With no objective, the window shows “No objective in this scenario”.
+
+Under an objective, the **Missions:** row names the missions that work towards it (section 9.1.7), followed by ⏹ for those that will stop once the objective is decided; a click on one of them opens its detail.
 
 The current phase is shown in the window's title. The scenario's objectives are also presented at the briefing (chapter 1) and judged at the debriefing (chapter 16).
 

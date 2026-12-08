@@ -12,7 +12,8 @@
 //!   storm endurance <base.bin> <validation-ships.toml>  ship and submarine endurance against published figures
 //!   storm land <theatre> <lat> <lon> [...]          surface, bare earth, land cover and ground surface at points
 //!   storm ocean <file.stoc> <month> <lat> <lon>      sound speed, temperature and salinity profile
-//!   storm scenario <base.bin> <scenario.toml> [minutes]   run a TOML scenario headless and report (STORM_GEO for land data)
+//!   storm scenario <base.bin> <scenario.toml> [minutes] [--seed <n>]   run a TOML scenario headless and report (STORM_GEO for land data);
+//!                                                    --seed replaces the scenario's seed (F-172)
 //!   storm kinematics <base.bin>                      engine range of the key missiles against their published range (P5.3)
 //!   storm roads-build <vector.pmtiles> <roads.bin> <lon0> <lat0> <lon1> <lat1>   road network of an area from the
 //!                                                    Protomaps basemap (P6.2): extraction, statistics, file
@@ -927,14 +928,38 @@ fn passes(args: &[String]) -> Result<(), String> {
     Ok(())
 }
 
+/// Lot V0d (F-172): takes `--seed <n>` (or `--seed=n`) out of the arguments; the seed, if given.
+fn split_seed(args: &[String]) -> Result<(Vec<String>, Option<u64>), String> {
+    let (mut rest, mut seed) = (Vec::with_capacity(args.len()), None);
+    let mut it = args.iter();
+    while let Some(a) = it.next() {
+        let v = if a == "--seed" { Some(it.next().ok_or("--seed: a number is expected")?.as_str()) } else { a.strip_prefix("--seed=") };
+        match v {
+            Some(v) => seed = Some(parse_seed(v).ok_or_else(|| format!("--seed: {v:?} is not a number (decimal, or hexadecimal after 0x)"))?),
+            None => rest.push(a.clone()),
+        }
+    }
+    Ok((rest, seed))
+}
+
+/// A seed in decimal, or in hexadecimal after `0x`.
+fn parse_seed(v: &str) -> Option<u64> {
+    match v.strip_prefix("0x").or_else(|| v.strip_prefix("0X")) { Some(h) => u64::from_str_radix(h, 16).ok(), None => v.parse().ok() }
+}
+
 fn scenario_run(args: &[String]) -> Result<(), String> {
     use storm_core::engine::Task;
+    let (args, seed) = split_seed(args)?;
+    let args = &args[..];
+    if args.len() < 4 { return Err("usage: storm scenario <base.bin> <scenario.toml> [minutes] [--seed <n>]".into()); }
     let base = load_base(&args[2]);
     let text = std::fs::read_to_string(&args[3]).map_err(|e| format!("{}: {e}", args[3]))?;
     // Space (lot P11.2): STORM_SPACE=1 switches it on, as the Options of the application.
     let space = std::env::var("STORM_SPACE").is_ok_and(|v| v == "1");
-    let l = scenario::file::load_with(&text, &base, scenario::file::LoadOptions { space, geopolitics: true })?;
+    let l = scenario::file::load_seeded(&text, &base, scenario::file::LoadOptions { space, geopolitics: true }, seed)?;
     let mut e = l.engine;
+    // F-172: the seed of the random draws, to run the same simulation again (--seed).
+    println!("seed {}{}", e.seed(), if seed.is_some() { " (given by --seed)" } else { "" });
     if e.space_enabled() {
         let sp = e.space();
         println!("space: {} satellites (elements of {}), {} passes in 24 h over {:.2}° {:.2}°", sp.sats.len(), sp.elements_date, sp.passes.len(),
@@ -1411,4 +1436,25 @@ fn weather_cmd(args: &[String]) -> Result<(), String> {
                                           (n(8, 160.0)? as usize, n(9, 100.0)? as usize), (n(10, 12.0)? as usize, n(11, 8.0)? as usize));
     println!("{}", serde_json::to_string(&v).map_err(|e| e.to_string())?);
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{parse_seed, split_seed};
+
+    fn args(v: &[&str]) -> Vec<String> { v.iter().map(|s| s.to_string()).collect() }
+
+    /// Lot V0d (F-172): `--seed <n>` and `--seed=n` are taken out of the arguments, anywhere.
+    #[test]
+    fn seed_option_is_taken_out_of_the_arguments() {
+        let (rest, seed) = split_seed(&args(&["storm", "scenario", "b.bin", "s.toml", "5", "--seed", "42"])).unwrap();
+        assert_eq!((rest, seed), (args(&["storm", "scenario", "b.bin", "s.toml", "5"]), Some(42)));
+        let (rest, seed) = split_seed(&args(&["storm", "scenario", "--seed=0x5702", "b.bin", "s.toml"])).unwrap();
+        assert_eq!((rest, seed), (args(&["storm", "scenario", "b.bin", "s.toml"]), Some(0x5702)));
+        let (rest, seed) = split_seed(&args(&["storm", "scenario", "b.bin", "s.toml"])).unwrap();
+        assert_eq!((rest.len(), seed), (4, None));
+        assert!(split_seed(&args(&["storm", "scenario", "b.bin", "s.toml", "--seed"])).is_err());
+        assert!(split_seed(&args(&["storm", "scenario", "--seed", "abc", "b.bin", "s.toml"])).is_err());
+        assert_eq!(parse_seed("18446744073709551615"), Some(u64::MAX));
+    }
 }
