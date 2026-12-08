@@ -45,9 +45,12 @@ fn a_targeting_pod_tells_tanks_by_day_and_its_thermal_channel_by_night() {
         let c = sortie("f-16c-block-52", start, 9000.0, 0.25, false, false, 10);
         assert!(c.contains(&Class::Identified), "F-16 with its Sniper pod, {start}: {c:?}");
     }
-    // The Su-34's Platan has a television channel only: by night it does not tell them.
-    assert!(sortie("su-34", DAY, 9000.0, 0.25, false, false, 10).contains(&Class::Identified));
-    assert!(!sortie("su-34", NIGHT, 9000.0, 0.25, false, false, 10).contains(&Class::Identified));
+    // The Su-34's Platan has a television channel only: by night it does not tell them. Its narrow
+    // field is not published: 1 degree by analogy (storm-dbs v0c, after the forum-hosted Litening
+    // brochure that gave 0.7 degree was dropped), over 576 analogue TV lines, i.e. 9.6 times the
+    // naked eye; it tells tanks from 6 000 m, no longer from 9 000 m (registry 26.70).
+    assert!(sortie("su-34", DAY, 6000.0, 0.25, false, false, 10).contains(&Class::Identified));
+    assert!(!sortie("su-34", NIGHT, 6000.0, 0.25, false, false, 10).contains(&Class::Identified));
 }
 
 #[test]
