@@ -4059,6 +4059,76 @@ pub fn terrain_info(sim: tauri::State<'_, Sim>, lat: f64, lon: f64) -> Result<Te
     Ok(terrain_at(sim.land.as_deref(), sim.roads.as_deref(), &broken, lat, lon))
 }
 
+/// Profile point of the line-of-sight tool: distance, ground, ground plus cover, Earth's bulge
+/// and straight line (m).
+#[derive(serde::Serialize)]
+pub struct SightSample { d: f64, ground: f64, top: f64, bulge: f64, line: f64 }
+
+#[derive(serde::Serialize)]
+pub struct SightLineView {
+    /// False when the geographic folder holds no engine grids: flat sea-level earth, curvature only.
+    land: bool,
+    visible: bool,
+    distance: f64,
+    eye_alt: f64,
+    target_alt: f64,
+    /// First point that stops the view: [lon, lat], distance (m), height (m), ground or cover.
+    block: Option<SightBlock>,
+    samples: Vec<SightSample>,
+}
+
+#[derive(serde::Serialize)]
+pub struct SightBlock { lon: f64, lat: f64, d: f64, height: f64, terrain: bool }
+
+#[derive(serde::Serialize)]
+pub struct ViewshedView {
+    land: bool,
+    eye_alt: f64,
+    radius: f64,
+    /// Seen areas as quadrilaterals of [lon, lat] corners.
+    cells: Vec<[[f64; 2]; 4]>,
+    seen_share: f64,
+}
+
+/// Heights of the tool: eye above its ground (2 m by default), or at `eye_msl` metres above sea
+/// level (an aircraft); target point above its ground (2 m by default).
+fn sight_params(land: &dyn storm_core::ground::Land, lat: f64, lon: f64, eye: Option<f64>, eye_msl: Option<f64>, target: Option<f64>) -> storm_geo::sight::SightParams {
+    let h = |v: Option<f64>, d: f64| v.filter(|x| x.is_finite()).unwrap_or(d).clamp(0.0, 30_000.0);
+    let eye = match eye_msl.filter(|x| x.is_finite()) {
+        Some(msl) => (msl - land.elevation(lat * DEG, lon * DEG).max(0.0)).clamp(0.0, 30_000.0),
+        None => h(eye, 2.0),
+    };
+    storm_geo::sight::SightParams { eye, target: h(target, 2.0), ..Default::default() }
+}
+
+/// Line-of-sight tool (F-13): line between two points (degrees) over the relief and the land
+/// cover, with its profile. Reads the land data only, off the engine thread: the simulation
+/// state is untouched.
+#[tauri::command(async)]
+#[allow(clippy::too_many_arguments)]
+pub fn sight_line(sim: tauri::State<'_, Sim>, lat1: f64, lon1: f64, lat2: f64, lon2: f64, eye: Option<f64>, eye_msl: Option<f64>, target: Option<f64>) -> Result<SightLineView, String> {
+    let flat = storm_core::ground::Flat;
+    let land: &dyn storm_core::ground::Land = match sim.land.as_deref() { Some(l) => l, None => &flat };
+    let r = storm_geo::sight::sight_line(land, lat1, lon1, lat2, lon2, sight_params(land, lat1, lon1, eye, eye_msl, target));
+    Ok(SightLineView {
+        land: sim.land.is_some(), visible: r.visible, distance: r.distance, eye_alt: r.eye_alt, target_alt: r.target_alt,
+        block: r.obstruction.map(|o| SightBlock { lon: o.lon, lat: o.lat, d: o.d, height: o.height, terrain: o.terrain }),
+        samples: r.samples.into_iter().map(|s| SightSample { d: s.d, ground: s.ground, top: s.top, bulge: s.bulge, line: s.line }).collect(),
+    })
+}
+
+/// Line-of-sight tool (F-13): area seen from a point (degrees) out to `radius` metres (10 km by
+/// default, 50 km at most), over `rays` rays (360 by default). Off the engine thread.
+#[tauri::command(async)]
+#[allow(clippy::too_many_arguments)]
+pub fn sight_fan(sim: tauri::State<'_, Sim>, lat: f64, lon: f64, radius: Option<f64>, rays: Option<usize>, eye: Option<f64>, eye_msl: Option<f64>, target: Option<f64>) -> Result<ViewshedView, String> {
+    let flat = storm_core::ground::Flat;
+    let land: &dyn storm_core::ground::Land = match sim.land.as_deref() { Some(l) => l, None => &flat };
+    let radius = radius.filter(|r| r.is_finite()).unwrap_or(10_000.0).clamp(500.0, 50_000.0);
+    let v = storm_geo::sight::viewshed(land, lat, lon, radius, rays.unwrap_or(360), sight_params(land, lat, lon, eye, eye_msl, target));
+    Ok(ViewshedView { land: sim.land.is_some(), eye_alt: v.eye_alt, radius: v.radius, cells: v.cells, seen_share: v.seen_share })
+}
+
 fn terrain_at(land: Option<&storm_geo::land::GeoLand>, roads: Option<&storm_core::roads::RoadNet>,
               broken: &std::collections::BTreeSet<u32>, lat: f64, lon: f64) -> TerrainInfo {
     use storm_core::ground::{slope_factor, Cover};

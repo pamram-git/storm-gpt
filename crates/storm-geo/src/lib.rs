@@ -4,6 +4,7 @@ pub mod land;
 pub mod los;
 pub mod ocean;
 pub mod roads;
+pub mod sight;
 pub mod terrain;
 pub mod vector;
 

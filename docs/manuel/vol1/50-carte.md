@@ -169,6 +169,20 @@ Chaque segment porte son étiquette : la distance et le cap, suivi du cap invers
 
 Les distances suivent l'unité de mesure choisie dans les Options (chapitre 17). Avec les unités mixtes, la règle affiche à la fois les milles nautiques et les kilomètres.
 
+### 5.7.1 Ligne de vue et zone vue
+
+La touche **V** (ou **Affichage › Ligne de vue et zone vue**) prend l'outil de ligne de vue ; le pointeur devient une croix. Il répond à deux questions : « ce point voit-il celui-là ? » et « que voit-on d'ici ? ».
+
+1. **Cliquez** l'observateur, puis la **cible**. Le trait est **vert** si la cible est vue. Si elle ne l'est pas, il est vert jusqu'au premier obstacle, marqué d'un point rouge, puis **rouge** en tirets jusqu'à la cible. Un nouveau clic recommence avec un nouvel observateur.
+2. Un **clic droit** (ou **Maj + clic**) trace la **zone vue** autour du point cliqué, sur 10 km : les parties de terrain visibles se couvrent d'une teinte verte transparente, les angles morts restent nus.
+3. **V** ou **Échap** range l'outil et efface ses tracés.
+
+Si **une seule de vos unités est sélectionnée**, c'est elle qui observe : un clic donne directement la cible, et la zone vue se trace autour d'elle. La hauteur de l'œil dépend de l'unité : 2,5 m pour un véhicule, 15 m pour un navire, l'altitude de vol pour un avion. Sans unité sélectionnée, l'œil est à 2 m du sol ; la cible est toujours prise à 2 m au-dessus de son sol.
+
+Un encadré, en bas à gauche, donne le verdict (« Vue » ou « Masquée »), la distance, la cause et la distance de l'obstacle (relief, ou végétation et bâti), les altitudes de l'œil et de la cible, et le **profil** du terrain entre les deux : le sol en plein, la végétation et le bâti en trait fin, la ligne de visée en couleur. Le profil tient compte de la rotondité de la Terre, ce qui explique qu'une mer plate semble bombée sur une longue distance.
+
+Le calcul suit les mêmes règles que celles qu'emploient les unités terrestres pour se voir : le relief, la hauteur typique de ce qui couvre le sol (forêt, bâti, cultures…), la courbure terrestre avec la réfraction normale. Un bois laisse voir sur une centaine de mètres avant de masquer. La zone vue est une approximation un peu plus grossière que la ligne de vue point à point : en cas de doute, vérifiez par un clic sur la cible. L'outil ne change rien à la partie : il ne révèle aucune unité ennemie et peut servir en pause.
+
 ## 5.8 La légende
 
 La légende s'affiche par défaut en bas à gauche de la carte. Elle ne liste que ce que la carte montre au moment présent, avec les couleurs réellement employées : elle évolue quand vous allumez une couche, déplacez la carte ou changez de thème.
