@@ -147,6 +147,23 @@ pub struct ScenarioFile {
     /// Depth reflex of the submarines (point 26.14), by side or unit.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub sub_reflex: Vec<SubReflexFileSpec>,
+    /// Zones of engagement (F-34): rules of a side for the contacts inside a zone.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub roe_zone: Vec<RoeZoneFileSpec>,
+}
+
+/// A zone of engagement (F-34): for `side`, the rules `roe` ("free", "tight", "hold"; "libres",
+/// "restreintes", "tenues") apply to the contacts inside `zone` (a circle or a polygon, as the
+/// other zones); they come before the side's, formation's and mission's rules, not before a
+/// unit's own. `name` is shown on the map.
+#[derive(Debug, Default, Deserialize, serde::Serialize, Clone)]
+#[serde(deny_unknown_fields)]
+pub struct RoeZoneFileSpec {
+    pub side: String,
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub name: String,
+    pub roe: String,
+    pub zone: ZoneFileSpec,
 }
 
 /// One line of the submarines' depth reflex (point 26.14): for a side, or a unit of it when
@@ -1895,6 +1912,15 @@ pub fn load_seeded(text: &str, base: &Base, opts: LoadOptions, seed: Option<u64>
         }
         e.schedule(Tick(0), Command::SetWeaponDoctrine { side, unit, domain, rounds, range_pct });
     }
+    // F-34: zones of engagement, numbered in the file's order from 1.
+    for (i, rz) in f.roe_zone.iter().enumerate() {
+        let what = format!("roe_zone {}", if rz.name.is_empty() { (i + 1).to_string() } else { format!("{:?}", rz.name) });
+        let side = side_of(&rz.side, "roe_zone")?;
+        let level = storm_core::engine::weapons::RoeLevel::parse(&rz.roe).ok_or_else(|| format!("{what}: unknown roe {:?} (free, tight, hold)", rz.roe))?;
+        rz.zone.check(&what, false)?;
+        let z = rz.zone.zone();
+        e.set_roe_zone(i as u32 + 1, storm_core::engine::weapons::RoeZone { side, level, name: rz.name.clone(), lat: z.lat, lon: z.lon, radius: z.radius, polygon: rz.zone.poly().unwrap_or_default() });
+    }
     // Point 7.2: air tactics, applied at the start.
     for at in &f.air_tactics {
         let side = side_of(&at.side, "air_tactics")?;
@@ -2410,6 +2436,27 @@ base = "Home"
 patrol = "CAP"
 delay_min = 20
 "#;
+
+    /// F-34: zones of engagement read from `[[roe_zone]]`: a circle and a polygon, numbered in
+    /// the file's order; an unknown level or a zone of two points is refused.
+    #[test]
+    fn roe_zones_are_read_from_the_file() {
+        use storm_core::engine::weapons::RoeLevel;
+        let text = format!("{TEXT}[[roe_zone]]\nside = \"blue\"\nname = \"Coast\"\nroe = \"hold\"\nzone = {{ lat = 55.0, lon = 19.0, radius_km = 20 }}\n[[roe_zone]]\nside = \"red\"\nroe = \"libres\"\nzone = {{ polygon = [[54.0, 18.0], [54.0, 19.0], [54.5, 18.5]] }}\n");
+        let l = load(&text, &base()).unwrap();
+        let z = &l.engine.roe_ext().zones;
+        assert_eq!(z.len(), 2);
+        assert_eq!((z[&1].side, z[&1].level, z[&1].name.as_str()), (0, RoeLevel::Hold, "Coast"));
+        assert!((z[&1].radius - 20_000.0).abs() < 1e-6 && z[&1].polygon.is_empty());
+        assert_eq!((z[&2].side, z[&2].level, z[&2].polygon.len()), (1, RoeLevel::Free, 3));
+        assert_eq!(l.engine.next_roe_zone_id(), 3);
+        let bad = format!("{TEXT}[[roe_zone]]\nside = \"blue\"\nroe = \"partielles\"\nzone = {{ lat = 55.0, lon = 19.0, radius_km = 20 }}\n");
+        assert!(load(&bad, &base()).err().unwrap().contains("unknown roe"));
+        let bad = format!("{TEXT}[[roe_zone]]\nside = \"blue\"\nroe = \"hold\"\nzone = {{ polygon = [[54.0, 18.0], [54.0, 19.0]] }}\n");
+        assert!(load(&bad, &base()).err().unwrap().contains("at least 3 points"));
+        // Without zones, nothing is set.
+        assert!(load(TEXT, &base()).unwrap().engine.roe_ext().is_empty());
+    }
 
     /// Point 14.26: a unit without a nation takes its formation's, before the platform's nation
     /// most present on its side; a formation without a nation leaves the side rule.
