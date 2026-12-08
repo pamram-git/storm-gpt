@@ -3623,8 +3623,8 @@ fn a_format_39_save_is_read_without_mine_risk() {
     let (e, _) = mined_world(0, 0.0);
     let s = e.snapshot();
     let mut raw = bincode::serialize(&s).unwrap();
-    // Format 41 (point 7.2) appended the air tactics after the mine risk.
-    raw.truncate(raw.len() - bincode::serialize(&super::navalops::MineRisk::default()).unwrap().len() - bincode::serialize(&super::airtactics::AirTactics::default()).unwrap().len() - bincode::serialize(&super::airlog::AirLogistics::default()).unwrap().len() - bincode::serialize(&super::subreflex::SubReflex::default()).unwrap().len() - bincode::serialize(&super::airlog::AirLogExt::default()).unwrap().len() - bincode::serialize(&super::navalops::MineChannels::default()).unwrap().len() - bincode::serialize(&super::flightplan::FlightPlans::default()).unwrap().len());
+    // Registry 26.73: the whole end of the image from the mine risk on (format 40 and later).
+    raw.truncate(raw.len() - super::save::tail_len(&s, "mine_risk"));
     let mut bytes = b"STORMSAV".to_vec();
     bytes.extend_from_slice(&39u32.to_le_bytes());
     bytes.extend_from_slice(&lz4_flex::compress_prepend_size(&raw));

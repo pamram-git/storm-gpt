@@ -1593,3 +1593,22 @@ impl Rewind {
         Ok(())
     }
 }
+
+/// Registry 26.73 (tests only): bytes taken by the fields of the image from `from` to its end,
+/// in the order of `Snapshot` (the trailing fields that formats 38 and later appended), so that a
+/// test of an older format removes the whole end of the image, not a part of it.
+#[cfg(test)]
+pub(crate) fn tail_len(s: &Snapshot, from: &str) -> usize {
+    fn n<T: Serialize>(v: &T) -> usize { bincode::serialized_size(v).expect("serialisable") as usize }
+    let fields: [(&str, usize); 21] = [
+        ("strike_plans", n(&s.strike_plans)), ("mine_risk", n(&s.mine_risk)), ("air_tactics", n(&s.air_tactics)),
+        ("air_logistics", n(&s.air_logistics)), ("sub_reflex", n(&s.sub_reflex)), ("air_logistics_ext", n(&s.air_logistics_ext)),
+        ("mine_channels", n(&s.mine_channels)), ("flight_plans", n(&s.flight_plans)), ("sub_hold", n(&s.sub_hold)),
+        ("weapon_locating", n(&s.weapon_locating)), ("ai_scopes", n(&s.ai_scopes)), ("sensor_places", n(&s.sensor_places)),
+        ("objective_holds", n(&s.objective_holds)), ("emplacement", n(&s.emplacement)), ("plan_ext", n(&s.plan_ext)),
+        ("link_loss", n(&s.link_loss)), ("roe_ext", n(&s.roe_ext)), ("scenario_events", n(&s.scenario_events)),
+        ("nav_missions", n(&s.nav_missions)), ("group_ops", n(&s.group_ops)), ("land_missions", n(&s.land_missions)),
+    ];
+    let i = fields.iter().position(|(k, _)| *k == from).expect("a trailing field of the image");
+    fields[i..].iter().map(|(_, b)| b).sum()
+}
