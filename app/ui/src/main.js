@@ -10,7 +10,20 @@ const BASE = location.href.replace(/[^/]*$/, '');
 const status = (t) => { document.getElementById('status').textContent = t; };
 // Errors are counted in the header (the developer tools are not open in normal use).
 let errors = 0, lastError = '';
+// Lot V0e: while a world loads (new game, scenario, save) and for a few seconds after, a request
+// the engine did not answer in time is logged but not counted as an error; real errors still are.
+const LOAD_QUIET_MS = 15000;
+let loadsRunning = 0, loadQuietUntil = 0;
+function loadingWorld(on) {
+  if (on) loadsRunning += 1;
+  else { loadsRunning = Math.max(0, loadsRunning - 1); loadQuietUntil = performance.now() + LOAD_QUIET_MS; }
+}
 function report(what, e) {
+  const text = String((e && (e.message || e.reason)) || e);
+  if ((loadsRunning > 0 || performance.now() < loadQuietUntil) && text.includes('engine did not answer')) {
+    diagLog('warn', `${what}: ${text} (during a load, not counted)`);
+    return;
+  }
   diagLog('error', `${what}: ${(e && (e.stack || e.message || e.reason)) || e}`);
   errors += 1; lastError = `${what}: ${(e && (e.message || e.reason || e)) || e}`.slice(0, 160);
   if (new URLSearchParams(location.search).has('debug') || window.STORM_DEBUG) lastError += ' | ' + String(e && e.stack).slice(0, 400);
@@ -1085,13 +1098,14 @@ async function startSim(map) {
       b.append(el('span', 'name', sv.name.replace('.stormsav', '')), el('span', null, when), el('span', 'num', t('save.size', Math.round(sv.bytes / 1024))));
       b.onclick = async () => {
         closeSaves();
+        loadingWorld(true);
         try {
           const info = await tauri.core.invoke('sim_load', { name: sv.name });
           applyWorld(info);
           flash(t('save.loaded', sv.name));
           // Registry V0b: an older save without the base fingerprint is loaded with a warning.
           if (info.warnings && info.warnings.length) window.alert(info.warnings.join('\n'));
-        } catch (e) { report('load', e); window.alert(String(e)); }
+        } catch (e) { report('load', e); window.alert(String(e)); } finally { loadingWorld(false); }
       };
       panel.appendChild(b);
     }
@@ -4814,10 +4828,11 @@ const HOME = {
       const delays = OPTS.read('realism.delays', 'scenario');
       LOADER.begin(entry.summary.name);
       this.hide();
+      loadingWorld(true);
       const info = await tauri.core.invoke('sim_new_game', { id, nets: OPTS.read('realism.nets', 'full'), delays: delays === 'scenario' ? null : delays,
         reflexes: OPTS.read('realism.reflexes', 'on') === 'on', maxHours: Number(OPTS.read('maxhours', '96')) || 0,
         space: OPTS.read('realism.space', 'on') === 'on', intelDelay: OPTS.read('realism.intel_delay', 'priority'),
-        geopolitics: OPTS.read('realism.geopolitics', 'on') === 'on', seed: this.seed || null });
+        geopolitics: OPTS.read('realism.geopolitics', 'on') === 'on', seed: this.seed || null }).finally(() => loadingWorld(false));
       TERR.data = null; GEO.alerts = null;
       applyWorld(info);
       this.list.current = id;

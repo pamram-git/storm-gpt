@@ -128,8 +128,8 @@ pub fn replay_open(sim: tauri::State<'_, Sim>, channel: Channel<InvokeResponseBo
     sim.pause()?;
     let from_start = storm_core::engine::save::Snapshot::from_bytes(&src.origin).map(|s| s.tick == Tick(0)).unwrap_or(false);
     // The ocean climatology is not in the images: given again to every engine of the replay.
-    let ocean = crate::sim::ocean_env();
-    let dress: Option<Dress> = ocean.map(|o| Arc::new(move |e: &mut Engine| crate::sim::attach_ocean(e, o.clone())) as Dress);
+    let ocean = crate::sim::shared_ocean().map(|(o, _)| o);
+    let dress: Option<Dress> = ocean.map(|o| Arc::new(move |e: &mut Engine| crate::sim::attach_ocean(e, &o)) as Dress);
     let orders = src.journal.len();
     let rewind = Rewind::from_bytes(&src.origin, src.journal, src.tick, src.land, src.roads, dress)?;
     let st = ReplayState {

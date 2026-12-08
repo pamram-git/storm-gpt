@@ -852,6 +852,10 @@ impl Engine {
     /// Transmission-loss tables computed so far (diagnostics).
     pub fn sonar_tables(&self) -> usize { self.world.resource::<sense::Acoustics>().tables() }
     pub fn set_ocean(&mut self, ocean: std::sync::Arc<dyn crate::acoustic::OceanEnv>) { self.world.insert_resource(sense::Acoustics::new(ocean)); }
+    /// Lot V0e: attaches ocean data already prepared (climatology and precomputed tables) and
+    /// shared with other engines. The tables are pure functions of the ocean data, so a memo
+    /// shared between engines gives the same results as one of their own.
+    pub fn set_acoustics(&mut self, acoustics: sense::Acoustics) { self.world.insert_resource(acoustics); }
     /// Transmission-loss tables: precomputed file loaded before the run (decision of P, 21/11/2026).
     pub fn acoustics(&self) -> &sense::Acoustics { self.world.resource::<sense::Acoustics>() }
     /// Uniform wind everywhere (replaces the weather; tests and simple runs).

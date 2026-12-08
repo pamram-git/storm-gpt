@@ -406,8 +406,8 @@ impl Sim {
         let roads = roads();
         if let Some(r) = &roads { engine.set_roads(r.clone()); }
         load_step("load.ocean", 0.35);
-        let ocean = ocean_env();
-        if let Some(o) = &ocean { attach_ocean(&mut engine, o.clone()); }
+        let ocean = shared_ocean();
+        if let Some((o, _)) = &ocean { attach_ocean(&mut engine, o); }
         load_step("load.units", 0.95);
         let units = metas(&base, &engine, &names);
         let platforms = platform_metas(&base, &engine);
@@ -439,7 +439,7 @@ impl Sim {
     pub(crate) fn dress(&self, engine: &mut Engine) {
         if let Some(l) = &self.land { engine.set_land(l.clone() as Arc<dyn storm_core::ground::Land>); engine.settle_ground(); }
         if let Some(r) = &self.roads { engine.set_roads(r.clone()); }
-        if let Some(o) = ocean_env() { attach_ocean(engine, o); }
+        if let Some((o, _)) = shared_ocean() { attach_ocean(engine, &o); }
     }
 
     /// Call signs of the running scenario's units.
@@ -536,7 +536,10 @@ fn run(mut engine: Engine, rx: Receiver<Ctl>) {
                 Ctl::Mutate(f) => { if !halted { f(&mut engine); } published_seq = u32::MAX; }
                 Ctl::GodEyes(g) => { crate::diag::log("view", &format!("Ares {}", if g { "on" } else { "off" })); god = g; published_seq = u32::MAX; }
                 Ctl::Replace(e, from) => {
-                    engine = *e;
+                    // Lot V0e: the world left is freed on a thread of its own (freeing its units,
+                    // memos and tables here held the engine thread for seconds after a load).
+                    let old = std::mem::replace(&mut engine, *e);
+                    let _ = std::thread::Builder::new().name("storm-drop".into()).spawn(move || { let _gone = old; });
                     origin = Arc::new(from.unwrap_or_else(|| engine.snapshot().to_bytes_for(base_id())));
                     tc.paused = true;
                     halted = false;
@@ -584,7 +587,8 @@ fn run(mut engine: Engine, rx: Receiver<Ctl>) {
         // Registry V0b: automatic save, serialised and written on another thread (the copy of the
         // world is taken here, between two ticks; the simulation itself is not touched).
         let every = AUTOSAVE_TICKS.load(std::sync::atomic::Ordering::Relaxed);
-        if !halted && every > 0 && engine.tick().0 >= autosave_from + every && !AUTOSAVE_BUSY.swap(true, std::sync::atomic::Ordering::AcqRel) {
+        // Lot V0e: none while a load is under way (the game being left is not saved over a rotation file).
+        if !halted && every > 0 && engine.tick().0 >= autosave_from + every && LOADING.load(std::sync::atomic::Ordering::Acquire) == 0 && !AUTOSAVE_BUSY.swap(true, std::sync::atomic::Ordering::AcqRel) {
             autosave_from = engine.tick().0;
             let snap = engine.snapshot();
             let tick = engine.tick().0;
@@ -904,32 +908,65 @@ fn roads() -> Option<Arc<storm_core::roads::RoadNet>> {
     storm_geo::roads::load_dir(crate::geo::root()).ok().flatten().map(|d| Arc::new(storm_core::roads::RoadNet::new(d)))
 }
 
-/// Precomputed sonar transmission-loss tables of every sea (`ocean/*-sound.stl`, made by
-/// `storm tl-build`), read once and loaded into every engine (decision of P, 21/11/2026).
-fn sonar_tables() -> &'static [Vec<u8>] {
-    static TABLES: std::sync::OnceLock<Vec<Vec<u8>>> = std::sync::OnceLock::new();
-    TABLES.get_or_init(|| {
-        let mut paths = storm_geo::ocean::Oceans::files(crate::geo::root(), "stl");
-        paths.sort();
-        paths.iter().filter_map(|p| std::fs::read(p).ok()).collect()
-    })
+/// Ocean climatologies for the sonars (lot P4.6; several seas since lot P10.99) and their
+/// precomputed transmission-loss tables (`ocean/*-sound.stl`, made by `storm tl-build`; decision
+/// of P, 21/11/2026). Lot V0e: read once and kept between two loads while the geographic folder
+/// and its files stay the same (16.6 million tables took about 14 s to read at every load).
+static OCEAN: storm_geo::ocean::OceanCache = storm_geo::ocean::OceanCache::new();
+
+/// The shared ocean data of the geographic folder, when it holds some, and whether it was read
+/// just now (`false`: kept from an earlier load).
+pub(crate) fn shared_ocean() -> Option<(Arc<storm_geo::ocean::SharedOcean>, bool)> {
+    let (o, fresh) = OCEAN.get(crate::geo::root())?;
+    if fresh {
+        for (name, r) in &o.tables {
+            match r {
+                Ok(n) => crate::diag::log("ocean", &format!("{name}: {n} precomputed sonar tables")),
+                Err(e) => crate::diag::log("ocean", &format!("{name}: sonar tables not used: {e}")),
+            }
+        }
+    }
+    Some((o, fresh))
 }
 
-/// Attaches the ocean climatology and its precomputed tables to an engine.
-pub(crate) fn attach_ocean(engine: &mut Engine, ocean: Arc<dyn storm_core::acoustic::OceanEnv>) {
-    engine.set_ocean(ocean);
-    for b in sonar_tables() {
-        match engine.acoustics().import(b) {
-            Ok(n) => crate::diag::log("ocean", &format!("{n} precomputed sonar tables")),
-            Err(e) => crate::diag::log("ocean", &format!("sonar tables not used: {e}")),
-        }
+/// Attaches the ocean climatology and its precomputed tables to an engine (shared memo: the
+/// tables are pure functions of the ocean data, the results do not change).
+pub(crate) fn attach_ocean(engine: &mut Engine, ocean: &storm_geo::ocean::SharedOcean) {
+    engine.set_acoustics(ocean.acoustics.clone());
+}
+
+/// Ocean data of a load: attached to the engine, and the log says whether it was kept.
+fn load_ocean(engine: &mut Engine) {
+    if let Some((o, fresh)) = shared_ocean() {
+        attach_ocean(engine, &o);
+        if !fresh { crate::diag::log("ocean", "climatology and sonar tables kept from the previous load"); }
     }
 }
 
-/// Ocean climatologies for the sonars (lot P4.6; several seas since lot P10.99), when the
-/// geographic folder holds them.
-pub(crate) fn ocean_env() -> Option<Arc<dyn storm_core::acoustic::OceanEnv>> {
-    storm_geo::ocean::Oceans::open_dir(crate::geo::root()).ok().map(|o| Arc::new(o) as Arc<dyn storm_core::acoustic::OceanEnv>)
+/// Lot V0e: loads under way (new game, scenario, save); no automatic save starts meanwhile.
+static LOADING: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+
+/// Lot V0e: the running simulation is paused from the start of a load (it kept running, and
+/// even wrote automatic saves of the game being left, while the next world was built). A load
+/// that fails leaves it as it was: running again if it ran.
+struct LoadGuard<'a> { sim: &'a Sim, was_paused: bool, done: bool }
+
+impl<'a> LoadGuard<'a> {
+    fn begin(sim: &'a Sim) -> LoadGuard<'a> {
+        LOADING.fetch_add(1, std::sync::atomic::Ordering::AcqRel);
+        let was_paused = CLOCK.lock().map(|c| c.0).unwrap_or(true);
+        if sim.send(Ctl::Pause(true)).is_ok() && !was_paused { crate::diag::log("load", "running simulation paused for the load"); }
+        LoadGuard { sim, was_paused, done: false }
+    }
+    /// The new world has been handed to the engine thread (it starts paused).
+    fn done(mut self) { self.done = true; }
+}
+
+impl Drop for LoadGuard<'_> {
+    fn drop(&mut self) {
+        LOADING.fetch_sub(1, std::sync::atomic::Ordering::AcqRel);
+        if !self.done && !self.was_paused { let _ = self.sim.send(Ctl::Pause(false)); }
+    }
 }
 
 /// Loads a save by name: the engine is replaced and paused; returns the new unit list.
@@ -940,6 +977,7 @@ pub fn sim_load(sim: tauri::State<'_, Sim>, name: String) -> Result<SimInfo, Str
     }
     let base = sim.base.as_ref().ok_or("engine not running")?;
     crate::diag::log("save", &format!("loading {name}"));
+    let guard = LoadGuard::begin(&sim);
     net_watch_reset();
     let bytes = std::fs::read(saves_dir().join(&name)).map_err(|e| { crate::diag::log("error", &format!("load {name}: {e}")); e.to_string() })?;
     // Registry V0b (decision of P, 08/12/2026): a save made with another equipment base is loaded
@@ -959,7 +997,6 @@ pub fn sim_load(sim: tauri::State<'_, Sim>, name: String) -> Result<SimInfo, Str
     let mut engine = Engine::from_snapshot(&snap).map_err(|e| format!("{name}: {e}"))?;
     if let Some(l) = &sim.land { engine.set_land(l.clone() as Arc<dyn storm_core::ground::Land>); }
     if let Some(r) = &sim.roads { engine.set_roads(r.clone()); }
-    if let Some(o) = ocean_env() { attach_ocean(&mut engine, o); }
     if engine.units().iter().any(|u| u.platform as usize >= base.platforms.len()) {
         return Err(t("save.other_base_indices", &[&name]));
     }
@@ -969,8 +1006,13 @@ pub fn sim_load(sim: tauri::State<'_, Sim>, name: String) -> Result<SimInfo, Str
     let formations = formation_metas(base, &engine);
     let weapons = weapon_names(&engine);
     let seed = engine.seed();
+    // Lot V0e: ocean data attached once the save is known to fit the base (kept between loads).
+    load_ocean(&mut engine);
+    // Lot V0e: the image of an older save without one is taken here, not on the engine thread.
+    let origin = origin.unwrap_or_else(|| engine.snapshot().to_bytes_for(base_id()));
     crate::replay::close();
-    sim.send(Ctl::Replace(Box::new(engine), origin))?;
+    sim.send(Ctl::Replace(Box::new(engine), Some(origin)))?;
+    guard.done();
     reset_caches();
     let mut info = sim.info.lock().map_err(|_| "info lock")?;
     info.units = units;
@@ -1046,6 +1088,7 @@ pub fn sim_new_game(sim: tauri::State<'_, Sim>, id: String, nets: Option<String>
         let p = PathBuf::from(&id);
         if p.parent() != Some(scenarios_dir().as_path()) { return Err("scenario outside the scenarios folder".into()); }
     }
+    let guard = LoadGuard::begin(&sim);
     load_step("load.scenario", 0.05);
     net_watch_reset();
     let Built { mut engine, title, names, id, text, warnings, nations } = build_scenario(base, &id, space.unwrap_or(true), geopolitics.unwrap_or(true), seed)
@@ -1071,15 +1114,18 @@ pub fn sim_new_game(sim: tauri::State<'_, Sim>, id: String, nets: Option<String>
     load_step("load.roads", 0.25);
     if let Some(r) = &sim.roads { engine.set_roads(r.clone()); }
     load_step("load.ocean", 0.35);
-    if let Some(o) = ocean_env() { attach_ocean(&mut engine, o); }
+    load_ocean(&mut engine);
     load_step("load.units", 0.95);
     let units = metas(base, &engine, &names);
     let (start, seed) = (engine.start(), engine.seed());
     let platforms = platform_metas(base, &engine);
     let formations = formation_metas(base, &engine);
     let weapons = weapon_names(&engine);
+    // Lot V0e: the initial image of the new simulation is taken here, not on the engine thread.
+    let origin = engine.snapshot().to_bytes_for(base_id());
     crate::replay::close();
-    sim.send(Ctl::Replace(Box::new(engine), None))?;
+    sim.send(Ctl::Replace(Box::new(engine), Some(origin)))?;
+    guard.done();
     reset_caches();
     *sim.names.lock().map_err(|_| "names lock")? = names;
     *sim.nations.lock().map_err(|_| "nations lock")? = nations;

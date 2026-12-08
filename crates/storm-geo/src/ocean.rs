@@ -201,16 +201,93 @@ impl storm_core::acoustic::OceanEnv for Oceans {
     }
 }
 
+/// Lot V0e: the ocean climatologies of a data folder with their precomputed sonar tables, read
+/// once and shared by every engine of the application (new games, loaded saves, replays): the
+/// tables are pure functions of the ocean data, so sharing them changes no result.
+pub struct SharedOcean {
+    pub oceans: Arc<Oceans>,
+    /// Acoustic resource holding the climatology and the imported tables; give each engine a
+    /// clone (`Engine::set_acoustics`): the clones share the memo.
+    pub acoustics: storm_core::engine::sense::Acoustics,
+    /// Each table file (`ocean/*-sound.stl`, by name): tables imported, or why it was not used.
+    pub tables: Vec<(String, Result<usize, String>)>,
+}
+
+impl SharedOcean {
+    /// Opens the climatologies of `dir` and imports its table files (in name order).
+    pub fn open(dir: impl AsRef<Path>) -> Result<SharedOcean, String> {
+        let dir = dir.as_ref();
+        let oceans = Arc::new(Oceans::open_dir(dir)?);
+        let acoustics = storm_core::engine::sense::Acoustics::new(oceans.clone() as Arc<dyn storm_core::acoustic::OceanEnv>);
+        let mut paths = Oceans::files(dir, "stl");
+        paths.sort();
+        let tables = paths.iter().map(|p| {
+            let name = p.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
+            (name, std::fs::read(p).map_err(|e| e.to_string()).and_then(|b| acoustics.import(&b)))
+        }).collect();
+        Ok(SharedOcean { oceans, acoustics, tables })
+    }
+}
+
+/// Files the shared ocean data was read from: path, size and modification time of every
+/// climatology and table file, in path order (the data is read again when this changes).
+type OceanStamp = Vec<(std::path::PathBuf, u64, Option<std::time::SystemTime>)>;
+
+fn ocean_stamp(dir: &Path) -> OceanStamp {
+    let mut paths = Oceans::files(dir, "stoc");
+    paths.extend(Oceans::files(dir, "stl"));
+    paths.sort();
+    paths.into_iter().map(|p| {
+        let m = std::fs::metadata(&p).ok();
+        let (len, modified) = (m.as_ref().map_or(0, |m| m.len()), m.and_then(|m| m.modified().ok()));
+        (p, len, modified)
+    }).collect()
+}
+
+/// Lot V0e: cache of the shared ocean data of one data folder, kept between two loads.
+pub struct OceanCache {
+    slot: std::sync::Mutex<Option<(std::path::PathBuf, OceanStamp, Arc<SharedOcean>)>>,
+}
+
+impl Default for OceanCache {
+    fn default() -> Self { Self::new() }
+}
+
+impl OceanCache {
+    pub const fn new() -> OceanCache { OceanCache { slot: std::sync::Mutex::new(None) } }
+
+    /// The ocean data of `dir`, and whether it was read just now (`false`: kept from an earlier
+    /// call with the same folder and the same files). `None` without ocean data (nothing kept).
+    pub fn get(&self, dir: impl AsRef<Path>) -> Option<(Arc<SharedOcean>, bool)> {
+        let dir = dir.as_ref();
+        let stamp = ocean_stamp(dir);
+        let mut slot = self.slot.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+        if let Some((d, s, shared)) = slot.as_ref()
+            && d.as_path() == dir && *s == stamp
+        {
+            return Some((shared.clone(), false));
+        }
+        // The old data is let go before the new is read (memory), then replaced.
+        *slot = None;
+        let shared = Arc::new(SharedOcean::open(dir).ok()?);
+        *slot = Some((dir.to_path_buf(), stamp, shared.clone()));
+        Some((shared, true))
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
 
     /// A 2 x 2 grid, 3 levels, 1 month; the north-east cell is land.
-    fn file() -> Vec<u8> {
+    fn file() -> Vec<u8> { file_at(54.0, 18.0) }
+
+    /// The same grid with its south-west cell centre at (`lat0`, `lon0`) degrees.
+    fn file_at(lat0: f64, lon0: f64) -> Vec<u8> {
         let (nlat, nlon, nlev) = (2u32, 2u32, 3u32);
         let mut b = MAGIC.to_vec();
         for v in [1u32, 1, nlat, nlon, nlev] { b.extend(v.to_le_bytes()); }
-        for v in [54.0f64, 0.05, 18.0, 0.05] { b.extend(v.to_le_bytes()); }
+        for v in [lat0, 0.05, lon0, 0.05] { b.extend(v.to_le_bytes()); }
         for v in [0.5f32, 50.0, 100.0] { b.extend(v.to_le_bytes()); }
         for v in [10u32, 2014] { b.extend(v.to_le_bytes()); }
         let cells: [[i16; 3]; 4] = [[600, 700, 900], [800, 900, i16::MIN], [600, 700, 900], [i16::MIN; 3]];
@@ -223,6 +300,44 @@ mod tests {
         for z in &blocks { b.extend(at.to_le_bytes()); b.extend((z.len() as u32).to_le_bytes()); at += z.len() as u64; }
         for z in blocks { b.extend(z); }
         b
+    }
+
+    /// Lot V0e: the shared ocean data is read once per folder, kept while its files stay the
+    /// same, read again when one changes, and gives the same losses as data read on its own.
+    #[test]
+    fn ocean_cache_keeps_the_tables_until_the_files_change() {
+        use storm_core::engine::sense::Acoustics;
+        let dir = std::env::temp_dir().join(format!("storm-ocean-cache-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(dir.join("ocean")).unwrap();
+        // Grid around the centre of the 0.25° cell (54.125°, 18.125°) of the tables.
+        std::fs::write(dir.join("ocean/test-sound.stoc"), file_at(54.1, 18.1)).unwrap();
+        let env = || Arc::new(Oceans::open_dir(&dir).unwrap()) as Arc<dyn storm_core::acoustic::OceanEnv>;
+        let deg = storm_core::math::DEG;
+        let build = Acoustics::new(env());
+        let keys = build.cell_keys(Acoustics::cell(54.1 * deg, 18.1 * deg), 0, 40.0);
+        assert!(!keys.is_empty());
+        let n = build.precompute(&keys);
+        std::fs::write(dir.join("ocean/test-sound.stl"), build.export()).unwrap();
+
+        let cache = OceanCache::new();
+        let (a, fresh) = cache.get(&dir).unwrap();
+        assert!(fresh);
+        assert_eq!(a.tables, vec![("test-sound.stl".to_string(), Ok(n))]);
+        let (b, fresh) = cache.get(&dir).unwrap();
+        assert!(!fresh && Arc::ptr_eq(&a, &b));
+        // Same losses as tables computed on demand by an acoustic resource of its own.
+        let lazy = Acoustics::new(env());
+        let tl = |ac: &Acoustics| ac.tl(54.1 * deg, 18.1 * deg, 1, 20.0, 30.0, 1, 2.0, 5_000.0);
+        assert_eq!(tl(&b.acoustics).to_bits(), tl(&lazy).to_bits());
+        // A changed table file: read again.
+        std::fs::write(dir.join("ocean/test-sound.stl"), b"not tables").unwrap();
+        let (c, fresh) = cache.get(&dir).unwrap();
+        assert!(fresh && !Arc::ptr_eq(&a, &c));
+        assert!(c.tables[0].1.is_err());
+        // No ocean data: nothing.
+        assert!(cache.get(dir.join("none")).is_none());
+        std::fs::remove_dir_all(&dir).unwrap();
     }
 
     #[test]
