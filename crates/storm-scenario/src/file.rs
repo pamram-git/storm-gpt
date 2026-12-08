@@ -891,7 +891,8 @@ pub struct MissionFileSpec {
     pub channel_width_m: Option<f64>,
     /// Requirement F-30, convoy ("convoi"): gathering point (`start`, `depart` accepted) and
     /// destination (`destination`, `arrivee` accepted), points of the itinerary between them
-    /// ([lat, lon] in degrees), common speed (kt, 10 by default), share of the convoy's ships whose
+    /// ([lat, lon] in degrees), common speed (`speed_kt`, also the racetrack speed of an electronic
+    /// support; kt, 10 by default), share of the convoy's ships whose
     /// loss fails it (%, 50 by default) and escorts (names; also units of the mission).
     #[serde(default, skip_serializing_if = "Option::is_none", alias = "depart")]
     pub start: Option<ZoneFileSpec>,
@@ -905,6 +906,17 @@ pub struct MissionFileSpec {
     pub loss_pct: Option<u8>,
     #[serde(default, skip_serializing_if = "Vec::is_empty", alias = "escorteurs")]
     pub escorts: Vec<String>,
+    /// Lot V0d, electronic support ("soutien-electronique"): racetrack along an axis of two
+    /// [lat, lon] points (degrees) instead of a zone, speed on the racetrack (`speed_kt` above,
+    /// shared with the convoy; kt, patrol speed by default), time the jammers go on (`start_min`, minutes from the start; without it, when
+    /// a linked mission is under way, or on station when there is none) and end of the mission
+    /// (`end_min`).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub axis: Vec<[f64; 2]>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub start_min: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub end_min: Option<f64>,
 }
 
 /// Requirement F-30: a channel (polyline in radians, width in m) as a polygon zone: its left edge
@@ -935,6 +947,39 @@ pub struct WaypointFileSpec {
     pub alt_m: Option<f64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub speed_kt: Option<f64>,
+}
+
+/// Lot V0d: an electronic support mission from its file entry: a zone or an axis of two points,
+/// speed (kt), jammers on at `start_min`, end at `end_min` (minutes from the start).
+fn ew_support_kind(m: &MissionFileSpec, what: &str, alt: f64) -> Result<storm_core::engine::missions::MissionKind, String> {
+    use storm_core::math::DEG;
+    let (zone, axis) = match (&m.zone, m.axis.as_slice()) {
+        (Some(_), [_, ..]) => return Err(format!("{what}: a zone or an axis, not both")),
+        (Some(z), []) => { z.check(what, false)?; (z.zone(), None) }
+        (None, [a, b]) => {
+            for p in [a, b] {
+                if !(-90.0..=90.0).contains(&p[0]) || !(-180.0..=180.0).contains(&p[1]) { return Err(format!("{what}: axis point {p:?} outside the globe ([lat, lon] in degrees)")); }
+            }
+            let (a, b) = ((a[0] * DEG, a[1] * DEG), (b[0] * DEG, b[1] * DEG));
+            if storm_core::engine::motion::distance(a.0, a.1, b.0, b.1) < storm_core::engine::missions::EW_AXIS_MIN {
+                return Err(format!("{what}: the axis must be at least {} km long", storm_core::engine::missions::EW_AXIS_MIN / 1000.0));
+            }
+            (storm_core::engine::missions::axis_zone(a, b), Some([a, b]))
+        }
+        (None, []) => return Err(format!("{what}: zone or axis needed")),
+        (None, _) => return Err(format!("{what}: axis takes two [lat, lon] points ({} given)", m.axis.len())),
+    };
+    let speed = match m.speed_kt {
+        Some(v) if !v.is_finite() || v <= 0.0 => return Err(format!("{what}: speed_kt {v} (more than 0)")),
+        Some(v) => v * 1852.0 / 3600.0,
+        None => 0.0,
+    };
+    let min = |x: Option<f64>, k: &str| -> Result<Option<Tick>, String> {
+        match x { Some(v) if !v.is_finite() || v < 0.0 => Err(format!("{what}: {k} {v} (0 or more)")), Some(v) => Ok(Some(tick_of_min(v))), None => Ok(None) }
+    };
+    let (start, stop) = (min(m.start_min, "start_min")?, min(m.end_min, "end_min")?);
+    if let (Some(a), Some(b)) = (start, stop) && b <= a { return Err(format!("{what}: end_min must come after start_min")); }
+    Ok(storm_core::engine::missions::MissionKind::EwSupport { zone, alt, speed, axis, start, stop })
 }
 
 /// Point 7.12: the flight plan of a mission from its scenario waypoints, over the generated one.
@@ -1020,9 +1065,9 @@ fn ctx(what: &str, msg: String) -> String {
 const ALL_DOMAINS: u8 = storm_core::engine::sense::AIR | storm_core::engine::sense::SURFACE | storm_core::engine::sense::SUBSURFACE | storm_core::engine::sense::LAND;
 
 /// Kinds of mission the file accepts, French first (point 27.36, listed in the error message).
-const MISSION_KINDS: [&str; 32] = ["patrouille-aerienne", "balayage", "frappe", "escorte", "suppression", "patrouille-navale", "anti-sous-marine", "attaque", "defense",
-    "freinage", "reconnaissance", "guet-aerien", "ravitailleur", "ravitaillement", "minage", "deminage", "convoi", "cap", "sweep", "strike", "escort", "sead", "asw", "attack", "defend", "delay", "recon", "aew", "tanker",
-    "mine-laying", "mine-clearance", "convoy"];
+const MISSION_KINDS: [&str; 34] = ["patrouille-aerienne", "balayage", "frappe", "escorte", "suppression", "patrouille-navale", "anti-sous-marine", "attaque", "defense",
+    "freinage", "reconnaissance", "guet-aerien", "ravitailleur", "ravitaillement", "minage", "deminage", "convoi", "soutien-electronique", "cap", "sweep", "strike", "escort", "sead", "asw", "attack", "defend", "delay", "recon", "aew", "tanker",
+    "mine-laying", "mine-clearance", "convoy", "ew-support"];
 
 fn domain_bits(list: &[String], what: &str) -> Result<u8, String> {
     use storm_core::engine::sense::{AIR, LAND, SUBSURFACE, SURFACE};
@@ -1964,10 +2009,13 @@ pub fn load_seeded(text: &str, base: &Base, opts: LoadOptions, seed: Option<u64>
                     if let Some(p) = m.route.iter().find(|p| !(-90.0..=90.0).contains(&p[0]) || !(-180.0..=180.0).contains(&p[1])) { return Err(format!("{what}: route point {p:?} outside the globe")); }
                     MissionKind::Convoy { from, to, speed: kt * 1852.0 / 3600.0, loss_pct: loss }
                 }
+                // Lot V0d: electronic support (stand-off jamming) over a zone or along an axis.
+                "soutien-electronique" | "soutien-électronique" | "ew-support" | "ews" => ew_support_kind(m, &what, alt)?,
                 x => return Err(format!("{what}: unknown kind {x:?} ({})", MISSION_KINDS.join(", "))),
             };
+            // `speed_kt` is shared by the convoy and the electronic support: checked below.
             let naval_keys = m.count.is_some() || m.spacing_m.is_some() || m.sweep || !m.channel.is_empty() || m.channel_width_m.is_some() || m.start.is_some() || m.destination.is_some()
-                || !m.route.is_empty() || m.speed_kt.is_some() || m.loss_pct.is_some() || !m.escorts.is_empty();
+                || !m.route.is_empty() || m.loss_pct.is_some() || !m.escorts.is_empty();
             let foreign = match kind {
                 MissionKind::MineLay { .. } => m.sweep || !m.channel.is_empty() || m.channel_width_m.is_some() || m.start.is_some() || m.destination.is_some() || !m.route.is_empty() || m.speed_kt.is_some() || m.loss_pct.is_some() || !m.escorts.is_empty(),
                 MissionKind::MineClear { .. } => m.count.is_some() || m.spacing_m.is_some() || m.start.is_some() || m.destination.is_some() || !m.route.is_empty() || m.speed_kt.is_some() || m.loss_pct.is_some() || !m.escorts.is_empty(),
@@ -1976,6 +2024,12 @@ pub fn load_seeded(text: &str, base: &Base, opts: LoadOptions, seed: Option<u64>
             };
             if foreign { return Err(format!("{what}: keys of another kind of mission (count, spacing_m: minage; sweep, channel: deminage; start, destination, route, speed_kt, loss_pct, escorts: convoi)")); }
             if (air_keys || !m.waypoints.is_empty()) && kind.naval() { return Err(format!("{what}: air keys and waypoints are not for a naval mission")); }
+            if !matches!(kind, MissionKind::EwSupport { .. }) && (!m.axis.is_empty() || m.start_min.is_some() || m.end_min.is_some()) {
+                return Err(format!("{what}: axis, start_min and end_min are for electronic support missions (soutien-electronique)"));
+            }
+            if m.speed_kt.is_some() && !matches!(kind, MissionKind::EwSupport { .. } | MissionKind::Convoy { .. }) {
+                return Err(format!("{what}: speed_kt is for convoy (convoi) and electronic support missions (soutien-electronique)"));
+            }
             if air_keys && matches!(kind, MissionKind::SeaPatrol { .. } | MissionKind::GroundAttack { .. } | MissionKind::GroundDefend { .. } | MissionKind::GroundDelay { .. }) {
                 return Err(format!("{what}: auto_loadout, continuous, refuel, relief_pool and loadout are for air missions"));
             }

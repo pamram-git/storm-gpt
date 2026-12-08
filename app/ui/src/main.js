@@ -2162,10 +2162,16 @@ function drawPlans(v) {
   // Point 26.16: airborne early warning racetracks too (a thin line in a wide pale band, the
   // radar's cover suggested), distinct from the patrols and the tankers.
   const isAew = (m) => m.kind === 'mk.aew';
+  // Lot V0d: electronic support racetracks (zone or axis): a dotted double line between the ends
+  // of the racetrack, its zone drawn as the others; brighter while its aircraft jam.
+  const ewt = act.filter((m) => m.ew).map((m) => ({ type: 'Feature', properties: { units: m.units.length, jam: m.ew.jamming > 0 ? 1 : 0 },
+    geometry: { type: 'LineString', coordinates: m.ew.track.map((p) => [p[1], p[0]]) } }));
   const azones = act.filter(isAew).map((m) => ({ type: 'Feature', properties: { units: m.units.length }, geometry: { type: 'Polygon', coordinates: [zoneRing(m, m.radius_km * 1000)] } }));
-  const zones = act.filter((m) => !isTk(m) && !isAew(m)).map((m) => ({ type: 'Feature', properties: { units: m.units.length }, geometry: { type: 'Polygon', coordinates: [zoneRing(m, m.radius_km * 1000)] } }));
+  const zones = act.filter((m) => !isTk(m) && !isAew(m) && !(m.ew && m.ew.axis)).map((m) => ({ type: 'Feature', properties: { units: m.units.length }, geometry: { type: 'Polygon', coordinates: [zoneRing(m, m.radius_km * 1000)] } }));
   const tzones = act.filter(isTk).map((m) => ({ type: 'Feature', properties: { units: m.units.length }, geometry: { type: 'Polygon', coordinates: [zoneRing(m, m.radius_km * 1000)] } }));
-  const labels = act.map((m) => ({ type: 'Feature', properties: { t: isTk(m) ? `${m.name} · ${t('al.track')} (${m.units.length})${m.offload_kg != null ? ` · ${t('al.track_offload', fmtNum(m.offload_kg / 1000, 1))}` : ''}` : `${m.name} · ${t(m.kind)} (${m.units.length})${m.naval ? ` · ${navText(m)}` : ''}` }, geometry: { type: 'Point', coordinates: [m.lon, m.lat] } }));
+  const labels = act.map((m) => ({ type: 'Feature', properties: { t: isTk(m) ? `${m.name} · ${t('al.track')} (${m.units.length})${m.offload_kg != null ? ` · ${t('al.track_offload', fmtNum(m.offload_kg / 1000, 1))}` : ''}`
+    : m.ew ? `${m.name} · ${t('ews.track')} (${m.units.length})${m.ew.jamming > 0 ? ` · ${t('ews.jamming', m.ew.jamming)}` : ''}`
+    : `${m.name} · ${t(m.kind)} (${m.units.length})${m.naval ? ` · ${navText(m)}` : ''}` }, geometry: { type: 'Point', coordinates: [m.lon, m.lat] } }));
   // Point 7.4: waiting missions dashed and paler; a thin dashed line from the zone of A to the
   // zone of each live mission chained after it (edge to edge when the zones are circles).
   const wait = v ? v.missions.filter((m) => m.state === 'waiting' && m.radius_km > 0) : [];
@@ -2255,6 +2261,16 @@ function drawPlans(v) {
       map.setPaintProperty('plan_aew_band', 'line-color', c);
       map.setPaintProperty('plan_aew', 'line-color', c);
     }
+    if (!map.getSource('plan_ew')) {
+      const before = map.getLayer('plan_labels') ? 'plan_labels' : undefined;
+      map.addSource('plan_ew', { type: 'geojson', data: fc(ewt) });
+      map.addLayer({ id: 'plan_ew_band', type: 'line', source: 'plan_ew', paint: { 'line-color': c, 'line-width': 9, 'line-opacity': ['case', ['>', ['get', 'jam'], 0], 0.3, 0.12] } }, before);
+      map.addLayer({ id: 'plan_ew', type: 'line', source: 'plan_ew', paint: { 'line-color': c, 'line-width': 2, 'line-dasharray': [1, 1.5], 'line-opacity': ['case', ['>', ['get', 'units'], 0], 0.95, 0.5] } }, before);
+    } else {
+      map.getSource('plan_ew').setData(fc(ewt));
+      map.setPaintProperty('plan_ew_band', 'line-color', c);
+      map.setPaintProperty('plan_ew', 'line-color', c);
+    }
     if (!map.getSource('plan_wait')) {
       const before = map.getLayer('plan_labels') ? 'plan_labels' : undefined;
       map.addSource('plan_wait', { type: 'geojson', data: fc(wzones) });
@@ -2309,6 +2325,14 @@ function refreshPlans() {
  *  `spec`: { kind, alt, domains, assign } from the missions window. */
 function startDrawMission(map, spec) {
   cancelDraw();
+  // Lot V0d: an electronic support along an axis is drawn as a line (its first and last points).
+  if (spec.kind === 'ew_support' && spec.axis) {
+    PLANS.draw = { ...spec, path: [], closed: false };
+    map.doubleClickZoom.disable();
+    map.getCanvas().style.cursor = 'crosshair';
+    notice(t('ews.draw_axis_hint'));
+    return;
+  }
   PLANS.draw = spec;
   map.getCanvas().style.cursor = 'crosshair';
   notice(spec.objective ? t('obj.draw_hint', t(`obj.${spec.objective}`)) : t('mission.draw_hint', t(`mk.${spec.kind === 'asw_patrol' ? 'asw_patrol' : spec.kind}`)));
@@ -2351,6 +2375,12 @@ function finishPath(map) {
   cancelDraw();
   // F-34: a polygon zone of engagement.
   if (d.roez) { sendRoeZone(d.roez, { lat: path[0][0], lon: path[0][1], radiusKm: 0, polygon: path }); return; }
+  // Lot V0d: the axis of an electronic support (not the editor's).
+  if (!tag && d.kind === 'ew_support') {
+    const a = path[0], b = path[path.length - 1];
+    createMission(d, { lat: (a[0] + b[0]) / 2, lon: (a[1] + b[1]) / 2, radiusKm: 1 }, { axis: [a, b] });
+    return;
+  }
   tauri.event.emit('editor_picked', { tag, points: path.map(([la, lo]) => [Math.round(la * 1e4) / 1e4, Math.round(lo * 1e4) / 1e4]) }).catch(() => {});
   notice(t('ed.picked'));
 }
@@ -2675,7 +2705,9 @@ async function createMission(spec, zone, extra) {
   try {
     const id = await tauri.core.invoke('sim_mission_new', { seq: ++SIM.seq, kind: spec.kind, lat: zone.lat, lon: zone.lon, radiusKm: zone.radiusKm, alt: spec.alt ?? null, domains: spec.domains ?? null,
       lead: null, fallbackLat: extra.fallbackLat ?? null, fallbackLon: extra.fallbackLon ?? null,
-      count: spec.count ?? null, spacingM: spec.spacing ?? null, speedKt: spec.speedKt ?? null, lossPct: spec.lossPct ?? null });
+      count: spec.count ?? null, spacingM: spec.spacing ?? null, speedKt: spec.speedKt ?? null, lossPct: spec.lossPct ?? null,
+      // Lot V0d: electronic support (axis, times; speed in speedKt above).
+      axis: extra.axis ?? null, startInMin: spec.startInMin ?? null, endInMin: spec.endInMin ?? null });
     const ids = spec.assign ? ownSelection() : [];
     // The mission exists once its order is applied (next tick): the units join just after.
     if (ids.length) setTimeout(() => { const seq = ++SIM.seq; for (const unit of ids) tauri.core.invoke('sim_order', { seq, unit, kind: 'assign', mission: id }).catch(() => {}); }, 300);
@@ -3510,7 +3542,7 @@ async function orderModel(map, point, lngLat, hit) {
     ...(demolish ? [demolish] : []),
     channel,
     { icon: '➤', label: ids.length ? t('rad.go_n', ids.length) : t('rad.go'), disabled: !ids.length, run: () => SIM.moveSelection(lngLat) },
-    { icon: '⚑', label: t('rad.new_mission'), sub: ['air_patrol', 'sweep', 'strike', 'aew', 'tanker', 'recon', 'sea_patrol', 'asw_patrol', 'mine_lay', 'mine_hunt', 'mine_sweep', 'ground_attack', 'ground_defend'].map((k) => ({ label: t(`mk.${k}`), run: () => missionHere(k, lngLat, ids) })) },
+    { icon: '⚑', label: t('rad.new_mission'), sub: ['air_patrol', 'sweep', 'strike', 'aew', 'tanker', 'ew_support', 'recon', 'sea_patrol', 'asw_patrol', 'mine_lay', 'mine_hunt', 'mine_sweep', 'ground_attack', 'ground_defend'].map((k) => ({ label: t(`mk.${k}`), run: () => missionHere(k, lngLat, ids) })) },
     { icon: '≈', label: t('rad.point'), run: () => pointInfo(map, lngLat) },
     { icon: '◎', label: t('rad.centre'), run: () => map.flyTo({ center: [lngLat.lng, lngLat.lat], duration: 500 }) },
   ] };

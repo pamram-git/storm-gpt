@@ -10,7 +10,7 @@ Une mission est un ordre permanent donné à un groupe d'aéronefs. Vous la **d�
 Pour une **frappe**, le bouton 6 000 m proposé par défaut crée en réalité une frappe à **300 m**. Si vous voulez une frappe à moyenne altitude, choisissez explicitement une autre altitude, ou corrigez l'altitude des branches dans le plan de vol (2.4).
 :::
 
-**États d'une mission** : « en cours », « en attente » (de son déclenchement), « accomplie », « échouée », « annulée ». Une mission échoue quand elle a eu des unités et qu'il ne lui en reste plus aucune (toutes perdues ou retirées). Les missions qui se terminent d'elles-mêmes (balayage, frappe, suppression, reconnaissance, escorte, transport unique) sont accomplies quand tous leurs avions sont sur le chemin du retour ; les autres (patrouille, guet aérien, ravitailleur) durent jusqu'à leur annulation.
+**États d'une mission** : « en cours », « en attente » (de son déclenchement), « accomplie », « échouée », « annulée ». Une mission échoue quand elle a eu des unités et qu'il ne lui en reste plus aucune (toutes perdues ou retirées). Les missions qui se terminent d'elles-mêmes (balayage, frappe, suppression, reconnaissance, escorte, transport unique) sont accomplies quand tous leurs avions sont sur le chemin du retour ; les autres (patrouille, guet aérien, ravitailleur) durent jusqu'à leur annulation ; un soutien électronique s'achève à son heure de fin ou avec ses missions liées.
 
 **Annulation** : « Annuler la mission » renvoie ses avions à leur base (ceux qui attendaient au sol y restent). « Quitter sa mission » fait de même pour un seul aéronef.
 
@@ -19,7 +19,7 @@ Pour une **frappe**, le bouton 6 000 m proposé par défaut crée en réalité u
 | Phase | Vitesse |
 |---|---|
 | Transit vers la zone | 250 m/s (486 kt, 900 km/h) |
-| Hippodrome de patrouille, de guet aérien et de ravitaillement | 220 m/s (428 kt, 792 km/h) |
+| Hippodrome de patrouille, de guet aérien, de ravitaillement et de soutien électronique (sans vitesse donnée) | 220 m/s (428 kt, 792 km/h) |
 
 :::fiche Hippodrome des missions de station
 **Déclenchement** : patrouille, balayage, guet aérien ou ravitailleur arrivé sur zone.
@@ -121,6 +121,17 @@ Pour une **frappe**, le bouton 6 000 m proposé par défaut crée en réalité u
 **IA** : planifie ses ravitailleurs selon le carburant qui manque à ses missions (2.7).
 **Journal** : chronologie « {0} : hippodrome de {1} km à {2} m, {3} t de carburant à donner ».
 **Limites** : tous les receveurs sont réputés compatibles avec tous les ravitailleurs (perche ou panier).
+:::
+
+:::fiche Soutien électronique (brouillage à distance)
+**Déclenchement** : avions affectés à une mission « soutien électronique ».
+**Ce que fait l'unité** : il gagne l'hippodrome de la mission, tracé sur une zone (à travers la zone, comme une patrouille) ou sur un axe (de l'une à l'autre de ses extrémités), et le vole à l'altitude et à la vitesse de la mission. Sur l'hippodrome, il met en marche ses brouilleurs radar et communications : à l'heure fixée ; sans heure fixée, quand une mission liée est engagée (une mission de son groupe de coordination, ou liée à son annulation, qui a une unité en route vers son objectif ou sur zone) ; sans heure ni mission liée, dès son arrivée. Il les coupe quand il quitte l'hippodrome (seuil carburant, retour, ravitaillement en vol), quand plus aucune mission liée n'est engagée, et à la fin de la mission. Au seuil carburant, il rentre comme pour les autres missions aériennes ; la patrouille continue (2.6.2) assure la relève.
+**Valeurs** : vitesse de patrouille (220 m/s) sauf vitesse donnée ; marge de 5 km au-delà des extrémités de l'axe ; axe de 10 km au moins (hypothèses STORM).
+**Réglage** : fenêtre Missions (« Station » : zone ou axe ; vitesse ; mise en marche et fin en minutes à partir de maintenant ; 9 000 m proposés), ou menu radial « Nouvelle mission ici » (zone de 20 km). Le groupe de coordination et l'annulation liée se règlent dans la rubrique des liens de la mission (2.3.3). Clé `kind = "soutien-electronique"` (`ew-support` accepté), avec `zone` ou `axis`, `speed_kt`, `start_min`, `end_min` (volume 4, 6.3.4).
+**Fin** : à l'heure de fin, la mission est accomplie : ses avions coupent leurs brouilleurs et rentrent. Sans heure de fin, elle s'achève quand toutes ses missions liées sont terminées, sinon à son annulation.
+**IA** : ne crée pas cette mission. Elle ne touche pas aux brouilleurs des avions qui en ont une.
+**Journal** : « Aéronef {0} (soutien électronique {1}) : … brouilleurs radar et communications en marche » (sur zone, heure fixée atteinte ou mission engagée), « … brouilleurs coupés », « Soutien électronique {0} : heure de fin atteinte… » ou « … ses missions liées sont terminées… ». Sur la carte, l'hippodrome est tracé en pointillé double, plus marqué pendant le brouillage.
+**Limites** : seuls les brouilleurs radar et communications sont commandés (ni GNSS, ni liaisons satellite, ni lasers). Un avion sans brouilleur vole l'hippodrome sans effet. Le brouillage suit les règles de 2.5 (portée, puissance) ; il signale aussi l'avion aux détecteurs adverses.
 :::
 
 :::fiche Transport (ravitaillement d'une base)

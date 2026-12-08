@@ -10,7 +10,7 @@ A mission is a standing order given to a group of aircraft. You **define** it at
 For a **strike**, the 6,000 m button offered by default actually creates a strike at **300 m**. If you want a medium-altitude strike, explicitly choose another altitude, or correct the altitude of the legs in the flight plan (2.4).
 :::
 
-**States of a mission**: “active”, “waiting” (for its trigger), “done”, “failed”, “cancelled”. A mission fails when it has had units and has none left (all lost or withdrawn). Missions that end by themselves (sweep, strike, suppression, reconnaissance, escort, single transport) are done when all their aircraft are on the way home; the others (patrol, airborne early warning, tanker) last until they are cancelled.
+**States of a mission**: “active”, “waiting” (for its trigger), “done”, “failed”, “cancelled”. A mission fails when it has had units and has none left (all lost or withdrawn). Missions that end by themselves (sweep, strike, suppression, reconnaissance, escort, single transport) are done when all their aircraft are on the way home; the others (patrol, airborne early warning, tanker) last until they are cancelled; an electronic support ends at its end time or with its linked missions.
 
 **Cancellation**: “Cancel the mission” sends its aircraft back to their base (those that were waiting on the ground stay there). “Leave its mission” does the same for a single aircraft.
 
@@ -19,7 +19,7 @@ For a **strike**, the 6,000 m button offered by default actually creates a strik
 | Phase | Speed |
 |---|---|
 | Transit to the zone | 250 m/s (486 kt, 900 km/h) |
-| Patrol, airborne early warning and refuelling racetrack | 220 m/s (428 kt, 792 km/h) |
+| Patrol, airborne early warning, refuelling and electronic support racetrack (no speed given) | 220 m/s (428 kt, 792 km/h) |
 
 :::fiche Racetrack of station missions
 **Trigger**: patrol, sweep, airborne early warning or tanker arrived in the zone.
@@ -121,6 +121,17 @@ For a **strike**, the 6,000 m button offered by default actually creates a strik
 **AI**: plans its tankers according to the fuel its missions lack (2.7).
 **Log**: timeline “{0}: racetrack of {1} km at {2} m, {3} t of fuel to give”.
 **Limits**: all receivers are deemed compatible with all tankers (boom or drogue).
+:::
+
+:::fiche Electronic support (stand-off jamming)
+**Trigger**: aircraft assigned to an “electronic support” mission.
+**What the unit does**: it reaches the mission's racetrack, drawn over a zone (across the zone, like a patrol) or along an axis (from one end to the other), and flies it at the mission altitude and speed. On the racetrack, it switches its radar and communications jammers on: at the set time; without a set time, when a linked mission is under way (a mission of its coordination group, or linked to its cancellation, that has a unit on its way to its objective or on station); with neither a time nor a linked mission, as soon as it arrives. It switches them off when it leaves the racetrack (bingo fuel, return, air-to-air refuelling), when no linked mission is under way any more, and at the end of the mission. At bingo fuel it goes home as in the other air missions; the continuous patrol (2.6.2) provides the relief.
+**Values**: patrol speed (220 m/s) unless a speed is given; margin of 5 km beyond the ends of the axis; axis of 10 km at least (STORM assumptions).
+**Setting**: Missions window (“Station”: zone or axis; speed; jammers on and end in minutes from now; 9,000 m offered), or radial menu “New mission here” (20 km zone). The coordination group and the linked cancellation are set in the links section of the mission (2.3.3). Key `kind = "soutien-electronique"` (`ew-support` accepted), with `zone` or `axis`, `speed_kt`, `start_min`, `end_min` (volume 4, 6.3.4).
+**End**: at the end time, the mission is accomplished: its aircraft switch their jammers off and go home. Without an end time, it ends when all its linked missions are over, otherwise when it is cancelled.
+**AI**: does not create this mission. It leaves alone the jammers of the aircraft that have one.
+**Log**: “Aircraft {0} (electronic support {1}): … radar and communications jammers on” (on station, set time reached or mission under way), “… jammers off”, “Electronic support {0}: end time reached…” or “… its linked missions are over…”. On the map, the racetrack is drawn as a dotted double line, stronger while jamming.
+**Limits**: only the radar and communications jammers are commanded (not GNSS, satellite links nor lasers). An aircraft without a jammer flies the racetrack to no effect. Jamming follows the rules of 2.5 (reach, power); it also gives the aircraft away to the enemy's detectors.
 :::
 
 :::fiche Transport (resupply of a base)

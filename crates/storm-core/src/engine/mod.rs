@@ -42,6 +42,7 @@ pub mod linkloss;
 pub mod events;
 pub mod early_warning;
 pub mod emplace;
+pub mod ewsupport;
 pub mod weaponloc;
 pub mod counterspace;
 pub mod geopol;
@@ -2610,3 +2611,5 @@ mod tests_v0d_events;
 mod tests_v0d_navmis;
 #[cfg(test)]
 mod tests_v0d;
+#[cfg(test)]
+mod tests_v0d_ews;

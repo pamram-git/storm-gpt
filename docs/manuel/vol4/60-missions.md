@@ -18,8 +18,8 @@ Trois règles comptent pour le concepteur :
 
 :::fiche [[mission]]
 **Rôle** : crée une mission d'un camp et y affecte des unités.
-**Clés obligatoires** : `side`, `name`, `kind` ; selon le type : `zone`, `lead`, `fallback`, `from`, `to`, `load`, `count`, `start`, `destination`.
-**Clés facultatives** : `units`, `alt`, `domains`, `delay_min`, `after`, `after_on`, `after_delay_min`, `take_units`, `cancel_with`, `coord`, `objective`, `on_objective`, `flight_size`, `min_launch`, `tot_min`, `auto_loadout`, `continuous`, `refuel`, `relief_pool`, `loadout`, `waypoints`, `repeat`, `spacing_m`, `sweep`, `channel`, `channel_width_m`, `route`, `speed_kt`, `loss_pct`, `escorts`.
+**Clés obligatoires** : `side`, `name`, `kind` ; selon le type : `zone` (ou `axis`), `lead`, `fallback`, `from`, `to`, `load`, `count`, `start`, `destination`.
+**Clés facultatives** : `units`, `alt`, `domains`, `delay_min`, `after`, `after_on`, `after_delay_min`, `take_units`, `cancel_with`, `coord`, `objective`, `on_objective`, `flight_size`, `min_launch`, `tot_min`, `auto_loadout`, `continuous`, `refuel`, `relief_pool`, `loadout`, `waypoints`, `repeat`, `spacing_m`, `sweep`, `channel`, `channel_width_m`, `route`, `axis`, `speed_kt`, `loss_pct`, `escorts`, `start_min`, `end_min`.
 **Défauts** : `alt = 6000` ; `domains` surface et terre pour une frappe ; aucun délai ; liens, planification et logistique : ceux du camp ou aucun.
 **Contrôles** : type connu, zone et clés propres au type présentes, unités et missions citées existantes et du même camp, valeurs positives (6.9).
 **Voir aussi** : 2.8 (onglet Missions), volume 2 (2.3, 2.4, 2.6, 3.6, 4.2), volume 3 (8.6).
@@ -45,6 +45,7 @@ Trois règles comptent pour le concepteur :
 | `coord` | chaîne | — | — | groupe de coordination |
 | `objective`, `on_objective` | 6.7.3 | — | — | objectif auquel la mission concourt |
 | `flight_size`, `min_launch`, `tot_min` | 6.3.3 | — | — | planification des départs |
+| `axis`, `speed_kt`, `start_min`, `end_min` | 6.3.4 | — | — | soutien électronique : axe, vitesse, mise en marche des brouilleurs, fin |
 | `auto_loadout`, `continuous`, `refuel`, `relief_pool`, `loadout` | 6.8 | — | réglage du camp | logistique aérienne de la mission |
 | `waypoints` | tableau de points (6.4) | — | plan généré | plan de vol |
 | `count`, `spacing_m` | 6.6.1 | —, m | —, 150 | minage : nombre de mines, espacement |
@@ -64,6 +65,7 @@ Notez que l'altitude d'une mission s'écrit `alt`, et non `alt_m` comme pour une
 | `suppression`, `sead` | suppression des défenses | obligatoire | `alt` |
 | `guet-aerien`, `guet-aérien`, `aew` | guet aérien (hippodrome de l'avion de guet) | obligatoire | `alt` |
 | `ravitailleur`, `ravitaillement-en-vol`, `tanker`, `aar` | ravitaillement en vol (hippodrome du ravitailleur) | obligatoire | `alt` |
+| `soutien-electronique`, `soutien-électronique`, `ew-support`, `ews` | soutien électronique (hippodrome de brouillage) | `zone` ou `axis` | `alt`, `axis`, `speed_kt`, `start_min`, `end_min` |
 | `reconnaissance`, `recon` | reconnaissance | obligatoire | — |
 | `patrouille-navale` | patrouille de surface | obligatoire | — |
 | `anti-sous-marine`, `asw` | patrouille anti-sous-marine | obligatoire | — |
@@ -183,6 +185,40 @@ Avec `tot_min`, chaque avion décolle à l'heure calculée à rebours depuis sa 
 :::attention
 Le chargeur ne compare pas `min_launch` au nombre d'unités de la mission : un seuil supérieur au nombre d'avions affectés empêche la mission de jamais partir. L'éditeur le signale ; le fichier, non.
 :::
+
+### 6.3.4 Soutien électronique
+
+Un **soutien électronique** place des avions de brouillage sur un hippodrome, à travers sa zone ou le long d'un axe, et met en marche leurs brouilleurs radar et communications (volume 2, 2.3.2). Il a une **station** : ses points de route peuvent la redessiner (6.4), et il peut être tenu en **patrouille continue** (6.8).
+
+| Clé | Type | Unité | Défaut | Rôle |
+|---|---|---|---|---|
+| `axis` | deux points `[lat, lon]` | degrés | — | axe de l'hippodrome, à la place de `zone` ; 10 km au moins |
+| `speed_kt` | nombre | kt | vitesse de patrouille | vitesse sur l'hippodrome |
+| `start_min` | nombre | min | — | mise en marche des brouilleurs, en minutes après le début |
+| `end_min` | nombre | min | — | fin de la mission, en minutes après le début |
+
+Sans `start_min`, les brouilleurs se mettent en marche quand une mission liée est engagée : une mission du même groupe de coordination (`coord`, 6.7) ou liée par `cancel_with` dans un sens ou dans l'autre ; sans mission liée, dès l'arrivée sur l'hippodrome. Sans `end_min`, la mission s'achève quand toutes ses missions liées sont terminées, ou à son annulation. Ces quatre clés sur un autre type de mission font échouer le chargement.
+
+```toml
+# (extrait)
+[[mission]]
+side = "blue"
+name = "Brouillage axe nord"
+kind = "soutien-electronique"
+axis = [[44.90, 33.20], [44.90, 33.90]]
+alt = 9000
+speed_kt = 300
+coord = "Raid nord"
+units = ["Growler 1"]
+
+[[mission]]
+side = "blue"
+name = "Frappe nord"
+kind = "frappe"
+zone = { lat = 44.616, lon = 33.525, radius_km = 10 }
+coord = "Raid nord"
+units = ["Fencer 1", "Fencer 2"]
+```
 
 ## 6.4 Les points de route : `[[mission.waypoints]]`
 
@@ -520,5 +556,10 @@ Tous les messages de mission commencent par `mission` suivi du nom de la mission
 | `mission …: waypoint speed and altitude must be positive` | vitesse nulle ou négative, altitude négative |
 | `mission …: transit points come before the station and egress points` | ordre des points |
 | `mission …: at most 30 waypoints` | plan trop long |
+| `mission …: zone or axis needed`, `… a zone or an axis, not both` | soutien électronique sans zone ni axe, ou avec les deux |
+| `mission …: axis takes two [lat, lon] points (… given)`, `… axis point … outside the globe`, `… the axis must be at least 10 km long` | axe mal formé |
+| `mission …: speed_kt … (more than 0)`, `… start_min … (0 or more)`, `… end_min must come after start_min` | vitesse ou heures invalides |
+| `mission …: axis, start_min and end_min are for electronic support missions (soutien-electronique)` | clé de soutien électronique sur un autre type |
+| `mission …: speed_kt is for convoy (convoi) and electronic support missions (soutien-electronique)` | `speed_kt` sur un type autre que le convoi ou le soutien électronique |
 
 Pour les liens et la planification, le nom de la mission peut apparaître deux fois dans le message (`mission Frappe: mission Frappe: the chain loops back to it`) : le premier vient du chargeur, le second du moteur.

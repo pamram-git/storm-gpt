@@ -95,6 +95,8 @@ const MAGIC: &[u8; 8] = b"STORMSAV";
 /// Format 54 also appends the missions attached to objectives and the groups formed during the
 /// simulation (`groups::GroupOps`); the journal may hold their orders and the mission events
 /// `ObjectiveEnded` (appended last). Read as none for formats 38 to 53.
+/// Format 54 also lets the missions be electronic support missions (`MissionKind::EwSupport`,
+/// appended last); they add no field to the image.
 pub const SAVE_FORMAT: u32 = 54;
 /// End mark of the trailer holding the initial image (format 54).
 const ORIGIN_MAGIC: &[u8; 8] = b"STORMORG";

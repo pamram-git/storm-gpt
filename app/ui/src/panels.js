@@ -301,7 +301,7 @@ function Todo() {
 }
 
 // ---- Missions and objectives of the player (lot P9.4) -------------------------------------------
-const MISSION_KINDS = [['air_patrol', 'air'], ['sweep', 'air'], ['strike', 'air'], ['sead', 'air'], ['escort', 'air'], ['aew', 'air'], ['tanker', 'air'], ['recon', 'any'],
+const MISSION_KINDS = [['air_patrol', 'air'], ['sweep', 'air'], ['strike', 'air'], ['sead', 'air'], ['escort', 'air'], ['aew', 'air'], ['tanker', 'air'], ['ew_support', 'air'], ['recon', 'any'],
   ['sea_patrol', 'sea'], ['asw_patrol', 'sea'], ['mine_lay', 'sea'], ['mine_hunt', 'sea'], ['mine_sweep', 'sea'], ['convoy', 'sea'],
   ['ground_attack', 'ground'], ['ground_defend', 'ground'], ['ground_delay', 'ground'], ['resupply', 'log']];
 /** Requirement F-30: progress of a naval mission (mines laid, lanes searched, ships of a convoy). */
@@ -391,7 +391,7 @@ function fmtHm(tick) {
 }
 /** A lateness or a delay in ticks: "3 min 20 s". */
 const fmtLate = (tk) => { const s = Math.round(tk / 100); return s >= 60 ? `${Math.floor(s / 60)} min ${p2(s % 60)} s` : `${s} s`; };
-const AIR_MK = /^mk\.(air_patrol|sweep|strike|sead|escort|recon|aew|tanker)$/;
+const AIR_MK = /^mk\.(air_patrol|sweep|strike|sead|escort|recon|aew|tanker|ew_support)$/;
 
 // Point 26.12: air logistics options (engine names, dictionary keys, default), in the engine's order.
 const AIR_LOG = [['loadout', 'al.loadout', true], ['relief', 'al.relief', false], ['aar', 'al.aar', true], ['relief_pool', 'al.relief_pool', false]];
@@ -509,6 +509,16 @@ function planBadges(m) {
   if (!p) return '';
   return html`${p.tot_force != null ? html`<span class=${`lk tot${p.tot_chosen ? ' chosen' : ''}`} title=${`${t('sp.badge_tot_tip')} · ${t(p.tot_chosen ? 'sp.chosen' : 'sp.computed')}`}>${t('sp.badge_tot', fmtHm(p.tot_force))}</span>` : ''}${p.late != null ? html`<span class="lk late" title=${t('sp.late_tip')}>⚠ ${t('sp.late', fmtLate(p.late))}</span>` : ''}${p.missing > 0 ? html`<span class="lk miss">${t('sp.missing', p.missing)}</span>` : ''}${p.flight_size > 0 ? html`<span class="lk">${t('sp.badge_flights', p.flight_size)}</span>` : ''}${(m.launcher_units || []).length ? html`<span class="lk">${t('pl.launchers')} ${m.launcher_units.length}</span>` : ''}`;
 }
+/** Lot V0d: an electronic support's speed, times, links and jammers, after its kind. */
+function ewText(ew) {
+  const parts = [];
+  if (ew.speed != null) parts.push(fmtSpd(ew.speed));
+  if (ew.start != null) parts.push(t('ews.on_at', fmtHm(ew.start)));
+  if (ew.stop != null) parts.push(t('ews.end_at', fmtHm(ew.stop)));
+  if (ew.linked.length) parts.push(t('ews.linked', ew.linked.join(', ')));
+  if (ew.jamming > 0) parts.push(t('ews.jamming', ew.jamming));
+  return parts.length ? ` · ${parts.join(' · ')}` : '';
+}
 const hasPlanBadge = (m) => m.plan && (m.plan.tot_force != null || m.plan.late != null || m.plan.missing > 0 || m.plan.flight_size > 0 || (m.launcher_units || []).length > 0);
 
 /** Planning of one of the player's missions (series 1): flights, launch threshold, chosen time on
@@ -581,6 +591,11 @@ function Missions() {
   const [odom, setOdom] = useState({ air: true, surface: true, subsurface: true, land: true });
   const [omin, setOmin] = useState(120);
   const [over, setOver] = useState(null);
+  // Lot V0d: electronic support form (station drawn as a zone or an axis, speed, times).
+  const [ewAxis, setEwAxis] = useState(false);
+  const [ewSpeed, setEwSpeed] = useState('');
+  const [ewStart, setEwStart] = useState('');
+  const [ewEnd, setEwEnd] = useState('');
   // Lot P10.98: resupply form (bases by index, rounds by weapon, rotations).
   const [rfrom, setRfrom] = useState(null);
   const [rto, setRto] = useState(null);
@@ -597,10 +612,14 @@ function Missions() {
   const draw = () => {
     const spec = { kind, assign, alt: air ? alt : null, domains: kind === 'strike' ? Object.keys(dom).filter((k) => dom[k]) : null,
       count: kind === 'mine_lay' ? mcount : null, spacing: kind === 'mine_lay' ? mspace : null, speedKt: kind === 'convoy' ? cspeed : null, lossPct: kind === 'convoy' ? closs : null };
+    if (kind === 'ew_support') {
+      const num = (x) => (x === '' || !Number.isFinite(Number(x)) ? null : Number(x));
+      Object.assign(spec, { axis: ewAxis, speedKt: num(ewSpeed), startInMin: num(ewStart), endInMin: num(ewEnd) });
+    }
     tauri.event.emitTo('main', 'draw_mission', spec).catch((e) => report('draw', e));
   };
   // Escort (lot P9.4): no zone, it follows the aircraft of the mission it escorts.
-  const leads = v.missions.filter((m) => m.state === 'active' && m.lead == null && /^mk\.(air_patrol|sweep|strike|sead|recon|aew|tanker)$/.test(m.kind));
+  const leads = v.missions.filter((m) => m.state === 'active' && m.lead == null && /^mk\.(air_patrol|sweep|strike|sead|recon|aew|tanker|ew_support)$/.test(m.kind));
   const escort = async () => {
     const l = lead ?? (leads[0] && leads[0].id);
     if (l == null) return;
@@ -669,7 +688,7 @@ function Missions() {
       <div class="lab">${t('mission.new')}</div>
       <div class="kinds">${MISSION_KINDS.map(([k]) => html`<button class=${kind === k ? 'on' : ''} onClick=${() => {
         // Point 27.58: the altitude a mission is given is the one lit (a strike goes in at 300 m by default).
-        setKind(k); if (k === 'aew') setAlt(9000); else if (k === 'strike') setAlt(300); else if (alt === 300) setAlt(6000);
+        setKind(k); if (k === 'aew' || k === 'ew_support') setAlt(9000); else if (k === 'strike') setAlt(300); else if (alt === 300) setAlt(6000);
       }}>${t(`mk.${k}`)}</button>`)}</div>
       ${air ? html`<div class="row"><span class="k">${t('card.ordered_alt')}</span><span class="seg">${(kind === 'strike' ? STRIKE_ALTS : AIR_ALTS).map((a) => html`<button class=${alt === a ? 'on' : ''} onClick=${() => setAlt(a)}>${n0(a)}\u00a0m</button>`)}</span></div>` : ''}
       ${kind === 'strike' ? html`<div class="row"><span class="k">${t('mission.targets')}</span>
@@ -680,12 +699,17 @@ function Missions() {
       ${kind === 'convoy' ? html`<div class="row"><span class="k">${t('nav.speed')}</span><input type="number" min="1" max="40" step="1" value=${cspeed} onInput=${(e) => setCspeed(Math.max(1, Math.min(40, Number(e.target.value) || 10)))} />
         <span class="k" title=${t('nav.loss_hint')}>${t('nav.loss')}</span><input type="number" min="0" max="100" step="5" value=${closs} onInput=${(e) => setCloss(Math.max(0, Math.min(100, Number(e.target.value) || 0)))} /></div>` : ''}
       ${kind === 'mine_hunt' || kind === 'mine_sweep' || kind === 'convoy' || kind === 'mine_lay' ? html`<div class="row"><span class="hint">${t(`nav.how_${kind}`)}</span></div>` : ''}
+      ${kind === 'ew_support' ? html`<div class="row"><span class="k">${t('ews.shape')}</span><span class="seg"><button class=${ewAxis ? '' : 'on'} onClick=${() => setEwAxis(false)}>${t('ews.zone')}</button><button class=${ewAxis ? 'on' : ''} onClick=${() => setEwAxis(true)}>${t('ews.axis')}</button></span></div>
+        <div class="row"><span class="k">${t('ews.speed')}</span><input type="number" min="0" max="800" step="10" placeholder="—" title=${t('ews.speed_hint')} value=${ewSpeed} onInput=${(e) => setEwSpeed(e.target.value)} /></div>
+        <div class="row"><span class="k">${t('ews.start')}</span><input type="number" min="0" step="5" placeholder="—" value=${ewStart} onInput=${(e) => setEwStart(e.target.value)} />
+          <span class="k">${t('ews.end')}</span><input type="number" min="0" step="15" placeholder="—" value=${ewEnd} onInput=${(e) => setEwEnd(e.target.value)} /></div>
+        <div class="row"><span class="hint">${t('ews.times_hint')}</span></div>` : ''}
       <div class="row"><label><input type="checkbox" checked=${assign} onChange=${(e) => setAssign(e.target.checked)} /> ${t('mission.assign_selection', sel.length)}</label></div>
       ${kind === 'resupply' ? resupplyForm() : kind === 'escort' ? html`<div class="row"><span class="k">${t('mission.escorted')}</span>${leads.length
           ? html`<select value=${lead ?? leads[0].id} onChange=${(e) => setLead(Number(e.target.value))}>${leads.map((m) => html`<option value=${m.id}>${m.name}</option>`)}</select>`
           : html`<span class="hint">${t('mission.no_lead')}</span>`}</div>
         <div class="row"><span class="cut"><button disabled=${!leads.length} onClick=${escort}>${t('mission.create_escort')}</button></span></div>`
-        : html`<div class="row"><span class="cut"><button onClick=${draw}>${t('mission.draw')}</button></span><span class="hint">${t(kind === 'ground_delay' ? 'mission.draw_how_delay' : kind === 'convoy' ? 'mission.draw_how_convoy' : 'mission.draw_how')}</span></div>`}
+        : html`<div class="row"><span class="cut"><button onClick=${draw}>${t('mission.draw')}</button></span><span class="hint">${t(kind === 'ground_delay' ? 'mission.draw_how_delay' : kind === 'convoy' ? 'mission.draw_how_convoy' : kind === 'ew_support' && ewAxis ? 'ews.draw_axis_how' : 'mission.draw_how')}</span></div>`}
     </div>
     ${sel.length ? html`<div class="dragsel"><span class="k">${t('mission.drag_hint')}</span>
       <span class="chip all" onMouseDown=${(e) => dragIds(e, sel)}>${t('mission.drag_all', sel.length)}</span>
@@ -693,7 +717,7 @@ function Missions() {
     <div class="lab sect">${t('mission.list')}<label class="old"><input type="checkbox" checked=${showOld} onChange=${(e) => setShowOld(e.target.checked)} /> ${t('mission.show_ended')}</label></div>
     ${list.length ? list.map((m) => html`<div key=${m.id} class=${`mission ${m.state}${m.units.length || m.state === 'waiting' ? '' : ' empty'}${over === m.id ? ' dropping' : ''}`} data-mid=${m.id}>
         <div class="top" onClick=${() => setOpen(open === m.id ? null : m.id)}>
-          <b>${m.name}</b><span class="kind">${t(m.kind)}${m.alt != null ? ` · ${fmtAlt(m.alt)}` : ''}${m.lead != null ? ` · ${(v.missions.find((x) => x.id === m.lead) || {}).name || ''}` : ''}</span>
+          <b>${m.name}</b><span class="kind">${t(m.kind)}${m.alt != null ? ` · ${fmtAlt(m.alt)}` : ''}${m.lead != null ? ` · ${(v.missions.find((x) => x.id === m.lead) || {}).name || ''}` : ''}${m.ew ? ewText(m.ew) : ''}</span>
           <span class="st">${t(STATE_KEY[m.state])} · ${t('mission.units', m.units.length)}${m.naval ? ` · ${navText(m)}` : ''}</span>
           ${m.state === 'waiting' ? html`<span class=${`wait${m.can_fire ? '' : ' dead'}`}>${waitText(m, v.missions)}</span>` : ''}
           ${m.objective != null ? html`<span class="lks"><span class="lk obj" title=${t(m.objective_stop ? 'mobj.tip_stop' : 'mobj.tip_continue')}>◎ ${(v.objectives.find((o) => o.id === m.objective) || {}).name || `#${m.objective}`}${m.objective_stop ? ' ⏹' : ''}</span></span>` : ''}
@@ -1686,10 +1710,10 @@ function edNaval(m, i, change, nbr, posBtn, pick) {
 
 const ED_TABS = [['general', 'ed.tab_general'], ['forces', 'ed.tab_forces'], ['map', 'ed.tab_map'], ['objectives', 'ed.tab_objectives'], ['missions', 'ed.tab_missions'], ['timeline', 'ed.tab_timeline'], ['command', 'ed.tab_command'], ['file', 'ed.tab_file']];
 const OBJ_KINDS = ['tenir', 'prendre', 'interdire', 'detruire', 'proteger', 'durer'];
-const MIS_KINDS = ['patrouille-aerienne', 'balayage', 'frappe', 'escorte', 'suppression', 'guet-aerien', 'ravitailleur', 'patrouille-navale', 'anti-sous-marine', 'minage', 'deminage', 'convoi', 'attaque', 'defense', 'freinage', 'reconnaissance', 'ravitaillement'];
-const MIS_AIR = ['patrouille-aerienne', 'balayage', 'frappe', 'escorte', 'suppression', 'guet-aerien', 'ravitailleur'];
+const MIS_KINDS = ['patrouille-aerienne', 'balayage', 'frappe', 'escorte', 'suppression', 'guet-aerien', 'ravitailleur', 'soutien-electronique', 'patrouille-navale', 'anti-sous-marine', 'minage', 'deminage', 'convoi', 'attaque', 'defense', 'freinage', 'reconnaissance', 'ravitaillement'];
+const MIS_AIR = ['patrouille-aerienne', 'balayage', 'frappe', 'escorte', 'suppression', 'guet-aerien', 'ravitailleur', 'soutien-electronique'];
 // Point 26.12: missions flying a racetrack that can be kept continuously (key `continuous`).
-const MIS_STANDING = ['patrouille-aerienne', 'guet-aerien', 'ravitailleur'];
+const MIS_STANDING = ['patrouille-aerienne', 'guet-aerien', 'ravitailleur', 'soutien-electronique'];
 // Point 26.12: air logistics keys of a mission ([[mission]]) and of a side ([[air_logistics]]).
 const ED_AL_MISSION = [['auto_loadout', 'al.loadout'], ['continuous', 'al.relief'], ['relief_pool', 'al.relief_pool'], ['refuel', 'al.aar']];
 const ED_AL_SIDE = [['loadout', 'al.loadout', true], ['relief', 'al.relief', false], ['aar', 'al.aar', true], ['relief_pool', 'al.relief_pool', false]];
@@ -2646,6 +2670,8 @@ function Editor() {
           ${edNaval(m, i, change, nbr, posBtn, pick)}
           ${m.kind === 'escorte' ? html`<label class="ck" title=${t('fp.escort_jam_hint')}><input type="checkbox" checked=${!!m.escort_jam} onChange=${(e) => change((x) => { if (e.target.checked) x.mission[i].escort_jam = true; else delete x.mission[i].escort_jam; })} /> ${t('fp.escort_jam')}</label>` : null}
           ${MIS_AIR.includes(m.kind) ? nbr('ed.alt', m.alt, (v) => change((x) => { x.mission[i].alt = v; }), 100) : null}
+          ${m.kind === 'soutien-electronique' ? html`${[['ews.speed', 'speed_kt', 10], ['ews.ed_start', 'start_min', 5], ['ews.ed_end', 'end_min', 15]].map(([l, k, st]) => nbr(l, m[k], (v) => change((x) => { if (v == null) delete x.mission[i][k]; else x.mission[i][k] = v; }), st))}
+            ${(m.axis || []).length === 2 ? html`<span class="hint wide">${t('ews.ed_axis', m.axis.map((p) => `${p[0]}, ${p[1]}`).join(' → '))}</span>` : null}` : null}
           ${m.kind === 'frappe' ? html`<span class="f wide" title=${t('ed.strike_domains_hint')}><span>${t('ed.domains')}</span><span class="row">${DOMS.map((k) => html`<label class="ck"><input type="checkbox" checked=${(m.domains || []).includes(k)} onChange=${(e) => change((x) => { const l = new Set(x.mission[i].domains || []); if (e.target.checked) l.add(k); else l.delete(k); x.mission[i].domains = [...l]; })} />${t(`ed.dom_${k}`)}</label>`)}</span></span>` : null}
           ${MIS_AIR.includes(m.kind) || m.kind === 'reconnaissance' || (m.waypoints || []).length ? edWaypoints(m, i, change, pick) : null}
           ${m.kind === 'freinage' ? posBtn(`mission:${i}:fallback`, m.fallback ? m.fallback.lat : null, m.fallback ? m.fallback.lon : null, 'zone', 'ed.fallback') : null}
