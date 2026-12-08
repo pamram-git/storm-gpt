@@ -1,8 +1,10 @@
 ## 6 Engagements
 
-Ce chapitre décrit les règles communes à tous les tirs, quel que soit le domaine du tireur et de la cible. Il comprend pour l'instant :
+Ce chapitre décrit les règles communes à tous les tirs, quel que soit le domaine du tireur et de la cible :
 
-- **6.2 Portée et cercles de portée** : comment le jeu calcule la portée d'une arme selon les altitudes, les vitesses et le mouvement de la cible, à quelle distance vos unités ouvrent le feu d'elles-mêmes, et ce que montrent les cercles de portée sur la carte ;
-- **6.4 Défense automatique et saturation** : comment un navire ou une unité terrestre se défend seul contre les munitions qui l'attaquent, et comment une attaque sature cette défense.
+- **6.1 Réglages de doctrine** : la fenêtre « Doctrine et ROE », l'héritage des réglages du camp à l'unité, la place des ordres du joueur et l'alerte quand une unité ne peut pas répondre ;
+- **6.2 Portée et cercles de portée** : comment la simulation calcule la portée d'une arme selon les altitudes, les vitesses et le mouvement de la cible, à quelle distance vos unités ouvrent le feu d'elles-mêmes, et ce que montrent les cercles de portée sur la carte ;
+- **6.4 Défense automatique et saturation** : comment un navire ou une unité terrestre se défend seul contre les munitions qui l'attaquent, et comment une attaque sature cette défense ;
+- **6.5 Résultats et évaluation** : comment la simulation décide qu'un tir atteint son but, comment lire le résultat dans le journal, l'état d'une unité après un coup et l'évaluation des dégâts vue par votre camp.
 
-Les autres sous-chapitres (règles d'engagement, guidage, dégâts et évaluation) paraîtront dans une prochaine édition du manuel. En attendant, les fiches des chapitres 2 à 5 décrivent les engagements propres à chaque domaine, et le journal des engagements détaille chaque tir.
+Les fiches des chapitres 2 à 5 décrivent les engagements propres à chaque domaine, et le journal des engagements détaille chaque tir.
