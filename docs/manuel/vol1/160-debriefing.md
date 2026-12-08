@@ -181,7 +181,7 @@ De gauche à droite :
 | vitesse | temps simulé par seconde réelle, de ×1 (temps réel) à ×10 min/s ; les boutons **+** et **−** de la barre du temps la changent aussi |
 | curseur de temps | position de la lecture entre le début et la fin du rejeu ; faites-le glisser pour sauter à un instant |
 | heure | heure simulée affichée, suivie de l'heure de fin du rejeu |
-| regard | **Arès (vérité)**, **Vue du camp bleu** ou **Vue du camp rouge** |
+| regard | **Ares (vérité)**, **Vue du camp bleu** ou **Vue du camp rouge** |
 | **✕** | ferme le rejeu et rend la carte à la simulation |
 
 Pendant le rejeu, la barre du temps du haut de l'écran affiche « rejeu » et la vitesse choisie à la place de la compression.
@@ -190,7 +190,7 @@ Un saut en arrière est presque immédiat. Un saut loin en avant demande de reca
 
 ### 16.7.2 Les regards
 
-- **Arès (vérité)** montre toutes les unités des deux camps et toutes les munitions, comme le mode Ares (chapitre 10).
+- **Ares (vérité)** montre toutes les unités des deux camps et toutes les munitions, comme le mode Ares (chapitre 10).
 - **Vue du camp bleu** et **Vue du camp rouge** montrent ce que ce camp voyait à cet instant : ses propres unités, ses contacts tels que ses capteurs les tenaient, ses munitions et celles qu'il détectait.
 
 Comparer la vue de l'adversaire à la vérité est la meilleure façon de savoir quand vous avez été détecté, et ce que l'adversaire ignorait.
