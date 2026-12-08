@@ -2375,6 +2375,22 @@ fn mission_link_lines(e: &Engine, viewer: Option<u8>) -> Vec<storm_scenario::log
             K::LinkedCancel { by } => t("log.mission_linked_cancel", &[&name(ev.mission), &name(by), &how(by)]),
         };
         storm_scenario::log::Line { unit: None, tick: ev.tick.0, text, own: true, kind: "mission" }
+    }).chain(land_mission_lines(e, viewer)).collect()
+}
+
+/// Requirement F-31: journal lines of the screens (contacts reported, fallback) and fire supports
+/// (fire given), for the missions of `viewer` (all in God eyes).
+fn land_mission_lines(e: &Engine, viewer: Option<u8>) -> Vec<storm_scenario::log::Line> {
+    use storm_core::engine::landmis::LandEventKind as K;
+    let ms = e.missions();
+    let name = |id: u32| ms.get(&id).map(|m| crate::names::tx(&m.name)).unwrap_or_else(|| format!("#{id}"));
+    e.land_events().iter().filter(|ev| ms.get(&ev.mission).is_some_and(|m| viewer.is_none_or(|v| m.side == v))).map(|ev| {
+        let (unit, text) = match ev.kind {
+            K::Contact { contact, lat, lon } => (None, t("log.screen_contact", &[&name(ev.mission), &contact.to_string(), &format!("{:.3}", lat / DEG), &format!("{:.3}", lon / DEG)])),
+            K::FellBack { enemy, own } => (None, t("log.screen_fell_back", &[&name(ev.mission), &enemy.to_string(), &own.to_string()])),
+            K::Fire { gun, contact, friend, priority } => (Some(gun.0), t(if priority { "log.support_fire" } else { "log.support_fire_other" }, &[&name(ev.mission), &contact.to_string(), &friend.0.to_string()])),
+        };
+        storm_scenario::log::Line { unit, tick: ev.tick.0, text, own: true, kind: "mission" }
     }).collect()
 }
 
@@ -3328,7 +3344,8 @@ static LAST_MISSION: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32
 #[tauri::command(async)]
 #[allow(clippy::too_many_arguments)]
 pub fn sim_mission_new(sim: tauri::State<'_, Sim>, seq: u32, kind: String, lat: f64, lon: f64, radius_km: f64, alt: Option<f64>, domains: Option<Vec<String>>,
-                       lead: Option<u32>, fallback_lat: Option<f64>, fallback_lon: Option<f64>) -> Result<u32, String> {
+                       lead: Option<u32>, fallback_lat: Option<f64>, fallback_lon: Option<f64>, line_lat: Option<f64>, line_lon: Option<f64>,
+                       depth_m: Option<f64>, ratio: Option<f64>) -> Result<u32, String> {
     use storm_core::engine::missions::{MissionKind as K, Zone};
     use storm_core::engine::sense::{LAND, SURFACE};
     use std::sync::atomic::Ordering;
@@ -3354,6 +3371,15 @@ pub fn sim_mission_new(sim: tauri::State<'_, Sim>, seq: u32, kind: String, lat: 
         // Lot P9.4: escort of another mission's aircraft; delaying action with its fallback point.
         "escort" => K::Escort { lead: lead.ok_or("escort without a mission to escort")? },
         "ground_delay" => K::GroundDelay { zone, fallback: (fallback_lat.ok_or("no fallback point")? * DEG, fallback_lon.ok_or("no fallback point")? * DEG) },
+        // Requirement F-31: screen from the point pressed (`lat`, `lon`) to the point released
+        // (`line_*`), fallback point clicked after; fire support of the mission `lead`.
+        "screen" => {
+            use storm_core::engine::landmis as lm;
+            K::Screen { a: (zone.lat, zone.lon), b: (line_lat.ok_or("no end to the line")? * DEG, line_lon.ok_or("no end to the line")? * DEG),
+                fallback: (fallback_lat.ok_or("no fallback point")? * DEG, fallback_lon.ok_or("no fallback point")? * DEG),
+                depth: depth_m.unwrap_or(lm::DEPTH_DEFAULT).clamp(0.0, lm::DEPTH_MAX), ratio: ratio.unwrap_or(lm::RATIO_DEFAULT).clamp(lm::RATIO_MIN, lm::RATIO_MAX) }
+        }
+        "support" => K::Support { mission: lead.ok_or("fire support without a mission to support")? },
         x => return Err(format!("unknown mission kind {x}")),
     };
     let free = sim.inspect(|e| e.next_mission_id(PLAYER_SIDE))?;
@@ -3755,7 +3781,14 @@ pub struct PlanMission {
     fplan: Option<FlightPlanView>,
     /// Lot M31d (point 26.10): an escort's jamming option (None for the others).
     escort_jam: Option<bool>,
+    /// Requirement F-31: a screen's line (two [lat, lon] points, degrees) and fallback point, the
+    /// contacts it reported (None for the other kinds).
+    screen: Option<ScreenView>,
 }
+
+/// Requirement F-31: a screen as the interface draws it (degrees).
+#[derive(serde::Serialize)]
+pub struct ScreenView { line: [[f64; 2]; 2], fallback: [f64; 2], depth_m: f64, ratio: f64, reported: u32 }
 
 /// Point 7.12: a waypoint of a flight plan as the interface shows it: kind ("departure", "ip",
 /// "transit", "target", "station", "egress", "return"), position (degrees; none for the departure
@@ -3961,7 +3994,7 @@ pub fn sim_plans(sim: tauri::State<'_, Sim>) -> Result<PlansView, String> {
             PlanMission {
                 id: m.id, name: crate::names::tx(&m.name), kind: m.kind.label().into(),
                 state: match m.state { S::Active => "active", S::Done => "done", S::Failed => "failed", S::Cancelled => "cancelled", S::Waiting => "waiting" }.into(),
-                lat: z.map_or(0.0, |z| z.lat / DEG), lon: z.map_or(0.0, |z| z.lon / DEG), radius_km: z.map_or(0.0, |z| z.radius / 1000.0), poly: mission_poly(e, m.id), alt, lead: match m.kind { K::Escort { lead } => Some(lead), _ => None },
+                lat: z.map_or(0.0, |z| z.lat / DEG), lon: z.map_or(0.0, |z| z.lon / DEG), radius_km: z.map_or(0.0, |z| z.radius / 1000.0), poly: mission_poly(e, m.id), alt, lead: match m.kind { K::Escort { lead } | K::Support { mission: lead } => Some(lead), _ => None },
                 units: m.legs.keys().map(|u| u.0).collect(), had: m.had,
                 after: m.links.after.map(|a| LinkView { mission: a.mission, on: a.on.code().into(), delay_min: a.delay.0 as f64 * TICK_S / 60.0, take_units: a.take_units }),
                 cancel_with: m.links.cancel_with, coord: m.links.coord.map(|g| e.coord_group_name(g).map_or_else(|| format!("#{}", g & 0x00ff_ffff), str::to_string)),
@@ -3973,6 +4006,8 @@ pub fn sim_plans(sim: tauri::State<'_, Sim>) -> Result<PlansView, String> {
                 offload_kg: matches!(m.kind, K::Tanker { .. }).then(|| m.legs.keys().filter_map(|u| e.tanker_offload(*u)).sum()),
                 fplan: if matches!(m.state, S::Active | S::Waiting) { flight_plan_view(e, m) } else { None },
                 escort_jam: matches!(m.kind, K::Escort { .. }).then(|| e.escort_jam(m.id)),
+                screen: match m.kind { K::Screen { a, b, fallback, depth, ratio } => Some(ScreenView { line: [[a.0 / DEG, a.1 / DEG], [b.0 / DEG, b.1 / DEG]],
+                    fallback: [fallback.0 / DEG, fallback.1 / DEG], depth_m: depth, ratio, reported: e.screen_reports(m.id).len() as u32 }), _ => None },
             }
         }).collect();
         let objectives = e.objectives().iter().filter(|o| o.side == PLAYER_SIDE).map(|o| PlanObjective {

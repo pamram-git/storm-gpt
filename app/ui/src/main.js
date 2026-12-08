@@ -1989,7 +1989,7 @@ function drawPlans(v) {
   // radar's cover suggested), distinct from the patrols and the tankers.
   const isAew = (m) => m.kind === 'mk.aew';
   const azones = act.filter(isAew).map((m) => ({ type: 'Feature', properties: { units: m.units.length }, geometry: { type: 'Polygon', coordinates: [zoneRing(m, m.radius_km * 1000)] } }));
-  const zones = act.filter((m) => !isTk(m) && !isAew(m)).map((m) => ({ type: 'Feature', properties: { units: m.units.length }, geometry: { type: 'Polygon', coordinates: [zoneRing(m, m.radius_km * 1000)] } }));
+  const zones = act.filter((m) => !isTk(m) && !isAew(m) && !m.screen).map((m) => ({ type: 'Feature', properties: { units: m.units.length }, geometry: { type: 'Polygon', coordinates: [zoneRing(m, m.radius_km * 1000)] } }));
   const tzones = act.filter(isTk).map((m) => ({ type: 'Feature', properties: { units: m.units.length }, geometry: { type: 'Polygon', coordinates: [zoneRing(m, m.radius_km * 1000)] } }));
   const labels = act.map((m) => ({ type: 'Feature', properties: { t: isTk(m) ? `${m.name} · ${t('al.track')} (${m.units.length})${m.offload_kg != null ? ` · ${t('al.track_offload', fmtNum(m.offload_kg / 1000, 1))}` : ''}` : `${m.name} · ${t(m.kind)} (${m.units.length})` }, geometry: { type: 'Point', coordinates: [m.lon, m.lat] } }));
   // Point 7.4: waiting missions dashed and paler; a thin dashed line from the zone of A to the
@@ -2025,6 +2025,12 @@ function drawPlans(v) {
     lzones.push({ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: ch.points.map((p) => [p[1], p[0]]) } });
     const a = ch.points[0], b = ch.points[ch.points.length - 1];
     labels.push({ type: 'Feature', properties: { t: t('channel.label', fmtNum(ch.width_m / 1000, 1)) }, geometry: { type: 'Point', coordinates: [(a[1] + b[1]) / 2, (a[0] + b[0]) / 2] } });
+  }
+  // Requirement F-31: the line of each live screen (dashed) and its fallback point, labelled.
+  for (const m of (v ? v.missions : []).filter((x) => (x.state === 'active' || x.state === 'waiting') && x.screen)) {
+    const [a, b] = m.screen.line;
+    lzones.push({ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: [[a[1], a[0]], [b[1], b[0]]] } });
+    labels.push({ type: 'Feature', properties: { t: `${m.name} · ${t('land.fallback')}` }, geometry: { type: 'Point', coordinates: [m.screen.fallback[1], m.screen.fallback[0]] } });
   }
   const mpts = ((v && v.mines) || []).map((x) => ({ type: 'Feature', properties: { own: x.own ? 1 : 0 }, geometry: { type: 'Point', coordinates: [x.lon, x.lat] } }));
   try {
@@ -2470,6 +2476,16 @@ function startPlans(map) {
           .then(() => { notice(t('obj.created')); refreshPlans(); }).catch((err) => report('objective', err));
         return;
       }
+      // Requirement F-31: a screen's line goes from the point pressed to the point released (at
+      // least 1.5 km, else 10 km to the east), then its fallback point is clicked.
+      if (spec.kind === 'screen') {
+        const p = map.unproject([m.clientX - r.left, m.clientY - r.top]);
+        const end = haversineM(c, p) >= 1500 ? { lat: p.lat, lng: p.lng } : { lat: c.lat, lng: c.lng + 10 / (111.2 * Math.cos(c.lat * Math.PI / 180)) };
+        PLANS.draw = { fallbackFor: { ...spec, lineLat: end.lat, lineLon: end.lng }, zone };
+        map.getCanvas().style.cursor = 'crosshair';
+        notice(t('mission.pick_fallback'));
+        return;
+      }
       // Delaying action (lot P9.4): then the fallback point.
       if (spec.kind === 'ground_delay') {
         PLANS.draw = { fallbackFor: spec, zone };
@@ -2487,7 +2503,8 @@ function startPlans(map) {
 async function createMission(spec, zone, extra) {
   try {
     const id = await tauri.core.invoke('sim_mission_new', { seq: ++SIM.seq, kind: spec.kind, lat: zone.lat, lon: zone.lon, radiusKm: zone.radiusKm, alt: spec.alt ?? null, domains: spec.domains ?? null,
-      lead: null, fallbackLat: extra.fallbackLat ?? null, fallbackLon: extra.fallbackLon ?? null });
+      lead: null, fallbackLat: extra.fallbackLat ?? null, fallbackLon: extra.fallbackLon ?? null,
+      lineLat: spec.lineLat ?? null, lineLon: spec.lineLon ?? null, depthM: spec.depthM ?? null, ratio: spec.ratio ?? null });
     const ids = spec.assign ? ownSelection() : [];
     // The mission exists once its order is applied (next tick): the units join just after.
     if (ids.length) setTimeout(() => { const seq = ++SIM.seq; for (const unit of ids) tauri.core.invoke('sim_order', { seq, unit, kind: 'assign', mission: id }).catch(() => {}); }, 300);
@@ -3325,7 +3342,7 @@ async function missionItems(ids, rows) {
 /** A mission centred on a point (20 km), with the selection assigned (radial menu, lot P9.4). */
 async function missionHere(kind, ll, ids) {
   try {
-    const id = await tauri.core.invoke('sim_mission_new', { seq: ++SIM.seq, kind, lat: ll.lat, lon: ll.lng, radiusKm: 20, alt: null, domains: null, lead: null, fallbackLat: null, fallbackLon: null });
+    const id = await tauri.core.invoke('sim_mission_new', { seq: ++SIM.seq, kind, lat: ll.lat, lon: ll.lng, radiusKm: 20, alt: null, domains: null, lead: null, fallbackLat: null, fallbackLon: null, lineLat: null, lineLon: null, depthM: null, ratio: null });
     if (ids.length) setTimeout(() => { const seq = ++SIM.seq; for (const unit of ids) tauri.core.invoke('sim_order', { seq, unit, kind: 'assign', mission: id }).catch(() => {}); }, 300);
     notice(ids.length ? t('mission.created_assigned', ids.length) : t('mission.created'));
     refreshPlans();

@@ -116,6 +116,7 @@ The keys are in alphabetical order; a key that exists in several tables (`name`,
 | `delays` | `[[command]]` | string | — | `none` | order delays: `none`, `simplified`, `realistic` | 5.8 |
 | `depth` | `[[sub_reflex]]` | boolean | — | required | depth reflex active or not | 7.4 |
 | `depth_m` | `[[unit]]` | number | m | 50 | depth of a submarine | 5.2 |
+| `depth_m` | `[[mission]]` | number | m | 2,000 | screen: depth watched on either side of the line (0 to 20,000) | 6.2 |
 | `description` | `[scenario]` | string | — | empty | situation shown on the home screen and in the briefing | 4.4 |
 | `difficulty` | `[[ai]]` | string | — | `veteran` | `recrue`, `veteran`, `expert` | 8.1 |
 | `doctrine` | `[[ai]]` | string | — | required | `otan` or `russie` | 8.1 |
@@ -148,7 +149,7 @@ The keys are in alphabetical order; a key that exists in several tables (`name`,
 
 | Key | Table | Type | Unit (file → engine) | Default | Role | § |
 |---|---|---|---|---|---|---|
-| `fallback` | `[[mission]]` | zone | — | — | delaying action: fallback zone | 6.2 |
+| `fallback` | `[[mission]]` | zone | — | — | delaying action, screen: fallback zone | 6.2 |
 | `flight_size` | `[[mission]]` | integer 0–255 | aircraft | 0 | size of flights | 6.2 |
 | `formation` | `[[formation]]` | string | `dbs:formation:` key | required | formation from the database | 5.3 |
 | `from` | `[[mission]]` | string | — | — | resupply: departure base | 6.2 |
@@ -213,6 +214,7 @@ The keys are in alphabetical order; a key that exists in several tables (`name`,
 | `level` | `[[geopolitics.side]]` | integer or string | level 1–4 | `crise` | authorised level at the start | 11.4.2 |
 | `level_at_least` | `[[geopolitics.event]]` | integer or string | level 1–4 | — | trigger: authorised level | 9.1 |
 | `line` | `[[weather.front]]` | list of [lat, lon] | ° | required | front line, at least 2 points | 11.1.3 |
+| `line` | `[[mission]]` | two points [lat, lon] | ° → rad | required (screen) | screen: line held (0.2 to 100 km) | 6.2 |
 | `load` | `[[mission]]` | list of `{ weapon, count }` | — | — | resupply: load per rotation | 6.2 |
 | `loadout` | `[[air_logistics]]` | boolean | — | `true` | automatic loadout | 7.3 |
 | `loadout` | `[[mission]]` | string | — | — | imposed published loadout | 6.2 |
@@ -309,6 +311,7 @@ The keys are in alphabetical order; a key that exists in several tables (`name`,
 | `radius_km` | `[objective.zone]` | number > 0 | km → m | required without a polygon | radius of the circle | 6.2.3 |
 | `radius_km` | `[[space.satcom_zone]]` | number | km → m | required | radius | 11.3.2 |
 | `range_pct` | `[[weapon_doctrine]]` | integer 30–100 | % → fraction | 85 (air), 90 | firing range | 7.1 |
+| `ratio` | `[[mission]]` | number | — | 3 | screen: enemy land contacts per unit that trigger the fall-back (0.5 to 20) | 6.2 |
 | `reflexes` | `[[command]]` | boolean | — | `true` | tactical reflexes of the side | 5.8 |
 | `refuel` | `[[mission]]` | boolean | — | side setting | air-to-air refuelling | 6.2 |
 | `reinforce` | `[[geopolitics.event]]` | list of names | — | — | effect: reinforcements | 9.1 |
@@ -368,6 +371,7 @@ The keys are in alphabetical order; a key that exists in several tables (`name`,
 | `stock` | `[[base]]` | list of `{ weapon, count }` | — | none | munitions in stock | 5.5 |
 | `stock` | `[[unit]]` | list of `{ weapon, count }` | — | — | magazine of an aircraft carrier | 5.2 |
 | `stores` | `[[unit]]` | list of `{ weapon, count }` | — | base allocation | chosen stores | 5.2 |
+| `supported` | `[[mission]]` | string | — | required (fire support) | fire support: mission supported (written before, same side) | 6.2 |
 
 ### T
 

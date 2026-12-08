@@ -145,6 +145,15 @@ pub enum MissionKind {
     /// Air-to-air refuelling: tankers fly a racetrack over the zone at an altitude and give fuel
     /// to the aircraft of the missions that ask for it (`airlog`). Appended last.
     Tanker { zone: Zone, alt: f64 },
+    /// Requirement F-31 (`landmis`): screen. The ground units take posts spread along the line
+    /// from `a` to `b` (rad), hold them and report the land contacts within `depth` (m) plus
+    /// `landmis::WATCH` of the line; they fall back to `fallback` once there are `ratio` enemy land
+    /// contacts or more per unit of the screen near them. Appended last.
+    Screen { a: (f64, f64), b: (f64, f64), fallback: (f64, f64), depth: f64, ratio: f64 },
+    /// Requirement F-31: fire support. The field and rocket artillery assigned serve first the
+    /// calls for fire of the units of mission `mission` (same side), then those of the side's other
+    /// ground units, within the rules of engagement in force; done when `mission` ends. Appended last.
+    Support { mission: u32 },
 }
 
 impl MissionKind {
@@ -153,7 +162,13 @@ impl MissionKind {
             MissionKind::AirPatrol { zone, .. } | MissionKind::Sweep { zone, .. } | MissionKind::Strike { zone, .. } | MissionKind::Sead { zone, .. }
             | MissionKind::SeaPatrol { zone, .. } | MissionKind::GroundAttack { zone } | MissionKind::GroundDefend { zone }
             | MissionKind::GroundDelay { zone, .. } | MissionKind::Recon { zone } | MissionKind::Aew { zone, .. } | MissionKind::Tanker { zone, .. } => Some(*zone),
-            MissionKind::Escort { .. } | MissionKind::Resupply { .. } => None,
+            // Requirement F-31: the circle around the screen's line and depth.
+            MissionKind::Screen { a, b, depth, .. } => {
+                let (d, brg) = super::motion::distance_bearing(a.0, a.1, b.0, b.1);
+                let (lat, lon) = super::motion::move_by(a.0, a.1, brg, d * 0.5);
+                Some(Zone { lat, lon, radius: d * 0.5 + depth })
+            }
+            MissionKind::Escort { .. } | MissionKind::Resupply { .. } | MissionKind::Support { .. } => None,
         }
     }
     /// French name, for the logs and the interface.
@@ -166,6 +181,7 @@ impl MissionKind {
             MissionKind::GroundDefend { .. } => "mk.ground_defend", MissionKind::GroundDelay { .. } => "mk.ground_delay", MissionKind::Recon { .. } => "mk.recon",
             MissionKind::Resupply { .. } => "mk.resupply",
             MissionKind::Aew { .. } => "mk.aew", MissionKind::Tanker { .. } => "mk.tanker",
+            MissionKind::Screen { .. } => "mk.screen", MissionKind::Support { .. } => "mk.support",
         }
     }
     /// Short code naming the missions the AI creates (the same in every language).
@@ -177,6 +193,7 @@ impl MissionKind {
             MissionKind::GroundDefend { .. } => "DEF", MissionKind::GroundDelay { .. } => "DELAY", MissionKind::Recon { .. } => "RECCE",
             MissionKind::Resupply { .. } => "LOG",
             MissionKind::Aew { .. } => "AEW", MissionKind::Tanker { .. } => "AAR",
+            MissionKind::Screen { .. } => "SCREEN", MissionKind::Support { .. } => "SUPPORT",
         }
     }
     /// Missions that end by themselves (the others run until cancelled).
@@ -391,6 +408,8 @@ impl Engine {
     /// Define a mission at a side's headquarters. `id` must be new (the AI uses `side << 24 | n`;
     /// `next_mission_id` gives a free one).
     pub fn define_mission(&mut self, id: u32, side: u8, name: &str, kind: MissionKind) -> Result<(), String> {
+        // Requirement F-31: a screen's line and a support's mission are checked.
+        if kind.land() { self.check_land_kind(id, side, &kind)?; }
         let t = self.tick();
         let mut p = self.world.resource_mut::<Plans>();
         if p.missions.contains_key(&id) { return Err(format!("mission {id} already exists")); }
@@ -881,6 +900,9 @@ impl Engine {
         if let MissionKind::Resupply { .. } = m.kind {
             // Lot P10.98: transport aircraft carrying the mission's manifest between two bases.
             for (uid, leg) in legs.iter_mut() { self.resupply_step(id, m.kind, *uid, leg, t, &mut orders); }
+        } else if m.kind.land() {
+            // Requirement F-31: screen and fire support (`landmis`).
+            if !legs.is_empty() { self.land_step(&m, &mut legs, t, &mut orders); }
         } else {
             // Series 1 (7.14, 7.16): aircraft the planning still holds do not leave.
             let gated = self.gated(&m);
@@ -894,13 +916,16 @@ impl Engine {
             }
             self.tot_trim(&m, &legs, t, &mut orders);
         }
-        if !ground.is_empty() { self.steer_ground(&m, &ground, &mut legs, t, &mut orders); }
+        if !ground.is_empty() && !m.kind.land() { self.steer_ground(&m, &ground, &mut legs, t, &mut orders); }
         // Registry 27.7a: a drone without its operator link takes no order from its mission.
         orders.retain(|c| !lost.contains(&c.unit()));
         for c in orders { self.exec(t, c); }
         // Judge the mission.
         let lead_over = if let MissionKind::Escort { lead } = m.kind {
             self.world.resource::<Plans>().missions.get(&lead).is_none_or(|l| l.state != MissionState::Active)
+        } else if let MissionKind::Support { mission } = m.kind {
+            // Requirement F-31: a support mission ends with the mission it supports.
+            self.world.resource::<Plans>().missions.get(&mission).is_none_or(|l| !matches!(l.state, MissionState::Active | MissionState::Waiting))
         } else { false };
         let state = if m.had > 0 && legs.is_empty() { Some(MissionState::Failed) }
             else if lead_over || (m.kind.ends() && !legs.is_empty() && legs.values().all(|l| l.stage == 2)) {
@@ -1129,7 +1154,7 @@ impl Engine {
                 if leg.wp == 1 && u.task == Task::Idle { let (l, o) = zone.at(u.hdg + 2.0, zone.radius * 0.5); go(out, l, o, u.max_speed * 0.5); }
             }
             MissionKind::GroundAttack { .. } | MissionKind::GroundDefend { .. } | MissionKind::GroundDelay { .. } => leg.stage = 2,
-            MissionKind::Resupply { .. } => {}
+            MissionKind::Resupply { .. } | MissionKind::Screen { .. } | MissionKind::Support { .. } => {}
         }
     }
 
