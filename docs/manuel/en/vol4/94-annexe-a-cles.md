@@ -31,6 +31,7 @@ The keys are in alphabetical order; a key that exists in several tables (`name`,
 | `[[command]]` | array | 5.8 | | `[[geopolitics.side]]` | sub-array | 11.4.2 |
 | `[[ai]]`, `[[ai.intel]]` | array | 8.1, 8.2 | | `[[geopolitics.event]]` | sub-array | 9.1 |
 | `[[objective]]` | array | 10.2 | | `[[weapon_doctrine]]`, `[[air_tactics]]` | array | 7.1, 7.2 |
+| `[[event]]`, `[[event.condition]]` | array | 9.5 | | | | |
 | `[objective.zone]` | sub-table | 6.2.3 | | `[[air_logistics]]`, `[[sub_reflex]]` | array | 7.3, 7.4 |
 
 ## A.3 Keys from A to Z

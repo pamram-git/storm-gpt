@@ -147,6 +147,86 @@ pub struct ScenarioFile {
     /// Depth reflex of the submarines (point 26.14), by side or unit.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub sub_reflex: Vec<SubReflexFileSpec>,
+    /// Declarative scenario events (requirement F-132): trigger, conditions, actions.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub event: Vec<EventFileSpec>,
+}
+
+/// A declarative scenario event (requirement F-132): it fires once, the first second at which
+/// its `trigger` and every `condition` hold, and does its actions in this order: `message` to the
+/// player, missions of `cancel` cancelled, missions of `activate` started (held waiting from the
+/// start until then), units of `reinforce` (names of unit lines, formations or units) brought into
+/// the world (held out of it from the start, with their orders), rules of engagement `roe` of a
+/// side, `end` of the scenario (`blue`, `red` or `draw`).
+#[derive(Debug, Default, Deserialize, serde::Serialize, Clone)]
+#[serde(deny_unknown_fields)]
+pub struct EventFileSpec {
+    pub name: String,
+    pub trigger: EventCondFileSpec,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub condition: Vec<EventCondFileSpec>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub message: Option<EventMessageFileSpec>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub cancel: Vec<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub activate: Vec<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub reinforce: Vec<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub roe: Option<EventRoeFileSpec>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub end: Option<String>,
+}
+
+/// Message of an event in English and French; one alone serves for both languages.
+#[derive(Debug, Default, Deserialize, serde::Serialize, Clone)]
+#[serde(deny_unknown_fields)]
+pub struct EventMessageFileSpec {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub en: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub fr: Option<String>,
+}
+
+/// Rules of engagement given to a side by an event: `level` = "libres", "restreintes" or
+/// "tenues" ("free", "tight", "hold").
+#[derive(Debug, Default, Deserialize, serde::Serialize, Clone)]
+#[serde(deny_unknown_fields)]
+pub struct EventRoeFileSpec { pub side: String, pub level: String }
+
+/// A trigger or condition of an event, by `type`:
+/// - "time" ("heure"): `at` (UTC time) or `after_min` (minutes after the start);
+/// - "units_lost" ("unites_perdues"): `units` (names of unit lines, formations or units), `count`
+///   lost among them (all by default);
+/// - "side_losses" ("pertes"): `side`, `count` units lost, `domains` (all by default);
+/// - "zone_entered" ("zone"): `side`, `zone` (circle or polygon, as everywhere), `count` living
+///   units inside (1 by default), `domains` (all by default);
+/// - "objective" ("objectif"): `objective` (its name; `side` when two sides use the name),
+///   `outcome` = "achieved", "failed" or "decided" (default; French "atteint", "echoue", "tranche").
+#[derive(Debug, Default, Deserialize, serde::Serialize, Clone)]
+#[serde(deny_unknown_fields)]
+pub struct EventCondFileSpec {
+    #[serde(rename = "type")]
+    pub kind: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub at: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub after_min: Option<f64>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub units: Vec<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub count: Option<u32>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub side: Option<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub domains: Vec<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub zone: Option<ZoneFileSpec>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub objective: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub outcome: Option<String>,
 }
 
 /// One line of the submarines' depth reflex (point 26.14): for a side, or a unit of it when
@@ -1995,7 +2075,127 @@ pub fn load_with(text: &str, base: &Base, opts: LoadOptions) -> Result<Loaded, S
         let held: Vec<&str> = g.event.iter().flat_map(|ev| ev.reinforce.iter()).map(String::as_str).collect();
         if !held.is_empty() { warnings.push(format!("@load.warn_reinforce_no_geo|{}", held.join(", "))); }
     }
+    // Requirement F-132: declarative scenario events, once every unit, mission and order is set.
+    if !f.event.is_empty() {
+        let mut named: BTreeMap<String, Vec<UnitId>> = BTreeMap::new();
+        for (si, s) in specs.iter().enumerate() { named.entry(s.name.clone()).or_default().extend(spec_ids[si].iter().copied()); }
+        for (a, b, fs) in &groups { named.entry(fs.name.clone()).or_default().extend(spec_ids[*a..*b].iter().flatten().copied()); }
+        for (id, n) in &names { named.entry(n.clone()).or_insert_with(|| vec![UnitId(*id)]); }
+        setup_events(&f.event, &mut e, &named)?;
+    }
     Ok(Loaded { engine: e, name: f.scenario.name, description: f.scenario.description, names, warnings, nations, unit_nations })
+}
+
+/// Requirement F-132: the events of the file given to the engine, in file order; the missions
+/// they activate are held waiting and the units they bring in are held out of the world.
+fn setup_events(list: &[EventFileSpec], e: &mut Engine, named: &BTreeMap<String, Vec<UnitId>>) -> Result<(), String> {
+    use storm_core::engine::events::{Actions, Cond, Decided, Event, EventEnd};
+    let mut seen: BTreeSet<&str> = BTreeSet::new();
+    let mut held: BTreeSet<UnitId> = BTreeSet::new();
+    let mut waiting: BTreeSet<u32> = BTreeSet::new();
+    let units_of = |what: &str, n: &str| -> Result<Vec<UnitId>, String> {
+        named.get(n).cloned().ok_or_else(|| format!("{what}: no unit line, formation or unit named {n:?}"))
+    };
+    let mission_of = |e: &Engine, what: &str, n: &str| -> Result<u32, String> {
+        e.missions().values().find(|m| m.name == n).map(|m| m.id).ok_or_else(|| format!("{what}: no mission named {n:?}"))
+    };
+    let cond = |e: &Engine, c: &EventCondFileSpec, what: &str| -> Result<Cond, String> {
+        let count = |d: u32| -> Result<u32, String> { match c.count { Some(0) => Err(format!("{what}: count must be 1 or more")), Some(n) => Ok(n), None => Ok(d) } };
+        let side = || -> Result<u8, String> { side_of(c.side.as_deref().ok_or_else(|| format!("{what}: side needed"))?, what) };
+        let domains = || if c.domains.is_empty() { Ok(0) } else { domain_bits(&c.domains, what) };
+        Ok(match c.kind.as_str() {
+            "time" | "heure" => {
+                let at = match (&c.at, c.after_min) {
+                    (Some(_), Some(_)) => return Err(format!("{what}: give at or after_min, not both")),
+                    (Some(a), None) => {
+                        let s = parse_utc(a)? - e.start();
+                        if s < 0.0 { return Err(format!("{what}: {a} is before the start")); }
+                        Tick((s / TICK_S).round() as u64)
+                    }
+                    (None, Some(m)) if m >= 0.0 && m.is_finite() => tick_of_min(m),
+                    (None, Some(m)) => return Err(format!("{what}: after_min {m} (0 or more)")),
+                    (None, None) => return Err(format!("{what}: a time needs at or after_min")),
+                };
+                Cond::Time { at }
+            }
+            "units_lost" | "unit_lost" | "unites_perdues" | "unités_perdues" | "unite_perdue" => {
+                if c.units.is_empty() { return Err(format!("{what}: units needed")); }
+                let mut units = Vec::new();
+                for n in &c.units { for id in units_of(what, n)? { if !units.contains(&id) { units.push(id); } } }
+                let count = count(units.len() as u32)?;
+                if count as usize > units.len() { return Err(format!("{what}: count {count} above the {} units listed", units.len())); }
+                Cond::UnitsLost { units, count }
+            }
+            "side_losses" | "pertes" => Cond::SideLosses { side: side()?, count: count(1)?, domains: domains()? },
+            "zone_entered" | "zone" => {
+                let z = c.zone.as_ref().ok_or_else(|| format!("{what}: zone needed"))?;
+                z.check(what, false)?;
+                Cond::InZone { side: side()?, zone: z.zone(), polygon: z.poly(), domains: domains()?, count: count(1)? }
+            }
+            "objective" | "objectif" => {
+                let n = c.objective.as_deref().ok_or_else(|| format!("{what}: objective needed"))?;
+                let s = c.side.as_deref().map(|x| side_of(x, what)).transpose()?;
+                let found: Vec<u32> = e.objectives().iter().filter(|o| o.name == n && s.is_none_or(|s| o.side == s)).map(|o| o.id).collect();
+                let id = match found.as_slice() {
+                    [id] => *id,
+                    [] => return Err(format!("{what}: no objective named {n:?}")),
+                    _ => return Err(format!("{what}: objective {n:?} names several objectives: give the side")),
+                };
+                let on = match c.outcome.as_deref() {
+                    None | Some("decided" | "tranche" | "tranché" | "any") => Decided::Either,
+                    Some("achieved" | "atteint" | "reussi" | "réussi") => Decided::Achieved,
+                    Some("failed" | "echoue" | "échoué") => Decided::Failed,
+                    Some(x) => return Err(format!("{what}: unknown outcome {x:?} (achieved, failed, decided; atteint, echoue, tranche)")),
+                };
+                Cond::Objective { id, on }
+            }
+            x => return Err(format!("{what}: unknown type {x:?} (time, units_lost, side_losses, zone_entered, objective; heure, unites_perdues, pertes, zone, objectif)")),
+        })
+    };
+    for ev in list {
+        let what = format!("event {}", ev.name);
+        if !seen.insert(ev.name.as_str()) { return Err(format!("{what}: name given to another event")); }
+        let trigger = cond(e, &ev.trigger, &format!("{what}: trigger"))?;
+        let conditions = ev.condition.iter().map(|c| cond(e, c, &format!("{what}: condition"))).collect::<Result<Vec<_>, _>>()?;
+        let (message_en, message_fr) = match &ev.message {
+            None => (String::new(), String::new()),
+            Some(m) => match (&m.en, &m.fr) {
+                (None, None) => return Err(format!("{what}: message needs en or fr")),
+                (en, fr) => (en.clone().or_else(|| fr.clone()).unwrap_or_default(), fr.clone().or_else(|| en.clone()).unwrap_or_default()),
+            },
+        };
+        let cancel = ev.cancel.iter().map(|n| mission_of(e, &what, n)).collect::<Result<Vec<_>, _>>()?;
+        let activate = ev.activate.iter().map(|n| mission_of(e, &what, n)).collect::<Result<Vec<_>, _>>()?;
+        for id in &activate {
+            if !waiting.insert(*id) { return Err(format!("{what}: mission {:?} is activated by another event", e.missions()[id].name)); }
+        }
+        let mut reinforce = Vec::new();
+        for n in &ev.reinforce {
+            for id in units_of(&what, n)? {
+                if e.unit(id).is_none() { return Err(format!("{what}: unit {n:?} is already held out of the world (geopolitics)")); }
+                if !held.insert(id) { return Err(format!("{what}: unit {n:?} is brought in by another event")); }
+                reinforce.push(id);
+            }
+        }
+        let roe = match &ev.roe {
+            None => None,
+            Some(r) => Some((side_of(&r.side, &what)?, storm_core::engine::weapons::RoeLevel::parse(&r.level)
+                .ok_or_else(|| format!("{what}: unknown roe {:?} (libres, restreintes, tenues; free, tight, hold)", r.level))?)),
+        };
+        let end = match ev.end.as_deref() {
+            None => None,
+            Some("blue" | "bleu") => Some(EventEnd::Winner(0)),
+            Some("red" | "rouge") => Some(EventEnd::Winner(1)),
+            Some("draw" | "nul") => Some(EventEnd::Draw),
+            Some(o) => return Err(format!("{what}: end {o:?} (blue, red or draw; bleu, rouge, nul)")),
+        };
+        let actions = Actions { message_en, message_fr, cancel, activate, reinforce, roe, end };
+        if actions == Actions::default() { return Err(format!("{what}: no action (message, cancel, activate, reinforce, roe or end)")); }
+        e.add_event(Event { name: ev.name.clone(), trigger, conditions, actions, fired: None });
+    }
+    for id in waiting { e.hold_mission(id)?; }
+    for id in held { e.hold_for_event(id)?; }
+    Ok(())
 }
 
 /// Point 7.7: scope of an AI commander from the components ("air", "mer" or "sea", "terre" or
@@ -2718,5 +2918,169 @@ precip_mm_h = 6
         assert_eq!(l.engine.batteries()[0].members, vec![UnitId(1), UnitId(2)]);
         assert_eq!(l.engine.batteries()[0].cp, Some(UnitId(3)));
         assert!(load(&bat.replace("Sokol 2\"]", "Sokol 9\"]"), &base()).err().unwrap().contains("no unit named"));
+    }
+
+    /// Requirement F-132: a minimal scenario with one event of each trigger and action.
+    const EVENTS: &str = r#"
+[[unit]]
+name = "Reserve"
+platform = "dbs:aircraft:1"
+side = "blue"
+lat = 54.0
+lon = 15.0
+alt_m = 6000
+goto = [54.5, 15.0]
+
+[[objective]]
+side = "red"
+name = "Endure"
+kind = "durer"
+until_min = 1
+
+[[mission]]
+side = "red"
+name = "CAP"
+kind = "patrouille-aerienne"
+zone = { lat = 54.9, lon = 20.0, radius_km = 40 }
+units = ["Sokol 1"]
+
+[[mission]]
+side = "red"
+name = "CAP2"
+kind = "patrouille-aerienne"
+zone = { lat = 54.9, lon = 20.0, radius_km = 40 }
+units = ["Sokol 2"]
+
+[[event]]
+name = "Start"
+trigger = { type = "time", after_min = 1 }
+message = { en = "Reinforcements", fr = "Renforts" }
+reinforce = ["Reserve"]
+activate = ["CAP"]
+cancel = ["CAP2"]
+roe = { side = "red", level = "libres" }
+
+[[event]]
+name = "At home"
+trigger = { type = "zone_entered", side = "red", zone = { lat = 54.7, lon = 20.4, radius_km = 20 } }
+message = { fr = "Au nid" }
+
+[[event]]
+name = "Held"
+trigger = { type = "objective", objective = "Endure", outcome = "atteint" }
+message = { en = "Endured" }
+
+[[event]]
+name = "Losses"
+trigger = { type = "side_losses", side = "blue", count = 1, domains = ["air"] }
+end = "red"
+
+[[event]]
+name = "Lost"
+trigger = { type = "units_lost", units = ["Sokol"], count = 1 }
+end = "blue"
+
+[[event]]
+name = "Late end"
+trigger = { type = "time", at = "2027-02-15T15:40:00Z" }
+end = "draw"
+
+[[event.condition]]
+type = "heure"
+after_min = 5
+"#;
+
+    #[test]
+    fn scenario_events_load_and_fire() {
+        use storm_core::engine::events::{Cond, Decided, EventEnd};
+        use storm_core::engine::missions::MissionState;
+        let text = format!("{TEXT}{EVENTS}");
+        let l = load(&text, &base()).unwrap();
+        let mut e = l.engine;
+        let reserve = l.names.iter().find(|(_, n)| n.as_str() == "Reserve").map(|(id, _)| UnitId(*id)).unwrap();
+        let s = e.scenario_events();
+        assert_eq!(s.events.len(), 6);
+        assert_eq!(s.events[0].trigger, Cond::Time { at: Tick(100 * 60) });
+        assert!(matches!(s.events[1].trigger, Cond::InZone { side: 1, count: 1, domains: 0, polygon: None, .. }));
+        assert_eq!(s.events[2].trigger, Cond::Objective { id: 1, on: Decided::Achieved });
+        assert_eq!(s.events[3].trigger, Cond::SideLosses { side: 0, count: 1, domains: storm_core::engine::sense::AIR });
+        assert!(matches!(&s.events[4].trigger, Cond::UnitsLost { units, count: 1 } if units.len() == 2));
+        assert_eq!(s.events[5].trigger, Cond::Time { at: Tick(100 * 600) });
+        assert_eq!(s.events[5].conditions, vec![Cond::Time { at: Tick(100 * 300) }]);
+        assert_eq!(s.events[5].actions.end, Some(EventEnd::Draw));
+        // A message in one language serves for both.
+        assert_eq!((s.events[1].actions.message_en.as_str(), s.events[1].actions.message_fr.as_str()), ("Au nid", "Au nid"));
+        // The reinforcement is held out of the world, the activated mission waits.
+        assert!(e.unit(reserve).is_none());
+        let cap = e.missions().values().find(|m| m.name == "CAP").unwrap().id;
+        let cap2 = e.missions().values().find(|m| m.name == "CAP2").unwrap().id;
+        e.run_until(Tick(100 * 30));
+        assert_eq!(e.missions()[&cap].state, MissionState::Waiting);
+        assert_eq!(e.missions()[&cap2].state, MissionState::Active);
+        assert!(e.unit(reserve).is_none());
+        // Red aircraft wait at their base inside the zone: that event fired at the first second.
+        assert!(e.scenario_events().events[1].fired.is_some());
+        e.run_until(Tick(100 * 70));
+        let s = e.scenario_events();
+        assert!(s.events[0].fired.is_some() && s.events[2].fired.is_some());
+        assert!(s.events[3].fired.is_none() && s.events[4].fired.is_none() && s.events[5].fired.is_none());
+        assert_eq!(e.missions()[&cap].state, MissionState::Active);
+        assert_eq!(e.missions()[&cap2].state, MissionState::Cancelled);
+        let u = e.unit(reserve).expect("brought in");
+        assert!(matches!(u.task, storm_core::engine::Task::Goto { .. }), "{:?}", u.task);
+        assert!(e.ended().is_none());
+        // The journal says it in both languages, in the order of the firings.
+        let fr: Vec<String> = crate::log::event_lines(&e, crate::i18n::Lang::Fr).into_iter().map(|l| l.text).collect();
+        assert_eq!(fr, ["Événement « At home » : Au nid", "Événement « Start » : Renforts", "Événement « Held » : Endured"]);
+        let en = crate::log::event_lines(&e, crate::i18n::Lang::En);
+        assert_eq!(en[1].text, "Event “Start”: Reinforcements");
+        assert_eq!(crate::log::activated_by(&e, cap).as_deref(), Some("Start"));
+        // Ten minutes: the time and its condition hold, the scenario ends on a draw.
+        e.run_until(Tick(100 * 605));
+        assert_eq!(e.ended().map(|r| r.reason), Some(storm_core::engine::ends::EndReason::Event { winner: None }));
+    }
+
+    #[test]
+    fn scenario_events_round_trip_through_the_editor() {
+        let text = format!("{TEXT}{EVENTS}");
+        let once = to_toml(&parse(&text).unwrap()).unwrap();
+        assert_eq!(once, to_toml(&parse(&once).unwrap()).unwrap());
+        let a = load(&text, &base()).unwrap().engine;
+        let b = load(&once, &base()).unwrap().engine;
+        assert_eq!(a.scenario_events(), b.scenario_events());
+        assert_eq!(a.fingerprint(), b.fingerprint());
+        // Without events, nothing is set and the scenario is the one of before.
+        let plain = load(TEXT, &base()).unwrap().engine;
+        assert!(plain.scenario_events().is_empty());
+    }
+
+    #[test]
+    fn scenario_event_errors_are_explicit() {
+        let ev = |body: &str| format!("{TEXT}{EVENTS}[[event]]\nname = \"Bad\"\n{body}\n");
+        for (body, want) in [
+            ("trigger = { type = \"time\", after_min = 1 }", "no action"),
+            ("trigger = { type = \"jamais\" }\nend = \"red\"", "unknown type"),
+            ("trigger = { type = \"time\" }\nend = \"red\"", "needs at or after_min"),
+            ("trigger = { type = \"time\", after_min = 1, at = \"2027-02-15T16:00:00Z\" }\nend = \"red\"", "not both"),
+            ("trigger = { type = \"time\", at = \"2027-02-15T10:00:00Z\" }\nend = \"red\"", "before the start"),
+            ("trigger = { type = \"units_lost\", units = [\"Nobody\"] }\nend = \"red\"", "no unit line"),
+            ("trigger = { type = \"units_lost\", units = [\"Late\"], count = 3 }\nend = \"red\"", "above the 1 units"),
+            ("trigger = { type = \"side_losses\" }\nend = \"red\"", "side needed"),
+            ("trigger = { type = \"zone_entered\", side = \"red\" }\nend = \"red\"", "zone needed"),
+            ("trigger = { type = \"objective\", objective = \"Nope\" }\nend = \"red\"", "no objective named"),
+            ("trigger = { type = \"objective\", objective = \"Endure\", outcome = \"bof\" }\nend = \"red\"", "unknown outcome"),
+            ("trigger = { type = \"time\", after_min = 1 }\nactivate = [\"Nope\"]", "no mission named"),
+            ("trigger = { type = \"time\", after_min = 1 }\nactivate = [\"CAP\"]", "activated by another event"),
+            ("trigger = { type = \"time\", after_min = 1 }\nreinforce = [\"Reserve\"]", "brought in by another event"),
+            ("trigger = { type = \"time\", after_min = 1 }\nroe = { side = \"red\", level = \"molles\" }", "unknown roe"),
+            ("trigger = { type = \"time\", after_min = 1 }\nend = \"vert\"", "end \"vert\""),
+            ("trigger = { type = \"time\", after_min = 1 }\nmessage = {}", "needs en or fr"),
+            ("trigger = { type = \"time\", after_min = 1 }\nend = \"red\"\n[[event.condition]]\ntype = \"pertes\"", "condition: side needed"),
+        ] {
+            let err = load(&ev(body), &base()).err().unwrap_or_default();
+            assert!(err.contains(want), "{body}: {err}");
+        }
+        let twice = format!("{TEXT}{EVENTS}[[event]]\nname = \"Start\"\ntrigger = {{ type = \"time\", after_min = 2 }}\nend = \"red\"\n");
+        assert!(load(&twice, &base()).err().unwrap().contains("name given to another event"));
     }
 }

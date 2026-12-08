@@ -38,6 +38,7 @@ pub mod intel;
 pub mod gnss;
 pub mod satcom;
 pub mod linkloss;
+pub mod events;
 pub mod early_warning;
 pub mod emplace;
 pub mod weaponloc;
@@ -557,6 +558,7 @@ impl Engine {
         world.insert_resource(gnss::GnssJam::default());
         world.insert_resource(satcom::SatcomJam::default());
         world.insert_resource(linkloss::LinkLoss::default());
+        world.insert_resource(events::ScenarioEvents::default());
         world.insert_resource(early_warning::EarlyWarning::default());
         world.insert_resource(counterspace::CounterSpace::default());
         world.insert_resource(geopol::Geopolitics::default());
@@ -1230,6 +1232,8 @@ impl Engine {
         self.run_geo_acts(t);
         // Lot P12.4: cyber operations, every second.
         self.run_cyber(t);
+        // F-132: declarative scenario events, every second.
+        self.run_declared_events(t);
         // Missions end and units come and go: the inherited rules follow, once a second.
         if t.0 % 100 == 75 { self.refresh_doctrine(); }
         self.world.resource_mut::<Clock>().tick = Tick(t.0 + 1);
@@ -2027,6 +2031,15 @@ impl Engine {
                 f.add(u64::from_le_bytes(w));
             }
         }
+        // F-132: scenario events, once a scenario has some (unchanged fingerprint before).
+        let se = self.world.resource::<events::ScenarioEvents>();
+        if !se.is_empty() {
+            for b in bincode::serialize(se).expect("scenario events serialise").chunks(8) {
+                let mut w = [0u8; 8];
+                w[..b.len()].copy_from_slice(b);
+                f.add(u64::from_le_bytes(w));
+            }
+        }
         f.add(self.start().to_bits());
         // Space (lot P11.2), only when it is on: with space off, the fingerprint is the one of before.
         let sp = self.world.resource::<space::Space>();
@@ -2428,3 +2441,5 @@ mod tests_v0a;
 mod tests_v0b_link;
 #[cfg(test)]
 mod tests_v0b_fiber;
+#[cfg(test)]
+mod tests_v0d_events;

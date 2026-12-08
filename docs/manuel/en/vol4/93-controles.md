@@ -135,7 +135,7 @@ The loader **refuses**: zone of zero radius or polygon of fewer than three point
 | Aircraft do not take off | neither order nor mission; mission waiting for a chained mission; launch threshold unreachable | give a patrol, a destination or a mission; check the links and `min_launch` |
 | A ship stays motionless | destination ashore, or behind a coast; no order | ten-minute test; move the destination |
 | The AI does nothing | no objective in its current phase | give objectives (volume 3, 8.3) |
-| A second wave leaves from the start | delay set on a unit without an order; geopolitics reinforcement with the option disabled | add a departure order; delayed mission (9.5) |
+| A second wave leaves from the start | delay set on a unit without an order; geopolitics reinforcement with the option disabled | add a departure order; delayed mission or reinforcement by `[[event]]` (9.5, 9.6) |
 | The simulation never ends before the limit set in the Options | no end, or end on objectives with “hold” or “deny” objectives | add `hours` or `at` |
 | The verdict is always a draw | objectives missing or of values too low on one side | balance the values (10.5) |
 | A minefield holds fewer mines than requested | little water of the right depth in the circle | enlarge the radius, move the centre |

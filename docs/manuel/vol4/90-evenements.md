@@ -2,7 +2,9 @@
 
 Un scénario vit aussi par ce qui arrive en cours de simulation : un ultimatum à heure fixe, une seconde vague engagée au bout de trois heures, un pays neutre qui rejoint un camp quand le conflit s'étend, une médiation qui met fin à la crise si un camp perd toute légitimité. STORM écrit ces faits comme des **événements du scénario** : un déclencheur (une heure, une jauge politique, un niveau d'escalade) et des effets (un message, des jauges modifiées, un niveau imposé, des renforts, un pays qui change de camp, une fin).
 
-Les événements appartiennent au module de **géopolitique** : ils s'écrivent dans `[[geopolitics.event]]` et n'agissent que si la géopolitique est active, c'est-à-dire si le scénario a une section `[geopolitics]` (qui ne la désactive pas par `enabled = false`) **et** si le joueur a activé la géopolitique dans ses Options. Le chapitre 11 (11.4) décrit le reste de la section ; ce chapitre décrit les événements, puis les autres moyens de scripter une simulation (9.5).
+STORM connaît deux sortes d'événements. Les **événements du scénario** `[[event]]` (9.5) valent pour tous les joueurs : ils se déclenchent sur une heure, des pertes, une zone atteinte ou un objectif tranché, et envoient un message, activent ou annulent des missions, font entrer des renforts, changent les règles d'engagement d'un camp ou terminent la simulation. Les **événements de la géopolitique** (9.1 à 9.4) agissent sur les jauges politiques, l'escalade et les pays.
+
+Les événements de la géopolitique appartiennent à ce module : ils s'écrivent dans `[[geopolitics.event]]` et n'agissent que si la géopolitique est active, c'est-à-dire si le scénario a une section `[geopolitics]` (qui ne la désactive pas par `enabled = false`) **et** si le joueur a activé la géopolitique dans ses Options. Le chapitre 11 (11.4) décrit le reste de la section ; ce chapitre décrit les événements, puis les événements du scénario (9.5) et les autres moyens de scripter une simulation (9.6).
 
 ## 9.1 La table `[[geopolitics.event]]`
 
@@ -168,9 +170,119 @@ message = "Les deux parties acceptent un cessez-le-feu sous l'égide de l'ONU"
 
 Ces erreurs n'apparaissent qu'avec la géopolitique active : la vérification de l'éditeur ne les voit pas, le test de dix minutes et le lancement de la simulation si (2.11).
 
-## 9.5 Scripter sans événements
+## 9.5 Les événements du scénario : `[[event]]`
 
-Beaucoup d'enchaînements s'écrivent sans géopolitique, et valent donc pour tous les joueurs :
+La table `[[event]]` écrit des événements qui valent **pour tous les joueurs**, géopolitique active ou non : un déclencheur, des conditions facultatives et des actions, sans langage de programmation. Un événement se déclenche **une seule fois**, à la première seconde où son déclencheur et toutes ses conditions sont réunis.
+
+:::fiche [[event]]
+**Rôle** : un événement du scénario : déclencheur → conditions → actions.
+**Clés obligatoires** : `name`, `trigger` (avec son `type`) et au moins une action.
+**Clés facultatives** : `condition` (une ou plusieurs), `message`, `cancel`, `activate`, `reinforce`, `roe`, `end`.
+**Défauts** : aucune condition ; aucune action non écrite.
+**Contrôles** : noms d'événements uniques, types et valeurs connus, unités, formations, missions et objectifs existants, une mission activée par un seul événement, une unité amenée en renfort par un seul événement (9.5.4).
+**Voir aussi** : 9.1 (événements de la géopolitique), 6.7 (enchaînement des missions), 10.4 (fin).
+:::
+
+| Clé | Type | Rôle |
+|---|---|---|
+| `name` | chaîne | nom de l'événement, repris au journal ; unique dans le fichier |
+| `trigger` | table | **déclencheur** (9.5.1) |
+| `[[event.condition]]` | tableau de tables | **conditions** supplémentaires, de la même forme que le déclencheur, toutes nécessaires |
+| `message` | table `{ en, fr }` | **action** : message au joueur, en anglais et en français ; une seule langue donnée sert pour les deux |
+| `cancel` | liste de noms | **action** : missions annulées |
+| `activate` | liste de noms | **action** : missions activées (9.5.2) |
+| `reinforce` | liste de noms | **action** : renforts qui entrent en jeu (9.5.2) |
+| `roe` | table `{ side, level }` | **action** : règles d'engagement d'un camp, `libres`, `restreintes` ou `tenues` (`free`, `tight`, `hold`) |
+| `end` | chaîne | **action** : fin de la simulation, `blue` (`bleu`), `red` (`rouge`) ou `draw` (`nul`) |
+
+### 9.5.1 Déclencheurs et conditions
+
+Le déclencheur et chaque condition ont la même forme : une clé `type` et les clés de ce type.
+
+| `type` | Clés | Vrai quand |
+|---|---|---|
+| `time` (`heure`) | `at` (heure UTC) ou `after_min` (minutes après le début) | l'heure est atteinte |
+| `units_lost` (`unites_perdues`) | `units` (noms de lignes d'unités, de formations ou d'unités), `count` | au moins `count` des unités citées sont perdues ; toutes par défaut |
+| `side_losses` (`pertes`) | `side`, `count` (1 par défaut), `domains` | le camp a perdu au moins `count` unités des domaines cités (tous par défaut) |
+| `zone_entered` (`zone`) | `side`, `zone`, `count` (1 par défaut), `domains` | au moins `count` unités vivantes du camp, des domaines cités, sont dans la zone |
+| `objective` (`objectif`) | `objective`, `outcome`, `side` | l'objectif nommé est tranché comme demandé |
+
+- La zone s'écrit comme partout ailleurs : un cercle `{ lat, lon, radius_km }` ou un polygone `{ polygon = [[lat, lon], …] }` de trois points ou plus (6.2.3). Le déclencheur regarde la position des unités chaque seconde : une unité déjà dans la zone au début le déclenche dès la première seconde.
+- Les domaines sont ceux des objectifs : `air`, `surface`, `subsurface` (`sous-marin`), `land` (`terre`).
+- `outcome` vaut `achieved` (`atteint`), `failed` (`echoue`) ou `decided` (`tranche`, par défaut : l'un ou l'autre). L'objectif est jugé comme pendant la partie (10.4) : un objectif « prendre », « détruire » ou « durer » est tranché quand il est atteint, un objectif « protéger » quand il est perdu ; « tenir » et « interdire » ne sont tranchés qu'à la fin. Si deux camps ont un objectif du même nom, `side` dit lequel.
+- Une unité tenue en renfort n'est pas perdue tant qu'elle n'est pas entrée en jeu.
+
+### 9.5.2 Les actions
+
+Les actions d'un événement s'exécutent dans l'ordre du tableau : message, annulations, activations, renforts, règles d'engagement, fin.
+
+- **Message** : il s'inscrit au journal des combats, dans la langue de l'interface, pour le joueur quel que soit son camp ; l'arrêt automatique « Événement du scénario » met la simulation en pause et l'affiche. Un événement sans message s'inscrit aussi au journal (« Événement … déclenché »).
+- **Missions activées** : une mission citée dans `activate` attend dès le début ; ses unités sont retenues (aéronefs au sol à leur base, navires et unités terrestres arrêtés) jusqu'à l'événement, qui la lance. Une mission qui a aussi un `after` (6.7.1) part au premier des deux.
+- **Missions annulées** : la mission s'arrête comme si le joueur l'annulait ; ses unités sont libérées (les aéronefs rentrent).
+- **Renforts** : les unités citées (une ligne `[[unit]]`, une formation ou une unité par son nom) sont tenues **hors du monde** depuis le début : elles ne bougent pas, ne voient pas et ne sont pas vues. À l'événement, elles entrent là où le scénario les a placées, avec les ordres qu'il leur donne (itinéraire, destination, mission, délai), ceux dont l'heure est passée étant exécutés aussitôt.
+- **Règles d'engagement** : le camp prend le niveau donné, et ses unités perdent les règles qui leur étaient propres (`roe` d'une unité, ordres du joueur) ; l'autre camp ne change pas.
+- **Fin** : la simulation se termine sur la victoire du camp donné, ou sur un nul ; une fin déjà atteinte n'est pas remplacée.
+
+Les événements sont évalués une fois par seconde simulée, dans l'ordre du fichier : un événement déclenché peut rendre vrai le suivant dans la même seconde. Leur état (événements déjà déclenchés, renforts encore tenus) est enregistré avec la partie.
+
+### 9.5.3 Exemple
+
+```toml
+# Sans sa frégate, le bleu reçoit une escadrille de renfort et ses missions changent.
+[[event]]
+name = "Frégate perdue"
+trigger = { type = "units_lost", units = ["Frégate Gdańsk"] }
+message = { fr = "La frégate est perdue : l'escadrille de réserve décolle.", en = "The frigate is lost: the reserve squadron takes off." }
+reinforce = ["Escadrille de réserve"]
+activate = ["Patrouille de remplacement"]
+cancel = ["Escorte de la frégate"]
+
+# Si deux blindés rouges entrent dans la zone de Suwałki après la première heure, le bleu passe en armes libres.
+[[event]]
+name = "Percée"
+trigger = { type = "zone_entered", side = "red", count = 2, domains = ["land"], zone = { polygon = [[54.0, 22.8], [54.3, 22.8], [54.3, 23.3], [54.0, 23.3]] } }
+roe = { side = "blue", level = "libres" }
+message = { fr = "Percée rouge à Suwałki : armes libres.", en = "Red breakthrough at Suwałki: weapons free." }
+
+[[event.condition]]
+type = "time"
+after_min = 60
+
+# L'objectif bleu « Protéger le pont » échoué met fin à la simulation.
+[[event]]
+name = "Pont perdu"
+trigger = { type = "objective", objective = "Protéger le pont", outcome = "failed" }
+end = "red"
+```
+
+Dans l'éditeur, la section se règle sous forme de texte dans l'onglet Fichier, **Sections avancées**, entrée « Événements du scénario [[event]] » ; les contrôles en direct vérifient le résultat.
+
+### 9.5.4 Messages d'erreur
+
+| Message | Cause |
+|---|---|
+| `event …: name given to another event` | deux événements du même nom |
+| `event …: trigger: unknown type "…"` | type de déclencheur ou de condition inconnu |
+| `event …: trigger: give at or after_min, not both` / `a time needs at or after_min` | heure mal donnée |
+| `event …: trigger: … is before the start` | heure `at` antérieure au début |
+| `event …: trigger: no unit line, formation or unit named "…"` | unité inconnue |
+| `event …: trigger: count … above the … units listed` | `count` plus grand que la liste |
+| `event …: trigger: side needed` | `side_losses` ou `zone_entered` sans camp |
+| `event …: trigger: zone needed` | `zone_entered` sans zone, ou zone invalide (6.2.3) |
+| `event …: trigger: no objective named "…"` / `names several objectives: give the side` | objectif inconnu ou ambigu |
+| `event …: no mission named "…"` | mission inconnue dans `cancel` ou `activate` |
+| `event …: mission "…" is activated by another event` | mission activée par deux événements |
+| `event …: unit "…" is brought in by another event` | renfort cité par deux événements |
+| `event …: unit "…" is already held out of the world (geopolitics)` | renfort déjà tenu par un événement de la géopolitique |
+| `event …: unknown roe "…"` | niveau de règles d'engagement inconnu |
+| `event …: end "…" (blue, red or draw; bleu, rouge, nul)` | fin inconnue |
+| `event …: no action (…)` | événement sans action |
+
+Le mot `trigger` devient `condition` quand l'erreur porte sur une condition.
+
+## 9.6 Scripter sans géopolitique
+
+Outre les événements du scénario (9.5), beaucoup d'enchaînements s'écrivent sans géopolitique, et valent donc pour tous les joueurs :
 
 | Effet voulu | Moyen | Voir |
 |---|---|---|
@@ -184,5 +296,6 @@ Beaucoup d'enchaînements s'écrivent sans géopolitique, et valent donc pour to
 | une météo qui change | étapes `[[weather.zone.step]]`, `[[weather.front.step]]` | 11.1.3 |
 | un objectif qui ne compte qu'ensuite | phases des objectifs | 10.3 |
 | une fin sur un résultat | `[end]` : objectifs tranchés, écart de score, pertes, calme | 10.4 |
+| des renforts, un message, des missions, des règles d'engagement ou une fin sur un fait de la partie | `[[event]]` | 9.5 |
 
-Seuls les renforts tenus hors du monde, les jauges politiques, l'escalade et les pays qui changent de camp demandent la géopolitique.
+Seules les jauges politiques, l'escalade et les pays qui changent de camp demandent la géopolitique.
