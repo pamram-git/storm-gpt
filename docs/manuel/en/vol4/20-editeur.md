@@ -329,7 +329,8 @@ Each mission has a **Links with other missions** heading:
 
 - **After mission**: the mission waits for another mission of its side to meet a **Condition** (accomplished, failed, ended), then a **Delay after trigger (min)**; its units are held on the ground or in place meanwhile. The **Take over the units of the previous mission** box gives it the units that the other mission had at its end;
 - **Linked cancellation**: the mission is cancelled if the chosen mission fails or is cancelled;
-- **Coordination group**: a free name; the strikes and suppressions of air defences of the same group share a time on target.
+- **Coordination group**: a free name; the strikes and suppressions of air defences of the same group share a time on target;
+- **Objective**: **none**, or an objective of the same side the mission works towards (key `objective`, 6.7.3); once chosen, **Once decided** offers **Continue** or **Stop** (key `on_objective`).
 
 A cited mission that no longer exists on the side appears followed by a question mark. Chapter 6 describes how these links work.
 

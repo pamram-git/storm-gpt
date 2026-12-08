@@ -548,6 +548,21 @@ function StrikePlanEdit({ m, v }) {
         : html`<span class="fp none">${t('sp.no_launch')}</span>`}</li>`;
     })}</ul>` : ''}</div>`;
 }
+/** Lot V0d (F-41): objective of the player's side a mission works towards, and whether it stops
+ *  once that objective is decided (achieved: done; failed: cancelled) or continues. */
+function ObjectiveEdit({ m, objectives }) {
+  const [obj, setObj] = useState(m.objective);
+  const [stop, setStop] = useState(m.objective_stop);
+  const [msg, setMsg] = useState('');
+  const send = (o, st) => invoke('sim_mission_objective', { seq: 0, id: m.id, objective: o, stop: st }).then(() => setMsg(t('mobj.applied', m.name))).catch((e) => setMsg(String(e)));
+  return html`<div class="links"><div class="lab">${t('mobj.objective')}</div>
+    <div class="row"><span class="k">${t('mobj.objective')}</span><select value=${obj ?? ''} onChange=${(e) => { const o = e.target.value === '' ? null : Number(e.target.value); setObj(o); send(o, stop); }}>
+      <option value="">${t('mobj.none')}</option>${objectives.map((o) => html`<option value=${o.id}>${o.name}</option>`)}</select></div>
+    ${obj != null ? html`<div class="row"><span class="k">${t('mobj.on_decided')}</span><span class="seg">
+      <button class=${stop ? '' : 'on'} onClick=${() => { setStop(false); send(obj, false); }}>${t('mobj.continue')}</button>
+      <button class=${stop ? 'on' : ''} onClick=${() => { setStop(true); send(obj, true); }}>${t('mobj.stop')}</button></span></div>` : ''}
+    <div class="row"><span class="hint">${msg || t('mobj.hint')}</span></div></div>`;
+}
 const OBJ_STATUS = { pending: 'obj.pending', achieved: 'obj.achieved', failed: 'obj.failed' };
 
 function Missions() {
@@ -681,6 +696,7 @@ function Missions() {
           <b>${m.name}</b><span class="kind">${t(m.kind)}${m.alt != null ? ` · ${fmtAlt(m.alt)}` : ''}${m.lead != null ? ` · ${(v.missions.find((x) => x.id === m.lead) || {}).name || ''}` : ''}</span>
           <span class="st">${t(STATE_KEY[m.state])} · ${t('mission.units', m.units.length)}${m.naval ? ` · ${navText(m)}` : ''}</span>
           ${m.state === 'waiting' ? html`<span class=${`wait${m.can_fire ? '' : ' dead'}`}>${waitText(m, v.missions)}</span>` : ''}
+          ${m.objective != null ? html`<span class="lks"><span class="lk obj" title=${t(m.objective_stop ? 'mobj.tip_stop' : 'mobj.tip_continue')}>◎ ${(v.objectives.find((o) => o.id === m.objective) || {}).name || `#${m.objective}`}${m.objective_stop ? ' ⏹' : ''}</span></span>` : ''}
           ${m.after || m.coord || m.cancel_with != null || hasPlanBadge(m) || v.missions.some((x) => x.after && x.after.mission === m.id) ? html`<span class="lks">${linkBadges(m, v.missions)}${planBadges(m)}</span>` : ''}</div>
         ${open === m.id ? html`<div class="body">
           ${m.units.length ? html`<ul>${m.units.map((id) => html`<li onClick=${() => { selectUnits([id]); centre([id]); }}>${name(id)}</li>`)}</ul>` : html`<div class="empty">${t('mission.no_units')}</div>`}
@@ -694,6 +710,7 @@ function Missions() {
           ${live(m) && m.airlog ? html`<${AirLogEdit} key=${`al${m.id}`} m=${m} />` : ''}
           ${live(m) && m.fplan ? html`<${FlightPlanEdit} key=${`fp${m.id}`} m=${m} all=${v.missions} />` : ''}
           ${live(m) ? html`<${LinkEdit} key=${`lk${m.id}`} m=${m} all=${v.missions} groups=${v.groups} />` : ''}
+          ${live(m) ? html`<${ObjectiveEdit} key=${`ob${m.id}`} m=${m} objectives=${v.objectives} />` : ''}
         </div>` : ''}</div>`)
       : html`<div class="empty">${t('mission.none')}</div>`}
     <div class="lab sect">${t('mission.objectives')}</div>
@@ -709,7 +726,8 @@ function Missions() {
     </div>
     ${v.objectives.length ? v.objectives.map((o) => html`<div class=${`objective ${o.status}${o.phase > v.phase ? ' later' : ''}`}>
         <b onClick=${() => o.zone && tauri.event.emit('focus', { lat: o.zone[0], lon: o.zone[1] }).catch(() => {})}>${o.name}</b><span class="kind">${t(o.kind)} · ${t('mission.phase', o.phase)} · ${t('obj.value', n0(o.value))}</span><span class="st">${t(OBJ_STATUS[o.status])}</span>
-        ${o.own ? html`<button class="mini" title=${t('obj.remove')} onClick=${() => invoke('sim_objective_remove', { seq: 0, id: o.id }).catch((e) => report('objective', e))}>✕</button>` : ''}</div>`)
+        ${o.own ? html`<button class="mini" title=${t('obj.remove')} onClick=${() => invoke('sim_objective_remove', { seq: 0, id: o.id }).catch((e) => report('objective', e))}>✕</button>` : ''}
+        ${(o.missions || []).length ? html`<span class="omis">${t('mobj.missions')} ${o.missions.map((id) => { const x = v.missions.find((y) => y.id === id); return html`<span class=${`lk${x && live(x) ? '' : ' ended'}`} onClick=${() => setOpen(id)}>${x ? x.name : `#${id}`}${x && x.objective_stop ? ' ⏹' : ''}</span>`; })}</span>` : ''}</div>`)
       : html`<div class="empty">${t('obj.none')}</div>`}
   </div>`;
 }
@@ -1569,7 +1587,24 @@ function edLinks(d, m, i, change, nbr, sel) {
     ${m.after ? html`<label class="ck wide"><input type="checkbox" checked=${!!m.take_units} onChange=${(e) => set('take_units', e.target.checked)} />${t('link.take_units')}</label>` : null}
     ${sel('link.cancel_with', m.cancel_with || '', [['', t('link.none')], ...keep(m.cancel_with), ...same], (v) => set('cancel_with', v))}
     <label class="f" title=${t('link.coord_hint')}><span>${t('link.coord')}</span><input list=${dl} value=${m.coord || ''} onChange=${(e) => set('coord', e.target.value.trim())} />
-      <datalist id=${dl}>${groups.map((g) => html`<option value=${g} />`)}</datalist></label>`;
+      <datalist id=${dl}>${groups.map((g) => html`<option value=${g} />`)}</datalist></label>
+    ${edObjective(d, m, i, change, sel)}`;
+}
+
+/** Lot V0d (F-41): objective of the mission's side it works towards (key `objective`) and what it
+ *  does once that objective is decided (key `on_objective`, absent: continue). */
+function edObjective(d, m, i, change, sel) {
+  const objs = (d.objective || []).filter((o) => sideOf(o.side) === sideOf(m.side) && o.name).map((o) => [o.name, o.name]);
+  const keep = m.objective && !objs.some(([k]) => k === m.objective) ? [[m.objective, `${m.objective} ?`]] : [];
+  const stop = m.on_objective === 'stop' || m.on_objective === 'arreter' || m.on_objective === 'arrêter';
+  return html`${sel('mobj.objective', m.objective || '', [['', t('mobj.none')], ...keep, ...objs], (v) => change((x) => {
+      const y = x.mission[i];
+      if (v) y.objective = v; else { delete y.objective; delete y.on_objective; }
+    }))}
+    ${m.objective ? sel('mobj.on_decided', stop ? 'stop' : 'continue', [['continue', t('mobj.continue')], ['stop', t('mobj.stop')]], (v) => change((x) => {
+      const y = x.mission[i];
+      if (v === 'stop') y.on_objective = 'stop'; else delete y.on_objective;
+    })) : null}`;
 }
 
 /** Series 1: planning of a scenario mission (keys flight_size, min_launch, tot_min). Zero or
@@ -3023,10 +3058,56 @@ async function formationCard(el) {
     + `<div class="seg"><button data-fstop="1">${t('btn.stop')}</button><button data-fsmoke="1">${t('btn.smoke')}</button></div>`
     + (ground.length ? `<div class="lab">${t('card.route')}</div><div class="seg"><button data-froads="on" class="${roadShare(false)}">${t('btn.roads')}</button><button data-froads="off" class="${roadShare(true)}">${t('btn.off_road')}</button></div>` : '') + '</div>'
     + `<div class="hint">${moveHint('card')}</div>` : '';
-  el.innerHTML = ident(fm.name, t(fm.echelon), fm.side) + orders + (own ? groupConduct(fm, rows) : '')
+  el.innerHTML = ident(fm.name, t(fm.echelon), fm.side) + orders + (own ? groupConduct(fm, rows) + groupAdmin(fm, rows) : '')
     + `<table><tr><th>${t(estimated ? 'card.vehicles_seen' : 'card.vehicles')}</th><td>${alive} / ${fm.units.length}${moving ? ` · ${t('card.moving', moving)}` : ''}</td></tr>`
     + `<tr><th>${t('card.composition')}</th><td><ul class="sensors">${list}</ul></td></tr></table>`
     + (estimated ? `<div class="note">${t('card.vehicles_seen_note')}</div>` : '');
+}
+
+/** Lot V0d (F-24): medium of a unit row for the groups (0 air, 1 sea, 2 land). */
+const MEDIUM = { Air: 0, Surface: 1, Subsurface: 1, Ground: 2, Facility: 2 };
+const GSTYLE = ['abreast', 'column', 'wedge'];
+/** Missions of the player's side still open, for the mission choice of a group (read every 5 s). */
+const GMIS = { at: 0, list: [] };
+function groupMissions() {
+  if (Date.now() - GMIS.at > 5000) {
+    GMIS.at = Date.now();
+    invoke('sim_plans').then((v) => { GMIS.list = v.missions.filter((m) => m.state === 'active' || m.state === 'waiting').map((m) => [m.id, m.name]); }).catch(() => {});
+  }
+  return GMIS.list;
+}
+/** Groups formed, changed or dissolved: every window reads the formations again (once the order
+ *  has reached the engine). */
+function groupsChanged() { setTimeout(() => { tauri.event.emit('formations').catch(() => {}); }, 400); }
+
+/** Lot V0d (F-24): forming, changing and dissolving groups. On a selection of units of one medium:
+ *  form a group, add them to a group of that medium, take them out of their group. On a group:
+ *  its shape on the way (ships, aircraft), a mission for all, the leader, units out, dissolve. */
+function groupAdmin(fm, rows) {
+  if (!rows.length) return '';
+  const name = (id) => { const m = ST.meta.get(id); return m ? m.name : `#${id}`; };
+  const meds = [...new Set(rows.map((r) => MEDIUM[r.domain] ?? 2))];
+  const missions = groupMissions();
+  if (fm.group) {
+    if (meds.length !== 1) return `<div class="ctl grp"><div class="lab">${t('grp.title')}</div><div class="hint">${t('grp.mixed')}</div></div>`;
+    const med = meds[0];
+    const ids = rows.map((r) => r.id);
+    const targets = [...ST.formations.values()].filter((f) => f.side === 0 && f.medium === med && ids.some((id) => !f.units.includes(id)));
+    const inGroup = ids.filter((id) => [...ST.formations.values()].some((f) => f.side === 0 && f.units.includes(id)));
+    return `<div class="ctl grp"><div class="lab">${t('grp.title')}</div>`
+      + `<div class="seg"><button data-gform="1">${t('grp.form', ids.length)}</button>${inGroup.length ? `<button data-gleave="1">${t('grp.leave', inGroup.length)}</button>` : ''}</div>`
+      + `<div class="hint">${t('grp.form_hint', esc(name(ids[0])))}</div>`
+      + (targets.length ? `<div class="crow"><span class="k">${t('grp.add_to')}</span><select data-gtarget="1">${targets.map((f) => `<option value="${f.id}">${esc(f.name)}</option>`).join('')}</select><button data-gaddto="1">${t('grp.add')}</button></div>` : '')
+      + '</div>';
+  }
+  const med = fm.medium ?? 2;
+  const lead = fm.units[0];
+  const style = med !== 2 ? `<div class="crow"><span class="k">${t(med === 0 ? 'grp.patrol' : 'grp.route_formation')}</span><div class="seg">${GSTYLE.map((k, i) => `<button data-gstyle="${i}" class="${(fm.style || 0) === i ? 'on' : ''}">${t(`grp.style.${med === 0 ? 'air' : 'sea'}.${k}`)}</button>`).join('')}</div></div>` : '';
+  const mis = `<div class="crow"><span class="k">${t('grp.mission')}</span><select data-gmission="1"><option value="">${t('grp.mission_pick')}</option>${missions.map(([id, n]) => `<option value="${id}">${esc(n)}</option>`).join('')}<option value="leave">${t('grp.mission_leave')}</option></select></div>`;
+  const members = `<ul class="sensors gmem">${fm.units.map((id) => `<li>${id === lead ? `<b title="${t('grp.leader')}">★ ${esc(name(id))}</b>` : `${esc(name(id))} <button class="mini" data-glead="${id}" title="${t('grp.make_leader')}">★</button>`}`
+    + ` <button class="mini" data-grem="${id}" title="${t('grp.remove')}">✕</button></li>`).join('')}</ul>`;
+  return `<div class="ctl grp"><div class="lab">${t('grp.title')}${fm.formed ? '' : ` · ${t('grp.from_scenario')}`}</div>${style}${mis}${members}`
+    + `<div class="seg"><button data-gdissolve="1">${t('grp.dissolve')}</button></div><div class="hint">${t('grp.add_hint')}</div></div>`;
 }
 
 /** Conduct of a group or a formation (P, 21/11/2026): speed of the slowest unit, heading,
@@ -3275,7 +3356,12 @@ async function refreshCard() {
   CARD.timer = setTimeout(refreshCard, 500);
   const s = ST.ui;
   try {
-    if (s.formation != null || s.selected.length > 1) { if (!CARD.sliding) await formationCard(el); return; }
+    if (s.formation != null || s.selected.length > 1) {
+      // Lot V0d: not redrawn while a choice list of the group is open.
+      const busy = document.activeElement && document.activeElement.matches && document.activeElement.matches('select[data-gtarget],select[data-gmission]');
+      if (!CARD.sliding && !busy) await formationCard(el);
+      return;
+    }
     // An identified contact chosen on the map (request of P, 02/12/2026).
     if (s.contact != null && !s.selected.length) { await contactCard(el, s.contact); return; }
     // Lot P11.3 bis: a satellite chosen on the map or in the Space window.
@@ -4045,6 +4131,14 @@ function startCard() {
     for (const u of GROUP.rows) invoke('sim_order', { seq: 0, unit: u.id, kind: 'speed', speed: GROUP.spd }).catch(() => {});
   });
   card.addEventListener('change', (ev) => {
+    // Lot V0d (F-24): a mission for the whole group (or leaving it).
+    if (ev.target.matches('select[data-gmission]') && ST.ui.formation != null) {
+      const v = ev.target.value;
+      if (v !== '') invoke('sim_order', { seq: 0, unit: ST.ui.formation, kind: v === 'leave' ? 'formation_leave' : 'formation_assign', mission: v === 'leave' ? null : Number(v) }).catch((err) => report('formation', err));
+      return;
+    }
+  });
+  card.addEventListener('change', (ev) => {
     const r = ev.target;
     if (!r.matches('input[data-slider]')) return;
     CARD.sliding = false;
@@ -4069,6 +4163,39 @@ function startCard() {
           invoke('sim_order', { seq: 0, unit, ...args }).catch(() => { /* units without smoke refuse it */ });
         }
       }
+      return;
+    }
+    // Lot V0d (F-24): groups formed, changed and dissolved.
+    const grp = (args) => invoke('sim_group', { seq: 0, group: null, units: [], name: null, style: null, ...args }).then((id) => { groupsChanged(); return id; }).catch((err) => { report('group', err); window.alert(String(err)); });
+    if (b('button[data-gform]')) {
+      ev.preventDefault();
+      const ids = s.selected;
+      const n = window.prompt(t('grp.name_prompt'), t('grp.default_name', [...ST.formations.values()].filter((f) => f.formed).length + 1));
+      if (n && n.trim()) grp({ action: 'form', units: ids, name: n.trim() });
+      return;
+    }
+    if (b('button[data-gleave]')) {
+      ev.preventDefault();
+      for (const f of ST.formations.values()) {
+        const out = f.side === 0 ? s.selected.filter((id) => f.units.includes(id)) : [];
+        if (out.length) grp({ action: 'remove', group: f.id, units: out });
+      }
+      return;
+    }
+    if (b('button[data-gaddto]')) {
+      ev.preventDefault();
+      const sel = card.querySelector('select[data-gtarget]'), g = sel ? Number(sel.value) : null, f = ST.formations.get(g);
+      if (f) grp({ action: 'add', group: g, units: s.selected.filter((id) => !f.units.includes(id)) });
+      return;
+    }
+    const gst = b('button[data-gstyle]'), gl = b('button[data-glead]'), gr = b('button[data-grem]');
+    if (s.formation != null && (gst || gl || gr || b('button[data-gdissolve]'))) {
+      ev.preventDefault();
+      const fm = ST.formations.get(s.formation);
+      if (gst) grp({ action: 'style', group: s.formation, style: Number(gst.dataset.gstyle) });
+      else if (gl) grp({ action: 'leader', group: s.formation, units: [Number(gl.dataset.glead)] });
+      else if (gr) grp({ action: 'remove', group: s.formation, units: [Number(gr.dataset.grem)] });
+      else if (fm && window.confirm(t('grp.dissolve_confirm', fm.name))) grp({ action: 'dissolve', group: s.formation });
       return;
     }
     const gh = b('button[data-ghdg]');
@@ -4126,6 +4253,10 @@ async function start() {
     ST.ui = await invoke('ui_get');
   } catch (e) { report('start', e); }
   tauri.event.listen('ui', (e) => { ST.ui = e.payload; for (const f of ST.subs) f(); });
+  // Lot V0d (F-24): groups formed, changed or dissolved.
+  tauri.event.listen('formations', () => {
+    invoke('sim_formations').then((list) => { ST.formations = new Map(list.map((x) => [x.id, x])); for (const f of ST.subs) f(); }).catch(() => {});
+  });
   tauri.event.listen('card_section', (e) => { CARD.focus = e.payload; });
   const root = document.getElementById('root');
   switch (PANEL) {

@@ -120,6 +120,17 @@ The **Links** part, in the detail of any active or waiting mission, links this m
 
 **Apply links** sends everything; **Remove links** clears the three links. For a mission already active with units, the first four fields are greyed out and a note points this out: only the linked cancellation and the coordination group can still be changed. A message under the buttons confirms the sending or explains a refusal.
 
+### 9.1.7 The objective of a mission
+
+The **Objective** section, in the detail of any active or waiting mission, attaches the mission to an objective of your side (section 9.3): choose it in the list, or **none** to take the attachment off. Once an objective is chosen, the **Once decided** row offers two buttons:
+
+- **Continue** (the default): the mission goes on when the objective is decided;
+- **Stop**: the mission ends as soon as the objective is decided, **accomplished** if it is achieved, **cancelled** if it failed. Its aircraft return to their base, its other units stop, and the log says so (“Mission … ended: objective … achieved”).
+
+A **hold** or **deny** objective is achieved once it has held for one hour without a break; any objective of a phase already passed counts as achieved; a **protect** objective fails when a protected unit is lost and is achieved only when its phase is passed. A mission accomplished on its objective fires the chained missions that wait for it (9.1.6).
+
+In the list, an attached mission shows the name of its objective after the sign ◎, followed by ⏹ if it is to stop. The missions the opposing AI creates attach themselves to the objective of their side nearest to their zone.
+
 ## 9.2 The mission plan
 
 The **Mission plan** window places the missions on a timeline. It is for consultation only: nothing is changed in it. Its title states what it shows, **your side** or, in Ares mode, **all forces (Ares mode)**, followed by the date-time group.
@@ -141,6 +152,8 @@ The **Objectives and phases** entries of the Windows and Command menus open the 
 ### 9.3.1 Reading the objectives
 
 Each objective fits on one row: its **name**, its **type**, its **phase** and its **value**, then its state, **pending**, **achieved** or **failed**. An objective of a phase still to come is dimmed. A click on the name of a zone objective centres the map on that zone. The objectives you have created carry a **✕** button that removes them; those of the scenario cannot be removed. With no objective, the window shows “No objective in this scenario”.
+
+Under an objective, the **Missions:** row names the missions that work towards it (section 9.1.7), followed by ⏹ for those that will stop once the objective is decided; a click on one of them opens its detail.
 
 The current phase is shown in the window's title. The scenario's objectives are also presented at the briefing (chapter 1) and judged at the debriefing (chapter 16).
 

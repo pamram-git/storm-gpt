@@ -157,14 +157,18 @@ pub struct SimInfo {
 }
 
 #[derive(Clone, serde::Serialize)]
-pub struct FormationMeta { id: u32, name: String, side: u8, units: Vec<u32>, sidc: String, echelon: String }
+pub struct FormationMeta { id: u32, name: String, side: u8, units: Vec<u32>, sidc: String, echelon: String,
+    /// Lot V0d (F-24): medium of the group (0 air, 1 sea, 2 land), shape on the way of a group of
+    /// ships or aircraft (0 abreast, 1 column, 2 wedge), formed during the simulation.
+    medium: u8, style: u8, formed: bool }
 
 /// Symbol of a formation (APP-6 unit, MIL-STD-2525C letters): armour when tanks make most of it,
 /// mechanised infantry when carriers do, air defence for SAM vehicles, else a ground unit; the
 /// echelon from its size (up to 5 vehicles a platoon, 20 a company, beyond a battalion).
 fn formation_metas(base: &Base, engine: &Engine) -> Vec<FormationMeta> {
     use storm_core::engine::combat::VClass;
-    engine.formations().iter().enumerate().map(|(i, f)| {
+    // Lot V0d: a dissolved group (empty list) is not shown; its number stays.
+    engine.formations().iter().enumerate().filter(|(_, f)| !f.units.is_empty()).map(|(i, f)| {
         let units: Vec<u32> = f.units.iter().map(|u| u.0).collect();
         let side = f.units.first().and_then(|id| engine.unit(*id)).map_or(0, |u| u.side);
         let (mut tank, mut carrier, mut sam) = (0, 0, 0);
@@ -177,8 +181,11 @@ fn formation_metas(base: &Base, engine: &Engine) -> Vec<FormationMeta> {
         let n = f.units.len();
         let function = if 2 * tank > n { "UCA---" } else if 2 * carrier > n { "UCIZ--" } else if 2 * sam > n { "UCD---" } else { "UC----" };
         let (ech, echelon) = if n <= 5 { ('D', "echelon.platoon") } else if n <= 20 { ('E', "echelon.company") } else { ('F', "echelon.battalion") };
-        let sidc = format!("S{}GP{function}-{ech}---", affiliation(side));
-        FormationMeta { id: i as u32, name: f.name.clone(), side, units, sidc, echelon: echelon.into() }
+        let medium = f.units.first().and_then(|id| engine.unit(*id)).and_then(|u| storm_core::engine::groups::medium(u.motion)).unwrap_or(2);
+        // Lot V0d: a group of aircraft or ships is drawn as an air or surface track.
+        let sidc = match medium { 0 => format!("S{}AP------", affiliation(side)), 1 => format!("S{}SP------", affiliation(side)), _ => format!("S{}GP{function}-{ech}---", affiliation(side)) };
+        FormationMeta { id: i as u32, name: f.name.clone(), side, units, sidc, echelon: echelon.into(), medium, style: engine.group_style(i as u32),
+            formed: engine.group_ops().formed.contains_key(&(i as u32)) }
     }).collect()
 }
 
@@ -1186,7 +1193,7 @@ pub fn sim_debrief(sim: tauri::State<'_, Sim>, god: Option<bool>) -> Result<Debr
             side: o.side, name: crate::names::tx(&o.name),
             kind: match o.kind { O::Hold { .. } => "obj.hold", O::Take { .. } => "obj.take", O::Deny { .. } => "obj.deny", O::Destroy { .. } => "obj.destroy", O::Protect { .. } => "obj.protect", O::Endure { .. } => "obj.endure" }.into(),
             status: status_key(e, o).into(),
-            value: o.value, phase: o.phase,
+            value: o.value, phase: o.phase, missions: e.objective_missions(o.id),
         }).collect();
         let mut score = e.scores();
         if hidden { score[usize::from(PLAYER_SIDE == 0)] = 0.0; }
@@ -1372,6 +1379,19 @@ pub fn sim_order(sim: tauri::State<'_, Sim>, seq: u32, unit: u32, kind: String, 
                 let on = level.as_deref() != Some("off");
                 let members = sim.inspect(move |e| e.formations().get(unit as usize).map(|f| f.units.clone()))?.ok_or("unknown formation")?;
                 for m in members { sim.send(Ctl::Order(seq, Command::SetRoads { unit: m, roads: on }))?; }
+                return Ok(());
+            }
+            // Lot V0d (F-24): a group commanded as a unit: speed, mission, leaving its mission.
+            "speed" | "assign" | "leave" => {
+                let members = sim.inspect(move |e| e.formations().get(unit as usize).map(|f| f.units.clone()))?.ok_or("unknown formation")?;
+                for m in members {
+                    let c = match rest {
+                        "speed" => Command::SetSpeed { unit: m, speed: speed.ok_or("speed")? },
+                        "assign" => Command::AssignMission { unit: m, mission: mission.ok_or("mission")? },
+                        _ => Command::LeaveMission { unit: m },
+                    };
+                    sim.send(Ctl::Order(seq, c))?;
+                }
                 return Ok(());
             }
             "roe" | "smoke" => {
@@ -2438,6 +2458,11 @@ fn mission_link_lines(e: &Engine, viewer: Option<u8>) -> Vec<storm_scenario::log
             K::FieldLaid { mines, count } => t(if mines >= count { "log.mission_field_laid" } else { "log.mission_field_short" }, &[&name(ev.mission), &mines.to_string(), &count.to_string()]),
             K::AreaSearched { lanes, total, known } => t(if lanes >= total { "log.mission_area_searched" } else { "log.mission_area_short" }, &[&name(ev.mission), &lanes.to_string(), &total.to_string(), &known.to_string()]),
             K::ConvoyEnded { arrived, lost, ships } => t(if arrived > 0 { "log.mission_convoy_arrived" } else { "log.mission_convoy_lost" }, &[&name(ev.mission), &arrived.to_string(), &lost.to_string(), &ships.to_string()]),
+            // Lot V0d (F-41): ended on its objective.
+            K::ObjectiveEnded { objective, achieved } => {
+                let o = e.objectives().iter().find(|o| o.id == objective).map(|o| crate::names::tx(&o.name)).unwrap_or_else(|| format!("#{objective}"));
+                t(if achieved { "log.mission_objective_done" } else { "log.mission_objective_failed" }, &[&name(ev.mission), &o])
+            }
         };
         storm_scenario::log::Line { unit: None, tick: ev.tick.0, text, own: true, kind: "mission" }
     }).collect()
@@ -3553,6 +3578,65 @@ pub fn sim_objective_remove(sim: tauri::State<'_, Sim>, seq: u32, id: u32) -> Re
     sim.send(Ctl::Order(seq, Command::RemoveObjective { id }))
 }
 
+/// Lot V0d (F-41): attach one of the player's missions to an objective of his side (`objective`
+/// None takes the attachment off); `stop`: the mission ends once the objective is decided.
+#[tauri::command(async)]
+pub fn sim_mission_objective(sim: tauri::State<'_, Sim>, seq: u32, id: u32, objective: Option<u32>, stop: bool) -> Result<(), String> {
+    sim.send(Ctl::Order(seq, Command::SetMissionObjective { id, objective, stop }))
+}
+
+/// Next group number to give out (as `LAST_MISSION`): two groups formed between two ticks do not
+/// get the same one.
+static LAST_GROUP: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
+
+/// Lot V0d (F-24): groups of the player's side. `action`: "form" (`units`, leader first, `name`,
+/// `style`; returns the group number), "add" and "remove" (`units` of `group`), "leader"
+/// (`units[0]`), "style", "dissolve".
+#[tauri::command(async)]
+pub fn sim_group(sim: tauri::State<'_, Sim>, seq: u32, action: String, group: Option<u32>, units: Vec<u32>, name: Option<String>, style: Option<u8>) -> Result<Option<u32>, String> {
+    use std::sync::atomic::Ordering;
+    use storm_core::engine::groups::{group_name_bytes, medium};
+    let style = style.unwrap_or(0);
+    if action == "form" {
+        let leader = *units.first().ok_or("no unit")?;
+        let name = name.map(|n| n.trim().to_string()).filter(|n| !n.is_empty()).ok_or("no name")?;
+        let ids: Vec<UnitId> = units.iter().map(|u| UnitId(*u)).collect();
+        let (free, ok) = sim.inspect(move |e| {
+            let kind = |id: &UnitId| e.unit(*id).filter(|u| u.alive).map(|u| (u.side, medium(u.motion)));
+            let first = ids.first().and_then(kind);
+            (e.formations().len() as u32, first.is_some_and(|k| k.0 == PLAYER_SIDE && k.1.is_some() && ids.iter().all(|i| kind(i) == Some(k))))
+        })?;
+        if !ok { return Err(t("grp.mixed_side", &[])); }
+        // The next number not yet applied, unless it is stale (another simulation loaded since).
+        let next = LAST_GROUP.load(Ordering::Relaxed);
+        let id = if next > free && next - free <= 8 { next } else { free };
+        LAST_GROUP.store(id + 1, Ordering::Relaxed);
+        sim.send(Ctl::Order(seq, Command::FormGroup { id, side: PLAYER_SIDE, leader: UnitId(leader), name: group_name_bytes(&name), style }))?;
+        for u in &units[1..] { sim.send(Ctl::Order(seq, Command::GroupAdd { group: id, unit: UnitId(*u) }))?; }
+        return Ok(Some(id));
+    }
+    let group = group.ok_or("no group")?;
+    match action.as_str() {
+        "add" => for u in &units { sim.send(Ctl::Order(seq, Command::GroupAdd { group, unit: UnitId(*u) }))?; },
+        "remove" => for u in &units { sim.send(Ctl::Order(seq, Command::GroupRemove { group, unit: UnitId(*u) }))?; },
+        "leader" => sim.send(Ctl::Order(seq, Command::SetGroupLeader { group, unit: UnitId(*units.first().ok_or("no unit")?) }))?,
+        "style" => sim.send(Ctl::Order(seq, Command::SetGroupStyle { group, style }))?,
+        "dissolve" => sim.send(Ctl::Order(seq, Command::DissolveGroup { group }))?,
+        a => return Err(format!("unknown group action {a}")),
+    }
+    Ok(None)
+}
+
+/// Lot V0d (F-24): the formations and groups as they are now (groups change during the
+/// simulation); the shared information is refreshed too.
+#[tauri::command(async)]
+pub fn sim_formations(sim: tauri::State<'_, Sim>) -> Result<Vec<FormationMeta>, String> {
+    let base = sim.base.clone().ok_or("engine not running")?;
+    let list = sim.inspect(move |e| formation_metas(&base, e))?;
+    if let Ok(mut i) = sim.info.lock() { i.formations = list.clone(); }
+    Ok(list.into_iter().map(|mut f| { f.name = crate::names::tx(&f.name); f }).collect())
+}
+
 #[tauri::command(async)]
 pub fn sim_mission_cancel(sim: tauri::State<'_, Sim>, seq: u32, id: u32) -> Result<(), String> {
     sim.send(Ctl::Order(seq, Command::CancelMission { id }))
@@ -3894,6 +3978,9 @@ pub struct PlanMission {
     /// itinerary (degrees, lat lon).
     naval: Option<storm_core::engine::navmissions::NavProgress>,
     route: Option<Vec<[f64; 2]>>,
+    /// Lot V0d (F-41): objective it works towards, and whether it stops once that is decided.
+    objective: Option<u32>,
+    objective_stop: bool,
 }
 
 /// Point 7.12: a waypoint of a flight plan as the interface shows it: kind ("departure", "ip",
@@ -4043,6 +4130,8 @@ pub struct PlanObjective {
     status: String,
     value: f64,
     phase: u32,
+    /// Lot V0d (F-41): the missions of the side attached to it.
+    missions: Vec<u32>,
 }
 
 #[derive(serde::Serialize)]
@@ -4115,6 +4204,8 @@ pub fn sim_plans(sim: tauri::State<'_, Sim>) -> Result<PlansView, String> {
                 escort_jam: matches!(m.kind, K::Escort { .. }).then(|| e.escort_jam(m.id)),
                 naval: m.kind.naval().then(|| e.nav_progress(m.id)),
                 route: matches!(m.kind, K::Convoy { .. }).then(|| e.convoy_route(m.id).iter().map(|&(la, lo)| [la / DEG, lo / DEG]).collect()),
+                objective: e.mission_objective(m.id).map(|l| l.objective),
+                objective_stop: e.mission_objective(m.id).is_some_and(|l| l.stop),
             }
         }).collect();
         let objectives = e.objectives().iter().filter(|o| o.side == PLAYER_SIDE).map(|o| PlanObjective {

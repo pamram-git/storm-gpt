@@ -240,7 +240,7 @@ Ce que chaque état allume ou éteint, et ce qu'il change pour la détection, es
 
 ### 6.8.1 Les formations
 
-Le scénario réunit les unités terrestres en **formations** (une compagnie, par exemple). Carte éloignée, une formation tient en un symbole ; carte rapprochée, on voit ses véhicules, entourés quand elle est sélectionnée. Ses ordres communs se donnent dans sa fiche (section 6.2.4) ; son comportement au sol est décrit au volume 2, chapitre 4.
+Le scénario réunit les unités terrestres en **formations** (une compagnie, par exemple) ; vous pouvez aussi former vos propres groupes (section 6.8.3). Carte éloignée, une formation tient en un symbole ; carte rapprochée, on voit ses véhicules, entourés quand elle est sélectionnée. Ses ordres communs se donnent dans sa fiche (section 6.2.4) ; son comportement au sol est décrit au volume 2, chapitre 4.
 
 ### 6.8.2 La vue formation
 
@@ -261,3 +261,20 @@ Au-dessus du tableau, des ordres s'appliquent à toute la sélection :
 :::conseil
 Sélectionnez une force au cadre et gardez la vue formation ouverte à côté de la carte : vous suivez d'un coup d'œil son carburant, ses munitions et ses avaries.
 :::
+
+### 6.8.3 Former, modifier et dissoudre un groupe
+
+En cours de simulation, vous pouvez réunir vos unités en **groupes** qui se commandent comme une formation. Un groupe ne prend que des unités vivantes de votre camp et d'un même milieu : aéronefs, bâtiments (de surface ou sous-marins) ou unités terrestres.
+
+**Former un groupe.** Sélectionnez les unités (cadre, ou Maj + clic), la première sélectionnée devenant le **chef de file**. La fiche de la sélection montre une rubrique **Groupe** : **Former un groupe (n)** demande un nom, puis crée le groupe. Si la sélection mêle les milieux, la rubrique l'indique et ne propose rien.
+
+**Commander le groupe.** Sélectionné (un clic sur son symbole, ou **F** depuis une de ses unités), le groupe reçoit les ordres d'une formation : une destination donnée sur la carte, **Arrêter**, les règles, la conduite (vitesse, cap, altitude, immersion). Sa fiche ajoute :
+
+- pour des bâtiments, la **Formation de route** : **Ligne de front**, **Ligne de file** ou **En chevron** ; pour des aéronefs, la **Formation de patrouille** : **Ligne de front**, **En colonne** ou **En V**. Le groupe garde cette forme derrière son chef de file en allant à sa destination, 1 km entre bâtiments et 500 m entre avions ;
+- **Mission** : la liste des missions en cours de votre camp, où le choix d'une mission y affecte toutes les unités du groupe, et **Quitter la mission** ;
+- la liste des unités, le chef de file marqué ★ : le bouton **★** d'une autre unité la nomme chef de file, le bouton **✕** la retire du groupe ;
+- **Dissoudre le groupe**, après confirmation : les unités restent où elles sont, avec leurs ordres.
+
+**Ajouter des unités.** Sélectionnez le groupe et les unités à ajouter (Maj + clic), puis, dans la fiche de la sélection, choisissez le groupe sous **Ajouter à** et cliquez **Ajouter**. Une unité n'appartient qu'à un groupe : en rejoindre un la retire de l'autre. **Retirer de leur groupe (n)** fait sortir les unités sélectionnées de leur groupe. Le dernier membre retiré dissout le groupe.
+
+Les formations du scénario se modifient de la même façon. Les groupes et leurs réglages sont enregistrés avec la sauvegarde.

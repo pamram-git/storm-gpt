@@ -19,7 +19,7 @@ Three rules matter to the designer:
 :::fiche [[mission]]
 **Role**: creates a mission for a side and assigns units to it.
 **Required keys**: `side`, `name`, `kind`; depending on the type: `zone`, `lead`, `fallback`, `from`, `to`, `load`, `count`, `start`, `destination`.
-**Optional keys**: `units`, `alt`, `domains`, `delay_min`, `after`, `after_on`, `after_delay_min`, `take_units`, `cancel_with`, `coord`, `flight_size`, `min_launch`, `tot_min`, `auto_loadout`, `continuous`, `refuel`, `relief_pool`, `loadout`, `waypoints`, `repeat`, `spacing_m`, `sweep`, `channel`, `channel_width_m`, `route`, `speed_kt`, `loss_pct`, `escorts`.
+**Optional keys**: `units`, `alt`, `domains`, `delay_min`, `after`, `after_on`, `after_delay_min`, `take_units`, `cancel_with`, `coord`, `objective`, `on_objective`, `flight_size`, `min_launch`, `tot_min`, `auto_loadout`, `continuous`, `refuel`, `relief_pool`, `loadout`, `waypoints`, `repeat`, `spacing_m`, `sweep`, `channel`, `channel_width_m`, `route`, `speed_kt`, `loss_pct`, `escorts`.
 **Defaults**: `alt = 6000`; `domains` surface and land for a strike; no delay; links, planning and logistics: those of the side, or none.
 **Checks**: known type, zone and type-specific keys present, named units and missions existing and of the same side, positive values (6.9).
 **See also**: 2.8 (Missions tab), volume 2 (2.3, 2.4, 2.6, 3.6, 4.2), volume 3 (8.6).
@@ -43,6 +43,7 @@ Three rules matter to the designer:
 | `after`, `after_on`, `after_delay_min`, `take_units` | 6.7 | — | — | chaining |
 | `cancel_with` | string | — | — | linked cancellation |
 | `coord` | string | — | — | coordination group |
+| `objective`, `on_objective` | 6.7.3 | — | — | objective the mission works towards |
 | `flight_size`, `min_launch`, `tot_min` | 6.3.3 | — | — | launch planning |
 | `auto_loadout`, `continuous`, `refuel`, `relief_pool`, `loadout` | 6.8 | — | side setting | air logistics of the mission |
 | `waypoints` | array of points (6.4) | — | generated plan | flight plan |
@@ -425,6 +426,29 @@ side = "blue"
 name = "Raid nord"
 tot_min = 75
 ```
+
+### 6.7.3 The objective of a mission
+
+| Key | Type | Default | Role |
+|---|---|---|---|
+| `objective` | string | — | name of an objective (`[[objective]]`, chapter 10) of the same side that the mission works towards |
+| `on_objective` | string | `continue` | what the mission does once the objective is decided: `continue` (`continuer`) it goes on; `stop` (`arreter`, `arrêter`) it stops |
+
+An attached mission is listed under its objective in the Missions and objectives window. With `on_objective = "stop"`, it ends as soon as the objective is decided: **done** if it is achieved, **cancelled** if it failed; its aircraft go home, its other units stop, and the log records it. A **hold** or **deny** objective is achieved once it has held for one hour without a break; any objective of a phase already passed counts as achieved; **protect** fails only when a protected unit is lost and is achieved only when its phase is passed. A mission done on its objective fires the chains that wait for it (6.7.1).
+
+The objective is looked up by its name among those of the mission's side; an unknown name, an unknown value of `on_objective`, or `on_objective` without `objective` makes the loading fail.
+
+```toml
+[[mission]]
+side = "red"
+name = "Balayage du couloir"
+kind = "balayage"
+zone = { lat = 54.2, lon = 22.9, radius_km = 40 }
+objective = "Prendre le couloir de Suwałki"
+on_objective = "stop"
+```
+
+The missions the AI creates during the simulation attach themselves to the objective of their side nearest to their zone (within 30 km of its edge) and go on once the objective is decided.
 
 ## 6.8 The air logistics of a mission
 

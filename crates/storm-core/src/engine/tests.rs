@@ -3850,6 +3850,11 @@ fn published_sensor_places_override_the_rule() {
     tail.extend(bincode::serialize(&super::missions::ObjectiveHolds::default()).unwrap());
     tail.extend(bincode::serialize(&super::emplace::Emplacement::default()).unwrap());
     tail.extend(bincode::serialize(&super::flightplan::PlanExt::default()).unwrap());
+    tail.extend(bincode::serialize(&super::linkloss::LinkLoss::default()).unwrap());
+    tail.extend(bincode::serialize(&super::weapons::RoeExt::default()).unwrap());
+    tail.extend(bincode::serialize(&super::events::ScenarioEvents::default()).unwrap());
+    tail.extend(bincode::serialize(&super::navmissions::NavMissions::default()).unwrap());
+    tail.extend(bincode::serialize(&super::groups::GroupOps::default()).unwrap());
     assert!(raw.ends_with(&tail));
     raw.truncate(raw.len() - tail.len());
     let mut old = bytes[..8].to_vec();

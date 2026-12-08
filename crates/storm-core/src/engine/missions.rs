@@ -287,6 +287,9 @@ pub enum MissionEventKind {
     AreaSearched { lanes: u32, total: u32, known: u32 },
     /// A convoy ended: `arrived` ships at the destination, `lost` of `ships`.
     ConvoyEnded { arrived: u32, lost: u32, ships: u32 },
+    /// Lot V0d (F-41): ended because its objective was decided (achieved: done; failed:
+    /// cancelled). Appended last.
+    ObjectiveEnded { objective: u32, achieved: bool },
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -882,6 +885,8 @@ impl Engine {
                 self.world.resource_mut::<ObjectiveHolds>().phase_start.insert(side, t);
             }
         }
+        // Lot V0d (F-41): missions attached to a decided objective.
+        self.run_objective_links(t);
         // Point 7.4: links (cancellations, chains), then the coordination groups.
         self.run_links(t);
         // Series 1: holds and releases of the planned missions' aircraft.
