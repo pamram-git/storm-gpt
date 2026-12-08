@@ -130,6 +130,11 @@ pub struct DoctrineParams {
     /// Transports and supply ships under way get this many escorts (0: none).
     #[serde(default = "one")]
     pub convoy_escorts: usize,
+    /// Requirement F-30 (lot V0d): the mine countermeasures of known mines and the escort of the
+    /// transports under way are given as missions (mine clearance, convoy) rather than as orders
+    /// to each ship (`crate::naval`). Off when the doctrine leaves it out.
+    #[serde(default)]
+    pub naval_missions: bool,
     /// Lot M23 (point 7.5, artillery part, `crate::artillery`): support of the units in contact,
     /// on an enemy land contact within `artillery_support_km` of a friendly ground unit.
     #[serde(default = "yes")]

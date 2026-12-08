@@ -771,6 +771,49 @@ pub struct MissionFileSpec {
     /// defences (`brouillage` accepted).
     #[serde(default, skip_serializing_if = "Option::is_none", alias = "brouillage")]
     pub escort_jam: Option<bool>,
+    /// Requirement F-30, mine laying ("minage"): mines of the field (`count`, `mines` accepted) and
+    /// distance between two mines laid (`spacing_m`, 150 m by default).
+    #[serde(default, skip_serializing_if = "Option::is_none", alias = "mines")]
+    pub count: Option<u32>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub spacing_m: Option<f64>,
+    /// Requirement F-30, mine clearance ("deminage"): sweeping (`dragage` accepted) rather than
+    /// hunting; a channel to search instead of a zone (polyline of [lat, lon] points, width in m).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not", alias = "dragage")]
+    pub sweep: bool,
+    #[serde(default, skip_serializing_if = "Vec::is_empty", alias = "chenal")]
+    pub channel: Vec<[f64; 2]>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub channel_width_m: Option<f64>,
+    /// Requirement F-30, convoy ("convoi"): gathering point (`start`, `depart` accepted) and
+    /// destination (`destination`, `arrivee` accepted), points of the itinerary between them
+    /// ([lat, lon] in degrees), common speed (kt, 10 by default), share of the convoy's ships whose
+    /// loss fails it (%, 50 by default) and escorts (names; also units of the mission).
+    #[serde(default, skip_serializing_if = "Option::is_none", alias = "depart")]
+    pub start: Option<ZoneFileSpec>,
+    #[serde(default, skip_serializing_if = "Option::is_none", alias = "arrivee")]
+    pub destination: Option<ZoneFileSpec>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty", alias = "itineraire")]
+    pub route: Vec<[f64; 2]>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub speed_kt: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none", alias = "pertes_pct")]
+    pub loss_pct: Option<u8>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty", alias = "escorteurs")]
+    pub escorts: Vec<String>,
+}
+
+/// Requirement F-30: a channel (polyline in radians, width in m) as a polygon zone: its left edge
+/// forward, then its right edge back.
+pub fn channel_polygon(points: &[(f64, f64)], width: f64) -> Vec<(f64, f64)> {
+    use storm_core::engine::motion::{distance_bearing, move_by};
+    let half = 0.5 * width;
+    let n = points.len();
+    let brg = |i: usize| { let (a, b) = if i + 1 < n { (points[i], points[i + 1]) } else { (points[i - 1], points[i]) }; distance_bearing(a.0, a.1, b.0, b.1).1 };
+    let half_pi = 0.5 * storm_core::math::PI;
+    let left: Vec<(f64, f64)> = (0..n).map(|i| move_by(points[i].0, points[i].1, brg(i) - half_pi, half)).collect();
+    let right: Vec<(f64, f64)> = (0..n).rev().map(|i| move_by(points[i].0, points[i].1, brg(i) + half_pi, half)).collect();
+    left.into_iter().chain(right).collect()
 }
 
 /// A waypoint of a flight plan (point 7.12): position (degrees), kind ("transit" by default,
@@ -873,8 +916,9 @@ fn ctx(what: &str, msg: String) -> String {
 const ALL_DOMAINS: u8 = storm_core::engine::sense::AIR | storm_core::engine::sense::SURFACE | storm_core::engine::sense::SUBSURFACE | storm_core::engine::sense::LAND;
 
 /// Kinds of mission the file accepts, French first (point 27.36, listed in the error message).
-const MISSION_KINDS: [&str; 26] = ["patrouille-aerienne", "balayage", "frappe", "escorte", "suppression", "patrouille-navale", "anti-sous-marine", "attaque", "defense",
-    "freinage", "reconnaissance", "guet-aerien", "ravitailleur", "ravitaillement", "cap", "sweep", "strike", "escort", "sead", "asw", "attack", "defend", "delay", "recon", "aew", "tanker"];
+const MISSION_KINDS: [&str; 32] = ["patrouille-aerienne", "balayage", "frappe", "escorte", "suppression", "patrouille-navale", "anti-sous-marine", "attaque", "defense",
+    "freinage", "reconnaissance", "guet-aerien", "ravitailleur", "ravitaillement", "minage", "deminage", "convoi", "cap", "sweep", "strike", "escort", "sead", "asw", "attack", "defend", "delay", "recon", "aew", "tanker",
+    "mine-laying", "mine-clearance", "convoy"];
 
 fn domain_bits(list: &[String], what: &str) -> Result<u8, String> {
     use storm_core::engine::sense::{AIR, LAND, SUBSURFACE, SURFACE};
@@ -1745,6 +1789,7 @@ pub fn load_with(text: &str, base: &Base, opts: LoadOptions) -> Result<Loaded, S
                 }
                 continue;
             }
+            let mut channel_poly: Option<Vec<(f64, f64)>> = None;
             let kind = match m.kind.as_str() {
                 "patrouille-aerienne" | "cap" => MissionKind::AirPatrol { zone: zone()?, alt },
                 "balayage" | "sweep" => MissionKind::Sweep { zone: zone()?, alt },
@@ -1765,14 +1810,68 @@ pub fn load_with(text: &str, base: &Base, opts: LoadOptions) -> Result<Loaded, S
                 // Point 7.4 (IA2.4): airborne early warning and air-to-air refuelling racetracks.
                 "guet-aerien" | "guet-aérien" | "aew" => MissionKind::Aew { zone: zone()?, alt },
                 "ravitailleur" | "ravitaillement-en-vol" | "tanker" | "aar" => MissionKind::Tanker { zone: zone()?, alt },
+                // Requirement F-30: mine laying, mine clearance, convoy.
+                "minage" | "mine-laying" | "minelaying" => {
+                    let count = m.count.ok_or_else(|| format!("{what}: count needed (mines of the field)"))?;
+                    if count == 0 || count > 10_000 { return Err(format!("{what}: count {count} (1 to 10000)")); }
+                    let spacing = m.spacing_m.unwrap_or(storm_core::engine::navalops::MINE_SPACING);
+                    if !(storm_core::engine::navmissions::SPACING_MIN..=storm_core::engine::navmissions::SPACING_MAX).contains(&spacing) {
+                        return Err(format!("{what}: spacing_m {spacing} ({} to {})", storm_core::engine::navmissions::SPACING_MIN, storm_core::engine::navmissions::SPACING_MAX));
+                    }
+                    MissionKind::MineLay { zone: zone()?, count, spacing }
+                }
+                "deminage" | "déminage" | "mine-clearance" | "mcm" => {
+                    if !m.channel.is_empty() {
+                        if m.zone.is_some() { return Err(format!("{what}: a zone or a channel, not both")); }
+                        if m.channel.len() < 2 { return Err(format!("{what}: a channel needs at least 2 points [lat, lon]")); }
+                        let w = m.channel_width_m.ok_or_else(|| format!("{what}: channel_width_m needed"))?;
+                        if !(100.0..=20_000.0).contains(&w) { return Err(format!("{what}: channel_width_m {w} (100 to 20000)")); }
+                        let pts: Vec<(f64, f64)> = m.channel.iter().map(|p| (p[0] * storm_core::math::DEG, p[1] * storm_core::math::DEG)).collect();
+                        let poly = channel_polygon(&pts, w);
+                        let (lat, lon, r) = storm_core::engine::shapes::enclosing(&poly);
+                        channel_poly = Some(poly);
+                        MissionKind::MineClear { zone: storm_core::engine::missions::Zone { lat, lon, radius: r.max(500.0) }, sweep: m.sweep }
+                    } else { MissionKind::MineClear { zone: zone()?, sweep: m.sweep } }
+                }
+                "convoi" | "convoyage" | "convoy" => {
+                    let point = |p: &Option<ZoneFileSpec>, key: &str| -> Result<(f64, f64), String> {
+                        let p = p.as_ref().ok_or_else(|| format!("{what}: {key} needed"))?;
+                        p.check(&format!("{what}: {key}"), true)?;
+                        let z = p.zone();
+                        Ok((z.lat, z.lon))
+                    };
+                    let from = point(&m.start, "start")?;
+                    let to = point(&m.destination, "destination")?;
+                    let kt = m.speed_kt.unwrap_or(10.0);
+                    if !(1.0..=40.0).contains(&kt) { return Err(format!("{what}: speed_kt {kt} (1 to 40)")); }
+                    let loss = m.loss_pct.unwrap_or(50);
+                    if loss > 100 { return Err(format!("{what}: loss_pct {loss} (0 to 100)")); }
+                    if let Some(p) = m.route.iter().find(|p| !(-90.0..=90.0).contains(&p[0]) || !(-180.0..=180.0).contains(&p[1])) { return Err(format!("{what}: route point {p:?} outside the globe")); }
+                    MissionKind::Convoy { from, to, speed: kt * 1852.0 / 3600.0, loss_pct: loss }
+                }
                 x => return Err(format!("{what}: unknown kind {x:?} ({})", MISSION_KINDS.join(", "))),
             };
+            let naval_keys = m.count.is_some() || m.spacing_m.is_some() || m.sweep || !m.channel.is_empty() || m.channel_width_m.is_some() || m.start.is_some() || m.destination.is_some()
+                || !m.route.is_empty() || m.speed_kt.is_some() || m.loss_pct.is_some() || !m.escorts.is_empty();
+            let foreign = match kind {
+                MissionKind::MineLay { .. } => m.sweep || !m.channel.is_empty() || m.channel_width_m.is_some() || m.start.is_some() || m.destination.is_some() || !m.route.is_empty() || m.speed_kt.is_some() || m.loss_pct.is_some() || !m.escorts.is_empty(),
+                MissionKind::MineClear { .. } => m.count.is_some() || m.spacing_m.is_some() || m.start.is_some() || m.destination.is_some() || !m.route.is_empty() || m.speed_kt.is_some() || m.loss_pct.is_some() || !m.escorts.is_empty(),
+                MissionKind::Convoy { .. } => m.count.is_some() || m.spacing_m.is_some() || m.sweep || !m.channel.is_empty() || m.channel_width_m.is_some() || m.zone.is_some(),
+                _ => naval_keys,
+            };
+            if foreign { return Err(format!("{what}: keys of another kind of mission (count, spacing_m: minage; sweep, channel: deminage; start, destination, route, speed_kt, loss_pct, escorts: convoi)")); }
+            if (air_keys || !m.waypoints.is_empty()) && kind.naval() { return Err(format!("{what}: air keys and waypoints are not for a naval mission")); }
             if air_keys && matches!(kind, MissionKind::SeaPatrol { .. } | MissionKind::GroundAttack { .. } | MissionKind::GroundDefend { .. } | MissionKind::GroundDelay { .. }) {
                 return Err(format!("{what}: auto_loadout, continuous, refuel, relief_pool and loadout are for air missions"));
             }
             let id = e.next_mission_id(side);
             e.define_mission(id, side, &m.name, kind).map_err(|x| ctx(&what, x))?;
             if let Some(p) = m.zone.as_ref().and_then(|z| z.poly()) { e.set_mission_polygon(id, p); }
+            // Requirement F-30: the channel of a mine clearance, the itinerary of a convoy.
+            if let Some(p) = channel_poly.take() { e.set_mission_polygon(id, p); }
+            if matches!(kind, MissionKind::Convoy { .. }) && !m.route.is_empty() {
+                e.set_mission_polygon(id, m.route.iter().map(|p| (p[0] * storm_core::math::DEG, p[1] * storm_core::math::DEG)).collect());
+            }
             if !m.waypoints.is_empty() { let p = scenario_flight_plan(&kind, &m.waypoints, &what)?; e.set_flight_plan(id, p).map_err(|x| ctx(&what, x))?; }
             if let Some(on) = m.escort_jam {
                 if !matches!(kind, MissionKind::Escort { .. }) { return Err(format!("{what}: escort_jam is for escort missions")); }
@@ -1811,6 +1910,15 @@ pub fn load_with(text: &str, base: &Base, opts: LoadOptions) -> Result<Loaded, S
                     }
                     e.schedule(until, order);
                 } else { e.submit(order); }
+            }
+            // Requirement F-30: the escorts named for a convoy, units of the mission as well.
+            if !m.escorts.is_empty() {
+                let mut list = Vec::new();
+                for n in &m.escorts {
+                    if !m.units.contains(n) { return Err(format!("{what}: escort {n:?} is not a unit of the mission")); }
+                    list.push(by_name.get(n.as_str()).map(|&x| UnitId(x)).ok_or_else(|| format!("{what}: no unit named {n:?}"))?);
+                }
+                e.set_convoy_escorts(id, list).map_err(|x| ctx(&what, x))?;
             }
         }
         for (id, m) in linked {

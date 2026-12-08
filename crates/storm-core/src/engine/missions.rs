@@ -145,6 +145,20 @@ pub enum MissionKind {
     /// Air-to-air refuelling: tankers fly a racetrack over the zone at an altitude and give fuel
     /// to the aircraft of the missions that ask for it (`airlog`). Appended last.
     Tanker { zone: Zone, alt: f64 },
+    /// Requirement F-30 (`navmissions`): the layers (ships, submarines, aircraft carrying mines)
+    /// lay a field of `count` mines in the zone, one every `spacing` metres along their legs; done
+    /// once the field is laid. Appended last.
+    MineLay { zone: Zone, count: u32, spacing: f64 },
+    /// Requirement F-30: the mine countermeasure vessels search the zone (a channel is drawn as a
+    /// polygon zone) lane after lane, hunting (`sweep` false: slow, mines found then neutralised)
+    /// or sweeping (`sweep` true: sweeps streamed), then neutralise the mines known in it; done
+    /// once the zone is searched. Appended last.
+    MineClear { zone: Zone, sweep: bool },
+    /// Requirement F-30: a convoy gathers at `from`, then sails to `to` (radians; through the
+    /// points of the mission's itinerary, if it has one) at a common speed of at most `speed`
+    /// (m/s), its escorts screening it; done on arrival, failed once more than `loss_pct` % of
+    /// its ships are lost. Appended last.
+    Convoy { from: (f64, f64), to: (f64, f64), speed: f64, loss_pct: u8 },
 }
 
 impl MissionKind {
@@ -152,8 +166,9 @@ impl MissionKind {
         match self {
             MissionKind::AirPatrol { zone, .. } | MissionKind::Sweep { zone, .. } | MissionKind::Strike { zone, .. } | MissionKind::Sead { zone, .. }
             | MissionKind::SeaPatrol { zone, .. } | MissionKind::GroundAttack { zone } | MissionKind::GroundDefend { zone }
-            | MissionKind::GroundDelay { zone, .. } | MissionKind::Recon { zone } | MissionKind::Aew { zone, .. } | MissionKind::Tanker { zone, .. } => Some(*zone),
-            MissionKind::Escort { .. } | MissionKind::Resupply { .. } => None,
+            | MissionKind::GroundDelay { zone, .. } | MissionKind::Recon { zone } | MissionKind::Aew { zone, .. } | MissionKind::Tanker { zone, .. }
+            | MissionKind::MineLay { zone, .. } | MissionKind::MineClear { zone, .. } => Some(*zone),
+            MissionKind::Escort { .. } | MissionKind::Resupply { .. } | MissionKind::Convoy { .. } => None,
         }
     }
     /// French name, for the logs and the interface.
@@ -166,6 +181,8 @@ impl MissionKind {
             MissionKind::GroundDefend { .. } => "mk.ground_defend", MissionKind::GroundDelay { .. } => "mk.ground_delay", MissionKind::Recon { .. } => "mk.recon",
             MissionKind::Resupply { .. } => "mk.resupply",
             MissionKind::Aew { .. } => "mk.aew", MissionKind::Tanker { .. } => "mk.tanker",
+            MissionKind::MineLay { .. } => "mk.mine_lay", MissionKind::MineClear { sweep: false, .. } => "mk.mine_hunt",
+            MissionKind::MineClear { sweep: true, .. } => "mk.mine_sweep", MissionKind::Convoy { .. } => "mk.convoy",
         }
     }
     /// Short code naming the missions the AI creates (the same in every language).
@@ -177,10 +194,14 @@ impl MissionKind {
             MissionKind::GroundDefend { .. } => "DEF", MissionKind::GroundDelay { .. } => "DELAY", MissionKind::Recon { .. } => "RECCE",
             MissionKind::Resupply { .. } => "LOG",
             MissionKind::Aew { .. } => "AEW", MissionKind::Tanker { .. } => "AAR",
+            MissionKind::MineLay { .. } => "MINE", MissionKind::MineClear { .. } => "MCM", MissionKind::Convoy { .. } => "CONVOY",
         }
     }
     /// Missions that end by themselves (the others run until cancelled).
-    fn ends(&self) -> bool { matches!(self, MissionKind::Sweep { .. } | MissionKind::Strike { .. } | MissionKind::Sead { .. } | MissionKind::Recon { .. } | MissionKind::GroundAttack { .. } | MissionKind::Escort { .. } | MissionKind::Resupply { repeat: false, .. }) }
+    fn ends(&self) -> bool { matches!(self, MissionKind::Sweep { .. } | MissionKind::Strike { .. } | MissionKind::Sead { .. } | MissionKind::Recon { .. } | MissionKind::GroundAttack { .. } | MissionKind::Escort { .. } | MissionKind::Resupply { repeat: false, .. }
+        | MissionKind::MineLay { .. } | MissionKind::MineClear { .. } | MissionKind::Convoy { .. }) }
+    /// Naval missions of requirement F-30 (`navmissions`), run by their own steps.
+    pub fn naval(&self) -> bool { matches!(self, MissionKind::MineLay { .. } | MissionKind::MineClear { .. } | MissionKind::Convoy { .. }) }
 }
 
 /// State of a mission. `Waiting` (point 7.4): planned, its chain trigger (`MissionLinks::after`)
@@ -260,6 +281,12 @@ pub enum MissionEventKind {
     Started { by: Option<u32> },
     /// Cancelled because the mission `by` failed or was cancelled.
     LinkedCancel { by: u32 },
+    /// Requirement F-30 (appended last): a minelaying mission ended with `mines` laid of `count`.
+    FieldLaid { mines: u32, count: u32 },
+    /// A mine clearance ended: `lanes` searched of `total`, `known` mines still known in the zone.
+    AreaSearched { lanes: u32, total: u32, known: u32 },
+    /// A convoy ended: `arrived` ships at the destination, `lost` of `ships`.
+    ConvoyEnded { arrived: u32, lost: u32, ships: u32 },
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -643,6 +670,8 @@ impl Engine {
             for id in &u { p.assigned.remove(id); }
             u
         };
+        // Requirement F-30: the layers of a minelaying mission stop laying for it.
+        if self.world.resource::<Plans>().missions.get(&id).is_some_and(|m| m.kind.naval()) { self.naval_end(id, &units); return true; }
         for id in units { self.release(id); }
         true
     }
@@ -878,9 +907,13 @@ impl Engine {
         };
         if !launchers.is_empty() { self.run_launchers(&m, &mut legs, &launchers, t); }
         let ground: Vec<Unit> = legs.keys().filter(|i| !launchers.contains(i)).filter_map(|i| self.unit(*i)).filter(|u| matches!(u.motion, Motion::Ground(_))).collect();
+        let mut naval_end = None;
         if let MissionKind::Resupply { .. } = m.kind {
             // Lot P10.98: transport aircraft carrying the mission's manifest between two bases.
             for (uid, leg) in legs.iter_mut() { self.resupply_step(id, m.kind, *uid, leg, t, &mut orders); }
+        } else if m.kind.naval() {
+            // Requirement F-30: mine laying, mine clearance, convoy (`navmissions`).
+            if !legs.is_empty() { naval_end = self.naval_step(&m, &mut legs, t); }
         } else {
             // Series 1 (7.14, 7.16): aircraft the planning still holds do not leave.
             let gated = self.gated(&m);
@@ -894,7 +927,7 @@ impl Engine {
             }
             self.tot_trim(&m, &legs, t, &mut orders);
         }
-        if !ground.is_empty() { self.steer_ground(&m, &ground, &mut legs, t, &mut orders); }
+        if !ground.is_empty() && !m.kind.naval() { self.steer_ground(&m, &ground, &mut legs, t, &mut orders); }
         // Registry 27.7a: a drone without its operator link takes no order from its mission.
         orders.retain(|c| !lost.contains(&c.unit()));
         for c in orders { self.exec(t, c); }
@@ -903,6 +936,8 @@ impl Engine {
             self.world.resource::<Plans>().missions.get(&lead).is_none_or(|l| l.state != MissionState::Active)
         } else { false };
         let state = if m.had > 0 && legs.is_empty() { Some(MissionState::Failed) }
+            else if let Some((s, _)) = naval_end { Some(s) }
+            else if m.kind.naval() { None }
             else if lead_over || (m.kind.ends() && !legs.is_empty() && legs.values().all(|l| l.stage == 2)) {
                 // Registry 27.4: a strike (or SEAD) whose units came home without a shot at its
                 // targets has failed, not succeeded.
@@ -919,7 +954,16 @@ impl Engine {
                 .filter(|u| state.is_some() || !p.missions[&id].legs.contains_key(u)).collect();
             for u in gone { p.assigned.remove(&u); }
         }
-        if lead_over { for u in released { self.release(u); } }
+        if lead_over { for u in &released { self.release(*u); } }
+        // Requirement F-30: a naval mission that ends stops its units and logs its outcome.
+        if m.kind.naval() && state.is_some() {
+            let ev = match naval_end {
+                Some((_, ev)) => ev,
+                None => self.naval_lost_event(&m),
+            };
+            self.world.resource_mut::<Plans>().events.push(MissionEvent { tick: t, mission: id, kind: ev });
+            self.naval_end(id, &released);
+        }
     }
 
     /// Registry 27.4: whether a strike or SEAD ends without one round fired at its targets by its
@@ -1129,7 +1173,7 @@ impl Engine {
                 if leg.wp == 1 && u.task == Task::Idle { let (l, o) = zone.at(u.hdg + 2.0, zone.radius * 0.5); go(out, l, o, u.max_speed * 0.5); }
             }
             MissionKind::GroundAttack { .. } | MissionKind::GroundDefend { .. } | MissionKind::GroundDelay { .. } => leg.stage = 2,
-            MissionKind::Resupply { .. } => {}
+            MissionKind::Resupply { .. } | MissionKind::MineLay { .. } | MissionKind::MineClear { .. } | MissionKind::Convoy { .. } => {}
         }
     }
 

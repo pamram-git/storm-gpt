@@ -1978,6 +1978,15 @@ function drawAi(v) {
 // ---- The player's missions on the map, and drawing a new one (lot P9.4) ----------------------
 const PLANS = { timer: null, draw: null };
 
+/** Requirement F-30: progress of a naval mission (mines laid, lanes searched, ships of a convoy). */
+function navText(m) {
+  const p = m.naval;
+  if (!p) return '';
+  if (m.kind === 'mk.mine_lay') return t('nav.laid', p.laid, p.count);
+  if (m.kind === 'mk.convoy') return t('nav.convoy', p.ships - p.lost, p.ships, p.lost);
+  return t('nav.lanes', p.lanes, p.total);
+}
+
 function drawPlans(v) {
   const map = SIM.map;
   if (!map || !map.getSource) return;
@@ -1991,7 +2000,7 @@ function drawPlans(v) {
   const azones = act.filter(isAew).map((m) => ({ type: 'Feature', properties: { units: m.units.length }, geometry: { type: 'Polygon', coordinates: [zoneRing(m, m.radius_km * 1000)] } }));
   const zones = act.filter((m) => !isTk(m) && !isAew(m)).map((m) => ({ type: 'Feature', properties: { units: m.units.length }, geometry: { type: 'Polygon', coordinates: [zoneRing(m, m.radius_km * 1000)] } }));
   const tzones = act.filter(isTk).map((m) => ({ type: 'Feature', properties: { units: m.units.length }, geometry: { type: 'Polygon', coordinates: [zoneRing(m, m.radius_km * 1000)] } }));
-  const labels = act.map((m) => ({ type: 'Feature', properties: { t: isTk(m) ? `${m.name} · ${t('al.track')} (${m.units.length})${m.offload_kg != null ? ` · ${t('al.track_offload', fmtNum(m.offload_kg / 1000, 1))}` : ''}` : `${m.name} · ${t(m.kind)} (${m.units.length})` }, geometry: { type: 'Point', coordinates: [m.lon, m.lat] } }));
+  const labels = act.map((m) => ({ type: 'Feature', properties: { t: isTk(m) ? `${m.name} · ${t('al.track')} (${m.units.length})${m.offload_kg != null ? ` · ${t('al.track_offload', fmtNum(m.offload_kg / 1000, 1))}` : ''}` : `${m.name} · ${t(m.kind)} (${m.units.length})${m.naval ? ` · ${navText(m)}` : ''}` }, geometry: { type: 'Point', coordinates: [m.lon, m.lat] } }));
   // Point 7.4: waiting missions dashed and paler; a thin dashed line from the zone of A to the
   // zone of each live mission chained after it (edge to edge when the zones are circles).
   const wait = v ? v.missions.filter((m) => m.state === 'waiting' && m.radius_km > 0) : [];
@@ -2018,6 +2027,14 @@ function drawPlans(v) {
   for (const z of (v && v.lays) || []) {
     lzones.push({ type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [ring(z.lon, z.lat, z.radius_km * 1000)] } });
     labels.push({ type: 'Feature', properties: { t: `${z.name} · ${t('mines.label')}` }, geometry: { type: 'Point', coordinates: [z.lon, z.lat] } });
+  }
+  // Requirement F-30: the itinerary of each active convoy (dashed line from its gathering point
+  // to its destination, labelled at both ends).
+  for (const m of (v ? v.missions : []).filter((x) => (x.state === 'active' || x.state === 'waiting') && x.route && x.route.length >= 2)) {
+    lzones.push({ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: m.route.map((p) => [p[1], p[0]]) } });
+    const a = m.route[0], b = m.route[m.route.length - 1];
+    labels.push({ type: 'Feature', properties: { t: `${m.name} · ${t(m.kind)} (${m.units.length})${m.naval ? ` · ${navText(m)}` : ''}` }, geometry: { type: 'Point', coordinates: [a[1], a[0]] } });
+    labels.push({ type: 'Feature', properties: { t: `${m.name} · ${t('nav.destination')}` }, geometry: { type: 'Point', coordinates: [b[1], b[0]] } });
   }
   // Registry 26.18: channels the side knows (dashed lines, labelled).
   for (const ch of (v && v.channels) || []) {
@@ -2470,11 +2487,12 @@ function startPlans(map) {
           .then(() => { notice(t('obj.created')); refreshPlans(); }).catch((err) => report('objective', err));
         return;
       }
-      // Delaying action (lot P9.4): then the fallback point.
-      if (spec.kind === 'ground_delay') {
+      // Delaying action (lot P9.4): then the fallback point. Convoy (requirement F-30): the zone's
+      // centre is the gathering point, then the destination is clicked.
+      if (spec.kind === 'ground_delay' || spec.kind === 'convoy') {
         PLANS.draw = { fallbackFor: spec, zone };
         map.getCanvas().style.cursor = 'crosshair';
-        notice(t('mission.pick_fallback'));
+        notice(t(spec.kind === 'convoy' ? 'mission.pick_destination' : 'mission.pick_fallback'));
         return;
       }
       createMission(spec, zone, {});
@@ -2487,7 +2505,8 @@ function startPlans(map) {
 async function createMission(spec, zone, extra) {
   try {
     const id = await tauri.core.invoke('sim_mission_new', { seq: ++SIM.seq, kind: spec.kind, lat: zone.lat, lon: zone.lon, radiusKm: zone.radiusKm, alt: spec.alt ?? null, domains: spec.domains ?? null,
-      lead: null, fallbackLat: extra.fallbackLat ?? null, fallbackLon: extra.fallbackLon ?? null });
+      lead: null, fallbackLat: extra.fallbackLat ?? null, fallbackLon: extra.fallbackLon ?? null,
+      count: spec.count ?? null, spacingM: spec.spacing ?? null, speedKt: spec.speedKt ?? null, lossPct: spec.lossPct ?? null });
     const ids = spec.assign ? ownSelection() : [];
     // The mission exists once its order is applied (next tick): the units join just after.
     if (ids.length) setTimeout(() => { const seq = ++SIM.seq; for (const unit of ids) tauri.core.invoke('sim_order', { seq, unit, kind: 'assign', mission: id }).catch(() => {}); }, 300);
@@ -3305,7 +3324,7 @@ async function orderModel(map, point, lngLat, hit) {
     ...(demolish ? [demolish] : []),
     channel,
     { icon: '➤', label: ids.length ? t('rad.go_n', ids.length) : t('rad.go'), disabled: !ids.length, run: () => SIM.moveSelection(lngLat) },
-    { icon: '⚑', label: t('rad.new_mission'), sub: ['air_patrol', 'sweep', 'strike', 'aew', 'tanker', 'recon', 'sea_patrol', 'asw_patrol', 'ground_attack', 'ground_defend'].map((k) => ({ label: t(`mk.${k}`), run: () => missionHere(k, lngLat, ids) })) },
+    { icon: '⚑', label: t('rad.new_mission'), sub: ['air_patrol', 'sweep', 'strike', 'aew', 'tanker', 'recon', 'sea_patrol', 'asw_patrol', 'mine_lay', 'mine_hunt', 'mine_sweep', 'ground_attack', 'ground_defend'].map((k) => ({ label: t(`mk.${k}`), run: () => missionHere(k, lngLat, ids) })) },
     { icon: '≈', label: t('rad.point'), run: () => pointInfo(map, lngLat) },
     { icon: '◎', label: t('rad.centre'), run: () => map.flyTo({ center: [lngLat.lng, lngLat.lat], duration: 500 }) },
   ] };

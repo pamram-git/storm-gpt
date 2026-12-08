@@ -59,6 +59,11 @@
 //!   = 5 km away, faster than 1 m/s) gets the doctrine's number of escorts among the free armed
 //!   surface ships within `ESCORT_RANGE` = 150 km (anti-submarine ships first when enemy
 //!   submarines are known), kept `ESCORT_AHEAD` = 3 km ahead of it until it arrives.
+//! - **Naval missions** (requirement F-30, doctrine `naval_missions`, off by default): the known
+//!   mines are cleared by a mine clearance mission (`MineClear`, zone around the mines, the
+//!   nearest free mine countermeasure vessel) rather than by orders to the vessel, and a transport
+//!   under way gets a convoy mission (`Convoy`) to its destination with the doctrine's number of
+//!   escorts in place of the escorts kept ahead of it.
 
 use crate::doctrine::Tuning;
 use crate::msg;
@@ -67,7 +72,7 @@ use crate::situation::{dist, Situation};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 use storm_core::engine::ai::{Level, SideView, Thought};
-use storm_core::engine::missions::{MissionKind, MissionState, ObjectiveKind};
+use storm_core::engine::missions::{MissionKind, MissionState, ObjectiveKind, Zone};
 use storm_core::engine::motion::{distance_bearing, move_by};
 use storm_core::engine::navalops::Channel;
 use storm_core::engine::sense::{SUBSURFACE, SURFACE};
@@ -109,6 +114,14 @@ pub const DIP_LAUNCH_RANGE: f64 = 150_000.0;
 pub const CONVOY_TRIP: f64 = 5_000.0;
 pub const ESCORT_RANGE: f64 = 150_000.0;
 pub const ESCORT_AHEAD: f64 = 3_000.0;
+/// Requirement F-30: numbers of the missions the naval AI defines (`side << 24 | NAVAL_IDS | n`),
+/// apart from the plan's (`0x80_0000`); a mine clearance covers the known mines within
+/// `MCM_CLUSTER` of the first, `MCM_MARGIN` beyond the farthest (m); a convoy fails beyond
+/// `CONVOY_LOSS_PCT` % of its ships lost (H).
+pub const NAVAL_IDS: u32 = 0x40_0000;
+pub const MCM_CLUSTER: f64 = 5_000.0;
+pub const MCM_MARGIN: f64 = 1_000.0;
+pub const CONVOY_LOSS_PCT: u8 = 50;
 /// Time (s) an order is given to reach its unit before its absence in the engine ends the task.
 const ORDER_GRACE_S: f64 = 120.0;
 
@@ -176,10 +189,12 @@ impl NavalAi {
         for f in self.fields.values_mut() { if !f.done && !own.contains_key(&f.layer) { f.done = true; } }
         let d = &tu.d;
         if d.defensive_mining || d.offensive_mining { self.mining(view, &own, ours, (d.defensive_mining, d.offensive_mining), th); }
-        if d.mine_hunting { self.hunting(view, &own, ours, th); }
+        if d.mine_hunting { self.hunting(view, &own, ours, !d.naval_missions, th); }
+        // Requirement F-30: mine clearance and convoy missions.
+        if d.naval_missions { self.naval_missions(view, sit, &own, ours, (d.mine_hunting, d.convoy_escorts), th); }
         if d.replenish_at_sea { self.replenishment(view, &own, ours, th); }
         if d.dipping_sonar { self.dipping(view, &own, th); }
-        if d.convoy_escorts > 0 { self.convoys(view, sit, &own, d.convoy_escorts, th); } else { self.escorts.clear(); }
+        if d.convoy_escorts > 0 && !d.naval_missions { self.convoys(view, sit, &own, d.convoy_escorts, th); } else { self.escorts.clear(); }
         self.reserved()
     }
 
@@ -250,7 +265,7 @@ impl NavalAi {
         }
     }
 
-    fn hunting(&mut self, view: &SideView, own: &BTreeMap<UnitId, Unit>, ours: &BTreeSet<u32>, th: &mut Thought) {
+    fn hunting(&mut self, view: &SideView, own: &BTreeMap<UnitId, Unit>, ours: &BTreeSet<u32>, known_areas: bool, th: &mut Thought) {
         let t = view.tick();
         let known = view.known_mines();
         // Tasks under way.
@@ -309,7 +324,8 @@ impl NavalAi {
         let since = Tick(t.0.saturating_sub((SUSPECT_S / TICK_S) as u64));
         let mut areas: Vec<(f64, f64, bool, Option<Tick>)> = Vec::new();
         for (ht, la, lo) in view.mine_hits_since(since) { areas.push((la, lo, true, Some(ht))); }
-        for (_, la, lo) in known.iter().copied() { if used(la, lo) { areas.push((la, lo, false, None)); } }
+        // Requirement F-30: with missions, the known mines are cleared by mine clearance missions.
+        if known_areas { for (_, la, lo) in known.iter().copied() { if used(la, lo) { areas.push((la, lo, false, None)); } } }
         let mut taken = self.reserved();
         for (la, lo, suspect, at) in areas {
             // An area already being cleared; a hit already searched since (a known mine is always cleared).
@@ -484,6 +500,69 @@ impl NavalAi {
             let d = dist(eu.lat, eu.lon, sl, so);
             let spd = if d > 2.0 * ESCORT_AHEAD { eu.max_speed } else { (ku.spd + 1.0).min(eu.max_speed) };
             th.orders.push(Command::Goto { unit: *e, lat: sl, lon: so, speed: spd });
+        }
+    }
+
+    /// Requirement F-30 (doctrine `naval_missions`): the known mines of other sides near the
+    /// side's ships or sea zones get a mine clearance mission (zone around them, `MCM_MARGIN`
+    /// beyond the farthest within `MCM_CLUSTER`) with the nearest free mine countermeasure vessel,
+    /// unless one of the side's active clearances covers them; a transport under way gets a
+    /// convoy mission to its destination with the doctrine's number of escorts (the armed ships
+    /// of a convoy are its escorts).
+    fn naval_missions(&mut self, view: &SideView, sit: &Situation, own: &BTreeMap<UnitId, Unit>, ours: &BTreeSet<u32>, (hunt, per): (bool, usize), th: &mut Thought) {
+        let mine = view.missions();
+        let base = u32::from(view.side()) << 24 | NAVAL_IDS;
+        let mut next = mine.iter().map(|m| m.id).filter(|id| (base..base + NAVAL_IDS).contains(id)).max().map_or(base + 1, |x| x + 1);
+        let mut taken = self.reserved();
+        if hunt {
+            let covered: Vec<Zone> = mine.iter().filter(|m| m.state == MissionState::Active).filter_map(|m| match m.kind { MissionKind::MineClear { zone, .. } => Some(zone), _ => None }).collect();
+            let ships: Vec<&Unit> = own.values().filter(|u| matches!(u.motion, Motion::Sea(_)) && !view.mine_hunter(u.id)).collect();
+            let zones: Vec<_> = sectors(view).into_iter().filter(|s| s.domains & (SURFACE | SUBSURFACE) != 0).map(|s| s.zone).collect();
+            let used = |la: f64, lo: f64| ships.iter().any(|u| dist(u.lat, u.lon, la, lo) <= USE_MARGIN) || zones.iter().any(|z| z.dist(la, lo) <= z.radius + USE_MARGIN);
+            let mut fresh: Vec<Zone> = Vec::new();
+            for (_, la, lo) in view.known_mines() {
+                if !used(la, lo) || covered.iter().chain(fresh.iter()).any(|z| z.dist(la, lo) <= z.radius) { continue; }
+                let far = view.known_mines().iter().map(|m| dist(la, lo, m.1, m.2)).filter(|d| *d <= MCM_CLUSTER).fold(0.0, f64::max);
+                let zone = Zone { lat: la, lon: lo, radius: far + MCM_MARGIN };
+                let pick = own.values().filter(|u| matches!(u.motion, Motion::Sea(_)) && view.mine_neutraliser(u.id) && self.free(view, u.id, ours, &taken))
+                    .map(|u| (dist(u.lat, u.lon, la, lo), u.id)).min_by(|a, b| a.0.total_cmp(&b.0).then(a.1.cmp(&b.1)));
+                let Some((d, id)) = pick else { continue };
+                let kind = MissionKind::MineClear { zone, sweep: false };
+                let name = format!("{}-{}", kind.code(), next & 0xffff);
+                Self::take(view, id, th);
+                th.missions.push((next, name.clone(), kind));
+                th.orders.push(Command::AssignMission { unit: id, mission: next });
+                let n = view.known_mines().iter().filter(|m| zone.dist(m.1, m.2) <= zone.radius).count();
+                th.decisions.push((Level::Operational, msg("ai.mcm_mission", &[&name, &id.0, &n, &format!("{:.0}", d / 1000.0)])));
+                taken.insert(id);
+                fresh.push(zone);
+                next += 1;
+            }
+        }
+        if per == 0 { return; }
+        let under_way = |u: &Unit| match u.task { Task::Goto { lat, lon, .. } => dist(u.lat, u.lon, lat, lon) > CONVOY_TRIP && u.spd > 1.0, _ => false };
+        let armed = |id: UnitId| { let r = view.unit_reach(id); r[1] > 0.0 || r[3] > 0.0 };
+        let transport = |u: &Unit| matches!(u.motion, Motion::Sea(_)) && view.domain(u) == SURFACE && view.mission_of(u.id).is_none()
+            && (view.ras_cargo(u.id).is_some() || (view.unit_reach(u.id) == [0.0; 4] && view.mine_launcher(u.id).is_none() && !view.mine_hunter(u.id))) && !self.stations.contains_key(&u.id) && !self.ras.contains_key(&u.id);
+        let subs = sit.enemies.iter().any(|(e, _, _)| e.domain == SUBSURFACE);
+        let transports: Vec<&Unit> = own.values().filter(|u| transport(u) && under_way(u) && !taken.contains(&u.id)).collect();
+        for k in transports {
+            if taken.contains(&k.id) { continue; }
+            let Task::Goto { lat, lon, speed } = k.task else { continue };
+            let mut c: Vec<(bool, f64, UnitId)> = own.values().filter(|u| matches!(u.motion, Motion::Sea(_)) && view.domain(u) == SURFACE && u.id != k.id
+                && !taken.contains(&u.id) && view.mission_of(u.id).is_none() && view.reachable(u.id) && armed(u.id) && !view.mine_hunter(u.id))
+                .map(|u| (!(subs && view.unit_reach(u.id)[3] > 0.0), dist(u.lat, u.lon, k.lat, k.lon), u.id)).filter(|x| x.1 <= ESCORT_RANGE).collect();
+            c.sort_by(|a, b| a.0.cmp(&b.0).then(a.1.total_cmp(&b.1)).then(a.2.cmp(&b.2)));
+            let escorts: Vec<UnitId> = c.into_iter().take(per).map(|x| x.2).collect();
+            let kind = MissionKind::Convoy { from: (k.lat, k.lon), to: (lat, lon), speed: speed.max(2.0), loss_pct: CONVOY_LOSS_PCT };
+            let name = format!("{}-{}", kind.code(), next & 0xffff);
+            th.missions.push((next, name.clone(), kind));
+            for u in std::iter::once(k.id).chain(escorts.iter().copied()) {
+                th.orders.push(Command::AssignMission { unit: u, mission: next });
+                taken.insert(u);
+            }
+            th.decisions.push((Level::Operational, msg("ai.convoy_mission", &[&name, &k.id.0, &escorts.len(), &format!("{:.0}", dist(k.lat, k.lon, lat, lon) / 1000.0)])));
+            next += 1;
         }
     }
 }
