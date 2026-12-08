@@ -899,6 +899,16 @@ impl Engine {
         (self.tick().0.saturating_sub(from.0) as f64) * crate::time::TICK_S >= HOLD_S
     }
 
+    /// Decision of P of 08/12/2026: one rule for an objective decided while the simulation runs,
+    /// shared by the missions attached to it (F-41), the scenario events (F-132) and the end on
+    /// objectives (point 27.40). A "tenir" or "interdire" objective is achieved once held for
+    /// `HOLD_S` without a break (`objective_held`), and pending before; the others as the referee
+    /// judges them on the moment (`objective_verdict`, not the last one).
+    pub fn objective_decided_now(&self, o: &Objective) -> Status {
+        if Self::is_hold_kind(o) { return if self.objective_held(o) { Status::Achieved } else { Status::Pending }; }
+        self.objective_verdict(o, false)
+    }
+
     /// Once a second: since when the "tenir" and "interdire" objectives hold (point 27.39).
     fn update_holds(&mut self, t: Tick) {
         let objs: Vec<(u32, bool)> = self.world.resource::<Plans>().objectives.iter().filter(|o| Self::is_hold_kind(o))

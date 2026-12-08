@@ -225,7 +225,7 @@ impl Engine {
             // once every other objective of the side is decided (it then holds to the end).
             let decided = |side: u8| {
                 let mine: Vec<&Objective> = self.objectives().iter().filter(|o| o.side == side).collect();
-                let firm = |o: &Objective| if Engine::is_hold_kind(o) { self.objective_held(o) } else { self.objective_verdict(o, false) != Status::Pending };
+                let firm = |o: &Objective| self.objective_decided_now(o) != Status::Pending;
                 let others: Vec<&&Objective> = mine.iter().filter(|o| !matches!(o.kind, ObjectiveKind::Protect { .. })).collect();
                 let others_done = !others.is_empty() && others.iter().all(|o| firm(o));
                 !mine.is_empty() && mine.iter().all(|o| match o.kind {

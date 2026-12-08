@@ -9,7 +9,9 @@
 //! - **zone entered**: at least `count` living units of a side (of some domains, or all) inside a
 //!   circle or a polygon;
 //! - **objective decided**: an objective achieved, failed, or either, as the referee judges it
-//!   while the scenario runs (`Engine::objective_verdict`).
+//!   while the scenario runs (`Engine::objective_decided_now`, decision of P of 08/12/2026): a
+//!   "tenir" or "interdire" objective is achieved once held for `missions::HOLD_S` (one hour)
+//!   without a break, as for the missions attached to it; the others on the moment.
 //!
 //! Its actions, in this order: a message to the player (English and French), missions cancelled,
 //! missions activated (held waiting from the start until then), reinforcements brought into the
@@ -156,7 +158,7 @@ impl Engine {
             }
             Cond::Objective { id, on } => {
                 let Some(o) = self.objectives().iter().find(|o| o.id == *id) else { return false };
-                match (self.objective_verdict(o, false), on) {
+                match (self.objective_decided_now(o), on) {
                     (Status::Pending, _) => false,
                     (_, Decided::Either) => true,
                     (s, Decided::Achieved) => s == Status::Achieved,
