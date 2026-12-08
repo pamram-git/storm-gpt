@@ -2841,6 +2841,8 @@ function syncChecks() {
     MENUBAR.check(id, on);
   }
   MENUBAR.check('opt:compact', document.body.dataset.compact === '1');
+  for (const k of [1, 1.5, 2, 3, 5]) MENUBAR.check(`view:exag:${k}`, RELIEF.k === k);
+  for (const s of [0.6, 6, 10, 15]) MENUBAR.check(`view:fly:${s}`, FLY.s === s);
   MENUBAR.check('layer:territories', TERR.on);
   MENUBAR.check('layer:roezones', RZONE.on);
   MENUBAR.check('opt:flashes', FLASH.on);
@@ -3207,6 +3209,17 @@ function kbdAction(id) {
 }
 
 function doMenu(id) {
+  if (id.startsWith('view:fly:')) {
+    FLY.s = parseFloat(id.slice(9)) || 0.6;
+    try { localStorage.setItem('storm.fly_s', String(FLY.s)); } catch { /* storage unavailable */ }
+    syncChecks(); return;
+  }
+  if (id.startsWith('view:exag:')) {
+    RELIEF.k = parseFloat(id.slice(10)) || 2;
+    try { localStorage.setItem('storm.relief_exag', String(RELIEF.k)); } catch { /* storage unavailable */ }
+    if (SIM.map && SIM.map.getTerrain && SIM.map.getTerrain()) SIM.map.setTerrain({ source: 'terrain', exaggeration: RELIEF.k });
+    syncChecks(); return;
+  }
   if (id === 'view:legend') { LEGEND.toggle(); setTimeout(syncChecks, 100); return; }
   if (id.startsWith('wx:')) { if (SIM.map) WXF.toggleSub(SIM.map, id.slice(3)); setTimeout(syncChecks, 100); return; }
   if (id === 'opt:geo') { PACKS.open(); return; }
@@ -4392,8 +4405,11 @@ function mapView(n, save) {
     return;
   }
   const v = views[n];
-  if (v) map.flyTo({ center: [v.lon, v.lat], zoom: v.zoom, pitch: v.pitch, bearing: v.bearing, duration: 600 });
-  else notice(t('view.none', n));
+  if (!v) { notice(t('view.none', n)); return; }
+  if (FLY.s < 1) { map.flyTo({ center: [v.lon, v.lat], zoom: v.zoom, pitch: v.pitch, bearing: v.bearing, duration: 600 }); return; }
+  // Cinematic flight: one continuous move, eased in and out, that zooms out only a little on the way.
+  map.flyTo({ center: [v.lon, v.lat], zoom: v.zoom, pitch: v.pitch, bearing: v.bearing, duration: FLY.s * 1000,
+    curve: 1.1, essential: true, easing: (x) => x * x * (3 - 2 * x) });
 }
 
 function startGroups(map) {
@@ -4480,6 +4496,11 @@ function startOcean(map) {
 }
 
 /** Land-cover layer switch, kept across theme changes and sessions. */
+// Exaggeration of the 3D relief (menu View, asked by P on 08/12/2026): ×1 to ×5, remembered.
+// Duration of the flight to a kept map view (keypad 1–9), menu View (asked by P on 08/12/2026, for
+// filming): 0.6 s (quick) or a cinematic flight of 6, 10 or 15 s, remembered.
+const FLY = { s: (() => { try { const v = parseFloat(localStorage.getItem('storm.fly_s')); return [0.6, 6, 10, 15].includes(v) ? v : 0.6; } catch { return 0.6; } })() };
+const RELIEF = { k: (() => { try { const v = parseFloat(localStorage.getItem('storm.relief_exag')); return [1, 1.5, 2, 3, 5].includes(v) ? v : 2; } catch { return 2; } })() };
 const LANDCOVER = { on: (() => { try { return localStorage.getItem('storm.landcover') === '1'; } catch { return false; } })() };
 
 /** Interface theme (proposal E): graphite night or day, for this window and the panel windows
@@ -4565,7 +4586,7 @@ async function start() {
     const was3d = !!map.getTerrain();
     if (was3d) map.setTerrain(null);
     map.setStyle(theatreStyle(geo, THEMES[themeKey]), { diff: false });
-    if (was3d && geo.elevation) map.once('style.load', () => map.setTerrain({ source: 'terrain', exaggeration: 1.5 }));
+    if (was3d && geo.elevation) map.once('style.load', () => map.setTerrain({ source: 'terrain', exaggeration: RELIEF.k }));
   };
   map.on('error', (e) => report(`map${e.sourceId ? ' [' + e.sourceId + ']' : ''}${e.error && e.error.url ? ' ' + e.error.url : ''}`, e.error || e));
   map.on('idle', () => { document.getElementById('zoom').textContent = `z ${map.getZoom().toFixed(1)}`; });
@@ -4610,7 +4631,7 @@ async function start() {
       map.easeTo({ pitch: 0, bearing: 0, duration: 800 });
       btn.textContent = '3D';
     } else {
-      map.setTerrain({ source: 'terrain', exaggeration: 1.5 });
+      map.setTerrain({ source: 'terrain', exaggeration: RELIEF.k });
       map.easeTo({ pitch: 60, duration: 800 });
       btn.textContent = '2D';
     }

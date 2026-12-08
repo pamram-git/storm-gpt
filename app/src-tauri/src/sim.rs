@@ -114,6 +114,7 @@ const BALTIC_STORM: &str = include_str!("../../../data/scenarios/tempete-baltiqu
 /// End-of-lot scenarios of P11 (space) and P12 (geopolitics and cyber).
 const SPACE_BALTIC: &str = include_str!("../../../data/scenarios/espace-baltique.toml");
 const CRISIS_BALTIC: &str = include_str!("../../../data/scenarios/crise-baltique.toml");
+const RAID_SEVASTOPOL: &str = include_str!("../../../data/scenarios/raid-sebastopol.toml");
 /// Equipment base rebuilt from open sources (storm-dbs, lot P10), compiled and built into the
 /// executable since the switch of lot P10.8: the default when no other base is given.
 pub const BASE_OSINT: &[u8] = include_bytes!("../../../data/base/storm-base-osint.bin");
@@ -230,10 +231,10 @@ fn metas(base: &Base, engine: &Engine, names: &BTreeMap<u32, String>) -> Vec<Uni
 }
 
 /// Scenarios built into the application (lot P9.8): id, TOML text. The first is the default.
-pub(crate) const BUILTIN: [(&str, &str); 12] = [("suwalki", DEMO), ("ia", AI), ("raid", RAID), ("crepuscule", DUSK), ("reseaux", NETS), ("frappe-mixte", STRIKE), ("frappe-antinavire", ANTISHIP), ("groupe-aeronaval", CARRIER), ("test-ia-contre-ia", AI_VS_AI), ("tempete-baltique", BALTIC_STORM), ("espace-baltique", SPACE_BALTIC), ("crise-baltique", CRISIS_BALTIC)];
+pub(crate) const BUILTIN: [(&str, &str); 13] = [("suwalki", DEMO), ("ia", AI), ("raid", RAID), ("crepuscule", DUSK), ("reseaux", NETS), ("frappe-mixte", STRIKE), ("frappe-antinavire", ANTISHIP), ("groupe-aeronaval", CARRIER), ("test-ia-contre-ia", AI_VS_AI), ("tempete-baltique", BALTIC_STORM), ("espace-baltique", SPACE_BALTIC), ("crise-baltique", CRISIS_BALTIC), ("raid-sebastopol", RAID_SEVASTOPOL)];
 
 /// English texts of the built-in scenarios (lot ML1.5), by id: `data/scenarios/i18n/<file>`.
-pub(crate) const BUILTIN_TEXTS: [(&str, &str); 12] = [
+pub(crate) const BUILTIN_TEXTS: [(&str, &str); 13] = [
     ("suwalki", include_str!("../../../data/scenarios/i18n/suwalki-bataillon.toml")),
     ("ia", include_str!("../../../data/scenarios/i18n/ia-kaliningrad.toml")),
     ("raid", include_str!("../../../data/scenarios/i18n/raid-baltique.toml")),
@@ -246,6 +247,7 @@ pub(crate) const BUILTIN_TEXTS: [(&str, &str); 12] = [
     ("tempete-baltique", include_str!("../../../data/scenarios/i18n/tempete-baltique.toml")),
     ("espace-baltique", include_str!("../../../data/scenarios/i18n/espace-baltique.toml")),
     ("crise-baltique", include_str!("../../../data/scenarios/i18n/crise-baltique.toml")),
+    ("raid-sebastopol", include_str!("../../../data/scenarios/i18n/raid-sebastopol.toml")),
 ];
 
 /// Translations of a scenario's texts (lot ML1.5): built in, or `i18n/<file>` beside a scenario
@@ -1313,8 +1315,10 @@ pub struct Alert {
 /// Queues a message for the player (and writes it to the diagnostic log).
 fn alert(kind: &'static str, text: String) {
     crate::diag::log(if kind == "autosave" { "save" } else { "error" }, &text);
-    if let Ok(mut a) = ALERTS.lock() {
-        if a.len() < 50 { a.push(Alert { kind, text }); }
+    if let Ok(mut a) = ALERTS.lock()
+        && a.len() < 50
+    {
+        a.push(Alert { kind, text });
     }
 }
 
