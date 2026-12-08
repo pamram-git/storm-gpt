@@ -3185,6 +3185,18 @@ pub fn sim_why(sim: tauri::State<'_, Sim>, id: u32) -> Result<Vec<WhyLine>, Stri
         let km = |m: f64| format!("{:.0}", m / 1000.0);
         let held = e.held_orders(u.id);
         if held > 0 { say("warn", "why.held", &[&held.to_string()]); }
+        // Registry 27.7a: a drone without its operator link holds, returns, or waits once home.
+        if let Some(l) = e.link_loss().lost.get(&u.id) {
+            use storm_core::engine::linkloss::{LinkPhase, HOLD_S};
+            match l.phase {
+                LinkPhase::Holding => {
+                    let left = (HOLD_S - e.tick().0.saturating_sub(l.since.0) as f64 * TICK_S).max(0.0);
+                    say("warn", "why.link_hold", &[&format!("{:.0}", (left / 60.0).ceil())]);
+                }
+                LinkPhase::Returning => say("warn", "why.link_return", &[&format!("{:.0}", HOLD_S / 60.0)]),
+                LinkPhase::Home => say("warn", "why.link_home", &[]),
+            }
+        }
         match u.task {
             Task::ReturnToBase => {
                 let low = match u.motion { Motion::Air(i) => e.air_model(i).is_some_and(|m| u.fuel <= storm_core::engine::motion::bingo_fuel(m, &u) * 1.05), _ => false };

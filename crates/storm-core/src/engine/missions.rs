@@ -868,6 +868,7 @@ impl Engine {
         // Units lost leave the mission.
         legs.retain(|uid, _| self.unit(*uid).is_some_and(|u| u.alive));
         let mut orders: Vec<Command> = Vec::new();
+        let lost: std::collections::BTreeSet<UnitId> = self.world.resource::<super::linkloss::LinkLoss>().lost.keys().copied().collect();
         // Series 1 (7.15): ships, submarines and ground units with long-range weapons in a strike or
         // SEAD fire from where they are, at the time that brings their rounds on target.
         let launchers: std::collections::BTreeSet<UnitId> = match &m.kind {
@@ -886,7 +887,7 @@ impl Engine {
             let computed = self.coordinate_strike(&m, &mut legs, t, &mut orders, &gated);
             if let Some(x) = computed && !launchers.is_empty() { self.note_strike_tot(id, x); }
             for (uid, leg) in legs.iter_mut() {
-                if launchers.contains(uid) || gated.contains(uid) { continue; }
+                if launchers.contains(uid) || gated.contains(uid) || lost.contains(uid) { continue; }
                 let u = self.unit(*uid).expect("alive");
                 if matches!(u.motion, Motion::Ground(_)) { continue; }
                 self.steer(&m, &u, leg, t, &mut orders);
@@ -894,6 +895,8 @@ impl Engine {
             self.tot_trim(&m, &legs, t, &mut orders);
         }
         if !ground.is_empty() { self.steer_ground(&m, &ground, &mut legs, t, &mut orders); }
+        // Registry 27.7a: a drone without its operator link takes no order from its mission.
+        orders.retain(|c| !lost.contains(&c.unit()));
         for c in orders { self.exec(t, c); }
         // Judge the mission.
         let lead_over = if let MissionKind::Escort { lead } = m.kind {
