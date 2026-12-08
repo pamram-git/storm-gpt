@@ -15,7 +15,7 @@ pub struct Model {
     pub doc: &'static str,
 }
 
-pub const MODELS: [Model; 67] = [
+pub const MODELS: [Model; 68] = [
     Model {
         id: "radar-range-norm-v1",
         doc: "Detection range of a radar against a 1 m2 target, from a published range against a reference \
@@ -536,6 +536,18 @@ pub const MODELS: [Model; 67] = [
               endurance at the published speed is thereby kept; the figure is a model store, not the energy of \
               the oxygen and fuel carried (hotel load and plant efficiency are not modelled apart).",
     },
+    Model {
+        id: "rcs-sub-surfaced-v1",
+        doc: "Median radar cross-section of a surfaced submarine (lot V0c): Skolnik's ship formula \
+              (rcs-ship-skolnik-v1, RCS = 52 * f^(1/2) * D^(3/2) at 3 GHz) applied to the emerged volume only, \
+              D = submerged - surfaced displacement (the reserve buoyancy, i.e. the hull volume above the \
+              waterline), taken as the above-water part of a ship of that displacement. A surfaced submarine \
+              shows only its sail and a low deck awash; applying the formula to the whole surfaced \
+              displacement treated it as a ship of 7 to 14 kt (10^5 m2 by the beam). Gives a few hundred to \
+              a few thousand m2 (Gotland 0.1 kt: about 100 m2; Astute 0.4 kt: about 700 m2; Kilo or SSBN \
+              1.6 to 1.9 kt: 6 000 to 7 000 m2). Emerged volumes lie below the 2-17 kt fitting domain of \
+              the formula: hypothesis H to be validated by P.",
+    },
 ];
 
 /// Drone categories of endurance-range-v1 (lot P10.88).
@@ -617,12 +629,27 @@ fn radar_range_norm(t: &Table) -> Option<Computed> {
     })
 }
 
-/// rcs-ship-skolnik-v1 (rcs-lo-v1 for a stealth hull) median cross-section of a ship (surfaced
-/// submarine: surfaced displacement), then its values by aspect (rcs-aspect-v1, lot M28).
+/// rcs-ship-skolnik-v1 (rcs-lo-v1 for a stealth hull) median cross-section of a ship, then its
+/// values by aspect (rcs-aspect-v1, lot M28). Surfaced submarines: rcs_sub (lot V0c).
 fn rcs_ship(t: &Table, field_disp: &'static str) -> Vec<Computed> {
     let Some(m) = rcs_ship_median(t, field_disp) else { return Vec::new() };
     let v = m.value;
     let mut out = vec![m];
+    out.extend(rcs_aspects(t, v, "rcs_mean", &SHIP_ASPECT, "SER médiane", false));
+    out
+}
+
+/// rcs-sub-surfaced-v1 median cross-section of a surfaced submarine (Skolnik on the emerged volume,
+/// submerged minus surfaced displacement), then its values by aspect (rcs-aspect-v1).
+fn rcs_sub(t: &Table) -> Vec<Computed> {
+    let (Some(sub), Some(surf)) = (num(t, "displacement_submerged"), num(t, "displacement_surfaced")) else { return Vec::new() };
+    let kt = (sub - surf) / 1.0e6; // kg -> kilotons
+    if kt <= 0.0 { return Vec::new(); }
+    let v = round_sig(52.0 * math::sqrt(SHIP_RCS_REF_MHZ) * math::pow(kt, 1.5));
+    let note = format!("médiane à incidence rasante, à 3 GHz, sous-marin en surface : formule de Skolnik appliquée au volume émergé \
+                        (déplacement en plongée − en surface = {:.0} t) ; varie comme la racine de la fréquence", kt * 1000.0);
+    let mut out = vec![Computed { text: None, field: "rcs_mean", value: v, unit: "m2", model: MODELS[67].id,
+        inputs: vec!["displacement_submerged", "displacement_surfaced"], note }];
     out.extend(rcs_aspects(t, v, "rcs_mean", &SHIP_ASPECT, "SER médiane", false));
     out
 }
@@ -1768,7 +1795,7 @@ pub fn compute_object(folder: &str, t: &Table) -> Vec<Computed> {
             out.extend(noise_ross(t));
         }
         "platforms/subsurface" => {
-            out.extend(rcs_ship(t, "displacement_surfaced"));
+            out.extend(rcs_sub(t));
             // The typical-submarine target strength does not describe an unmanned underwater vehicle:
             // uuv-target-strength-v1 (cross-object) gives it; its battery comes from uuv-battery-v1.
             if is_uuv(t) { out.extend(uuv_battery(t)); } else { out.extend(sonar_ts(t)); out.extend(aip_reserve(t)); }
@@ -2420,6 +2447,21 @@ mod tests {
         assert_eq!(once, twice);
         assert!(once.find("[range_1m2]").unwrap() < once.find("[[store]]").unwrap());
         assert!(once.parse::<Table>().is_ok());
+    }
+
+    #[test]
+    fn surfaced_submarine_rcs_uses_the_emerged_volume() {
+        // Lot V0c (rcs-sub-surfaced-v1): Astute, 7 400 t surfaced, 7 800 t submerged: 0.4 kt emerged,
+        // 52 * sqrt(3000) * 0.4^1.5 = 721 m2 median (the whole surfaced hull gave 57 300 m2).
+        let t: Table = "key = \"ssn\"\n[displacement_surfaced]\nvalue = 7400000.0\nunit = \"kg\"\nclass = \"P\"\nsource = \"x\"\n\
+                        [displacement_submerged]\nvalue = 7800000.0\nunit = \"kg\"\nclass = \"P\"\nsource = \"x\"\n".parse().unwrap();
+        let c = compute_object("platforms/subsurface", &t);
+        let v = |f: &str| c.iter().find(|x| x.field == f).map(|x| (x.value, x.model)).unwrap();
+        assert_eq!(v("rcs_mean"), (721.0, "rcs-sub-surfaced-v1"));
+        assert_eq!(v("rcs_side"), (1440.0, "rcs-aspect-v1"));
+        // Without the submerged displacement, no cross-section.
+        let t: Table = "key = \"s\"\n[displacement_surfaced]\nvalue = 7400000.0\nunit = \"kg\"\nclass = \"P\"\nsource = \"x\"\n".parse().unwrap();
+        assert!(compute_object("platforms/subsurface", &t).iter().all(|x| x.field != "rcs_mean"));
     }
 
     #[test]
