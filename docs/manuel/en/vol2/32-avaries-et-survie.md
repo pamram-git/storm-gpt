@@ -152,19 +152,19 @@ The “To do” window lists your damaged units (“damage · {0} lost”), and 
 
 ### 3.2.8 Damage seen on an enemy
 
-You never see the true state of an enemy vessel. The card of an identified contact shows a **“Damage seen”** block built only from what your own weapons have produced:
+You never see the true state of an enemy vessel. The card of an identified contact shows a **“Damage seen”** block built only from what your own weapons and your own mines have produced:
 
 | Level | Text | When |
 |---|---|---|
-| none | “no damage seen” | none of your munitions has hit it |
-| hit | “hit, effect unknown” | one of your munitions has reached it |
+| none | “no damage seen” | neither your munitions nor your mines have hit it |
+| hit | “hit, effect unknown” | one of your munitions has reached it, or one of your mines has exploded under it |
 | damaged | “damaged” | your hits have produced visible damage or put a system out of action |
 | destroyed | “destroyed” | sunk or destroyed after your hits |
 
 The systems your hits have struck are listed (“hit” or “destroyed”). A note reminds you: “What your side saw of its own weapons' hits; the unit's true state is not known.” The “Losses summary” follows the same rule; only the debriefing shows the umpire's truth.
 
 :::attention
-A mine is not a fired munition: an enemy ship damaged by one of your mines does not appear in “Damage seen”, unless it had already been hit by your weapons. The explosion itself is, however, logged if you were tracking that ship (“A mine explodes under {0} ({1} m)”).
+A mine of your side that explodes under an enemy ship counts as a hit by your weapons: the ship becomes “hit, effect unknown”, then “damaged” or “destroyed” according to the effects seen, as for a munition. The explosion is logged if you were tracking that ship (“A mine explodes under {0} ({1} m)”).
 :::
 
 ### 3.2.9 Limits

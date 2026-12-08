@@ -270,8 +270,8 @@ During the simulation, you can gather your units into **groups** commanded like 
 
 **Commanding the group.** Once selected (a click on its symbol, or **F** from one of its units), the group takes the orders of a formation: a destination given on the map, **Stop**, the rules, the conduct (speed, heading, altitude, depth). Its card adds:
 
-- for ships, the **Formation on the way**: **Line abreast**, **Line ahead** or **Wedge**; for aircraft, the **Flight formation**: **Line abreast**, **Trail** or **Vic**. The group keeps this shape behind its leader on the way to its destination, 1 km between ships and 500 m between aircraft;
-- **Mission**: the list of your side's active missions, where choosing a mission assigns every unit of the group to it, and **Leave the mission**;
+- for ships, the **Formation on the way**: **Line abreast**, **Line ahead** or **Wedge**; for aircraft, the **Flight formation**: **Line abreast**, **Trail** or **Vic**. At each destination, every unit is given its place in this shape around the point aimed at, 1 km between ships and 500 m between aircraft; the group goes there at the speed of its slowest unit;
+- **Mission**: the list of your side's active or waiting missions, where choosing a mission assigns every unit of the group to it, and **Leave the mission**;
 - the list of units, the leader marked ★: the **★** button of another unit makes it the leader, the **✕** button takes it out of the group;
 - **Dissolve the group**, after confirmation: the units stay where they are, with their orders.
 

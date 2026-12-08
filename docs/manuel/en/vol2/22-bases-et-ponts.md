@@ -22,7 +22,7 @@ Each aircraft has a **home base**: an air base set by the scenario, or the deck 
 :::
 
 :::attention
-An aircraft of your side that has neither a mission nor a patrol takes off again anyway at the end of its turnaround, then loiters over its base until its bingo, and so on. You have no “stay on the ground” order: to keep an aircraft available without making it fly, assign it to a mission waiting for its trigger (2.3.5), or to a continuous patrol of which it will form the reserve (2.6.2).
+An aircraft of your side that has neither a mission nor a patrol takes off again anyway at the end of its turnaround, then loiters over its base until its bingo, and so on. You have no “stay on the ground” order: to keep an aircraft available without making it fly, assign it to a mission waiting for its trigger (2.3.5), or to a continuous patrol of which it will form the reserve (2.6.3).
 :::
 
 ### 2.2.2 Runways, fuel tanks and diversion

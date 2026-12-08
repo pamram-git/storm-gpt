@@ -11,7 +11,7 @@ A mission entrusts a task to a group of units: holding a patrol in an area, stri
 | To do | **Shift+F8**; **Windows › To do** | what requires your attention |
 | Unit reasoning | **Shift+F10**; **Windows › Unit reasoning** | why your units act as they do |
 
-The keys are those of the default key set; appendix A also gives those of the “Original STORM” set. The chapter describes the screens and their buttons. What units do once on a mission, and the meaning of each setting, are explained in volume 2: air missions in chapter 2 (section 2.3), naval missions in section 3.6, land missions in section 4.2, rules of engagement and weapon employment in chapter 6. Volume 3 (chapter 6) describes the doctrines of the opposing AI.
+The keys are those of the default key set; appendix A also gives those of the “Original STORM” set. The chapter describes the screens and their buttons. What units do once on a mission, and the meaning of each setting, are explained in volume 2: air missions in chapter 2 (section 2.3), naval missions in sections 3.5.8 and 3.6, land missions in section 4.2, rules of engagement and weapon employment in chapter 6. Volume 3 (chapter 6) describes the doctrines of the opposing AI.
 
 ## 9.1 The Missions and objectives window
 
@@ -19,7 +19,7 @@ The window bears the title **Missions and objectives**, followed by the current 
 
 ### 9.1.1 Creating a mission
 
-The **New mission** part offers sixteen types, one button each. The lit button is the type chosen.
+The **New mission** part offers twenty-one types, one button each. The lit button is the type chosen.
 
 | Button | Domain | What creation requires |
 |---|---|---|
@@ -30,9 +30,14 @@ The **New mission** part offers sixteen types, one button each. The lit button i
 | escort | air | the mission to escort, no zone |
 | airborne early warning | air | altitude, then a zone |
 | air-to-air refuelling | air | altitude, then a zone |
+| electronic support | air | altitude, station (zone or axis), optional speed and times, then a zone or an axis |
 | reconnaissance | all | a zone |
 | surface patrol | sea | a zone |
 | anti-submarine patrol | sea | a zone |
+| mine laying | sea | number of mines and spacing, then a zone |
+| mine hunting | sea | a zone |
+| mine sweeping | sea | a zone |
+| convoy | sea | speed and loss threshold, then a gathering point and a destination |
 | attack | land | a zone |
 | defence | land | a zone |
 | delaying action | land | a zone, then a fallback point |
@@ -42,20 +47,24 @@ The **New mission** part offers sixteen types, one button each. The lit button i
 
 Depending on the type, rows are added under the buttons:
 
-- **Altitude**, for air types with a zone: five buttons, **150 m**, **1,000 m**, **3,000 m**, **6,000 m** (default choice) and **9,000 m**. Choosing **airborne early warning** lights 9,000 m by itself. For a **strike**, if you leave 6,000 m, the mission is created at 300 m; any other button chosen is applied as it is.
+- **Altitude**, for air types with a zone: five buttons, **150 m**, **1,000 m**, **3,000 m**, **6,000 m** (default choice) and **9,000 m**. Choosing **airborne early warning** or **electronic support** lights 9,000 m by itself. A **strike** has six buttons, with **300 m** in addition, lit by itself when you choose this type. The altitude lit is the one given to the mission.
 - **Targets**, for a strike: two boxes, **surface** and **land**, ticked by default.
+- For an **electronic support**: **Station**, two buttons **Zone** (default) and **Axis**; **Speed (kt)**, empty for the patrol speed; **Jammers on in (min)** and **End in (min)**, counted from now and empty by default. Without a start time, the jammers go on when a linked mission is under way, else as soon as the aircraft are on station; without an end, the mission ends with its linked missions or when cancelled (volume 2, 2.3.2).
+- For a **mine laying**: **Mines**, from 1 to 500 (20 by default), and **Spacing (m)**, from 50 to 2,000 (150 by default).
+- For a **convoy**: **Speed (kt)**, from 1 to 40 (10 by default), and **Loss threshold (%)**, from 0 to 100 (50 by default): the convoy fails once more than this share of its ships is lost.
+- For the four naval types of mine laying, mine clearance and convoy, a row recalls what the units assigned do (volume 2, 3.5.8 and 3.6.4).
 - **assign the selection to it (n)**: box ticked by default; in brackets, the number of units of your side selected. When ticked, it assigns these units to the mission as soon as it is created.
 
 The action button depends on the type:
 
-- **Draw the zone on the map**, for all types with a zone. The cursor becomes a cross and a message reminds you of the gesture: **press at the centre** of the zone, **drag** to set its radius (displayed while dragging, “Radius 35 km”), **release**. A simple click gives a zone with a 20 km radius. **Escape** abandons the drawing. For a **delaying action**, a second message then asks you to **click the fallback point**. For a **screen**, the gesture draws a line: **press** at one end, **release** at the other (a simple click gives a 10 km line to the east), then **click the fallback point**. Two boxes come before the drawing: **Depth (m)**, 2,000 by default, and **Fall-back ratio**, 3 by default.
+- **Draw the zone on the map**, for all types with a zone. The cursor becomes a cross and a message reminds you of the gesture: **press at the centre** of the zone, **drag** to set its radius (displayed while dragging, “Radius 35 km”), **release**. A simple click gives a zone with a 20 km radius. **Escape** abandons the drawing. For a **delaying action**, a second message then asks you to **click the fallback point**. For a **convoy**, the centre of the zone is the gathering point; a second message then asks you to **click the destination**. For an **electronic support** with the **Axis** station, click the points of the axis and end with a double click: the first and last points are the ends of the racetrack. For a **screen**, the gesture draws a line: **press** at one end, **release** at the other (a simple click gives a 10 km line to the east), then **click the fallback point**. Two boxes come before the drawing: **Depth (m)**, 2,000 by default, and **Fall-back ratio**, 3 by default.
 - **Create the fire support**, for a fire support. The **Mission supported** row offers your side's active or waiting missions, other fire supports excepted.
 - **Create the escort**, for an escort. The **Escorted mission** row offers the list of your side's active air missions; if there are none, the button is greyed out and the window says so.
 - **Create the resupply**, for a resupply: the window shows a **From … to …** form (two lists of your air bases), the ammunition stock of the departure base with a quantity box per weapon, and the **Rotations until cancelled** box. The button stays greyed out as long as no quantity is entered, or beyond four weapons. At least two air bases of your side are required; chapter 11 describes this form.
 
 The message area confirms the creation. The mission receives a short name made of a code and a number, for example **CAP-1** for a combat air patrol.
 
-The window is not the only way to create a mission: the radial menu, on a point of the map, offers **New mission here**, which creates a mission with a 20 km radius centred on that point and assigns the selection to it (section 6.3.3).
+The window is not the only way to create a mission: the radial menu, on a point of the map, offers **New mission here**, which creates a mission with a 20 km radius centred on that point and assigns the selection to it (section 6.3.3). Its list offers fourteen types: combat air patrol, fighter sweep, strike, airborne early warning, air-to-air refuelling, electronic support, reconnaissance, surface patrol, anti-submarine patrol, mine laying, mine hunting, mine sweeping, attack and defence. The settings take their default value. The other types (suppression of air defences, escort, delaying action, screen, fire support, convoy, resupply) are created only in the window.
 
 #### Screen and fire support
 

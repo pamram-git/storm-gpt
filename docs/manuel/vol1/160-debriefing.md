@@ -190,7 +190,7 @@ Un saut en arrière est presque immédiat. Un saut loin en avant demande de reca
 
 ### 16.7.2 Les regards
 
-- **Arès (vérité)** montre toutes les unités des deux camps et toutes les munitions, comme le mode Arès (chapitre 10).
+- **Arès (vérité)** montre toutes les unités des deux camps et toutes les munitions, comme le mode Ares (chapitre 10).
 - **Vue du camp bleu** et **Vue du camp rouge** montrent ce que ce camp voyait à cet instant : ses propres unités, ses contacts tels que ses capteurs les tenaient, ses munitions et celles qu'il détectait.
 
 Comparer la vue de l'adversaire à la vérité est la meilleure façon de savoir quand vous avez été détecté, et ce que l'adversaire ignorait.

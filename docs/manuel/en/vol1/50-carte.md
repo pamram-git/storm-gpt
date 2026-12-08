@@ -36,7 +36,7 @@ From the start of a simulation, store two or three views: the whole theatre, you
 
 ### 5.1.3 Centring the map from a window
 
-Several windows centre the map for you: a double click in the order of battle (section 5.9), a click on a row of the Contacts window (chapter 7), the **Go to** button of an automatic stop inset (chapter 4).
+Several windows centre the map for you: a double click in the order of battle (section 5.9), a click on a row of the Contacts window (chapter 7) or of the engagement log (chapter 8), the **Go to** button of an automatic stop inset (chapter 4).
 
 ### 5.1.4 Querying a point on the map
 

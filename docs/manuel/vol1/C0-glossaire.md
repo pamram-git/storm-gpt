@@ -114,7 +114,9 @@ Ce glossaire définit les termes que vous rencontrez à l'écran et dans ce volu
 
 **GNSS** — Navigation par satellite (GPS, Galileo, GLONASS). La fiche d'unité en donne la qualité ; la couche **Brouillage (GNSS et satellites)** montre les zones dégradées. Chapitre 14 ; volume 2, section 8.3.
 
-**Groupe** — Plusieurs unités sélectionnées ensemble. Un groupe peut être retenu sous un chiffre (**Ctrl** + 1 à 9). Section 6.1.
+**Graine** — Nombre dont dépend tout le hasard d'une simulation : même graine et mêmes ordres donnent la même simulation. Elle se saisit sur l'écran d'accueil. Section 16.8.
+
+**Groupe** — Plusieurs unités sélectionnées ensemble. Un groupe peut être retenu sous un chiffre (**Ctrl** + 1 à 9). Section 6.1. Désigne aussi un groupe formé en cours de simulation, commandé comme une formation. Section 6.8.3.
 
 **Groupe date-heure** — Heure de la simulation écrite à la manière militaire : jour, heure et minutes, lettre du fuseau, mois et année, par exemple `151043Z FEB 27`. Section 3.3.
 
@@ -190,6 +192,8 @@ Ce glossaire définit les termes que vous rencontrez à l'écran et dans ce volu
 
 **Point de route** — Point d'un plan de vol. Il se déplace par glisser, s'insère par un clic sur une branche et se supprime par un clic droit. Section 6.5.2.
 
+**Posture** — Jugement que vous portez sur un contact (hostile, neutre, ami supposé, à ignorer) ; il remplace sa classification pour le tir automatique de vos unités. Volume 2, 6.1.9.
+
 #### R
 
 **Raisonnement de l'unité** — Fenêtre (**Shift+F10**) qui explique pourquoi l'unité sélectionnée agit comme elle le fait. Chapitre 9.
@@ -203,6 +207,8 @@ Ce glossaire définit les termes que vous rencontrez à l'écran et dans ce volu
 **Règle** — Outil de mesure (**R**, ou **Affichage › Règle, compas et distance**) : distance et cap entre des points de la carte. Section 5.7.
 
 **Règles d'engagement (ROE)** — Conditions dans lesquelles une unité peut ouvrir le feu de sa propre initiative : armes libres, restreintes ou tenues. Elles se règlent par milieu de contact. Chapitre 8 ; volume 2, chapitre 6.
+
+**Rejeu** — Nouvelle lecture de la simulation sur la carte, depuis son début, avec le regard de l'arbitre ou celui d'un camp. Section 16.7.
 
 **Relèvement** — Direction d'un contact vu depuis un capteur. Un contact connu par son seul relèvement apparaît sur la carte sous forme de ligne, sans position. Chapitre 7.
 
@@ -245,5 +251,7 @@ Ce glossaire définit les termes que vous rencontrez à l'écran et dans ce volu
 **Vue retenue** — Cadrage de la carte (centre, zoom, orientation, inclinaison) mémorisé sous un chiffre du pavé numérique. Section 5.1.2.
 
 #### Z
+
+**Zone d'engagement** — Portion de la carte où une règle d'engagement de votre camp vaut pour les contacts qui s'y trouvent. Volume 2, 6.1.8.
 
 **Zulu** — Heure universelle (UTC), notée Z dans le groupe date-heure. Les options proposent aussi l'heure locale. Sections 3.3 et 17.5.

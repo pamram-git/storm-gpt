@@ -1,6 +1,6 @@
 # Annexe A. Référence alphabétique des clés
 
-Cette annexe liste toutes les clés que le chargeur accepte dans un fichier de scénario : 274 clés, réparties en 40 tables et sous-tables. Une clé absente de cette liste est refusée au chargement (4.3.1).
+Cette annexe liste toutes les clés que le chargeur accepte dans un fichier de scénario : 321 clés, réparties en 46 tables et sous-tables. Une clé absente de cette liste est refusée au chargement (4.3.1).
 
 ## A.1 Comment lire cette annexe
 
@@ -31,7 +31,8 @@ Les clés sont rangées par ordre alphabétique ; une même clé qui existe dans
 | `[[command]]` | tableau | 5.8 | | `[[geopolitics.side]]` | sous-tableau | 11.4.2 |
 | `[[ai]]`, `[[ai.intel]]` | tableau | 8.1, 8.2 | | `[[geopolitics.event]]` | sous-tableau | 9.1 |
 | `[[objective]]` | tableau | 10.2 | | `[[weapon_doctrine]]`, `[[air_tactics]]` | tableau | 7.1, 7.2 |
-| `[[event]]`, `[[event.condition]]` | tableau | 9.5 | | | | |
+| `[[event]]`, `[[event.condition]]` | tableau | 9.5 | | `[event.trigger]`, `[event.message]`, `[event.roe]` | sous-table | 9.5 |
+| `[[roe_zone]]` | tableau | 7.7 | | | | |
 | `[objective.zone]` | sous-table | 6.2.3 | | `[[air_logistics]]`, `[[sub_reflex]]` | tableau | 7.3, 7.4 |
 
 ## A.3 Les clés de A à Z
@@ -42,10 +43,12 @@ Les clés sont rangées par ordre alphabétique ; une même clé qui existe dans
 |---|---|---|---|---|---|---|
 | `aar` | `[[air_logistics]]` | booléen | — | `true` | ravitaillement en vol | 7.3 |
 | `above` | `[[geopolitics.event]]` | nombre 0–100 | points | — | seuil haut | 9.1 |
+| `activate` | `[[event]]` | liste de noms | — | — | action : missions activées | 9.5.2 |
 | `add` | `[[geopolitics.side]]` | liste de codes ISO | — | — | pays ajoutés au territoire | 11.4.2 |
 | `add` | `[[space.side]]` | liste de clés | `dbs:satellite:` | — | systèmes donnés au camp | 11.2.1 |
 | `after` | `[[mission]]` | chaîne | — | — | mission attendue | 6.2 |
 | `after_delay_min` | `[[mission]]` | nombre | min → s | 0 | délai après la condition | 6.2 |
+| `after_min` | `[event.trigger]`, `[[event.condition]]` | nombre | min → s | — | `time` : minutes après le début | 9.5.1 |
 | `after_on` | `[[mission]]` | chaîne | — | `done` | condition : `done`, `failed`, `ended` | 6.2 |
 | `ahead_km` | `[[weather.front]]` | nombre | km → m | selon le type | bande devant la ligne | 11.1.3 |
 | `alt` | `[[mission]]` | nombre | m | 6 000 | altitude des missions aériennes (aussi `alt_m`, pas les deux) | 6.2 |
@@ -56,12 +59,14 @@ Les clés sont rangées par ordre alphabétique ; une même clé qui existe dans
 | `area` | `[geopolitics]` | [ouest, sud, est, nord] | ° → rad | cadre des unités élargi | cadre des territoires (forme ancienne ; préférer `bounds`) | 11.4 |
 | `area` | `[space]` | [lat, lon] | ° → rad | centre des unités | point de référence des passages | 11.2 |
 | `at` | `[end]` | chaîne UTC | `AAAA-MM-JJTHH:MM:SSZ` | — | heure de fin | 10.4 |
+| `at` | `[event.trigger]`, `[[event.condition]]` | chaîne UTC | `AAAA-MM-JJTHH:MM:SSZ` | — | `time` : heure | 9.5.1 |
 | `at_h` | `[[geopolitics.event]]` | nombre | h → s | — | déclencheur : heure | 9.1 |
 | `at_min` | `[[weather.front.step]]` | nombre | min → s | obligatoire | heure de l'étape après le début | 11.1.4 |
 | `at_min` | `[[weather.zone.step]]` | nombre | min → s | obligatoire | heure de l'étape après le début | 11.1.4 |
 | `attrition_domains` | `[end]` | liste | — | toutes les unités | milieux comptés pour les pertes | 10.4 |
 | `attrition_pct` | `[end]` | nombre | % → fraction | — | fin sur pertes | 10.4 |
 | `auto_loadout` | `[[mission]]` | booléen | — | réglage du camp | configuration automatique | 6.2 |
+| `axis` | `[[mission]]` | deux points [lat, lon] | ° → rad | — | soutien électronique : axe de l'hippodrome, à la place de `zone` (10 km au moins) | 6.3.4 |
 
 ### B
 
@@ -77,12 +82,15 @@ Les clés sont rangées par ordre alphabétique ; une même clé qui existe dans
 
 | Clé | Table | Type | Unité (fichier → moteur) | Défaut | Rôle | § |
 |---|---|---|---|---|---|---|
+| `cancel` | `[[event]]` | liste de noms | — | — | action : missions annulées | 9.5.2 |
 | `cancel_with` | `[[mission]]` | chaîne | — | — | annulation liée | 6.2 |
 | `cell_km` | `[[weather.front]]` | nombre | km → m | 25 | taille des cellules d'averses | 11.1.3 |
 | `cell_km` | `[[weather.zone]]` | nombre | km → m | 25 | taille des cellules d'averses | 11.1.2 |
 | `center` | `[[space.gnss_zone]]` | [lat, lon] | ° → rad | obligatoire | centre | 11.3.1 |
 | `center` | `[[space.satcom_zone]]` | [lat, lon] | ° → rad | obligatoire | centre | 11.3.2 |
 | `change` | `[[geopolitics.event]]` | table de jauges | points | — | effet : variation des jauges | 9.1 |
+| `channel` | `[[mission]]` | liste de [lat, lon] | ° → rad | — | déminage : ligne médiane du chenal (2 points au moins), à la place de `zone` | 6.6.2 |
+| `channel_width_m` | `[[mission]]` | nombre | m | obligatoire avec `channel` | déminage : largeur du chenal (100 à 20 000) | 6.6.2 |
 | `cloud_base_m` | `[weather]` | nombre | m | 3 000 | base des nuages | 11.1.1 |
 | `cloud_base_m` | `[[weather.front.step]]` | nombre | m | étape précédente | base des nuages | 11.1.4 |
 | `cloud_base_m` | `[[weather.zone.step]]` | nombre | m | étape précédente | base des nuages | 11.1.4 |
@@ -93,11 +101,14 @@ Les clés sont rangées par ordre alphabétique ; une même clé qui existe dans
 | `cloud_top_m` | `[[weather.front.step]]` | nombre | m | étape précédente | sommet des nuages | 11.1.4 |
 | `cloud_top_m` | `[[weather.zone.step]]` | nombre | m | étape précédente | sommet des nuages | 11.1.4 |
 | `cohesion` | `[[geopolitics.side]]` | nombre 0–100 | points | 70 | cohésion au départ | 11.4.2 |
+| `condition` | `[[event]]` | tableau | — | aucune | conditions supplémentaires (`[[event.condition]]`) | 9.5.1 |
 | `continuous` | `[[mission]]` | booléen | — | réglage du camp | patrouille continue | 6.2 |
 | `coord` | `[[mission]]` | chaîne | — | — | groupe de coordination | 6.2 |
 | `count` | `[[ai.intel]]` | entier | — | 1 | unités estimées | 8.2 |
 | `count` | `[[base.stock]]` | entier | — | obligatoire | nombre | 5.5 |
+| `count` | `[event.trigger]`, `[[event.condition]]` | entier | — | toutes (`units_lost`), 1 (autres) | nombre d'unités perdues ou présentes | 9.5.1 |
 | `count` | `[[minefield]]` | entier | — | obligatoire | nombre de mines | 7.5 |
+| `count` | `[[mission]]` | entier | — | obligatoire (minage) | minage : nombre de mines (1 à 10 000 ; aussi `mines`) | 6.6.1 |
 | `count` | `[[mission.load]]` | entier | — | obligatoire | nombre | 6.5 |
 | `count` | `[[unit]]` | entier | — | 1 | nombre d'unités identiques | 5.2 |
 | `count` | `[[unit.stock]]` | entier | — | obligatoire | nombre | 5.2.7 |
@@ -116,13 +127,15 @@ Les clés sont rangées par ordre alphabétique ; une même clé qui existe dans
 | `delay_min` | `[[unit]]` | nombre | min → s | 0 | délai avant les ordres de départ | 5.2 |
 | `delays` | `[[command]]` | chaîne | — | `none` | délais d'ordres : `none`, `simplified`, `realistic` | 5.8 |
 | `depth` | `[[sub_reflex]]` | booléen | — | obligatoire | réflexe d'immersion actif ou non | 7.4 |
-| `depth_m` | `[[unit]]` | nombre | m | 50 | immersion d'un sous-marin | 5.2 |
 | `depth_m` | `[[mission]]` | nombre | m | 2 000 | couverture : profondeur surveillée de part et d'autre de la ligne (0 à 20 000) | 6.2 |
+| `depth_m` | `[[unit]]` | nombre | m | 50 | immersion d'un sous-marin | 5.2 |
 | `description` | `[scenario]` | chaîne | — | vide | situation affichée à l'accueil et au briefing | 4.4 |
+| `destination` | `[[mission]]` | point `{ lat, lon }` | ° → rad | obligatoire (convoi) | convoi : destination | 6.6.3 |
 | `difficulty` | `[[ai]]` | chaîne | — | `veteran` | `recrue`, `veteran`, `expert` | 8.1 |
 | `doctrine` | `[[ai]]` | chaîne | — | obligatoire | `otan` ou `russie` | 8.1 |
 | `domain` | `[[ai.intel]]` | chaîne | — | obligatoire | `air`, `surface`, `sous-marin`, `terre` | 8.2 |
 | `domain` | `[[weapon_doctrine]]` | chaîne | — | obligatoire | `air`, `surface`, `land` (`terre`, `sol`), `subsurface` (`sous-marin`) | 7.1 |
+| `domains` | `[event.trigger]`, `[[event.condition]]` | liste | — | tous les milieux | `side_losses`, `zone_entered` : milieux comptés | 9.5.1 |
 | `domains` | `[[mission]]` | liste | — | surface et terre | frappe : milieux visés | 6.2 |
 | `domains` | `[[objective]]` | liste | — | tous les milieux | « interdire » : milieux | 10.2 |
 | `drift_kt` | `[[weather.front]]` | nombre | kt → m/s | — | vitesse de déplacement (avec `drift_to`) | 11.1.3 |
@@ -140,10 +153,14 @@ Les clés sont rangées par ordre alphabétique ; une même clé qui existe dans
 | `emcon` | `[[air_tactics]]` | booléen | — | `true` | silence par menace | 7.2 |
 | `emcon` | `[[formation]]` | chaîne | — | — | émissions des véhicules | 5.3 |
 | `emcon` | `[[unit]]` | chaîne | — | selon le type | émissions : `silence`, `navigation`, `radars`, `actif` | 5.2 |
+| `en` | `[event.message]` | chaîne | — | texte `fr` | message en anglais | 9.5 |
 | `enabled` | `[geopolitics]` | booléen | — | — | `false` : géopolitique désactivée | 11.4 |
 | `enabled` | `[space]` | booléen | — | selon les Options | `false` : pas d'espace | 11.2 |
+| `end` | `[[event]]` | chaîne | — | — | action : fin (`blue`, `red`, `draw`) | 9.5.2 |
 | `end` | `[[geopolitics.event]]` | chaîne | — | — | effet : fin (`blue`, `red`, `draw`) | 9.1 |
+| `end_min` | `[[mission]]` | nombre | min → s | — | soutien électronique : fin de la mission, après le début | 6.3.4 |
 | `error_km` | `[[ai.intel]]` | nombre | km → m | 10 | incertitude | 8.2 |
+| `escorts` | `[[mission]]` | liste de noms | — | navires armés sans cargaison | convoi : escorteurs, à citer aussi dans `units` | 6.6.3 |
 | `event` | `[geopolitics]` | tableau | — | — | événements (9.1) | 11.4 |
 
 ### F
@@ -153,6 +170,7 @@ Les clés sont rangées par ordre alphabétique ; une même clé qui existe dans
 | `fallback` | `[[mission]]` | zone | — | — | freinage, couverture : zone de repli | 6.2 |
 | `flight_size` | `[[mission]]` | entier 0–255 | avions | 0 | taille des patrouilles | 6.2 |
 | `formation` | `[[formation]]` | chaîne | clé `dbs:formation:` | obligatoire | formation de la base | 5.3 |
+| `fr` | `[event.message]` | chaîne | — | texte `en` | message en français | 9.5 |
 | `from` | `[[mission]]` | chaîne | — | — | ravitaillement : base de départ | 6.2 |
 | `front` | `[weather]` | tableau | — | — | fronts météo (11.1.3) | 11.1.1 |
 
@@ -212,10 +230,11 @@ Les clés sont rangées par ordre alphabétique ; une même clé qui existe dans
 | `lead` | `[[mission]]` | chaîne | — | — | escorte : mission escortée (écrite avant) | 6.2 |
 | `legitimacy` | `[[geopolitics.side]]` | nombre 0–100 | points | 60 | légitimité au départ | 11.4.2 |
 | `legitimacy_min` | `[geopolitics]` | nombre 0–100 | points | 40 | seuil de légitimité | 11.4 |
+| `level` | `[event.roe]` | chaîne | — | obligatoire | `libres`, `restreintes`, `tenues` | 9.5 |
 | `level` | `[[geopolitics.side]]` | entier ou chaîne | niveau 1–4 | `crise` | niveau autorisé au départ | 11.4.2 |
 | `level_at_least` | `[[geopolitics.event]]` | entier ou chaîne | niveau 1–4 | — | déclencheur : niveau autorisé | 9.1 |
-| `line` | `[[weather.front]]` | liste de [lat, lon] | ° | obligatoire | ligne du front, 2 points au moins | 11.1.3 |
 | `line` | `[[mission]]` | deux points [lat, lon] | ° → rad | obligatoire (couverture) | couverture : ligne tenue (0,2 à 100 km) | 6.2 |
+| `line` | `[[weather.front]]` | liste de [lat, lon] | ° | obligatoire | ligne du front, 2 points au moins | 11.1.3 |
 | `load` | `[[mission]]` | liste de `{ weapon, count }` | — | — | ravitaillement : chargement par rotation | 6.2 |
 | `loadout` | `[[air_logistics]]` | booléen | — | `true` | configuration automatique | 7.3 |
 | `loadout` | `[[mission]]` | chaîne | — | — | configuration publiée imposée | 6.2 |
@@ -229,12 +248,14 @@ Les clés sont rangées par ordre alphabétique ; une même clé qui existe dans
 | `lon` | `[mission.zone]` | nombre | ° → rad | 0 | longitude du centre | 6.2.3 |
 | `lon` | `[objective.zone]` | nombre | ° → rad | 0 | longitude du centre | 6.2.3 |
 | `lon` | `[[unit]]` | nombre | ° → rad | — | longitude de départ | 5.2 |
+| `loss_pct` | `[[mission]]` | entier | % | 50 | convoi : seuil de pertes (0 à 100) | 6.6.3 |
 
 ### M
 
 | Clé | Table | Type | Unité (fichier → moteur) | Défaut | Rôle | § |
 |---|---|---|---|---|---|---|
 | `members` | `[[battery]]` | liste de noms | — | obligatoire | lanceurs et radars | 5.7 |
+| `message` | `[[event]]` | table `{ en, fr }` | — | — | action : message au joueur | 9.5.2 |
 | `message` | `[[geopolitics.event]]` | chaîne | — | — | effet : message au journal | 9.1 |
 | `min_launch` | `[[mission]]` | entier 0–255 | avions | 0 | seuil de départ | 6.2 |
 | `moored_depth_m` | `[[minefield]]` | nombre 2–50 | m | mine de fond | mine à orin : profondeur du coffre | 7.5 |
@@ -246,10 +267,12 @@ Les clés sont rangées par ordre alphabétique ; une même clé qui existe dans
 | `name` | `[[base]]` | chaîne | — | obligatoire | nom de la base | 5.5 |
 | `name` | `[[battery]]` | chaîne | — | obligatoire | nom de la batterie | 5.7 |
 | `name` | `[[coord_group]]` | chaîne | — | obligatoire | nom du groupe | 6.7.2 |
+| `name` | `[[event]]` | chaîne | — | obligatoire | nom, unique dans le fichier | 9.5 |
 | `name` | `[[formation]]` | chaîne | — | obligatoire | nom ; véhicules « nom 01 … » | 5.3 |
 | `name` | `[[geopolitics.event]]` | chaîne | — | obligatoire | nom | 9.1 |
 | `name` | `[[mission]]` | chaîne | — | obligatoire | nom | 6.2 |
 | `name` | `[[objective]]` | chaîne | — | obligatoire | nom | 10.2 |
+| `name` | `[[roe_zone]]` | chaîne | — | — | nom affiché sur la carte et dans la fenêtre « Doctrine et ROE » | 7.7 |
 | `name` | `[[route]]` | chaîne | — | obligatoire | nom de l'itinéraire | 5.6 |
 | `name` | `[scenario]` | chaîne | — | obligatoire | nom du scénario | 4.4 |
 | `name` | `[[space.gnss_zone]]` | chaîne | — | obligatoire | nom | 11.3.1 |
@@ -265,10 +288,12 @@ Les clés sont rangées par ordre alphabétique ; une même clé qui existe dans
 
 | Clé | Table | Type | Unité (fichier → moteur) | Défaut | Rôle | § |
 |---|---|---|---|---|---|---|
+| `objective` | `[event.trigger]`, `[[event.condition]]` | chaîne | — | — | `objective` : nom de l'objectif | 9.5.1 |
 | `objective` | `[[mission]]` | chaîne | — | — | objectif du camp auquel la mission concourt | 6.7.3 |
 | `objectives` | `[end]` | chaîne | — | — | fin sur objectifs tranchés : `blue`, `red`, `any`, `both` | 10.4 |
 | `on_objective` | `[[mission]]` | chaîne | — | `continue` | `continue` ou `stop` une fois l'objectif tranché | 6.7.3 |
 | `opinion` | `[[geopolitics.side]]` | nombre 0–100 | points | 60 | opinion au départ | 11.4.2 |
+| `outcome` | `[event.trigger]`, `[[event.condition]]` | chaîne | — | `decided` | `objective` : `achieved`, `failed` ou `decided` | 9.5.1 |
 | `own_risk` | `[[minefield]]` | booléen | — | `false` | danger pour le propre camp | 7.5 |
 
 ### P
@@ -317,6 +342,7 @@ Les clés sont rangées par ordre alphabétique ; une même clé qui existe dans
 | `ratio` | `[[mission]]` | nombre | — | 3 | couverture : contacts terrestres ennemis par unité qui déclenchent le repli (0,5 à 20) | 6.2 |
 | `reflexes` | `[[command]]` | booléen | — | `true` | réflexes tactiques du camp | 5.8 |
 | `refuel` | `[[mission]]` | booléen | — | réglage du camp | ravitaillement en vol | 6.2 |
+| `reinforce` | `[[event]]` | liste de noms | — | — | action : renforts (lignes d'unités, formations ou unités) | 9.5.2 |
 | `reinforce` | `[[geopolitics.event]]` | liste de noms | — | — | effet : renforts | 9.1 |
 | `relief` | `[[air_logistics]]` | booléen | — | `false` | patrouille continue | 7.3 |
 | `relief_pool` | `[[air_logistics]]` | booléen | — | `false` | relève par la base | 7.3 |
@@ -325,10 +351,13 @@ Les clés sont rangées par ordre alphabétique ; une même clé qui existe dans
 | `remove` | `[[space.side]]` | liste de clés | `dbs:satellite:` | — | systèmes retirés au camp | 11.2.1 |
 | `repeat` | `[[mission]]` | booléen | — | `false` | ravitaillement : rotations jusqu'à annulation | 6.2 |
 | `replace` | `[[formation]]` | liste de couples de chaînes | noms de la base | — | véhicules remplacés | 5.3 |
+| `roe` | `[[event]]` | table `{ side, level }` | — | — | action : règles d'engagement d'un camp | 9.5.2 |
 | `roe` | `[[formation]]` | chaîne | — | — | règles d'engagement des véhicules | 5.3 |
+| `roe` | `[[roe_zone]]` | chaîne | — | obligatoire | règle dans la zone : `libres`, `restreintes`, `tenues` | 7.7 |
 | `roe` | `[space]` | table de camps | — | `interdites` | armes spatiales : `interdites`, `reversibles`, `tout` | 11.2 |
 | `roe` | `[[unit]]` | chaîne | — | celles du camp | règles d'engagement : `libres`, `restreintes`, `tenues` | 5.2 |
 | `rounds` | `[[weapon_doctrine]]` | entier 1–8 | munitions | 2, 4, 1, 1 selon le milieu | munitions par cible | 7.1 |
+| `route` | `[[mission]]` | liste de [lat, lon] | ° → rad | aucun | convoi : points de l'itinéraire | 6.6.3 |
 | `route` | `[[unit]]` | chaîne | — | — | itinéraire suivi une fois | 5.2 |
 
 ### S
@@ -349,6 +378,8 @@ Les clés sont rangées par ordre alphabétique ; une même clé qui existe dans
 | `side` | `[[air_tactics]]` | chaîne | — | obligatoire | camp | 7.2 |
 | `side` | `[[command]]` | chaîne | — | obligatoire | camp | 5.8 |
 | `side` | `[[coord_group]]` | chaîne | — | obligatoire | camp | 6.7.2 |
+| `side` | `[event.roe]` | chaîne | — | obligatoire | camp | 9.5 |
+| `side` | `[event.trigger]`, `[[event.condition]]` | chaîne | — | — | camp (`side_losses`, `zone_entered`, `objective`) | 9.5.1 |
 | `side` | `[[formation]]` | chaîne | — | obligatoire | `blue` (`bleu`) ou `red` (`rouge`) | 5.3 |
 | `side` | `[geopolitics]` | tableau | — | — | camps (11.4.2) | 11.4 |
 | `side` | `[[geopolitics.event]]` | chaîne | — | — | camp des conditions et effets | 9.1 |
@@ -358,23 +389,29 @@ Les clés sont rangées par ordre alphabétique ; une même clé qui existe dans
 | `side` | `[[mission]]` | chaîne | — | obligatoire | camp | 6.2 |
 | `side` | `[[objective]]` | chaîne | — | obligatoire | camp | 10.2 |
 | `side` | `[[planned_target]]` | chaîne | — | obligatoire | camp qui connaît les cibles | 5.9 |
+| `side` | `[[roe_zone]]` | chaîne | — | obligatoire | camp qui applique la règle | 7.7 |
 | `side` | `[space]` | tableau | — | — | satellites ajoutés ou retirés | 11.2 |
 | `side` | `[[space.side]]` | chaîne | — | obligatoire | camp | 11.2.1 |
 | `side` | `[[sub_reflex]]` | chaîne | — | obligatoire | camp | 7.4 |
 | `side` | `[[unit]]` | chaîne | — | obligatoire | `blue` (`bleu`) ou `red` (`rouge`) | 5.2 |
 | `side` | `[[weapon_doctrine]]` | chaîne | — | obligatoire | camp | 7.1 |
+| `spacing_m` | `[[mission]]` | nombre | m | 150 | minage : espacement des mines (50 à 2 000) | 6.6.1 |
 | `speed_kt` | `[[formation]]` | nombre | kt → m/s | 15 m/s vers `goto` | vitesse | 5.3 |
+| `speed_kt` | `[[mission]]` | nombre | kt → m/s | 10 (convoi), vitesse de patrouille (soutien électronique) | convoi : vitesse commune (1 à 40) ; soutien électronique : vitesse sur l'hippodrome | 6.3.4, 6.6.3 |
 | `speed_kt` | `[[mission.waypoints]]` | nombre | kt → m/s | 250 m/s, ou patrouille | vitesse de la branche | 6.4 |
 | `speed_kt` | `[[unit]]` | nombre | kt → m/s | selon le type | vitesse ordonnée | 5.2 |
 | `spoof_km` | `[[space.gnss_zone]]` | nombre | km → m | 0 | décalage de leurrage | 11.3.1 |
 | `starlink` | `[space]` | booléen | — | `false` | Starlink bleu seulement | 11.2 |
+| `start` | `[[mission]]` | point `{ lat, lon }` | ° → rad | obligatoire (convoi) | convoi : point de rassemblement | 6.6.3 |
 | `start` | `[scenario]` | chaîne UTC | `AAAA-MM-JJTHH:MM:SSZ` | obligatoire | début de l'horloge simulée | 4.4 |
+| `start_min` | `[[mission]]` | nombre | min → s | — | soutien électronique : mise en marche des brouilleurs, après le début | 6.3.4 |
 | `step` | `[[weather.front]]` | tableau | — | aucune étape : conditions du théâtre | étapes datées (11.1.4) | 11.1.3 |
 | `step` | `[[weather.zone]]` | tableau | — | aucune étape : conditions du théâtre | étapes datées (11.1.4) | 11.1.2 |
 | `stock` | `[[base]]` | liste de `{ weapon, count }` | — | aucun | munitions en stock | 5.5 |
 | `stock` | `[[unit]]` | liste de `{ weapon, count }` | — | — | magasin d'un porte-avions | 5.2 |
 | `stores` | `[[unit]]` | liste de `{ weapon, count }` | — | dotation de la base | emports choisis | 5.2 |
 | `supported` | `[[mission]]` | chaîne | — | obligatoire (soutien) | soutien : mission soutenue (écrite avant, même camp) | 6.2 |
+| `sweep` | `[[mission]]` | booléen | — | `false` | déminage : dragage au lieu de la chasse | 6.6.2 |
 
 ### T
 
@@ -388,6 +425,8 @@ Les clés sont rangées par ordre alphabétique ; une même clé qui existe dans
 | `to` | `[[mission]]` | chaîne | — | — | ravitaillement : base d'arrivée | 6.2 |
 | `tot_min` | `[[coord_group]]` | nombre | min → s | obligatoire | heure sur l'objectif | 6.7.2 |
 | `tot_min` | `[[mission]]` | nombre | min → s | — | heure sur l'objectif (frappe, suppression) | 6.2 |
+| `trigger` | `[[event]]` | table | — | obligatoire | déclencheur (`[event.trigger]`) | 9.5.1 |
+| `type` | `[event.trigger]`, `[[event.condition]]` | chaîne | — | obligatoire | `time`, `units_lost`, `side_losses`, `zone_entered`, `objective` | 9.5.1 |
 
 ### U
 
@@ -396,6 +435,7 @@ Les clés sont rangées par ordre alphabétique ; une même clé qui existe dans
 | `unit` | `[[air_tactics]]` | chaîne | — | tout le camp | aéronef du camp | 7.2 |
 | `unit` | `[[sub_reflex]]` | chaîne | — | tout le camp | sous-marin du camp | 7.4 |
 | `unit` | `[[weapon_doctrine]]` | chaîne | — | tout le camp | unité du camp | 7.1 |
+| `units` | `[event.trigger]`, `[[event.condition]]` | liste de noms | — | — | `units_lost` : unités, formations ou lignes d'unités | 9.5.1 |
 | `units` | `[[mission]]` | liste de noms | — | aucune | unités affectées | 6.2 |
 | `units` | `[[objective]]` | liste de noms | — | vide | « protéger » : unités | 10.2 |
 | `units` | `[[planned_target]]` | liste de noms | — | obligatoire | unités adverses connues | 5.9 |
@@ -432,6 +472,8 @@ Les clés sont rangées par ordre alphabétique ; une même clé qui existe dans
 
 | Clé | Table | Type | Unité (fichier → moteur) | Défaut | Rôle | § |
 |---|---|---|---|---|---|---|
+| `zone` | `[event.trigger]`, `[[event.condition]]` | zone | — | — | `zone_entered` : cercle ou polygone (6.2.3) | 9.5.1 |
 | `zone` | `[[mission]]` | zone | — | selon le type | zone de la mission | 6.2 |
 | `zone` | `[[objective]]` | zone | — | — | zone (cercle ou polygone) | 10.2 |
+| `zone` | `[[roe_zone]]` | zone | — | obligatoire | cercle ou polygone (6.2.3) | 7.7 |
 | `zone` | `[weather]` | tableau | — | — | zones météo (11.1.2) | 11.1.1 |

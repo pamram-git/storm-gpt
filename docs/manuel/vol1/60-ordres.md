@@ -270,8 +270,8 @@ En cours de simulation, vous pouvez réunir vos unités en **groupes** qui se co
 
 **Commander le groupe.** Sélectionné (un clic sur son symbole, ou **F** depuis une de ses unités), le groupe reçoit les ordres d'une formation : une destination donnée sur la carte, **Arrêter**, les règles, la conduite (vitesse, cap, altitude, immersion). Sa fiche ajoute :
 
-- pour des bâtiments, la **Formation de route** : **Ligne de front**, **Ligne de file** ou **En chevron** ; pour des aéronefs, la **Formation de patrouille** : **Ligne de front**, **En colonne** ou **En V**. Le groupe garde cette forme derrière son chef de file en allant à sa destination, 1 km entre bâtiments et 500 m entre avions ;
-- **Mission** : la liste des missions en cours de votre camp, où le choix d'une mission y affecte toutes les unités du groupe, et **Quitter la mission** ;
+- pour des bâtiments, la **Formation de route** : **Ligne de front**, **Ligne de file** ou **En chevron** ; pour des aéronefs, la **Formation de patrouille** : **Ligne de front**, **En colonne** ou **En V**. À chaque destination, chaque unité reçoit sa place dans cette forme autour du point visé, 1 km entre bâtiments et 500 m entre avions ; le groupe s'y rend à la vitesse de son unité la plus lente ;
+- **Mission** : la liste des missions en cours ou en attente de votre camp, où le choix d'une mission y affecte toutes les unités du groupe, et **Quitter la mission** ;
 - la liste des unités, le chef de file marqué ★ : le bouton **★** d'une autre unité la nomme chef de file, le bouton **✕** la retire du groupe ;
 - **Dissoudre le groupe**, après confirmation : les unités restent où elles sont, avec leurs ordres.
 

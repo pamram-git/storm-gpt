@@ -159,7 +159,7 @@ The sensors, weapons and communications on the card are those that the equipment
 
 ### 7.3.4 Damage seen
 
-Below the table, the **Damage seen** block states what your side has been able to observe of its own weapons' hits on this contact:
+Below the table, the **Damage seen** block states what your side has been able to observe of its own weapons' hits on this contact, munitions and mines:
 
 | Mention | Bar |
 |---|---|

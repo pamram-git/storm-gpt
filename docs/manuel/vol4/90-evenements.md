@@ -29,7 +29,7 @@ Les événements de la géopolitique appartiennent à ce module : ils s'écriven
 | `message` | chaîne | — | **effet** : message écrit au journal, pour les deux camps |
 | `change` | table de jauges | points | **effet** : variation des jauges du camp, par exemple `{ opinion = -10 }` |
 | `set_level` | entier ou chaîne | 1 à 4 | **effet** : impose au camp ce niveau d'escalade autorisé |
-| `reinforce` | liste de noms | — | **effet** : unités ou formations tenues hors du monde jusque-là, qui entrent en jeu |
+| `reinforce` | liste de noms | — | **effet** : unités ou formations tenues hors du monde jusque-là, qui entrent dans la simulation |
 | `join` | chaîne | code ISO | **effet** : un pays neutre rejoint le territoire du camp |
 | `end` | chaîne | — | **effet** : fin du scénario, `blue` (`bleu`), `red` (`rouge`) vainqueur, ou `draw` (`nul`) |
 
@@ -100,7 +100,7 @@ side = "red"
 change = { legitimite = -5 }
 message = "Le Conseil de l'Atlantique Nord exige le retrait des forces russes de la frontière de Kaliningrad"
 
-# À 3 h, la seconde compagnie bleue, tenue hors du monde jusque-là, entre en jeu.
+# À 3 h, la seconde compagnie bleue, tenue hors du monde jusque-là, entre dans la simulation.
 [[geopolitics.event]]
 name = "Seconde compagnie"
 at_h = 3
@@ -125,7 +125,7 @@ end = "red"
 message = "Isolée diplomatiquement, la Pologne accepte une médiation défavorable"
 ```
 
-Dans le scénario complet, « Effort est 2 » est une `[[formation]]` du camp bleu, avec sa position, sa destination et son délai : elle entre en jeu à 3 h et part aussitôt vers sa destination si son délai est écoulé.
+Dans le scénario complet, « Effort est 2 » est une `[[formation]]` du camp bleu, avec sa position, sa destination et son délai : elle entre dans la simulation à 3 h et part aussitôt vers sa destination si son délai est écoulé.
 
 D'autres combinaisons utiles :
 
@@ -191,7 +191,7 @@ La table `[[event]]` écrit des événements qui valent **pour tous les joueurs*
 | `message` | table `{ en, fr }` | **action** : message au joueur, en anglais et en français ; une seule langue donnée sert pour les deux |
 | `cancel` | liste de noms | **action** : missions annulées |
 | `activate` | liste de noms | **action** : missions activées (9.5.2) |
-| `reinforce` | liste de noms | **action** : renforts qui entrent en jeu (9.5.2) |
+| `reinforce` | liste de noms | **action** : renforts qui entrent dans la simulation (9.5.2) |
 | `roe` | table `{ side, level }` | **action** : règles d'engagement d'un camp, `libres`, `restreintes` ou `tenues` (`free`, `tight`, `hold`) |
 | `end` | chaîne | **action** : fin de la simulation, `blue` (`bleu`), `red` (`rouge`) ou `draw` (`nul`) |
 
@@ -210,7 +210,7 @@ Le déclencheur et chaque condition ont la même forme : une clé `type` et les 
 - La zone s'écrit comme partout ailleurs : un cercle `{ lat, lon, radius_km }` ou un polygone `{ polygon = [[lat, lon], …] }` de trois points ou plus (6.2.3). Le déclencheur regarde la position des unités chaque seconde : une unité déjà dans la zone au début le déclenche dès la première seconde.
 - Les domaines sont ceux des objectifs : `air`, `surface`, `subsurface` (`sous-marin`), `land` (`terre`).
 - `outcome` vaut `achieved` (`atteint`), `failed` (`echoue`) ou `decided` (`tranche`, par défaut : l'un ou l'autre). L'objectif est jugé comme pendant la simulation (10.4) : un objectif « prendre », « détruire » ou « durer » est tranché quand il est atteint, un objectif « protéger » quand il est perdu ; un objectif « tenir » ou « interdire » compte comme atteint après une heure tenue sans interruption, la même règle que pour les missions rattachées à un objectif et la fin sur objectifs tranchés. Si deux camps ont un objectif du même nom, `side` dit lequel.
-- Une unité tenue en renfort n'est pas perdue tant qu'elle n'est pas entrée en jeu.
+- Une unité tenue en renfort n'est pas perdue tant qu'elle n'est pas entrée dans la simulation.
 
 ### 9.5.2 Les actions
 
@@ -223,7 +223,7 @@ Les actions d'un événement s'exécutent dans l'ordre du tableau : message, ann
 - **Règles d'engagement** : le camp prend le niveau donné, et ses unités perdent les règles qui leur étaient propres (`roe` d'une unité, ordres du joueur) ; l'autre camp ne change pas.
 - **Fin** : la simulation se termine sur la victoire du camp donné, ou sur un nul ; une fin déjà atteinte n'est pas remplacée.
 
-Les événements sont évalués une fois par seconde simulée, dans l'ordre du fichier : un événement déclenché peut rendre vrai le suivant dans la même seconde. Leur état (événements déjà déclenchés, renforts encore tenus) est enregistré avec la partie.
+Les événements sont évalués une fois par seconde simulée, dans l'ordre du fichier : un événement déclenché peut rendre vrai le suivant dans la même seconde. Leur état (événements déjà déclenchés, renforts encore tenus) est enregistré dans la sauvegarde.
 
 ### 9.5.3 Exemple
 
@@ -296,6 +296,6 @@ Outre les événements du scénario (9.5), beaucoup d'enchaînements s'écrivent
 | une météo qui change | étapes `[[weather.zone.step]]`, `[[weather.front.step]]` | 11.1.3 |
 | un objectif qui ne compte qu'ensuite | phases des objectifs | 10.3 |
 | une fin sur un résultat | `[end]` : objectifs tranchés, écart de score, pertes, calme | 10.4 |
-| des renforts, un message, des missions, des règles d'engagement ou une fin sur un fait de la partie | `[[event]]` | 9.5 |
+| des renforts, un message, des missions, des règles d'engagement ou une fin sur un fait de la simulation | `[[event]]` | 9.5 |
 
 Seules les jauges politiques, l'escalade et les pays qui changent de camp demandent la géopolitique.
