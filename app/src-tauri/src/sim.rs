@@ -81,8 +81,12 @@ enum Ctl {
     Order(u32, Command),
     /// Snapshot of the current state (always taken between two ticks).
     Save(Sender<(Vec<u8>, u64)>),
-    /// Replace the running engine (loaded save); the simulation is paused.
-    Replace(Box<Engine>),
+    /// Replace the running engine (loaded save); the simulation is paused. With the initial image
+    /// of the simulation when the save carries one (format 54), else the new engine is its own start.
+    Replace(Box<Engine>, Option<Vec<u8>>),
+    /// Lot V0d (F-05, F-141): what the replay needs, taken between two ticks (the initial image,
+    /// the journal of orders, the present tick, the land and roads of the run).
+    ReplaySource(Sender<crate::replay::Source>),
     /// God eyes: show the truth (every unit) instead of the player's picture only.
     GodEyes(bool),
     /// Read the engine state between two ticks (unit card, environment).
@@ -264,16 +268,17 @@ fn localized_summary(mut s: storm_scenario::file::Summary, texts: Option<&BTreeM
 struct Built { engine: Engine, title: String, names: BTreeMap<u32, String>, id: String, text: String, warnings: Vec<String>, nations: BTreeMap<u32, String> }
 
 /// Builds a scenario: a built-in id, "reference", or the path of a TOML file.
-fn build_scenario(base: &Base, id: &str, space: bool, geopolitics: bool) -> Result<Built, String> {
+fn build_scenario(base: &Base, id: &str, space: bool, geopolitics: bool, seed: Option<u64>) -> Result<Built, String> {
     if id == "reference" {
-        let engine = storm_scenario::build(base, UNITS, SEED)?;
+        let engine = storm_scenario::build(base, UNITS, seed.unwrap_or(SEED))?;
         return Ok(Built { engine, title: format!("{UNITS} units, reference scenario"), names: BTreeMap::new(), id: id.into(), text: String::new(), warnings: Vec::new(), nations: BTreeMap::new() });
     }
     let text = match BUILTIN.iter().find(|(k, _)| *k == id) {
         Some((_, t)) => (*t).to_string(),
         None => std::fs::read_to_string(id).map_err(|e| format!("{id}: {e}"))?,
     };
-    let l = storm_scenario::file::load_with(&text, base, storm_scenario::file::LoadOptions { space, geopolitics })?;
+    // Lot V0d (F-172): a seed given at the launch replaces the scenario's (none: the scenario's).
+    let l = storm_scenario::file::load_seeded(&text, base, storm_scenario::file::LoadOptions { space, geopolitics }, seed)?;
     // Point 25.6: what the load corrected rather than refused goes to the diagnostics log.
     for w in &l.warnings { crate::diag::log("warn", &format!("scenario {id}: {w}")); }
     crate::names::install_scenario(scenario_texts(id));
@@ -283,7 +288,7 @@ fn build_scenario(base: &Base, id: &str, space: bool, geopolitics: bool) -> Resu
 /// Scenario at start-up: `STORM_SCENARIO` (a built-in id, "reference" or a path), else the default.
 fn scenario(base: &Base) -> Result<Built, String> {
     let id = std::env::var("STORM_SCENARIO").unwrap_or_else(|_| BUILTIN[0].0.into());
-    build_scenario(base, &id, false, true)
+    build_scenario(base, &id, false, true, None)
 }
 
 /// Folder of the player's scenario files: `STORM_SCENARIOS`, else `Documents\STORM\scenarios`.
@@ -446,6 +451,16 @@ impl Sim {
         rx.recv_timeout(Duration::from_secs(5)).map_err(|_| "engine did not answer".into())
     }
 
+    /// Lot V0d: initial image, journal and present tick of the running simulation, for the replay.
+    pub(crate) fn replay_source(&self) -> Result<crate::replay::Source, String> {
+        let (tx, rx) = channel();
+        self.send(Ctl::ReplaySource(tx))?;
+        rx.recv_timeout(Duration::from_secs(10)).map_err(|_| "engine did not answer".into())
+    }
+
+    /// Pauses the running simulation (the replay takes the map).
+    pub(crate) fn pause(&self) -> Result<(), String> { self.send(Ctl::Pause(true)) }
+
     fn inspect<T: Send + 'static>(&self, f: impl FnOnce(&Engine) -> T + Send + 'static) -> Result<T, String> {
         let (tx, rx) = channel();
         self.send(Ctl::Inspect(Box::new(move |e| { let _ = tx.send(f(e)); })))?;
@@ -486,6 +501,8 @@ fn run(mut engine: Engine, rx: Receiver<Ctl>) {
     // engine stopped on an error (no more steps until a save is loaded or a new game started).
     let mut autosave_from = engine.tick().0;
     let mut halted = false;
+    // Lot V0d (F-05, F-141): initial image of the simulation, for the replay and in every save.
+    let mut origin: Arc<Vec<u8>> = Arc::new(engine.snapshot().to_bytes_for(base_id()));
     loop {
         for c in rx.try_iter() {
             match c {
@@ -499,15 +516,19 @@ fn run(mut engine: Engine, rx: Receiver<Ctl>) {
                     last_seq = last_seq.max(seq);
                 }
                 Ctl::Save(reply) => {
-                    let _ = reply.send((engine.snapshot().to_bytes_for(base_id()), engine.tick().0));
+                    let _ = reply.send((engine.snapshot().to_bytes_with(base_id(), Some(origin.as_slice())), engine.tick().0));
+                }
+                Ctl::ReplaySource(reply) => {
+                    let _ = reply.send(crate::replay::Source { origin: origin.clone(), journal: engine.journal().to_vec(), tick: engine.tick(), seed: engine.seed(), land: engine.land(), roads: engine.roads() });
                 }
                 // Registry V0b: a failing view must not take the engine thread down with it (the
                 // caller then gets "engine did not answer").
                 Ctl::Inspect(f) => { let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| f(&engine))); }
                 Ctl::Mutate(f) => { if !halted { f(&mut engine); } published_seq = u32::MAX; }
                 Ctl::GodEyes(g) => { crate::diag::log("view", &format!("Ares {}", if g { "on" } else { "off" })); god = g; published_seq = u32::MAX; }
-                Ctl::Replace(e) => {
+                Ctl::Replace(e, from) => {
                     engine = *e;
+                    origin = Arc::new(from.unwrap_or_else(|| engine.snapshot().to_bytes_for(base_id())));
                     tc.paused = true;
                     halted = false;
                     autosave_from = engine.tick().0;
@@ -547,7 +568,7 @@ fn run(mut engine: Engine, rx: Receiver<Ctl>) {
             let tick = engine.tick().0;
             let rescue = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| engine.snapshot()))
                 .map_err(|_| "snapshot failed".to_string())
-                .and_then(|snap| write_save(&snap, &format!("storm-secours-{}", clock_stem(tick))));
+                .and_then(|snap| write_save(&snap, Some(origin.as_slice()), &format!("storm-secours-{}", clock_stem(tick))));
             let rescue = match rescue { Ok(name) => t("alert.rescue_saved", &[&name]), Err(e) => t("alert.rescue_failed", &[&e]) };
             alert("engine", t("alert.engine_stopped", &[&tick.to_string(), &why, &rescue]));
         }
@@ -558,8 +579,9 @@ fn run(mut engine: Engine, rx: Receiver<Ctl>) {
             autosave_from = engine.tick().0;
             let snap = engine.snapshot();
             let tick = engine.tick().0;
+            let from = origin.clone();
             let spawned = std::thread::Builder::new().name("storm-autosave".into()).spawn(move || {
-                match autosave(&snap) {
+                match autosave(&snap, &from) {
                     Ok(name) => alert("autosave", t("alert.autosaved", &[&name, &clock_stem(tick)])),
                     Err(e) => alert("save", t("alert.autosave_failed", &[&e])),
                 }
@@ -649,7 +671,14 @@ fn unit_sidc(p: &storm_data::Platform, side: u8) -> String {
 
 #[allow(clippy::too_many_arguments)]
 pub fn encode(engine: &Engine, frame: u32, paused: bool, level: u8, downgraded: bool, achieved: f32, last_seq: u32, step_ms: f32, god: bool) -> Vec<u8> {
-    let units: Vec<_> = engine.units().into_iter().filter(|u| god || u.side == PLAYER_SIDE).collect();
+    encode_view(engine, frame, paused, level, downgraded, achieved, last_seq, step_ms, god, PLAYER_SIDE)
+}
+
+/// The frame as side `viewer` sees it (its units, its picture, its munitions and those it holds);
+/// every unit and munition with `god`. Lot V0d: the replay shows the view of either side.
+#[allow(clippy::too_many_arguments)]
+pub fn encode_view(engine: &Engine, frame: u32, paused: bool, level: u8, downgraded: bool, achieved: f32, last_seq: u32, step_ms: f32, god: bool, viewer: u8) -> Vec<u8> {
+    let units: Vec<_> = engine.units().into_iter().filter(|u| god || u.side == viewer).collect();
     let mut b = Vec::with_capacity(HEADER_BYTES + units.len() * UNIT_BYTES);
     b.extend_from_slice(b"STRM");
     b.extend_from_slice(&FRAME_VERSION.to_le_bytes());
@@ -671,7 +700,7 @@ pub fn encode(engine: &Engine, frame: u32, paused: bool, level: u8, downgraded: 
     }
     // The player's picture: what the side knows, never the identity of an object it has not
     // identified (the platform goes out only for identified tracks).
-    let pic = engine.picture(PLAYER_SIDE);
+    let pic = engine.picture(viewer);
     let shown: Vec<_> = pic.confirmed().collect();
     b.reserve(4 + shown.len() * CONTACT_BYTES);
     b.extend_from_slice(&(shown.len() as u32).to_le_bytes());
@@ -701,7 +730,7 @@ pub fn encode(engine: &Engine, frame: u32, paused: bool, level: u8, downgraded: 
         for v in [olat, olon, brg, reach] { b.extend_from_slice(&(v as f32).to_le_bytes()); }
     }
     // Munitions in flight (version 4).
-    let mun: Vec<_> = engine.munitions().into_iter().filter(|m| god || m.side == PLAYER_SIDE || engine.threat_seen(PLAYER_SIDE, m.id)).collect();
+    let mun: Vec<_> = engine.munitions().into_iter().filter(|m| god || m.side == viewer || engine.threat_seen(viewer, m.id)).collect();
     b.reserve(4 + mun.len() * MUNITION_BYTES);
     b.extend_from_slice(&(mun.len() as u32).to_le_bytes());
     for m in &mun {
@@ -710,13 +739,13 @@ pub fn encode(engine: &Engine, frame: u32, paused: bool, level: u8, downgraded: 
             Some(K::Missile) => 0u8, Some(K::Gun) => 1, Some(K::Rocket) => 2, Some(K::Bomb) => 3, Some(K::Torpedo) => 4, Some(K::Decoy) => 5, _ => 6,
         };
         // What the player knows of it (version 5): his own munitions in full, others only by kind.
-        let known = god || m.side == PLAYER_SIDE;
+        let known = god || m.side == viewer;
         let weapon = if known { u16::try_from(m.weapon + 1).unwrap_or(0) } else { 0 };
         let shooter = if known { m.shooter.0 } else { u32::MAX };
         use storm_core::engine::weapons::Aim;
         let target = match m.aim {
             _ if !known => 0,
-            Aim::Contact(c) if m.side == PLAYER_SIDE => c,
+            Aim::Contact(c) if m.side == viewer => c,
             Aim::Point { .. } | Aim::Area { .. } => AIM_POINT,
             _ => 0,
         };
@@ -784,7 +813,7 @@ pub fn sim_save(sim: tauri::State<'_, Sim>) -> Result<SaveEntry, String> {
 
 /// Fingerprint of the equipment base in use (registry V0b), written in every save (format 53).
 static BASE_ID: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
-fn base_id() -> u64 { BASE_ID.load(std::sync::atomic::Ordering::Relaxed) }
+pub(crate) fn base_id() -> u64 { BASE_ID.load(std::sync::atomic::Ordering::Relaxed) }
 
 /// Simulated clock of a tick for file names: `J<day>-<hhmmss>`.
 fn clock_stem(tick: u64) -> String {
@@ -811,12 +840,12 @@ pub fn sim_autosave(minutes: u32) {
 
 /// Writes a save under `<stem>.stormsav` in the save folder (through a temporary file, so that a
 /// save cut short never replaces a good one); returns the file name.
-fn write_save(snap: &storm_core::engine::save::Snapshot, stem: &str) -> Result<String, String> {
+fn write_save(snap: &storm_core::engine::save::Snapshot, origin: Option<&[u8]>, stem: &str) -> Result<String, String> {
     let dir = saves_dir();
     std::fs::create_dir_all(&dir).map_err(|e| format!("{}: {e}", dir.display()))?;
     let name = format!("{stem}.stormsav");
     let tmp = dir.join(format!("{stem}.stormsav.tmp"));
-    let bytes = snap.to_bytes_for(base_id());
+    let bytes = snap.to_bytes_with(base_id(), origin);
     std::fs::write(&tmp, &bytes).map_err(|e| format!("{}: {e}", tmp.display()))?;
     std::fs::rename(&tmp, dir.join(&name)).map_err(|e| format!("{name}: {e}"))?;
     crate::diag::log("save", &format!("{name} ({} KB)", bytes.len() / 1024));
@@ -825,12 +854,12 @@ fn write_save(snap: &storm_core::engine::save::Snapshot, stem: &str) -> Result<S
 
 /// Automatic save in rotation: `storm-auto-1.stormsav` to `storm-auto-3.stormsav`, the missing or
 /// oldest file replaced.
-fn autosave(snap: &storm_core::engine::save::Snapshot) -> Result<String, String> {
+fn autosave(snap: &storm_core::engine::save::Snapshot, origin: &[u8]) -> Result<String, String> {
     let dir = saves_dir();
     let slot = (1..=AUTOSAVE_FILES).min_by_key(|k| {
         std::fs::metadata(dir.join(format!("storm-auto-{k}.stormsav"))).and_then(|m| m.modified()).ok()
     }).unwrap_or(1);
-    write_save(snap, &format!("storm-auto-{slot}"))
+    write_save(snap, Some(origin), &format!("storm-auto-{slot}"))
 }
 
 /// Saves in the save folder, most recent first.
@@ -875,7 +904,7 @@ fn sonar_tables() -> &'static [Vec<u8>] {
 }
 
 /// Attaches the ocean climatology and its precomputed tables to an engine.
-fn attach_ocean(engine: &mut Engine, ocean: Arc<dyn storm_core::acoustic::OceanEnv>) {
+pub(crate) fn attach_ocean(engine: &mut Engine, ocean: Arc<dyn storm_core::acoustic::OceanEnv>) {
     engine.set_ocean(ocean);
     for b in sonar_tables() {
         match engine.acoustics().import(b) {
@@ -887,7 +916,7 @@ fn attach_ocean(engine: &mut Engine, ocean: Arc<dyn storm_core::acoustic::OceanE
 
 /// Ocean climatologies for the sonars (lot P4.6; several seas since lot P10.99), when the
 /// geographic folder holds them.
-fn ocean_env() -> Option<Arc<dyn storm_core::acoustic::OceanEnv>> {
+pub(crate) fn ocean_env() -> Option<Arc<dyn storm_core::acoustic::OceanEnv>> {
     storm_geo::ocean::Oceans::open_dir(crate::geo::root()).ok().map(|o| Arc::new(o) as Arc<dyn storm_core::acoustic::OceanEnv>)
 }
 
@@ -912,6 +941,9 @@ pub fn sim_load(sim: tauri::State<'_, Sim>, name: String) -> Result<SimInfo, Str
         None => Some(t("save.no_base_id", &[&name])),
     };
     let snap = storm_core::engine::save::Snapshot::from_bytes(&bytes).map_err(|e| { crate::diag::log("error", &format!("load {name}: {e}")); e.to_string() })?;
+    // Lot V0d: the initial image of the simulation, when the save carries it (format 54), for the
+    // replay from the start; an older save is replayed from the instant it was made.
+    let origin = storm_core::engine::save::Snapshot::origin_of(&bytes).map_err(|e| { crate::diag::log("error", &format!("load {name}: {e}")); e.to_string() })?;
     let mut engine = Engine::from_snapshot(&snap).map_err(|e| format!("{name}: {e}"))?;
     if let Some(l) = &sim.land { engine.set_land(l.clone() as Arc<dyn storm_core::ground::Land>); }
     if let Some(r) = &sim.roads { engine.set_roads(r.clone()); }
@@ -924,12 +956,15 @@ pub fn sim_load(sim: tauri::State<'_, Sim>, name: String) -> Result<SimInfo, Str
     let platforms = platform_metas(base, &engine);
     let formations = formation_metas(base, &engine);
     let weapons = weapon_names(&engine);
-    sim.send(Ctl::Replace(Box::new(engine)))?;
+    let seed = engine.seed();
+    crate::replay::close();
+    sim.send(Ctl::Replace(Box::new(engine), origin))?;
     reset_caches();
     let mut info = sim.info.lock().map_err(|_| "info lock")?;
     info.units = units;
     info.formations = formations;
     info.start = start;
+    info.seed = seed;
     info.platforms = platforms;
     info.weapons = weapons;
     info.message = format!("loaded {name}");
@@ -988,18 +1023,23 @@ pub fn sim_scenarios(sim: tauri::State<'_, Sim>) -> Result<ScenarioList, String>
 /// planning (lot P9.8, S-02 → S-03).
 #[tauri::command(async)]
 #[allow(clippy::too_many_arguments)]
-pub fn sim_new_game(sim: tauri::State<'_, Sim>, id: String, nets: Option<String>, delays: Option<String>, reflexes: Option<bool>, max_hours: Option<f64>, space: Option<bool>, intel_delay: Option<String>, geopolitics: Option<bool>) -> Result<SimInfo, String> {
+pub fn sim_new_game(sim: tauri::State<'_, Sim>, id: String, nets: Option<String>, delays: Option<String>, reflexes: Option<bool>, max_hours: Option<f64>, space: Option<bool>, intel_delay: Option<String>, geopolitics: Option<bool>, seed: Option<String>) -> Result<SimInfo, String> {
     let base = sim.base.as_ref().ok_or("engine not running")?;
+    // Lot V0d (F-172): seed typed in the launch window (decimal, or hexadecimal after 0x); empty: the scenario's.
+    let seed = match seed.as_deref().map(str::trim).filter(|s| !s.is_empty()) {
+        None => None,
+        Some(v) => Some(crate::replay::parse_seed(v).ok_or_else(|| t("home.seed_bad", &[v]))?),
+    };
     if !BUILTIN.iter().any(|(k, _)| *k == id) && id != "reference" {
         let p = PathBuf::from(&id);
         if p.parent() != Some(scenarios_dir().as_path()) { return Err("scenario outside the scenarios folder".into()); }
     }
     load_step("load.scenario", 0.05);
     net_watch_reset();
-    let Built { mut engine, title, names, id, text, warnings, nations } = build_scenario(base, &id, space.unwrap_or(true), geopolitics.unwrap_or(true))
+    let Built { mut engine, title, names, id, text, warnings, nations } = build_scenario(base, &id, space.unwrap_or(true), geopolitics.unwrap_or(true), seed)
         .inspect_err(|e| { crate::diag::log("error", &format!("new simulation {id}: {e}")); load_error(e); })?;
     load_scenario(&crate::names::tx(&title));
-    crate::diag::log("world", &format!("new simulation {id:?} « {title} », networks {nets:?}, delays {delays:?}, reflexes {reflexes:?}, space {space:?}, intel delay {intel_delay:?}"));
+    crate::diag::log("world", &format!("new simulation {id:?} « {title} », seed {}, networks {nets:?}, delays {delays:?}, reflexes {reflexes:?}, space {space:?}, intel delay {intel_delay:?}", engine.seed()));
     // Realism chosen in the options (lot P9.9), fixed for the whole simulation.
     use storm_core::engine::comms::{NetMode, OrderDelays};
     match nets.as_deref() { Some("simplified") => engine.set_net_mode(NetMode::Simplified), Some("off") => engine.set_net_mode(NetMode::Off), _ => {} }
@@ -1026,7 +1066,8 @@ pub fn sim_new_game(sim: tauri::State<'_, Sim>, id: String, nets: Option<String>
     let platforms = platform_metas(base, &engine);
     let formations = formation_metas(base, &engine);
     let weapons = weapon_names(&engine);
-    sim.send(Ctl::Replace(Box::new(engine)))?;
+    crate::replay::close();
+    sim.send(Ctl::Replace(Box::new(engine), None))?;
     reset_caches();
     *sim.names.lock().map_err(|_| "names lock")? = names;
     *sim.nations.lock().map_err(|_| "nations lock")? = nations;
@@ -1289,6 +1330,8 @@ pub fn sim_clock() -> Result<ClockView, String> {
 /// `paused`: pause or run; `level`: index in the compression levels (×1 … max).
 #[tauri::command(async)]
 pub fn sim_control(sim: tauri::State<'_, Sim>, paused: Option<bool>, level: Option<usize>) -> Result<(), String> {
+    // Lot V0d: the simulation stays paused while the replay is on the map.
+    if paused == Some(false) && crate::replay::is_open() { return Err(t("replay.no_orders", &[])); }
     if let Some(p) = paused {
         sim.send(Ctl::Pause(p))?;
     }
@@ -1305,6 +1348,8 @@ pub fn sim_control(sim: tauri::State<'_, Sim>, paused: Option<bool>, level: Opti
 pub fn sim_order(sim: tauri::State<'_, Sim>, seq: u32, unit: u32, kind: String, lat: Option<f64>, lon: Option<f64>, speed: Option<f64>,
                  level: Option<String>, launcher: Option<u16>, contact: Option<u32>, salvo: Option<u32>, alt: Option<f64>, mission: Option<u32>,
                  radius: Option<f64>, target: Option<u32>) -> Result<(), String> {
+    // Lot V0d: while the replay is on the map, no order goes to the running simulation.
+    if crate::replay::is_open() { return Err(t("replay.no_orders", &[])); }
     use storm_core::engine::weapons::{Aim, RoeLevel};
     let id = UnitId(unit);
     // Lot P6.10: orders to a formation (`unit` is then the formation number).
@@ -4500,7 +4545,7 @@ mod builtin_tests {
     fn built_in_base_runs_every_built_in_scenario() {
         let base = storm_data::Base::from_bytes(super::BASE_OSINT).expect("built-in base");
         for (id, _) in super::BUILTIN {
-            assert!(super::build_scenario(&base, id, true, true).is_ok(), "{id}");
+            assert!(super::build_scenario(&base, id, true, true, None).is_ok(), "{id}");
         }
     }
 }

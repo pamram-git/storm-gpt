@@ -169,6 +169,75 @@ fn replay_key_frames_allow_seeking() {
     assert_eq!(r.seek(mid).unwrap().fingerprint(), direct.fingerprint());
 }
 
+/// Lot V0d (F-05, F-141): the replay player, played forward in small steps, sent back between two
+/// key frames and forward again, gives the fingerprint of the run at every instant; the initial
+/// image travels in the save (format 54) and is what the player starts from.
+#[test]
+fn rewind_replays_the_run_bit_for_bit_and_seeks() {
+    use super::save::{Dress, Rewind};
+    use std::sync::Arc;
+    use std::sync::atomic::{AtomicUsize, Ordering};
+    let s = script(50);
+    let mut a = world(50, 5);
+    let initial = a.snapshot();
+    let end = 2 * KEYFRAME_TICKS + 1234;
+    run(&mut a, &s, end);
+    let dressed = Arc::new(AtomicUsize::new(0));
+    let d2 = dressed.clone();
+    let dress: Dress = Arc::new(move |_e: &mut Engine| { d2.fetch_add(1, Ordering::Relaxed); });
+    let mut r = Rewind::new(&initial, a.journal().to_vec(), Tick(end), a.land(), None, Some(dress)).unwrap();
+    assert_eq!((r.start(), r.end()), (Tick(0), Tick(end)));
+    while !r.advance(Tick(end + 10_000), 997) {}
+    assert_eq!(r.tick(), Tick(end), "never past the end");
+    assert_eq!(r.engine().fingerprint(), a.fingerprint());
+    assert_eq!(r.keyframes(), vec![Tick(0), Tick(KEYFRAME_TICKS), Tick(2 * KEYFRAME_TICKS)]);
+    // Back to an instant between two key frames.
+    let mid = Tick(KEYFRAME_TICKS + 777);
+    let mut direct = world(50, 5);
+    run(&mut direct, &s, mid.0);
+    r.goto(mid).unwrap();
+    assert_eq!(r.engine().fingerprint(), direct.fingerprint());
+    assert_eq!(r.engine().units(), direct.units());
+    // Further back (the start), then forward again to the end.
+    // (the orders still to come wait in the replay engine, so only the units are compared there).
+    r.goto(Tick(0)).unwrap();
+    assert_eq!(r.engine().units(), world(50, 5).units());
+    r.goto(Tick(end)).unwrap();
+    assert_eq!(r.engine().fingerprint(), a.fingerprint());
+    assert!(dressed.load(Ordering::Relaxed) >= 3, "every rebuilt engine is dressed");
+    // The save carries the initial image (format 54), read back for the player.
+    let snap = a.snapshot();
+    let bytes = snap.to_bytes_with(7, Some(&initial.to_bytes()));
+    assert_eq!(Snapshot::from_bytes(&bytes).unwrap(), snap);
+    assert_eq!(Snapshot::base_of(&bytes).unwrap(), Some(7));
+    let origin = Snapshot::origin_of(&bytes).unwrap().expect("initial image");
+    assert_eq!(Snapshot::from_bytes(&origin).unwrap(), initial);
+    // Saved again with that save as its origin: only the image of the origin is kept.
+    let again = snap.to_bytes_with(7, Some(&bytes));
+    assert_eq!(Snapshot::from_bytes(&Snapshot::origin_of(&again).unwrap().unwrap()).unwrap(), snap);
+    assert_eq!(Snapshot::origin_of(&snap.to_bytes()).unwrap(), None);
+    let mut r2 = Rewind::from_bytes(&origin, Snapshot::from_bytes(&bytes).unwrap().journal, Tick(end), a.land(), None, None).unwrap();
+    r2.goto(mid).unwrap();
+    assert_eq!(r2.engine().fingerprint(), direct.fingerprint());
+    // A format 53 save (same layout, no initial image) is still read.
+    let mut old = snap.to_bytes_for(7);
+    old[8..12].copy_from_slice(&53u32.to_le_bytes());
+    assert_eq!(Snapshot::from_bytes(&old).unwrap(), snap);
+    assert_eq!(Snapshot::origin_of(&old).unwrap(), None);
+    // Pacing of the player: 60 simulated seconds per wall second, in frames of 16 ms.
+    let mut carry = 0.0;
+    let n: u64 = (0..1000).map(|_| Rewind::ticks_for(60.0, 0.016, &mut carry)).sum();
+    assert!((95_999..=96_000).contains(&n), "{n}");
+    let mut carry = 0.0;
+    let slow: u64 = (0..100).map(|_| Rewind::ticks_for(0.5, 0.016, &mut carry)).sum();
+    assert!((79..=80).contains(&slow), "{slow}");
+    // A trailer cut short is refused cleanly.
+    let mut cut = bytes.clone();
+    let n = cut.len();
+    cut[n - 16..n - 8].copy_from_slice(&(u64::MAX / 2).to_le_bytes());
+    assert!(matches!(Snapshot::from_bytes(&cut), Err(SaveError::Corrupt(_))));
+}
+
 #[test]
 fn saves_record_the_equipment_base() {
     use crate::engine::save::base_fingerprint;

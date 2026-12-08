@@ -857,6 +857,98 @@ const LOADER = {
 };
 LOADER.begin('');
 
+// ---- Replay (lot V0d, F-05 and F-141) ----------------------------------------------------------
+// A copy of the simulation replayed from its start (or from the save it was loaded from) up to the
+// moment the replay was opened, drawn on the map in place of the live picture: play, pause,
+// speed, jump to an instant, Ares view or the view of one side. The running simulation is paused
+// and receives no order while the replay is open; closing the replay gives the map back.
+const REPLAY = {
+  on: false, st: null, el: null, poll: null, dragging: false,
+  async open() {
+    if (this.on) return;
+    try {
+      const ch = new tauri.core.Channel();
+      ch.onmessage = (buf) => { if (REPLAY.on) SIM.latest = buf; };
+      const st = await tauri.core.invoke('replay_open', { channel: ch });
+      this.on = true; this.st = st;
+      this.bar();
+      this.poll = setInterval(() => this.refresh(), 250);
+      const al = document.getElementById('alert'); al.textContent = t('replay.opened'); setTimeout(() => { al.textContent = ''; }, 5000);
+    } catch (e) { report('replay', e); window.alert(`${t('replay.failed')} ${e}`); }
+  },
+  async close() {
+    if (!this.on) return;
+    this.on = false;
+    clearInterval(this.poll);
+    if (this.el) this.el.hidden = true;
+    await tauri.core.invoke('replay_close').catch(() => {});
+    // The live picture comes back at the next frame of the engine.
+    SIM.latest = SIM.lastBuf = null;
+  },
+  ctl(args) { return tauri.core.invoke('replay_control', args).catch((e) => report('replay', e)); },
+  toggle() { if (this.st) this.ctl({ play: !this.st.playing }); },
+  step(dir) {
+    if (!this.st) return;
+    const sp = this.st.speeds, i = Math.max(0, sp.indexOf(this.st.speed));
+    this.ctl({ speed: sp[Math.max(0, Math.min(sp.length - 1, i + dir))] });
+  },
+  speedLabel(v) { return v >= 60 ? `×${v / 60} min/s` : `×${v}`; },
+  bar() {
+    if (!this.el) {
+      this.el = document.createElement('div');
+      this.el.id = 'replaybar';
+      document.body.appendChild(this.el);
+    }
+    const st = this.st;
+    this.el.innerHTML = `<b>${esc(t('replay.title'))}</b>
+      <button class="mini" data-a="start" title="${esc(t('replay.to_start'))}">⏮</button>
+      <button class="mini" data-a="play" title="${esc(t('replay.play'))}">▶</button>
+      <select data-a="speed" title="${esc(t('replay.speed'))}">${st.speeds.map((v) => `<option value="${v}">${esc(this.speedLabel(v))}</option>`).join('')}</select>
+      <input type="range" data-a="seek" min="${st.start}" max="${st.end}" step="100" value="${st.tick}" title="${esc(t('replay.seek'))}">
+      <span class="rt" data-a="time"></span>
+      <select data-a="view" title="${esc(t('replay.view'))}"><option value="ares">${esc(t('replay.view_ares'))}</option><option value="blue">${esc(t('replay.view_blue'))}</option><option value="red">${esc(t('replay.view_red'))}</option></select>
+      <span class="rs" data-a="status"></span>
+      <button class="mini" data-a="close" title="${esc(t('replay.close'))}">✕</button>`;
+    this.el.hidden = false;
+    const q = (a) => this.el.querySelector(`[data-a="${a}"]`);
+    q('start').onclick = () => this.ctl({ seek: st.start });
+    q('play').onclick = () => this.toggle();
+    q('speed').value = String(st.speed);
+    q('speed').onchange = (e) => this.ctl({ speed: Number(e.target.value) });
+    const seek = q('seek');
+    seek.oninput = () => { this.dragging = true; q('time').textContent = this.timeText(Number(seek.value)); };
+    seek.onchange = () => { this.dragging = false; this.ctl({ seek: Number(seek.value) }); };
+    q('view').value = st.view;
+    q('view').onchange = (e) => this.ctl({ view: e.target.value });
+    q('close').onclick = () => this.close();
+    this.refresh();
+  },
+  timeText(tick) { return `${fmtClock(tick)} / ${fmtClock(this.st.end)}`; },
+  async refresh() {
+    if (!this.on || !this.el) return;
+    const st = await tauri.core.invoke('replay_state').catch(() => null);
+    if (!st || !this.on) return;
+    if (!st.open) { this.close(); return; }
+    this.st = st;
+    const q = (a) => this.el.querySelector(`[data-a="${a}"]`);
+    q('play').textContent = st.playing ? '❚❚' : '▶';
+    if (!this.dragging) { q('seek').value = String(st.busy ? st.target : st.tick); q('time').textContent = this.timeText(st.tick); }
+    if (document.activeElement !== q('speed')) q('speed').value = String(st.speed);
+    const notes = [];
+    if (st.busy) notes.push(t('replay.computing', fmtClock(st.target)));
+    if (!st.from_start) notes.push(t('replay.from_save'));
+    if (st.error) notes.push(st.error);
+    q('status').textContent = notes.join(' · ');
+    q('status').title = t('replay.seed', String(st.seed));
+  },
+  /** The time block of the bar shows the replay's speed. */
+  time(f) {
+    if (!this.st) return;
+    document.getElementById('level').textContent = this.speedLabel(this.st.speed);
+    document.getElementById('held').textContent = t('replay.badge');
+  },
+};
+
 async function startSim(map) {
   // Frames the map actually draws per second (all causes: pictures, panning, zoom).
   let renders = 0;
@@ -872,7 +964,8 @@ async function startSim(map) {
   for (const u of info.units) SIM.meta.set(u.id, u);
   setFormations(info);
   const ch = new tauri.core.Channel();
-  ch.onmessage = (buf) => { SIM.latest = buf; };
+  // Lot V0d: while the replay is on the map, the live frames wait (the simulation is paused).
+  ch.onmessage = (buf) => { if (!REPLAY.on) SIM.latest = buf; };
   await tauri.core.invoke('sim_subscribe', { channel: ch });
   startAlerts();
   // The picture goes once the first image of the world is on the map (6 s at most).
@@ -894,7 +987,7 @@ async function startSim(map) {
       const f = decode(SIM.latest instanceof ArrayBuffer ? SIM.latest : new Uint8Array(SIM.latest).buffer);
       SIM.latest = null;
       SIM.frame = f;
-      if (!replay) { checkStops(f); checkUntil(f); checkEnd(); }
+      if (!replay && !REPLAY.on) { checkStops(f); checkUntil(f); checkEnd(); }
       for (const [seq, t0] of SIM.sent) {
         if (f.lastSeq >= seq) { SIM.latency = performance.now() - t0; SIM.sent.delete(seq); }
       }
@@ -933,6 +1026,7 @@ async function startSim(map) {
         if (pos.length) map.jumpTo({ center: [pos.reduce((a, u) => a + u.lon, 0) / pos.length, pos.reduce((a, u) => a + u.lat, 0) / pos.length] }); else KBD.track = false; }
       map.triggerRepaint();
       showTime(f);
+      if (REPLAY.on) REPLAY.time(f);
       const dt = performance.now() - now0;
       SIM.drawMs = SIM.drawMs == null ? dt : 0.9 * SIM.drawMs + 0.1 * dt;
     }
@@ -947,9 +1041,10 @@ async function startSim(map) {
   requestAnimationFrame(tick);
 
   const control = (args) => tauri.core.invoke('sim_control', args).catch((e) => report('control', e));
-  document.getElementById('play').onclick = () => control({ paused: !(SIM.frame && SIM.frame.paused) });
-  document.getElementById('slower').onclick = () => SIM.frame && control({ level: Math.max(0, SIM.frame.level - 1) });
-  document.getElementById('faster').onclick = () => SIM.frame && control({ level: Math.min(SIM.levels.length - 1, SIM.frame.level + 1) });
+  // Lot V0d: during the replay, the time controls drive the replay (play, speed).
+  document.getElementById('play').onclick = () => (REPLAY.on ? REPLAY.toggle() : control({ paused: !(SIM.frame && SIM.frame.paused) }));
+  document.getElementById('slower').onclick = () => (REPLAY.on ? REPLAY.step(-1) : SIM.frame && control({ level: Math.max(0, SIM.frame.level - 1) }));
+  document.getElementById('faster').onclick = () => (REPLAY.on ? REPLAY.step(1) : SIM.frame && control({ level: Math.min(SIM.levels.length - 1, SIM.frame.level + 1) }));
   // Save and load (lot P2, end-of-lot demonstration): STORMSAV files in Documents\STORM\sauvegardes.
   const flash = (t) => { const el = document.getElementById('alert'); el.textContent = t; setTimeout(() => { el.textContent = ''; }, 4000); };
   document.getElementById('save').onclick = async () => {
@@ -3051,6 +3146,7 @@ function doMenu(id) {
   // From the briefing window: the clock was started; forget a stale stop banner and take the keyboard.
   if (id === 'time:run') { const n = document.getElementById('stopnote'); if (n) n.hidden = true; UNTIL.tick = null; window.focus(); return; }
   if (id === 'game:debrief') { openPanel('debrief'); return; }
+  if (id === 'game:replay') { REPLAY.open(); return; }
   if (id.startsWith('view:ui:')) { setUiTheme(id.slice(8)); return; }
   // Ctrl + arrows (P, 26/11/2026): next or previous theme, in a loop.
   if (id === 'view:map_theme_next' || id === 'view:map_theme_prev') {
@@ -4471,6 +4567,9 @@ const HOME = {
     this.el.querySelectorAll('.hm-row').forEach((b) => { b.onclick = () => { this.pick = b.dataset.id; this.render('scenarios'); }; b.ondblclick = () => this.launch(b.dataset.id); });
     const go = this.el.querySelector('.hm-go');
     if (go) go.onclick = () => this.launch(go.dataset.id);
+    // Lot V0d (F-172): seed of the random draws for this launch (empty: the scenario's).
+    const sd = this.el.querySelector('.hm-seed-in');
+    if (sd) { sd.oninput = () => { this.seed = sd.value.trim(); }; sd.onkeydown = (ev) => { ev.stopPropagation(); if (ev.key === 'Enter' && go) go.click(); }; }
     (this.el.querySelector('.hm-go') || this.el.querySelector('.hm-menu button')).focus();
   },
   detail(e) {
@@ -4491,6 +4590,8 @@ const HOME = {
         ${wline ? `<dt>${esc(t('home.weather_h'))}</dt><dd>${esc(wline)}</dd>` : ''}
         <dt>${esc(t('home.objectives'))}</dt><dd>${own.length ? own.map((o) => esc(o[1])).join('<br>') : esc(t('home.no_objective'))}</dd>
       </dl>
+      <div class="hm-seed"><label>${esc(t('home.seed'))} <input class="hm-seed-in" type="text" inputmode="numeric" spellcheck="false" placeholder="${esc(String(s.seed))}" value="${esc(this.seed || '')}"></label>
+        <small>${esc(t('home.seed_note', String(s.seed)))}</small></div>
       <div class="hm-acts"><button class="hm-go" data-id="${esc(e.id)}" ${this.busy ? 'disabled' : ''}>${esc(t(this.busy ? 'home.starting' : 'home.start'))}</button>
         <button class="hm-edit" data-id="${esc(e.id)}">${esc(t(e.builtin ? 'home.edit_copy' : 'home.edit'))}</button></div>
       <p class="hm-note">${esc(t('home.paused_note'))}</p>`;
@@ -4527,7 +4628,7 @@ const HOME = {
       const info = await tauri.core.invoke('sim_new_game', { id, nets: OPTS.read('realism.nets', 'full'), delays: delays === 'scenario' ? null : delays,
         reflexes: OPTS.read('realism.reflexes', 'on') === 'on', maxHours: Number(OPTS.read('maxhours', '96')) || 0,
         space: OPTS.read('realism.space', 'on') === 'on', intelDelay: OPTS.read('realism.intel_delay', 'priority'),
-        geopolitics: OPTS.read('realism.geopolitics', 'on') === 'on' });
+        geopolitics: OPTS.read('realism.geopolitics', 'on') === 'on', seed: this.seed || null });
       TERR.data = null; GEO.alerts = null;
       applyWorld(info);
       this.list.current = id;

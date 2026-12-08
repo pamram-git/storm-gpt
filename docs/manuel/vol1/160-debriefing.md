@@ -2,7 +2,7 @@
 
 Le débriefing est la fenêtre qui fait le bilan de la simulation : le verdict, les objectifs de chaque camp, les pertes, la chronologie des coups au but et les décisions du commandant adverse. On l'associe d'habitude à la fin de la simulation, mais il est consultable à tout moment : en cours de route, il donne l'état de la situation à l'instant présent.
 
-Ce chapitre décrit la fenêtre, onglet par onglet, puis la fenêtre **Bilan des pertes**, qui suit les pertes en cours de simulation. Les conditions de fin et l'encart de fin sont décrits au chapitre 4 (4.4) ; la façon dont les coups au but sont évalués relève du volume 2, chapitre 6.
+Ce chapitre décrit la fenêtre, onglet par onglet, puis la fenêtre **Bilan des pertes**, qui suit les pertes en cours de simulation, le rejeu de la simulation sur la carte et la graine qui permet de la refaire à l'identique. Les conditions de fin et l'encart de fin sont décrits au chapitre 4 (4.4) ; la façon dont les coups au but sont évalués relève du volume 2, chapitre 6.
 
 ## 16.1 Ouvrir le débriefing
 
@@ -156,3 +156,53 @@ La ligne du bas rappelle la règle qui vaut pour toute la fenêtre : « Les pert
 :::conseil
 Gardez la fenêtre **Bilan des pertes** ouverte dans un coin de l'écran pendant les phases de combat. Vous voyez en un coup d'œil ce que vous avez perdu et ce que vous avez tiré, sans avoir à parcourir le journal des engagements.
 :::
+
+## 16.7 Le rejeu
+
+Le rejeu fait revivre la simulation sur la carte, depuis son début jusqu'à l'instant où vous l'ouvrez : les déplacements des unités, les contacts, les munitions en vol et les coups au but repassent tels qu'ils se sont produits. Il sert à comprendre après coup ce qui s'est passé, par exemple pour revoir une attaque sous les yeux de l'adversaire.
+
+Le rejeu s'ouvre de deux façons :
+
+| Geste | Quand |
+|---|---|
+| bouton **Rejeu** du débriefing, à côté des onglets | à tout moment, simulation en cours ou terminée |
+| menu **STORM › Rejeu** | à tout moment |
+
+À l'ouverture, la simulation se met en pause et une barre de rejeu apparaît au bas de la carte. Tant que le rejeu reste ouvert, la carte montre le rejeu et non la simulation en cours, et aucun ordre n'est transmis à vos unités : un ordre donné sur la carte est refusé avec le message « Rejeu ouvert : fermez-le pour donner des ordres à la simulation. ». Le rejeu ne modifie en rien la simulation en cours : quand vous le fermez, vous la retrouvez exactement où vous l'aviez laissée, toujours en pause.
+
+### 16.7.1 La barre de rejeu
+
+De gauche à droite :
+
+| Élément | Rôle |
+|---|---|
+| **⏮** | revient au début de la simulation |
+| **▶ / ❚❚** | lance ou met en pause la lecture ; la touche Espace et le bouton de lecture de la barre du temps font de même |
+| vitesse | temps simulé par seconde réelle, de ×1 (temps réel) à ×10 min/s ; les boutons **+** et **−** de la barre du temps la changent aussi |
+| curseur de temps | position de la lecture entre le début et la fin du rejeu ; faites-le glisser pour sauter à un instant |
+| heure | heure simulée affichée, suivie de l'heure de fin du rejeu |
+| regard | **Arès (vérité)**, **Vue du camp bleu** ou **Vue du camp rouge** |
+| **✕** | ferme le rejeu et rend la carte à la simulation |
+
+Pendant le rejeu, la barre du temps du haut de l'écran affiche « rejeu » et la vitesse choisie à la place de la compression.
+
+Un saut en arrière est presque immédiat. Un saut loin en avant demande de recalculer la simulation jusqu'à l'instant choisi : la barre l'indique (« calcul jusqu'à … ») et la carte suit le calcul jusqu'à l'instant demandé. Arrivée à la fin, la lecture s'arrête ; un nouvel appui sur **▶** reprend depuis le début.
+
+### 16.7.2 Les regards
+
+- **Arès (vérité)** montre toutes les unités des deux camps et toutes les munitions, comme le mode Arès (chapitre 10).
+- **Vue du camp bleu** et **Vue du camp rouge** montrent ce que ce camp voyait à cet instant : ses propres unités, ses contacts tels que ses capteurs les tenaient, ses munitions et celles qu'il détectait.
+
+Comparer la vue de l'adversaire à la vérité est la meilleure façon de savoir quand vous avez été détecté, et ce que l'adversaire ignorait.
+
+### 16.7.3 Rejeu et sauvegardes
+
+Une sauvegarde garde ce qu'il faut pour rejouer la simulation depuis son début : vous pouvez charger une sauvegarde, puis ouvrir le rejeu. Une sauvegarde faite avec une version plus ancienne de STORM se rejoue seulement à partir de l'instant où elle a été faite ; la barre l'indique (« depuis la sauvegarde chargée (format ancien) »).
+
+Le rejeu s'arrête à l'instant où il a été ouvert. Pour revoir la suite d'une simulation qui a continué, fermez-le et ouvrez-le de nouveau.
+
+## 16.8 La graine de la simulation
+
+Tout ce qui relève du hasard dans STORM (détections, coups au but, pannes…) dépend d'un nombre, la **graine** de la simulation. Avec la même graine et les mêmes ordres, une simulation se déroule exactement de la même façon.
+
+La graine figure dans le briefing et dans la barre d'outils du débriefing (« Graine : … »), et l'info-bulle de la barre de rejeu la rappelle. Pour rejouer une partie avec la même graine, ou au contraire tenter sa chance avec une autre, saisissez-la dans le champ **Graine** de la fiche du scénario, à l'écran d'accueil, avant de cliquer sur le bouton de lancement. Le champ accepte un nombre décimal, ou hexadécimal précédé de `0x`. Laissé vide, il garde la graine prévue par le scénario, indiquée en grisé dans le champ.
