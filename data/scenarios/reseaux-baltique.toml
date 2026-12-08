@@ -22,6 +22,61 @@ seed = 20270914
 [end]
 hours = 3
 
+# Objectifs (lot V0b, 07/12/2026), autour de la bataille des réseaux : chaque camp doit abattre
+# l'avion radar adverse et garder le sien ; le bleu garde aussi ses destroyers Aegis et la
+# frontière à Braniewo. Les zones « détruire » couvrent l'orbite et la base de l'avion visé : un
+# avion rentré à sa base ne compte pas comme abattu.
+[[objective]]
+side = "blue"
+name = "Abattre l'avion radar A-50U"
+kind = "detruire"
+zone = { lat = 54.82, lon = 20.80, radius_km = 40 }
+platforms = ["dbs:aircraft:a-50u"]
+value = 5
+[[objective]]
+side = "blue"
+name = "Protéger l'AWACS"
+kind = "proteger"
+units = ["Sentry"]
+value = 5
+[[objective]]
+side = "blue"
+name = "Protéger les destroyers Aegis"
+kind = "proteger"
+units = ["Dewey", "Pinckney"]
+value = 3
+[[objective]]
+side = "blue"
+name = "Tenir la frontière à Braniewo"
+kind = "tenir"
+zone = { lat = 54.36, lon = 19.82, radius_km = 6 }
+value = 3
+[[objective]]
+side = "red"
+name = "Abattre l'AWACS"
+kind = "detruire"
+zone = { lat = 54.50, lon = 18.60, radius_km = 70 }
+platforms = ["dbs:aircraft:e-3-sentry"]
+value = 5
+[[objective]]
+side = "red"
+name = "Protéger l'avion radar A-50U"
+kind = "proteger"
+units = ["Mainstay"]
+value = 5
+[[objective]]
+side = "red"
+name = "Protéger les corvettes"
+kind = "proteger"
+units = ["Steregushchiy 1", "Steregushchiy 2"]
+value = 2
+[[objective]]
+side = "red"
+name = "Tenir le secteur frontalier"
+kind = "tenir"
+zone = { lat = 54.43, lon = 20.06, radius_km = 6 }
+value = 3
+
 [weather]
 wind_from = 270
 wind_kt = 12
