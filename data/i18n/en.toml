@@ -1822,7 +1822,7 @@
 "alert.engine_stopped" = "The engine stopped on an error at tick {0}: {1}. {2} Load a save or start a new game to go on."
 "alert.rescue_saved" = "Rescue save written: {0} (state at the time of the error, load with care)."
 "alert.rescue_failed" = "Rescue save impossible ({0}); the automatic saves are still available."
-"save.other_base" = "{0} was made with another equipment base (fingerprint {1}, current base {2}): not loaded."
+"save.other_base" = "{0} was made with another equipment base (fingerprint {1}, current base {2}): loaded, but some equipment may have changed since."
 "save.other_base_indices" = "{0} was made with another equipment base: not loaded."
 "save.no_base_id" = "{0} is of an older format, without the equipment base fingerprint: it is loaded, but if it was made with another base, the equipment may be wrong."
 "ed.end_no_time" = "no end time"

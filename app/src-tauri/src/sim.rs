@@ -901,17 +901,16 @@ pub fn sim_load(sim: tauri::State<'_, Sim>, name: String) -> Result<SimInfo, Str
     crate::diag::log("save", &format!("loading {name}"));
     net_watch_reset();
     let bytes = std::fs::read(saves_dir().join(&name)).map_err(|e| { crate::diag::log("error", &format!("load {name}: {e}")); e.to_string() })?;
-    // Registry V0b: a save made with another equipment base is refused (its platform, sensor and
-    // weapon indices would point at other equipment); an older save (format 52 and before) has no
-    // fingerprint: loaded, with a warning, if its indices stay within the base.
+    // Registry V0b (decision of P, 08/12/2026): a save made with another equipment base is loaded
+    // with a warning (the base changes with every data lot); it is refused only when its indices
+    // fall outside the current base. An older save (format 52 and before) has no fingerprint:
+    // loaded with a warning too.
     let saved_base = storm_core::engine::save::Snapshot::base_of(&bytes).map_err(|e| { crate::diag::log("error", &format!("load {name}: {e}")); e.to_string() })?;
-    if let Some(id) = saved_base {
-        if id != base_id() {
-            let e = t("save.other_base", &[&name, &format!("{id:016x}"), &format!("{:016x}", base_id())]);
-            crate::diag::log("error", &e);
-            return Err(e);
-        }
-    }
+    let base_warning = match saved_base {
+        Some(id) if id != base_id() => Some(t("save.other_base", &[&name, &format!("{id:016x}"), &format!("{:016x}", base_id())])),
+        Some(_) => None,
+        None => Some(t("save.no_base_id", &[&name])),
+    };
     let snap = storm_core::engine::save::Snapshot::from_bytes(&bytes).map_err(|e| { crate::diag::log("error", &format!("load {name}: {e}")); e.to_string() })?;
     let mut engine = Engine::from_snapshot(&snap).map_err(|e| format!("{name}: {e}"))?;
     if let Some(l) = &sim.land { engine.set_land(l.clone() as Arc<dyn storm_core::ground::Land>); }
@@ -935,8 +934,7 @@ pub fn sim_load(sim: tauri::State<'_, Sim>, name: String) -> Result<SimInfo, Str
     info.weapons = weapons;
     info.message = format!("loaded {name}");
     info.warnings.clear();
-    if saved_base.is_none() {
-        let w = t("save.no_base_id", &[&name]);
+    if let Some(w) = base_warning {
         crate::diag::log("warn", &w);
         info.warnings.push(w);
     }

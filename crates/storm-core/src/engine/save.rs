@@ -77,7 +77,7 @@ const MAGIC: &[u8; 8] = b"STORMSAV";
 /// 51, which is read as it is.
 /// Format 53 (lot V0b): the header holds the fingerprint of the equipment base the save was
 /// made with (`base_fingerprint`, u64 after the format number, 0 when not recorded), so that a
-/// save made with another base is refused at loading. Same image as format 52, which is read as it
+/// save made with another base is reported at loading (a warning, decision of P of 08/12/2026). Same image as format 52, which is read as it
 /// is (without fingerprint). Format 53 also appends the operator links of the drones and the state of
 /// those that lost their link (registry 27.7a); formats 38 to 52 are read with none.
 pub const SAVE_FORMAT: u32 = 53;
