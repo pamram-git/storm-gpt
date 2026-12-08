@@ -101,7 +101,8 @@ pub const ELECTRIC_MODEL: &str = "perf-electric-v1";
 /// air-battery-v1) x the electrical power of the full-power row. One band up to the ceiling.
 /// Ferry recalibration (point 25.2): as perf-propeller-v1, the cruise and full-power powers are
 /// scaled by `calibrate_ferry` until the flight model flies the published ferry range (the
-/// compiler does it, `fit_electric`); the loiter row and the thrust are kept.
+/// compiler does it, `fit_electric`); the loiter row and the thrust are kept. A multirotor's
+/// distance is measured at 300 m, where it flies (point 26.64), not after a climb to mid-band.
 #[derive(Clone, Copy)]
 pub struct ElecInputs { pub energy: f64, pub v_max: f64, pub endurance: f64, pub ferry: f64, pub ceiling: f64, pub v_cruise: Option<f64>, pub power: Option<f64> }
 

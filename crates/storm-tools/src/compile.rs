@@ -190,7 +190,8 @@ fn fit_propeller(p: &Platform, t: &Table, engines: &BTreeMap<String, Table>) -> 
 /// speeds, endurance, ferry range and ceiling, and the `power_max` of a linked engine of
 /// `kind = "electric"` when there is one. The store is a lithium-ion battery holding the energy (J).
 /// Point 25.2: the cruise and full-power powers are recalibrated on the published ferry range
-/// through the flight model, as perf-propeller-v1 (lot M15), the loiter row kept.
+/// through the flight model, as perf-propeller-v1 (lot M15), the loiter row kept; a multirotor's
+/// range is measured at 300 m (point 26.64), where it flies.
 fn fit_electric(p: &Platform, t: &Table, engines: &BTreeMap<String, Table>) -> Option<Result<(Engine, Tank, String), String>> {
     if !crate::models::is_electric(t) { return None; }
     let motor = engine_links(t).into_iter().next().and_then(|(k, n)| engines.get(&k).filter(|e| s(e, "kind") == "electric").map(|e| (k, n, e)));
@@ -211,11 +212,15 @@ fn fit_electric(p: &Platform, t: &Table, engines: &BTreeMap<String, Table>) -> O
     let raw = crate::perf::electric(&key, &name, &i);
     // Ferry range of the flight model on the battery, no reserve (as `storm range`).
     let phys = PlatformPhysics { mass_empty: traced(t, "mass_empty"), load_factor: traced(t, "load_factor_max"), ..Default::default() };
+    let multirotor = t.get("category").and_then(toml::Value::as_str).is_some_and(|c| crate::models::MULTIROTOR_CATEGORIES.contains(&c));
     let ferry = |eng: &Engine| {
         let mut probe = p.clone();
         probe.propulsion = Some(Traced::new(vec![eng.clone()], Source::Reconstructed { class: 'C', origin: crate::perf::ELECTRIC_MODEL.into() }, Confidence::Estimated));
         probe.fuel = Some(Traced::new(vec![Tank { kind: FuelKind::LithiumIon, capacity: i.energy }], Source::Default, Confidence::Estimated));
-        storm_scenario::models::air_model_with(&probe, Some(&phys)).map(|m| storm_scenario::models::best_range(&m, 0.0).1)
+        // A multirotor flies its published distance low down (point 26.64): measured at 300 m, not
+        // after a climb to the middle of its altitude band.
+        storm_scenario::models::air_model_with(&probe, Some(&phys))
+            .map(|m| if multirotor { storm_scenario::models::ferry_range(&m, 300.0, 0.0).0 } else { storm_scenario::models::best_range(&m, 0.0).1 })
     };
     let (eng, calib) = match crate::perf::calibrate_ferry(&raw, i.ferry, ferry) {
         Some((eng, before, k, after)) => (eng, format!(" ; distance du modèle de vol {:.0} km pour {:.0} km publiés : puissances de croisière et pleine puissance × {:.2}, soit {:.0} km ({:+.0} %){}",
