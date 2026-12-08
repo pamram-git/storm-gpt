@@ -3212,6 +3212,10 @@ pub fn sim_why(sim: tauri::State<'_, Sim>, id: u32) -> Result<Vec<WhyLine>, Stri
                 LinkPhase::Home => say("warn", "why.link_home", &[]),
             }
         }
+        // Registry 27.7b: a fibre drone at the end of its fibre goes no further.
+        if let Some((r, len)) = e.fiber_reach(u.id) && r >= len - (0.01 * len).max(100.0) {
+            say("info", "why.fiber_limit", &[&format!("{:.1}", len / 1000.0), &format!("{:.1}", r / 1000.0)]);
+        }
         match u.task {
             Task::ReturnToBase => {
                 let low = match u.motion { Motion::Air(i) => e.air_model(i).is_some_and(|m| u.fuel <= storm_core::engine::motion::bingo_fuel(m, &u) * 1.05), _ => false };

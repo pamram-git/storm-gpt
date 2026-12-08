@@ -15,8 +15,15 @@
 //!
 //! A drone on the ground or already going home when the link drops is left alone. The drones
 //! steered by satellite follow their own rule (`satcom`). The state is saved (format 53).
+//!
+//! **Fibre tether** (registry 27.7b): a drone steered over a fibre (`comms::OPERATOR_FIBER_FAMILY`)
+//! cannot go further from the point it was put to work from than its fibre is long. A move order
+//! beyond is cut short where its way meets that circle (`Engine::tether_goto`); ten times a
+//! second, a drone about to cross the circle within the second is stopped and the stop is journaled
+//! (`LinkEventKind::FiberLimit`, at most once a minute per drone). No state of its own: the
+//! launch point is the one registered above.
 
-use super::{Command, Engine, Mission, Task, UnitId};
+use super::{motion, Command, Engine, Mission, Task, UnitId};
 use crate::time::{Tick, TICK_S};
 use bevy_ecs::prelude::Resource;
 use serde::{Deserialize, Serialize};
@@ -29,6 +36,10 @@ pub const HOLD_S: f64 = 300.0;
 
 /// Phase of the second at which the drones are looked at (ticks within the second).
 const PHASE: u64 = 90;
+
+/// Registry 27.7b: least time (s) between two journal lines of a drone stopped at the end of its
+/// fibre (its mission may keep sending it outwards).
+pub const FIBER_LOG_COOLDOWN_S: f64 = 60.0;
 
 /// A drone steered by its operator: where it was put to work from (rad).
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
@@ -66,6 +77,8 @@ pub enum LinkEventKind {
     Home,
     /// Link back once home: nothing resumed.
     Restored,
+    /// Registry 27.7b: at the end of its fibre, the drone stops.
+    FiberLimit,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
@@ -106,9 +119,96 @@ impl Engine {
         c.nets.get(&u.side).is_some_and(|n| !n.reach.contains_key(&unit) || (n.root == Some(unit) && !n.isolated.is_empty()))
     }
 
-    /// Once a second: the lost-link state of each registered drone.
+    /// Registry 27.7b: length (m) of the fibre of a registered drone steered over one (the longest
+    /// of its fibre links); none for any other unit.
+    pub fn fiber_length(&self, unit: UnitId) -> Option<f64> {
+        if !self.world.resource::<LinkLoss>().drones.contains_key(&unit) { return None; }
+        let c = self.world.resource::<super::comms::Comms>();
+        c.fits.get(&unit)?.iter()
+            .filter_map(|f| c.models.get(f.model as usize))
+            .filter(|m| m.family == super::comms::OPERATOR_FIBER_FAMILY && m.range > 0.0)
+            .map(|m| m.range)
+            .fold(None, |a: Option<f64>, r| Some(a.map_or(r, |x| x.max(r))))
+    }
+
+    /// Registry 27.7b: distance (m) of a fibre drone from its launch point, and its fibre length.
+    pub fn fiber_reach(&self, unit: UnitId) -> Option<(f64, f64)> {
+        let len = self.fiber_length(unit)?;
+        let o = self.world.resource::<LinkLoss>().drones.get(&unit)?.origin;
+        let u = self.unit(unit)?;
+        Some((motion::distance(o.0, o.1, u.lat, u.lon), len))
+    }
+
+    /// Registry 27.7b: a move order of a fibre drone that would take it beyond its fibre is cut
+    /// short where its way meets the circle of the fibre length around its launch point (from
+    /// outside the circle, the point of the circle towards the target). Any other order as it is.
+    pub(crate) fn tether_goto(&self, c: Command) -> Command {
+        let Command::Goto { unit, lat, lon, speed } = c else { return c };
+        let Some(len) = self.fiber_length(unit) else { return c };
+        let Some(u) = self.unit(unit) else { return c };
+        let o = self.world.resource::<LinkLoss>().drones[&unit].origin;
+        let (rt, bt) = motion::distance_bearing(o.0, o.1, lat, lon);
+        if rt <= len { return c; }
+        let (la, lo) = if motion::distance(o.0, o.1, u.lat, u.lon) >= len {
+            motion::destination(o.0, o.1, bt, len)
+        } else {
+            // Inside the circle, the target outside: the crossing of the great circle from the
+            // unit to the target, by bisection (one crossing only).
+            let (d, b) = motion::distance_bearing(u.lat, u.lon, lat, lon);
+            let (mut lo_s, mut hi_s) = (0.0_f64, 1.0_f64);
+            for _ in 0..48 {
+                let mid = 0.5 * (lo_s + hi_s);
+                let (pa, po) = motion::destination(u.lat, u.lon, b, mid * d);
+                if motion::distance(o.0, o.1, pa, po) <= len { lo_s = mid; } else { hi_s = mid; }
+            }
+            motion::destination(u.lat, u.lon, b, lo_s * d)
+        };
+        Command::Goto { unit, lat: la, lon: lo, speed }
+    }
+
+    /// Registry 27.7b, ten times a second (the step of the aircraft and kinematic units): a fibre
+    /// drone that would cross its circle within the next second (the step of the ships and ground
+    /// vehicles) stops (journaled at most once a minute).
+    fn run_fiber_tether(&mut self, t: Tick) {
+        let drones: Vec<(UnitId, (f64, f64))> = self.world.resource::<LinkLoss>().drones.iter().map(|(u, d)| (*u, d.origin)).collect();
+        for (id, o) in drones {
+            if self.world.resource::<LinkLoss>().is_lost(id) { continue; }
+            let Some(len) = self.fiber_length(id) else { continue };
+            let Some(u) = self.unit(id).filter(|x| x.alive) else { continue };
+            // Idle, an aircraft orbits its point; any other unit goes straight on at its speed.
+            if matches!(u.task, Task::Grounded { .. } | Task::ReturnToBase) || (u.task == Task::Idle && matches!(u.motion, super::Motion::Air(_))) { continue; }
+            // Where it would be in a second: towards its target for a move order, ahead otherwise.
+            // Its speed in the coming second: that of its move order, its own for a kinematic unit
+            // (which keeps it when idle), the commanded one too for the others.
+            let v = match u.task {
+                Task::Goto { speed, .. } => speed.min(u.max_speed).max(u.spd),
+                _ if u.motion == super::Motion::Kinematic => u.spd,
+                _ => u.spd.max(u.cmd_spd),
+            }.max(0.0);
+            if v <= 0.0 { continue; }
+            let brg = match u.task {
+                Task::Goto { lat, lon, .. } if motion::distance(u.lat, u.lon, lat, lon) > 0.0 => motion::distance_bearing(u.lat, u.lon, lat, lon).1,
+                _ => u.hdg,
+            };
+            let (pa, po) = motion::destination(u.lat, u.lon, brg, v);
+            let (r0, r1) = (motion::distance(o.0, o.1, u.lat, u.lon), motion::distance(o.0, o.1, pa, po));
+            if r1 < len - 0.5 || r1 <= r0 { continue; }
+            self.exec(t, Command::Stop { unit: id });
+            let quiet = self.world.resource::<LinkLoss>().events.iter().rev()
+                .any(|e| e.unit == id && e.kind == LinkEventKind::FiberLimit && (t.0 - e.tick.0) as f64 * TICK_S < FIBER_LOG_COOLDOWN_S);
+            if !quiet { self.link_event(id, u.side, LinkEventKind::FiberLimit); }
+        }
+    }
+
+    /// Once a second: the lost-link state of each registered drone; ten times a second, the fibre
+    /// tether.
     pub(crate) fn run_link_loss(&mut self, t: Tick) {
-        if t.0 % 100 != PHASE || self.world.resource::<LinkLoss>().drones.is_empty() { return; }
+        if t.0 % 10 != PHASE % 10 || self.world.resource::<LinkLoss>().drones.is_empty() { return; }
+        if t.0 % 100 == PHASE { self.run_link_states(t); }
+        self.run_fiber_tether(t);
+    }
+
+    fn run_link_states(&mut self, t: Tick) {
         let drones: Vec<(UnitId, LinkDrone)> = self.world.resource::<LinkLoss>().drones.iter().map(|(u, d)| (*u, *d)).collect();
         for (id, d) in drones {
             let state = self.world.resource::<LinkLoss>().lost.get(&id).copied();
