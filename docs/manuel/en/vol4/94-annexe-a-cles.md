@@ -1,6 +1,6 @@
 # Appendix A. Alphabetical reference of keys
 
-This appendix lists every key that the loader accepts in a scenario file: 274 keys, spread across 40 tables and sub-tables. A key missing from this list is rejected on loading (4.3.1).
+This appendix lists every key that the loader accepts in a scenario file: 321 keys, spread across 46 tables and sub-tables. A key missing from this list is rejected on loading (4.3.1).
 
 ## A.1 How to read this appendix
 
@@ -31,7 +31,8 @@ The keys are in alphabetical order; a key that exists in several tables (`name`,
 | `[[command]]` | array | 5.8 | | `[[geopolitics.side]]` | sub-array | 11.4.2 |
 | `[[ai]]`, `[[ai.intel]]` | array | 8.1, 8.2 | | `[[geopolitics.event]]` | sub-array | 9.1 |
 | `[[objective]]` | array | 10.2 | | `[[weapon_doctrine]]`, `[[air_tactics]]` | array | 7.1, 7.2 |
-| `[[event]]`, `[[event.condition]]` | array | 9.5 | | | | |
+| `[[event]]`, `[[event.condition]]` | array | 9.5 | | `[event.trigger]`, `[event.message]`, `[event.roe]` | sub-table | 9.5 |
+| `[[roe_zone]]` | array | 7.7 | | | | |
 | `[objective.zone]` | sub-table | 6.2.3 | | `[[air_logistics]]`, `[[sub_reflex]]` | array | 7.3, 7.4 |
 
 ## A.3 Keys from A to Z
@@ -42,10 +43,12 @@ The keys are in alphabetical order; a key that exists in several tables (`name`,
 |---|---|---|---|---|---|---|
 | `aar` | `[[air_logistics]]` | boolean | — | `true` | air-to-air refuelling | 7.3 |
 | `above` | `[[geopolitics.event]]` | number 0–100 | points | — | upper threshold | 9.1 |
+| `activate` | `[[event]]` | list of names | — | — | action: missions activated | 9.5.2 |
 | `add` | `[[geopolitics.side]]` | list of ISO codes | — | — | countries added to the territory | 11.4.2 |
 | `add` | `[[space.side]]` | list of keys | `dbs:satellite:` | — | systems given to the side | 11.2.1 |
 | `after` | `[[mission]]` | string | — | — | awaited mission | 6.2 |
 | `after_delay_min` | `[[mission]]` | number | min → s | 0 | delay after the condition | 6.2 |
+| `after_min` | `[event.trigger]`, `[[event.condition]]` | number | min → s | — | `time`: minutes after the start | 9.5.1 |
 | `after_on` | `[[mission]]` | string | — | `done` | condition: `done`, `failed`, `ended` | 6.2 |
 | `ahead_km` | `[[weather.front]]` | number | km → m | depends on type | band ahead of the line | 11.1.3 |
 | `alt` | `[[mission]]` | number | m | 6,000 | altitude of air missions (also `alt_m`, not both) | 6.2 |
@@ -56,12 +59,14 @@ The keys are in alphabetical order; a key that exists in several tables (`name`,
 | `area` | `[geopolitics]` | [west, south, east, north] | ° → rad | units' frame, enlarged | frame of the territories (old form; prefer `bounds`) | 11.4 |
 | `area` | `[space]` | [lat, lon] | ° → rad | centre of the units | reference point for passes | 11.2 |
 | `at` | `[end]` | UTC string | `YYYY-MM-DDTHH:MM:SSZ` | — | end time | 10.4 |
+| `at` | `[event.trigger]`, `[[event.condition]]` | UTC string | `YYYY-MM-DDTHH:MM:SSZ` | — | `time`: time | 9.5.1 |
 | `at_h` | `[[geopolitics.event]]` | number | h → s | — | trigger: time | 9.1 |
 | `at_min` | `[[weather.front.step]]` | number | min → s | required | time of the step after the start | 11.1.4 |
 | `at_min` | `[[weather.zone.step]]` | number | min → s | required | time of the step after the start | 11.1.4 |
 | `attrition_domains` | `[end]` | list | — | all units | domains counted for losses | 10.4 |
 | `attrition_pct` | `[end]` | number | % → fraction | — | end on losses | 10.4 |
 | `auto_loadout` | `[[mission]]` | boolean | — | side setting | automatic loadout | 6.2 |
+| `axis` | `[[mission]]` | two points [lat, lon] | ° → rad | — | electronic support: axis of the racetrack, instead of `zone` (at least 10 km) | 6.3.4 |
 
 ### B
 
@@ -77,12 +82,15 @@ The keys are in alphabetical order; a key that exists in several tables (`name`,
 
 | Key | Table | Type | Unit (file → engine) | Default | Role | § |
 |---|---|---|---|---|---|---|
+| `cancel` | `[[event]]` | list of names | — | — | action: missions cancelled | 9.5.2 |
 | `cancel_with` | `[[mission]]` | string | — | — | linked cancellation | 6.2 |
 | `cell_km` | `[[weather.front]]` | number | km → m | 25 | size of shower cells | 11.1.3 |
 | `cell_km` | `[[weather.zone]]` | number | km → m | 25 | size of shower cells | 11.1.2 |
 | `center` | `[[space.gnss_zone]]` | [lat, lon] | ° → rad | required | centre | 11.3.1 |
 | `center` | `[[space.satcom_zone]]` | [lat, lon] | ° → rad | required | centre | 11.3.2 |
 | `change` | `[[geopolitics.event]]` | table of gauges | points | — | effect: change in gauges | 9.1 |
+| `channel` | `[[mission]]` | list of [lat, lon] | ° → rad | — | mine clearance: centre line of the channel (at least 2 points), instead of `zone` | 6.6.2 |
+| `channel_width_m` | `[[mission]]` | number | m | required with `channel` | mine clearance: channel width (100 to 20,000) | 6.6.2 |
 | `cloud_base_m` | `[weather]` | number | m | 3,000 | cloud base | 11.1.1 |
 | `cloud_base_m` | `[[weather.front.step]]` | number | m | previous step | cloud base | 11.1.4 |
 | `cloud_base_m` | `[[weather.zone.step]]` | number | m | previous step | cloud base | 11.1.4 |
@@ -93,11 +101,14 @@ The keys are in alphabetical order; a key that exists in several tables (`name`,
 | `cloud_top_m` | `[[weather.front.step]]` | number | m | previous step | cloud top | 11.1.4 |
 | `cloud_top_m` | `[[weather.zone.step]]` | number | m | previous step | cloud top | 11.1.4 |
 | `cohesion` | `[[geopolitics.side]]` | number 0–100 | points | 70 | cohesion at the start | 11.4.2 |
+| `condition` | `[[event]]` | array | — | none | additional conditions (`[[event.condition]]`) | 9.5.1 |
 | `continuous` | `[[mission]]` | boolean | — | side setting | continuous patrol | 6.2 |
 | `coord` | `[[mission]]` | string | — | — | coordination group | 6.2 |
 | `count` | `[[ai.intel]]` | integer | — | 1 | estimated units | 8.2 |
 | `count` | `[[base.stock]]` | integer | — | required | number | 5.5 |
+| `count` | `[event.trigger]`, `[[event.condition]]` | integer | — | all (`units_lost`), 1 (others) | number of units lost or present | 9.5.1 |
 | `count` | `[[minefield]]` | integer | — | required | number of mines | 7.5 |
+| `count` | `[[mission]]` | integer | — | required (mine laying) | mine laying: number of mines (1 to 10,000; also `mines`) | 6.6.1 |
 | `count` | `[[mission.load]]` | integer | — | required | number | 6.5 |
 | `count` | `[[unit]]` | integer | — | 1 | number of identical units | 5.2 |
 | `count` | `[[unit.stock]]` | integer | — | required | number | 5.2.7 |
@@ -116,13 +127,15 @@ The keys are in alphabetical order; a key that exists in several tables (`name`,
 | `delay_min` | `[[unit]]` | number | min → s | 0 | delay before departure orders | 5.2 |
 | `delays` | `[[command]]` | string | — | `none` | order delays: `none`, `simplified`, `realistic` | 5.8 |
 | `depth` | `[[sub_reflex]]` | boolean | — | required | depth reflex active or not | 7.4 |
-| `depth_m` | `[[unit]]` | number | m | 50 | depth of a submarine | 5.2 |
 | `depth_m` | `[[mission]]` | number | m | 2,000 | screen: depth watched on either side of the line (0 to 20,000) | 6.2 |
+| `depth_m` | `[[unit]]` | number | m | 50 | depth of a submarine | 5.2 |
 | `description` | `[scenario]` | string | — | empty | situation shown on the home screen and in the briefing | 4.4 |
+| `destination` | `[[mission]]` | point `{ lat, lon }` | ° → rad | required (convoy) | convoy: destination | 6.6.3 |
 | `difficulty` | `[[ai]]` | string | — | `veteran` | `recrue`, `veteran`, `expert` | 8.1 |
 | `doctrine` | `[[ai]]` | string | — | required | `otan` or `russie` | 8.1 |
 | `domain` | `[[ai.intel]]` | string | — | required | `air`, `surface`, `sous-marin`, `terre` | 8.2 |
 | `domain` | `[[weapon_doctrine]]` | string | — | required | `air`, `surface`, `land` (`terre`, `sol`), `subsurface` (`sous-marin`) | 7.1 |
+| `domains` | `[event.trigger]`, `[[event.condition]]` | list | — | every domain | `side_losses`, `zone_entered`: domains counted | 9.5.1 |
 | `domains` | `[[mission]]` | list | — | surface and land | strike: targeted domains | 6.2 |
 | `domains` | `[[objective]]` | list | — | every domain | “deny”: domains | 10.2 |
 | `drift_kt` | `[[weather.front]]` | number | kt → m/s | — | speed of movement (with `drift_to`) | 11.1.3 |
@@ -140,10 +153,14 @@ The keys are in alphabetical order; a key that exists in several tables (`name`,
 | `emcon` | `[[air_tactics]]` | boolean | — | `true` | silence under threat | 7.2 |
 | `emcon` | `[[formation]]` | string | — | — | emissions of the vehicles | 5.3 |
 | `emcon` | `[[unit]]` | string | — | depends on type | emissions: `silence`, `navigation`, `radars`, `actif` | 5.2 |
+| `en` | `[event.message]` | string | — | `fr` text | message in English | 9.5 |
 | `enabled` | `[geopolitics]` | boolean | — | — | `false`: geopolitics disabled | 11.4 |
 | `enabled` | `[space]` | boolean | — | as in Options | `false`: no space | 11.2 |
+| `end` | `[[event]]` | string | — | — | action: end (`blue`, `red`, `draw`) | 9.5.2 |
 | `end` | `[[geopolitics.event]]` | string | — | — | effect: end (`blue`, `red`, `draw`) | 9.1 |
+| `end_min` | `[[mission]]` | number | min → s | — | electronic support: end of the mission, after the start | 6.3.4 |
 | `error_km` | `[[ai.intel]]` | number | km → m | 10 | uncertainty | 8.2 |
+| `escorts` | `[[mission]]` | list of names | — | armed ships without cargo | convoy: escorts, also to be listed in `units` | 6.6.3 |
 | `event` | `[geopolitics]` | array | — | — | events (9.1) | 11.4 |
 
 ### F
@@ -153,6 +170,7 @@ The keys are in alphabetical order; a key that exists in several tables (`name`,
 | `fallback` | `[[mission]]` | zone | — | — | delaying action, screen: fallback zone | 6.2 |
 | `flight_size` | `[[mission]]` | integer 0–255 | aircraft | 0 | size of flights | 6.2 |
 | `formation` | `[[formation]]` | string | `dbs:formation:` key | required | formation from the database | 5.3 |
+| `fr` | `[event.message]` | string | — | `en` text | message in French | 9.5 |
 | `from` | `[[mission]]` | string | — | — | resupply: departure base | 6.2 |
 | `front` | `[weather]` | array | — | — | weather fronts (11.1.3) | 11.1.1 |
 
@@ -212,10 +230,11 @@ The keys are in alphabetical order; a key that exists in several tables (`name`,
 | `lead` | `[[mission]]` | string | — | — | escort: escorted mission (written before) | 6.2 |
 | `legitimacy` | `[[geopolitics.side]]` | number 0–100 | points | 60 | legitimacy at the start | 11.4.2 |
 | `legitimacy_min` | `[geopolitics]` | number 0–100 | points | 40 | legitimacy threshold | 11.4 |
+| `level` | `[event.roe]` | string | — | required | `libres`, `restreintes`, `tenues` | 9.5 |
 | `level` | `[[geopolitics.side]]` | integer or string | level 1–4 | `crise` | authorised level at the start | 11.4.2 |
 | `level_at_least` | `[[geopolitics.event]]` | integer or string | level 1–4 | — | trigger: authorised level | 9.1 |
-| `line` | `[[weather.front]]` | list of [lat, lon] | ° | required | front line, at least 2 points | 11.1.3 |
 | `line` | `[[mission]]` | two points [lat, lon] | ° → rad | required (screen) | screen: line held (0.2 to 100 km) | 6.2 |
+| `line` | `[[weather.front]]` | list of [lat, lon] | ° | required | front line, at least 2 points | 11.1.3 |
 | `load` | `[[mission]]` | list of `{ weapon, count }` | — | — | resupply: load per rotation | 6.2 |
 | `loadout` | `[[air_logistics]]` | boolean | — | `true` | automatic loadout | 7.3 |
 | `loadout` | `[[mission]]` | string | — | — | imposed published loadout | 6.2 |
@@ -229,12 +248,14 @@ The keys are in alphabetical order; a key that exists in several tables (`name`,
 | `lon` | `[mission.zone]` | number | ° → rad | 0 | longitude of the centre | 6.2.3 |
 | `lon` | `[objective.zone]` | number | ° → rad | 0 | longitude of the centre | 6.2.3 |
 | `lon` | `[[unit]]` | number | ° → rad | — | starting longitude | 5.2 |
+| `loss_pct` | `[[mission]]` | integer | % | 50 | convoy: loss threshold (0 to 100) | 6.6.3 |
 
 ### M
 
 | Key | Table | Type | Unit (file → engine) | Default | Role | § |
 |---|---|---|---|---|---|---|
 | `members` | `[[battery]]` | list of names | — | required | launchers and radars | 5.7 |
+| `message` | `[[event]]` | table `{ en, fr }` | — | — | action: message to the player | 9.5.2 |
 | `message` | `[[geopolitics.event]]` | string | — | — | effect: message in the log | 9.1 |
 | `min_launch` | `[[mission]]` | integer 0–255 | aircraft | 0 | launch threshold | 6.2 |
 | `moored_depth_m` | `[[minefield]]` | number 2–50 | m | ground mine | moored mine: depth of the case | 7.5 |
@@ -246,10 +267,12 @@ The keys are in alphabetical order; a key that exists in several tables (`name`,
 | `name` | `[[base]]` | string | — | required | name of the base | 5.5 |
 | `name` | `[[battery]]` | string | — | required | name of the battery | 5.7 |
 | `name` | `[[coord_group]]` | string | — | required | name of the group | 6.7.2 |
+| `name` | `[[event]]` | string | — | required | name, unique in the file | 9.5 |
 | `name` | `[[formation]]` | string | — | required | name; vehicles “name 01 …” | 5.3 |
 | `name` | `[[geopolitics.event]]` | string | — | required | name | 9.1 |
 | `name` | `[[mission]]` | string | — | required | name | 6.2 |
 | `name` | `[[objective]]` | string | — | required | name | 10.2 |
+| `name` | `[[roe_zone]]` | string | — | — | name shown on the map and in the “Doctrine and ROE” window | 7.7 |
 | `name` | `[[route]]` | string | — | required | name of the route | 5.6 |
 | `name` | `[scenario]` | string | — | required | name of the scenario | 4.4 |
 | `name` | `[[space.gnss_zone]]` | string | — | required | name | 11.3.1 |
@@ -265,10 +288,12 @@ The keys are in alphabetical order; a key that exists in several tables (`name`,
 
 | Key | Table | Type | Unit (file → engine) | Default | Role | § |
 |---|---|---|---|---|---|---|
+| `objective` | `[event.trigger]`, `[[event.condition]]` | string | — | — | `objective`: name of the objective | 9.5.1 |
 | `objective` | `[[mission]]` | string | — | — | objective of the side the mission works towards | 6.7.3 |
 | `objectives` | `[end]` | string | — | — | end on decided objectives: `blue`, `red`, `any`, `both` | 10.4 |
 | `on_objective` | `[[mission]]` | string | — | `continue` | `continue` or `stop` once the objective is decided | 6.7.3 |
 | `opinion` | `[[geopolitics.side]]` | number 0–100 | points | 60 | opinion at the start | 11.4.2 |
+| `outcome` | `[event.trigger]`, `[[event.condition]]` | string | — | `decided` | `objective`: `achieved`, `failed` or `decided` | 9.5.1 |
 | `own_risk` | `[[minefield]]` | boolean | — | `false` | danger to the laying side itself | 7.5 |
 
 ### P
@@ -317,6 +342,7 @@ The keys are in alphabetical order; a key that exists in several tables (`name`,
 | `ratio` | `[[mission]]` | number | — | 3 | screen: enemy land contacts per unit that trigger the fall-back (0.5 to 20) | 6.2 |
 | `reflexes` | `[[command]]` | boolean | — | `true` | tactical reflexes of the side | 5.8 |
 | `refuel` | `[[mission]]` | boolean | — | side setting | air-to-air refuelling | 6.2 |
+| `reinforce` | `[[event]]` | list of names | — | — | action: reinforcements (unit lines, formations or units) | 9.5.2 |
 | `reinforce` | `[[geopolitics.event]]` | list of names | — | — | effect: reinforcements | 9.1 |
 | `relief` | `[[air_logistics]]` | boolean | — | `false` | continuous patrol | 7.3 |
 | `relief_pool` | `[[air_logistics]]` | boolean | — | `false` | relief by the base | 7.3 |
@@ -325,10 +351,13 @@ The keys are in alphabetical order; a key that exists in several tables (`name`,
 | `remove` | `[[space.side]]` | list of keys | `dbs:satellite:` | — | systems taken from the side | 11.2.1 |
 | `repeat` | `[[mission]]` | boolean | — | `false` | resupply: rotations until cancelled | 6.2 |
 | `replace` | `[[formation]]` | list of pairs of strings | database names | — | vehicles replaced | 5.3 |
+| `roe` | `[[event]]` | table `{ side, level }` | — | — | action: rules of engagement of a side | 9.5.2 |
 | `roe` | `[[formation]]` | string | — | — | rules of engagement of the vehicles | 5.3 |
+| `roe` | `[[roe_zone]]` | string | — | required | rule in the zone: `libres`, `restreintes`, `tenues` | 7.7 |
 | `roe` | `[space]` | table of sides | — | `interdites` | space weapons: `interdites`, `reversibles`, `tout` | 11.2 |
 | `roe` | `[[unit]]` | string | — | those of the side | rules of engagement: `libres`, `restreintes`, `tenues` | 5.2 |
 | `rounds` | `[[weapon_doctrine]]` | integer 1–8 | rounds | 2, 4, 1, 1 depending on the domain | rounds per target | 7.1 |
+| `route` | `[[mission]]` | list of [lat, lon] | ° → rad | none | convoy: points of the itinerary | 6.6.3 |
 | `route` | `[[unit]]` | string | — | — | route followed once | 5.2 |
 
 ### S
@@ -349,6 +378,8 @@ The keys are in alphabetical order; a key that exists in several tables (`name`,
 | `side` | `[[air_tactics]]` | string | — | required | side | 7.2 |
 | `side` | `[[command]]` | string | — | required | side | 5.8 |
 | `side` | `[[coord_group]]` | string | — | required | side | 6.7.2 |
+| `side` | `[event.roe]` | string | — | required | side | 9.5 |
+| `side` | `[event.trigger]`, `[[event.condition]]` | string | — | — | side (`side_losses`, `zone_entered`, `objective`) | 9.5.1 |
 | `side` | `[[formation]]` | string | — | required | `blue` (`bleu`) or `red` (`rouge`) | 5.3 |
 | `side` | `[geopolitics]` | array | — | — | sides (11.4.2) | 11.4 |
 | `side` | `[[geopolitics.event]]` | string | — | — | side of the conditions and effects | 9.1 |
@@ -358,23 +389,29 @@ The keys are in alphabetical order; a key that exists in several tables (`name`,
 | `side` | `[[mission]]` | string | — | required | side | 6.2 |
 | `side` | `[[objective]]` | string | — | required | side | 10.2 |
 | `side` | `[[planned_target]]` | string | — | required | side that knows the targets | 5.9 |
+| `side` | `[[roe_zone]]` | string | — | required | side applying the rule | 7.7 |
 | `side` | `[space]` | array | — | — | satellites added or removed | 11.2 |
 | `side` | `[[space.side]]` | string | — | required | side | 11.2.1 |
 | `side` | `[[sub_reflex]]` | string | — | required | side | 7.4 |
 | `side` | `[[unit]]` | string | — | required | `blue` (`bleu`) or `red` (`rouge`) | 5.2 |
 | `side` | `[[weapon_doctrine]]` | string | — | required | side | 7.1 |
+| `spacing_m` | `[[mission]]` | number | m | 150 | mine laying: mine spacing (50 to 2,000) | 6.6.1 |
 | `speed_kt` | `[[formation]]` | number | kt → m/s | 15 m/s towards `goto` | speed | 5.3 |
+| `speed_kt` | `[[mission]]` | number | kt → m/s | 10 (convoy), patrol speed (electronic support) | convoy: common speed (1 to 40); electronic support: speed on the racetrack | 6.3.4, 6.6.3 |
 | `speed_kt` | `[[mission.waypoints]]` | number | kt → m/s | 250 m/s, or patrol | speed of the leg | 6.4 |
 | `speed_kt` | `[[unit]]` | number | kt → m/s | depends on type | ordered speed | 5.2 |
 | `spoof_km` | `[[space.gnss_zone]]` | number | km → m | 0 | spoofing offset | 11.3.1 |
 | `starlink` | `[space]` | boolean | — | `false` | Starlink for blue only | 11.2 |
+| `start` | `[[mission]]` | point `{ lat, lon }` | ° → rad | required (convoy) | convoy: gathering point | 6.6.3 |
 | `start` | `[scenario]` | UTC string | `YYYY-MM-DDTHH:MM:SSZ` | required | start of the simulated clock | 4.4 |
+| `start_min` | `[[mission]]` | number | min → s | — | electronic support: jammers on, after the start | 6.3.4 |
 | `step` | `[[weather.front]]` | array | — | no step: theatre conditions | timed steps (11.1.4) | 11.1.3 |
 | `step` | `[[weather.zone]]` | array | — | no step: theatre conditions | timed steps (11.1.4) | 11.1.2 |
 | `stock` | `[[base]]` | list of `{ weapon, count }` | — | none | munitions in stock | 5.5 |
 | `stock` | `[[unit]]` | list of `{ weapon, count }` | — | — | magazine of an aircraft carrier | 5.2 |
 | `stores` | `[[unit]]` | list of `{ weapon, count }` | — | base allocation | chosen stores | 5.2 |
 | `supported` | `[[mission]]` | string | — | required (fire support) | fire support: mission supported (written before, same side) | 6.2 |
+| `sweep` | `[[mission]]` | boolean | — | `false` | mine clearance: sweeping instead of hunting | 6.6.2 |
 
 ### T
 
@@ -388,6 +425,8 @@ The keys are in alphabetical order; a key that exists in several tables (`name`,
 | `to` | `[[mission]]` | string | — | — | resupply: arrival base | 6.2 |
 | `tot_min` | `[[coord_group]]` | number | min → s | required | time on target | 6.7.2 |
 | `tot_min` | `[[mission]]` | number | min → s | — | time on target (strike, suppression) | 6.2 |
+| `trigger` | `[[event]]` | table | — | required | trigger (`[event.trigger]`) | 9.5.1 |
+| `type` | `[event.trigger]`, `[[event.condition]]` | string | — | required | `time`, `units_lost`, `side_losses`, `zone_entered`, `objective` | 9.5.1 |
 
 ### U
 
@@ -396,6 +435,7 @@ The keys are in alphabetical order; a key that exists in several tables (`name`,
 | `unit` | `[[air_tactics]]` | string | — | whole side | aircraft of the side | 7.2 |
 | `unit` | `[[sub_reflex]]` | string | — | whole side | submarine of the side | 7.4 |
 | `unit` | `[[weapon_doctrine]]` | string | — | whole side | unit of the side | 7.1 |
+| `units` | `[event.trigger]`, `[[event.condition]]` | list of names | — | — | `units_lost`: units, formations or unit lines | 9.5.1 |
 | `units` | `[[mission]]` | list of names | — | none | assigned units | 6.2 |
 | `units` | `[[objective]]` | list of names | — | empty | “protect”: units | 10.2 |
 | `units` | `[[planned_target]]` | list of names | — | required | known enemy units | 5.9 |
@@ -432,6 +472,8 @@ The keys are in alphabetical order; a key that exists in several tables (`name`,
 
 | Key | Table | Type | Unit (file → engine) | Default | Role | § |
 |---|---|---|---|---|---|---|
+| `zone` | `[event.trigger]`, `[[event.condition]]` | zone | — | — | `zone_entered`: circle or polygon (6.2.3) | 9.5.1 |
 | `zone` | `[[mission]]` | zone | — | depends on type | mission zone | 6.2 |
 | `zone` | `[[objective]]` | zone | — | — | zone (circle or polygon) | 10.2 |
+| `zone` | `[[roe_zone]]` | zone | — | required | circle or polygon (6.2.3) | 7.7 |
 | `zone` | `[weather]` | array | — | — | weather zones (11.1.2) | 11.1.1 |

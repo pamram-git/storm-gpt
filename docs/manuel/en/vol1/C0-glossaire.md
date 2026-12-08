@@ -108,7 +108,7 @@ This glossary defines the terms you meet on screen and in this volume, as the in
 
 **Go to** — Move order towards a point: **Insert** then a click on the map, or **Go here** in the radial menu. Section 6.5.
 
-**Group** — Several units selected together. A group can be stored under a digit (**Ctrl** + 1 to 9). Section 6.1.
+**Group** — Several units selected together. A group can be stored under a digit (**Ctrl** + 1 to 9). Section 6.1. Also a group formed during the simulation and commanded like a formation. Section 6.8.3.
 
 #### H
 
@@ -172,6 +172,8 @@ This glossary defines the terms you meet on screen and in this volume, as the in
 
 **Political score** — In a geopolitical scenario, average of a side's gauges, recalled in the debriefing. Section 16.2.3; chapter 15.
 
+**Posture** — Your judgement on a contact (hostile, neutral, assumed friend, ignore); it replaces its classification for the automatic fire of your units. Volume 2, 6.1.9.
+
 #### R
 
 **Radial menu** — Circular menu opened by a long press on the map, a unit or a contact; it offers in particular **Go here**. Section 6.3.
@@ -185,6 +187,8 @@ This glossary defines the terms you meet on screen and in this volume, as the in
 **Red** — The opposing side, led by the AI or by orders written into the scenario. Section 1.1.1.
 
 **Reflexes** — Automatic reactions of the crews (evading a missile, returning home without ammunition…), applied without any order from you. They are activated in the options. Section 17.2; volume 2, section 2.5.
+
+**Replay** — New playback of the simulation on the map, from its start, with the umpire's view or a side's. Section 16.7.
 
 **Route** — For a land unit, the choice between **roads** and **across country**. Section 6.4.
 
@@ -201,6 +205,8 @@ This glossary defines the terms you meet on screen and in this volume, as the in
 **Scenario editor** — Window for creating and modifying scenarios, opened from the **Editors** menu. Section 3.2.6; volume 4.
 
 **Search the database** — Window (**Ctrl+I**) that searches for an equipment item in the database and displays its sheet. Section 3.2.4.
+
+**Seed** — Number on which all the chance of a simulation depends: the same seed and the same orders give the same simulation. It is typed on the home screen. Section 16.8.
 
 **Selection** — Unit, group or formation designated with the mouse or the keyboard, to which your orders are addressed. Section 6.1.
 
@@ -253,5 +259,7 @@ This glossary defines the terms you meet on screen and in this volume, as the in
 **Wreck** — Crossed-out symbol left by a destroyed unit; it fades within two minutes. Section 5.3.4.
 
 #### Z
+
+**Zone of engagement** — Area of the map where a rule of engagement of your side applies to the contacts in it. Volume 2, 6.1.8.
 
 **Zulu** — Universal time (UTC), written Z in the date-time group. The options also offer local time. Sections 3.3 and 17.5.

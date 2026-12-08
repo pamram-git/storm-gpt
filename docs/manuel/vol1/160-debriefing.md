@@ -190,7 +190,7 @@ Un saut en arrière est presque immédiat. Un saut loin en avant demande de reca
 
 ### 16.7.2 Les regards
 
-- **Arès (vérité)** montre toutes les unités des deux camps et toutes les munitions, comme le mode Arès (chapitre 10).
+- **Arès (vérité)** montre toutes les unités des deux camps et toutes les munitions, comme le mode Ares (chapitre 10).
 - **Vue du camp bleu** et **Vue du camp rouge** montrent ce que ce camp voyait à cet instant : ses propres unités, ses contacts tels que ses capteurs les tenaient, ses munitions et celles qu'il détectait.
 
 Comparer la vue de l'adversaire à la vérité est la meilleure façon de savoir quand vous avez été détecté, et ce que l'adversaire ignorait.
@@ -205,4 +205,4 @@ Le rejeu s'arrête à l'instant où il a été ouvert. Pour revoir la suite d'un
 
 Tout ce qui relève du hasard dans STORM (détections, coups au but, pannes…) dépend d'un nombre, la **graine** de la simulation. Avec la même graine et les mêmes ordres, une simulation se déroule exactement de la même façon.
 
-La graine figure dans le briefing et dans la barre d'outils du débriefing (« Graine : … »), et l'info-bulle de la barre de rejeu la rappelle. Pour rejouer une partie avec la même graine, ou au contraire tenter sa chance avec une autre, saisissez-la dans le champ **Graine** de la fiche du scénario, à l'écran d'accueil, avant de cliquer sur le bouton de lancement. Le champ accepte un nombre décimal, ou hexadécimal précédé de `0x`. Laissé vide, il garde la graine prévue par le scénario, indiquée en grisé dans le champ.
+La graine figure dans le briefing et dans la barre d'outils du débriefing (« Graine : … »), et l'info-bulle de la barre de rejeu la rappelle. Pour refaire une simulation avec la même graine, ou au contraire tenter sa chance avec une autre, saisissez-la dans le champ **Graine** de la fiche du scénario, à l'écran d'accueil, avant de cliquer sur le bouton de lancement. Le champ accepte un nombre décimal, ou hexadécimal précédé de `0x`. Laissé vide, il garde la graine prévue par le scénario, indiquée en grisé dans le champ.

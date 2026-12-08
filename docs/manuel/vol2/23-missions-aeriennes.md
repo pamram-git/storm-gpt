@@ -37,7 +37,7 @@ Pour une **frappe**, le bouton 6 000 m proposé par défaut crée en réalité u
 **Déclenchement** : avions affectés à une mission « patrouille aérienne ».
 **Ce que fait l'unité** : il monte à l'altitude de la mission, transite vers la zone à 250 m/s, puis vole l'hippodrome à 220 m/s. Il engage selon ses règles d'engagement (la mission ne les change pas). À son bingo, il rentre ; après sa remise en œuvre, il redécolle et reprend la mission de lui-même. Sans munition air-air, il rentre (réflexe « Winchester », 2.5).
 **Valeurs** : voir 2.3.1.
-**Réglage** : fenêtre Missions ; clé de scénario `kind = "patrouille-aerienne"`. Pour une présence permanente sur zone, activez la patrouille continue (2.6.2).
+**Réglage** : fenêtre Missions ; clé de scénario `kind = "patrouille-aerienne"`. Pour une présence permanente sur zone, activez la patrouille continue (2.6.3).
 **IA** : patrouille au-dessus de son effort principal et, en doctrine OTAN, au-dessus de chaque zone défendue menacée par air (2.7).
 **Journal** : arrêt automatique « mission {0} accomplie / échouée » quand elle échoue.
 **Limites** : sans patrouille continue, chaque avion tourne pour son compte : la station peut se vider si tous atteignent leur bingo ensemble.
@@ -107,7 +107,7 @@ Pour une **frappe**, le bouton 6 000 m proposé par défaut crée en réalité u
 **Déclenchement** : avions affectés à une mission « guet aérien ».
 **Ce que fait l'unité** : il vole l'hippodrome de la zone à l'altitude de la mission. Il est réputé avoir besoin de son radar : la coupure des émissions selon la menace ne l'éteint jamais.
 **Valeurs** : 220 m/s sur l'hippodrome.
-**Réglage** : fenêtre Missions (9 000 m proposés) ; clé `kind = "guet-aerien"`. Patrouille continue possible (2.6.2).
+**Réglage** : fenêtre Missions (9 000 m proposés) ; clé `kind = "guet-aerien"`. Patrouille continue possible (2.6.3).
 **IA** : un hippodrome à 150 km en arrière de son effort principal, vers ses bases, à 9 000 m.
 **Journal** : voir 2.7.
 **Limites** : la mission n'allume pas le radar : il suit la posture d'émission de l'avion. Vérifiez que celle-ci autorise le radar. L'hippodrome est volé à 220 m/s, au-dessus de la vitesse d'attente de la plupart des avions de guet : réglez la station sur le régime « attente » dans le plan de vol pour allonger la tenue.
@@ -125,13 +125,13 @@ Pour une **frappe**, le bouton 6 000 m proposé par défaut crée en réalité u
 
 :::fiche Soutien électronique (brouillage à distance)
 **Déclenchement** : avions affectés à une mission « soutien électronique ».
-**Ce que fait l'unité** : il gagne l'hippodrome de la mission, tracé sur une zone (à travers la zone, comme une patrouille) ou sur un axe (de l'une à l'autre de ses extrémités), et le vole à l'altitude et à la vitesse de la mission. Sur l'hippodrome, il met en marche ses brouilleurs radar et communications : à l'heure fixée ; sans heure fixée, quand une mission liée est engagée (une mission de son groupe de coordination, ou liée à son annulation, qui a une unité en route vers son objectif ou sur zone) ; sans heure ni mission liée, dès son arrivée. Il les coupe quand il quitte l'hippodrome (seuil carburant, retour, ravitaillement en vol), quand plus aucune mission liée n'est engagée, et à la fin de la mission. Au seuil carburant, il rentre comme pour les autres missions aériennes ; la patrouille continue (2.6.2) assure la relève.
+**Ce que fait l'unité** : il gagne l'hippodrome de la mission, tracé sur une zone (à travers la zone, comme une patrouille) ou sur un axe (de l'une à l'autre de ses extrémités), et le vole à l'altitude et à la vitesse de la mission. Sur l'hippodrome, il met en marche ses brouilleurs radar et communications : à l'heure fixée ; sans heure fixée, quand une mission liée est engagée (une mission de son groupe de coordination, ou liée à son annulation, qui a une unité en route vers son objectif ou sur zone) ; sans heure ni mission liée, dès son arrivée. Il les coupe quand il quitte l'hippodrome (seuil carburant, retour, ravitaillement en vol), quand plus aucune mission liée n'est engagée, et à la fin de la mission. Au seuil carburant, il rentre comme pour les autres missions aériennes ; la patrouille continue (2.6.3) assure la relève.
 **Valeurs** : vitesse de patrouille (220 m/s) sauf vitesse donnée ; marge de 5 km au-delà des extrémités de l'axe ; axe de 10 km au moins (hypothèses STORM).
 **Réglage** : fenêtre Missions (« Station » : zone ou axe ; vitesse ; mise en marche et fin en minutes à partir de maintenant ; 9 000 m proposés), ou menu radial « Nouvelle mission ici » (zone de 20 km). Le groupe de coordination et l'annulation liée se règlent dans la rubrique des liens de la mission (2.3.3). Clé `kind = "soutien-electronique"` (`ew-support` accepté), avec `zone` ou `axis`, `speed_kt`, `start_min`, `end_min` (volume 4, 6.3.4).
 **Fin** : à l'heure de fin, la mission est accomplie : ses avions coupent leurs brouilleurs et rentrent. Sans heure de fin, elle s'achève quand toutes ses missions liées sont terminées, sinon à son annulation.
 **IA** : ne crée pas cette mission. Elle ne touche pas aux brouilleurs des avions qui en ont une.
 **Journal** : « Aéronef {0} (soutien électronique {1}) : … brouilleurs radar et communications en marche » (sur zone, heure fixée atteinte ou mission engagée), « … brouilleurs coupés », « Soutien électronique {0} : heure de fin atteinte… » ou « … ses missions liées sont terminées… ». Sur la carte, l'hippodrome est tracé en pointillé double, plus marqué pendant le brouillage.
-**Limites** : seuls les brouilleurs radar et communications sont commandés (ni GNSS, ni liaisons satellite, ni lasers). Un avion sans brouilleur vole l'hippodrome sans effet. Le brouillage suit les règles de 2.5 (portée, puissance) ; il signale aussi l'avion aux détecteurs adverses.
+**Limites** : seuls les brouilleurs radar et communications sont commandés (ni GNSS, ni liaisons satellite, ni lasers). Un avion sans brouilleur vole l'hippodrome sans effet. Le brouillage suit les règles du chapitre 8 (8.2, portée et puissance) ; il signale aussi l'avion aux détecteurs adverses.
 :::
 
 :::fiche Transport (ravitaillement d'une base)

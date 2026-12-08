@@ -166,6 +166,7 @@ Other settings can only be written in the file. The editor **keeps** them when i
 | Vehicle replacement, nation, emissions of a formation | `[[formation]]`: `replace`, `nation`, `emcon` | 5 |
 | Minefield options, channels | `ship_count`, `moored_depth_m`, `own_risk`, `[[mine_channel]]` | 7 |
 | Weapon employment, air tactics, depth | `[[weapon_doctrine]]`, `[[air_tactics]]`, `[[sub_reflex]]` | 7 |
+| Zones of engagement | `[[roe_zone]]` | 7 |
 | Weather changes over time | steps beyond the first, `cloud_top_m`, `cell_km` | 11 |
 | Satellites added or removed, reference point, space weapons | `[space]`: `side`, `area`, `roe` | 11 |
 | Geopolitics, events, cyber | `[geopolitics]` | 9, 11 |

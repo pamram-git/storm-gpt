@@ -36,7 +36,7 @@ Retenez dès le début d'une simulation deux ou trois vues : l'ensemble du thé�
 
 ### 5.1.3 Centrer la carte depuis une fenêtre
 
-Plusieurs fenêtres centrent la carte pour vous : un double clic dans l'ordre de bataille (section 5.9), un clic sur une ligne de la fenêtre Contacts (chapitre 7), le bouton **Aller à** d'un encart d'arrêt automatique (chapitre 4).
+Plusieurs fenêtres centrent la carte pour vous : un double clic dans l'ordre de bataille (section 5.9), un clic sur une ligne de la fenêtre Contacts (chapitre 7) ou du journal des engagements (chapitre 8), le bouton **Aller à** d'un encart d'arrêt automatique (chapitre 4).
 
 ### 5.1.4 Interroger un point de la carte
 

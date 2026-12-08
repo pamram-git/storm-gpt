@@ -11,15 +11,15 @@ Une mission confie une tâche à un groupe d'unités : tenir une patrouille dans
 | À traiter | **Shift+F8** ; **Fenêtres › À traiter** | ce qui demande votre attention |
 | Raisonnement de l'unité | **Shift+F10** ; **Fenêtres › Raisonnement de l'unité** | pourquoi vos unités agissent comme elles le font |
 
-Les touches sont celles du jeu de touches par défaut ; l'annexe A donne aussi celles du jeu « STORM d'origine ». Le chapitre décrit les écrans et leurs boutons. Ce que font les unités une fois en mission, et le sens de chaque réglage, sont expliqués dans le volume 2 : missions aériennes au chapitre 2 (section 2.3), missions navales à la section 3.6, missions terrestres à la section 4.2, règles d'engagement et emploi des armes au chapitre 6. Le volume 3 (chapitre 6) décrit les doctrines de l'IA adverse.
+Les touches sont celles du jeu de touches par défaut ; l'annexe A donne aussi celles du jeu « STORM d'origine ». Le chapitre décrit les écrans et leurs boutons. Ce que font les unités une fois en mission, et le sens de chaque réglage, sont expliqués dans le volume 2 : missions aériennes au chapitre 2 (section 2.3), missions navales aux sections 3.5.8 et 3.6, missions terrestres à la section 4.2, règles d'engagement et emploi des armes au chapitre 6. Le volume 3 (chapitre 6) décrit les doctrines de l'IA adverse.
 
 ## 9.1 La fenêtre Missions et objectifs
 
-La fenêtre porte le titre **Missions et objectifs**, suivi de la **phase** en cours du scénario (« phase 1 »). Elle se lit de haut en bas en quatre parties : **Nouvelle mission**, la bande de glisser-déposer quand des unités sont sélectionnées, la liste **Missions**, puis **Objectifs** (section 9.3).
+La fenêtre porte le titre **Missions et objectifs**, suivi de la **phase** en cours du scénario (« phase 1 »). Elle se lit de haut en bas en quatre rubriques : **Nouvelle mission**, la bande de glisser-déposer quand des unités sont sélectionnées, la liste **Missions**, puis **Objectifs** (section 9.3).
 
 ### 9.1.1 Créer une mission
 
-La partie **Nouvelle mission** propose seize types, un bouton chacun. Le bouton allumé est le type choisi.
+La rubrique **Nouvelle mission** propose vingt et un types, un bouton chacun. Le bouton allumé est le type choisi.
 
 | Bouton | Milieu | Ce que demande la création |
 |---|---|---|
@@ -30,9 +30,14 @@ La partie **Nouvelle mission** propose seize types, un bouton chacun. Le bouton 
 | escorte | air | la mission à escorter, sans zone |
 | guet aérien | air | altitude, puis une zone |
 | ravitaillement en vol | air | altitude, puis une zone |
+| soutien électronique | air | altitude, station (zone ou axe), vitesse et heures facultatives, puis une zone ou un axe |
 | reconnaissance | tous | une zone |
 | patrouille de surface | mer | une zone |
 | patrouille anti-sous-marine | mer | une zone |
+| minage | mer | nombre de mines et espacement, puis une zone |
+| chasse aux mines | mer | une zone |
+| dragage | mer | une zone |
+| convoyage | mer | vitesse et seuil de pertes, puis un point de rassemblement et une destination |
 | attaque | terre | une zone |
 | défense | terre | une zone |
 | freinage | terre | une zone, puis un point de repli |
@@ -42,20 +47,24 @@ La partie **Nouvelle mission** propose seize types, un bouton chacun. Le bouton 
 
 Selon le type, des lignes s'ajoutent sous les boutons :
 
-- **Altitude**, pour les types aériens à zone : cinq boutons, **150 m**, **1 000 m**, **3 000 m**, **6 000 m** (choix par défaut) et **9 000 m**. Choisir **guet aérien** allume de lui-même 9 000 m. Pour une **frappe**, si vous laissez 6 000 m, la mission est créée à 300 m ; un autre bouton choisi est appliqué tel quel.
+- **Altitude**, pour les types aériens à zone : cinq boutons, **150 m**, **1 000 m**, **3 000 m**, **6 000 m** (choix par défaut) et **9 000 m**. Choisir **guet aérien** ou **soutien électronique** allume de lui-même 9 000 m. Une **frappe** a six boutons, avec **300 m** en plus, allumé de lui-même quand vous choisissez ce type. L'altitude allumée est celle donnée à la mission.
 - **Cibles**, pour une frappe : deux cases, **surface** et **terrestre**, cochées par défaut.
+- Pour un **soutien électronique** : **Station**, deux boutons **Zone** (par défaut) et **Axe** ; **Vitesse (kt)**, vide pour la vitesse de patrouille ; **Brouilleurs en marche dans (min)** et **Fin dans (min)**, comptés à partir de maintenant et vides par défaut. Sans heure de mise en marche, les brouilleurs se mettent en marche quand une mission liée est engagée, sinon dès l'arrivée sur zone ; sans fin, la mission s'achève avec ses missions liées ou à son annulation (volume 2, 2.3.2).
+- Pour un **minage** : **Mines**, de 1 à 500 (20 par défaut), et **Espacement (m)**, de 50 à 2 000 (150 par défaut).
+- Pour un **convoyage** : **Vitesse (nœuds)**, de 1 à 40 (10 par défaut), et **Seuil de pertes (%)**, de 0 à 100 (50 par défaut) : le convoi échoue dès que la part de ses navires perdus dépasse ce seuil.
+- Pour les quatre types navals de minage, de déminage et de convoyage, une ligne rappelle ce que font les unités affectées (volume 2, 3.5.8 et 3.6.4).
 - **y affecter la sélection (n)** : case cochée par défaut ; entre parenthèses, le nombre d'unités de votre camp sélectionnées. Cochée, elle affecte ces unités à la mission dès sa création.
 
 Le bouton d'action dépend du type :
 
-- **Tracer la zone sur la carte**, pour tous les types à zone. Le curseur passe en croix et un message rappelle le geste : **appuyez au centre** de la zone, **glissez** pour en fixer le rayon (affiché pendant le glissé, « Rayon 35 km »), **relâchez**. Un simple clic donne une zone de 20 km de rayon. **Échap** abandonne le tracé. Pour un **freinage**, un second message demande ensuite de **cliquer le point de repli**. Pour une **couverture**, le geste trace une ligne : **appuyez** à une extrémité, **relâchez** à l'autre (un simple clic donne une ligne de 10 km vers l'est), puis **cliquez le point de repli**. Deux cases précèdent le tracé : **Profondeur (m)**, 2 000 par défaut, et **Rapport de repli**, 3 par défaut.
+- **Tracer la zone sur la carte**, pour tous les types à zone. Le curseur passe en croix et un message rappelle le geste : **appuyez au centre** de la zone, **glissez** pour en fixer le rayon (affiché pendant le glissé, « Rayon 35 km »), **relâchez**. Un simple clic donne une zone de 20 km de rayon. **Échap** abandonne le tracé. Pour un **freinage**, un second message demande ensuite de **cliquer le point de repli**. Pour un **convoyage**, le centre de la zone est le point de rassemblement ; un second message demande ensuite de **cliquer la destination**. Pour un **soutien électronique** en station **Axe**, cliquez les points de l'axe et terminez par un double clic : le premier et le dernier point sont les extrémités de l'hippodrome. Pour une **couverture**, le geste trace une ligne : **appuyez** à une extrémité, **relâchez** à l'autre (un simple clic donne une ligne de 10 km vers l'est), puis **cliquez le point de repli**. Deux cases précèdent le tracé : **Profondeur (m)**, 2 000 par défaut, et **Rapport de repli**, 3 par défaut.
 - **Créer le soutien**, pour un soutien. La ligne **Mission soutenue** propose les missions en cours ou en attente de votre camp, sauf les autres soutiens.
 - **Créer l'escorte**, pour une escorte. La ligne **Mission escortée** propose la liste des missions aériennes en cours de votre camp ; s'il n'y en a aucune, le bouton est grisé et la fenêtre l'indique.
 - **Créer le ravitaillement**, pour un ravitaillement : la fenêtre affiche un formulaire **De … vers …** (deux listes de vos bases aériennes), le stock de munitions de la base de départ avec une case de quantité par arme, et la case **Rotations jusqu'à annulation**. Le bouton reste grisé tant qu'aucune quantité n'est saisie, ou au-delà de quatre armes. Il faut au moins deux bases aériennes de votre camp ; le chapitre 11 décrit ce formulaire.
 
 La zone de messages confirme la création. La mission reçoit un nom court formé d'un code et d'un numéro, par exemple **CAP-1** pour une patrouille aérienne.
 
-La fenêtre n'est pas le seul moyen de créer une mission : le menu radial, sur un point de la carte, propose **Nouvelle mission ici**, qui crée une mission de 20 km de rayon centrée sur ce point et y affecte la sélection (section 6.3.3).
+La fenêtre n'est pas le seul moyen de créer une mission : le menu radial, sur un point de la carte, propose **Nouvelle mission ici**, qui crée une mission de 20 km de rayon centrée sur ce point et y affecte la sélection (section 6.3.3). Sa liste offre quatorze types : patrouille aérienne, balayage, frappe, guet aérien, ravitaillement en vol, soutien électronique, reconnaissance, patrouille de surface, patrouille anti-sous-marine, minage, chasse aux mines, dragage, attaque et défense. Les réglages prennent leur valeur par défaut. Les autres types (suppression des défenses, escorte, freinage, couverture, soutien, convoyage, ravitaillement) se créent seulement dans la fenêtre.
 
 #### Couverture et soutien
 
@@ -156,7 +165,7 @@ Sous la légende, deux listes : **Conflits**, les appareils prévus dans deux mi
 
 ## 9.3 Objectifs et phases
 
-Les entrées **Objectifs et phases** des menus Fenêtres et Commandement ouvrent la fenêtre Missions et objectifs. Sa dernière partie, **Objectifs**, liste ceux de votre camp et permet d'en ajouter.
+Les entrées **Objectifs et phases** des menus Fenêtres et Commandement ouvrent la fenêtre Missions et objectifs. Sa dernière rubrique, **Objectifs**, liste ceux de votre camp et permet d'en ajouter.
 
 ### 9.3.1 Lire les objectifs
 
@@ -168,7 +177,7 @@ La phase en cours est rappelée dans le titre de la fenêtre. Les objectifs du s
 
 ### 9.3.2 Créer un objectif
 
-La partie **Nouvel objectif** propose six types : **tenir**, **prendre**, **interdire**, **détruire**, **protéger** et **durer**. Deux champs les accompagnent tous : **Valeur** (0 à 1 000, par pas de 10 ; 100 par défaut), qui pèse dans le score, et **Phase** (0 à 9).
+La rubrique **Nouvel objectif** propose six types : **tenir**, **prendre**, **interdire**, **détruire**, **protéger** et **durer**. Deux champs les accompagnent tous : **Valeur** (0 à 1 000, par pas de 10 ; 100 par défaut), qui pèse dans le score, et **Phase** (0 à 9).
 
 - **tenir**, **prendre**, **interdire** et **détruire** portent sur une zone : le bouton **Tracer la zone sur la carte** fait tracer la zone comme pour une mission (appui au centre, glissé pour le rayon) ; la zone de messages confirme « Objectif créé ». Pour **interdire**, la ligne **Milieux interdits** propose quatre cases : aérien, surface, sous-marin, terrestre.
 - **protéger** porte sur les unités sélectionnées : le bouton **Protéger la sélection (n)** crée un objectif par unité ; il est grisé sans sélection.

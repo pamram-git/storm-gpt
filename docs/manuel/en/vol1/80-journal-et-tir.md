@@ -43,6 +43,7 @@ The **Engagement log** window opens with **F4**, with **Ctrl+Shift+M** or throug
 | **shots** | shots, guidance, decoys, missed, refused or lost shots |
 | **Space** | satellite passes and space intelligence (chapter 14) |
 | **Geopolitics** | political and cyber events (chapter 15) |
+| **automatic** | the automatic decisions of your units (air tactics and air logistics, submarine depth, base resupply) and the links of your drones with their operator (volume 3, 7) |
 
 Two boxes complete the filters:
 
@@ -51,6 +52,6 @@ Two boxes complete the filters:
 
 **The rows.** Each row begins with the simulation time, followed by the text of the event: who fires what at whom, with what result. The most recent rows are at the top. A small coloured square on the left distinguishes shots, hits, damage and losses, decoys and refused shots; a loss also has a tinted background, and missed or lost shots are written in grey. The last three losses of your units stay pinned at the top of the window, whatever the filter. If nothing has happened, the window shows “No engagement”.
 
-The rows are read without interaction: a click on a row selects neither the unit nor the contact. To find a unit mentioned, go through the order of battle (F6); for a contact, through its number in the Contacts window (F3).
+A click on a row goes to what it names. If the row concerns one of your units, that unit is selected and the map is centred on it. Otherwise, if the row mentions a contact (“C12”), the map is centred on its track, without selecting anything. The pointer resting on a row says so: “Click to go to the unit or contact named”. In Ares mode, the click also selects the enemy units.
 
 The log is updated every second. It shows the events your side knows of; in Ares mode, it shows those of both sides, and its title carries the mention of the mode (chapter 10). The debriefing picks up the rows that produced an effect in its timeline (chapter 16).

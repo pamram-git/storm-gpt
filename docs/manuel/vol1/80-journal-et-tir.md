@@ -43,6 +43,7 @@ La fenêtre **Journal des engagements** s'ouvre par **F4**, par **Ctrl+Shift+M**
 | **tirs** | les tirs, le guidage, les leurres, les tirs manqués, refusés ou perdus |
 | **Espace** | les passages de satellites et le renseignement spatial (chapitre 14) |
 | **Géopolitique** | les événements politiques et cyber (chapitre 15) |
+| **automatismes** | les décisions automatiques de vos unités (tactiques et logistique aériennes, immersion des sous-marins, ravitaillement des bases) et les liaisons de vos drones avec leur opérateur (volume 3, 7) |
 
 Deux cases complètent les filtres :
 
@@ -51,6 +52,6 @@ Deux cases complètent les filtres :
 
 **Les lignes.** Chaque ligne commence par l'heure de la simulation, suivie du texte de l'événement : qui tire quoi sur qui, avec quel résultat. Les lignes les plus récentes sont en haut. Un petit carré de couleur à gauche distingue les tirs, les coups au but, les avaries et pertes, les leurres et tirs refusés ; une perte a de plus un fond teinté, et les tirs manqués ou perdus s'écrivent en gris. Les trois dernières pertes de vos unités restent épinglées en tête de la fenêtre, quel que soit le filtre. Si rien ne s'est produit, la fenêtre affiche « Aucun engagement ».
 
-Les lignes se lisent sans interaction : un clic sur une ligne ne sélectionne ni l'unité ni le contact. Pour retrouver une unité citée, passez par l'ordre de bataille (F6) ; pour un contact, par son numéro dans la fenêtre Contacts (F3).
+Un clic sur une ligne mène à ce qu'elle nomme. Si la ligne concerne l'une de vos unités, cette unité est sélectionnée et la carte est centrée sur elle. Sinon, si la ligne cite un contact (« C12 »), la carte est centrée sur sa piste, sans rien sélectionner. Le pointeur posé sur une ligne le rappelle : « Cliquer pour aller à l'unité ou au contact nommé ». En mode Ares, le clic sélectionne aussi les unités adverses.
 
 Le journal se met à jour chaque seconde. Il montre les événements que votre camp connaît ; en mode Ares, il montre ceux des deux camps, et son titre porte la mention du mode (chapitre 10). Le débriefing reprend les lignes qui ont produit un effet dans sa chronologie (chapitre 16).
