@@ -461,6 +461,35 @@ fn hills_and_forests_hide_low_targets() {
     assert!(p.track_of(UnitId(2)).is_none() && p.track_of(UnitId(3)).is_some(), "{p:?}");
 }
 
+#[test]
+fn an_aircraft_keeps_its_minimum_safe_height_over_the_relief() {
+    // Registry 27.6: a 400 m plateau north of 55.05° N, sea elsewhere (west of 19.5° E too).
+    struct Plateau;
+    impl crate::ground::Land for Plateau {
+        fn elevation(&self, lat: f64, lon: f64) -> f64 { if lat > 55.05 * DEG && lon > 19.5 * DEG { 400.0 } else { 0.0 } }
+        fn cover(&self, _lat: f64, _lon: f64) -> crate::ground::Cover { crate::ground::Cover::Grass }
+    }
+    let mut e = Engine::new(4);
+    e.set_land(std::sync::Arc::new(Plateau));
+    let f = e.add_air_model(crate::flight::test_fighter());
+    let a = |id: u32, lon: f64| UnitSpec { id: UnitId(id), side: 0, platform: 0, lat: 55.0 * DEG, lon: lon * DEG, alt: 200.0, hdg: 0.0,
+        max_speed: 340.0, motion: Motion::Air(f), spd: 200.0, fuel: 3000.0, home: None };
+    e.spawn(a(1, 20.0)).unwrap(); // over the plateau after 5.5 km
+    e.spawn(a(2, 19.0)).unwrap(); // over the sea all the way
+    for (id, lon) in [(1, 20.0), (2, 19.0)] { e.schedule(Tick(0), Command::Goto { unit: UnitId(id), lat: 55.5 * DEG, lon: lon * DEG, speed: 200.0 }); }
+    let mut lowest = f64::INFINITY;
+    for s in 1..=180 {
+        e.run_until(Tick(100 * s));
+        let u = e.unit(UnitId(1)).unwrap();
+        if u.lat > 55.1 * DEG { lowest = lowest.min(u.alt - 400.0); }
+    }
+    assert!(lowest > 0.0, "never below the plateau: {lowest}");
+    let u = e.unit(UnitId(1)).unwrap();
+    assert!((u.alt - 550.0).abs() < 20.0, "150 m over the plateau: {}", u.alt);
+    let w = e.unit(UnitId(2)).unwrap();
+    assert!((w.alt - 200.0).abs() < 5.0, "no floor over the sea: {}", w.alt);
+}
+
 struct Profile(Vec<(f64, f64)>);
 impl crate::acoustic::OceanEnv for Profile {
     fn profile(&self, _lat: f64, _lon: f64, _m: u32) -> Vec<(f64, f64)> { self.0.clone() }

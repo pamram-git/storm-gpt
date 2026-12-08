@@ -108,6 +108,13 @@ pub const LOW_INGRESS: f64 = 40_000.0;
 /// Height above the ground of the low-level ingress (m, H): automatic terrain following of the
 /// strike aircraft of the theatre, 200 to 500 ft.
 pub const LOW_AGL: f64 = 100.0;
+/// Registry 27.6 (decision of P, 06/12/2026): minimum safe height of any aircraft in flight above
+/// the ground under and ahead of it (m, hypothesis H: 150 m, about 500 ft, the usual minimum
+/// height over open country). Only a floor on the ordered altitude, no collision. A low-level
+/// profile (`Alt::Agl`) keeps its own terrain following. Over water (no ground above sea level
+/// under or ahead) there is no relief to clear and no floor: a dipping helicopter or a maritime
+/// patrol flies as low as ordered.
+pub const MIN_SAFE_AGL: f64 = 150.0;
 /// Distances ahead at which the terrain is read for terrain following (m, H).
 pub const TF_AHEAD: [f64; 3] = [0.0, 2_000.0, 5_000.0];
 /// Pop-up starts this far beyond the published range of the bombs (m, H).
@@ -183,6 +190,13 @@ pub fn terrain_follow(land: &dyn crate::ground::Land, u: &Unit, agl: f64) -> f64
         land.elevation(la, lo).max(0.0)
     }).fold(0.0, f64::max);
     ground + agl
+}
+
+/// Registry 27.6: lowest altitude above the sea (m) an aircraft may be ordered to fly at
+/// (`MIN_SAFE_AGL` over the highest ground read `TF_AHEAD` ahead), or `None` over water.
+pub fn safety_floor(land: &dyn crate::ground::Land, u: &Unit) -> Option<f64> {
+    let ground = terrain_follow(land, u, 0.0);
+    (ground > 0.0).then_some(ground + MIN_SAFE_AGL)
 }
 
 /// Whether a missile of this model still needs its shooter (semi-active to the end, active until

@@ -202,14 +202,18 @@ pub fn advance_air(u: &Unit, m: &AirModel, env: &Env) -> (Unit, Event) {
     // Point 7.2: crank, notch and attack profile fly their heading and altitude over the task's
     // (an evasion, a return home and the ground come first).
     let mut alt_c = u.cmd_alt;
+    let mut low_level = false;
     if !refuelling && !matches!(n.task, Task::Evade { .. } | Task::Grounded { .. } | Task::ReturnToBase) && let Some((h, a, nl)) = env.tactics.steer(u.id) {
         if let Some(h) = h { hdg_c = h; load = nl.min(m.n_max).max(load); }
         match a {
-            Some(super::airtactics::Alt::Agl(h)) => alt_c = super::airtactics::terrain_follow(env.land, u, h),
+            Some(super::airtactics::Alt::Agl(h)) => { alt_c = super::airtactics::terrain_follow(env.land, u, h); low_level = true; }
             Some(super::airtactics::Alt::Msl(h)) => alt_c = h,
             None => {}
         }
     }
+    // Registry 27.6: outside a low-level profile, never ordered below the minimum safe height
+    // over the ground (an aircraft at a constant altitude crossed the relief).
+    if !low_level && let Some(floor) = super::airtactics::safety_floor(env.land, u) { alt_c = alt_c.max(floor); }
     let (ns, _) = flight::step(m, &s, &AirControl { speed: speed.min(u.max_speed.max(at.v_max())), alt: alt_c, hdg: hdg_c, n: load }, DT);
     let (course, gs) = flight::track(flight::ground_velocity(ns.v, ns.hdg, ns.vs, w));
     let step = gs * DT;
