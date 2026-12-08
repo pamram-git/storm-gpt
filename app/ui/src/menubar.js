@@ -8,7 +8,7 @@ const MENUBAR = (() => {
   const L = 'later', C = 'check';
   const TREE = [
     ['game', [[ 'game:home' ], [ 'game:new' ], [ 'game:create' ], [ 'game:open' ], [ 'game:briefing' ], '-',
-      [ 'game:save', 'act', 'Ctrl+S' ], [ 'game:load', 'act', 'Ctrl+O' ], '-', [ 'game:debrief' ], '-', [ 'game:quit', 'act', 'Alt+F4' ]]],
+      [ 'game:save', 'act', 'Ctrl+S' ], [ 'game:load', 'act', 'Ctrl+O' ], '-', [ 'game:debrief' ], [ 'game:replay' ], '-', [ 'game:quit', 'act', 'Alt+F4' ]]],
     ['time', [[ 'time:play', 'act', 'Space' ], [ 'time:faster', 'act', '+' ], [ 'time:slower', 'act', '−' ], '-', [ 'time:until', 'act' ], [ 'time:stops', 'act' ]]],
     ['view', [{ sub: 'menu.view.ui', items: [[ 'view:ui:nuit' ], [ 'view:ui:jour' ], '-', [ 'view:ui_theme_next' ], [ 'view:ui_theme_prev' ]] },
       { sub: 'menu.view.theme', items: [[ 'view:theme:standard' ], [ 'view:theme:modern' ], [ 'view:theme:futurist' ], [ 'view:theme:jour' ], '-', [ 'view:theme:graphite-nuit' ], [ 'view:theme:graphite-jour' ], '-', [ 'view:map_theme_next' ], [ 'view:map_theme_prev' ]] },

@@ -1284,6 +1284,8 @@ pub struct Summary {
     pub end_at: Option<f64>,
     /// Other end conditions, as keys for the dictionary with their value (lot 131).
     pub end_rules: Vec<(String, String)>,
+    /// Seed of the random draws given by the scenario (lot V0d, F-172).
+    pub seed: u64,
 }
 
 /// Reads the scenario's header, forces and objectives (lot P9.8).
@@ -1299,6 +1301,7 @@ pub fn summary(text: &str) -> Result<Summary, String> {
     Ok(Summary {
         name: f.scenario.name.clone(),
         description: f.scenario.description.clone(),
+        seed: f.scenario.seed,
         start: parse_utc(&f.scenario.start)?,
         units,
         formations,
@@ -1325,7 +1328,15 @@ pub fn load(text: &str, base: &Base) -> Result<Loaded, String> { load_with(text,
 
 /// Loads a scenario with the application's options (space on or off, lot P11.2).
 pub fn load_with(text: &str, base: &Base, opts: LoadOptions) -> Result<Loaded, String> {
-    let f: ScenarioFile = toml::from_str(text).map_err(|e| format!("scenario: {e}"))?;
+    load_seeded(text, base, opts, None)
+}
+
+/// Loads a scenario with another seed for its random draws than the one it gives (lot V0d,
+/// F-172: replaying a simulation with the seed it showed, or trying another); `None` keeps the
+/// scenario's seed, exactly as `load_with`.
+pub fn load_seeded(text: &str, base: &Base, opts: LoadOptions, seed: Option<u64>) -> Result<Loaded, String> {
+    let mut f: ScenarioFile = toml::from_str(text).map_err(|e| format!("scenario: {e}"))?;
+    if let Some(s) = seed { f.scenario.seed = s; }
     let mut e = Engine::new(f.scenario.seed);
     let mut sensor_cache = BTreeMap::new();
     // Point 7.4 (IA2.4): platforms whose published configurations are given to the engine.

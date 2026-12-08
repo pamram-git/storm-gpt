@@ -80,7 +80,15 @@ const MAGIC: &[u8; 8] = b"STORMSAV";
 /// save made with another base is reported at loading (a warning, decision of P of 08/12/2026). Same image as format 52, which is read as it
 /// is (without fingerprint). Format 53 also appends the operator links of the drones and the state of
 /// those that lost their link (registry 27.7a); formats 38 to 52 are read with none.
-pub const SAVE_FORMAT: u32 = 53;
+/// Format 54 (lot V0d, F-05/F-141): the save may carry, after its image, the initial image of the
+/// simulation (a complete save of its first tick) for the replay from the start: a trailer
+/// `origin bytes | origin length u64 | ORIGIN_MAGIC`. Without it the file is a format 53 file
+/// with another number; formats 53 and before are read as they are (no initial image).
+pub const SAVE_FORMAT: u32 = 54;
+/// End mark of the trailer holding the initial image (format 54).
+const ORIGIN_MAGIC: &[u8; 8] = b"STORMORG";
+/// First format that may carry the initial image.
+const ORIGIN_FORMAT: u32 = 54;
 /// Largest uncompressed image accepted at loading (1 GiB; a large theatre is a few tens of MB).
 pub const MAX_IMAGE: usize = 1 << 30;
 /// First format whose header holds the base fingerprint.
@@ -727,13 +735,54 @@ impl Snapshot {
 
     /// Save bytes recording the fingerprint of the equipment base in use (`base_fingerprint`).
     pub fn to_bytes_for(&self, base: u64) -> Vec<u8> {
+        self.to_bytes_with(base, None)
+    }
+
+    /// Save bytes with the base fingerprint and, when given, the initial image of the simulation
+    /// (format 54: the bytes of a save of its first tick, for the replay from the start).
+    pub fn to_bytes_with(&self, base: u64, origin: Option<&[u8]>) -> Vec<u8> {
         let raw = bincode::serialize(self).expect("snapshot serialisation cannot fail");
-        let mut out = Vec::with_capacity(raw.len() / 2 + 24);
+        let mut out = Vec::with_capacity(raw.len() / 2 + 24 + origin.map_or(0, |o| o.len() + 16));
         out.extend_from_slice(MAGIC);
         out.extend_from_slice(&SAVE_FORMAT.to_le_bytes());
         out.extend_from_slice(&base.to_le_bytes());
         out.extend_from_slice(&lz4_flex::compress_prepend_size(&raw));
+        if let Some(o) = origin {
+            // Only the image of the origin is kept (never an origin of the origin).
+            let o = Self::without_origin(o);
+            out.extend_from_slice(o);
+            out.extend_from_slice(&(o.len() as u64).to_le_bytes());
+            out.extend_from_slice(ORIGIN_MAGIC);
+        }
         out
+    }
+
+    /// Bounds of the initial-image trailer of a format 54 save: (start of the origin, start of
+    /// the trailer's length), or None when the save has none.
+    fn origin_span(b: &[u8], v: u32, at: usize) -> Result<Option<(usize, usize)>, SaveError> {
+        if v < ORIGIN_FORMAT || b.len() < at + 16 || &b[b.len() - 8..] != ORIGIN_MAGIC { return Ok(None); }
+        let len_at = b.len() - 16;
+        let n = u64::from_le_bytes(b[len_at..len_at + 8].try_into().expect("8 bytes"));
+        let n = usize::try_from(n).map_err(|_| SaveError::Corrupt("initial image too large".into()))?;
+        if n > len_at - at || n < 12 { return Err(SaveError::Corrupt("initial image cut short".into())); }
+        let from = len_at - n;
+        if &b[from..from + 8] != MAGIC { return Err(SaveError::Corrupt("initial image not a save".into())); }
+        Ok(Some((from, len_at)))
+    }
+
+    /// The save bytes without their initial-image trailer, if any.
+    fn without_origin(b: &[u8]) -> &[u8] {
+        match Self::header(b).and_then(|(v, at)| Self::origin_span(b, v, at)) {
+            Ok(Some((from, _))) => &b[..from],
+            _ => b,
+        }
+    }
+
+    /// The initial image carried by a save (format 54 and later), as the bytes of a save of the
+    /// simulation's first tick; None for an older save or one written without it.
+    pub fn origin_of(b: &[u8]) -> Result<Option<Vec<u8>>, SaveError> {
+        let (v, at) = Self::header(b)?;
+        Ok(Self::origin_span(b, v, at)?.map(|(from, to)| b[from..to].to_vec()))
     }
 
     /// Fingerprint of the equipment base recorded in a save's header, if any (format 53 and
@@ -757,9 +806,11 @@ impl Snapshot {
 
     pub fn from_bytes(b: &[u8]) -> Result<Snapshot, SaveError> {
         let (v, at) = Self::header(b)?;
+        // Format 54: the initial image, if any, follows the image.
+        let end = Self::origin_span(b, v, at)?.map_or(b.len(), |(from, _)| from);
         // Registry V0b: the image size announced by the lz4 block is checked before anything is
         // allocated, so that a damaged header cannot ask for gigabytes.
-        let body = &b[at..];
+        let body = &b[at..end];
         if body.len() < 4 { return Err(SaveError::Corrupt("image size missing".into())); }
         let size = u32::from_le_bytes([body[0], body[1], body[2], body[3]]) as usize;
         if size > MAX_IMAGE { return Err(SaveError::Corrupt(format!("announced image of {size} bytes, more than the {MAX_IMAGE} accepted"))); }
@@ -1342,6 +1393,14 @@ impl Engine {
     /// each journaled order at its tick, up to `until`, on the land data of the original run.
     /// The road network of the original run, if it had one (lot P6.2), is set again too.
     pub fn replay(initial: &Snapshot, journal: &[JournalEntry], until: Tick, land: &Arc<dyn Land>, roads: Option<&Arc<crate::roads::RoadNet>>) -> Result<Engine, String> {
+        let mut e = Engine::replay_ready(initial, journal, land, roads)?;
+        e.run_until(until);
+        Ok(e)
+    }
+
+    /// The engine of a replay before its first step: `initial` restored on the land data and roads
+    /// of the original run, the journaled orders from its tick on waiting at their ticks.
+    pub fn replay_ready(initial: &Snapshot, journal: &[JournalEntry], land: &Arc<dyn Land>, roads: Option<&Arc<crate::roads::RoadNet>>) -> Result<Engine, String> {
         let mut e = Engine::from_snapshot(initial)?;
         // Held orders are in the journal at the tick they were sent (lot P7.6): not twice.
         e.world.resource_mut::<super::comms::Comms>().held.clear();
@@ -1354,7 +1413,6 @@ impl Engine {
                 o.next_seq = o.next_seq.max(j.seq + 1);
             }
         }
-        e.run_until(until);
         Ok(e)
     }
 }
@@ -1390,5 +1448,102 @@ impl Replay {
         // Orders already applied are in the frame's journal; later ones still have to be fed.
         let later: Vec<JournalEntry> = self.journal.iter().filter(|j| j.tick >= s.tick).copied().collect();
         Engine::replay(&s, &later, t, &self.land, self.roads.as_ref())
+    }
+}
+
+/// What the shell adds to an engine rebuilt from an image that the image does not hold (the ocean
+/// climatology and its sonar tables, in the application); applied to every engine of a `Rewind`.
+pub type Dress = Arc<dyn Fn(&mut Engine) + Send + Sync>;
+
+/// Replay player (lot V0d, F-05/F-141): a separate engine rebuilt from the initial image of a
+/// simulation and its journal of orders, that plays forward tick by tick and seeks to any instant
+/// between the start and `end`. Key frames are kept every 15 simulated minutes as the replay
+/// goes, so that going back costs at most 15 minutes of simulation. The running simulation is
+/// never touched: the player owns its own engine.
+pub struct Rewind {
+    journal: Vec<JournalEntry>,
+    frames: BTreeMap<Tick, Vec<u8>>,
+    land: Arc<dyn Land>,
+    roads: Option<Arc<crate::roads::RoadNet>>,
+    dress: Option<Dress>,
+    engine: Engine,
+    start: Tick,
+    end: Tick,
+}
+
+impl Rewind {
+    /// A player at the start of the replay of `journal` from `initial`, up to `end` at most.
+    pub fn new(initial: &Snapshot, journal: Vec<JournalEntry>, end: Tick, land: Arc<dyn Land>, roads: Option<Arc<crate::roads::RoadNet>>, dress: Option<Dress>) -> Result<Rewind, String> {
+        let mut engine = Engine::replay_ready(initial, &journal, &land, roads.as_ref())?;
+        if let Some(d) = &dress { d(&mut engine); }
+        let start = engine.tick();
+        let mut frames = BTreeMap::new();
+        frames.insert(start, initial.to_bytes());
+        Ok(Rewind { journal, frames, land, roads, dress, engine, start, end: end.max(start) })
+    }
+
+    /// The same, from the bytes of a save (the initial image carried by a format 54 save).
+    pub fn from_bytes(initial: &[u8], journal: Vec<JournalEntry>, end: Tick, land: Arc<dyn Land>, roads: Option<Arc<crate::roads::RoadNet>>, dress: Option<Dress>) -> Result<Rewind, String> {
+        let s = Snapshot::from_bytes(initial).map_err(|e| e.to_string())?;
+        Rewind::new(&s, journal, end, land, roads, dress)
+    }
+
+    /// First and last instants of the replay.
+    pub fn start(&self) -> Tick { self.start }
+    pub fn end(&self) -> Tick { self.end }
+    /// Instant the replay engine is at.
+    pub fn tick(&self) -> Tick { self.engine.tick() }
+    /// The replay engine, for display (read only).
+    pub fn engine(&self) -> &Engine { &self.engine }
+    /// Instants of the key frames kept so far.
+    pub fn keyframes(&self) -> Vec<Tick> { self.frames.keys().copied().collect() }
+
+    /// Plays forward towards `target` (never past `end`), at most `budget` ticks; returns whether
+    /// `target` is reached. A key frame is kept at every multiple of 15 simulated minutes.
+    pub fn advance(&mut self, target: Tick, budget: u64) -> bool {
+        let target = target.min(self.end);
+        let mut n = 0;
+        while self.engine.tick() < target && n < budget {
+            self.engine.step();
+            n += 1;
+            let t = self.engine.tick();
+            if t.0.is_multiple_of(KEYFRAME_TICKS) && !self.frames.contains_key(&t) {
+                self.frames.insert(t, self.engine.snapshot().to_bytes());
+            }
+        }
+        self.engine.tick() >= target
+    }
+
+    /// Prepares a jump to `t` (kept between the start and the end): the engine goes back to the
+    /// last key frame at or before `t` when `t` is behind it, or when that frame is ahead of the
+    /// engine; `advance` then plays the rest. Returns the instant to reach.
+    pub fn seek(&mut self, t: Tick) -> Result<Tick, String> {
+        let t = t.clamp(self.start, self.end);
+        let now = self.engine.tick();
+        let (&k, bytes) = self.frames.range(..=t).next_back().ok_or("no key frame before this instant")?;
+        if t < now || k > now {
+            let s = Snapshot::from_bytes(bytes).map_err(|e| e.to_string())?;
+            let mut e = Engine::replay_ready(&s, &self.journal, &self.land, self.roads.as_ref())?;
+            if let Some(d) = &self.dress { d(&mut e); }
+            self.engine = e;
+        }
+        Ok(t)
+    }
+
+    /// Ticks to play for `wall_s` seconds of wall time at `speed` simulated seconds per wall second
+    /// (the shell paces the player; the engine never sees the wall clock). `carry` keeps the
+    /// fraction of a tick left between two calls, so that a slow speed still moves.
+    pub fn ticks_for(speed: f64, wall_s: f64, carry: &mut f64) -> u64 {
+        let want = (speed.max(0.0) * wall_s.max(0.0) / crate::time::TICK_S) + *carry;
+        let n = want.floor();
+        *carry = want - n;
+        n as u64
+    }
+
+    /// Jumps to `t` at once (seek then play forward without a budget).
+    pub fn goto(&mut self, t: Tick) -> Result<(), String> {
+        let t = self.seek(t)?;
+        self.advance(t, u64::MAX);
+        Ok(())
     }
 }

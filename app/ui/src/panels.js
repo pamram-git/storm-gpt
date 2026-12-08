@@ -1130,6 +1130,7 @@ function Briefing() {
       ${s.ai.map(([sd, doc, prof, diff]) => html`<p>${t('home.ai_line', side(sd), ...aiWords(doc, prof, diff))}</p>`)}` : null}
     ${w ? html`<div class="lab sect">${t('home.weather_h')}</div><p>${t('home.weather', w[0] != null ? String(Math.round(w[0])).padStart(3, '0') : '—', w[1] != null ? Math.round(w[1]) : '—',
       w[2] != null ? Math.round(w[2] * 8) : '—', w[3] != null ? fmtNum(w[3]) : '—', w[4] != null ? Math.round(w[4]) : '—')}</p>` : null}
+    ${ST.info && ST.info.seed != null ? html`<p class="small">${t('brief.seed', String(ST.info.seed))}</p>` : null}
     ${real ? html`<div class="lab sect">${t('brief.realism')}</div><p>${t('opt.current', t(`opt.nets_${real.nets}`), t(`opt.delays_${real.delays}`), t(real.reflexes ? 'opt.on' : 'opt.off'), t(real.space ? 'opt.on' : 'opt.off'), t(real.intel_delay === 'none' ? 'opt.intel_delay_none' : 'opt.intel_delay_priority'), t(real.geopolitics ? 'opt.on' : 'opt.off')).replace(/^[^:]*:\s*/, '')}</p>` : null}
     <div class="lab sect">${t('home.objectives')}</div>
     ${objs.length ? objs.map((o) => html`<div class="lrow"><span class="nm">${o.name}</span><span class="what">${OBJ_KIND(o.kind)}</span><span class=${`lv ${o.status}`}>${t(OBJ_STATUS[o.status])}</span></div>`)
@@ -1201,8 +1202,12 @@ function Debrief() {
         .map(([k, lab]) => html`<button class=${lvl === k ? 'on' : ''} onClick=${() => setLvl(k)}>${t(lab)}</button>`)}</span></div>
       ${ds.length ? ds.map((d) => html`<div class=${`l ${d.level}`}><span>${fmtClock(d.tick)} ${side(d.side)}</span> ${d.text}</div>`) : html`<div class="empty">${t(v.hidden ? 'deb.ai_hidden' : 'deb.no_ai')}</div>`}`;
   }
+  // Lot V0d (F-05, F-141): the replay of the simulation opens on the map.
+  const replay = () => tauri.event.emitTo('main', 'menu', 'game:replay').then(() => invoke('ui_focus_main')).catch((e) => report('replay', e));
   return html`<div class="pane" id="debrief"><div class="hd"><b>${t('panel.debrief')}</b><span>${v.title} · ${t('deb.elapsed', fmtSpan(v.tick))}</span></div>
-    <div class="tools"><span class="seg">${DEB_TABS.map(([k, lab]) => html`<button class=${tab === k ? 'on' : ''} onClick=${() => setTab(k)}>${t(lab)}</button>`)}</span></div>
+    <div class="tools"><span class="seg">${DEB_TABS.map(([k, lab]) => html`<button class=${tab === k ? 'on' : ''} onClick=${() => setTab(k)}>${t(lab)}</button>`)}</span>
+      <button class="prim" title=${t('deb.replay_tip')} onClick=${replay}>${t('deb.replay')}</button>
+      ${ST.info && ST.info.seed != null ? html`<span class="small">${t('brief.seed', String(ST.info.seed))}</span>` : null}</div>
     <div class="debody">${body}</div>
     <div class="foot">${t(tab === 'losses' ? 'deb.note_losses' : v.hidden ? 'deb.hidden_note' : 'deb.note')}</div></div>`;
 }
