@@ -24,6 +24,9 @@
 //!   the escalation level allowed when geopolitics are on. The mission ends (done) when the
 //!   mission it supports ends; its units then stop. The AI leaves the units of a support mission
 //!   to it (`storm-ai`, artillery).
+//!   Decision of P (08/12/2026): the side is told, by a mission event, when a unit starts serving a
+//!   unit outside the mission supported (once per change, `ServesOther`) and when the mission takes
+//!   a unit off an attack order it did not give (the player's, `OrderReplaced`).
 //!
 //! Hypotheses H (to be validated by P): `WATCH` 5 km, `RATIO_RADIUS` 5 km, ratio 3 (classic 3 to 1
 //! of the attacker, contacts counted one for one with the units of the screen), `CALL_DISTANCE`
@@ -77,9 +80,15 @@ pub enum LandEventKind {
     Contact { contact: u32, lat: f64, lon: f64 },
     /// A screen fell back: `enemy` contacts near its `own` units.
     FellBack { enemy: u32, own: u32 },
-    /// A support mission's unit `gun` was given contact `contact`, called by `friend`; `priority`:
-    /// the friend is a unit of the mission supported.
+    /// A support mission's unit `gun` was given contact `contact`, called by `friend` of the
+    /// mission supported (`priority` true; the calls of other units give `ServesOther`).
     Fire { gun: UnitId, contact: u32, friend: UnitId, priority: bool },
+    /// A support mission's unit `gun` serves `friend`, a unit outside the mission supported; said
+    /// once each time the unit it serves changes (decision of P, 08/12/2026).
+    ServesOther { gun: UnitId, friend: UnitId, contact: u32 },
+    /// A support mission's unit `gun` left the attack order it had on `old` (not one given by the
+    /// mission: the player's) for contact `contact`, called by `friend` of the mission supported.
+    OrderReplaced { gun: UnitId, old: u32, contact: u32, friend: UnitId },
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
@@ -92,10 +101,15 @@ pub struct LandMissions {
     pub reported: BTreeSet<(u32, u32)>,
     /// Events, oldest first (at most `LOG_MAX`).
     pub events: Vec<LandEvent>,
+    /// Unit each artillery unit of a support mission last served (to say a change only once).
+    pub served: BTreeMap<UnitId, UnitId>,
+    /// Contact each artillery unit of a support mission was last ordered to attack by its mission
+    /// (an attack order on another contact is not the mission's).
+    pub given: BTreeMap<UnitId, u32>,
 }
 
 impl LandMissions {
-    pub fn is_empty(&self) -> bool { self.reported.is_empty() && self.events.is_empty() }
+    pub fn is_empty(&self) -> bool { self.reported.is_empty() && self.events.is_empty() && self.served.is_empty() && self.given.is_empty() }
     fn push(&mut self, e: LandEvent) {
         self.events.push(e);
         if self.events.len() > LOG_MAX { let n = self.events.len() - LOG_MAX; self.events.drain(..n); }
@@ -306,6 +320,7 @@ impl Engine {
         guns.retain(|g| g.2.is_none_or(|c| !held.contains(&c)));
         if guns.is_empty() { return; }
         let mut events = Vec::new();
+        let mut served: Vec<(UnitId, UnitId, u32)> = Vec::new();
         for (priority, _, tr, friend) in calls {
             if guns.is_empty() { break; }
             let best = guns.iter().enumerate()
@@ -314,11 +329,20 @@ impl Engine {
                 .filter(|&(i, r, reach)| r <= REACH_SHARE * reach && self.support_allows(guns[i].0.id, side, &tr, t) && self.can_attack(guns[i].0.id, tr.contact))
                 .min_by(|x, y| x.1.total_cmp(&y.1).then(guns[x.0].0.id.cmp(&guns[y.0].0.id)));
             let Some((i, _, _)) = best else { continue };
-            let (g, _, _) = guns.remove(i);
+            let (g, _, old) = guns.remove(i);
             out.push(Command::Attack { unit: g.id, contact: tr.contact });
-            events.push(LandEvent { tick: t, mission: m.id, kind: LandEventKind::Fire { gun: g.id, contact: tr.contact, friend, priority } });
+            let lm = self.world.resource::<LandMissions>();
+            // Decision of P (08/12/2026): the player is told when the mission replaces an attack
+            // order of theirs, and when a unit starts serving another unit than the mission supported.
+            if let Some(old) = old && lm.given.get(&g.id) != Some(&old) {
+                events.push(LandEvent { tick: t, mission: m.id, kind: LandEventKind::OrderReplaced { gun: g.id, old, contact: tr.contact, friend } });
+            }
+            if priority { events.push(LandEvent { tick: t, mission: m.id, kind: LandEventKind::Fire { gun: g.id, contact: tr.contact, friend, priority } }); }
+            else if lm.served.get(&g.id) != Some(&friend) { events.push(LandEvent { tick: t, mission: m.id, kind: LandEventKind::ServesOther { gun: g.id, friend, contact: tr.contact } }); }
+            served.push((g.id, friend, tr.contact));
         }
         let mut lm = self.world.resource_mut::<LandMissions>();
         for e in events { lm.push(e); }
+        for (g, f, c) in served { lm.served.insert(g, f); lm.given.insert(g, c); }
     }
 }

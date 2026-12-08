@@ -200,3 +200,45 @@ fn the_state_survives_a_save_and_a_format_53_save_reads_without_it() {
     assert_eq!(Engine::from_snapshot(&old).unwrap().fingerprint(), f.fingerprint());
 }
 
+
+#[test]
+fn serving_another_unit_is_said_once_per_change() {
+    // Decision of P (08/12/2026): no enemy near the unit supported, one near another blue unit:
+    // the howitzer serves it, said once however many fire missions follow.
+    let mut e = world(47, &[(1, 0, 0.0, -6.0), (2, 0, 0.0, 2.0), (5, 0, -10.0, 2.0), (11, 1, 1.0, 2.0)]);
+    howitzer(&mut e, 5);
+    let (la, lo) = at(0.0, -6.0);
+    e.define_mission(1, 0, "DEF-1", MissionKind::GroundDefend { zone: Zone { lat: la, lon: lo, radius: 1_000.0 } }).unwrap();
+    e.submit(Command::AssignMission { unit: UnitId(1), mission: 1 });
+    e.define_mission(2, 0, "SUPPORT-2", MissionKind::Support { mission: 1 }).unwrap();
+    e.submit(Command::AssignMission { unit: UnitId(5), mission: 2 });
+    e.submit(Command::SetRoe { unit: UnitId(5), level: RoeLevel::Free });
+    run_s(&mut e, 1200);
+    let c11 = contact_of(&e, 11);
+    let serves: Vec<_> = e.land_events().iter().filter_map(|ev| match ev.kind { LandEventKind::ServesOther { gun, friend, contact } => Some((gun, friend, contact)), _ => None }).collect();
+    assert_eq!(serves.len(), 1, "{serves:?}");
+    assert_eq!((serves[0].0, serves[0].1), (UnitId(5), UnitId(2)));
+    assert!(c11.is_none_or(|c| c == serves[0].2));
+    assert!(!e.land_events().iter().any(|ev| matches!(ev.kind, LandEventKind::Fire { .. } | LandEventKind::OrderReplaced { .. })));
+}
+
+#[test]
+fn an_attack_order_of_the_player_replaced_by_a_priority_call_is_said() {
+    // A unit joining a mission drops its attack order (`end_attacks`): the case is the player's
+    // order given to a unit of the support while a call of the mission supported is waiting.
+    let mut e = support_world(48);
+    e.define_mission(2, 0, "SUPPORT-2", MissionKind::Support { mission: 1 }).unwrap();
+    e.submit(Command::AssignMission { unit: UnitId(5), mission: 2 });
+    e.submit(Command::SetRoe { unit: UnitId(5), level: RoeLevel::Free });
+    run_s(&mut e, 20);
+    let c11 = contact_of(&e, 11).expect("red 11 seen");
+    let c10 = contact_of(&e, 10).expect("red 10 seen");
+    assert_eq!(e.attack_of(UnitId(5)), Some(c10));
+    assert!(!e.land_events().iter().any(|ev| matches!(ev.kind, LandEventKind::OrderReplaced { .. })), "the mission's own order is not the player's");
+    // The player sends it on the enemy of the other unit: the mission takes it back, and says so.
+    e.submit(Command::Attack { unit: UnitId(5), contact: c11 });
+    run_s(&mut e, 3);
+    assert_eq!(e.attack_of(UnitId(5)), Some(c10));
+    let rep: Vec<_> = e.land_events().iter().filter(|ev| matches!(ev.kind, LandEventKind::OrderReplaced { .. })).map(|ev| ev.kind).collect();
+    assert_eq!(rep, vec![LandEventKind::OrderReplaced { gun: UnitId(5), old: c11, contact: c10, friend: UnitId(1) }]);
+}

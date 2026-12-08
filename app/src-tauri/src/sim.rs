@@ -2240,6 +2240,8 @@ pub fn sim_log(sim: tauri::State<'_, Sim>, god: bool, max: Option<usize>) -> Res
         let mut out = storm_scenario::log::lines(e, &names, &pname, if god { None } else { Some(PLAYER_SIDE) }, max, lang());
         // Point 7.4: starts and linked cancellations of the missions, merged by time.
         let mut links = mission_link_lines(e, if god { None } else { Some(PLAYER_SIDE) });
+        // Requirement F-31: screens and fire supports.
+        links.extend(land_mission_lines(e, &names, if god { None } else { Some(PLAYER_SIDE) }));
         // Series 1: waits for aircraft, flights off, lateness, launches of the launchers.
         links.extend(strike_lines(e, &names, if god { None } else { Some(PLAYER_SIDE) }));
         // Point 27.8: the automatic decisions of the player's own units (air tactics, air
@@ -2375,20 +2377,25 @@ fn mission_link_lines(e: &Engine, viewer: Option<u8>) -> Vec<storm_scenario::log
             K::LinkedCancel { by } => t("log.mission_linked_cancel", &[&name(ev.mission), &name(by), &how(by)]),
         };
         storm_scenario::log::Line { unit: None, tick: ev.tick.0, text, own: true, kind: "mission" }
-    }).chain(land_mission_lines(e, viewer)).collect()
+    }).collect()
 }
 
 /// Requirement F-31: journal lines of the screens (contacts reported, fallback) and fire supports
 /// (fire given), for the missions of `viewer` (all in God eyes).
-fn land_mission_lines(e: &Engine, viewer: Option<u8>) -> Vec<storm_scenario::log::Line> {
+fn land_mission_lines(e: &Engine, names: &BTreeMap<u32, String>, viewer: Option<u8>) -> Vec<storm_scenario::log::Line> {
     use storm_core::engine::landmis::LandEventKind as K;
     let ms = e.missions();
+    let unit = |id: UnitId| names.get(&id.0).map(|n| crate::names::tx(n)).unwrap_or_else(|| format!("#{}", id.0));
     let name = |id: u32| ms.get(&id).map(|m| crate::names::tx(&m.name)).unwrap_or_else(|| format!("#{id}"));
     e.land_events().iter().filter(|ev| ms.get(&ev.mission).is_some_and(|m| viewer.is_none_or(|v| m.side == v))).map(|ev| {
         let (unit, text) = match ev.kind {
             K::Contact { contact, lat, lon } => (None, t("log.screen_contact", &[&name(ev.mission), &contact.to_string(), &format!("{:.3}", lat / DEG), &format!("{:.3}", lon / DEG)])),
             K::FellBack { enemy, own } => (None, t("log.screen_fell_back", &[&name(ev.mission), &enemy.to_string(), &own.to_string()])),
-            K::Fire { gun, contact, friend, priority } => (Some(gun.0), t(if priority { "log.support_fire" } else { "log.support_fire_other" }, &[&name(ev.mission), &contact.to_string(), &friend.0.to_string()])),
+            K::Fire { gun, contact, friend, priority } => (Some(gun.0), t(if priority { "log.support_fire" } else { "log.support_fire_other" }, &[&name(ev.mission), &unit(gun), &contact.to_string(), &unit(friend)])),
+            // Decision of P (08/12/2026): a unit serving another unit than the mission supported
+            // (once per change), an attack order of the player replaced.
+            K::ServesOther { gun, friend, contact } => (Some(gun.0), t("log.support_serves_other", &[&name(ev.mission), &unit(gun), &unit(friend), &contact.to_string()])),
+            K::OrderReplaced { gun, old, contact, friend } => (Some(gun.0), t("log.support_order_replaced", &[&name(ev.mission), &unit(gun), &old.to_string(), &contact.to_string(), &unit(friend)])),
         };
         storm_scenario::log::Line { unit, tick: ev.tick.0, text, own: true, kind: "mission" }
     }).collect()
