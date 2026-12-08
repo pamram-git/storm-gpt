@@ -292,13 +292,13 @@ fn burn(m: &crate::flight::AirModel, u: &Unit) -> f64 {
 }
 
 /// Missions whose aircraft fly a racetrack that can be kept continuously.
-fn standing(kind: &MissionKind) -> bool { matches!(kind, MissionKind::AirPatrol { .. } | MissionKind::Aew { .. } | MissionKind::Tanker { .. }) }
+fn standing(kind: &MissionKind) -> bool { matches!(kind, MissionKind::AirPatrol { .. } | MissionKind::Aew { .. } | MissionKind::Tanker { .. } | MissionKind::EwSupport { .. }) }
 
 /// Altitude of a mission, when it has one.
 fn mission_alt(kind: &MissionKind) -> Option<f64> {
     match kind {
         MissionKind::AirPatrol { alt, .. } | MissionKind::Sweep { alt, .. } | MissionKind::Strike { alt, .. } | MissionKind::Sead { alt, .. }
-        | MissionKind::Aew { alt, .. } | MissionKind::Tanker { alt, .. } => Some(*alt),
+        | MissionKind::Aew { alt, .. } | MissionKind::Tanker { alt, .. } | MissionKind::EwSupport { alt, .. } => Some(*alt),
         _ => None,
     }
 }

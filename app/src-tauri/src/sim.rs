@@ -3323,12 +3323,16 @@ fn ev_tick(x: &storm_core::engine::weapons::Event) -> u64 {
 static LAST_MISSION: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
 
 /// New mission of the player's side over a circular zone (degrees, km). `kind`: air_patrol,
-/// sweep, strike, sead, aew, tanker, sea_patrol, asw_patrol, ground_attack, ground_defend, recon;
-/// `alt` (m) for the air missions, `domains` "surface" and/or "land" for a strike.
+/// sweep, strike, sead, aew, tanker, ew_support, sea_patrol, asw_patrol, ground_attack,
+/// ground_defend, recon; `alt` (m) for the air missions, `domains` "surface" and/or "land" for a
+/// strike. Lot V0d, electronic support: `axis` (two [lat, lon] points, degrees) in place of the
+/// zone, `speed_kt` on the racetrack, jammers on in `start_in_min` minutes and end of the mission
+/// in `end_in_min` minutes (from now).
 #[tauri::command(async)]
 #[allow(clippy::too_many_arguments)]
 pub fn sim_mission_new(sim: tauri::State<'_, Sim>, seq: u32, kind: String, lat: f64, lon: f64, radius_km: f64, alt: Option<f64>, domains: Option<Vec<String>>,
-                       lead: Option<u32>, fallback_lat: Option<f64>, fallback_lon: Option<f64>) -> Result<u32, String> {
+                       lead: Option<u32>, fallback_lat: Option<f64>, fallback_lon: Option<f64>, axis: Option<Vec<[f64; 2]>>, speed_kt: Option<f64>,
+                       start_in_min: Option<f64>, end_in_min: Option<f64>) -> Result<u32, String> {
     use storm_core::engine::missions::{MissionKind as K, Zone};
     use storm_core::engine::sense::{LAND, SURFACE};
     use std::sync::atomic::Ordering;
@@ -3346,6 +3350,25 @@ pub fn sim_mission_new(sim: tauri::State<'_, Sim>, seq: u32, kind: String, lat: 
         // Point 26.12: airborne early warning and air-to-air refuelling racetracks.
         "aew" => K::Aew { zone, alt: alt.unwrap_or(9000.0).clamp(30.0, 20_000.0) },
         "tanker" => K::Tanker { zone, alt: alt.unwrap_or(8000.0).clamp(30.0, 20_000.0) },
+        // Lot V0d: electronic support over the zone or along a drawn axis.
+        "ew_support" => {
+            let axis = match axis.as_deref() {
+                Some([a, .., b]) => {
+                    let (a, b) = ((a[0] * DEG, a[1] * DEG), (b[0] * DEG, b[1] * DEG));
+                    if storm_core::engine::motion::distance(a.0, a.1, b.0, b.1) < storm_core::engine::missions::EW_AXIS_MIN { return Err("axis too short".into()); }
+                    Some([a, b])
+                }
+                Some(_) => return Err("an axis takes two points".into()),
+                None => None,
+            };
+            let zone = match axis { Some([a, b]) => storm_core::engine::missions::axis_zone(a, b), None => zone };
+            let now = sim.inspect(|e| e.tick())?;
+            let at = |m: Option<f64>| m.filter(|x| x.is_finite()).map(|x| storm_core::time::Tick(now.0 + (x.clamp(0.0, 7.0 * 24.0 * 60.0) * 60.0 / TICK_S) as u64));
+            let (start, stop) = (at(start_in_min), at(end_in_min));
+            if let (Some(a), Some(b)) = (start, stop) && b <= a { return Err("the end comes before the jammers go on".into()); }
+            let speed = speed_kt.filter(|v| v.is_finite() && *v > 0.0).map_or(0.0, |v| (v * 1852.0 / 3600.0).clamp(30.0, 400.0));
+            K::EwSupport { zone, alt: alt.unwrap_or(8000.0).clamp(30.0, 20_000.0), speed, axis, start, stop }
+        }
         "sea_patrol" => K::SeaPatrol { zone, asw: false },
         "asw_patrol" => K::SeaPatrol { zone, asw: true },
         "ground_attack" => K::GroundAttack { zone },
@@ -3755,6 +3778,24 @@ pub struct PlanMission {
     fplan: Option<FlightPlanView>,
     /// Lot M31d (point 26.10): an escort's jamming option (None for the others).
     escort_jam: Option<bool>,
+    /// Lot V0d: an electronic support's racetrack, times and jammers (None for the others).
+    ew: Option<EwView>,
+}
+
+/// Lot V0d: an electronic support mission as the map and the window show it: the ends of its
+/// racetrack (degrees), whether it is flown along an axis, its speed (m/s, None: patrol speed),
+/// when its jammers go on and when it ends (ticks), the missions it is linked to (names) and how
+/// many of its aircraft jam now.
+#[derive(serde::Serialize)]
+pub struct EwView { track: [[f64; 2]; 2], axis: bool, speed: Option<f64>, start: Option<u64>, stop: Option<u64>, linked: Vec<String>, jamming: u32 }
+
+fn ew_view(e: &Engine, m: &storm_core::engine::missions::MissionRec) -> Option<EwView> {
+    let storm_core::engine::missions::MissionKind::EwSupport { zone, speed, axis, start, stop, .. } = m.kind else { return None };
+    let (a, b) = storm_core::engine::missions::ew_track(&zone, &axis);
+    let jamming = m.legs.keys().filter(|u| e.jammers(**u).is_some_and(|v| v.iter().any(|j| j.on)) || e.comms().jammers.get(u).is_some_and(|v| v.iter().any(|j| j.on))).count() as u32;
+    Some(EwView { track: [[a.0 / DEG, a.1 / DEG], [b.0 / DEG, b.1 / DEG]], axis: axis.is_some(), speed: (speed > 0.0).then_some(speed),
+        start: start.map(|x| x.0), stop: stop.map(|x| x.0),
+        linked: e.ew_linked(m.id).iter().filter_map(|x| e.missions().get(x)).map(|x| crate::names::tx(&x.name)).collect(), jamming })
 }
 
 /// Point 7.12: a waypoint of a flight plan as the interface shows it: kind ("departure", "ip",
@@ -3864,7 +3905,7 @@ pub struct PlatformLoadouts { platform: u32, name: String, loadouts: Vec<String>
 
 fn mission_airlog(e: &Engine, base: &Base, m: &storm_core::engine::missions::MissionRec) -> Option<MissionAirLogView> {
     use storm_core::engine::missions::MissionKind as K;
-    let air = matches!(m.kind, K::AirPatrol { .. } | K::Sweep { .. } | K::Strike { .. } | K::Sead { .. } | K::Escort { .. } | K::Recon { .. } | K::Aew { .. } | K::Tanker { .. });
+    let air = matches!(m.kind, K::AirPatrol { .. } | K::Sweep { .. } | K::Strike { .. } | K::Sead { .. } | K::Escort { .. } | K::Recon { .. } | K::Aew { .. } | K::Tanker { .. } | K::EwSupport { .. });
     if !air { return None; }
     let al = e.air_logistics();
     let mut pfs: Vec<u32> = m.legs.keys().filter_map(|u| e.unit(*u)).filter(|u| matches!(u.motion, Motion::Air(_))).map(|u| u.platform).collect();
@@ -3884,7 +3925,7 @@ fn mission_airlog(e: &Engine, base: &Base, m: &storm_core::engine::missions::Mis
         }
     }).collect();
     Some(MissionAirLogView { own: al.codes(m.side, Some(m.id)), on: std::array::from_fn(|k| al.enabled(m.side, m.id, k)),
-        standing: matches!(m.kind, K::AirPatrol { .. } | K::Aew { .. } | K::Tanker { .. }), platforms })
+        standing: matches!(m.kind, K::AirPatrol { .. } | K::Aew { .. } | K::Tanker { .. } | K::EwSupport { .. }), platforms })
 }
 
 /// Chain link of a mission (point 7.4): the mission it waits for, the condition ("done",
@@ -3957,7 +3998,7 @@ pub fn sim_plans(sim: tauri::State<'_, Sim>) -> Result<PlansView, String> {
         let missions = e.missions().values().rev().filter(|m| m.side == PLAYER_SIDE).map(|m| {
             let z = m.kind.zone();
             let sched = if matches!(m.state, S::Active | S::Waiting) { e.strike_schedule(m.id) } else { None };
-            let alt = match m.kind { K::AirPatrol { alt, .. } | K::Sweep { alt, .. } | K::Strike { alt, .. } | K::Sead { alt, .. } | K::Aew { alt, .. } | K::Tanker { alt, .. } => Some(alt), _ => None };
+            let alt = match m.kind { K::AirPatrol { alt, .. } | K::Sweep { alt, .. } | K::Strike { alt, .. } | K::Sead { alt, .. } | K::Aew { alt, .. } | K::Tanker { alt, .. } | K::EwSupport { alt, .. } => Some(alt), _ => None };
             PlanMission {
                 id: m.id, name: crate::names::tx(&m.name), kind: m.kind.label().into(),
                 state: match m.state { S::Active => "active", S::Done => "done", S::Failed => "failed", S::Cancelled => "cancelled", S::Waiting => "waiting" }.into(),
@@ -3973,6 +4014,7 @@ pub fn sim_plans(sim: tauri::State<'_, Sim>) -> Result<PlansView, String> {
                 offload_kg: matches!(m.kind, K::Tanker { .. }).then(|| m.legs.keys().filter_map(|u| e.tanker_offload(*u)).sum()),
                 fplan: if matches!(m.state, S::Active | S::Waiting) { flight_plan_view(e, m) } else { None },
                 escort_jam: matches!(m.kind, K::Escort { .. }).then(|| e.escort_jam(m.id)),
+                ew: ew_view(e, m),
             }
         }).collect();
         let objectives = e.objectives().iter().filter(|o| o.side == PLAYER_SIDE).map(|o| PlanObjective {

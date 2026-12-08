@@ -13,6 +13,7 @@ const EDCK_MIS_ALIAS = {
   asw: 'anti-sous-marine', attack: 'attaque', 'défense': 'defense', defend: 'defense', delay: 'freinage',
   recon: 'reconnaissance', 'guet-aérien': 'guet-aerien', aew: 'guet-aerien', 'ravitaillement-en-vol': 'ravitailleur',
   tanker: 'ravitailleur', aar: 'ravitailleur', resupply: 'ravitaillement',
+  'soutien-électronique': 'soutien-electronique', 'ew-support': 'soutien-electronique', ews: 'soutien-electronique',
 };
 /** Canonical (French) name of a scenario mission kind, alias or not. */
 const edMisKind = (k) => EDCK_MIS_ALIAS[k] || k;
@@ -49,7 +50,9 @@ function edLint(d) {
     // Point 7.4: a chained mission that takes the units of the one it waits for may have none.
     if (!(m.units || []).length && !(m.after && m.take_units)) add('warn', 'missions', key, t('ck.mission_empty', name));
     for (const n of m.units || []) if (!labels.has(n)) { add('err', 'missions', key, t('ck.mission_ghost', name, n)); break; }
-    if (!EDCK_NO_ZONE_MIS.includes(m.kind) && !m.zone) add('err', 'missions', key, t('ck.no_zone', name));
+    // Lot V0d: an electronic support may be flown along an axis instead of a zone.
+    if (!EDCK_NO_ZONE_MIS.includes(m.kind) && !m.zone && !(m.kind === 'soutien-electronique' && (m.axis || []).length === 2)) add('err', 'missions', key, t('ck.no_zone', name));
+    if (m.kind === 'soutien-electronique' && m.zone && (m.axis || []).length) add('err', 'missions', key, t('ews.ed_both', name));
     if (m.kind === 'ravitaillement' && (!m.from || !m.to)) add('err', 'missions', key, t('ck.resupply_bases', name));
     if (m.kind === 'escorte' && !m.lead) add('err', 'missions', key, t('ck.escort_lead', name));
     // Point 7.4: links name a mission of the same side; no loop (the engine says so too).

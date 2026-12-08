@@ -145,6 +145,12 @@ pub enum MissionKind {
     /// Air-to-air refuelling: tankers fly a racetrack over the zone at an altitude and give fuel
     /// to the aircraft of the missions that ask for it (`airlog`). Appended last.
     Tanker { zone: Zone, alt: f64 },
+    /// Electronic support (stand-off jamming): the aircraft fly a racetrack over the zone, or
+    /// along a drawn axis (its two ends, rad; the zone is then the circle that holds it), at the
+    /// altitude `alt` (m) and the speed `speed` (m/s; 0: patrol speed), and run their radar and
+    /// communications jammers on station from `start` (a tick), or while a linked mission
+    /// (`ew_linked`) is under way, until `stop`, when the mission ends. Appended last.
+    EwSupport { zone: Zone, alt: f64, speed: f64, axis: Option<[(f64, f64); 2]>, start: Option<Tick>, stop: Option<Tick> },
 }
 
 impl MissionKind {
@@ -152,7 +158,8 @@ impl MissionKind {
         match self {
             MissionKind::AirPatrol { zone, .. } | MissionKind::Sweep { zone, .. } | MissionKind::Strike { zone, .. } | MissionKind::Sead { zone, .. }
             | MissionKind::SeaPatrol { zone, .. } | MissionKind::GroundAttack { zone } | MissionKind::GroundDefend { zone }
-            | MissionKind::GroundDelay { zone, .. } | MissionKind::Recon { zone } | MissionKind::Aew { zone, .. } | MissionKind::Tanker { zone, .. } => Some(*zone),
+            | MissionKind::GroundDelay { zone, .. } | MissionKind::Recon { zone } | MissionKind::Aew { zone, .. } | MissionKind::Tanker { zone, .. }
+            | MissionKind::EwSupport { zone, .. } => Some(*zone),
             MissionKind::Escort { .. } | MissionKind::Resupply { .. } => None,
         }
     }
@@ -165,7 +172,7 @@ impl MissionKind {
             MissionKind::SeaPatrol { asw: true, .. } => "mk.asw_patrol", MissionKind::GroundAttack { .. } => "mk.ground_attack",
             MissionKind::GroundDefend { .. } => "mk.ground_defend", MissionKind::GroundDelay { .. } => "mk.ground_delay", MissionKind::Recon { .. } => "mk.recon",
             MissionKind::Resupply { .. } => "mk.resupply",
-            MissionKind::Aew { .. } => "mk.aew", MissionKind::Tanker { .. } => "mk.tanker",
+            MissionKind::Aew { .. } => "mk.aew", MissionKind::Tanker { .. } => "mk.tanker", MissionKind::EwSupport { .. } => "mk.ew_support",
         }
     }
     /// Short code naming the missions the AI creates (the same in every language).
@@ -176,7 +183,7 @@ impl MissionKind {
             MissionKind::SeaPatrol { asw: true, .. } => "ASW", MissionKind::GroundAttack { .. } => "ATK",
             MissionKind::GroundDefend { .. } => "DEF", MissionKind::GroundDelay { .. } => "DELAY", MissionKind::Recon { .. } => "RECCE",
             MissionKind::Resupply { .. } => "LOG",
-            MissionKind::Aew { .. } => "AEW", MissionKind::Tanker { .. } => "AAR",
+            MissionKind::Aew { .. } => "AEW", MissionKind::Tanker { .. } => "AAR", MissionKind::EwSupport { .. } => "EWS",
         }
     }
     /// Missions that end by themselves (the others run until cancelled).
@@ -373,6 +380,25 @@ impl Plans {
 
 /// Speeds of the missions (m/s): fast transit of aircraft, cruise of ships, patrol of submarine hunters.
 pub const AIR_TRANSIT: f64 = 250.0;
+
+/// The zone of an electronic support flown along an axis: the circle centred on its middle that
+/// reaches `EW_AXIS_MARGIN` beyond its ends.
+pub fn axis_zone(a: (f64, f64), b: (f64, f64)) -> Zone {
+    let (d, brg) = super::motion::distance_bearing(a.0, a.1, b.0, b.1);
+    let (lat, lon) = super::motion::move_by(a.0, a.1, brg, d / 2.0);
+    Zone { lat, lon, radius: d / 2.0 + EW_AXIS_MARGIN }
+}
+/// Margin of the zone of an axis beyond its ends (m, H): the turns of the racetrack.
+pub const EW_AXIS_MARGIN: f64 = 5000.0;
+/// Shortest axis of an electronic support (m, H): more than twice the distance a turning point
+/// counts as reached.
+pub const EW_AXIS_MIN: f64 = 10_000.0;
+
+/// Turning points of the racetrack of an electronic support: the ends of its axis, or across
+/// its zone as the other standing missions.
+pub fn ew_track(zone: &Zone, axis: &Option<[(f64, f64); 2]>) -> ((f64, f64), (f64, f64)) {
+    match axis { Some([a, b]) => (*a, *b), None => racetrack(zone) }
+}
 
 /// Turning points of the racetrack of a standing air mission (patrol, sweep, early warning,
 /// tanker): across the zone, north-west (`leg.wp` 0) to south-east (1), at 60 % of its radius.
@@ -643,6 +669,8 @@ impl Engine {
             for id in &u { p.assigned.remove(id); }
             u
         };
+        // Lot V0d: the jammers of a cancelled electronic support are switched off.
+        if self.world.resource::<Plans>().missions.get(&id).is_some_and(|m| matches!(m.kind, MissionKind::EwSupport { .. })) { for u in &units { self.ew_release(*u, id); } }
         for id in units { self.release(id); }
         true
     }
@@ -705,6 +733,8 @@ impl Engine {
             let soon = Tick(t.0 + (15.0 * 60.0 / crate::time::TICK_S) as u64);
             if until > soon && let Some(mut x) = self.world.get_mut::<Unit>(e) { x.task = Task::Grounded { until: soon }; }
         }
+        // Lot V0d: a unit taken from an electronic support switches its jammers off.
+        let old_ew = self.mission_of(unit).filter(|o| Some(*o) != mission && self.missions().get(o).is_some_and(|m| matches!(m.kind, MissionKind::EwSupport { .. })));
         let mut p = self.world.resource_mut::<Plans>();
         if let Some(old) = p.assigned.remove(&unit) && let Some(m) = p.missions.get_mut(&old) { m.legs.remove(&unit); }
         if let Some(mid) = mission {
@@ -715,6 +745,7 @@ impl Engine {
         }
         // The mission's emission posture, if it has one, reaches the unit that joins it (lot P9.5).
         if let Some(mid) = mission && let Some(&e) = self.world.resource::<super::sense::LevelEmcon>().missions.get(&mid) { self.apply_emcon(unit, e); }
+        if let Some(o) = old_ew { self.ew_release(unit, o); }
         if waiting { self.hold(unit, t); }
         // Series 1 (7.14, 7.16): an aircraft joining a planned mission waits on the ground for its release.
         if let Some(mid) = mission && !waiting { self.plan_hold(unit, mid, t); }
@@ -860,6 +891,8 @@ impl Engine {
         self.coordinate_groups(t);
         let ids: Vec<u32> = self.world.resource::<Plans>().missions.iter().filter(|(_, m)| m.state == MissionState::Active).map(|(id, _)| *id).collect();
         for id in ids { self.run_mission(id, t); }
+        // Lot V0d: jammers of the electronic support missions.
+        self.run_ew_support(t);
     }
 
     fn run_mission(&mut self, id: u32, t: Tick) {
@@ -902,7 +935,10 @@ impl Engine {
         let lead_over = if let MissionKind::Escort { lead } = m.kind {
             self.world.resource::<Plans>().missions.get(&lead).is_none_or(|l| l.state != MissionState::Active)
         } else { false };
+        // Lot V0d: an electronic support ends at its stop time, or with its linked missions.
+        let ew_over = if m.had > 0 && legs.is_empty() { None } else { self.ew_over(&m, t) };
         let state = if m.had > 0 && legs.is_empty() { Some(MissionState::Failed) }
+            else if ew_over.is_some() { Some(MissionState::Done) }
             else if lead_over || (m.kind.ends() && !legs.is_empty() && legs.values().all(|l| l.stage == 2)) {
                 // Registry 27.4: a strike (or SEAD) whose units came home without a shot at its
                 // targets has failed, not succeeded.
@@ -919,7 +955,9 @@ impl Engine {
                 .filter(|u| state.is_some() || !p.missions[&id].legs.contains_key(u)).collect();
             for u in gone { p.assigned.remove(&u); }
         }
-        if lead_over { for u in released { self.release(u); } }
+        if matches!(m.kind, MissionKind::EwSupport { .. }) && state.is_some() { for u in &released { self.ew_release(*u, id); } }
+        if let Some(key) = ew_over { self.ew_note_end(t, &m, key); }
+        if lead_over || ew_over.is_some() { for u in released { self.release(u); } }
     }
 
     /// Registry 27.4: whether a strike or SEAD ends without one round fired at its targets by its
@@ -1057,6 +1095,28 @@ impl Engine {
                 }
                 if near { leg.wp = 1 - leg.wp.min(1); }
                 if near || u.task == Task::Idle || !matches!(u.task, Task::Goto { .. }) { let (wl, wo) = if leg.wp == 0 { a } else { b }; go(out, wl, wo, track_v); }
+            }
+            MissionKind::EwSupport { zone, alt, speed, axis, .. } => {
+                // Electronic support: to the racetrack (its nearer end along an axis), then
+                // around it at the mission's speed; the jammers are run by `run_ew_support`.
+                if leg.stage == 0 { out.push(Command::SetAltitude { unit: u.id, alt: *alt }); }
+                let (a, b) = ew_track(zone, axis);
+                let v = if *speed > 0.0 { speed.min(u.max_speed) } else { AIR_PATROL.min(u.max_speed) };
+                if leg.stage == 0 && zone.dist(u.lat, u.lon) > zone.radius {
+                    if u.task == Task::Idle || leg.since == t || leg.wp == 0 {
+                        let near_a = super::motion::distance(u.lat, u.lon, a.0, a.1) <= super::motion::distance(u.lat, u.lon, b.0, b.1);
+                        let (l, o) = if near_a { a } else { b };
+                        go(out, l, o, AIR_TRANSIT.min(u.max_speed));
+                        leg.wp = 9;
+                    }
+                    return;
+                }
+                let entered = leg.stage == 0;
+                if entered { leg.stage = 1; leg.since = t; leg.wp = 0; }
+                let (wl, wo) = if leg.wp == 0 { a } else { b };
+                let near = super::motion::distance(u.lat, u.lon, wl, wo) < WP_REACHED;
+                if near { leg.wp = 1 - leg.wp.min(1); }
+                if near || entered || !matches!(u.task, Task::Goto { .. }) { let (wl, wo) = if leg.wp == 0 { a } else { b }; go(out, wl, wo, v); }
             }
             MissionKind::Strike { .. } | MissionKind::Sead { .. } => {
                 let (zone, alt, domains) = match &m.kind {

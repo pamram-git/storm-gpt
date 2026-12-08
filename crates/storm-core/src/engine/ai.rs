@@ -364,6 +364,8 @@ impl<'a> SideView<'a> {
     /// Lot M30a (point 27.22): radar jammers of an own unit: whether one is on.
     /// Lot M31d (point 26.10): whether an own unit's radar jammer is run by its escort mission.
     pub fn escort_jamming(&self, id: UnitId) -> bool { self.unit(id).is_some() && self.e.escort_jamming(id) }
+    /// Lot V0d: whether an own unit's jammers are run by its electronic support mission.
+    pub fn ew_support_jamming(&self, id: UnitId) -> bool { self.unit(id).is_some() && self.e.ew_support_unit(id) }
     /// Lot M31d (point 26.22): the side's own shoot-and-scoot setting (0 none, 1 on, 2 off).
     pub fn shoot_scoot_code(&self) -> u8 { self.e.emplacement().sides.get(&self.side).copied().unwrap_or(0) }
     pub fn radar_jammer(&self, id: UnitId) -> Option<bool> {

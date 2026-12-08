@@ -40,6 +40,7 @@ pub mod satcom;
 pub mod linkloss;
 pub mod early_warning;
 pub mod emplace;
+pub mod ewsupport;
 pub mod weaponloc;
 pub mod counterspace;
 pub mod geopol;
@@ -2428,3 +2429,5 @@ mod tests_v0a;
 mod tests_v0b_link;
 #[cfg(test)]
 mod tests_v0b_fiber;
+#[cfg(test)]
+mod tests_v0d_ews;

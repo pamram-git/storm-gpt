@@ -186,12 +186,12 @@ pub type PlanInForce = (FlightPlan, bool, Option<(f64, f64)>);
 pub struct FlightPlans { pub custom: BTreeMap<u32, FlightPlan> }
 
 /// Missions whose aircraft fly a racetrack.
-pub fn standing(kind: &MissionKind) -> bool { matches!(kind, MissionKind::AirPatrol { .. } | MissionKind::Sweep { .. } | MissionKind::Aew { .. } | MissionKind::Tanker { .. }) }
+pub fn standing(kind: &MissionKind) -> bool { matches!(kind, MissionKind::AirPatrol { .. } | MissionKind::Sweep { .. } | MissionKind::Aew { .. } | MissionKind::Tanker { .. } | MissionKind::EwSupport { .. }) }
 
 /// Whether a mission has a flight plan (air missions), and whether the player may edit it.
 pub fn has_plan(kind: &MissionKind) -> bool {
     matches!(kind, MissionKind::AirPatrol { .. } | MissionKind::Sweep { .. } | MissionKind::Strike { .. } | MissionKind::Sead { .. } | MissionKind::Escort { .. }
-        | MissionKind::Recon { .. } | MissionKind::Aew { .. } | MissionKind::Tanker { .. })
+        | MissionKind::Recon { .. } | MissionKind::Aew { .. } | MissionKind::Tanker { .. } | MissionKind::EwSupport { .. })
 }
 pub fn editable(kind: &MissionKind) -> bool { has_plan(kind) && !matches!(kind, MissionKind::Escort { .. }) }
 
@@ -217,6 +217,11 @@ pub fn generate(kind: &MissionKind, origin: Option<(f64, f64)>, lead_zone: Optio
             }
             wps.push(wp((zone.lat, zone.lon), Some(*alt), AIR_TRANSIT, WpKind::Target));
             Some(FlightPlan { dep_alt: Some(*alt), dep_speed: AIR_TRANSIT, wps })
+        }
+        MissionKind::EwSupport { zone, alt, speed, axis, .. } => {
+            let (a, b) = super::missions::ew_track(zone, axis);
+            let v = if *speed > 0.0 { *speed } else { AIR_PATROL };
+            Some(FlightPlan { dep_alt: Some(*alt), dep_speed: AIR_TRANSIT, wps: vec![wp(a, Some(*alt), v, WpKind::Station), wp(b, Some(*alt), v, WpKind::Station)] })
         }
         MissionKind::Recon { zone } => Some(FlightPlan { dep_alt: None, dep_speed: AIR_TRANSIT, wps: vec![wp((zone.lat, zone.lon), None, AIR_TRANSIT, WpKind::Target)] }),
         MissionKind::Escort { .. } => {

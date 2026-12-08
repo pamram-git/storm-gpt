@@ -18,8 +18,8 @@ Three rules matter to the designer:
 
 :::fiche [[mission]]
 **Role**: creates a mission for a side and assigns units to it.
-**Required keys**: `side`, `name`, `kind`; depending on the type: `zone`, `lead`, `fallback`, `from`, `to`, `load`.
-**Optional keys**: `units`, `alt`, `domains`, `delay_min`, `after`, `after_on`, `after_delay_min`, `take_units`, `cancel_with`, `coord`, `flight_size`, `min_launch`, `tot_min`, `auto_loadout`, `continuous`, `refuel`, `relief_pool`, `loadout`, `waypoints`, `repeat`.
+**Required keys**: `side`, `name`, `kind`; depending on the type: `zone` (or `axis`), `lead`, `fallback`, `from`, `to`, `load`.
+**Optional keys**: `units`, `alt`, `domains`, `delay_min`, `after`, `after_on`, `after_delay_min`, `take_units`, `cancel_with`, `coord`, `flight_size`, `min_launch`, `tot_min`, `auto_loadout`, `continuous`, `refuel`, `relief_pool`, `loadout`, `waypoints`, `repeat`, `axis`, `speed_kt`, `start_min`, `end_min`.
 **Defaults**: `alt = 6000`; `domains` surface and land for a strike; no delay; links, planning and logistics: those of the side, or none.
 **Checks**: known type, zone and type-specific keys present, named units and missions existing and of the same side, positive values (6.9).
 **See also**: 2.8 (Missions tab), volume 2 (2.3, 2.4, 2.6, 3.6, 4.2), volume 3 (8.6).
@@ -44,6 +44,7 @@ Three rules matter to the designer:
 | `cancel_with` | string | — | — | linked cancellation |
 | `coord` | string | — | — | coordination group |
 | `flight_size`, `min_launch`, `tot_min` | 6.3.3 | — | — | launch planning |
+| `axis`, `speed_kt`, `start_min`, `end_min` | 6.3.4 | — | — | electronic support: axis, speed, jammers on, end |
 | `auto_loadout`, `continuous`, `refuel`, `relief_pool`, `loadout` | 6.8 | — | side setting | air logistics of the mission |
 | `waypoints` | array of points (6.4) | — | generated plan | flight plan |
 
@@ -60,6 +61,7 @@ Note that the altitude of a mission is written `alt`, not `alt_m` as for a unit 
 | `suppression`, `sead` | suppression of enemy air defences | required | `alt` |
 | `guet-aerien`, `guet-aérien`, `aew` | airborne early warning (racetrack of the early warning aircraft) | required | `alt` |
 | `ravitailleur`, `ravitaillement-en-vol`, `tanker`, `aar` | air-to-air refuelling (racetrack of the tanker) | required | `alt` |
+| `soutien-electronique`, `soutien-électronique`, `ew-support`, `ews` | electronic support (jamming racetrack) | `zone` or `axis` | `alt`, `axis`, `speed_kt`, `start_min`, `end_min` |
 | `reconnaissance`, `recon` | reconnaissance | required | — |
 | `patrouille-navale` | surface patrol | required | — |
 | `anti-sous-marine`, `asw` | anti-submarine patrol | required | — |
@@ -176,6 +178,40 @@ With `tot_min`, each aircraft takes off at the time calculated backwards from it
 :::attention
 The loader does not compare `min_launch` with the number of units of the mission: a threshold greater than the number of assigned aircraft prevents the mission from ever leaving. The editor reports it; the file does not.
 :::
+
+### 6.3.4 Electronic support
+
+An **electronic support** places jamming aircraft on a racetrack, across its zone or along an axis, and switches their radar and communications jammers on (volume 2, 2.3.2). It has a **station**: its waypoints can redraw it (6.4), and it can be kept as a **continuous patrol** (6.8).
+
+| Key | Type | Unit | Default | Role |
+|---|---|---|---|---|
+| `axis` | two points `[lat, lon]` | degrees | — | axis of the racetrack, instead of `zone`; 10 km at least |
+| `speed_kt` | number | kt | patrol speed | speed on the racetrack |
+| `start_min` | number | min | — | jammers on, in minutes after the start |
+| `end_min` | number | min | — | end of the mission, in minutes after the start |
+
+Without `start_min`, the jammers go on when a linked mission is under way: a mission of the same coordination group (`coord`, 6.7) or linked by `cancel_with` either way; with no linked mission, as soon as the aircraft reaches the racetrack. Without `end_min`, the mission ends when all its linked missions are over, or when it is cancelled. These four keys on another mission type make the loading fail.
+
+```toml
+# (extract)
+[[mission]]
+side = "blue"
+name = "North axis jamming"
+kind = "soutien-electronique"
+axis = [[44.90, 33.20], [44.90, 33.90]]
+alt = 9000
+speed_kt = 300
+coord = "North raid"
+units = ["Growler 1"]
+
+[[mission]]
+side = "blue"
+name = "North strike"
+kind = "frappe"
+zone = { lat = 44.616, lon = 33.525, radius_km = 10 }
+coord = "North raid"
+units = ["Fencer 1", "Fencer 2"]
+```
 
 ## 6.4 Waypoints: `[[mission.waypoints]]`
 
@@ -432,5 +468,9 @@ All mission messages begin with `mission` followed by the name of the mission.
 | `mission …: waypoint speed and altitude must be positive` | zero or negative speed, negative altitude |
 | `mission …: transit points come before the station and egress points` | order of the points |
 | `mission …: at most 30 waypoints` | plan too long |
+| `mission …: zone or axis needed`, `… a zone or an axis, not both` | electronic support with neither a zone nor an axis, or with both |
+| `mission …: axis takes two [lat, lon] points (… given)`, `… axis point … outside the globe`, `… the axis must be at least 10 km long` | malformed axis |
+| `mission …: speed_kt … (more than 0)`, `… start_min … (0 or more)`, `… end_min must come after start_min` | invalid speed or times |
+| `mission …: axis, speed_kt, start_min and end_min are for electronic support missions (soutien-electronique)` | electronic support key on another type |
 
 For links and planning, the name of the mission can appear twice in the message (`mission Frappe: mission Frappe: the chain loops back to it`): the first comes from the loader, the second from the engine.

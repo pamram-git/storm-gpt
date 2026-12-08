@@ -80,7 +80,9 @@ const MAGIC: &[u8; 8] = b"STORMSAV";
 /// save made with another base is reported at loading (a warning, decision of P of 08/12/2026). Same image as format 52, which is read as it
 /// is (without fingerprint). Format 53 also appends the operator links of the drones and the state of
 /// those that lost their link (registry 27.7a); formats 38 to 52 are read with none.
-pub const SAVE_FORMAT: u32 = 53;
+/// Format 54 (lot V0d): the missions may be electronic support missions
+/// (`MissionKind::EwSupport`, appended last). Same layout as format 53, which is read as it is.
+pub const SAVE_FORMAT: u32 = 54;
 /// Largest uncompressed image accepted at loading (1 GiB; a large theatre is a few tens of MB).
 pub const MAX_IMAGE: usize = 1 << 30;
 /// First format whose header holds the base fingerprint.
