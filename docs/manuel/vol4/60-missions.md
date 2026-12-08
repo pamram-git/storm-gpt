@@ -18,8 +18,8 @@ Trois règles comptent pour le concepteur :
 
 :::fiche [[mission]]
 **Rôle** : crée une mission d'un camp et y affecte des unités.
-**Clés obligatoires** : `side`, `name`, `kind` ; selon le type : `zone`, `lead`, `fallback`, `from`, `to`, `load`.
-**Clés facultatives** : `units`, `alt`, `domains`, `delay_min`, `after`, `after_on`, `after_delay_min`, `take_units`, `cancel_with`, `coord`, `flight_size`, `min_launch`, `tot_min`, `auto_loadout`, `continuous`, `refuel`, `relief_pool`, `loadout`, `waypoints`, `repeat`.
+**Clés obligatoires** : `side`, `name`, `kind` ; selon le type : `zone`, `lead`, `fallback`, `from`, `to`, `load`, `count`, `start`, `destination`.
+**Clés facultatives** : `units`, `alt`, `domains`, `delay_min`, `after`, `after_on`, `after_delay_min`, `take_units`, `cancel_with`, `coord`, `flight_size`, `min_launch`, `tot_min`, `auto_loadout`, `continuous`, `refuel`, `relief_pool`, `loadout`, `waypoints`, `repeat`, `spacing_m`, `sweep`, `channel`, `channel_width_m`, `route`, `speed_kt`, `loss_pct`, `escorts`.
 **Défauts** : `alt = 6000` ; `domains` surface et terre pour une frappe ; aucun délai ; liens, planification et logistique : ceux du camp ou aucun.
 **Contrôles** : type connu, zone et clés propres au type présentes, unités et missions citées existantes et du même camp, valeurs positives (6.9).
 **Voir aussi** : 2.8 (onglet Missions), volume 2 (2.3, 2.4, 2.6, 3.6, 4.2), volume 3 (8.6).
@@ -46,6 +46,9 @@ Trois règles comptent pour le concepteur :
 | `flight_size`, `min_launch`, `tot_min` | 6.3.3 | — | — | planification des départs |
 | `auto_loadout`, `continuous`, `refuel`, `relief_pool`, `loadout` | 6.8 | — | réglage du camp | logistique aérienne de la mission |
 | `waypoints` | tableau de points (6.4) | — | plan généré | plan de vol |
+| `count`, `spacing_m` | 6.6.1 | —, m | —, 150 | minage : nombre de mines, espacement |
+| `sweep`, `channel`, `channel_width_m` | 6.6.2 | —, °, m | `false` | déminage : dragage, chenal à fouiller |
+| `start`, `destination`, `route`, `speed_kt`, `loss_pct`, `escorts` | 6.6.3 | ° , nœuds, % | —, —, aucun, 10, 50, aucun | convoyage |
 
 Notez que l'altitude d'une mission s'écrit `alt`, et non `alt_m` comme pour une unité ou un point de route.
 
@@ -67,6 +70,9 @@ Notez que l'altitude d'une mission s'écrit `alt`, et non `alt_m` comme pour une
 | `defense`, `défense`, `defend` | défense terrestre | obligatoire | — |
 | `freinage`, `delay` | action retardatrice | obligatoire | `fallback` (obligatoire) |
 | `ravitaillement`, `resupply` | ravitaillement d'une base par avion | aucune | `from`, `to`, `load`, `repeat` |
+| `minage`, `mine-laying` | pose d'un champ de mines | obligatoire | `count` (obligatoire), `spacing_m` |
+| `deminage`, `déminage`, `mine-clearance`, `mcm` | fouille d'une zone ou d'un chenal | obligatoire, ou `channel` | `sweep`, `channel`, `channel_width_m` |
+| `convoi`, `convoyage`, `convoy` | convoi d'un point à un autre | aucune | `start`, `destination` (obligatoires), `route`, `speed_kt`, `loss_pct`, `escorts` |
 
 L'éditeur écrit la forme française ; il affiche une forme anglaise lue dans un fichier sous son nom français, et la garde telle quelle tant qu'on ne change pas le type.
 
@@ -290,6 +296,56 @@ fallback = { lat = 54.45, lon = 22.40 }
 units = ["Leopard 1", "Leopard 2"]
 ```
 
+### 6.6.1 Minage
+
+Les poseurs de la mission (navires, sous-marins ou aéronefs portant des mines) se partagent un champ de `count` mines (1 à 10 000) posées dans la zone, une tous les `spacing_m` mètres (50 à 2 000 ; 150 par défaut). La mission est réussie quand le champ est posé, échouée quand tous ses poseurs ont fini sans l'atteindre (mines épuisées, fond inadapté, poseurs perdus). Voir volume 2, 3.5.8.
+
+```toml
+# (extrait)
+[[mission]]
+side = "red"
+name = "Barrage du détroit"
+kind = "minage"
+zone = { lat = 55.10, lon = 18.20, radius_km = 2 }
+count = 24
+spacing_m = 200
+units = ["Poseur 1", "Poseur 2"]
+```
+
+### 6.6.2 Déminage
+
+Les chasseurs de mines de la mission fouillent la zone bande après bande, en chasse (par défaut) ou en dragage (`sweep = true`), puis neutralisent les mines connues qui y restent. Au lieu d'une zone, un **chenal** se décrit par sa ligne médiane (`channel`, au moins deux points [lat, lon]) et sa largeur (`channel_width_m`, 100 à 20 000 m) ; la zone et le chenal s'excluent. La mission est réussie quand la zone (ou le chenal) est fouillée et qu'aucune mine connue n'y reste. Voir volume 2, 3.5.8.
+
+```toml
+# (extrait)
+[[mission]]
+side = "blue"
+name = "Chenal d'accès"
+kind = "deminage"
+channel = [[54.60, 18.70], [54.75, 18.90]]
+channel_width_m = 800
+units = ["Chasseur 1", "Chasseur 2"]
+```
+
+### 6.6.3 Convoyage
+
+Les navires de la mission se rassemblent au point `start`, puis font route vers `destination` par les points de `route` (facultatifs, [lat, lon]) à la vitesse commune `speed_kt` (1 à 40 nœuds, 10 par défaut ; plus bas si un navire est plus lent). Les escorteurs sont les unités citées dans `escorts`, qui doivent aussi figurer dans `units` ; sans `escorts`, ce sont les navires armés qui ne portent pas de cargaison. La mission est réussie quand les navires du convoi encore à flot sont arrivés, échouée dès que la part des navires perdus dépasse `loss_pct` (0 à 100 ; 50 par défaut). Voir volume 2, 3.6.4.
+
+```toml
+# (extrait)
+[[mission]]
+side = "blue"
+name = "Convoi Gdynia"
+kind = "convoi"
+start = { lat = 55.40, lon = 16.80 }
+destination = { lat = 54.55, lon = 18.60 }
+route = [[55.20, 17.60]]
+speed_kt = 12
+loss_pct = 34
+units = ["Cargo 1", "Cargo 2", "Cargo 3", "Frégate 1"]
+escorts = ["Frégate 1"]
+```
+
 ## 6.7 Enchaînements et coordination
 
 ### 6.7.1 Les liens d'une mission
@@ -410,6 +466,14 @@ Tous les messages de mission commencent par `mission` suivi du nom de la mission
 | `mission …: zone needed` | zone absente pour un type qui l'exige |
 | `mission …: lead must name an earlier mission` | escorte sans `lead`, ou mission escortée écrite plus bas ou inexistante |
 | `mission …: fallback needed` | freinage sans zone de repli |
+| `mission …: count needed (mines of the field)`, `mission …: count … (1 to 10000)` | minage sans nombre de mines, ou nombre hors limites |
+| `mission …: spacing_m … (50 to 2000)` | espacement hors limites |
+| `mission …: a zone or a channel, not both`, `mission …: a channel needs at least 2 points [lat, lon]`, `mission …: channel_width_m needed`, `mission …: channel_width_m … (100 to 20000)` | chenal de déminage mal décrit |
+| `mission …: start needed`, `mission …: destination needed` | convoi sans point de rassemblement ou sans destination |
+| `mission …: speed_kt … (1 to 40)`, `mission …: loss_pct … (0 to 100)`, `mission …: route point … outside the globe` | convoi : vitesse, seuil ou point d'itinéraire hors limites |
+| `mission …: escort "…" is not a unit of the mission` | escorteur absent de `units` |
+| `mission …: keys of another kind of mission (…)` | clé propre à un autre type de mission navale |
+| `mission …: air keys and waypoints are not for a naval mission` | logistique aérienne ou points de route sur une mission navale |
 | `mission …: from needed`, `mission …: to needed` | ravitaillement sans base de départ ou d'arrivée |
 | `mission …: no air base named "…"` | base de ravitaillement inconnue |
 | `mission …: the two bases are the same` | bases de départ et d'arrivée identiques (ou confondues) |

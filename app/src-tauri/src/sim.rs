@@ -2434,6 +2434,10 @@ fn mission_link_lines(e: &Engine, viewer: Option<u8>) -> Vec<storm_scenario::log
                 None => t("log.mission_started_free", &[&name(ev.mission)]),
             },
             K::LinkedCancel { by } => t("log.mission_linked_cancel", &[&name(ev.mission), &name(by), &how(by)]),
+            // Requirement F-30: outcomes of the naval missions.
+            K::FieldLaid { mines, count } => t(if mines >= count { "log.mission_field_laid" } else { "log.mission_field_short" }, &[&name(ev.mission), &mines.to_string(), &count.to_string()]),
+            K::AreaSearched { lanes, total, known } => t(if lanes >= total { "log.mission_area_searched" } else { "log.mission_area_short" }, &[&name(ev.mission), &lanes.to_string(), &total.to_string(), &known.to_string()]),
+            K::ConvoyEnded { arrived, lost, ships } => t(if arrived > 0 { "log.mission_convoy_arrived" } else { "log.mission_convoy_lost" }, &[&name(ev.mission), &arrived.to_string(), &lost.to_string(), &ships.to_string()]),
         };
         storm_scenario::log::Line { unit: None, tick: ev.tick.0, text, own: true, kind: "mission" }
     }).collect()
@@ -3450,7 +3454,8 @@ static LAST_MISSION: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32
 #[tauri::command(async)]
 #[allow(clippy::too_many_arguments)]
 pub fn sim_mission_new(sim: tauri::State<'_, Sim>, seq: u32, kind: String, lat: f64, lon: f64, radius_km: f64, alt: Option<f64>, domains: Option<Vec<String>>,
-                       lead: Option<u32>, fallback_lat: Option<f64>, fallback_lon: Option<f64>) -> Result<u32, String> {
+                       lead: Option<u32>, fallback_lat: Option<f64>, fallback_lon: Option<f64>, count: Option<u32>, spacing_m: Option<f64>, speed_kt: Option<f64>,
+                       loss_pct: Option<u8>) -> Result<u32, String> {
     use storm_core::engine::missions::{MissionKind as K, Zone};
     use storm_core::engine::sense::{LAND, SURFACE};
     use std::sync::atomic::Ordering;
@@ -3476,6 +3481,14 @@ pub fn sim_mission_new(sim: tauri::State<'_, Sim>, seq: u32, kind: String, lat: 
         // Lot P9.4: escort of another mission's aircraft; delaying action with its fallback point.
         "escort" => K::Escort { lead: lead.ok_or("escort without a mission to escort")? },
         "ground_delay" => K::GroundDelay { zone, fallback: (fallback_lat.ok_or("no fallback point")? * DEG, fallback_lon.ok_or("no fallback point")? * DEG) },
+        // Requirement F-30: mine laying (mines, spacing), mine clearance (hunting or sweeping),
+        // convoy from the zone's centre to the point clicked after it (`fallback_*`).
+        "mine_lay" => K::MineLay { zone, count: count.unwrap_or(20).clamp(1, 10_000),
+            spacing: spacing_m.unwrap_or(storm_core::engine::navalops::MINE_SPACING).clamp(storm_core::engine::navmissions::SPACING_MIN, storm_core::engine::navmissions::SPACING_MAX) },
+        "mine_hunt" => K::MineClear { zone, sweep: false },
+        "mine_sweep" => K::MineClear { zone, sweep: true },
+        "convoy" => K::Convoy { from: (zone.lat, zone.lon), to: (fallback_lat.ok_or("no destination")? * DEG, fallback_lon.ok_or("no destination")? * DEG),
+            speed: speed_kt.unwrap_or(10.0).clamp(1.0, 40.0) * 1852.0 / 3600.0, loss_pct: loss_pct.unwrap_or(50).min(100) },
         x => return Err(format!("unknown mission kind {x}")),
     };
     let free = sim.inspect(|e| e.next_mission_id(PLAYER_SIDE))?;
@@ -3877,6 +3890,10 @@ pub struct PlanMission {
     fplan: Option<FlightPlanView>,
     /// Lot M31d (point 26.10): an escort's jamming option (None for the others).
     escort_jam: Option<bool>,
+    /// Requirement F-30: progress of a naval mission (None for the others) and a convoy's
+    /// itinerary (degrees, lat lon).
+    naval: Option<storm_core::engine::navmissions::NavProgress>,
+    route: Option<Vec<[f64; 2]>>,
 }
 
 /// Point 7.12: a waypoint of a flight plan as the interface shows it: kind ("departure", "ip",
@@ -4077,7 +4094,8 @@ pub fn sim_plans(sim: tauri::State<'_, Sim>) -> Result<PlansView, String> {
     let base = sim.base.clone().ok_or("engine not running")?;
     sim.inspect(move |e| {
         let missions = e.missions().values().rev().filter(|m| m.side == PLAYER_SIDE).map(|m| {
-            let z = m.kind.zone();
+            // Requirement F-30: a convoy is placed at its gathering point (no zone drawn).
+            let z = m.kind.zone().or(match m.kind { K::Convoy { from, .. } => Some(storm_core::engine::missions::Zone { lat: from.0, lon: from.1, radius: 0.0 }), _ => None });
             let sched = if matches!(m.state, S::Active | S::Waiting) { e.strike_schedule(m.id) } else { None };
             let alt = match m.kind { K::AirPatrol { alt, .. } | K::Sweep { alt, .. } | K::Strike { alt, .. } | K::Sead { alt, .. } | K::Aew { alt, .. } | K::Tanker { alt, .. } => Some(alt), _ => None };
             PlanMission {
@@ -4095,6 +4113,8 @@ pub fn sim_plans(sim: tauri::State<'_, Sim>) -> Result<PlansView, String> {
                 offload_kg: matches!(m.kind, K::Tanker { .. }).then(|| m.legs.keys().filter_map(|u| e.tanker_offload(*u)).sum()),
                 fplan: if matches!(m.state, S::Active | S::Waiting) { flight_plan_view(e, m) } else { None },
                 escort_jam: matches!(m.kind, K::Escort { .. }).then(|| e.escort_jam(m.id)),
+                naval: m.kind.naval().then(|| e.nav_progress(m.id)),
+                route: matches!(m.kind, K::Convoy { .. }).then(|| e.convoy_route(m.id).iter().map(|&(la, lo)| [la / DEG, lo / DEG]).collect()),
             }
         }).collect();
         let objectives = e.objectives().iter().filter(|o| o.side == PLAYER_SIDE).map(|o| PlanObjective {

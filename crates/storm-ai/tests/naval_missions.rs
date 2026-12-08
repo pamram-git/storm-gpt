@@ -266,3 +266,40 @@ fn protect_lays_no_mines_and_side_scan_vehicles_are_not_minehunters() {
     assert!(v.e.engagements().iter().any(|ev| matches!(ev, Event::MineFired { target: UnitId(1), .. })), "the frigate fires a mine");
     assert!(!v.has("@ai.mine_hunt"), "{}", v.log());
 }
+
+/// Requirement F-30: with the doctrine option `naval_missions`, the known mines get a mine
+/// clearance mission (the minehunter assigned), and a transport under way a convoy mission with
+/// its escort.
+#[test]
+fn with_naval_missions_the_ai_clears_known_mines_and_convoys_its_transports_by_missions() {
+    use storm_core::engine::missions::MissionKind;
+    fn tune(t: &mut storm_ai::doctrine::Tuning) { t.d.naval_missions = true; }
+    let cfg = Config { doctrine: Doctrine::Russia, profile: Profile::Methodical, difficulty: Difficulty::Veteran };
+    // A red field found by a blue (side 1) minehunter stopped in it, a frigate of the side nearby.
+    let mut w = World::new(7);
+    w.e.add_minefield(0, w.mine, 55.1 * DEG, 18.0 * DEG, 400.0, 10).unwrap();
+    w.ship(1, 1, 55.0, 18.0, true);
+    w.ship(2, 1, 55.1, 18.0, false);
+    let hunt = w.e.add_sensor_model(sensor(SensorKind::MineHunting, storm_core::engine::navalops::HUNT_RANGE, None));
+    w.e.fit_sensors(UnitId(2), vec![Fit { model: hunt, on: true }]).unwrap();
+    storm_ai::attach_tuned(&mut w.e, 1, cfg, tune);
+    w.run(20);
+    assert!(w.has("@ai.mcm_mission|MCM-1|2|"), "{}", w.log());
+    assert!(!w.has("@ai.mine_hunt|"), "{}", w.log());
+    let m = w.e.missions().values().find(|m| m.side == 1 && matches!(m.kind, MissionKind::MineClear { .. })).expect("mission").clone();
+    assert!(m.legs.contains_key(&UnitId(2)) || m.last_units.contains(&UnitId(2)), "{m:?}");
+    // A transport under way and an armed ship: a convoy mission with it as escort.
+    let mut v = World::new(8);
+    v.ship(1, 1, 55.0, 18.0, false);
+    v.ship(2, 1, 55.1, 18.3, true);
+    v.e.submit(Command::Goto { unit: UnitId(1), lat: 55.0 * DEG, lon: 19.5 * DEG, speed: 8.0 });
+    storm_ai::attach_tuned(&mut v.e, 1, cfg, tune);
+    v.run(120);
+    assert!(v.has("@ai.convoy_mission|CONVOY-1|1|1|"), "{}", v.log());
+    assert!(!v.has("@ai.convoy_escort"), "{}", v.log());
+    let c = v.e.missions().values().find(|m| matches!(m.kind, MissionKind::Convoy { .. })).expect("convoy");
+    assert_eq!(v.e.nav_missions().ships[&c.id].iter().copied().collect::<Vec<_>>(), vec![UnitId(1)]);
+    let (t, e) = (v.e.unit(UnitId(1)).unwrap(), v.e.unit(UnitId(2)).unwrap());
+    let d = storm_core::engine::motion::distance(t.lat, t.lon, e.lat, e.lon);
+    assert!(d < 10_000.0, "escort {d} m from the transport");
+}

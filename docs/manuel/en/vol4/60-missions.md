@@ -18,8 +18,8 @@ Three rules matter to the designer:
 
 :::fiche [[mission]]
 **Role**: creates a mission for a side and assigns units to it.
-**Required keys**: `side`, `name`, `kind`; depending on the type: `zone`, `lead`, `fallback`, `from`, `to`, `load`.
-**Optional keys**: `units`, `alt`, `domains`, `delay_min`, `after`, `after_on`, `after_delay_min`, `take_units`, `cancel_with`, `coord`, `flight_size`, `min_launch`, `tot_min`, `auto_loadout`, `continuous`, `refuel`, `relief_pool`, `loadout`, `waypoints`, `repeat`.
+**Required keys**: `side`, `name`, `kind`; depending on the type: `zone`, `lead`, `fallback`, `from`, `to`, `load`, `count`, `start`, `destination`.
+**Optional keys**: `units`, `alt`, `domains`, `delay_min`, `after`, `after_on`, `after_delay_min`, `take_units`, `cancel_with`, `coord`, `flight_size`, `min_launch`, `tot_min`, `auto_loadout`, `continuous`, `refuel`, `relief_pool`, `loadout`, `waypoints`, `repeat`, `spacing_m`, `sweep`, `channel`, `channel_width_m`, `route`, `speed_kt`, `loss_pct`, `escorts`.
 **Defaults**: `alt = 6000`; `domains` surface and land for a strike; no delay; links, planning and logistics: those of the side, or none.
 **Checks**: known type, zone and type-specific keys present, named units and missions existing and of the same side, positive values (6.9).
 **See also**: 2.8 (Missions tab), volume 2 (2.3, 2.4, 2.6, 3.6, 4.2), volume 3 (8.6).
@@ -46,6 +46,9 @@ Three rules matter to the designer:
 | `flight_size`, `min_launch`, `tot_min` | 6.3.3 | — | — | launch planning |
 | `auto_loadout`, `continuous`, `refuel`, `relief_pool`, `loadout` | 6.8 | — | side setting | air logistics of the mission |
 | `waypoints` | array of points (6.4) | — | generated plan | flight plan |
+| `count`, `spacing_m` | 6.6.1 | —, m | —, 150 | mine laying: number of mines, spacing |
+| `sweep`, `channel`, `channel_width_m` | 6.6.2 | —, °, m | `false` | mine clearance: sweeping, channel to search |
+| `start`, `destination`, `route`, `speed_kt`, `loss_pct`, `escorts` | 6.6.3 | °, knots, % | —, —, none, 10, 50, none | convoy |
 
 Note that the altitude of a mission is written `alt`, not `alt_m` as for a unit or a waypoint.
 
@@ -67,6 +70,9 @@ Note that the altitude of a mission is written `alt`, not `alt_m` as for a unit 
 | `defense`, `défense`, `defend` | land defence | required | — |
 | `freinage`, `delay` | delaying action | required | `fallback` (required) |
 | `ravitaillement`, `resupply` | resupply of a base by air | none | `from`, `to`, `load`, `repeat` |
+| `minage`, `mine-laying` | laying of a minefield | required | `count` (required), `spacing_m` |
+| `deminage`, `déminage`, `mine-clearance`, `mcm` | search of a zone or a channel | required, or `channel` | `sweep`, `channel`, `channel_width_m` |
+| `convoi`, `convoyage`, `convoy` | convoy from one point to another | none | `start`, `destination` (required), `route`, `speed_kt`, `loss_pct`, `escorts` |
 
 The editor writes the French form; it displays an English form read from a file under its French name, and keeps it as it is as long as the type is not changed.
 
@@ -290,6 +296,56 @@ fallback = { lat = 54.45, lon = 22.40 }
 units = ["Leopard 1", "Leopard 2"]
 ```
 
+### 6.6.1 Mine laying
+
+The layers of the mission (ships, submarines or aircraft carrying mines) share a field of `count` mines (1 to 10,000) laid in the zone, one every `spacing_m` metres (50 to 2,000; 150 by default). The mission succeeds once the field is laid, and fails when all its layers have finished short of it (mines spent, unsuitable floor, layers lost). See volume 2, 3.5.8.
+
+```toml
+# (extract)
+[[mission]]
+side = "red"
+name = "Strait barrier"
+kind = "minage"
+zone = { lat = 55.10, lon = 18.20, radius_km = 2 }
+count = 24
+spacing_m = 200
+units = ["Layer 1", "Layer 2"]
+```
+
+### 6.6.2 Mine clearance
+
+The minehunters of the mission search the zone lane after lane, hunting (by default) or sweeping (`sweep = true`), then neutralise the known mines left in it. Instead of a zone, a **channel** is described by its centre line (`channel`, at least two [lat, lon] points) and its width (`channel_width_m`, 100 to 20,000 m); a zone and a channel exclude each other. The mission succeeds once the zone (or the channel) is searched and no known mine is left in it. See volume 2, 3.5.8.
+
+```toml
+# (extract)
+[[mission]]
+side = "blue"
+name = "Approach channel"
+kind = "deminage"
+channel = [[54.60, 18.70], [54.75, 18.90]]
+channel_width_m = 800
+units = ["Hunter 1", "Hunter 2"]
+```
+
+### 6.6.3 Convoy
+
+The ships of the mission gather at the `start` point, then sail to `destination` through the points of `route` (optional, [lat, lon]) at the common speed `speed_kt` (1 to 40 knots, 10 by default; lower if a ship is slower). The escorts are the units listed in `escorts`, which must also be in `units`; without `escorts`, they are the armed ships carrying no cargo. The mission succeeds once the convoy ships still afloat have arrived, and fails as soon as the share of ships lost exceeds `loss_pct` (0 to 100; 50 by default). See volume 2, 3.6.4.
+
+```toml
+# (extract)
+[[mission]]
+side = "blue"
+name = "Gdynia convoy"
+kind = "convoi"
+start = { lat = 55.40, lon = 16.80 }
+destination = { lat = 54.55, lon = 18.60 }
+route = [[55.20, 17.60]]
+speed_kt = 12
+loss_pct = 34
+units = ["Freighter 1", "Freighter 2", "Freighter 3", "Frigate 1"]
+escorts = ["Frigate 1"]
+```
+
 ## 6.7 Chaining and coordination
 
 ### 6.7.1 The links of a mission
@@ -410,6 +466,14 @@ All mission messages begin with `mission` followed by the name of the mission.
 | `mission …: zone needed` | zone missing for a type that requires it |
 | `mission …: lead must name an earlier mission` | escort without `lead`, or escorted mission written further down or non-existent |
 | `mission …: fallback needed` | delaying action without a fallback zone |
+| `mission …: count needed (mines of the field)`, `mission …: count … (1 to 10000)` | mine laying without a number of mines, or a number out of bounds |
+| `mission …: spacing_m … (50 to 2000)` | spacing out of bounds |
+| `mission …: a zone or a channel, not both`, `mission …: a channel needs at least 2 points [lat, lon]`, `mission …: channel_width_m needed`, `mission …: channel_width_m … (100 to 20000)` | mine clearance channel badly described |
+| `mission …: start needed`, `mission …: destination needed` | convoy without a gathering point or a destination |
+| `mission …: speed_kt … (1 to 40)`, `mission …: loss_pct … (0 to 100)`, `mission …: route point … outside the globe` | convoy: speed, threshold or itinerary point out of bounds |
+| `mission …: escort "…" is not a unit of the mission` | escort missing from `units` |
+| `mission …: keys of another kind of mission (…)` | key of another kind of naval mission |
+| `mission …: air keys and waypoints are not for a naval mission` | air logistics or waypoints on a naval mission |
 | `mission …: from needed`, `mission …: to needed` | resupply without a departure or arrival base |
 | `mission …: no air base named "…"` | unknown resupply base |
 | `mission …: the two bases are the same` | identical (or coinciding) departure and arrival bases |

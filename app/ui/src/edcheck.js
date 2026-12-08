@@ -3,7 +3,7 @@
 // dedicated scenario builder (decision of P, 01/12/2026) can reuse them. Needs t() from the page.
 
 const EDCK_ZONE_OBJ = ['tenir', 'prendre', 'interdire', 'detruire'];
-const EDCK_NO_ZONE_MIS = ['escorte', 'ravitaillement'];
+const EDCK_NO_ZONE_MIS = ['escorte', 'ravitaillement', 'convoi'];
 const EDCK_STRIKE_MIS = ['frappe', 'suppression'];
 // Point 26.15: alternative names of the mission kinds that the scenario loader accepts
 // (storm-scenario file.rs), shown and selected under the canonical French name. The file keeps
@@ -13,6 +13,8 @@ const EDCK_MIS_ALIAS = {
   asw: 'anti-sous-marine', attack: 'attaque', 'défense': 'defense', defend: 'defense', delay: 'freinage',
   recon: 'reconnaissance', 'guet-aérien': 'guet-aerien', aew: 'guet-aerien', 'ravitaillement-en-vol': 'ravitailleur',
   tanker: 'ravitailleur', aar: 'ravitailleur', resupply: 'ravitaillement',
+  // Requirement F-30: mine laying, mine clearance, convoy.
+  'mine-laying': 'minage', minelaying: 'minage', 'mine-clearance': 'deminage', 'déminage': 'deminage', mcm: 'deminage', convoy: 'convoi', convoyage: 'convoi',
 };
 /** Canonical (French) name of a scenario mission kind, alias or not. */
 const edMisKind = (k) => EDCK_MIS_ALIAS[k] || k;
@@ -49,9 +51,14 @@ function edLint(d) {
     // Point 7.4: a chained mission that takes the units of the one it waits for may have none.
     if (!(m.units || []).length && !(m.after && m.take_units)) add('warn', 'missions', key, t('ck.mission_empty', name));
     for (const n of m.units || []) if (!labels.has(n)) { add('err', 'missions', key, t('ck.mission_ghost', name, n)); break; }
-    if (!EDCK_NO_ZONE_MIS.includes(m.kind) && !m.zone) add('err', 'missions', key, t('ck.no_zone', name));
+    if (!EDCK_NO_ZONE_MIS.includes(m.kind) && !m.zone && !(m.kind === 'deminage' && (m.channel || []).length >= 2)) add('err', 'missions', key, t('ck.no_zone', name));
     if (m.kind === 'ravitaillement' && (!m.from || !m.to)) add('err', 'missions', key, t('ck.resupply_bases', name));
     if (m.kind === 'escorte' && !m.lead) add('err', 'missions', key, t('ck.escort_lead', name));
+    // Requirement F-30: a minefield has its number of mines, a convoy its two ends; a mine
+    // clearance has a zone or a channel (no zone needed then).
+    if (m.kind === 'minage' && !(m.count > 0)) add('err', 'missions', key, t('ck.mine_count', name));
+    if (m.kind === 'convoi' && (!m.start || !m.destination)) add('err', 'missions', key, t('ck.convoy_ends', name));
+    for (const e of m.escorts || []) if (!(m.units || []).includes(e)) { add('err', 'missions', key, t('ck.convoy_escort', name, e)); break; }
     // Point 7.4: links name a mission of the same side; no loop (the engine says so too).
     const mates = (d.mission || []).filter((x) => edckSide(x.side) === edckSide(m.side));
     for (const r of [m.after, m.cancel_with]) if (r && !mates.some((x) => x.name === r)) add('err', 'missions', key, t('ck.link_unknown', name, r));

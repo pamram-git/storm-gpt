@@ -72,9 +72,33 @@ The operation of the dipping sonar is described in 3.3.6. In practice:
 Around a group, a ring of stations at 15 km held by two diametrically opposed helicopters, changing station every ten minutes, is the conduct the AI follows. It covers the zone where a submarine would position itself to fire on the group.
 :::
 
-### 3.6.4 Escort of transports
+### 3.6.4 Escort of transports and convoys
 
-You escort a transport by giving your escorts movement orders that keep them ahead of it, or by a patrol along its route. The AI, for its part, has an automatic escort behaviour (3.7): it places its escorts 3 km ahead of the transport, spread across its bow, choosing anti-submarine vessels first if enemy submarines are known.
+You escort a transport by giving your escorts route orders that precede it, or through a patrol along its route. More simply, give the group a **convoy mission**. The AI, for its part, has an automatic escort behaviour (3.7): it places its escorts 3 km ahead of the transport, spread across its bow, choosing anti-submarine vessels first if enemy submarines are known.
+
+:::fiche Convoy mission
+**Trigger**: Missions window, type "convoy" (speed and loss threshold adjustable): press at the gathering point, then click the destination; in the scenario file, start and arrival points and, if needed, the points of the itinerary. Assign the convoy's ships and their escorts to it.
+**What the units do**:
+- **Roles**: the escorts are those the scenario names; failing that, the armed ships (weapons against surface or submarine targets) carrying no cargo for the others. The other ships form the convoy. A group of ships that are all armed forms the convoy without escort.
+- **Gathering**: each convoy ship joins its place in the formation at the first point; once they all are there, the convoy leaves.
+- **Route**: the formation (rows of three ships abreast, 1 km apart) goes from point to point to the destination, at the mission's speed, or at the slowest ship's if lower.
+- **Screen**: the escorts hold stations evenly spread on a circle around the convoy's centre (the first dead ahead), 4 km beyond the formation; far from their station they go there at full speed, otherwise at the convoy's speed plus 2 kt.
+**Values**:
+
+| Quantity | Value |
+|---|---|
+| Common speed | 1 to 40 kt (10 kt by default) |
+| Loss threshold | 0 to 100 % (50 % by default) |
+| Spacing in the formation | 1 km, three ships abreast |
+| Gathering reached at | 1.5 km from its place |
+| Screen radius | 4 km beyond the formation |
+
+STORM assumptions.
+**End**: succeeds once every convoy ship still afloat has arrived; fails as soon as the share of convoy ships lost exceeds the threshold (with 50 %, losing one ship of two is not enough, losing two of three is).
+**Log**: "Mission {0}: convoy arrived, {1} ship(s) at the destination, {2} lost of {3}" or "Mission {0} failed: convoy lost beyond its threshold (…)". The map draws the itinerary dashed; the Missions window shows "3/4 ships, 1 lost".
+**AI**: with the doctrine option `naval_missions`, the AI puts its transports under way in a convoy mission with their escorts (3.7).
+**Limits**: no zigzag nor change of route in front of a threat; a convoy ship that leaves the mission does not count as lost; the escorts do not hunt a contact on their own (their rules of engagement apply).
+:::
 
 ### 3.6.5 The flight deck as seen from the ship
 
@@ -115,5 +139,5 @@ An aircraft carrier that has lost half its damage points closes its deck, even i
 
 - Munitions at sea: launchers only (not reserves or magazines); no replenishment in port.
 - No astern refuelling, nor refuelling by helicopter.
-- Patrols have neither an anti-submarine screen nor a zigzag.
+- Patrols have neither an anti-submarine screen nor a zigzag; a convoy has a screen but does not zigzag.
 - Wind over the deck and the ship's heading during air operations are not modelled.

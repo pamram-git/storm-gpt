@@ -204,11 +204,56 @@ Hypothèses STORM et estimations.
 Par exemple, par 50 m de fond, un drone à 40 m d'immersion vole à 10 m du fond : une mine à 25 m de sa route est vue avec 95 % de chances ; à 45 m, environ 66 % ; à 8 m, pas du tout.
 :::
 
-### 3.5.8 Zones suspectes
+### 3.5.8 Missions de minage et de déminage
+
+Plutôt que de donner un ordre à chaque bâtiment, vous pouvez confier le minage ou le déminage d'une zone à un groupe, sous forme de **mission** (fenêtre Missions, menu radial de la carte, ou fichier du scénario). La mission s'arrête d'elle-même une fois son but atteint : ses unités stoppent (un aéronef rentre à sa base) et le journal le dit.
+
+:::fiche Mission de minage
+**Déclenchement** : fenêtre Missions, type « minage » (nombre de mines et espacement réglables), zone tracée sur la carte ; ou menu radial « Nouvelle mission ». Affectez-y les poseurs : navires, sous-marins ou aéronefs portant des mines.
+**Ce que font les unités** : chaque poseur reçoit un ordre de mouillage (3.5.2) dans la zone pour sa part du champ : les mines qui ne sont ni posées ni en cours de pose par les autres, au plus son stock. Les mines sont larguées à l'espacement de la mission au lieu des 150 m d'un ordre isolé. Un poseur qui a fini (part posée, stock épuisé, fond inadapté) stoppe ; un aéronef rentre.
+**Valeurs** :
+
+| Grandeur | Valeur |
+|---|---|
+| Nombre de mines | 1 à 10 000 (20 par défaut dans la fenêtre) |
+| Espacement | 50 à 2 000 m (150 m par défaut) |
+
+**Fin** : réussie quand le champ est posé ; échouée quand tous les poseurs ont fini sans l'atteindre, ou sont perdus.
+**Journal** : « Mission {0} : champ de mines posé ({1} mines sur {2}) », ou « Mission {0} échouée : {1} mines posées sur {2} (…) ». La fenêtre Missions et l'étiquette de la carte montrent l'avancement (« 12/20 mines posées »).
+**IA** : l'IA continue de mouiller ses champs par ordres directs (3.7).
+**Limites** : la mission ne vérifie pas d'avance que le fond convient : un poseur dont l'ordre est refusé est compté comme ayant fini. Les chenaux du camp restent vides de mines (3.5.5).
+:::
+
+:::fiche Mission de déminage
+**Déclenchement** : fenêtre Missions, type « chasse aux mines » ou « dragage », zone tracée sur la carte ; dans le fichier du scénario, une zone ou un **chenal** (ligne et largeur). Affectez-y vos chasseurs de mines.
+**Ce que font les unités** : la zone est découpée en **bandes parallèles** orientées selon sa plus grande longueur (nord-sud pour un cercle). Chaque chasseur prend la bande libre suivante, en rejoint l'extrémité la plus proche, puis la parcourt :
+- en **chasse**, à 5,4 kt (sous la vitesse de chasse de 6 kt) : les mines sont trouvées et neutralisées comme en 3.5.6 ; un chasseur qui neutralise une mine stoppe le temps de l'opération, puis reprend sa bande ;
+- en **dragage**, à 8 kt environ, dragues filées (fiche « Dragage »).
+Quand toutes les bandes sont distribuées, les chasseurs rejoignent les mines connues qui restent dans la zone (à 400 m) jusqu'à ce qu'il n'y en ait plus.
+**Valeurs** :
+
+| Grandeur | Chasse | Dragage |
+|---|---|---|
+| Écart entre bandes | 800 m | 180 m |
+| Vitesse sur la bande | 5,4 kt | 8 kt environ |
+| Fin de bande atteinte à | 300 m | 300 m |
+
+Hypothèses STORM.
+**Fin** : réussie quand toutes les bandes sont fouillées et qu'aucune mine connue ne reste dans la zone (ou qu'aucun chasseur ne reste pour les neutraliser) ; échouée si les chasseurs sont perdus avant.
+**Journal** : « Mission {0} : zone fouillée ({1} bandes sur {2}), {3} mine(s) connue(s) restante(s) » ; avancement « 3/7 bandes fouillées » dans la fenêtre et sur la carte.
+**IA** : avec l'option de doctrine `naval_missions`, l'IA confie les mines connues à une mission de déminage (3.7).
+**Limites** : seuls les navires prennent part à la fouille (un drone à sonar latéral affecté n'y participe pas). Un dragage fouille vite mais ne neutralise pas les mines de fond par plus de 60 m d'eau.
+:::
+
+:::conseil
+**Chasse ou dragage ?** Une zone de 2 km de diamètre se fouille en chasse en trois bandes, soit un peu moins d'une heure de parcours plus un quart d'heure par mine trouvée ; en dragage, douze bandes à 8 kt, pour un résultat plus rapide contre les mines à orin. Pour ouvrir un passage, décrivez un chenal étroit plutôt qu'un cercle.
+:::
+
+### 3.5.9 Zones suspectes
 
 Un navire qui saute sur une mine révèle qu'il y a un champ. Le camp touché ne connaît pas les autres mines, mais l'IA traite l'endroit comme **zone suspecte** pendant 6 heures et y envoie un chasseur, qui la fouille en six branches sur un cercle (3.7). Vous pouvez faire de même : envoyez un chasseur ralenti sur la zone et faites-le tourner à 6 kt ou moins.
 
-### 3.5.9 Limites
+### 3.5.10 Limites
 
 - Pas de mines dérivantes, de mines remontantes (à propulsion) ni de mines intelligentes à classification de cible.
 - Pas d'engins de neutralisation distincts (le temps de neutralisation résume l'opération).

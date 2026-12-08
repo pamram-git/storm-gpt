@@ -16,6 +16,7 @@ Each task can be enabled by the side's **doctrine**. Two doctrines are provided:
 | Replenishment at sea rather than return to port | `replenish_at_sea` | yes | yes |
 | Dipping-sonar helicopters around anti-submarine patrols | `dipping_sonar` | yes | yes |
 | Escorts per transport under way | `convoy_escorts` | 1 | 2 |
+| Mine clearance and escort given as missions (mine clearance, convoy) rather than orders | `naval_missions` | no | no |
 
 Russian doctrine grants two escorts per transport (close protection of the bastion's supply lines); like NATO, it emphasises defensive mining of the approaches. The AI's profile (cautious, aggressive…) and difficulty do not change these naval behaviours.
 
@@ -114,6 +115,8 @@ The zone is declared cleared when there is no known mine left and the search is 
 - “Unit {0}: transport {1} arrived or lost, escort ended.”
 **Limits**: no circular screen and no rear escort; the station is recomputed once a minute.
 :::
+
+**Option `naval_missions`.** With this doctrine option (absent from the doctrines supplied), the AI gives the known mines near its ships or its sea zones to a **mine clearance mission** (a zone covering the known mines within 5 km of one another, 1 km of margin, the nearest free minehunter) instead of sending the minehunter there by orders; and a transport under way gets a **convoy mission** to its destination, with the doctrine's number of escorts, loss threshold 50 % (3.5.8, 3.6.4). Log: "Mission {0}: unit {1} clears {2} known mine(s) ({3} km away)." and "Mission {0}: transport {1} sails in convoy with {2} escort(s) ({3} km to go)."
 
 ### 3.7.8 AI submarines
 

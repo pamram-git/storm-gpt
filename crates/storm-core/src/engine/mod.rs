@@ -26,6 +26,7 @@ pub mod comms;
 pub mod logistics;
 pub mod missions;
 pub mod navalops;
+pub mod navmissions;
 pub mod reflexes;
 pub mod motion;
 pub mod save;
@@ -573,6 +574,7 @@ impl Engine {
         world.insert_resource(linkloss::LinkLoss::default());
         world.insert_resource(weapons::RoeExt::default());
         world.insert_resource(events::ScenarioEvents::default());
+        world.insert_resource(navmissions::NavMissions::default());
         world.insert_resource(early_warning::EarlyWarning::default());
         world.insert_resource(counterspace::CounterSpace::default());
         world.insert_resource(geopol::Geopolitics::default());
@@ -2129,6 +2131,15 @@ impl Engine {
                 f.add(u64::from_le_bytes(w));
             }
         }
+        // Requirement F-30: naval missions, once there is one (unchanged fingerprint before).
+        let nm = self.world.resource::<navmissions::NavMissions>();
+        if !nm.is_empty() {
+            for b in bincode::serialize(nm).expect("naval missions serialise").chunks(8) {
+                let mut w = [0u8; 8];
+                w[..b.len()].copy_from_slice(b);
+                f.add(u64::from_le_bytes(w));
+            }
+        }
         f.add(self.start().to_bits());
         // Space (lot P11.2), only when it is on: with space off, the fingerprint is the one of before.
         let sp = self.world.resource::<space::Space>();
@@ -2535,3 +2546,5 @@ mod tests_v0b_fiber;
 mod tests_f34;
 #[cfg(test)]
 mod tests_v0d_events;
+#[cfg(test)]
+mod tests_v0d_navmis;

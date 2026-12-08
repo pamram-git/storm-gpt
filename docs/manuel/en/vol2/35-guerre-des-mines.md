@@ -204,11 +204,56 @@ STORM assumptions and estimates.
 For example, in 50 m of water, a vehicle at 40 m depth runs 10 m above the bottom: a mine 25 m from its route is seen with a 95 % chance; at 45 m, about 66 %; at 8 m, not at all.
 :::
 
-### 3.5.8 Suspect zones
+### 3.5.8 Mine laying and mine clearance missions
+
+Rather than give an order to each vessel, you can entrust the mining or clearance of a zone to a group, as a **mission** (Missions window, the map's radial menu, or the scenario file). The mission stops by itself once its aim is reached: its units stop (an aircraft returns to its base) and the log says so.
+
+:::fiche Mine laying mission
+**Trigger**: Missions window, type "mine laying" (number of mines and spacing adjustable), zone drawn on the map; or the radial menu "New mission". Assign the layers to it: ships, submarines or aircraft carrying mines.
+**What the units do**: each layer receives a laying order (3.5.2) in the zone for its share of the field: the mines neither laid nor being laid by the others, at most its stock. The mines are dropped at the mission's spacing instead of the 150 m of a single order. A layer that has finished (share laid, stock spent, unsuitable floor) stops; an aircraft returns.
+**Values**:
+
+| Quantity | Value |
+|---|---|
+| Number of mines | 1 to 10,000 (20 by default in the window) |
+| Spacing | 50 to 2,000 m (150 m by default) |
+
+**End**: succeeds once the field is laid; fails when every layer has finished short of it, or is lost.
+**Log**: "Mission {0}: minefield laid ({1} mines of {2})", or "Mission {0} failed: {1} mines laid of {2} (…)". The Missions window and the map label show the progress ("12/20 mines laid").
+**AI**: the AI keeps laying its fields by direct orders (3.7).
+**Limits**: the mission does not check beforehand that the floor suits the mine: a layer whose order is refused counts as finished. The side's channels stay free of mines (3.5.5).
+:::
+
+:::fiche Mine clearance mission
+**Trigger**: Missions window, type "mine hunting" or "mine sweeping", zone drawn on the map; in the scenario file, a zone or a **channel** (line and width). Assign your minehunters to it.
+**What the units do**: the zone is cut into **parallel lanes** along its longest dimension (north–south for a circle). Each minehunter takes the next free lane, joins its nearer end, then runs it:
+- **hunting**, at 5.4 kt (under the hunting speed of 6 kt): mines are found and neutralised as in 3.5.6; a minehunter neutralising a mine stops for the time of the operation, then takes its lane up again;
+- **sweeping**, at about 8 kt, sweeps streamed ("Sweeping" sheet).
+Once every lane has been given out, the minehunters go to the known mines left in the zone (to 400 m) until none is left.
+**Values**:
+
+| Quantity | Hunting | Sweeping |
+|---|---|---|
+| Distance between lanes | 800 m | 180 m |
+| Speed along the lane | 5.4 kt | about 8 kt |
+| End of lane reached at | 300 m | 300 m |
+
+STORM assumptions.
+**End**: succeeds once every lane is searched and no known mine is left in the zone (or no minehunter is left to neutralise them); fails if the minehunters are lost before.
+**Log**: "Mission {0}: zone searched ({1} lanes of {2}), {3} known mine(s) left in it"; progress "3/7 lanes searched" in the window and on the map.
+**AI**: with the doctrine option `naval_missions`, the AI gives the known mines to a mine clearance mission (3.7).
+**Limits**: only ships take part in the search (an unmanned vehicle with a side-scan sonar assigned to it does not). Sweeping searches fast but does not neutralise ground mines in more than 60 m of water.
+:::
+
+:::conseil
+**Hunting or sweeping?** A zone 2 km across is hunted in three lanes, a little under an hour of running plus a quarter of an hour for each mine found; swept in twelve lanes at 8 kt, for a faster result against moored mines. To open a passage, describe a narrow channel rather than a circle.
+:::
+
+### 3.5.9 Suspect zones
 
 A ship that strikes a mine reveals that there is a field. The side hit does not know the other mines, but the AI treats the spot as a **suspect zone** for 6 hours and sends a minehunter there, which searches it in six legs on a circle (3.7). You can do the same: send a slowed minehunter to the zone and have it circle at 6 kt or less.
 
-### 3.5.9 Limits
+### 3.5.10 Limits
 
 - No drifting mines, rising (propelled) mines or smart mines with target classification.
 - No separate neutralisation vehicles (the neutralisation time sums up the operation).
