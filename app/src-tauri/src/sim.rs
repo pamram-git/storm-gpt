@@ -1195,7 +1195,7 @@ pub fn sim_debrief(sim: tauri::State<'_, Sim>, god: Option<bool>) -> Result<Debr
             side: o.side, name: crate::names::tx(&o.name),
             kind: match o.kind { O::Hold { .. } => "obj.hold", O::Take { .. } => "obj.take", O::Deny { .. } => "obj.deny", O::Destroy { .. } => "obj.destroy", O::Protect { .. } => "obj.protect", O::Endure { .. } => "obj.endure" }.into(),
             status: status_key(e, o).into(),
-            value: o.value, phase: o.phase, missions: e.objective_missions(o.id),
+            value: o.value, phase: o.phase,
         }).collect();
         let mut score = e.scores();
         if hidden { score[usize::from(PLAYER_SIDE == 0)] = 0.0; }
@@ -4305,7 +4305,7 @@ pub fn sim_plans(sim: tauri::State<'_, Sim>) -> Result<PlansView, String> {
             name: crate::names::tx(&o.name),
             kind: match o.kind { O::Hold { .. } => "obj.hold", O::Take { .. } => "obj.take", O::Deny { .. } => "obj.deny", O::Destroy { .. } => "obj.destroy", O::Protect { .. } => "obj.protect", O::Endure { .. } => "obj.endure" }.into(),
             status: status_key(e, o).into(),
-            value: o.value, phase: o.phase,
+            value: o.value, phase: o.phase, missions: e.objective_missions(o.id),
         }).collect();
         let loiter = e.munitions().into_iter().filter(|m| m.side == PLAYER_SIDE).filter_map(|m| match m.aim {
             storm_core::engine::weapons::Aim::Area { lat, lon, radius } => Some(LoiterZone { lat: lat / DEG, lon: lon / DEG, radius_km: radius / 1000.0, munition: m.id,

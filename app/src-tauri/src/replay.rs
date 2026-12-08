@@ -11,7 +11,7 @@
 //! the commands of the interface.
 
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::mpsc::{channel, Receiver, Sender};
+use std::sync::mpsc::{Receiver, Sender};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
@@ -123,7 +123,7 @@ pub fn parse_seed(v: &str) -> Option<u64> {
 #[tauri::command(async)]
 pub fn replay_open(sim: tauri::State<'_, Sim>, channel: Channel<InvokeResponseBody>) -> Result<ReplayState, String> {
     close();
-    let (tx, rx) = channel();
+    let (tx, rx) = std::sync::mpsc::channel();
     let src = sim.replay_source()?;
     sim.pause()?;
     let from_start = storm_core::engine::save::Snapshot::from_bytes(&src.origin).map(|s| s.tick == Tick(0)).unwrap_or(false);
