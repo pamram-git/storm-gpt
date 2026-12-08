@@ -34,7 +34,7 @@ The theatre level does not see units but **sectors**: the side's objectives for 
 - **offensive** sector (take, destroy): value × offensive weight × (1 + friendly forces) / (1 + enemy forces);
 - **defensive** sector (hold, deny, protect): value × (enemy forces + 0.5) / (friendly forces + 1) / offensive weight.
 It scores only the first sectors of the phase, in scenario order: 2 for a recruit, 4 for a veteran, all of them for an expert.
-**Values**: offensive weight 1.4 (aggressive), 0.7 (cautious), 1.0 (methodical), 1.1 (opportunist); 20 km margin (game values).
+**Values**: offensive weight 1.4 (aggressive), 0.7 (cautious), 1.0 (methodical), 1.1 (opportunist); 20 km margin (STORM assumptions).
 **Setting**: scenario (objectives, values, order, phases); AI profile and difficulty.
 **AI**: this is the AI's behaviour.
 **Log**: the score appears in changes of main effort (“score {4} against {5}”).
@@ -84,7 +84,7 @@ Every review of the plan is logged, including when the effort does not change: �
 | Veteran | 5 min | 30 min |
 | Expert | 2 min | 15 min |
 
-Thresholds: +1 and +50 % (game values).
+Thresholds: +1 and +50 % (STORM assumptions).
 **Setting**: difficulty.
 **AI**: this is the AI's behaviour.
 **Log**: when the effort changes or is designated: “Change of main effort: {0} → {1} (surprise: the enemy is reinforcing at {6}). …” or “Main effort: {0} (surprise: the enemy is reinforcing at {4}) …”.

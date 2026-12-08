@@ -9,6 +9,61 @@ seed = 20270216
 [end]
 hours = 2
 
+# Objectifs (lot V0b, 07/12/2026). Zone commune : la route du groupe naval et du Karakurt pendant
+# les deux heures de jeu (de 17,0° à 18,6° E). Pas de fin sur objectifs : le Karakurt coulé tôt
+# ne doit pas arrêter la partie avant la frappe des Su-35S.
+[[objective]]
+side = "blue"
+name = "Couler le Karakurt"
+kind = "detruire"
+zone = { lat = 55.55, lon = 17.80, radius_km = 50 }
+platforms = ["dbs:surface:karakurt"]
+value = 6
+[[objective]]
+side = "blue"
+name = "Interdire le ciel du groupe naval"
+kind = "interdire"
+zone = { lat = 55.55, lon = 17.80, radius_km = 50 }
+domains = ["air"]
+value = 2
+[[objective]]
+side = "blue"
+name = "Protéger la frégate Sachsen"
+kind = "proteger"
+units = ["Sachsen"]
+value = 3
+[[objective]]
+side = "blue"
+name = "Protéger la frégate Iver Huitfeldt"
+kind = "proteger"
+units = ["Iver Huitfeldt"]
+value = 3
+[[objective]]
+side = "blue"
+name = "Protéger la corvette Visby"
+kind = "proteger"
+units = ["Visby"]
+value = 2
+[[objective]]
+side = "red"
+name = "Détruire le groupe naval"
+kind = "detruire"
+zone = { lat = 55.55, lon = 17.80, radius_km = 50 }
+platforms = ["dbs:surface:sachsen-f124", "dbs:surface:iver-huitfeldt", "dbs:surface:visby"]
+value = 8
+[[objective]]
+side = "red"
+name = "Protéger le Karakurt"
+kind = "proteger"
+units = ["Karakurt"]
+value = 3
+[[objective]]
+side = "red"
+name = "Protéger le Su-35S"
+kind = "proteger"
+units = ["Flanker"]
+value = 2
+
 [[base]]
 name = "Tchkalovsk"
 lat = 54.766

@@ -31,7 +31,7 @@ The STORM AI uses space with the same means and the same information as you. Thi
 2. switches off its radars (emissions silent);
 3. goes to radio silence.
 It stays so until 30 s after the end of the pass. It resumes earlier if it receives a mission or if an enemy contact appears within 15 km. It then resumes its route towards the same destination at the same speed (if it has not received a mission in the meantime) and returns to its previous emission settings.
-**Values**: one minute's notice; contact within 15 km; resumption 30 s after the end of the pass (game values).
+**Values**: one minute's notice; contact within 15 km; resumption 30 s after the end of the pass (STORM assumptions).
 **Setting**: AI difficulty.
 **AI**: not applicable.
 **Log** (AI decisions, operational level):
@@ -51,7 +51,7 @@ In Ares mode, the line “… stop and fall silent” tells you that the opponen
 - at the **start** of the simulation, once: on the area of each of its objectives (hold, take, deny, destroy);
 - then **every minute**: on each enemy group in its situation picture that it has not seen again for about **6 h**, from the oldest to the most recent.
 **What the unit does**: the AI sends requests of **Priority** priority, on a circle of **10 km** radius, skipping any target located within 20 km of a request already waiting. It never keeps more than **4 waiting requests**. Its requests are then planned and served like yours (7.2.2).
-**Values**: 6 h (minus two minutes) without news of a group; 10 km radius; 4 waiting requests at most; 20 km spacing between two requests (game values).
+**Values**: 6 h (minus two minutes) without news of a group; 10 km radius; 4 waiting requests at most; 20 km spacing between two requests (STORM assumptions).
 **Setting**: automatic; nothing if the side has no imaging satellite.
 **AI**: not applicable.
 **Log** (AI decisions, operational level): “{0} picture requests to the satellites”.
@@ -75,7 +75,7 @@ In Ares mode, the line “… stop and fall silent” tells you that the opponen
 :::fiche GNSS jammers (AI)
 **Trigger**: at each AI reasoning cycle, for each of its units carrying a GNSS jammer that its network can reach.
 **What the unit does**: the AI switches the jammer on as soon as a known **enemy contact**, in any domain, is within **1.5 times** its “airborne” radius, and switches it off when there is none left (the jammer would also hamper its own forces). It leaves it off while its own GNSS-dependent **drones** are flying within that radius, or while its own **strikes** (strike, suppression of defences) target an area within that radius, unless the threat is **airborne** (an air contact within reach).
-**Values**: 1.5 times the jammer's “airborne” radius (game value).
+**Values**: 1.5 times the jammer's “airborne” radius (STORM assumption).
 **Setting**: automatic.
 **AI**: not applicable.
 **Log** (AI decisions, tactical level), {0} being 1.5 times the radius in kilometres:
@@ -88,7 +88,7 @@ In Ares mode, the line “… stop and fall silent” tells you that the opponen
 :::fiche Satellite link jammers (AI)
 **Trigger**: at each AI reasoning cycle, for each of its units carrying a satellite link jammer that its network can reach.
 **What the unit does**: same rule as for GNSS, with the jammer's range: switched on when an enemy contact is within 1.5 times the range, switched off when there is none left, left off while its own **satellite-steered drones** are within range, unless there is an airborne threat. With geopolitics active, it stays off while the allowed escalation level is below 2. A unit carrying both kinds of jammer has only one switch: the GNSS rule controls it.
-**Values**: 1.5 times the range (game value).
+**Values**: 1.5 times the range (STORM assumption).
 **Setting**: automatic.
 **AI**: not applicable.
 **Log** (AI decisions, tactical level):
@@ -106,7 +106,7 @@ In Ares mode, the line “… stop and fall silent” tells you that the opponen
 - Jamming of at least 0.5 (“airborne” radius): it sends **no GNSS-dependent drone** there; a piloted aircraft replaces it, or the mission waits.
 - Strike or suppression of defences in a **full effect** zone (intensity 1), with aircraft carrying **satellite-guided weapons**: it adds **one aircraft** to the mission, these weapons being less precise there.
 - A drone whose satellite link is cut, or which is returning for lack of a link, is never chosen.
-**Values**: thresholds of 0.5 and 1; one more aircraft (game values).
+**Values**: thresholds of 0.5 and 1; one more aircraft (STORM assumptions).
 **Setting**: automatic.
 **AI**: not applicable.
 **Log** (AI decisions, operational level):
@@ -132,7 +132,7 @@ In Ares mode, the line “… stop and fall silent” tells you that the opponen
 :::fiche Anti-satellite fire (AI)
 **Trigger**: every minute, at **Expert** difficulty only, if the scenario gives the AI's side the “space weapons” rule **Everything** (the AI never raises it by itself) and, with geopolitics active, if the allowed escalation level is at least **4**.
 **What the unit does**: each AI anti-satellite launcher that has a missile, no order under way and that its network can reach is given as target the known, undestroyed enemy **intelligence** satellite that will pass below the missile's ceiling within 6 hours and that passes over the theatre **most often** within 24 hours. The fire then follows the rules of 7.5.2.
-**Values**: 6 h horizon for the ceiling, 24 h for counting passes (game values).
+**Values**: 6 h horizon for the ceiling, 24 h for counting passes (STORM assumptions).
 **Setting**: Expert difficulty; “Everything” rule in the scenario.
 **AI**: not applicable.
 **Log** (AI decisions, theatre level): “Anti-satellite shot ordered at the most frequent enemy imaging satellite: {0}”.

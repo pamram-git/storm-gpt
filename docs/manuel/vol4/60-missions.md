@@ -12,7 +12,7 @@ Trois règles comptent pour le concepteur :
 
 - une unité ne peut être que dans **une** mission à la fois ; citer la même unité dans deux missions la place dans la dernière qui l'affecte ;
 - les unités d'une mission du scénario d'un camp IA sont **hors du plan de l'IA** tant que la mission dure (volume 3, 8.6) ;
-- une mission sans unité est acceptée : elle attend qu'on lui en affecte en cours de partie, ou qu'un enchaînement lui en donne (`take_units`, 6.7).
+- une mission sans unité est acceptée : elle attend qu'on lui en affecte en cours de simulation, ou qu'un enchaînement lui en donne (`take_units`, 6.7).
 
 ## 6.2 La table `[[mission]]`
 
@@ -118,7 +118,7 @@ polygon = [[54.5, 18.85], [54.85, 18.9], [54.85, 19.5], [54.5, 19.45]]
 ```
 
 :::attention
-Depuis le lot M29, le chargeur refuse une zone de rayon nul (ou oublié) et un polygone de moins de trois points, qu'il ignorait auparavant, ainsi qu'un point hors du globe. Seul le repli (`fallback`) d'un freinage peut être un simple point.
+Le chargeur refuse une zone de rayon nul (ou oublié) et un polygone de moins de trois points ainsi qu'un point hors du globe. Seul le repli (`fallback`) d'un freinage peut être un simple point.
 :::
 
 ## 6.3 Les missions aériennes

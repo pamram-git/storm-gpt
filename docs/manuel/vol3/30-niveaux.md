@@ -34,7 +34,7 @@ Le niveau théâtre ne voit pas des unités mais des **secteurs** : les objectif
 - secteur **offensif** (prendre, détruire) : valeur × poids offensif × (1 + forces amies) / (1 + forces ennemies) ;
 - secteur **défensif** (tenir, interdire, protéger) : valeur × (forces ennemies + 0,5) / (forces amies + 1) / poids offensif.
 Elle ne note que les premiers secteurs de la phase, dans l'ordre du scénario : 2 pour une recrue, 4 pour un vétéran, tous pour un expert.
-**Valeurs** : poids offensif 1,4 (agressif), 0,7 (prudent), 1,0 (méthodique), 1,1 (opportuniste) ; marge de 20 km (valeurs de jeu).
+**Valeurs** : poids offensif 1,4 (agressif), 0,7 (prudent), 1,0 (méthodique), 1,1 (opportuniste) ; marge de 20 km (hypothèses STORM).
 **Réglage** : scénario (objectifs, valeurs, ordre, phases) ; profil et difficulté de l'IA.
 **IA** : c'est le comportement de l'IA.
 **Journal** : la note apparaît dans les changements d'effort (« note {4} contre {5} »).
@@ -84,7 +84,7 @@ Chaque revue du plan est écrite au journal, y compris quand l'effort ne change 
 | Vétéran | 5 min | 30 min |
 | Expert | 2 min | 15 min |
 
-Seuils : +1 et +50 % (valeurs de jeu).
+Seuils : +1 et +50 % (hypothèses STORM).
 **Réglage** : difficulté.
 **IA** : c'est le comportement de l'IA.
 **Journal** : quand l'effort change ou est désigné : « Changement d'effort : {0} → {1} (surprise : l'ennemi se renforce à {6}). … » ou « Effort principal : {0} (surprise : l'ennemi se renforce à {4}) … ».

@@ -241,7 +241,8 @@ fn resupply_and_surface_missions_refuse_air_keys() {
 }
 
 /// Every scenario shipped loads under the new checks, with the options on and off; point 27.60:
-/// blue has objectives in the three scenarios that had none.
+/// blue has objectives in the three scenarios that had none; lot V0b: and in the seven others
+/// that had none, red too.
 #[test]
 fn shipped_scenarios_load_and_blue_has_objectives() {
     let dir = std::path::Path::new(concat!(env!("CARGO_MANIFEST_DIR"), "/../../data/scenarios"));
@@ -257,5 +258,10 @@ fn shipped_scenarios_load_and_blue_has_objectives() {
     for n in ["ia-kaliningrad", "crise-baltique", "espace-baltique"] {
         let s = summary(&std::fs::read_to_string(dir.join(format!("{n}.toml"))).unwrap()).unwrap();
         assert!(s.objectives.iter().filter(|o| o.0 == 0).count() >= 3, "{n}");
+    }
+    for n in ["crepuscule-baltique", "frappe-antinavire", "frappe-mixte", "groupe-aeronaval", "raid-baltique", "reseaux-baltique", "suwalki-bataillon"] {
+        let s = summary(&std::fs::read_to_string(dir.join(format!("{n}.toml"))).unwrap()).unwrap();
+        assert!(s.objectives.iter().filter(|o| o.0 == 0).count() >= 3, "{n}: blue");
+        assert!(s.objectives.iter().filter(|o| o.0 == 1).count() >= 2, "{n}: red");
     }
 }

@@ -16,6 +16,56 @@ seed = 20270216
 [end]
 hours = 3
 
+# Objectifs (lot V0b, 07/12/2026). Bleu : amener le groupe naval intact et lever l'embuscade du
+# Kilo ; rouge : couler les deux frégates de défense aérienne et garder son sous-marin. Zone des
+# frégates : leur route pendant les trois heures de jeu (de 17,1° à 19,5° E). Pas de fin sur
+# objectifs : le Kilo coulé tôt ne doit pas arrêter la partie avant le raid aérien.
+[[objective]]
+side = "blue"
+name = "Protéger la frégate Sachsen"
+kind = "proteger"
+units = ["Sachsen"]
+value = 3
+[[objective]]
+side = "blue"
+name = "Protéger la frégate Iver Huitfeldt"
+kind = "proteger"
+units = ["Iver Huitfeldt"]
+value = 3
+[[objective]]
+side = "blue"
+name = "Protéger la corvette Visby"
+kind = "proteger"
+units = ["Visby"]
+value = 2
+[[objective]]
+side = "blue"
+name = "Couler le sous-marin Kilo"
+kind = "detruire"
+zone = { lat = 55.57, lon = 17.70, radius_km = 15 }
+platforms = ["dbs:subsurface:project-636-3"]
+value = 4
+[[objective]]
+side = "red"
+name = "Couler la frégate Sachsen"
+kind = "detruire"
+zone = { lat = 55.55, lon = 18.30, radius_km = 80 }
+platforms = ["dbs:surface:sachsen-f124"]
+value = 5
+[[objective]]
+side = "red"
+name = "Couler la frégate Iver Huitfeldt"
+kind = "detruire"
+zone = { lat = 55.55, lon = 18.30, radius_km = 80 }
+platforms = ["dbs:surface:iver-huitfeldt"]
+value = 5
+[[objective]]
+side = "red"
+name = "Protéger le sous-marin Kilo"
+kind = "proteger"
+units = ["Kilo"]
+value = 2
+
 [weather]
 wind_from = 250
 wind_kt = 15

@@ -14,7 +14,7 @@ The first five chapters form a whole:
 
 The reference chapters that follow detail the doctrines parameter by parameter, the decision log and how to hand a side over to the AI in a scenario.
 
-The values quoted follow the conventions of volume 2: **game value** (a rule chosen for the simulation), **estimate** (a value calculated by a model), **database value** (a published value specific to a piece of equipment).
+The values quoted follow the conventions of volume 2: **STORM assumption** (a rule chosen for the simulation), **estimate** (a value calculated by a model), **database value** (a published value specific to a piece of equipment).
 
 ## 1.1 One commander per side
 

@@ -356,7 +356,7 @@ Each side has a territory: by default, the land of the countries of its units th
 | `cohesion` | number | 0 to 100 | 70 | alliance cohesion at the start |
 
 :::attention
-The `polygon` key is written as **[longitude, latitude]**, the reverse of all other positions in the file, and the `area` frame as [west, south, east, north]. Since lot M29, prefer `territory`, in [latitude, longitude] like the rest of the file, and `bounds = { south, west, north, east }`; the old keys keep their meaning (4.3.6).
+The `polygon` key is written as **[longitude, latitude]**, the reverse of all other positions in the file, and the `area` frame as [west, south, east, north]. Prefer `territory`, in [latitude, longitude] like the rest of the file, and `bounds = { south, west, north, east }`; `polygon` and `area` remain accepted (4.3.6).
 :::
 
 ```toml

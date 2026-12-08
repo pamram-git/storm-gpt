@@ -1,4 +1,4 @@
-# STORM — textes en français (lot P9.2). Clé plate "domaine.nom" = "texte" ; {0}, {1}… : valeurs.
+# STORM — textes en français. Clé plate "domaine.nom" = "texte" ; {0}, {1}… : valeurs.
 # Toute clé ajoutée ici doit l'être aussi dans en.toml (test both_languages_have_the_same_keys).
 
 # --- IA (journal des décisions)
@@ -522,6 +522,7 @@
 "menu.act.zoom_in" = "Zoom avant"
 "menu.act.zoom_out" = "Zoom arrière"
 "menu.act.ruler" = "Règle, compas et distance"
+"menu.act.sight" = "Ligne de vue et zone vue"
 "menu.cmd.objectives" = "Objectifs et phases…"
 "menu.cmd.doctrine" = "Doctrine et ROE du camp…"
 "menu.cmd.posts" = "Postes de commandement et délais…"
@@ -545,7 +546,7 @@
 "about.scenario" = "Simulation"
 "about.zoom" = "Zoom de la carte"
 "about.attrib" = "Attributions"
-"about.personal" = "Projet personnel, sans diffusion."
+"about.personal" = "Simulateur militaire de théâtre, solo et multidomaine."
 "about.rights" = "Developed and Published by StormEngine"
 "about.author" = "Auteur : totobimbo"
 "about.copyright" = "© 2026 StormEngine — tous droits réservés."
@@ -562,7 +563,7 @@
 "about.photos_show" = "Afficher les {0} crédits"
 "about.photos_hide" = "Masquer les crédits"
 "about.illustration" = "illustration"
-"ai.hidden" = "Les intentions de l'IA ne se voient qu'en mode Ares (menu Affichage), puis à la fin de la partie au débriefing. Les décisions automatiques de tes unités (tactiques aériennes, logistique aérienne, immersion des sous-marins) sont dans le journal, filtre « automatismes »."
+"ai.hidden" = "Les intentions de l'IA ne se voient qu'en mode Ares (menu Affichage), puis à la fin de la simulation au débriefing. Les décisions automatiques de tes unités (tactiques aériennes, logistique aérienne, immersion des sous-marins) sont dans le journal, filtre « automatismes »."
 "ai.none" = "Aucune décision"
 "btn.ai" = "IA"
 "btn.contacts" = "Contacts"
@@ -605,6 +606,10 @@
 "card.auto_rtb_none" = "impossible : aucune base de rattachement"
 "card.emcon_want" = "consigne : {0} ({1})"
 "card.battery" = "Batterie"
+"card.aip" = "Réserve AIP"
+"card.aip_left" = "≈ {0} à {1}"
+"card.aip_days" = "{0} j"
+"card.aip_hours" = "{0} h"
 "card.emissions" = "Émissions"
 "card.roe" = "Règles"
 "card.formation" = "Formation"
@@ -830,7 +835,7 @@
 "time.held" = "tenu ×{0}"
 "time.engine" = "mot. {0} ms/i"
 "card.vehicles_n" = "{0} véhicules"
-# Lot P9.3: order of battle, table view, To do, orders menu, groups
+# Order of battle, table view, To do, orders menu, groups
 "panel.oob" = "Ordre de bataille"
 "panel.table" = "Vue formation"
 "panel.todo" = "À traiter"
@@ -902,7 +907,7 @@
 "card.route" = "Itinéraire"
 "btn.roads" = "routes"
 "btn.off_road" = "tout-terrain"
-# Lot P9.3 ter: radial menu
+# Radial menu
 "rad.attack" = "Attaquer"
 "rad.attack_n" = "Attaquer ({0})"
 "rad.attack_with" = "Attaquer avec…"
@@ -919,7 +924,7 @@
 "rad.go" = "Aller ici"
 "rad.go_n" = "Aller ici ({0})"
 "rad.point" = "Eau ou terrain ici"
-# Lot P9.4: missions and objectives of the player
+# Missions and objectives of the player
 "panel.missions" = "Missions et objectifs"
 "mission.phase" = "phase {0}"
 "mission.new" = "Nouvelle mission"
@@ -981,7 +986,7 @@
 "todo.mission_empty" = "mission sans moyens : aucune unité affectée"
 "todo.mission_lost" = "mission sans moyens : unités perdues"
 "todo.kind.nomeans" = "missions"
-# Lot P9.7: command palette, automatic stops
+# Command palette, automatic stops
 "pal.menu" = "Menus"
 "pal.orders" = "Ordres à la sélection ({0})"
 "pal.centre_selection" = "Centrer sur la sélection"
@@ -1014,7 +1019,7 @@
 "until.running" = "Avance rapide jusqu'à {0}"
 "until.reached" = "Heure atteinte : pause"
 "until.cancel" = "Annuler l'avance"
-# Lot P9.6: why, journal filters
+# Why, journal filters
 "panel.why" = "Raisonnement de l'unité"
 "why.title" = "Raisonnement de l'unité"
 "why.select" = "Sélectionnez une ou plusieurs de vos unités"
@@ -1050,7 +1055,7 @@
 "log.filter.fire" = "tirs"
 "log.mine" = "mes unités seulement"
 "log.fold" = "Regrouper les répétitions"
-# Lot P9.5: doctrine by level
+# Doctrine by level
 "panel.doctrine" = "Doctrine et ROE"
 "doc.inherit" = "hériter"
 "doc.inherit_hint" = "Abandonner son réglage propre et reprendre celui de sa formation, de sa mission ou du camp"
@@ -1127,7 +1132,7 @@
 "doc.no_formation" = "Aucune formation"
 "rad.new_mission" = "Nouvelle mission ici"
 "card.actual" = "actuelle {0}"
-# Lot P9.6 bis: damage
+# Damage
 "state.title" = "État"
 "state.out" = "hors service"
 "state.out_for" = "hors service, remise en service dans {0} min"
@@ -1154,7 +1159,7 @@
 "sens.day" = "viseur de jour"
 "sens.thermal" = "caméra thermique gén. {0}"
 "sens.laser" = " (laser)"
-# Lot P9.6 bis step 2: losses
+# Losses
 "panel.losses" = "Bilan des pertes"
 "menu.panel.losses" = "Bilan des pertes"
 "loss.received" = "Reçues"
@@ -1223,9 +1228,9 @@
 "deb.obj_side" = "Objectifs {0}"
 "deb.no_event" = "Aucun coup au but, avarie ni perte pour l'instant."
 "deb.no_ai" = "Aucune décision de l'IA enregistrée."
-"deb.foe_hidden" = "Révélé à la fin de la partie (ou en mode Arès)."
-"deb.ai_hidden" = "Les intentions et décisions de l'IA sont révélées à la fin de la partie (ou en mode Arès)."
-"deb.hidden_note" = "Partie en cours : le débriefing ne montre que ce que sait ton camp (tes objectifs, tes unités, ton journal). Les intentions de l'IA et la vérité sur l'adversaire sont révélées à la fin."
+"deb.foe_hidden" = "Révélé à la fin de la simulation (ou en mode Arès)."
+"deb.ai_hidden" = "Les intentions et décisions de l'IA sont révélées à la fin de la simulation (ou en mode Arès)."
+"deb.hidden_note" = "Simulation en cours : le débriefing ne montre que ce que sait ton camp (tes objectifs, tes unités, ton journal). Les intentions de l'IA et la vérité sur l'adversaire sont révélées à la fin."
 "deb.lvl_all" = "Toutes"
 "deb.lvl_theatre" = "Théâtre"
 "deb.lvl_operational" = "Opératif"
@@ -1664,6 +1669,19 @@
 "ruler.back" = "retour"
 "ruler.total" = "total"
 "ruler.eta" = "{0} à sa vitesse"
+"sight.on" = "Ligne de vue : cliquez l'observateur puis la cible (l'unité sélectionnée observe) ; clic droit ou Maj+clic : zone vue ; V ou Échap pour ranger"
+"sight.off" = "Ligne de vue rangée"
+"sight.pick_target" = "Cliquez la cible"
+"sight.computing" = "Calcul de la zone vue…"
+"sight.visible" = "Vue"
+"sight.masked" = "Masquée"
+"sight.by_terrain" = "relief à {0}"
+"sight.by_cover" = "végétation ou bâti à {0}"
+"sight.heights" = "œil à {0}, cible à {1} (altitudes)"
+"sight.profile" = "Profil du terrain"
+"sight.profile_legend" = "Terrain (plein), végétation et bâti (trait fin), ligne de visée ; courbure terrestre comprise"
+"sight.fan" = "Zone vue sur {0} : {1} % du disque"
+"sight.no_land" = "Pas de données de relief : terre plate au niveau de la mer, courbure seule"
 "opt.keyset" = "Jeu de touches"
 "opt.keyset_wargame" = "Wargame"
 "opt.keyset_storm" = "STORM d'origine"
@@ -1671,7 +1689,7 @@
 "view.saved" = "Vue {0} retenue (touche {0} du pavé numérique pour y revenir)"
 "view.none" = "Aucune vue retenue sur la touche {0} (Ctrl + {0} du pavé numérique pour en retenir une)"
 
-# Lot P10.96: loitering munitions.
+# Loitering munitions.
 "btn.loiter" = "Rôder"
 "hull.title" = "Compartiments"
 "hull.fore" = "avant"
@@ -1719,7 +1737,7 @@
 "loiter.too_far" = "Zone hors de portée de la liaison ({0} km)"
 "loiter.label" = "rôde"
 
-# Lot P10.98: resupply.
+# Resupply.
 "mk.resupply" = "ravitaillement"
 "mk.aew" = "guet aérien"
 "mk.tanker" = "ravitaillement en vol"
@@ -1749,7 +1767,7 @@
 "stop.all_off" = "Arrêts automatiques désactivés : le temps ne s'arrête plus de lui-même"
 "stop.all_off_short" = "inactif"
 
-# End of the simulation (lot 131, 26/11/2026)
+# End of the simulation
 "end.title" = "Fin de la simulation"
 "end.debrief" = "Débriefing"
 "end.continue" = "Continuer quand même"
@@ -1796,6 +1814,17 @@
 "opt.end" = "Fin de simulation"
 "opt.maxhours" = "Durée maximale sans fin prévue"
 "opt.maxhours_note" = "Pour les scénarios qui ne fixent aucune fin : arrêt après tant d'heures simulées (96 par défaut, 0 : jamais). S'applique à la prochaine simulation."
+"alert.terrain" = "Relief : fichier ou tuile corrompu ignoré, le niveau de relief plus grossier est utilisé à sa place ({0})."
+"opt.autosave" = "Sauvegarde automatique"
+"opt.autosave_note" = "Toutes les tant de minutes simulées (15 par défaut, 0 : jamais), dans le dossier des sauvegardes ; les trois dernières sont gardées (storm-auto-1 à 3)."
+"alert.autosaved" = "Sauvegarde automatique : {0} ({1})."
+"alert.autosave_failed" = "Échec de la sauvegarde automatique : {0}"
+"alert.engine_stopped" = "Le moteur s'est arrêté sur une erreur au tick {0} : {1}. {2} Chargez une sauvegarde ou lancez une nouvelle partie pour continuer."
+"alert.rescue_saved" = "Sauvegarde de secours écrite : {0} (état au moment de l'erreur, à charger avec prudence)."
+"alert.rescue_failed" = "Sauvegarde de secours impossible ({0}) ; les sauvegardes automatiques restent disponibles."
+"save.other_base" = "{0} a été faite avec une autre base de matériels (empreinte {1}, base actuelle {2}) : elle est chargée, mais des matériels ont pu changer depuis."
+"save.other_base_indices" = "{0} a été faite avec une autre base de matériels : chargement refusé."
+"save.no_base_id" = "{0} est d'un ancien format, sans empreinte de la base de matériels : elle est chargée, mais si elle a été faite avec une autre base, les matériels peuvent être faux."
 "ed.end_no_time" = "aucune heure de fin"
 "ed.end_set" = "Fixer une heure de fin"
 # Themes in a loop, Ctrl + arrows (26/11/2026)
@@ -1827,7 +1856,7 @@
 "load.unknown" = "Inconnu"
 "load.theatre" = "THÉÂTRE {0}"
 
-# --- Espace (lot P11.3)
+# --- Espace
 "panel.space" = "Espace"
 "menu.panel.space" = "Espace (satellites)"
 "btn.space" = "Espace"
@@ -1881,7 +1910,7 @@
 "menu.help.space" = "Espace et satellites…"
 "menu.help.windows" = "Les fenêtres de STORM…"
 
-# Lot P11.5.g: GNSS
+# GNSS
 "log.gnss_lost" = "{0} : plus de position satellite, navigation inertielle"
 "log.gnss_regained" = "{0} : position satellite retrouvée"
 "log.gnss_doubtful" = "{0} : position douteuse (leurrage GNSS repéré), navigation inertielle"
@@ -1894,6 +1923,12 @@
 "log.sat_returning" = "{0} : liaison satellite coupée depuis 2 min, retour"
 "log.sat_regained" = "{0} : liaison satellite rétablie"
 "log.sat_abandoned" = "{0} : liaison rétablie, mais coupée deux fois : abandon de la mission, retour"
+"log.link_lost" = "{0} : liaison avec l'opérateur perdue, maintien sur position ({1} min avant le retour)"
+"log.link_returning" = "{0} : liaison avec l'opérateur perdue depuis {1} min, retour à sa base ou à son point de mise en œuvre"
+"log.link_resumed" = "{0} : liaison avec l'opérateur rétablie, reprise du dernier ordre"
+"log.link_home" = "{0} : rentré sans liaison avec l'opérateur, en attente de la liaison"
+"log.link_restored" = "{0} : liaison avec l'opérateur rétablie"
+"log.fiber_limit" = "{0} : au bout de sa fibre ({1} km de son point de mise en œuvre), arrêt"
 "log.ew_launch" = "Alerte avancée : tir de missile balistique ({0}) détecté par satellite ; point de lancement estimé à {1} km près, contact {2}"
 "cs.title" = "Contre-espace"
 "cs.roe" = "Armes spatiales :"
@@ -1957,7 +1992,7 @@
 "ai.gnss_strike" = "Mission {0} : zone de plein brouillage, un avion de plus (armes guidées par satellite moins précises)."
 "ai.gnss_no_drone" = "Mission {0} : zone brouillée, drones écartés."
 
-# Lot P12.1 : géopolitique (échelle d'escalade, journal)
+# Géopolitique (échelle d'escalade, journal)
 "geo.crisis" = "crise"
 "geo.limited" = "conflit limité"
 "geo.open" = "conflit ouvert"
@@ -1969,7 +2004,7 @@
 "log.geo_overstep" = "Dépassement : acte de niveau « {0} », au-delà du niveau autorisé"
 "log.geo_neutral" = "Frappe sur un pays neutre"
 "log.geo_reciprocal" = "L'adversaire a franchi le niveau « {0} » : vous pouvez y monter sans délai"
-# Lot P12.3 : jauges, décisions, fins politiques
+# Jauges, décisions, fins politiques
 "geo.statement" = "communiqué"
 "geo.diplomacy" = "démarche diplomatique"
 "geo.civil" = "mesure civile"
@@ -1978,7 +2013,7 @@
 "log.geo_political_defeat" = "L'opinion nationale s'est effondrée : défaite politique"
 "end.why.political" = "le camp {0} a perdu le soutien de son opinion nationale"
 "end.why.event" = "un événement du scénario y a mis fin"
-# Lot P12.4 : cyber
+# Cyber
 "cyber.recon" = "reconnaissance"
 "cyber.network" = "coupure de réseau"
 "cyber.command" = "brouillage du commandement"
@@ -1991,12 +2026,12 @@
 "log.cyber_ended" = "Opération cyber « {0} » contre {1} : fin de l'effet"
 "log.cyber_cancelled" = "Opération cyber « {0} » contre {1} annulée"
 "log.cyber_void" = "Opération cyber « {0} » : cible {1} perdue"
-# Lot P12.5 : détection, attribution
+# Détection, attribution
 "log.cyber_detected_own" = "Notre opération cyber « {0} » contre {1} a été détectée"
 "log.cyber_attributed_own" = "Notre opération cyber « {0} » contre {1} nous a été attribuée"
 "log.cyber_intrusion" = "Intrusion détectée : « {0} » sur {1}"
 "log.cyber_attributed" = "Intrusion « {0} » sur {1} attribuée à l'adversaire"
-# Lot P12.6 : interface géopolitique et cyber
+# Interface géopolitique et cyber
 "panel.geo" = "Géopolitique"
 "menu.panel.geo" = "Géopolitique et cyber"
 "menu.layer.territories" = "Territoires"
@@ -2076,7 +2111,7 @@
 "upd.installing" = "Téléchargement et installation de la mise à jour…"
 "upd.error" = "Mise à jour impossible : {0}"
 "upd.off" = "Cette version n'a pas été installée par l'installeur : réinstallez la nouvelle version par-dessus."
-# Lot P12.7 : IA géopolitique
+# IA géopolitique
 "ai.geo_request" = "Demande à l'autorité politique de passer au niveau {0}"
 "ai.geo_statement" = "Communiqué pour soutenir l'opinion"
 "ai.geo_diplomacy" = "Démarche diplomatique pour la légitimité et la cohésion"
@@ -2084,7 +2119,7 @@
 "ai.cyber_op" = "Opération cyber « {0} » contre le contact {1}"
 "ai.cyber_posture" = "Posture cyber : {0}"
 
-# Geographic data packs (lot P13.3)
+# Geographic data packs
 "menu.opt.geo" = "Données géographiques…"
 "home.geo" = "Données géographiques"
 "pk.title" = "Données géographiques — théâtres d'opérations"
@@ -2147,7 +2182,7 @@
 "lg.ranges" = "Cercles de portée de l'unité sélectionnée : voir l'encadré en bas à droite."
 "lg.gnss_none" = "Brouillage GNSS : aucune source de brouillage dans ce scénario."
 
-# Weather on the map (lot P15)
+# Weather on the map
 "menu.view.weather" = "Couches météo"
 "menu.wx.precip" = "Précipitations"
 "menu.wx.cloud" = "Nuages et brouillard"
@@ -2170,7 +2205,7 @@
 "lg.wx_front_stationary" = "Front stationnaire"
 "lg.wx_front_next" = "Front dans 3 h (prévision)"
 
-# Weather in the scenario editor (lot P15.3b)
+# Weather in the scenario editor
 "ed.wx_fronts" = "Fronts météo"
 "ed.wx_zones" = "Zones météo"
 "ed.wx_new_front" = "Nouveau front"
@@ -2201,7 +2236,7 @@
 "ed.pick_line_few" = "Un front demande au moins 2 points."
 "ed.pick_polygon_few" = "Une zone demande au moins 3 sommets."
 
-# Lot ML1.3: sources and justification of the platform values
+# Sources and justification of the platform values
 "card.sources" = "Sources et justification"
 "card.sources_none" = "Aucune valeur tracée pour cette plateforme."
 "card.sources_count" = "{0} valeurs"
@@ -2391,7 +2426,7 @@
 "opt.click_move_note" = "Désactivé : un clic sur la carte ne donne pas d'ordre de déplacement ; utiliser la touche « Aller à » (Inser par défaut) puis un clic, ou le menu radial (clic gauche maintenu) « Aller ici »."
 "stop.kind.roe" = "unité attaquée sans pouvoir riposter (règles d'engagement)"
 "stop.roe" = "{0} est attaqué mais ne peut pas riposter : règles d'engagement « {1} »"
-# Point 7.4: liens entre missions (enchaînement, coordination, annulation liée)
+# Liens entre missions (enchaînement, coordination, annulation liée)
 "mission.waiting" = "en attente"
 "mission.ended" = "terminée"
 "log.mission_started" = "Mission {0} lancée ({1} {2})"
@@ -2445,7 +2480,7 @@
 "deb.loss_share" = "unités perdues"
 "deb.by_losses" = "Aucun objectif : le verdict compare la part d'unités perdues par chaque camp (égalité à moins de 10 points d'écart, victoire décisive à partir de 40)."
 
-# Series 1: strike planning (flights, launch threshold, time on target, launchers) and Plan window (point 7.17)
+# Strike planning (flights, launch threshold, time on target, launchers) and Plan window
 "menu.panel.plan" = "Plan des missions (chronologie)"
 "menu.cmd.plan" = "Plan des missions…"
 "panel.plan" = "Plan des missions"
@@ -2658,7 +2693,7 @@
 "ai.convoy.asw" = "escorte anti-sous-marine (sous-marins ennemis connus)"
 "ai.convoy.surface" = "escorte de surface"
 "ai.convoy_done" = "Unité {0} : transport {1} arrivé ou perdu, fin de l'escorte."
-# Lot M27 (point 7.6) : manœuvre opérationnelle de l'IA.
+# Manœuvre opérationnelle de l'IA.
 "ai.op_start" = "Opération sur {0} : {1} formation(s) de fixation, {2} en débordement, {3} en réserve."
 "ai.flank" = "Débordement de {0} par la {1} (point de passage à {2} km de l'objectif) : ennemi estimé {3} à gauche, {4} à droite. Effort principal : {5} ; fixation : {6}, qui attaque la première."
 "ai.side.left" = "gauche"
@@ -2695,7 +2730,7 @@
 "ai.flank_going" = "Flanc de {0} choisi selon le terrain ({1}) : la situation montre deux flancs semblables ; praticabilité à gauche {2}, à droite {3}."
 "ai.flank_default" = "Flanc de {0} : droite par défaut, la situation et le terrain montrent deux flancs semblables."
 
-# Lot M26 (point 26.25): top view of combat vehicles.
+# Top view of combat vehicles.
 "veh.title" = "Vue de dessus"
 "veh.front" = "avant"
 "veh.out" = "hors service"
@@ -2717,7 +2752,7 @@
 "veh.family.mrl" = "lance-roquettes"
 "veh.family.truck" = "véhicule léger"
 
-# Point 7.7 (lot M26): delegation to the AI and allies commanded by the AI.
+# Delegation to the AI and allies commanded by the AI.
 "menu.cmd.delegate" = "Déléguer à l'IA…"
 "deleg.title" = "Délégation à l'IA"
 "deleg.on" = "active"
@@ -2738,7 +2773,7 @@
 "deleg.card" = "Commandement"
 "deleg.card_value" = "commandé par l'IA"
 
-# --- Lot M29 (06/12/2026) : éditeur et interface
+# --- Éditeur et interface
 "ed.clear_pos" = "Effacer"
 "ed.air_start_flight" = "Position donnée : l'aéronef commence en vol à ce point et rentre à {0} ; effacer la position pour qu'il commence au sol à sa base."
 "ck.deny_no_domain" = "Objectif {0} : « interdire » sans milieu coché est toujours atteint ; cocher au moins un milieu."
@@ -2846,7 +2881,7 @@
 "base.note" = "Les aéronefs au sol réarment sur le stock de leur base tant qu'un dépôt de munitions est en service, et refont le plein sur son stock de carburant tant qu'un dépôt de carburant est en service (dix pleins des appareils basés quand le scénario n'en donne pas, hypothèse H) ; sans carburant, un appareil à moins de la moitié de ses réservoirs reste au sol. Une base sans stock ravitaille librement. Les stocks se reconstituent par les missions de ravitaillement."
 "log.click_tip" = "Cliquer pour aller à l'unité ou au contact nommé"
 
-# Lot M30a (06/12/2026): naval, mines, ocean, space, sensors, electronic warfare (points 27.10 to 27.22)
+# Naval, mines, ocean, space, sensors, electronic warfare
 "ocean.layer" = "couche sonore (abri des sous-marins) vers {0} m, profil de saison ({1}) utilisé par les sonars"
 "ocean.no_layer" = "pas de couche sonore exploitable (profil de saison : {0})"
 "jam.kind0" = "brouilleur radar"
@@ -2864,9 +2899,9 @@
 "ai.comm_jam_off" = "Brouilleur de communications éteint : plus de force ennemie à moins de {0} km."
 "cmd.posts_none" = "Votre camp n'a pas de réseau de commandement modélisé : les ordres partent sans délai (réglage des délais : {0})."
 "cmd.posts_nopost" = "Aucun poste de commandement désigné : la racine du réseau est choisie par le moteur. Délais d'ordres : {0}."
-"cmd.posts_post" = "Poste de commandement : {0}. Délais d'ordres : {1}. Les délais se règlent dans Options › Réalisme (nouvelle partie) ou dans l'éditeur ([[command]])."
+"cmd.posts_post" = "Poste de commandement : {0}. Délais d'ordres : {1}. Les délais se règlent dans Options › Réalisme (nouvelle simulation) ou dans l'éditeur ([[command]])."
 "cmd.posts_lost" = "Poste de commandement {0} détruit : le réseau se réorganise autour d'un autre nœud. Délais d'ordres : {1}."
-# Lot M30b (registre 27.16 à 27.25) : IA, terrestre, géopolitique et cyber
+# IA, terrestre, géopolitique et cyber
 "ai.breach.threat" = "ennemi plus fort aux abords de la zone défendue"
 "ai.scenario_setting" = "Réglage du scénario conservé pour le camp : « {0} » (la doctrine le règle autrement)."
 "ai.flights_free" = "Mission {0} : patrouilles de {1} avions, chaque avion part dès qu'il est prêt."
@@ -2875,7 +2910,7 @@
 "cyber.sent_over" = "dépassement (niveau {0} pour {1} autorisé) : compté s'il nous est attribué"
 "rad.demolish" = "Faire sauter le pont"
 "bridge.demolish_sent" = "Démolition ordonnée : le pont saute dans {0} min si l'unité est alors à moins de {1} m"
-# Points 26.33, 27.8, 27.26 (lot M31a)
+# Automatic depth of submarines (reasons) and the automatic log filter
 "why.sub_launch" = "Immersion automatique : {0} m, immersion de lancement pour tirer ses missiles."
 "why.sub_asw" = "Immersion automatique : {0} m, profonde et silencieuse sous une menace anti-sous-marine connue."
 "why.sub_snorkel" = "Immersion automatique : {0} m, au schnorchel pour recharger la batterie."
@@ -2885,11 +2920,15 @@
 "why.sub_patrol" = "Immersion automatique : {0} m, immersion de patrouille."
 "why.sub_reflex_unit_off" = "Immersion automatique coupée pour ce sous-marin (ordre d'immersion ou réglage de sa fiche). Pour la rétablir : fiche de l'unité, Immersion automatique, choisir « hériter » ou « actif »."
 "why.sub_reflex_off" = "Immersion automatique coupée pour le camp (Doctrine) : l'immersion est celle des ordres."
+"why.link_hold" = "Liaison avec l'opérateur perdue : maintien sur position ; retour dans {0} min si elle ne revient pas."
+"why.link_return" = "Liaison avec l'opérateur perdue depuis plus de {0} min : retour à sa base ou à son point de mise en œuvre ; reprend son dernier ordre si elle revient."
+"why.link_home" = "Liaison avec l'opérateur perdue : rentré, attend la liaison."
+"why.fiber_limit" = "Liaison par fibre optique : à {1} km de son point de mise en œuvre, au bout de ses {0} km de fibre ; elle ne va pas plus loin (un ordre de déplacement au-delà s'arrête à cette distance)."
 "sub.reflex_off_notice" = "{0} : immersion automatique coupée par l'ordre d'immersion. La rétablir dans sa fiche (Immersion automatique : hériter ou actif)."
 "sub.off_unit_hint" = "Coupée pour ce sous-marin (ordre d'immersion ou choix) : « hériter » ou « actif » la rétablit."
 "log.filter.auto" = "automatismes"
 
-# Lot M31d (points 26.24, 26.10, 26.22)
+# Shoot and scoot, escort jamming, air-to-air refuelling in flight plans, artillery
 "ai.shoot_scoot" = "Batterie {0} : tirer et partir, change de position ({1} km) après {2} s de tir."
 "ai.shoot_scoot_on" = "Doctrine : l'artillerie du camp tire et part (changement de position après chaque mission de tir)."
 "ai.shoot_scoot_off" = "Doctrine : l'artillerie du camp reste sur ses positions de tir."

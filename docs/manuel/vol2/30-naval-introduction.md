@@ -11,7 +11,7 @@ Ce chapitre décrit ce que font les navires de surface, les sous-marins, les dro
 **Trois origines pour chaque chiffre.** Dans ce manuel :
 - une **donnée de la base** vient de la base de matériels de STORM, reconstruite à partir de sources ouvertes (vitesse maximale, distance franchissable publiée, immersion opérationnelle, charge d'une mine, niveau d'émission d'un sonar…) ;
 - une **estimation** est une grandeur non publiée que STORM calcule à partir d'un modèle physique et de données de la base (bruit rayonné d'un sous-marin, énergie d'une batterie, perte de propagation acoustique) ;
-- une **valeur de jeu** est un réglage choisi pour que le comportement soit plausible faute de source (seuil de batterie qui déclenche le schnorchel, durée de neutralisation d'une mine, coefficients d'incendie). Les valeurs de jeu sont signalées comme telles ; elles peuvent évoluer.
+- une **hypothèse STORM** est un réglage choisi pour que le comportement soit plausible faute de source (seuil de batterie qui déclenche le schnorchel, durée de neutralisation d'une mine, coefficients d'incendie). Les hypothèses STORM sont signalées comme telles ; elles peuvent évoluer.
 
 **Le temps.** La simulation avance par pas de 10 ms ; les navires et sous-marins sont déplacés une fois par seconde, les opérations navales (mines, ravitaillement, sonar trempé) sont traitées une fois par seconde, les avaries une fois par seconde, le choix d'immersion des sous-marins toutes les 10 secondes, les décisions navales de l'IA une fois par minute.
 

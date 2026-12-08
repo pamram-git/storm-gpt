@@ -4,7 +4,7 @@
 
 Ce chapitre décrit comment l'information circule dans votre camp : comment vos unités sont reliées entre elles (8.0), combien de temps mettent vos ordres à leur parvenir (8.1), comment l'adversaire peut brouiller vos radars et vos liaisons (8.2), et ce qui arrive quand la navigation par satellite est brouillée ou leurrée (8.3).
 
-Tout cela est **facultatif** : un scénario dont les camps n'ont aucun moyen de communication, ou une partie lancée avec « Réseaux de commandement : désactivés », partage parfaitement l'image tactique et transmet les ordres sans délai. Les règles qui suivent s'appliquent dès qu'un camp a au moins un moyen de communication.
+Tout cela est **facultatif** : un scénario dont les camps n'ont aucun moyen de communication, ou une simulation lancée avec « Réseaux de commandement : désactivés », partage parfaitement l'image tactique et transmet les ordres sans délai. Les règles qui suivent s'appliquent dès qu'un camp a au moins un moyen de communication.
 
 ### 8.0.1 Principes
 
@@ -172,11 +172,11 @@ Un ordre d'attaque porte le contact avec lui : il passe outre ces conditions.
 :::fiche Remontée des détections
 **Déclenchement** : chaque détection d'une unité d'un camp relié.
 **Ce que fait l'unité** : elle transmet sa détection par son chemin vers la racine (et devient audible 10 s), sauf si elle est isolée ou en silence radio ; elle la garde 30 s en mémoire locale dans tous les cas.
-**Valeurs** : délai du chemin ; élargissement de l'erreur selon le tableau ; 1 km minimum à la voix (valeurs de jeu).
+**Valeurs** : délai du chemin ; élargissement de l'erreur selon le tableau ; 1 km minimum à la voix (hypothèses STORM).
 **Réglage** : « Réseaux de commandement » ; silence radio.
 **IA** : identique.
 **Journal** : aucun.
-**Limites** : vous voyez l'image complète du camp, y compris ce qu'une unité isolée ne reçoit pas ; une unité sans aucun moyen de communication dans un camp relié reçoit ses ordres sans délai et transmet ses détections sans délai, comme hors réseau (lot M30a) ; pas de saturation des liaisons ni de priorités de messages.
+**Limites** : vous voyez l'image complète du camp, y compris ce qu'une unité isolée ne reçoit pas ; une unité sans aucun moyen de communication dans un camp relié reçoit ses ordres sans délai et transmet ses détections sans délai, comme hors réseau ; pas de saturation des liaisons ni de priorités de messages.
 :::
 
 ### 8.0.9 Brouillage et opérations cyber

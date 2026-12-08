@@ -14,14 +14,14 @@ La logistique aérienne regroupe ce que les escadrons font seuls pour les missio
 
 « Ce que les escadrons font seuls pour les missions du camp ; le réglage propre d'une mission (fenêtre Missions) l'emporte sur celui du camp. » Dans la fenêtre Missions, la patrouille continue et la relève par la base ne s'affichent que pour les missions de station (patrouille, guet aérien, ravitailleur).
 
-Les décisions de la logistique aérienne s'écrivent dans la fenêtre Décisions de l'IA (mode Ares) et au débriefing ; en cours de partie, la fiche d'unité affiche l'état de chaque avion à la ligne « Logistique aérienne » : « rejoint le ravitailleur {0} », « ravitaille sur {0} ({1} kg reçus) », « relevé en station par {0} », « quitte la station sans relève », « relève {0} en station », « en réserve au sol (patrouille continue) ». Pour un ravitailleur, la ligne « Carburant cessible » donne ce qu'il peut encore donner.
+Les décisions de la logistique aérienne s'écrivent dans la fenêtre Décisions de l'IA (mode Ares) et au débriefing ; en cours de simulation, la fiche d'unité affiche l'état de chaque avion à la ligne « Logistique aérienne » : « rejoint le ravitailleur {0} », « ravitaille sur {0} ({1} kg reçus) », « relevé en station par {0} », « quitte la station sans relève », « relève {0} en station », « en réserve au sol (patrouille continue) ». Pour un ravitailleur, la ligne « Carburant cessible » donne ce qu'il peut encore donner.
 
 ### 2.6.2 Armement choisi au réarmement
 
 :::fiche Configuration automatique
 **Déclenchement** : un avion au sol à une base (ou sur un pont) dotée d'un stock de munitions, affecté à une mission, dont la plateforme possède des configurations publiées (donnée de la base).
 **Ce que fait l'unité** : il prend, parmi les configurations publiées de sa plateforme que le stock permet de constituer (en comptant ce qu'il a déjà à bord), celle qui convient le mieux à la mission, si elle vaut mieux que ce qu'il emporte. Ce qu'il emporte retourne au stock, la nouvelle configuration en sort. Changer de configuration le garde au sol au moins 20 min. Les leurres restent tels quels.
-**Valeurs** : ordre de préférence (valeurs de jeu), comparé critère par critère :
+**Valeurs** : ordre de préférence (hypothèses STORM), comparé critère par critère :
 
 | Mission | 1er critère | 2e critère | 3e critère |
 |---|---|---|---|
@@ -56,7 +56,7 @@ Durée minimale au sol pour changer de configuration : 20 min (comprise dans une
 | Grandeur | Valeur |
 |---|---|
 | Avions en station | la moitié, arrondie au-dessus (3 sur 5, 2 sur 4) |
-| Marge de relève | 5 min avant le bingo de l'avion relevé (valeur de jeu) |
+| Marge de relève | 5 min avant le bingo de l'avion relevé (hypothèse STORM) |
 | Bingo pris en compte | 1,05 fois le bingo |
 
 **Réglage** : « Patrouille continue » : « La moitié des avions tient la station, les autres attendent au sol et décollent à temps pour relever chaque avion avant son niveau de retour (patrouille, guet aérien, ravitailleur). »
@@ -102,7 +102,7 @@ Exemple : une patrouille de quatre Rafale à 350 km de leur base. Deux tiennent 
 **Ce que fait l'unité** : il vole une route d'interception vers le point où sera le ravitailleur quand il y arrivera (le ravitailleur faisant ses allers et retours sur son hippodrome), à 250 m/s ; à moins de 20 km, il rapproche à la vitesse du ravitailleur plus une vitesse de rattrapage proportionnelle à l'écart (entre 30 et 80 m/s). À 3 km, il est **au contact** : le carburant passe. Il tient alors sa place sur le flanc du ravitailleur (nacelle gauche pour le premier receveur, droite pour le second), en volant parallèlement à lui et en réglant sa vitesse sur l'écart. Il garde sa place jusqu'à 15 km, mais le carburant ne passe qu'à moins de 3 km. Un ravitailleur sert **deux receveurs à la fois** ; les autres attendent près de lui. Avec un receveur au contact, le ravitailleur tient son cap au lieu de virer, jusqu'à 40 km au-delà de sa zone.
 **Valeurs** :
 
-| Grandeur | Valeur (valeurs de jeu) |
+| Grandeur | Valeur (hypothèses STORM) |
 |---|---|
 | Débit transféré | 1 000 kg/min par receveur (de l'ordre d'un panier ; une perche est plus rapide) |
 | Receveurs simultanés | 2 |
@@ -123,7 +123,7 @@ Exemple : un Rafale (4 700 kg internes, donnée de la base) arrive au contact av
 :::fiche Abandon du ravitaillement
 **Déclenchement** : l'avion a quitté sa mission, le ravitailleur est perdu ou rentré, le ravitailleur n'a plus rien à donner, ou le ralliement et le ravitaillement durent plus de 45 min.
 **Ce que fait l'unité** : s'il est au bingo, s'il a quitté sa mission ou s'il ravitaillait sur le chemin du retour, il rentre ; sinon il reprend sa mission avec ce qu'il a reçu.
-**Valeurs** : 45 min au plus (valeur de jeu).
+**Valeurs** : 45 min au plus (hypothèse STORM).
 **Réglage** : automatique.
 **IA** : identique.
 **Journal** : « Aéronef {0} : ravitaillement au ravitailleur {1} interrompu, {2} ({3} kg reçus). » avec {2} = « il a quitté sa mission », « le ravitailleur est perdu ou rentré », « le ravitailleur n'a plus de carburant à céder », « rejointe du ravitailleur trop longue ».

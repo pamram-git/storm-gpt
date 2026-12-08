@@ -97,6 +97,8 @@ pub fn advance_air(u: &Unit, m: &AirModel, env: &Env) -> (Unit, Event) {
         // Lot M12: no take-off from a flight deck in too heavy a sea.
         if !env.decks.sea_allows(u, env.air, env.weather, env.tick) { return (n, ev); }
         if fuel { n.fuel = m.fuel_max; }
+        // Registry 27.6: from a deck without catapult, a limited take-off mass (on the fuel).
+        if env.decks.ski_jump(u, env.air) { n.fuel = n.fuel.min(super::decks::ski_jump_fuel(m)); }
         n.alt = u.alt + 300.0;
         n.spd = m.v_loiter(n.alt);
         n.vs = 0.0;
@@ -202,14 +204,18 @@ pub fn advance_air(u: &Unit, m: &AirModel, env: &Env) -> (Unit, Event) {
     // Point 7.2: crank, notch and attack profile fly their heading and altitude over the task's
     // (an evasion, a return home and the ground come first).
     let mut alt_c = u.cmd_alt;
+    let mut low_level = false;
     if !refuelling && !matches!(n.task, Task::Evade { .. } | Task::Grounded { .. } | Task::ReturnToBase) && let Some((h, a, nl)) = env.tactics.steer(u.id) {
         if let Some(h) = h { hdg_c = h; load = nl.min(m.n_max).max(load); }
         match a {
-            Some(super::airtactics::Alt::Agl(h)) => alt_c = super::airtactics::terrain_follow(env.land, u, h),
+            Some(super::airtactics::Alt::Agl(h)) => { alt_c = super::airtactics::terrain_follow(env.land, u, h); low_level = true; }
             Some(super::airtactics::Alt::Msl(h)) => alt_c = h,
             None => {}
         }
     }
+    // Registry 27.6: outside a low-level profile, never ordered below the minimum safe height
+    // over the ground (an aircraft at a constant altitude crossed the relief).
+    if !low_level && let Some(floor) = super::airtactics::safety_floor(env.land, u) { alt_c = alt_c.max(floor); }
     let (ns, _) = flight::step(m, &s, &AirControl { speed: speed.min(u.max_speed.max(at.v_max())), alt: alt_c, hdg: hdg_c, n: load }, DT);
     let (course, gs) = flight::track(flight::ground_velocity(ns.v, ns.hdg, ns.vs, w));
     let step = gs * DT;
@@ -257,7 +263,7 @@ pub fn advance_sea(u: &Unit, m: &SeaModel, env: &Env) -> (Unit, Event) {
     // A submarine never goes below the sea floor (less a clearance): the ordered depth is capped
     // by the depth of the water where it is; it rises when the floor comes up under it.
     let depth = match (m.submarine, seabed_limit(env, u.lat, u.lon, m.length)) { (true, Some(lim)) => u.cmd_alt.max(lim), _ => u.cmd_alt };
-    let ns = naval::step(m, &s, &SeaControl { speed: speed.min(u.max_speed.max(0.0)), depth, hdg: hdg_c }, naval::sea_state(env.weather.at(env.tick, u.lat, u.lon).wind_speed), DT_SLOW);
+    let ns = naval::step(m, &s, &SeaControl { speed: speed.min(u.max_speed.max(0.0)), depth, hdg: hdg_c }, naval::sea_state(env.weather.at(env.tick, u.lat, u.lon).wind_speed, u.lat, u.lon), DT_SLOW);
     let step = ns.v * DT_SLOW;
     match target {
         Some((lat, lon, d)) if d <= step.max(1.0) => {

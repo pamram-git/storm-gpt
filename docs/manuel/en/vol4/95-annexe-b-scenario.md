@@ -332,7 +332,7 @@ The header uses the date as the seed (`seed = 20270310`), a habit of the built-i
 
 The end is a simple duration, `hours = 3`: a night raid is judged at dawn. No end on objectives, because the red side has a “deny” objective that is only decided at the end (10.4); no end on losses, which would stop the simulation at the first ship sunk if the threshold were low.
 
-The `[space]` section contains only `starlink = true`: with space active, only the blue Starlink terminals work, which gives the Magura their link and exposes them to jamming. Without space (a player option), all terminals work: the scenario remains playable.
+The `[space]` section contains only `starlink = true`: with space active, only the blue Starlink terminals work, which gives the Magura their link and exposes them to jamming. Without space (a player option), all terminals work: the scenario remains usable.
 
 The weather is a clear March night: light north-easterly wind, cloud cover 0.3, visibility 15 km. The date and time (00:30 UTC, i.e. 03:30 Moscow time, which is in force in Sevastopol) give the night: thermal cameras and night-vision systems decide the detection of the drones.
 

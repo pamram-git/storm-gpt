@@ -375,6 +375,7 @@ impl Sim {
             Err(e) => { crate::diag::log("error", &format!("equipment base: {e}")); load_error(&format!("equipment base: {e}")); return fail(format!("equipment base: {e}"), shown) }
         };
         crate::names::install_base(&base);
+        BASE_ID.store(storm_core::engine::save::base_fingerprint(&base.to_bytes()), std::sync::atomic::Ordering::Relaxed);
         load_step("load.scenario", 0.08);
         let Built { mut engine, title, names, id, text, warnings, nations } = match scenario(&base) {
             Ok(x) => x,
@@ -481,6 +482,10 @@ fn run(mut engine: Engine, rx: Receiver<Ctl>) {
     // Diagnostic log (P, 21/11/2026): AI decisions and losses as they come, a status a minute.
     let (mut seen_ai, mut seen_events) = (engine.decisions().len(), engine.engagements().len());
     let (mut last_diag, mut last_status) = (wall(), wall());
+    // Registry V0b: automatic save every AUTOSAVE_TICKS simulated, counted from this tick; the
+    // engine stopped on an error (no more steps until a save is loaded or a new game started).
+    let mut autosave_from = engine.tick().0;
+    let mut halted = false;
     loop {
         for c in rx.try_iter() {
             match c {
@@ -494,14 +499,18 @@ fn run(mut engine: Engine, rx: Receiver<Ctl>) {
                     last_seq = last_seq.max(seq);
                 }
                 Ctl::Save(reply) => {
-                    let _ = reply.send((engine.snapshot().to_bytes(), engine.tick().0));
+                    let _ = reply.send((engine.snapshot().to_bytes_for(base_id()), engine.tick().0));
                 }
-                Ctl::Inspect(f) => f(&engine),
-                Ctl::Mutate(f) => { f(&mut engine); published_seq = u32::MAX; }
+                // Registry V0b: a failing view must not take the engine thread down with it (the
+                // caller then gets "engine did not answer").
+                Ctl::Inspect(f) => { let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| f(&engine))); }
+                Ctl::Mutate(f) => { if !halted { f(&mut engine); } published_seq = u32::MAX; }
                 Ctl::GodEyes(g) => { crate::diag::log("view", &format!("Ares {}", if g { "on" } else { "off" })); god = g; published_seq = u32::MAX; }
                 Ctl::Replace(e) => {
                     engine = *e;
                     tc.paused = true;
+                    halted = false;
+                    autosave_from = engine.tick().0;
                     published_seq = u32::MAX;      // publish the loaded state at once
                     (seen_ai, seen_events) = (engine.decisions().len(), engine.engagements().len());
                     crate::diag::log("world", &format!("new world: {} units, tick {}, fingerprint {:016x}", engine.unit_count(), engine.tick().0, engine.fingerprint()));
@@ -517,15 +526,46 @@ fn run(mut engine: Engine, rx: Receiver<Ctl>) {
         // Lot 131: the clock stops by itself on the tick the scenario ends (the map then says why
         // and opens the debriefing); once ended, "continue anyway" runs on without stopping again.
         let was_ended = engine.ended().is_some();
-        while done < n && t0.elapsed() < BUDGET {
-            engine.step();
-            done += 1;
-            if !was_ended && engine.ended().is_some() {
-                tc.paused = true;
-                crate::diag::log("time", &format!("end of the simulation at tick {}: {:?}", engine.tick().0, engine.ended().map(|r| r.reason)));
-                published_seq = u32::MAX;
-                break;
+        let stepped = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+            while !halted && done < n && t0.elapsed() < BUDGET {
+                engine.step();
+                done += 1;
+                if !was_ended && engine.ended().is_some() {
+                    tc.paused = true;
+                    crate::diag::log("time", &format!("end of the simulation at tick {}: {:?}", engine.tick().0, engine.ended().map(|r| r.reason)));
+                    published_seq = u32::MAX;
+                    break;
+                }
             }
+        }));
+        if let Err(p) = stepped {
+            // Registry V0b: the engine failed inside a step. The thread stays alive (saves can
+            // still be loaded); a rescue save of the state as it was left is attempted.
+            halted = true;
+            tc.paused = true;
+            let why = p.downcast_ref::<&str>().map(|s| s.to_string()).or_else(|| p.downcast_ref::<String>().cloned()).unwrap_or_else(|| "?".into());
+            let tick = engine.tick().0;
+            let rescue = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| engine.snapshot()))
+                .map_err(|_| "snapshot failed".to_string())
+                .and_then(|snap| write_save(&snap, &format!("storm-secours-{}", clock_stem(tick))));
+            let rescue = match rescue { Ok(name) => t("alert.rescue_saved", &[&name]), Err(e) => t("alert.rescue_failed", &[&e]) };
+            alert("engine", t("alert.engine_stopped", &[&tick.to_string(), &why, &rescue]));
+        }
+        // Registry V0b: automatic save, serialised and written on another thread (the copy of the
+        // world is taken here, between two ticks; the simulation itself is not touched).
+        let every = AUTOSAVE_TICKS.load(std::sync::atomic::Ordering::Relaxed);
+        if !halted && every > 0 && engine.tick().0 >= autosave_from + every && !AUTOSAVE_BUSY.swap(true, std::sync::atomic::Ordering::AcqRel) {
+            autosave_from = engine.tick().0;
+            let snap = engine.snapshot();
+            let tick = engine.tick().0;
+            let spawned = std::thread::Builder::new().name("storm-autosave".into()).spawn(move || {
+                match autosave(&snap) {
+                    Ok(name) => alert("autosave", t("alert.autosaved", &[&name, &clock_stem(tick)])),
+                    Err(e) => alert("save", t("alert.autosave_failed", &[&e])),
+                }
+                AUTOSAVE_BUSY.store(false, std::sync::atomic::Ordering::Release);
+            });
+            if spawned.is_err() { AUTOSAVE_BUSY.store(false, std::sync::atomic::Ordering::Release); }
         }
         step_ms = 0.9 * step_ms + 0.1 * (t0.elapsed().as_secs_f32() * 1000.0);
         if !tc.paused && tc.level() != Level::Max {
@@ -535,6 +575,8 @@ fn run(mut engine: Engine, rx: Receiver<Ctl>) {
         if last_diag.elapsed() >= Duration::from_secs(1) {
             last_diag = wall();
             diag_events(&engine, &mut seen_ai, &mut seen_events);
+            // Registry V0b: a corrupt terrain file is ignored (coarser level), and the player told.
+            for f in storm_geo::terrain::take_faults() { alert("terrain", t("alert.terrain", &[&f])); }
             if last_status.elapsed() >= Duration::from_secs(60) {
                 last_status = wall();
                 let alive = engine.units().iter().filter(|u| u.alive).count();
@@ -548,7 +590,7 @@ fn run(mut engine: Engine, rx: Receiver<Ctl>) {
             window_ticks = 0;
         }
         // Regular publication, or at once when a new order reached the engine (click → effect delay).
-        if (last_publish.elapsed() >= PUBLISH || last_seq != published_seq) && !subscribers.is_empty() {
+        if !halted && (last_publish.elapsed() >= PUBLISH || last_seq != published_seq) && !subscribers.is_empty() {
             published_seq = last_seq;
             last_publish = wall();
             frame_no = frame_no.wrapping_add(1);
@@ -728,8 +770,7 @@ pub fn sim_save(sim: tauri::State<'_, Sim>) -> Result<SaveEntry, String> {
     let (bytes, tick) = rx.recv_timeout(Duration::from_secs(10)).map_err(|_| "engine did not answer")?;
     let dir = saves_dir();
     std::fs::create_dir_all(&dir).map_err(|e| format!("{}: {e}", dir.display()))?;
-    let s = tick / 100;
-    let stem = format!("storm-J{}-{:02}{:02}{:02}", s / 86400, s / 3600 % 24, s / 60 % 60, s % 60);
+    let stem = format!("storm-{}", clock_stem(tick));
     let mut name = format!("{stem}.stormsav");
     let mut k = 2;
     while dir.join(&name).exists() {
@@ -739,6 +780,57 @@ pub fn sim_save(sim: tauri::State<'_, Sim>) -> Result<SaveEntry, String> {
     std::fs::write(dir.join(&name), &bytes).map_err(|e| { crate::diag::log("error", &format!("save {name}: {e}")); e.to_string() })?;
     crate::diag::log("save", &format!("{name} ({} KB)", bytes.len() / 1024));
     Ok(SaveEntry { name, bytes: bytes.len() as u64, modified: 0 })
+}
+
+/// Fingerprint of the equipment base in use (registry V0b), written in every save (format 53).
+static BASE_ID: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+fn base_id() -> u64 { BASE_ID.load(std::sync::atomic::Ordering::Relaxed) }
+
+/// Simulated clock of a tick for file names: `J<day>-<hhmmss>`.
+fn clock_stem(tick: u64) -> String {
+    let s = tick / 100;
+    format!("J{}-{:02}{:02}{:02}", s / 86400, s / 3600 % 24, s / 60 % 60, s % 60)
+}
+
+/// Automatic save period in ticks (registry V0b, decision of P): 15 simulated minutes by default,
+/// set from the options (`sim_autosave`); 0: no automatic save.
+static AUTOSAVE_TICKS: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(15 * 60 * 100);
+/// An automatic save is being written (the next one waits for it).
+static AUTOSAVE_BUSY: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+/// Automatic saves kept in rotation.
+const AUTOSAVE_FILES: usize = 3;
+
+/// Sets the automatic save period in simulated minutes (0: off), from the options.
+#[tauri::command]
+pub fn sim_autosave(minutes: u32) {
+    let ticks = u64::from(minutes.min(24 * 60)) * 60 * 100;
+    if AUTOSAVE_TICKS.swap(ticks, std::sync::atomic::Ordering::Relaxed) != ticks {
+        crate::diag::log("save", &format!("automatic save every {minutes} simulated minutes (0: off)"));
+    }
+}
+
+/// Writes a save under `<stem>.stormsav` in the save folder (through a temporary file, so that a
+/// save cut short never replaces a good one); returns the file name.
+fn write_save(snap: &storm_core::engine::save::Snapshot, stem: &str) -> Result<String, String> {
+    let dir = saves_dir();
+    std::fs::create_dir_all(&dir).map_err(|e| format!("{}: {e}", dir.display()))?;
+    let name = format!("{stem}.stormsav");
+    let tmp = dir.join(format!("{stem}.stormsav.tmp"));
+    let bytes = snap.to_bytes_for(base_id());
+    std::fs::write(&tmp, &bytes).map_err(|e| format!("{}: {e}", tmp.display()))?;
+    std::fs::rename(&tmp, dir.join(&name)).map_err(|e| format!("{name}: {e}"))?;
+    crate::diag::log("save", &format!("{name} ({} KB)", bytes.len() / 1024));
+    Ok(name)
+}
+
+/// Automatic save in rotation: `storm-auto-1.stormsav` to `storm-auto-3.stormsav`, the missing or
+/// oldest file replaced.
+fn autosave(snap: &storm_core::engine::save::Snapshot) -> Result<String, String> {
+    let dir = saves_dir();
+    let slot = (1..=AUTOSAVE_FILES).min_by_key(|k| {
+        std::fs::metadata(dir.join(format!("storm-auto-{k}.stormsav"))).and_then(|m| m.modified()).ok()
+    }).unwrap_or(1);
+    write_save(snap, &format!("storm-auto-{slot}"))
 }
 
 /// Saves in the save folder, most recent first.
@@ -809,13 +901,23 @@ pub fn sim_load(sim: tauri::State<'_, Sim>, name: String) -> Result<SimInfo, Str
     crate::diag::log("save", &format!("loading {name}"));
     net_watch_reset();
     let bytes = std::fs::read(saves_dir().join(&name)).map_err(|e| { crate::diag::log("error", &format!("load {name}: {e}")); e.to_string() })?;
+    // Registry V0b (decision of P, 08/12/2026): a save made with another equipment base is loaded
+    // with a warning (the base changes with every data lot); it is refused only when its indices
+    // fall outside the current base. An older save (format 52 and before) has no fingerprint:
+    // loaded with a warning too.
+    let saved_base = storm_core::engine::save::Snapshot::base_of(&bytes).map_err(|e| { crate::diag::log("error", &format!("load {name}: {e}")); e.to_string() })?;
+    let base_warning = match saved_base {
+        Some(id) if id != base_id() => Some(t("save.other_base", &[&name, &format!("{id:016x}"), &format!("{:016x}", base_id())])),
+        Some(_) => None,
+        None => Some(t("save.no_base_id", &[&name])),
+    };
     let snap = storm_core::engine::save::Snapshot::from_bytes(&bytes).map_err(|e| { crate::diag::log("error", &format!("load {name}: {e}")); e.to_string() })?;
     let mut engine = Engine::from_snapshot(&snap).map_err(|e| format!("{name}: {e}"))?;
     if let Some(l) = &sim.land { engine.set_land(l.clone() as Arc<dyn storm_core::ground::Land>); }
     if let Some(r) = &sim.roads { engine.set_roads(r.clone()); }
     if let Some(o) = ocean_env() { attach_ocean(&mut engine, o); }
     if engine.units().iter().any(|u| u.platform as usize >= base.platforms.len()) {
-        return Err(format!("{name}: made with another equipment base"));
+        return Err(t("save.other_base_indices", &[&name]));
     }
     let units = metas(base, &engine, &sim.names());
     let start = engine.start();
@@ -832,6 +934,10 @@ pub fn sim_load(sim: tauri::State<'_, Sim>, name: String) -> Result<SimInfo, Str
     info.weapons = weapons;
     info.message = format!("loaded {name}");
     info.warnings.clear();
+    if let Some(w) = base_warning {
+        crate::diag::log("warn", &w);
+        info.warnings.push(w);
+    }
     Ok(localized(info.clone()))
 }
 
@@ -1140,6 +1246,31 @@ pub fn sim_end(sim: tauri::State<'_, Sim>) -> Result<EndView, String> { sim.insp
 #[tauri::command(async)]
 pub fn sim_subscribe(sim: tauri::State<'_, Sim>, channel: Channel<InvokeResponseBody>) -> Result<(), String> {
     sim.send(Ctl::Subscribe(channel))
+}
+
+/// Messages for the player that do not come from a command (registry V0b): terrain faults,
+/// automatic saves, engine stop. Taken by the main window (`sim_alerts`).
+static ALERTS: Mutex<Vec<Alert>> = Mutex::new(Vec::new());
+
+#[derive(Clone, serde::Serialize)]
+pub struct Alert {
+    /// "terrain", "autosave" (done), "save" (failed), "engine" (stopped on an error).
+    kind: &'static str,
+    text: String,
+}
+
+/// Queues a message for the player (and writes it to the diagnostic log).
+fn alert(kind: &'static str, text: String) {
+    crate::diag::log(if kind == "autosave" { "save" } else { "error" }, &text);
+    if let Ok(mut a) = ALERTS.lock() {
+        if a.len() < 50 { a.push(Alert { kind, text }); }
+    }
+}
+
+/// Messages for the player since the last call (registry V0b).
+#[tauri::command]
+pub fn sim_alerts() -> Vec<Alert> {
+    ALERTS.lock().map(|mut a| std::mem::take(&mut *a)).unwrap_or_default()
 }
 
 /// Clock as the engine thread last left it: paused, tick (for windows without the frame stream).
@@ -1456,6 +1587,12 @@ pub struct UnitCard {
     electric: bool,
     battery: f64,
     battery_max: f64,
+    /// Registry 27.9: air-independent store of a conventional submarine (J, 0 without AIP), and
+    /// what it still lasts (s) at the plant's top speed `aip_speed` (m/s).
+    aip: f64,
+    aip_max: f64,
+    aip_left: f64,
+    aip_speed: f64,
     task: String,
     /// Lot P5.10: rules of engagement, weapons, jammers, damage.
     roe: String,
@@ -1940,6 +2077,15 @@ pub fn sim_unit(sim: tauri::State<'_, Sim>, id: u32) -> Result<Option<UnitCard>,
             Motion::Kinematic => ("kinematic", 0.0, 0.0, 0.0),
         };
         let electric = electric(e, &u);
+        let (aip_max, aip_left, aip_speed) = match u.motion {
+            Motion::Sea(i) => e.sea_model(i).and_then(|m| {
+                let p = m.plants.iter().find(|p| p.store == storm_core::naval::Store::Aip).filter(|_| m.aip_max > 0.0)?;
+                let v = p.v_max(u.alt.min(-50.0));
+                let flow = p.flow(u.alt.min(-50.0), v);
+                Some((m.aip_max, if flow > 0.0 { u.aip.max(0.0) / flow } else { 0.0 }, v))
+            }).unwrap_or((0.0, 0.0, 0.0)),
+            _ => (0.0, 0.0, 0.0),
+        };
         let task = match u.task {
             _ if !u.alive => t("task.destroyed", &[]),
             Task::Idle => t("task.idle", &[]),
@@ -2024,7 +2170,7 @@ pub fn sim_unit(sim: tauri::State<'_, Sim>, id: u32) -> Result<Option<UnitCard>,
         let ski_jump = ski_jump(&platform_key);
         let hull_profile = hull_profile(e, &base, u.id);
         Some(UnitCard { platform_key, category, nations, hull_kind, ski_jump, hull_profile, emcon: e.emcon(u.id).label().into(), sensors, id, alive: u.alive, lat: u.lat / DEG, lon: u.lon / DEG, alt: u.alt, hdg: (u.hdg / DEG).rem_euclid(360.0), spd: u.spd, vs: u.vs,
-                        kind: kind.into(), fuel: u.fuel, fuel_max, bingo, electric, battery: u.battery, battery_max, task,
+                        kind: kind.into(), fuel: u.fuel, fuel_max, bingo, electric, battery: u.battery, battery_max, aip: u.aip, aip_max, aip_left, aip_speed, task,
                         roe: e.roe(u.id).map(|r| r.label()).unwrap_or_default().into(), weapons, jamming, jammers, damage,
                         vehicle: vehicle_view(e, u.id),
                         formation: e.formations().iter().enumerate().find(|(_, f)| f.units.contains(&u.id)).map(|(i, f)| (i as u32, crate::names::tx(&f.name))),
@@ -3052,6 +3198,22 @@ pub fn sim_why(sim: tauri::State<'_, Sim>, id: u32) -> Result<Vec<WhyLine>, Stri
         let km = |m: f64| format!("{:.0}", m / 1000.0);
         let held = e.held_orders(u.id);
         if held > 0 { say("warn", "why.held", &[&held.to_string()]); }
+        // Registry 27.7a: a drone without its operator link holds, returns, or waits once home.
+        if let Some(l) = e.link_loss().lost.get(&u.id) {
+            use storm_core::engine::linkloss::{LinkPhase, HOLD_S};
+            match l.phase {
+                LinkPhase::Holding => {
+                    let left = (HOLD_S - e.tick().0.saturating_sub(l.since.0) as f64 * TICK_S).max(0.0);
+                    say("warn", "why.link_hold", &[&format!("{:.0}", (left / 60.0).ceil())]);
+                }
+                LinkPhase::Returning => say("warn", "why.link_return", &[&format!("{:.0}", HOLD_S / 60.0)]),
+                LinkPhase::Home => say("warn", "why.link_home", &[]),
+            }
+        }
+        // Registry 27.7b: a fibre drone at the end of its fibre goes no further.
+        if let Some((r, len)) = e.fiber_reach(u.id) && r >= len - (0.01 * len).max(100.0) {
+            say("info", "why.fiber_limit", &[&format!("{:.1}", len / 1000.0), &format!("{:.1}", r / 1000.0)]);
+        }
         match u.task {
             Task::ReturnToBase => {
                 let low = match u.motion { Motion::Air(i) => e.air_model(i).is_some_and(|m| u.fuel <= storm_core::engine::motion::bingo_fuel(m, &u) * 1.05), _ => false };
@@ -4057,6 +4219,76 @@ fn road_name(c: storm_core::roads::RoadClass) -> &'static str {
 pub fn terrain_info(sim: tauri::State<'_, Sim>, lat: f64, lon: f64) -> Result<TerrainInfo, String> {
     let broken = if sim.roads.is_some() { sim.inspect(|e| e.broken_bridges().clone()).unwrap_or_default() } else { Default::default() };
     Ok(terrain_at(sim.land.as_deref(), sim.roads.as_deref(), &broken, lat, lon))
+}
+
+/// Profile point of the line-of-sight tool: distance, ground, ground plus cover, Earth's bulge
+/// and straight line (m).
+#[derive(serde::Serialize)]
+pub struct SightSample { d: f64, ground: f64, top: f64, bulge: f64, line: f64 }
+
+#[derive(serde::Serialize)]
+pub struct SightLineView {
+    /// False when the geographic folder holds no engine grids: flat sea-level earth, curvature only.
+    land: bool,
+    visible: bool,
+    distance: f64,
+    eye_alt: f64,
+    target_alt: f64,
+    /// First point that stops the view: [lon, lat], distance (m), height (m), ground or cover.
+    block: Option<SightBlock>,
+    samples: Vec<SightSample>,
+}
+
+#[derive(serde::Serialize)]
+pub struct SightBlock { lon: f64, lat: f64, d: f64, height: f64, terrain: bool }
+
+#[derive(serde::Serialize)]
+pub struct ViewshedView {
+    land: bool,
+    eye_alt: f64,
+    radius: f64,
+    /// Seen areas as quadrilaterals of [lon, lat] corners.
+    cells: Vec<[[f64; 2]; 4]>,
+    seen_share: f64,
+}
+
+/// Heights of the tool: eye above its ground (2 m by default), or at `eye_msl` metres above sea
+/// level (an aircraft); target point above its ground (2 m by default).
+fn sight_params(land: &dyn storm_core::ground::Land, lat: f64, lon: f64, eye: Option<f64>, eye_msl: Option<f64>, target: Option<f64>) -> storm_geo::sight::SightParams {
+    let h = |v: Option<f64>, d: f64| v.filter(|x| x.is_finite()).unwrap_or(d).clamp(0.0, 30_000.0);
+    let eye = match eye_msl.filter(|x| x.is_finite()) {
+        Some(msl) => (msl - land.elevation(lat * DEG, lon * DEG).max(0.0)).clamp(0.0, 30_000.0),
+        None => h(eye, 2.0),
+    };
+    storm_geo::sight::SightParams { eye, target: h(target, 2.0), ..Default::default() }
+}
+
+/// Line-of-sight tool (F-13): line between two points (degrees) over the relief and the land
+/// cover, with its profile. Reads the land data only, off the engine thread: the simulation
+/// state is untouched.
+#[tauri::command(async)]
+#[allow(clippy::too_many_arguments)]
+pub fn sight_line(sim: tauri::State<'_, Sim>, lat1: f64, lon1: f64, lat2: f64, lon2: f64, eye: Option<f64>, eye_msl: Option<f64>, target: Option<f64>) -> Result<SightLineView, String> {
+    let flat = storm_core::ground::Flat;
+    let land: &dyn storm_core::ground::Land = match sim.land.as_deref() { Some(l) => l, None => &flat };
+    let r = storm_geo::sight::sight_line(land, lat1, lon1, lat2, lon2, sight_params(land, lat1, lon1, eye, eye_msl, target));
+    Ok(SightLineView {
+        land: sim.land.is_some(), visible: r.visible, distance: r.distance, eye_alt: r.eye_alt, target_alt: r.target_alt,
+        block: r.obstruction.map(|o| SightBlock { lon: o.lon, lat: o.lat, d: o.d, height: o.height, terrain: o.terrain }),
+        samples: r.samples.into_iter().map(|s| SightSample { d: s.d, ground: s.ground, top: s.top, bulge: s.bulge, line: s.line }).collect(),
+    })
+}
+
+/// Line-of-sight tool (F-13): area seen from a point (degrees) out to `radius` metres (10 km by
+/// default, 50 km at most), over `rays` rays (360 by default). Off the engine thread.
+#[tauri::command(async)]
+#[allow(clippy::too_many_arguments)]
+pub fn sight_fan(sim: tauri::State<'_, Sim>, lat: f64, lon: f64, radius: Option<f64>, rays: Option<usize>, eye: Option<f64>, eye_msl: Option<f64>, target: Option<f64>) -> Result<ViewshedView, String> {
+    let flat = storm_core::ground::Flat;
+    let land: &dyn storm_core::ground::Land = match sim.land.as_deref() { Some(l) => l, None => &flat };
+    let radius = radius.filter(|r| r.is_finite()).unwrap_or(10_000.0).clamp(500.0, 50_000.0);
+    let v = storm_geo::sight::viewshed(land, lat, lon, radius, rays.unwrap_or(360), sight_params(land, lat, lon, eye, eye_msl, target));
+    Ok(ViewshedView { land: sim.land.is_some(), eye_alt: v.eye_alt, radius: v.radius, cells: v.cells, seen_share: v.seen_share })
 }
 
 fn terrain_at(land: Option<&storm_geo::land::GeoLand>, roads: Option<&storm_core::roads::RoadNet>,

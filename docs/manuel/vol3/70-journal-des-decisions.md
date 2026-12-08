@@ -16,7 +16,7 @@ Quatre fenêtres parlent de ce que font les unités ; elles ne montrent pas la m
 Le journal des décisions ne contient pas que les décisions du commandant IA. Le moteur y écrit aussi les décisions automatiques des équipages et des escadrons de **tous les camps**, y compris le vôtre : tactiques aériennes et logistique aérienne (volume 2, 2.5 et 2.6), immersion automatique des sous-marins (volume 2, 3.4.5), ravitaillement des bases par avion de transport d'un camp IA. Les lignes propres aux tactiques et à la logistique aérienne sont décrites au volume 2 ; ce chapitre catalogue toutes les autres (7.8).
 
 :::info
-**Décisions automatiques de vos unités (point 27.8).** Les lignes automatiques de **vos** unités (tactiques aériennes, logistique aérienne, immersion automatique des sous-marins, ravitaillement des bases) se lisent aussi sans le mode Ares, dans le **journal des engagements** (F4), filtre « automatismes ». Elles y nomment vos unités par leur nom et les contacts sous la forme « C12 », comme sur la carte. Les lignes de l'adversaire et les intentions de l'IA restent réservées au mode Ares et à la fin de la partie.
+**Décisions automatiques de vos unités.** Les lignes automatiques de **vos** unités (tactiques aériennes, logistique aérienne, immersion automatique des sous-marins, ravitaillement des bases) se lisent aussi sans le mode Ares, dans le **journal des engagements** (F4), filtre « automatismes ». Elles y nomment vos unités par leur nom et les contacts sous la forme « C12 », comme sur la carte. Les lignes de l'adversaire et les intentions de l'IA restent réservées au mode Ares et à la fin de la simulation.
 :::
 
 ## 7.2 Le mode Ares
@@ -46,7 +46,7 @@ Le mode Ares montre la vérité du théâtre : toutes les unités des deux camps
 | Fenêtres Renseignement, Géopolitique, Espace | votre camp | les deux camps, marquées « mode Ares » |
 
 :::attention
-Le mode Ares ne change rien à la simulation : l'IA ne sait pas que vous la regardez, et ses décisions sont identiques avec ou sans lui. En revanche, il fausse votre partie : ce que vous y voyez, votre camp ne le sait pas. Pour apprendre à lire l'IA, jouez une partie en mode Ares, ou rejouez une partie terminée.
+Le mode Ares ne change rien à la simulation : l'IA ne sait pas que vous la regardez, et ses décisions sont identiques avec ou sans lui. En revanche, il fausse votre simulation : ce que vous y voyez, votre camp ne le sait pas. Pour apprendre à lire l'IA, lancez une simulation en mode Ares, ou rejouez une simulation terminée.
 :::
 
 ## 7.3 La fenêtre « Décisions de l'IA »
@@ -95,7 +95,7 @@ Chaque ligne a une couleur : information, action en cours favorable (elle tire o
 | « Dernier tir : {0} sur C{1}, il y a {2} s (…). » / « Dernier tir : {0}, il y a {1} s. » | dernier tir des deux dernières minutes |
 | « Armes restreintes : {0} contact(s) à portée mais non identifié(s), pas de tir (…). » / « Armes restreintes : {0} contact(s) à portée ; tir seulement sur ordre (Attaquer, Tirer). » / « Armes tenues : {0} contact(s) à portée, aucun tir sauf ordre d'attaque. » | règles d'engagement qui retiennent le tir |
 | « Radars éteints (émissions réduites) : voit par ses capteurs passifs et par la liaison de son camp. » | émissions coupées |
-| « Immersion automatique : {0} m, … » (lancement, menace anti-sous-marine, schnorchel, sous la couche, cachée, vacation radio, patrouille) | raison de l'immersion choisie par l'immersion automatique d'un sous-marin (point 27.8) |
+| « Immersion automatique : {0} m, … » (lancement, menace anti-sous-marine, schnorchel, sous la couche, cachée, vacation radio, patrouille) | raison de l'immersion choisie par l'immersion automatique d'un sous-marin |
 | « Immersion automatique coupée pour ce sous-marin (ordre d'immersion ou réglage de sa fiche). Pour la rétablir : … » / « Immersion automatique coupée pour le camp (Doctrine) … » | l'immersion automatique ne pilote plus ce sous-marin |
 | « Rien à signaler. » | aucune des situations ci-dessus |
 
@@ -108,7 +108,7 @@ Chaque ligne a une couleur : information, action en cours favorable (elle tire o
 
 ## 7.6 Le débriefing et les intentions révélées
 
-Le débriefing (menu STORM, Débriefing) s'ouvre de lui-même à la fin du scénario, et à tout moment depuis le menu. Son onglet **« Intentions de l'IA »** reprend tout le journal des décisions depuis le début de la partie, dans l'ordre chronologique, tous camps confondus, avec un filtre :
+Le débriefing (menu STORM, Débriefing) s'ouvre de lui-même à la fin du scénario, et à tout moment depuis le menu. Son onglet **« Intentions de l'IA »** reprend tout le journal des décisions depuis le début de la simulation, dans l'ordre chronologique, tous camps confondus, avec un filtre :
 
 | Bouton | Lignes affichées |
 |---|---|
@@ -120,18 +120,18 @@ Le débriefing (menu STORM, Débriefing) s'ouvre de lui-même à la fin du scén
 En l'absence de décision : « Aucune décision de l'IA enregistrée. » Le pied de la fenêtre rappelle que le débriefing montre la vérité de l'arbitre, les deux camps compris : pertes, objectifs et décisions de l'IA.
 
 :::attention
-Ouvert en cours de partie hors mode Ares, le débriefing ne montre pas le journal des décisions : l'onglet « Intentions de l'IA » indique qu'elles sont révélées à la fin de la partie (ou en mode Ares), et les autres onglets se limitent à ce que sait votre camp (point 27.26).
+Ouvert en cours de simulation hors mode Ares, le débriefing ne montre pas le journal des décisions : l'onglet « Intentions de l'IA » indique qu'elles sont révélées à la fin de la simulation (ou en mode Ares), et les autres onglets se limitent à ce que sait votre camp.
 :::
 
 ### 7.6.1 Méthode de lecture
 
-1. **Filtrez sur Théâtre** pour retrouver la colonne vertébrale de la partie : où l'IA a porté son effort, quand elle en a changé, et pourquoi (forces estimées, surprise).
+1. **Filtrez sur Théâtre** pour retrouver la colonne vertébrale de la simulation : où l'IA a porté son effort, quand elle en a changé, et pourquoi (forces estimées, surprise).
 2. **Repérez les attaques différées** (« Attaque de … différée : rapport de forces estimé … contre … exigé. ») : elles montrent ce que l'IA voulait faire et ce qui l'en a empêchée. Souvent, c'est votre force estimée, pas votre force réelle.
 3. **Suivez une mission par son nom** en filtre Opératif : création, enchaînement, groupe, seuil de départ, puis fin (terminée, échouée, annulée).
 4. **Comparez avec le Journal des engagements** : l'heure de création d'une frappe et l'heure de ses premiers tirs donnent son délai réel (décollage, transit, attente du seuil).
 5. **Lisez les lignes « … nouveau(x) contact(s) pris en compte … »** : elles montrent combien de temps l'IA a mis à réagir à ce qu'elle a vu.
 
-## 7.7 Lire en cours de partie (mode Ares)
+## 7.7 Lire en cours de simulation (mode Ares)
 
 | Vous voyez | Ce que cela annonce |
 |---|---|

@@ -42,7 +42,7 @@ Le passif teste plusieurs bandes de fréquence et retient la meilleure : très b
 | État de la mer | tables pour les états 0, 3 et 6, interpolées entre eux |
 | Portée | tables jusqu'à 60 km ; au-delà, 20 log de distance supplémentaire |
 
-Les tables sont précalculées au chargement du scénario (écran de chargement « Océan et tables sonar ») : aucune propagation n'est calculée pendant la partie.
+Les tables sont précalculées au chargement du scénario (écran de chargement « Océan et tables sonar ») : aucune propagation n'est calculée pendant la simulation.
 
 :::attention
 La propagation utilise la saison, pas le mois exact : un scénario du 28 février utilise le profil de janvier, un scénario du 1er mars celui d'avril. Le choix d'immersion des sous-marins (3.4) lit, lui, la couche du mois exact.
@@ -105,8 +105,8 @@ L'antenne est toujours ramenée au-dessus du fond : dans 40 m d'eau, une antenne
 **Réglage** : contrôle des émissions de l'unité, de sa formation, de sa mission ou du camp (fenêtre « Doctrine et ROE », ligne « Émissions » de la fiche) : « silence », « navigation », « radars », « tout actif ». Par défaut, les navires sont en « radars » (sonar actif coupé) et les sous-marins en « silence ».
 **IA** : l'IA suit les mêmes niveaux d'émission.
 **Journal** : aucune ligne.
-**Réverbération** (lot M30a) : l'écho est comparé au bruit **et** à la réverbération de la même impulsion sur le fond (fond à moins de 200 m) ou sur la surface : en mer peu profonde comme la Baltique, un sonar actif est limité par elle à longue distance, et une impulsion plus forte y gagne moins qu'en eau profonde.
-**Interception** (lot M30a) : les impulsions d'un sonar actif s'entendent bien plus loin que leur écho (perte sur un seul trajet) : tout sonar passif adverse à portée qui écoute la bande de l'impulsion (ou une bande voisine, avec 15 dB de perte) relève un gisement sur l'émetteur. Émettre au sonar actif, c'est se dévoiler. Il en va de même pour le sonar trempé d'un hélicoptère, tant qu'il est descendu (vol stationnaire bas) et émet : l'hélicoptère est alors relevé par l'impulsion de son transducteur, pas par son bruit (registre 26.44).
+**Réverbération** : l'écho est comparé au bruit **et** à la réverbération de la même impulsion sur le fond (fond à moins de 200 m) ou sur la surface : en mer peu profonde comme la Baltique, un sonar actif est limité par elle à longue distance, et une impulsion plus forte y gagne moins qu'en eau profonde.
+**Interception** : les impulsions d'un sonar actif s'entendent bien plus loin que leur écho (perte sur un seul trajet) : tout sonar passif adverse à portée qui écoute la bande de l'impulsion (ou une bande voisine, avec 15 dB de perte) relève un gisement sur l'émetteur. Émettre au sonar actif, c'est se dévoiler. Il en va de même pour le sonar trempé d'un hélicoptère, tant qu'il est descendu (vol stationnaire bas) et émet : l'hélicoptère est alors relevé par l'impulsion de son transducteur, pas par son bruit.
 **Limites** : un navire privé d'énergie éteint ses sonars actifs ; l'interception des impulsions d'un sonar trempé n'est pas modélisée.
 :::
 
@@ -146,9 +146,9 @@ Les navires de surface gardent le bruit rayonné de leur fiche (estimation de la
 
 | Grandeur | Valeur |
 |---|---|
-| Distance d'arrêt sur le point | 300 m (valeur de jeu) |
-| Hauteur de trempage | 30 m (valeur de jeu) |
-| Conditions de fonctionnement | hauteur ≤ 150 m, vitesse < 2,5 m/s (valeurs de jeu) |
+| Distance d'arrêt sur le point | 300 m (hypothèse STORM) |
+| Hauteur de trempage | 30 m (hypothèse STORM) |
+| Conditions de fonctionnement | hauteur ≤ 150 m, vitesse < 2,5 m/s (hypothèses STORM) |
 | Immersion de l'antenne | donnée de la base (au plus 150 m), sinon 50 m |
 
 **Réglage** : ordre manuel ; la fiche affiche « Sonar trempé : en immersion » ou « relevé ». La partie active suit le contrôle des émissions (« tout actif »).
@@ -161,7 +161,7 @@ Les **bouées acoustiques** ne sont pas modélisées comme capteurs (elles n'exi
 
 ### 3.3.7 Ce que les autres capteurs voient d'un sous-marin
 
-Un sous-marin à plus de 2 m d'immersion est un objet **sous-marin** : radars, optiques et infrarouge ne le voient pas, même au périscope ou au schnorchel. Seuls les sonars le détectent, avec une exception : à 20 m ou moins (mâts levés), un sous-marin **qui émet** (radar, radio) est entendu par les détecteurs de radar adverses (lot M30a).
+Un sous-marin à plus de 2 m d'immersion est un objet **sous-marin** : radars, optiques et infrarouge ne le voient pas, même au périscope ou au schnorchel. Seuls les sonars le détectent, avec une exception : à 20 m ou moins (mâts levés), un sous-marin **qui émet** (radar, radio) est entendu par les détecteurs de radar adverses.
 
 À l'inverse, un sous-marin à 20 m ou moins utilise ses radars, ses optiques et ses détecteurs de radar (mât levé, 2 m au-dessus de l'eau pour l'horizon). Plus profond, il ne garde que ses sonars : ni radar, ni détecteur de radar, ni radio.
 

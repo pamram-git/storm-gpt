@@ -188,7 +188,7 @@ The mention “hostile (no IFF reply)”, in the tooltip of a detected or classi
 
 ## 7.4 bis Neutrals
 
-A scenario may place **neutral** units (merchant ships, a neutral country's forces; point 26.33). They form a passive third side:
+A scenario may place **neutral** units (merchant ships, a neutral country's forces). They form a passive third side:
 
 - your sensors see them as any other contact (fog of war included); once **identified**, the contact takes the neutral frame (green square, NTDS or APP-6) and the mention "(neutral)" in the Contacts window; the map legend has a "Neutral" entry;
 - no unit, yours or the AI's, engages them on its own, whatever the rules of engagement (hypothesis: neutrals announce themselves by transponder and AIS); the AI ignores them;

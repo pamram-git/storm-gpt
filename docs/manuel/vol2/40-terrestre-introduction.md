@@ -27,7 +27,7 @@ Toutes les grandeurs physiques sont calculées en unités du système internatio
 On distingue trois origines pour les valeurs citées :
 
 - **donnée de la base** : une valeur publiée propre à un matériel (vitesse sur route, masse au combat, blindage d'une face, perforation d'une munition, portée d'un canon, type de télémètre…) ;
-- **valeur de jeu** : une règle commune choisie pour le jeu, faute de donnée publiée (par exemple, la part de la vitesse sur route conservée dans une forêt) ;
+- **hypothèse STORM** : une règle commune choisie pour la simulation, faute de donnée publiée (par exemple, la part de la vitesse sur route conservée dans une forêt) ;
 - **estimation** : une valeur calculée par un modèle à partir de données publiées (par exemple, le rayon dans lequel un obus de 155 mm met hors de combat un camion, tiré d'un modèle de souffle et d'éclats).
 
 ### 4.0.3 Comment lire les fiches
@@ -47,7 +47,7 @@ Chaque comportement est décrit par une fiche normalisée :
 Les lignes de journal citées proviennent de trois endroits :
 
 - le **Journal des engagements** (tirs directs et leur résultat, éclatements d'obus, pertes) ;
-- la fenêtre **Décisions de l'IA**, lisible en **mode Ares** (menu Affichage) pendant la partie, puis dans le **débriefing** ;
+- la fenêtre **Décisions de l'IA**, lisible en **mode Ares** (menu Affichage) pendant la simulation, puis dans le **débriefing** ;
 - la **fiche d'unité** (tâche en cours, itinéraire, blindage, tir direct) et la fenêtre **Raisonnement de l'unité**.
 
 ### 4.0.4 Le pas de temps des unités terrestres
@@ -83,7 +83,7 @@ Un bataillon met un quart d'heure à démarrer en délais réalistes. Donnez vos
 **IA** : les mêmes limites s'appliquent à l'IA.
 **Journal** : aucun.
 **Limites** :
-- l'unité de jeu est le **véhicule** (ou le système d'arme) ; il n'y a pas de fantassins débarqués, de groupes de combat à pied ni de transport de troupes : un véhicule de transport de troupes est un véhicule, son équipage compris, sans passagers ;
+- l'unité simulée est le **véhicule** (ou le système d'arme) ; il n'y a pas de fantassins débarqués, de groupes de combat à pied ni de transport de troupes : un véhicule de transport de troupes est un véhicule, son équipage compris, sans passagers ;
 - pas de moral, de fatigue, de suppression par le feu ni de cohésion des unités terrestres : un véhicule qui n'est pas touché se bat jusqu'au bout ;
 - pas de génie : pas de champs de mines terrestres, d'obstacles, de destructions, de franchissement par pont d'assaut ni de travaux de protection ;
 - pas de météo sur la mobilité : la pluie, la neige tombée ou le dégel ne changent pas la vitesse en tout-terrain (seule la classe « neige et glace » de l'occupation du sol compte) ;

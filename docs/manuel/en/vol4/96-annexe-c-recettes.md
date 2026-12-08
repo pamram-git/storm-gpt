@@ -2,7 +2,7 @@
 
 These recipes are short examples, ready to copy into a scenario file and then adapt. The first three are complete scenarios, which load as they are; the others are fragments to insert into an existing scenario, which must contain the units, bases and routes they cite. The coordinates are those of the Baltic theatre; change them for yours.
 
-## C.1 The smallest playable scenario
+## C.1 The smallest complete scenario
 
 An air duel: two Polish F-16s against two Russian Su-35Ss, for one hour, over the Gulf of Gdańsk. Each side has a base, a patrol and an objective; red is scripted: it carries out its mission.
 

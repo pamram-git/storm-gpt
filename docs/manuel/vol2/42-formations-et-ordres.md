@@ -26,7 +26,7 @@ Une formation se sélectionne d'un clic sur l'un de ses véhicules (menu context
 **Ce que fait l'unité** : la formation calcule **un seul itinéraire** depuis sa tête, pour le véhicule le plus contraignant : la plus faible vitesse sur route de ses membres, la plus forte masse (pour les ponts), et un train chenillé seulement si tous ses véhicules le sont.
 - S'il existe un itinéraire routier plus rapide que la ligne droite, les véhicules le suivent **en colonne** : le plus proche de la route démarre le premier, chacun des suivants démarre le temps de parcourir 50 m après le précédent, tous à la vitesse du plus lent.
 - Sinon, la formation avance **en ligne** en tout-terrain : chaque véhicule reçoit son propre point d'arrivée, à 100 m de son voisin, sur une ligne perpendiculaire à la direction de l'objectif et centrée sur lui.
-**Valeurs** : intervalle de colonne 50 m, intervalle de ligne 100 m (valeurs de jeu) ; vitesse du membre le plus lent, plafonnée par la vitesse demandée.
+**Valeurs** : intervalle de colonne 50 m, intervalle de ligne 100 m (hypothèses STORM) ; vitesse du membre le plus lent, plafonnée par la vitesse demandée.
 **Réglage** : ordre de formation ; choix « routes » / « tout-terrain » de la formation (un seul véhicule réglé « tout-terrain » fait passer toute la formation en ligne).
 **IA** : identique ; les missions terrestres de l'IA déplacent ses formations par ce même ordre.
 **Journal** : fiche d'unité de chaque véhicule, « sur route · {classe} » ou « en route · hors route ».
@@ -48,7 +48,7 @@ Un ordre de route ou d'arrêt donné à une formation met fin aux ordres d'attaq
 :::fiche Délai d'ordre par échelon
 **Déclenchement** : un ordre donné à une formation ou à un véhicule terrestre, avec les délais d'ordres « réalistes ».
 **Ce que fait l'unité** : l'ordre attend, en plus de sa transmission, le temps d'exécution de l'échelon, compté d'après le nombre de véhicules de la formation.
-**Valeurs** : véhicule isolé 1 min ; formation de 1 à 5 véhicules 2 min ; de 6 à 20, 5 min ; au-delà de 20, 15 min (valeurs de jeu).
+**Valeurs** : véhicule isolé 1 min ; formation de 1 à 5 véhicules 2 min ; de 6 à 20, 5 min ; au-delà de 20, 15 min (hypothèses STORM).
 **Réglage** : Options › Réalisme › Délais d'ordres.
 **IA** : identique ; l'IA subit les mêmes délais, et un brouillage cyber du commandement les allonge de 5 min (9.1).
 **Journal** : Raisonnement de l'unité, « {0} ordre(s) en attente : unité hors de portée de son réseau, transmis dès que la liaison revient. » quand la liaison manque.
@@ -102,7 +102,7 @@ Une mission terrestre se définit dans la fenêtre des missions, comme une missi
 :::fiche Mission de freinage
 **Déclenchement** : unités affectées à une mission de freinage (code DELAY), avec une zone avancée et un point de repli.
 **Ce que fait l'unité** : elles vont dans la zone avancée, armes libres. Dès que votre image tactique montre un contact terrestre confirmé à moins de 3 km de l'une d'elles, toutes se replient vers le point de repli, et y restent.
-**Valeurs** : déclenchement du repli à 3 km (valeur de jeu).
+**Valeurs** : déclenchement du repli à 3 km (hypothèse STORM).
 **Réglage** : fenêtre des missions.
 **IA** : la doctrine russe pousse un freinage à 10 km en avant de ses défenses (4.6).
 **Journal** : fiche d'unité, mission « freinage ».

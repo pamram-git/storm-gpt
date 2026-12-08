@@ -26,7 +26,7 @@ In the “Attack with…” menu of a contact, a weapon unable to target it rema
 
 A STORM missile flies according to an energy model: thrust during burn, then drag, stronger in dense air and during turns. This model is calibrated so the missile recovers its published range during a **reference shot**, unique to its family; fired under other conditions, it reaches further or shorter.
 
-| Family | Reference Shot (game values from database) |
+| Family | Reference Shot (STORM assumptions from database) |
 |---|---|
 | Air-to-Air Missile | head-on encounter at 10,000 m, shooter at 300 m/s, target at 10,000 m approaching at 300 m/s |
 | Surface-to-Air Missile | ground launch (10 m), stationary, pitch 1.2 rad (~69°), fixed target at 5,000 m |
@@ -35,7 +35,7 @@ A STORM missile flies according to an energy model: thrust during burn, then dra
 | Glide Bomb | released level at 250 m/s, at its max release altitude (database data) or, failing that, at 10,000 m |
 | Unpowered Guided Bomb | released level at its max release altitude and speed (database data) or, failing that, at 5,000 m and 300 m/s |
 
-When a cruise or anti-ship missile does not publish its flight altitudes, the database assigns a standard profile (game values): 50 m cruise for a strike missile, 15 m for anti-ship, followed by a terminal phase ≤10 m over the last 10 km.
+When a cruise or anti-ship missile does not publish its flight altitudes, the database assigns a standard profile (STORM assumptions): 50 m cruise for a strike missile, 15 m for anti-ship, followed by a terminal phase ≤10 m over the last 10 km.
 
 :::fiche Kinematic Range
 **Trigger**: whenever a unit considers self-firing a missile, glide bomb, or other munition with a flight model.
@@ -94,7 +94,7 @@ The published range always bounds automatic fire: even if the calculated kinemat
 | Wireless torpedo | published range × min(firing distance, 33%) |
 
 It never fires below minimum range.
-**Values**: default firing distance (game value): 85% vs aircraft (which can still evade), 90% vs ship, ground target, or submarine. Adjustable 30–100%.
+**Values**: default firing distance (STORM assumption): 85% vs aircraft (which can still evade), 90% vs ship, ground target, or submarine. Adjustable 30–100%.
 **Adjustment**: Doctrine & ROE window, “Weapon Employment” section, row “Firing Distance (% of range)” per target domain; scenario table `[[weapon_doctrine]]` (keys `side`, optional `unit`, `domain`, `rounds`, `range_pct`), unit setting overriding faction setting.
 **AI**: identical, same defaults.
 **Log**: Unit Reasoning window, e.g., “Free weapons: engages {0} contact(s) in range.”.
@@ -108,7 +108,7 @@ Two special cases follow their own rules:
 :::fiche Anti-Munition Defense
 **Trigger**: a ship or ground unit detects an incoming enemy munition targeting a surface or ground target.
 **What the unit does**: Engages the closest munition with a missile or cannon. Distance is measured in 3D (munitions altitude included).
-**Values**: firing limit at 90% of range (kinematic and published, as above), regardless of doctrine. vs ballistic missile: 40% of published range and 40% of kinematic range (game values), since long-range shots at targets falling at multiple km/s miss.
+**Values**: firing limit at 90% of range (kinematic and published, as above), regardless of doctrine. vs ballistic missile: 40% of published range and 40% of kinematic range (STORM assumptions), since long-range shots at targets falling at multiple km/s miss.
 **Adjustment**: automatic.
 **AI**: identical.
 **Log**: Engagement Log (unit fire, with targeted munition).
@@ -157,7 +157,7 @@ To extend air-to-air missile range, fire high and fast at an approaching target.
 | Thin dotted, same color | practical range of a direct-fire vehicle weapon when shorter than max | “{0}: fire {1}” |
 | Dashed | range of each active sensor type (radar, ESM, visual, IR, sonar) | “(5 m², 50 %)” for radar with reference range, “(max.)” otherwise |
 
-**Values**: weapon ranges are published ranges (database data); practical range is the longest distance a stationary crew automatically opens fire on a frontal tank with ≥15% hit probability (game value, see 4.3). Radar range is detection range for 5 m² target with 50% probability per sweep (see 5.1).
+**Values**: weapon ranges are published ranges (database data); practical range is the longest distance a stationary crew automatically opens fire on a frontal tank with ≥15% hit probability (STORM assumption, see 4.3). Radar range is detection range for 5 m² target with 50% probability per sweep (see 5.1).
 **Adjustment**:
 - “Ranges” toolbar button (“Selected unit sensor and weapon ranges”), or Display menu › “Ranges of selected unit”; choice persists across sessions;
 - Options › Display › “Displayed ranges”: “weapons & sensors” (default), “weapons”, or “sensors”.

@@ -874,6 +874,7 @@ async function startSim(map) {
   const ch = new tauri.core.Channel();
   ch.onmessage = (buf) => { SIM.latest = buf; };
   await tauri.core.invoke('sim_subscribe', { channel: ch });
+  startAlerts();
   // The picture goes once the first image of the world is on the map (6 s at most).
   { const t0 = performance.now(); const gone = () => { if (SIM.frame || performance.now() - t0 > 6000) LOADER.finish(); else setTimeout(gone, 150); }; gone(); }
   const tick = () => {
@@ -985,7 +986,9 @@ async function startSim(map) {
           const info = await tauri.core.invoke('sim_load', { name: sv.name });
           applyWorld(info);
           flash(t('save.loaded', sv.name));
-        } catch (e) { report('load', e); }
+          // Registry V0b: an older save without the base fingerprint is loaded with a warning.
+          if (info.warnings && info.warnings.length) window.alert(info.warnings.join('\n'));
+        } catch (e) { report('load', e); window.alert(String(e)); }
       };
       panel.appendChild(b);
     }
@@ -1003,6 +1006,7 @@ async function startSim(map) {
     const id = menuKey(e);
     if (id) { e.preventDefault(); e.stopPropagation(); doMenu(id); return; }
     if (e.key === 'Escape' && RULER.on) { toggleRuler(map); return; }
+    if (e.key === 'Escape' && SIGHT.on) { toggleSight(map); return; }
     if (e.key === 'Escape' && KBD.gotoMode) { KBD.gotoMode = false; map.getCanvas().style.cursor = ''; notice(t('kbd.goto_cancelled')); return; }
     if (e.key === 'Escape') select(map, null);
   }, true);
@@ -1017,6 +1021,7 @@ async function startSim(map) {
     if (FPED.id != null && fpClick(map, e)) return;
     // Lot P9.7: the ruler takes the clicks while it is on; « go to » sends the selection there.
     if (RULER.on) { rulerClick(map, e.lngLat); return; }
+    if (SIGHT.on) { sightClick(map, e); return; }
     if (KBD.gotoMode) { KBD.gotoMode = false; map.getCanvas().style.cursor = ''; moveSelection(e.lngLat); return; }
     if (RADIAL.swallow) { RADIAL.swallow = false; return; }
     const ctrl = e.originalEvent.ctrlKey || e.originalEvent.metaKey;
@@ -1098,7 +1103,8 @@ async function startSim(map) {
   map.boxZoom.disable();
   const canvas = map.getCanvasContainer();
   canvas.addEventListener('mousedown', (ev) => {
-    if (!ev.shiftKey || ev.button !== 0) return;
+    // The line-of-sight tool takes Shift + click for its viewshed.
+    if (!ev.shiftKey || ev.button !== 0 || SIGHT.on) return;
     ev.preventDefault(); ev.stopPropagation();
     map.dragPan.disable();
     const r = canvas.getBoundingClientRect(), p0 = [ev.clientX - r.left, ev.clientY - r.top];
@@ -2609,15 +2615,17 @@ const CREDITS = {
     ['World Ocean Atlas 2023', 'NOAA National Centers for Environmental Information', 'Public domain'],
     ['Marine Regions', 'Flanders Marine Institute (VLIZ)', 'CC BY 4.0'],
     ['Natural Earth', 'naturalearthdata.com', 'Public domain'],
-    ['CelesTrak GP element sets (orbits, lot P11.2)', 'CelesTrak (T. S. Kelso), from the 18th/19th Space Defense Squadron catalogue (space-track.org)', 'Public data, attribution'],
+    ['CelesTrak GP element sets (orbits)', 'CelesTrak (T. S. Kelso), from the 18th/19th Space Defense Squadron catalogue (space-track.org)', 'Public data, attribution'],
   ],
   soft: [
     ['MapLibre GL JS', 'MapLibre contributors', 'BSD-3-Clause'],
     ['milsymbol', 'Måns Beckman', 'MIT'],
     ['pmtiles', 'Protomaps', 'BSD-3-Clause'],
-    ['Preact, htm', 'Jason Miller and contributors', 'MIT'],
+    ['Preact', 'Jason Miller and contributors', 'MIT'],
+    ['htm', 'Jason Miller and contributors', 'Apache-2.0'],
     ['Tauri, tauri-plugin-window-state', 'Tauri Programme within the Commons Conservancy', 'MIT / Apache-2.0'],
-    ['Rust, bevy_ecs, rayon, libm, serde, rusqlite, Rhai, miniz_oxide', 'Rust project and crate authors', 'MIT / Apache-2.0'],
+    ['Rust, bevy_ecs, rayon, libm, serde, rusqlite, miniz_oxide', 'Rust project and crate authors', 'MIT / Apache-2.0 (most); a few crates under Zlib, BSD-3-Clause, ISC or Unicode-3.0'],
+    ['cssparser, cssparser-macros, selectors, dtoa-short, option-ext', 'Servo project and contributors; crate authors', 'MPL-2.0 (unmodified; source code on crates.io)'],
     ['SGP4 (orbit propagation)', 'D. Vallado, P. Crawford, R. Hujsak, T. S. Kelso, "Revisiting Spacetrack Report #3" (AIAA 2006-6753); port after python-sgp4 by Brandon Rhodes', 'Public reference code · MIT (python-sgp4)'],
   ],
   fonts: [
@@ -2727,7 +2735,9 @@ function rulerDraw(map) {
   } else map.getSource('ruler').setData(data);
 }
 function toggleRuler(map) {
-  RULER.on = !RULER.on; RULER.pts = []; RULER.cur = null;
+  RULER.on = !RULER.on;
+  if (RULER.on && SIGHT.on) toggleSight(map);
+  RULER.pts = []; RULER.cur = null;
   map.getCanvas().style.cursor = RULER.on ? 'crosshair' : '';
   try { rulerDraw(map); } catch { /* style not ready */ }
   notice(t(RULER.on ? 'ruler.on' : 'ruler.off'));
@@ -2735,6 +2745,142 @@ function toggleRuler(map) {
 function rulerClick(map, ll) { RULER.pts.push([ll.lng, ll.lat]); rulerDraw(map); }
 function rulerMove(map, ll) { RULER.cur = [ll.lng, ll.lat]; if (RULER.pts.length) rulerDraw(map); }
 function rulerUndo(map) { RULER.pts.pop(); rulerDraw(map); }
+
+// ---- Line of sight and viewshed (requirement F-13, key V) ---------------------------------------
+// Click an observer then a target: the line is drawn green when the target is seen, red from the
+// first obstruction when it is not, with the terrain profile in a small box. Right click (or
+// Shift + click) draws the area seen around the observer out to 10 km. With one unit selected,
+// that unit is the observer (eye height from its kind). Heights: 2 m eye and 2 m target by default.
+// The answer comes from the land data only: the simulation is not touched.
+const SIGHT = { on: false, obs: null, eye: 2, line: null, fan: null, busy: false, radius: 10000 };
+/** The observer given by the selection: one selected unit of the player, or null. */
+function sightUnit() {
+  const ids = ownSelection();
+  if (ids.length !== 1 || !SIM.frame) return null;
+  const u = SIM.frame.units.find((x) => x.id === ids[0]);
+  if (!u || !u.alive) return null;
+  const m = SIM.meta.get(u.id) || {};
+  // Same heights as the engine: vehicle sights 2.5 m, ship's lookout 15 m, aircraft at its altitude.
+  if (m.domain === 'Air') return { ll: [u.lon, u.lat], eye_msl: Math.max(0, u.alt), label: m.name };
+  const eye = m.domain === 'Surface' ? 15 : m.domain === 'Subsurface' ? 1 : 2.5;
+  return { ll: [u.lon, u.lat], eye, label: m.name };
+}
+function sightColours() {
+  const cs = getComputedStyle(document.body);
+  const v = (n, d) => (cs.getPropertyValue(n) || '').trim() || d;
+  return { seen: v('--ne', '#93ae84'), hidden: v('--ho', '#c9705f'), ink: v('--t2', '#c6c9cd'), glass: v('--glass', 'rgba(22,24,27,.9)') };
+}
+function sightDraw(map) {
+  const feats = [];
+  if (SIGHT.fan) for (const c of SIGHT.fan.cells) feats.push({ type: 'Feature', properties: { k: 'fan' }, geometry: { type: 'Polygon', coordinates: [[...c, c[0]]] } });
+  const L = SIGHT.line;
+  if (L) {
+    if (L.visible) feats.push({ type: 'Feature', properties: { k: 'seen' }, geometry: { type: 'LineString', coordinates: [L.a, L.b] } });
+    else {
+      const o = [L.block.lon, L.block.lat];
+      feats.push({ type: 'Feature', properties: { k: 'seen' }, geometry: { type: 'LineString', coordinates: [L.a, o] } });
+      feats.push({ type: 'Feature', properties: { k: 'hidden' }, geometry: { type: 'LineString', coordinates: [o, L.b] } });
+      feats.push({ type: 'Feature', properties: { k: 'block' }, geometry: { type: 'Point', coordinates: o } });
+    }
+    feats.push({ type: 'Feature', properties: { k: 'end' }, geometry: { type: 'Point', coordinates: L.b } });
+  }
+  if (SIGHT.obs) feats.push({ type: 'Feature', properties: { k: 'obs' }, geometry: { type: 'Point', coordinates: SIGHT.obs } });
+  const data = { type: 'FeatureCollection', features: feats };
+  const c = sightColours();
+  if (!map.getSource('sight')) {
+    map.addSource('sight', { type: 'geojson', data });
+    map.addLayer({ id: 'sight_fan', type: 'fill', source: 'sight', filter: ['==', ['get', 'k'], 'fan'], paint: { 'fill-color': c.seen, 'fill-opacity': 0.28, 'fill-antialias': false } });
+    map.addLayer({ id: 'sight_seen', type: 'line', source: 'sight', filter: ['==', ['get', 'k'], 'seen'], paint: { 'line-color': c.seen, 'line-width': 2.2 } });
+    map.addLayer({ id: 'sight_hidden', type: 'line', source: 'sight', filter: ['==', ['get', 'k'], 'hidden'], paint: { 'line-color': c.hidden, 'line-width': 2.2, 'line-dasharray': [3, 2] } });
+    map.addLayer({ id: 'sight_pt', type: 'circle', source: 'sight', filter: ['in', ['get', 'k'], ['literal', ['obs', 'end', 'block']]],
+      paint: { 'circle-radius': ['match', ['get', 'k'], 'block', 5, 3.5], 'circle-color': ['match', ['get', 'k'], 'block', c.hidden, 'obs', c.ink, c.seen], 'circle-stroke-color': '#000', 'circle-stroke-width': 1 } });
+  } else {
+    map.getSource('sight').setData(data);
+    map.setPaintProperty('sight_fan', 'fill-color', c.seen);
+    map.setPaintProperty('sight_seen', 'line-color', c.seen);
+    map.setPaintProperty('sight_hidden', 'line-color', c.hidden);
+  }
+  sightBox();
+}
+/** The profile box: verdict, distance, heights and the terrain profile against the line. */
+function sightBox() {
+  let box = document.getElementById('sightbox');
+  const L = SIGHT.line;
+  if (!SIGHT.on || (!L && !SIGHT.fan)) { if (box) box.hidden = true; return; }
+  if (!box) { box = document.createElement('div'); box.id = 'sightbox'; box.className = 'corners'; document.body.appendChild(box); }
+  box.hidden = false;
+  const c = sightColours();
+  const esc = (s) => String(s).replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+  let html = '';
+  if (L) {
+    const verdict = L.visible ? `<b style="color:${c.seen}">${esc(t('sight.visible'))}</b>` : `<b style="color:${c.hidden}">${esc(t('sight.masked'))}</b>`;
+    const why = L.block ? ` · ${esc(t(L.block.terrain ? 'sight.by_terrain' : 'sight.by_cover', fmtDist(L.block.d)))}` : '';
+    html += `<div>${verdict} · ${esc(fmtDistBoth(L.distance))}${why}</div>`;
+    html += `<small>${esc(t('sight.heights', fmtAlt(L.eye_alt), fmtAlt(L.target_alt)))}</small>`;
+    // Profile: ground and cover raised by the Earth's bulge, against the straight line.
+    const W = 320, H = 96, s = L.samples, n = s.length;
+    if (n > 1) {
+      let lo = Infinity, hi = -Infinity;
+      for (const p of s) { lo = Math.min(lo, p.ground + p.bulge, p.line); hi = Math.max(hi, p.top + p.bulge, p.line); }
+      if (hi - lo < 10) hi = lo + 10;
+      const pad = (hi - lo) * 0.08; lo -= pad; hi += pad;
+      const x = (d) => (d / L.distance) * W, y = (h) => H - ((h - lo) / (hi - lo)) * H;
+      const step = Math.max(1, Math.floor(n / 400));
+      const pts = (f) => { const a = []; for (let i = 0; i < n; i += step) a.push(`${x(s[i].d).toFixed(1)},${y(f(s[i])).toFixed(1)}`); a.push(`${x(s[n - 1].d).toFixed(1)},${y(f(s[n - 1])).toFixed(1)}`); return a.join(' '); };
+      const ground = `0,${H} ${pts((p) => p.ground + p.bulge)} ${W},${H}`;
+      const lineCol = L.visible ? c.seen : c.hidden;
+      let mark = '';
+      if (L.block) {
+        const p = s.reduce((b, q) => (Math.abs(q.d - L.block.d) < Math.abs(b.d - L.block.d) ? q : b), s[0]);
+        mark = `<circle cx="${x(p.d).toFixed(1)}" cy="${y(L.block.height + p.bulge).toFixed(1)}" r="3.5" fill="${c.hidden}" stroke="#000"/>`;
+      }
+      html += `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-label="${esc(t('sight.profile'))}">`
+        + `<polyline points="${pts((p) => p.top + p.bulge)}" fill="none" stroke="${c.ink}" stroke-opacity="0.45" stroke-width="1"/>`
+        + `<polygon points="${ground}" fill="${c.ink}" fill-opacity="0.22" stroke="${c.ink}" stroke-width="1"/>`
+        + `<line x1="0" y1="${y(L.eye_alt).toFixed(1)}" x2="${W}" y2="${y(L.target_alt).toFixed(1)}" stroke="${lineCol}" stroke-width="1.6"/>${mark}</svg>`;
+      html += `<small>${esc(t('sight.profile_legend'))}</small>`;
+    }
+  }
+  if (SIGHT.fan) html += `<div>${esc(t('sight.fan', fmtDist(SIGHT.fan.radius), Math.round(SIGHT.fan.seen_share * 100)))}</div>`;
+  if ((L && !L.land) || (SIGHT.fan && !SIGHT.fan.land)) html += `<small>${esc(t('sight.no_land'))}</small>`;
+  box.innerHTML = html;
+}
+function toggleSight(map) {
+  SIGHT.on = !SIGHT.on; SIGHT.obs = null; SIGHT.line = null; SIGHT.fan = null;
+  if (SIGHT.on && RULER.on) toggleRuler(map);
+  map.getCanvas().style.cursor = SIGHT.on ? 'crosshair' : '';
+  try { sightDraw(map); } catch { /* style not ready */ }
+  MENUBAR.check('act:sight', SIGHT.on);
+  notice(t(SIGHT.on ? 'sight.on' : 'sight.off'));
+}
+/** Observer heights for the commands: the selected unit's, else the default eye. */
+function sightEye(u) { return u ? (u.eye_msl != null ? { eyeMsl: u.eye_msl } : { eye: u.eye }) : { eye: SIGHT.eye }; }
+function sightClick(map, e) {
+  const ll = [e.lngLat.lng, e.lngLat.lat];
+  if (e.originalEvent && e.originalEvent.shiftKey) { sightFan(map, ll); return; }
+  const u = sightUnit();
+  if (!u && (!SIGHT.obs || SIGHT.line)) { SIGHT.obs = ll; SIGHT.line = null; sightDraw(map); notice(t('sight.pick_target')); return; }
+  const a = u ? u.ll : SIGHT.obs;
+  SIGHT.obs = a;
+  if (SIGHT.busy) return;
+  SIGHT.busy = true;
+  tauri.core.invoke('sight_line', { lat1: a[1], lon1: a[0], lat2: ll[1], lon2: ll[0], target: 2, ...sightEye(u) })
+    .then((r) => { SIGHT.line = { ...r, a, b: ll }; sightDraw(map); })
+    .catch((err) => report('sight', err))
+    .finally(() => { SIGHT.busy = false; });
+}
+function sightFan(map, ll) {
+  const u = sightUnit();
+  const o = u ? u.ll : ll;
+  SIGHT.obs = o;
+  if (SIGHT.busy) return;
+  SIGHT.busy = true;
+  notice(t('sight.computing'));
+  tauri.core.invoke('sight_fan', { lat: o[1], lon: o[0], radius: SIGHT.radius, rays: 360, target: 2, ...sightEye(u) })
+    .then((r) => { SIGHT.fan = r; sightDraw(map); notice(''); })
+    .catch((err) => report('sight', err))
+    .finally(() => { SIGHT.busy = false; });
+}
 
 // ---- Keyboard actions (lot P9.7): orders and map actions behind the keys of the wargame set ----
 const KBD = { mouse: null, track: false, labels: true, roeAll: false, gotoMode: false, unitIdx: -1 };
@@ -2807,6 +2953,7 @@ function kbdAction(id) {
     case 'act:zoom_in': map.zoomIn({ duration: 200 }); return true;
     case 'act:zoom_out': map.zoomOut({ duration: 200 }); return true;
     case 'act:ruler': toggleRuler(map); return true;
+    case 'act:sight': toggleSight(map); return true;
     default: return false;
   }
 }
@@ -3003,6 +3150,28 @@ function terrainHtml(ti, ll) {
 }
 
 // ---- Orders menu, groups, similar units (lot P9.3) ----------------------------------------------
+
+/** Registry V0b: messages of the engine thread for the player (terrain fault, automatic save,
+ * engine stop), read every two seconds; the automatic save period is passed on with them. */
+function startAlerts() {
+  // The automatic save period of the options (registry V0b, 15 simulated minutes by default).
+  let sent = null;
+  const period = () => {
+    const m = Math.max(0, Math.round(Number(OPTS.read('autosave', '15')) || 0));
+    if (m !== sent) tauri.core.invoke('sim_autosave', { minutes: m }).then(() => { sent = m; }).catch((e) => report('autosave', e));
+  };
+  period();
+  setInterval(() => {
+    period();
+    tauri.core.invoke('sim_alerts').then((list) => {
+      for (const a of list) {
+        notice(a.text);
+        if (a.kind !== 'autosave') report(a.kind, a.text);
+        if (a.kind === 'engine') window.alert(a.text);
+      }
+    }).catch(() => {});
+  }, 2000);
+}
 
 /** Short message in the time bar for a few seconds. */
 function notice(text) {
@@ -4038,6 +4207,7 @@ function startOcean(map) {
     e.preventDefault();
     if (FPED.id != null && fpContext(map, e)) return;
     if (RULER.on) { rulerUndo(map); return; }
+    if (SIGHT.on) { sightFan(map, [e.lngLat.lng, e.lngLat.lat]); return; }
     // Lot P9.3: on a contact or one of the player's units, the orders menu; elsewhere the water
     // or ground under the cursor, as before.
     if (contextMenu(map, e)) return;

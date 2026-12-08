@@ -13,8 +13,8 @@ Each target carries, for each of the four aspects (front, side, rear, top), four
 |---|---|---|---|
 | Equipment of the rebuilt database | height ÷ 2 minutes of arc (Johnson criterion: one cycle resolved across the critical dimension, at normal visual acuity) | a quarter of detection | estimate |
 | Land vehicle | 600 m per size class | 30 % of detection | estimate |
-| Aircraft without data | 7 km front and rear, 14 km side, 18 km top | 3 / 7 / 3 / 9 km | game value |
-| Ship without data | 15 km front and rear, 25 km side, 30 km top | 6 / 10 / 6 / 11 km | game value |
+| Aircraft without data | 7 km front and rear, 14 km side, 18 km top | 3 / 7 / 3 / 9 km | STORM assumption |
+| Ship without data | 15 km front and rear, 25 km side, 30 km top | 6 / 10 / 6 / 11 km | STORM assumption |
 
 Example of the Johnson criterion: a helicopter 4.5 m high is detectable with the naked eye at about 7.7 km, classified at about 2 km; a ship 30 m high, at about 50 km (but the horizon intervenes well before, 5.1.4). Land vehicles with a combat card take the size class rule (next line) instead of the Johnson criterion.
 
@@ -98,7 +98,7 @@ When the lit range and the visibility are equal, the range is 84 % of each.
 :::fiche Visibility and cloud
 **Trigger**: at each optical look.
 **What the unit does**: the range is reduced by the visibility at the middle of the path; detection is impossible through a thick layer.
-**Values**: clear air 40 km (game value); ×1.5 for infrared outside precipitation (game value); thick layer: cover ≥ 75 % (game value).
+**Values**: clear air 40 km (STORM assumption); ×1.5 for infrared outside precipitation (STORM assumption); thick layer: cover ≥ 75 % (STORM assumption).
 **Setting**: scenario weather (zones, stages); consult the map's “Cloud and fog” layer.
 **AI**: identical.
 **Log**: none.
@@ -153,7 +153,7 @@ Some resulting range factors:
 :::fiche Signature of ground targets
 **Trigger**: at each optical or thermal look at a land vehicle.
 **What the unit does**: the ranges are multiplied by a signature factor: ×1.5 if the target is moving (more than 1 m/s); ×0.6 if it is stationary under trees or among buildings; ×2 if it has fired in the last 10 seconds (cumulative).
-**Values**: game values above; for thermal cameras, the engine heat factor is added.
+**Values**: STORM assumptions above; for thermal cameras, the engine heat factor is added.
 **Setting**: through your orders: stop your vehicles in woods, limit unnecessary firing, use smoke (a screen of 60 m radius for 2 min, which cuts the view of all ground units, thermal included).
 **AI**: identical.
 **Log**: none.

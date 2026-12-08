@@ -27,7 +27,7 @@ All physical quantities are computed in International System units (metres, seco
 Three origins are distinguished for the values quoted:
 
 - **database value**: a published value specific to an equipment item (road speed, combat mass, armour of a face, penetration of a round, range of a gun, type of rangefinder…);
-- **game value**: a common rule chosen for the simulation, for lack of a published figure (for example, the share of road speed kept in a forest);
+- **STORM assumption**: a common rule chosen for the simulation, for lack of a published figure (for example, the share of road speed kept in a forest);
 - **estimate**: a value computed by a model from published data (for example, the radius within which a 155 mm shell puts a truck out of action, drawn from a blast and fragmentation model).
 
 ### 4.0.3 How to read the cards

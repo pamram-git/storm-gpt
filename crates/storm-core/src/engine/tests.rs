@@ -170,6 +170,42 @@ fn replay_key_frames_allow_seeking() {
 }
 
 #[test]
+fn saves_record_the_equipment_base() {
+    use crate::engine::save::base_fingerprint;
+    let snap = world(3, 1).snapshot();
+    let id = base_fingerprint(b"some compiled base");
+    assert_ne!(id, base_fingerprint(b"another compiled base"));
+    let bytes = snap.to_bytes_for(id);
+    assert_eq!(Snapshot::base_of(&bytes).unwrap(), Some(id));
+    assert_eq!(Snapshot::from_bytes(&bytes).unwrap(), snap);
+    assert_eq!(Snapshot::base_of(&snap.to_bytes()).unwrap(), None);
+    // A format 52 save (no fingerprint in the header) is still read, without a base.
+    let raw = lz4_flex::decompress_size_prepended(&bytes[20..]).unwrap();
+    let mut old = bytes[..8].to_vec();
+    old.extend_from_slice(&52u32.to_le_bytes());
+    old.extend_from_slice(&lz4_flex::compress_prepend_size(&raw));
+    assert_eq!(Snapshot::base_of(&old).unwrap(), None);
+    assert_eq!(Snapshot::from_bytes(&old).unwrap(), snap);
+    // A format 53 header cut short is refused cleanly.
+    assert!(matches!(Snapshot::from_bytes(&bytes[..16]), Err(SaveError::Corrupt(_))));
+}
+
+#[test]
+fn an_oversized_image_size_is_refused_before_allocating() {
+    let mut b = world(3, 1).snapshot().to_bytes();
+    // The lz4 block starts with the announced image size (u32): claim 4 GiB - 1.
+    b[20..24].copy_from_slice(&u32::MAX.to_le_bytes());
+    match Snapshot::from_bytes(&b) {
+        Err(SaveError::Corrupt(m)) => assert!(m.contains("announced image"), "{m}"),
+        r => panic!("{r:?}"),
+    }
+    // Just above the bound, same answer; the real size is accepted.
+    b[20..24].copy_from_slice(&((crate::engine::save::MAX_IMAGE + 1) as u32).to_le_bytes());
+    assert!(matches!(Snapshot::from_bytes(&b), Err(SaveError::Corrupt(_))));
+    assert!(Snapshot::from_bytes(&b[..22]).is_err());
+}
+
+#[test]
 fn invalid_saves_are_refused_cleanly() {
     assert_eq!(Snapshot::from_bytes(b"hello world, not a save").unwrap_err(), SaveError::NotASave);
     let mut b = world(3, 1).snapshot().to_bytes();
@@ -459,6 +495,35 @@ fn hills_and_forests_hide_low_targets() {
     e.run_until(Tick(100 * 20));
     let p = e.picture(0);
     assert!(p.track_of(UnitId(2)).is_none() && p.track_of(UnitId(3)).is_some(), "{p:?}");
+}
+
+#[test]
+fn an_aircraft_keeps_its_minimum_safe_height_over_the_relief() {
+    // Registry 27.6: a 400 m plateau north of 55.05° N, sea elsewhere (west of 19.5° E too).
+    struct Plateau;
+    impl crate::ground::Land for Plateau {
+        fn elevation(&self, lat: f64, lon: f64) -> f64 { if lat > 55.05 * DEG && lon > 19.5 * DEG { 400.0 } else { 0.0 } }
+        fn cover(&self, _lat: f64, _lon: f64) -> crate::ground::Cover { crate::ground::Cover::Grass }
+    }
+    let mut e = Engine::new(4);
+    e.set_land(std::sync::Arc::new(Plateau));
+    let f = e.add_air_model(crate::flight::test_fighter());
+    let a = |id: u32, lon: f64| UnitSpec { id: UnitId(id), side: 0, platform: 0, lat: 55.0 * DEG, lon: lon * DEG, alt: 200.0, hdg: 0.0,
+        max_speed: 340.0, motion: Motion::Air(f), spd: 200.0, fuel: 3000.0, home: None };
+    e.spawn(a(1, 20.0)).unwrap(); // over the plateau after 5.5 km
+    e.spawn(a(2, 19.0)).unwrap(); // over the sea all the way
+    for (id, lon) in [(1, 20.0), (2, 19.0)] { e.schedule(Tick(0), Command::Goto { unit: UnitId(id), lat: 55.5 * DEG, lon: lon * DEG, speed: 200.0 }); }
+    let mut lowest = f64::INFINITY;
+    for s in 1..=180 {
+        e.run_until(Tick(100 * s));
+        let u = e.unit(UnitId(1)).unwrap();
+        if u.lat > 55.1 * DEG { lowest = lowest.min(u.alt - 400.0); }
+    }
+    assert!(lowest > 0.0, "never below the plateau: {lowest}");
+    let u = e.unit(UnitId(1)).unwrap();
+    assert!((u.alt - 550.0).abs() < 20.0, "150 m over the plateau: {}", u.alt);
+    let w = e.unit(UnitId(2)).unwrap();
+    assert!((w.alt - 200.0).abs() < 5.0, "no floor over the sea: {}", w.alt);
 }
 
 struct Profile(Vec<(f64, f64)>);
@@ -3203,6 +3268,32 @@ fn aircraft_on_the_deck_are_lost_with_their_carrier_and_those_aloft_go_elsewhere
 }
 
 #[test]
+fn catapults_set_the_launch_rate_and_a_ski_jump_its_own() {
+    // Registry 27.6: one catapult launches every 60 s, two every 30 s; without catapult (ski-jump)
+    // one rolling take-off a minute, with a limited take-off mass.
+    let s = |catapults| decks::DeckSpec { catapults, launch_interval: 30.0, aircraft_max: 40 };
+    assert_eq!((s(2).launch_interval_s(), s(1).launch_interval_s(), s(4).launch_interval_s()), (30.0, 60.0, 30.0));
+    assert!(s(0).ski_jump() && s(0).launch_interval_s() == decks::SKI_JUMP_S && !s(1).ski_jump());
+    let m = crate::flight::test_fighter();
+    let cap = decks::ski_jump_fuel(&m);
+    assert!(cap < m.fuel_max && (m.mass(cap) - decks::SKI_JUMP_MASS_SHARE * m.mass(m.fuel_max)).abs() < 1e-6, "{cap}");
+    for (catapults, gap, full) in [(1, 60, true), (0, 60, false)] {
+        let mut e = carrier(2);
+        e.world.resource_mut::<decks::Decks>().decks.get_mut(&UnitId(1)).unwrap().spec.catapults = catapults;
+        for i in 0..2 { e.schedule(Tick(100), Command::Goto { unit: UnitId(10 + i), lat: 45.3 * DEG, lon: 5.0 * DEG, speed: 250.0 }); }
+        let mut off: BTreeMap<u32, (u64, f64)> = BTreeMap::new();
+        while e.tick() < Tick(100 * 200) {
+            e.step();
+            for i in 0..2 { let u = e.unit(UnitId(10 + i)).unwrap(); if !matches!(u.task, Task::Grounded { .. }) { off.entry(i).or_insert((e.tick().0, u.fuel)); } }
+        }
+        assert_eq!(off.len(), 2, "{catapults}: {off:?}");
+        assert!(off[&1].0 - off[&0].0 >= 100 * gap - 10, "{catapults}: {off:?}");
+        // Off the deck with full tanks after a catapult launch, with less from a ski-jump.
+        assert_eq!(off[&0].1 > cap + 1.0, full, "{catapults}: {off:?}");
+    }
+}
+
+#[test]
 fn helicopters_leave_the_deck_without_waiting_for_the_catapults() {
     let mut e = carrier(0);
     let mut helo = crate::flight::test_fighter();
@@ -3685,7 +3776,7 @@ fn published_sensor_places_override_the_rule() {
     e.run_until(Tick(250));
     let snap = e.snapshot();
     let bytes = snap.to_bytes();
-    let mut raw = lz4_flex::decompress_size_prepended(&bytes[12..]).unwrap();
+    let mut raw = lz4_flex::decompress_size_prepended(&bytes[20..]).unwrap();
     let mut tail = bincode::serialize(&damage::SensorPlaces::default()).unwrap();
     tail.extend(bincode::serialize(&super::missions::ObjectiveHolds::default()).unwrap());
     tail.extend(bincode::serialize(&super::emplace::Emplacement::default()).unwrap());

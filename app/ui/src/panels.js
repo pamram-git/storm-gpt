@@ -1426,7 +1426,7 @@ const OPT_KEYS = ['view:ares', 'time:play', 'time:faster', 'time:slower', 'game:
   // Lot P9.7: orders and map actions.
   'act:attack', 'act:attack_with', 'act:card_weapons', 'act:card_mounts', 'act:card_sensors', 'act:card_state', 'act:oob_contacts',
   'act:roe_hold', 'act:roe_hold_all', 'act:cancel_attack', 'act:cancel_attack_all', 'act:stop', 'act:stop_all', 'act:leave_mission',
-  'act:goto', 'act:track', 'act:next_unit', 'act:prev_unit', 'act:labels', 'act:zoom_in', 'act:zoom_out', 'act:ruler',
+  'act:goto', 'act:track', 'act:next_unit', 'act:prev_unit', 'act:labels', 'act:zoom_in', 'act:zoom_out', 'act:ruler', 'act:sight',
   'view:map_theme_next', 'view:map_theme_prev', 'view:ui_theme_next', 'view:ui_theme_prev'];
 function Options() {
   const [, bump] = useState(0);
@@ -1487,6 +1487,7 @@ function Options() {
     })()}
     <div class="lab sect">${t('opt.end')}</div>
     ${row('opt.maxhours', html`<input type="number" min="0" max="2000" step="12" value=${OPTS.read('maxhours', '96')} onChange=${(e) => { const n = Math.max(0, Math.round(Number(e.target.value) || 0)); OPTS.write('maxhours', String(n)); redraw(); }} /><b class="num">h</b>`, t('opt.maxhours_note'))}
+    ${row('opt.autosave', html`<input type="number" min="0" max="1440" step="5" value=${OPTS.read('autosave', '15')} onChange=${(e) => { const n = Math.min(1440, Math.max(0, Math.round(Number(e.target.value) || 0))); OPTS.write('autosave', String(n)); redraw(); }} /><b class="num">min</b>`, t('opt.autosave_note'))}
     <div class="lab sect">${t('opt.units')}</div>
     ${row('opt.units_sys', seg('units', 'mixed', [['mixed', 'opt.units_mixed'], ['metric', 'opt.units_metric'], ['nautical', 'opt.units_nautical'], ['imperial', 'opt.units_imperial']]), sample)}
     ${row('opt.time', seg('time', 'zulu', [['zulu', 'opt.time_zulu'], ['local', 'opt.time_local']]), t('opt.time_note'))}
@@ -2816,7 +2817,7 @@ function DbSheet() {
 function Help() {
   const [text, setText] = useState(null);
   useEffect(() => {
-    const load = () => invoke('help_text', { topic: OPTS.read('helptopic', 'scenarios') }).then(setText).catch((e) => setText(`# ${t('ui.error')}\n\n${e}`));
+    const load = () => invoke('help_text', { topic: OPTS.read('helptopic', 'scenarios'), lang: I18N.lang }).then(setText).catch((e) => setText(`# ${t('ui.error')}\n\n${e}`));
     load();
     // Another help page asked from the menus while the window is open (lot P11.3 bis).
     const f = (e) => { if (e.key === 'storm.helptopic') load(); };
@@ -3237,6 +3238,13 @@ async function refreshCard() {
         + `<small class="${gc}">${Math.round(100 * f)} %${b > 0 ? ` · bingo ${qty(u.bingo)}` : ''}</small></div>`;
     }
     if (u.battery_max > 0) row(t('card.battery'), `${Math.round(100 * u.battery / u.battery_max)} % · ${fmtEnergy(u.battery, u.battery_max, false)} / ${fmtEnergy(u.battery_max)}`);
+    // Registry 27.9: air-independent reserve of a conventional submarine, and what it still lasts
+    // at the plant's top speed.
+    if (u.aip_max > 0) {
+      const days = (u.aip_left || 0) / 86400;
+      const left = days >= 1 ? t('card.aip_days', fmtNum(days, 1)) : t('card.aip_hours', fmtNum((u.aip_left || 0) / 3600, 1));
+      row(t('card.aip'), `${Math.round(100 * Math.max(0, u.aip) / u.aip_max)} % · ${fmtEnergy(Math.max(0, u.aip), u.aip_max, false)} / ${fmtEnergy(u.aip_max)} · ${t('card.aip_left', left, fmtSpd(u.aip_speed))}`);
+    }
     // Lots M11-M12: fuel cargo, dipping sonar, minelaying.
     if (u.cargo_t != null) row(t('card.cargo'), `${n0(u.cargo_t)} t`);
     if (u.stores != null) row(t('card.stores'), t('card.stores_n', u.stores));

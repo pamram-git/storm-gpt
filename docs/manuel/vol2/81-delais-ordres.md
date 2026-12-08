@@ -53,7 +53,7 @@ Pour un ordre à une formation, le délai de transmission est celui du premier v
 :::fiche Délai d'un ordre
 **Déclenchement** : tout ordre à une unité ou à une formation d'un camp relié, avec un réglage autre que « aucun ».
 **Ce que fait l'unité** : elle exécute l'ordre quand il lui parvient : délai de transmission, plus le temps de l'échelon en réglage « réalistes », plus les délais cyber (8.1.5).
-**Valeurs** : voir les tableaux ci-dessus (valeurs de jeu pour les temps d'échelon).
+**Valeurs** : voir les tableaux ci-dessus (hypothèses STORM pour les temps d'échelon).
 **Réglage** : Options › Réalisme › « Délais d'ordres » ; clé `delays` de la table `[[command]]` du scénario (`none`, `simplified`, `realistic`), avec le poste de commandement du camp (clé `post`).
 **IA** : identique : les ordres de l'IA subissent les mêmes délais.
 **Journal** : la fiche d'unité indique « ordre envoyé : appliqué à la reprise du temps si la simulation est en pause » ; l'ordre est journalisé quand il est appliqué.

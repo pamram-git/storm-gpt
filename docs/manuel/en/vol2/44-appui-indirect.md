@@ -24,7 +24,7 @@ Indirect fire is initiated in three ways:
 :::fiche Automatic indirect fire
 **Trigger**: every second, a unit with an indirect fire weapon, under weapons free against land (or with an attack order), and a confirmed land contact within its range.
 **What the unit does**: it fires if the contact is beyond its minimum range, within its firing sectors, and within a share of its maximum range (90 % by default). An **unguided** weapon fires a **salvo of 6 rounds** per contact; a guided weapon fires the number of rounds per target of the weapon employment doctrine (1 against land by default). Rounds already in flight or ordered by the side against the same contact are deducted.
-**Values**: salvo of 6 rounds, 90 % of range by default (game values).
+**Values**: salvo of 6 rounds, 90 % of range by default (STORM assumptions).
 **Setting**: rules of engagement against land; weapon employment doctrine (rounds per target from 1 to 8, firing distance from 30 to 100 % of range), by side or by unit, in the Doctrine and ROE window.
 **AI**: identical; the AI also conducts its artillery with attack orders (4.6.5).
 **Log**: Engagement log, departure of rounds; “{0} → {1}: {2} (burst at {3} m)” on arrival.
@@ -34,7 +34,7 @@ Indirect fire is initiated in three ways:
 :::fiche Fire mission and damage assessment
 **Trigger**: **unguided** fire from a side at the same enemy unit.
 **What the unit does**: the side fires at most **18 rounds** (three salvoes) at the same enemy unit in 5 min; then the pieces wait for the damage assessment, until the oldest of these rounds leaves the 5 min window. A destroyed enemy unit receives no more shells: the observer reports it. Two contacts of the same unit share the same mission.
-**Values**: 18 rounds in 300 s per side and per enemy unit (game values).
+**Values**: 18 rounds in 300 s per side and per enemy unit (STORM assumptions).
 **Setting**: automatic.
 **AI**: identical.
 **Log**: none of its own; departures and bursts appear in the Engagement log.
@@ -99,7 +99,7 @@ A **weapon-locating radar** (counter-battery radar) switched on sees shells, roc
 :::fiche Launch point of a ballistic missile
 **Trigger**: a ballistic missile (of the Iskander, ATACMS type) is fired while your side has an early warning satellite above the horizon of the launch point (space active).
 **What the unit does**: 30 s after launch, your side is alerted; the launch point becomes a **contact** of your picture, located with an error of about 2 km, which you can strike.
-**Values**: alert 30 s after launch; error of 1 km per axis (about 2 km at two standard deviations) (game values).
+**Values**: alert 30 s after launch; error of 1 km per axis (about 2 km at two standard deviations) (STORM assumptions).
 **Setting**: Options › Realism › Space; automatic stop “Ballistic launch detected”.
 **AI**: the AI strikes this point with its nearest free land unit that can reach it (4.6.5).
 **Log**: “Early warning: ballistic missile launch, contact {0}”.
@@ -109,7 +109,7 @@ A **weapon-locating radar** (counter-battery radar) switched on sees shells, roc
 :::fiche Setting up and "shoot and scoot"
 **Trigger**: any field artillery piece or rocket launcher (indirect-fire weapon reaching 100 km at most); "Shoot and scoot" option of the side or the unit.
 **What the unit does**: it does not fire on the move. After any move it sets up before firing: a salvo ordered meanwhile waits. A piece that has not moved since the start is set up. With "shoot and scoot", as soon as a fire mission is over (no salvo under way), or 2 min after its first round, the battery leaves its position for another 0.5 to 2 km away, in a direction turned away from its target, then sets up again. The enemy counter-battery radar locates it a few seconds after its first round (4.4.5): gone before the counter-fire arrives, it is no longer there.
-**Values**: setting up 1 min (self-propelled), 30 s (rocket launcher), 3 min planned for towed guns (not simulated yet); displacement 0.5 to 2 km; at most 2 min of fire from one position (game values). A rocket launcher is recognised by its launcher holding several rounds ready.
+**Values**: setting up 1 min (self-propelled), 30 s (rocket launcher), 3 min for towed guns (not simulated); displacement 0.5 to 2 km; at most 2 min of fire from one position (STORM assumptions). A rocket launcher is recognised by its launcher holding several rounds ready.
 **Setting**: Doctrine window › Artillery (side); unit card › Artillery (unit: inherit, on, off). Off by default.
 **AI**: the NATO doctrine switches "shoot and scoot" on, the Russian doctrine does not (massed fires from positions held).
 **Log**: "Battery {0}: shoot and scoot, moves to a new position ({1} km) after {2} s of fire."
@@ -125,5 +125,5 @@ A **weapon-locating radar** (counter-battery radar) switched on sees shells, roc
 - No separate infantry mortars nor scheduled harassing or interdiction fire; no fire plan.
 - No forward observer nor adjustment of fire: each salvo is fired at the position the tactical picture gives the contact.
 - No special munitions (smoke, illumination, submunitions, mines, top-attack guided anti-tank munitions in indirect fire).
-- Towed guns are not simulated: their setting-up time (3 min) is planned but not used yet.
+- Towed guns are not simulated: their setting-up time (3 min) is in the model but not used.
 - Automatic indirect fire respects the authorised escalation level when geopolitics is active (9.0); an attack order does not.

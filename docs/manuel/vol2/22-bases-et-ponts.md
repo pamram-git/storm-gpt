@@ -11,7 +11,7 @@ Chaque aéronef a une **base de rattachement** : une base aérienne fixée par l
 
 | Grandeur | Valeur |
 |---|---|
-| Durée de remise en œuvre | 45 min (valeur de jeu) |
+| Durée de remise en œuvre | 45 min (hypothèse STORM) |
 | Décollage | l'avion apparaît 300 m au-dessus de sa base, à sa vitesse d'attente, réservoirs pleins |
 | Avion au sol affecté à une mission | prêt dans 15 min au plus (alerte) |
 
@@ -59,7 +59,7 @@ Les installations d'une base peuvent être mises **hors service** par des coups 
 | Emplacement | Capacité | Effet d'une attaque |
 |---|---|---|
 | Abri durci | 1 avion | abri détruit : avion détruit ; abri hors service : avion endommagé, gardé au sol jusqu'à la réparation de l'abri |
-| Hangar | 4 avions (valeur de jeu) | idem pour tous les avions qu'il abrite |
+| Hangar | 4 avions (hypothèse STORM) | idem pour tous les avions qu'il abrite |
 | Parking | illimité | exposé à chaque explosion proche (souffle et éclats contre une cible légère) : détruit, ou endommagé et gardé au sol 6 h |
 
 **Réglage** : automatique ; le scénario place les abris et les hangars.
@@ -118,7 +118,7 @@ Un navire doté d'un pont d'envol sert de base mobile : la base de rattachement 
 |---|---|
 | Entrée dans le circuit | 10 km |
 | Distance de récupération | 3 km |
-| Intervalle entre deux appontages | 45 s (valeur de jeu, cadence de l'US Navy) |
+| Intervalle entre deux appontages | 45 s (hypothèse STORM, cadence de l'US Navy) |
 
 **Réglage** : automatique.
 **IA** : identique.
@@ -145,7 +145,7 @@ Un navire doté d'un pont d'envol sert de base mobile : la base de rattachement 
 :::fiche Pont hors service
 **Déclenchement** : navire coulé, mis hors service, ou ayant perdu la moitié de ses points de dégâts.
 **Ce que fait l'unité** : rien ne décolle. Les avions en vol rejoignent un autre pont de leur camp qui a de la place, sinon se déroutent vers la piste terrestre en service la plus proche, sinon tournent au-dessus du navire jusqu'à la panne sèche. Les avions sur le pont d'un navire qui coule sont perdus avec lui. Un avion posé sur une piste terrestre appartient désormais à cette base.
-**Valeurs** : 50 % des points de dégâts (valeur de jeu).
+**Valeurs** : 50 % des points de dégâts (hypothèse STORM).
 **Réglage** : automatique.
 **IA** : identique.
 **Journal** : « {0} coule », puis « {0} est détruit » pour les avions à bord.

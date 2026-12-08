@@ -37,8 +37,8 @@ A pursuit at full speed therefore costs three times more fuel per nautical mile 
 |---|---|---|
 | Rate at the reference speed | the one that holds the published range | database value |
 | Rate at other speeds | cube law of speed, interpolated between 4 points | estimate |
-| Rate when stopped | 20 % of the first row | game value |
-| Alert threshold “fuel at threshold” | 20 % of the reserve | game value |
+| Rate when stopped | 20 % of the first row | STORM assumption |
+| Alert threshold “fuel at threshold” | 20 % of the reserve | STORM assumption |
 
 **Setting**: no setting of its own; you act through the ordered speed (unit card, “Speed” slider, or “Conduct” radial menu: ¼, ½, ¾, max). The “fuel at threshold” automatic stop of time is set in Options (Automatic stops).
 **AI**: the AI sends a surface ship below 40 % fuel to replenish at sea (3.6, 3.7).
@@ -84,7 +84,7 @@ This loss applies to surface ships and to submarines at less than 20 m depth (su
 :::fiche Speed loss in heavy seas
 **Trigger**: automatic, sea state at the unit's position above the threshold of its hull.
 **What the unit does**: its maximum speed is reduced; a higher ordered speed is capped without a message.
-**Values**: threshold 3 + length/50; −15 % per degree beyond; floor 30 % (game values). Length: database value (50 m if the database does not give it).
+**Values**: threshold 3 + length/50; −15 % per degree beyond; floor 30 % (STORM assumptions). Length: database value (50 m if the database does not give it).
 **Setting**: automatic. The scenario weather (wind) sets the sea state.
 **AI**: suffered in the same way; the AI does not take the sea into account in its plans.
 **Log**: no line.
@@ -104,7 +104,7 @@ A movement order (“Go here”, “Stop”, patrol, return) ends whatever the u
 :::fiche Torpedo evasion
 **Trigger**: an enemy torpedo guided onto the unit (surface ship or submarine) is less than 6 km away. Tested once per second.
 **What the unit does**: it heads at full speed for a point 10 km away on the side opposite the torpedo. Its acoustic decoys, if it has any, are released automatically and separately. Each torpedo triggers the evasion only once.
-**Values**: alert distance 6 km; escape run 10 km (game values).
+**Values**: alert distance 6 km; escape run 10 km (STORM assumptions).
 **Setting**: side reflexes. The unit card shows “Reflexes: on (missile and torpedo evasion, home when out of rounds, smoke)” or “off for the side”.
 **AI**: same rules for AI units.
 **Log**: the release of a decoy appears in the form “{0} releases an acoustic decoy”. The escape itself is not logged.

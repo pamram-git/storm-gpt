@@ -11,7 +11,7 @@ Seuls les **missiles balistiques** sont vus : les armes que la base classe comme
 :::fiche Détection d'un tir balistique
 **Déclenchement** : un missile balistique est tiré, par n'importe quel camp, alors que l'espace est actif.
 **Ce que fait l'unité** : **30 s** après le départ du missile, chaque **autre** camp qui possède un satellite d'alerte à plus de **10°** au-dessus du point de lancement à cet instant est prévenu. Le camp qui tire n'est pas prévenu de son propre tir. Un camp qui n'a aucun satellite d'alerte en vue à ce moment-là n'est pas prévenu du tout, même si un satellite arrive peu après.
-**Valeurs** : délai de 30 s entre le départ et l'alerte, le temps de voir la flamme, de confirmer le tir et de le transmettre (valeur de jeu) ; élévation minimale 10°. Contrôle chaque seconde.
+**Valeurs** : délai de 30 s entre le départ et l'alerte, le temps de voir la flamme, de confirmer le tir et de le transmettre (hypothèse STORM) ; élévation minimale 10°. Contrôle chaque seconde.
 **Réglage** : **Temps › Arrêts automatiques › Tir balistique détecté** met la simulation en pause à chaque alerte (activé par défaut).
 **IA** : un camp de l'IA prévenu répond par une contre-batterie (7.3.4 et 7.6.7).
 **Journal** :
@@ -26,7 +26,7 @@ Seuls les **missiles balistiques** sont vus : les armes que la base classe comme
 **Déclenchement** : un camp vient d'être prévenu d'un tir balistique (7.3.1).
 **Ce que fait l'unité** : le missile devient une **menace vue** par tout le camp prévenu, jusqu'à la fin de son vol. Les unités terrestres et navales de ce camp qui assurent la défense contre les munitions (Patriot, SAMP/T, S-400…) peuvent donc l'engager **avant que leur propre radar le voie**.
 Contre tout missile balistique, la défense attend que la cible soit à moins de **40 %** de la portée de son intercepteur : un tir trop lointain, contre une cible qui tombe à plusieurs kilomètres par seconde, manquerait.
-**Valeurs** : 40 % de la portée de l'intercepteur (valeur de jeu) ; deux intercepteurs au plus par munition et par camp, comme pour toute défense contre les munitions.
+**Valeurs** : 40 % de la portée de l'intercepteur (hypothèse STORM) ; deux intercepteurs au plus par munition et par camp, comme pour toute défense contre les munitions.
 **Réglage** : automatique ; la défense contre les munitions s'applique quelles que soient vos règles d'engagement.
 **IA** : identique pour l'IA.
 **Journal** : les tirs et les interceptions paraissent dans le Journal des engagements comme toute défense antimissile.
@@ -42,7 +42,7 @@ Placez vos batteries antimissiles **près de ce qu'elles protègent** plutôt qu
 :::fiche Localisation du point de lancement
 **Déclenchement** : un camp vient d'être prévenu d'un tir balistique (7.3.1).
 **Ce que fait l'unité** : le point de lancement est estimé autour de la position du lanceur au moment du tir, avec une erreur tirée au hasard. Il devient un **contact terrestre reconnu**, immobile, dans l'image tactique du camp prévenu. Si le lanceur figurait déjà dans cette image, sa piste prend la nouvelle position quand elle est plus précise que l'ancienne, ou quand l'ancienne a plus d'une minute.
-**Valeurs** : écart-type de 1 km sur chaque axe, soit un rayon d'erreur d'environ **2 km** (deux écarts-types) (valeur de jeu).
+**Valeurs** : écart-type de 1 km sur chaque axe, soit un rayon d'erreur d'environ **2 km** (deux écarts-types) (hypothèse STORM).
 **Réglage** : automatique. Le contact peut être frappé par un ordre d'attaque ordinaire (contre-batterie) avec toute arme qui porte jusque-là.
 **IA** : l'IA frappe ce contact aussitôt si elle le peut (7.3.4).
 **Journal** : le numéro du contact figure dans la ligne d'alerte (« contact {2} »).

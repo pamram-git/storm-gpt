@@ -7,7 +7,7 @@ La logistique terrestre de STORM se réduit à ce que chaque véhicule emporte :
 :::fiche Consommation de carburant d'un véhicule
 **Déclenchement** : à chaque seconde, pour un véhicule dont la base donne une table de consommation, tant que son moteur tourne.
 **Ce que fait l'unité** : elle consomme selon sa table de consommation (débit en fonction de la vitesse), lue à la **vitesse équivalente sur route** : sa vitesse divisée par le facteur de mobilité du terrain (4.1.1). Arrêtée avec un ordre en cours, moteur au ralenti, elle consomme 20 % du débit de la première ligne de sa table. Arrêtée sans ordre, elle coupe son moteur et ne consomme rien ; de même un véhicule qui attend son tour dans une colonne ou s'arrête pour tirer.
-**Valeurs** : table de consommation et capacité du réservoir, données de la base (ou estimations) ; ralenti à 20 % (valeur de jeu).
+**Valeurs** : table de consommation et capacité du réservoir, données de la base (ou estimations) ; ralenti à 20 % (hypothèse STORM).
 **Réglage** : automatique.
 **IA** : identique.
 **Journal** : aucun ; le carburant restant figure sur la fiche d'unité.
@@ -47,7 +47,7 @@ Les autres armes (artillerie, missiles sol-air, lance-roquettes) sont montées s
 **Journal** : aucun.
 **Limites** :
 - pas de ravitaillement en carburant ni en munitions des unités terrestres, ni par camions, ni par dépôts, ni par voie aérienne : les stocks des bases et le transport aérien ne servent qu'au réarmement des aéronefs ;
-- pas de réparation : un véhicule immobilisé, une optique ou un armement hors service le restent jusqu'à la fin de la partie, et les réparations par l'équipage ne concernent que les navires ;
+- pas de réparation : un véhicule immobilisé, une optique ou un armement hors service le restent jusqu'à la fin de la simulation, et les réparations par l'équipage ne concernent que les navires ;
 - pas de dépannage ni d'évacuation des épaves, pas de remplacement des équipages ;
 - pas de lignes de communication à protéger ni de consommation d'une formation au repos.
 :::

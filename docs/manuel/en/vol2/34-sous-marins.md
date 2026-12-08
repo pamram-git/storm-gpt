@@ -28,7 +28,7 @@ The engine takes the first usable plant in the order reactor, fuel, air-independ
 | 1 m/s (≈ 2 kt) | 0.5 m/s |
 | 2 m/s (≈ 4 kt) and more | 1 m/s |
 
-On approaching the target depth, the rate is 2 % of the difference per second (gentle approach). Game values.
+On approaching the target depth, the rate is 2 % of the difference per second (gentle approach). STORM assumptions.
 **Setting**: unit card, “Depth” line: slider in 5 m steps and buttons “surface”, “periscope” (snorkel depth), 50 m, 100 m, 200 m, “max”; “Conduct” radial menu: “Depth surface”, “Depth periscope” (each submarine's snorkel depth), “Depth 100 m”, “Depth 200 m”; formation view: “Depth (submarines)”. On a group card, the order is addressed only to submarines (“Depth given to the group's {0} submarines only.”).
 **AI**: the depth of AI submarines is chosen by automatic depth (3.4.5), like yours.
 **Log**: no line for a manual order; see 3.4.5 for automatic depth.
@@ -40,7 +40,7 @@ On approaching the target depth, the rate is 2 % of the difference per second (g
 :::
 
 :::attention
-The “periscope” button gives everywhere (card, radial menu, formation view) each vessel's snorkel depth (10 m for the submarines in the database), where its diesels run; a submarine without diesels (nuclear, battery only) goes to 18 m (lot M30a).
+The “periscope” button gives everywhere (card, radial menu, formation view) each vessel's snorkel depth (10 m for the submarines in the database), where its diesels run; a submarine without diesels (nuclear, battery only) goes to 18 m.
 :::
 
 ### 3.4.2 The battery
@@ -58,7 +58,7 @@ The battery energy is an **estimate**: STORM computes it so that the submarine h
 :::fiche Recharging at snorkel depth
 **Trigger**: a conventional submarine on the surface or at snorkel depth, diesels running (fuel available).
 **What the unit does**: it runs on its diesels, consumes fuel, and its battery recharges at the rate of a full charge in six hours, whatever its speed.
-**Values**: full charge in 6 h (game value); diesel consumption: table calibrated on the published snorkel range (database value or estimate by analogy with comparable submarines).
+**Values**: full charge in 6 h (STORM assumption); diesel consumption: table calibrated on the published snorkel range (database value or estimate by analogy with comparable submarines).
 **Setting**: ordered depth (“periscope” button on the card) or automatic depth.
 **AI**: automatic depth triggers snorkelling below 30 % battery (3.4.5).
 **Log**: with automatic depth, “Submarine {0}: periscope depth {1} m to snorkel and recharge (battery {2} %).”
@@ -76,7 +76,7 @@ Radiated noise depends on the plant that is running (3.3.5): on battery, a conve
 :::fiche Bottom limit
 **Trigger**: permanent, for any submarine or unmanned underwater vehicle, when the theatre has ocean data.
 **What the unit does**: its ordered depth is capped by the bottom where it is, minus a **clearance**. If the bottom rises beneath it, it rises with it.
-**Values**: clearance = 15 % of the vessel's length, between 2 m and 20 m (game value: about one and a half hull diameters).
+**Values**: clearance = 15 % of the vessel's length, between 2 m and 20 m (STORM assumption: about one and a half hull diameters).
 
 | Vessel | Length | Clearance | Maximum depth in 60 m of water |
 |---|---|---|---|
@@ -133,7 +133,7 @@ Any depth is then brought back above 80 % of operating depth and above the botto
 | Radio schedule | 18 m, 10 min every 2 h |
 | Default patrol depth | 50 m |
 
-All these values are game values.
+All these values are STORM assumptions.
 **Setting**:
 - for the side: “Doctrine and ROE” window, “Submarine depth” section, “Automatic depth” line (“default (on)”, “on”, “off”);
 - for a submarine: unit card, same section (“inherit”, “on”, “off”); the unit's setting overrides the side's;
@@ -153,7 +153,7 @@ All these values are game values.
 - “Submarine {0}: depth {1} m ordered, automatic depth off for it until switched back on.”
 
 {0} is the unit (its name in the engagement log, its number elsewhere).
-**Limits**: unmanned underwater vehicles are not concerned. Since point 27.8, the lines of your submarines can be read without Ares mode in the engagement log (filter “automatic”), with the unit's name; the “Unit reasoning” window shows the reason of the present depth; a depth order that switches automatic depth off is announced by a banner, and the submarine's card says how to switch it back (“inherit” or “on”). The engine imposes no depth for firing: launch depth is crew conduct, not a firing condition.
+**Limits**: unmanned underwater vehicles are not concerned. The lines of your submarines can be read without Ares mode in the engagement log (filter “automatic”), with the unit's name; the “Unit reasoning” window shows the reason of the present depth; a depth order that switches automatic depth off is announced by a banner, and the submarine's card says how to switch it back (“inherit” or “on”). The engine imposes no depth for firing: launch depth is crew conduct, not a firing condition.
 :::
 
 :::conseil
@@ -215,6 +215,6 @@ Unmanned underwater vehicles are not subject to automatic depth: they stay at th
 - Air-independent propulsion is provided for by the engine but absent from the database: air-independent submarines are diesel-electric boats there, which forces them to snorkel more often than in reality.
 - No crush depth, emergency blow, bottoming or silent drift on the layer.
 - No transient noise when a weapon is launched or a tube is opened.
-- A submarine at periscope depth is not visible to radar or to the eye; if it transmits (radar, radio), radar warning receivers hear it. Deeper than 20 m it loses the use of its radar warning receiver (3.3.7, lot M30a).
+- A submarine at periscope depth is not visible to radar or to the eye; if it transmits (radar, radio), radar warning receivers hear it. Deeper than 20 m it loses the use of its radar warning receiver (3.3.7).
 - No depth constraint is imposed for firing missiles or torpedoes.
 - No very low frequency communications and no buoy.

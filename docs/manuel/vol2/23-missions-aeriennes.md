@@ -14,7 +14,7 @@ Pour une **frappe**, le bouton 6 000 m proposé par défaut crée en réalité u
 
 **Annulation** : « Annuler la mission » renvoie ses avions à leur base (ceux qui attendaient au sol y restent). « Quitter sa mission » fait de même pour un seul aéronef.
 
-**Vitesses employées par les missions** (valeurs de jeu, toujours plafonnées à la vitesse maximale de l'appareil) :
+**Vitesses employées par les missions** (hypothèses STORM, toujours plafonnées à la vitesse maximale de l'appareil) :
 
 | Phase | Vitesse |
 |---|---|
@@ -46,7 +46,7 @@ Pour une **frappe**, le bouton 6 000 m proposé par défaut crée en réalité u
 :::fiche Balayage
 **Déclenchement** : avions affectés à une mission « balayage ».
 **Ce que fait l'unité** : il passe en **armes libres**, gagne la zone et y vole l'hippodrome pendant 20 min, puis rentre.
-**Valeurs** : 20 min sur zone (valeur de jeu).
+**Valeurs** : 20 min sur zone (hypothèse STORM).
 **Réglage** : fenêtre Missions ; clé `kind = "balayage"`.
 **IA** : l'IA ne crée pas de balayage.
 **Journal** : aucun propre.
@@ -56,7 +56,7 @@ Pour une **frappe**, le bouton 6 000 m proposé par défaut crée en réalité u
 :::fiche Frappe
 **Déclenchement** : avions affectés à une mission « frappe », avec ses domaines visés (surface, sol).
 **Ce que fait l'unité** : il monte à l'altitude de la mission, passe en armes libres et vole vers le centre de la zone à 250 m/s. Les avions qui partent ensemble arrivent ensemble (2.3.6). Sur zone, l'engagement automatique tire sur les cibles des domaines visés que connaît l'image du camp. Il rentre quand il n'a plus de munitions pour ces domaines, ou quand il n'a rien tiré pendant 5 min au-dessus de la zone. Faute de tâche sur zone, il fouille la zone à 70 % de sa vitesse maximale. Les profils d'attaque (contournement, basse altitude, ressource) s'appliquent dès son départ vers la zone (2.5).
-**Valeurs** : 5 min sans tir sur zone (valeur de jeu).
+**Valeurs** : 5 min sans tir sur zone (hypothèse STORM).
 **Réglage** : fenêtre Missions (type, domaines, altitude) ; clé `kind = "frappe"`, `domains`.
 **IA** : frappe de quatre avions sur son effort principal quand des cibles y sont connues (2.7).
 **Journal** : Journal des engagements pour les tirs et leurs effets.
@@ -66,7 +66,7 @@ Pour une **frappe**, le bouton 6 000 m proposé par défaut crée en réalité u
 :::fiche Lanceurs à longue portée d'une frappe
 **Déclenchement** : un navire, un sous-marin ou une unité terrestre dont une arme porte à 50 km ou plus contre les domaines visés est affecté à une frappe ou à une suppression.
 **Ce que fait l'unité** : il ne se rend pas sur zone : il tire depuis sa position sur les cibles connues de la zone, au moment qui fait arriver ses munitions à l'heure sur l'objectif de la mission ou de son groupe (temps de vol calculé par le modèle de missile, recalculé chaque seconde). Sans heure sur l'objectif, il tire dès qu'une cible est connue et à portée, sauf si des avions de la mission ou du groupe ne sont pas encore partis : il attend alors l'heure qu'ils fixent. Un sous-marin se met à son immersion de lancement.
-**Valeurs** : portée minimale 50 km (valeur de jeu : roquettes d'artillerie guidées et au-delà) ; une mission de lanceurs seuls est accomplie après 5 min sans rien à tirer.
+**Valeurs** : portée minimale 50 km (hypothèse STORM : roquettes d'artillerie guidées et au-delà) ; une mission de lanceurs seuls est accomplie après 5 min sans rien à tirer.
 **Réglage** : affecter l'unité à la mission ; fenêtre Missions › Planification, rubrique « Lanceurs (tirent depuis leur position) ».
 **IA** : intègre ses lanceurs à ses frappes (2.7).
 **Journal** : « Mission {0} : {1} tire {2} munition(s) sur le contact {3}, arrivée à {4} ».
@@ -86,7 +86,7 @@ Pour une **frappe**, le bouton 6 000 m proposé par défaut crée en réalité u
 :::fiche Escorte
 **Déclenchement** : avions affectés à une mission « escorte » d'une autre mission aérienne.
 **Ce que fait l'unité** : il passe en armes libres et suit le premier avion encore en mission de la mission escortée, 1 000 m au-dessus de lui, à 90 % de sa vitesse maximale. Si plus aucun avion escorté n'est en mission, il rentre. L'escorte s'achève quand la mission escortée n'est plus en cours.
-**Valeurs** : +1 000 m, 90 % de la vitesse maximale (valeurs de jeu).
+**Valeurs** : +1 000 m, 90 % de la vitesse maximale (hypothèses STORM).
 **Réglage** : fenêtre Missions › « Mission escortée » › « Créer l'escorte » ; clé `kind = "escorte"`, `lead`.
 **IA** : deux chasseurs pour chaque frappe quand l'adversaire a des avions.
 **Journal** : aucun propre.
@@ -96,7 +96,7 @@ Pour une **frappe**, le bouton 6 000 m proposé par défaut crée en réalité u
 :::fiche Reconnaissance
 **Déclenchement** : unités affectées à une mission « reconnaissance ».
 **Ce que fait l'unité** : il gagne la zone à 250 m/s, la parcourt pendant 10 min à la moitié de sa vitesse maximale, puis rentre. Ses capteurs alimentent l'image du camp ; il garde son radar même sous menace (2.5.6).
-**Valeurs** : 10 min sur zone (valeur de jeu).
+**Valeurs** : 10 min sur zone (hypothèse STORM).
 **Réglage** : fenêtre Missions ; clé `kind = "reconnaissance"`.
 **IA** : un avion de reconnaissance par secteur terrestre, renouvelé en continu.
 **Journal** : aucun propre.
@@ -154,7 +154,7 @@ Un **paquet** réunit des missions qui doivent agir ensemble : une suppression, 
 
 | Grandeur | Valeur |
 |---|---|
-| Décollage et montée | 60 s (valeur de jeu) |
+| Décollage et montée | 60 s (hypothèse STORM) |
 | Transit pour le calcul du départ | 90 % de la vitesse de transit |
 | Tolérance avant signalement de retard | 30 s |
 

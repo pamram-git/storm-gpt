@@ -1,6 +1,6 @@
 # Les fenêtres de STORM
 
-STORM se joue sur **une carte** et des **fenêtres d'information** que l'on ouvre à la demande. Chaque fenêtre est indépendante : on la déplace, on la redimensionne, on la met sur un second écran ; STORM retient sa place pour la fois suivante. Une fenêtre fermée ne perd rien : elle se rouvre telle quelle.
+STORM se conduit sur **une carte** et des **fenêtres d'information** que l'on ouvre à la demande. Chaque fenêtre est indépendante : on la déplace, on la redimensionne, on la met sur un second écran ; STORM retient sa place pour la fois suivante. Une fenêtre fermée ne perd rien : elle se rouvre telle quelle.
 
 ## Pour commencer : trois fenêtres suffisent
 

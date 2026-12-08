@@ -28,7 +28,7 @@ Les types de points, tels qu'ils apparaissent dans le tableau :
 - patrouille, balayage, guet aérien, ravitailleur : transit vers l'hippodrome, puis la boucle de ses deux points à 220 m/s ;
 - reconnaissance : vers le centre de la zone, sans altitude imposée ;
 - escorte : la route de la mission escortée, décalée de 5 km à droite et 1 000 m plus haut (montré, non modifiable ; 2.4.6).
-**Valeurs** : point initial à 40 km avant le bord de la zone, créé seulement si la base est à plus du rayon + 60 km du centre (valeurs de jeu).
+**Valeurs** : point initial à 40 km avant le bord de la zone, créé seulement si la base est à plus du rayon + 60 km du centre (hypothèses STORM).
 **Réglage** : automatique.
 **IA** : l'IA vole toujours le plan généré.
 **Journal** : « Durée prévue du départ au retour : {0} (hors temps sur l'objectif ou en station). »
@@ -75,7 +75,7 @@ Les types de points, tels qu'ils apparaissent dans le tableau :
 - au retour (munitions épuisées, mission achevée, fin du balayage), il passe les points de dégagement dans l'ordre, puis rentre ;
 - au bingo, il rentre **directement**, sans passer par les dégagements.
 Après toute modification, les avions recherchent leur prochain point.
-**Valeurs** : départ par le premier point dans les 30 km de la base (valeur de jeu) ; un point est atteint à 3 km.
+**Valeurs** : départ par le premier point dans les 30 km de la base (hypothèse STORM) ; un point est atteint à 3 km.
 **Réglage** : plan de vol de la mission.
 **IA** : sans objet.
 **Journal** : aucun.
@@ -87,7 +87,7 @@ Après toute modification, les avions recherchent leur prochain point.
 :::fiche Heure sur l'objectif tenue par les vitesses
 **Déclenchement** : déplacement, ajout ou suppression d'un point d'un plan modifié.
 **Ce que fait l'unité** : la première modification mémorise la durée du plan du départ à l'objectif (ou au premier point d'hippodrome). À chaque déplacement, ajout ou suppression de point, le moteur recalcule les vitesses des branches jusqu'à l'objectif, toutes du même facteur, pour que le plan garde cette durée. Les vitesses restent dans les performances des avions de la mission : au-dessus de la vitesse d'attente la plus haute, sous la vitesse maximale la plus basse, à l'altitude de chaque branche. Si ces limites ne le permettent pas, les vitesses restent à la limite et la rubrique Plan de vol affiche : « Heure sur l'objectif décalée de {0} : les vitesses sont aux limites des avions (prévu {1}, à tenir {2}). » Une vitesse que vous saisissez vous-même fixe la nouvelle durée. Avec une heure sur l'objectif choisie, les vitesses ne sont pas touchées : chaque avion décolle à l'heure que donne la durée de son plan.
-**Valeurs** : sans avion encore affecté, les branches ne vont pas plus vite que 250 m/s (valeur de jeu).
+**Valeurs** : sans avion encore affecté, les branches ne vont pas plus vite que 250 m/s (hypothèse STORM).
 **Réglage** : rubrique Plan de vol ; « Revenir au plan généré » efface la durée mémorisée.
 **IA** : sans objet (l'IA vole le plan généré).
 **Journal** : « Heure sur l'objectif tenue : {0} du départ à l'objectif. »
@@ -97,7 +97,7 @@ Après toute modification, les avions recherchent leur prochain point.
 :::fiche Point de ravitaillement
 **Déclenchement** : bouton « Ajouter un point de ravitaillement » de la rubrique Plan de vol, avec une mission de ravitaillement en vol de votre camp (active ou en attente).
 **Ce que fait l'unité** : le point est placé au centre de la zone du ravitailleur, avant le point initial (ou avant l'objectif) ; vous pouvez le déplacer sur la carte. Un avion qui l'atteint rejoint le ravitailleur de cette mission le plus proche sur son hippodrome (ralliement et transfert de 2.6), puis repart vers le point suivant. S'il n'y a pas de ravitailleur en station, ou si l'avion a ses réservoirs pleins, il passe le point sans s'arrêter. Placé après l'objectif, il sert au retour. La chronologie montre le ravitaillement prévu (carré en pointillé) sur la mission et sur le ravitailleur, avec l'heure estimée.
-**Valeurs** : 10 min comptées dans la durée du plan pour le ralliement et le transfert (valeur de jeu).
+**Valeurs** : 10 min comptées dans la durée du plan pour le ralliement et le transfert (hypothèse STORM).
 **Réglage** : rubrique Plan de vol, liste des missions de ravitaillement.
 **IA** : sans objet.
 **Journal** : « Aéronef {0} : point de ravitaillement de son plan de vol, rejoint le ravitailleur {1} (mission {2}, {3} km, carburant {4} kg). »
@@ -107,7 +107,7 @@ Après toute modification, les avions recherchent leur prochain point.
 :::fiche Plan de l'escorte et brouillage d'accompagnement
 **Déclenchement** : mission d'escorte ; case « Brouillage d'accompagnement » de sa rubrique Plan de vol.
 **Ce que fait l'unité** : le plan d'une escorte est la route de la mission escortée, décalée de 5 km à droite et 1 000 m plus haut. Si la mission escortée a un plan modifié, l'escorte vole ce plan décalé pendant le transit (points dans l'ordre, vitesses du plan, un point de ravitaillement simplement survolé), jusqu'au point cible ou jusqu'à ce qu'aucun avion escorté ne soit plus en transit ; elle vole ensuite avec les avions escortés. Derrière un plan généré, elle vole avec eux dès le départ. Ses armes restent libres : elle engage les menaces rencontrées comme avant. Avec le brouillage d'accompagnement, chaque avion de l'escorte qui porte un brouilleur radar l'allume dès qu'un avion en vol de la mission escortée entre dans une défense aérienne connue de votre image (portée du type identifié, ou portée supposée, plus 20 km), et l'éteint quand aucun n'y est plus. Le brouilleur en dehors du lobe principal gêne les radars par leurs lobes secondaires (8.2.2).
-**Valeurs** : décalage 5 km, 1 000 m ; marge de menace 20 km (valeurs de jeu).
+**Valeurs** : décalage 5 km, 1 000 m ; marge de menace 20 km (hypothèses STORM).
 **Réglage** : fenêtre Missions › Plan de vol de l'escorte.
 **IA** : l'IA ne coupe pas un brouilleur commandé par son escorte.
 **Journal** : « Aéronef {0} (escorte {1}) : brouilleur radar allumé, le dispositif escorté entre dans une défense aérienne connue (piste {2}). »

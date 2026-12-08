@@ -121,7 +121,7 @@ A missing required key makes reading the file fail, with a `scenario:` message t
 
 ### 4.3.3 The sides
 
-The two sides are called `blue` and `red`. Since lot M29, **every** side key (`side` of each table, `known_by`, `[end] objectives`, the side names of `[space] roe` and `[geopolitics] cyber`) also accepts `bleu` and `rouge`.
+The two sides are called `blue` and `red`. **Every** side key (`side` of each table, `known_by`, `[end] objectives`, the side names of `[space] roe` and `[geopolitics] cyber`) also accepts `bleu` and `rouge`.
 
 Prefer `blue` and `red`: this is what the editor writes.
 
@@ -133,7 +133,7 @@ A table often cites another by its name: a unit cites its base (`base`) and its 
 
 A reference that cannot be found makes loading fail, with a message that names the faulty element and the name sought: `mission Frappe PC: no unit named "Fencer 3"`.
 
-Names are unique (lot M29): two `[[unit]]` lines, a unit and a formation, or two missions with the same name are refused, as is a unit name that repeats a group member's (“Sokol 2” beside a group “Sokol” of two) or a formation vehicle's. The loader used to keep the last one silently.
+Names are unique: two `[[unit]]` lines, a unit and a formation, or two missions with the same name are refused, as is a unit name that repeats a group member's (“Sokol 2” beside a group “Sokol” of two) or a formation vehicle's.
 
 ### 4.3.5 Equipment database keys
 
@@ -154,7 +154,7 @@ The editor's catalogue and search fields show the key of each piece of equipment
 
 ### 4.3.6 Accepted spellings and preferred forms
 
-A few keys have two spellings; the loader reads both, never changing the meaning of an existing file (lot M29).
+A few keys have two spellings; the loader reads both, never changing the meaning of an existing file.
 
 | Subject | Preferred form | Also accepted |
 |---|---|---|

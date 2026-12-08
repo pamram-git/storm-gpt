@@ -26,7 +26,7 @@ A radar jammer emits noise. Its useful power is the **effective radiated power t
 :::fiche Self-protection jamming
 **Trigger**: radar jammer switched on aboard the target itself.
 **What the unit does**: each enemy radar looking at it has its signal-to-noise ratio replaced by signal to (noise + jamming), the jamming entering through the main lobe. As it closes in, the radar eventually burns through the jamming: the jamming-to-signal ratio decreases as the square of the distance.
-**Values**: power, gain and bandwidth of the jammer (database values); radar receiver band 1 MHz; processing gain 30 dB (game values). Example from 5.1.9: 10 W in band bring the range of a 100 kW radar against a 5 m² target down to 50 %, at about 20 km.
+**Values**: power, gain and bandwidth of the jammer (database values); radar receiver band 1 MHz; processing gain 30 dB (STORM assumptions). Example from 5.1.9: 10 W in band bring the range of a 100 kW radar against a 5 m² target down to 50 %, at about 20 km.
 **Setting**: “Jamming” button.
 **AI**: the AI does not switch on its radar jammers by itself (except when they are carried by a unit whose GNSS or satellite link jammer it controls, since the button is shared).
 **Log**: unit card: “Jamming: on”.
@@ -36,7 +36,7 @@ A radar jammer emits noise. Its useful power is the **effective radiated power t
 :::fiche Escort jamming
 **Trigger**: radar jammer switched on aboard a unit other than the target, above the radar's horizon.
 **What the unit does**: the jamming enters through the radar's main lobe if the jammer is within 2° of the target as seen from the radar, otherwise through the sidelobes, 30 dB lower. It protects all friendly units watched by that radar, all the better as the jammer is close to their direction and to the radar.
-**Values**: main lobe half-width 2°, sidelobes −30 dB (game values).
+**Values**: main lobe half-width 2°, sidelobes −30 dB (STORM assumptions).
 **Setting**: “Jamming” button of the escort aircraft or ship; place it on the axis between the enemy radar and your strike aircraft.
 **AI**: as above.
 **Log**: none.
@@ -76,11 +76,11 @@ where P is the power of the weaker transmitter of the two ends (50 W for a radio
 :::fiche Communications jamming
 **Trigger**: communications jammer switched on; effect at each network recomputation (every 5 s, or within the second after switching on).
 **What the unit does**: enemy links in its band and below its horizon are degraded or cut according to their margin. A long link is more fragile than a short one (the margin grows as the square of the length).
-**Values**: effective radiated power and band of the jammer (database values; without a published band, all bands); antenna height of a land jammer 15 m (telescopic mast); thresholds 0.1 and 1; 20 dB gain of a resistant means (game values).
+**Values**: effective radiated power and band of the jammer (database values; without a published band, all bands); antenna height of a land jammer 15 m (telescopic mast); thresholds 0.1 and 1; 20 dB gain of a resistant means (STORM assumptions).
 **Setting**: “Jamming” button. The “Communication networks” layer shows known jammers and the links that hold.
 **AI**: the AI does not switch on its communications jammers by itself (same reservation as for radar jammers).
 **Log**: none; cut links disappear from the layer, isolated units are marked “isolated” on their card.
-**Limits**: transmitter power is a game value per type of means; jamming does not take into account relief between the jammer and the unit; no jamming of weapon links.
+**Limits**: transmitter power is a STORM assumption per type of means; jamming does not take into account relief between the jammer and the unit; no jamming of weapon links.
 :::
 
 ### 8.2.4 Satellite link jamming
@@ -100,7 +100,7 @@ With full intensity up to one third of the radius and a cut at 0.5, **a terminal
 :::fiche Satellite-steered drone without a link
 **Trigger**: a satellite-steered drone (Starlink or military satellite) whose link is cut (jamming, out of coverage, satellite neutralised).
 **What the unit does**: it continues its task for 2 minutes. If the link does not return, it leaves its mission and returns to its base (or to its starting point, failing a base). If the link returns and holds for 2 minutes, it resumes its task and its mission. At the **second** cut that sends it home, it abandons its mission and continues its return.
-**Values**: 2 min of cut before returning, 2 min of link before resuming (game values).
+**Values**: 2 min of cut before returning, 2 min of link before resuming (STORM assumptions).
 **Setting**: none; keep your satellite-steered drones out of known jamming zones (“Jamming (GNSS and satellites)” layer: violet outline, violet ring around a unit whose link is cut).
 **AI**: identical.
 **Log**: “{drone}: satellite link cut”; “{drone}: satellite link cut for 2 min, returning”; “{drone}: satellite link back”; “{drone}: link back, but cut twice: mission given up, returning”. Unit card: “Satellite link: up”, “cut (out of coverage or jammed)”, “cut, returning”.
@@ -110,7 +110,7 @@ With full intensity up to one third of the radius and a cut at 0.5, **a terminal
 :::fiche Satellite link jammer (AI)
 **Trigger**: each AI commander cycle, for each reachable unit carrying a satellite link jammer.
 **What the unit does**: the AI switches it on as long as an enemy contact is known within 1.5 times its radius, and switches it off when there is none left. It leaves it off while its own satellite-steered drones operate within its radius, unless there is an airborne threat. With the geopolitics module, it does not switch it on below escalation level 2. A unit that also carries a GNSS jammer follows the GNSS rule (8.3.5).
-**Values**: 1.5 times the radius (game value).
+**Values**: 1.5 times the radius (STORM assumption).
 **Setting**: not applicable.
 **AI**: this is an AI behaviour.
 **Log**: AI decisions window: “Satellite link jammer switched on: enemy contact within {km} km.”; “… switched off: no enemy contact within {km} km left (it would also hamper our terminals).”; “… switched off: our satellite-steered drones operate within {km} km.”
@@ -128,5 +128,5 @@ With full intensity up to one third of the radius and a cut at 0.5, **a terminal
 - Noise jamming only: no radar deception, false targets, repeaters or active decoys other than towed decoys (2.5).
 - A radar jammer hampers all enemy radars, whatever their band; it is heard by detectors as an X-band emitter.
 - No jamming of weapon guidance links or of fibre-optic FPV drone links.
-- The AI switches each jammer on by its own rule (lot M30a): radar against an enemy aircraft or ship within 100 km, communications against an enemy force within 30 km, GNSS and satellite links as in 8.3 and 7.4.
-- A unit carrying several jammers has one button per jammer on its card, plus one for all (lot M30a).
+- The AI switches each jammer on by its own rule: radar against an enemy aircraft or ship within 100 km, communications against an enemy force within 30 km, GNSS and satellite links as in 8.3 and 7.4.
+- A unit carrying several jammers has one button per jammer on its card, plus one for all.

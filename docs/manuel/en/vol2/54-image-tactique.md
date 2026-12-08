@@ -64,7 +64,7 @@ The estimated speed is capped by the domain's maximum speed allowed: a wrong ass
 :::fiche Contact merging
 **Trigger**: every second, for each side.
 **What the unit does**: nothing: the side's staff groups, associates, filters and merges.
-**Values**: association gate 4 standard deviations; confirmation at 3 detections; a tentative contact dropped after 30 s; merging at 2 standard deviations (4 for a drifting contact); speed thresholds above. All are game values.
+**Values**: association gate 4 standard deviations; confirmation at 3 detections; a tentative contact dropped after 30 s; merging at 2 standard deviations (4 for a drifting contact); speed thresholds above. All are STORM assumptions.
 **Setting**: none.
 **AI**: identical: the AI's picture is built in the same way.
 **Log**: none; a merged duplicate disappears from the Contacts window.
@@ -78,13 +78,13 @@ A contact has one of three levels, displayed in the Class column:
 | Level | What the side knows | How it is reached |
 |---|---|---|
 | **detected** | that there is something | any detection |
-| **classified** | its domain (air, surface, subsurface, land) | three detections by any sensor over at least 20 s (lot M30a), or an optical look beyond the classification range, or a non-precise emission detector |
+| **classified** | its domain (air, surface, subsurface, land) | three detections by any sensor over at least 20 s, or an optical look beyond the classification range, or a non-precise emission detector |
 | **identified** | its exact type (name of the platform) | an optical look within the classification range, a precise emission detector, an NCTR radar within its conditions (5.1.8) |
 
 A contact never goes down a level, except in one case: when its object is destroyed and the contact is taken over by another object of another type (5.4.6).
 
 :::attention
-A contact is shown after three detections and classified once these detections span at least 20 s (lot M30a): a new contact therefore stays “detected” for a few seconds to a few tens of seconds, depending on the rate of its sensors, unless an emission detector or an optical look classifies it at once. The Type column then shows the domain (“air”, “surface”…) for a classified contact, the name of the platform for an identified contact, and “unknown” otherwise.
+A contact is shown after three detections and classified once these detections span at least 20 s: a new contact therefore stays “detected” for a few seconds to a few tens of seconds, depending on the rate of its sensors, unless an emission detector or an optical look classifies it at once. The Type column then shows the domain (“air”, “surface”…) for a classified contact, the name of the platform for an identified contact, and “unknown” otherwise.
 :::
 
 **Rules of engagement and classification.** Under “tight” rules, an automatic shot requires an **identified** contact, or an air contact judged **hostile by IFF** (5.1.8). An attack order overrides this (see the chapter on weapons and rules of engagement).
@@ -104,7 +104,7 @@ The Contacts window greys out contacts seen more than 60 s ago; their Age column
 :::fiche Contact ageing
 **Trigger**: every second, for each contact not seen.
 **What the unit does**: nothing: the contact is predicted, then drifts, then is dropped.
-**Values**: 30 s of full prediction; decay of 2 % per second afterwards; dropped at 30 min or 100 km of error; 30 s for a tentative contact (game values).
+**Values**: 30 s of full prediction; decay of 2 % per second afterwards; dropped at 30 min or 100 km of error; 30 s for a tentative contact (STORM assumptions).
 **Setting**: none.
 **AI**: identical; the AI also keeps its own memory of enemy forces (30 min for an aircraft, 6 h for the rest) in its situation picture, distinct from the tactical picture.
 **Log**: none.

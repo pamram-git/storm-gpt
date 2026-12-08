@@ -9,7 +9,8 @@
 //!   hotel load when stopped;
 //! - submarines choose their plant by depth: diesel at periscope/snorkel depth (recharging the
 //!   battery), air-independent plant or battery deeper; nuclear plants work at any depth and
-//!   use no store. Depth changes at a limited rate that needs headway.
+//!   use no store. The air-independent plant drives the boat at low speed only, while its store
+//!   lasts; faster, or once it is empty, the battery takes over (registry 27.9). Depth changes at a limited rate that needs headway.
 //!
 //! Every function is pure: the new state depends only on the previous one (ADR-03).
 
@@ -108,16 +109,56 @@ pub const BUOYANT_ASCENT: f64 = 0.14;
 
 /// Effective fetch of the Baltic (m): waves rarely grow over more than a few hundred kilometres.
 pub const BALTIC_FETCH: f64 = 250_000.0;
+/// Registry 27.6: effective fetch of the Black Sea (m). The basin spans about 1 175 km from east
+/// to west and 260 to 600 km from north to south; hypothesis H, 400 km, between its width and
+/// its length (winds blow along every axis).
+pub const BLACK_SEA_FETCH: f64 = 400_000.0;
+/// Registry 27.6: effective fetch of the open sea (m), every other theatre. Hypothesis H, 2 000 km:
+/// a mid-latitude storm's fetch; with it the Pierson–Moskowitz fully developed sea governs up to
+/// winds of about 30 m/s (fetch-limited JONSWAP and fully developed seas meet at F ≈ 2 300 U², F in m and U in m/s).
+pub const OPEN_SEA_FETCH: f64 = 2_000_000.0;
+/// Registry 27.6: shipping noise spectrum level at 100 Hz (dB re 1 µPa²/Hz), by basin, after the
+/// shipping curves of Wenz (1962, about 60 light, 70 moderate, 75–80 heavy). Baltic: heavy (one of
+/// the busiest seas, some 2 000 ships under way at any time, the value used so far); Black Sea:
+/// hypothesis H, moderate (traffic through the Bosporus and to its ports, much thinner than the
+/// Baltic's); open sea: hypothesis H, 65, between light and moderate (distant shipping).
+pub const BALTIC_SHIPPING_DB: f64 = 75.0;
+pub const BLACK_SEA_SHIPPING_DB: f64 = 70.0;
+pub const OPEN_SEA_SHIPPING_DB: f64 = 65.0;
 
-/// Significant wave height (m) raised by a 10 m wind `u10` (m/s): the smaller of the fully developed
-/// sea (Pierson–Moskowitz, Hs = 0.21 U19.5²/g, U19.5 ≈ 1.07 U10) and the fetch-limited sea (JONSWAP,
-/// g·Hs/U² = 0.0016 (g·F/U²)^½).
-pub fn wave_height(u10: f64) -> f64 {
+/// Registry 27.6: sea basin of a point, for the fetch of its waves and its shipping noise. Broad
+/// boxes (the same as the seabed of `navalops::side_scan_bed`): Baltic 53–66° N, 9–31° E; Black
+/// Sea 40.5–47.5° N, 27–42° E; open sea elsewhere.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Basin { Baltic, BlackSea, Open }
+
+impl Basin {
+    /// Basin of a point (radians).
+    pub fn at(lat: f64, lon: f64) -> Basin {
+        let (la, lo) = (lat / math::DEG, lon / math::DEG);
+        if (53.0..=66.0).contains(&la) && (9.0..=31.0).contains(&lo) { return Basin::Baltic; }
+        if (40.5..=47.5).contains(&la) && (27.0..=42.0).contains(&lo) { return Basin::BlackSea; }
+        Basin::Open
+    }
+    /// Effective fetch of the basin's waves (m).
+    pub fn fetch(self) -> f64 {
+        match self { Basin::Baltic => BALTIC_FETCH, Basin::BlackSea => BLACK_SEA_FETCH, Basin::Open => OPEN_SEA_FETCH }
+    }
+    /// Shipping noise spectrum level at 100 Hz (dB re 1 µPa²/Hz).
+    pub fn shipping_db(self) -> f64 {
+        match self { Basin::Baltic => BALTIC_SHIPPING_DB, Basin::BlackSea => BLACK_SEA_SHIPPING_DB, Basin::Open => OPEN_SEA_SHIPPING_DB }
+    }
+}
+
+/// Significant wave height (m) raised by a 10 m wind `u10` (m/s) over a fetch (m): the smaller of
+/// the fully developed sea (Pierson–Moskowitz, Hs = 0.21 U19.5²/g, U19.5 ≈ 1.07 U10) and the
+/// fetch-limited sea (JONSWAP, g·Hs/U² = 0.0016 (g·F/U²)^½).
+pub fn wave_height(u10: f64, fetch: f64) -> f64 {
     let u = u10.max(0.0);
     let g = crate::flight::G;
     let pm = 0.21 * (1.07 * u) * (1.07 * u) / g;
-    let fetch = 0.0016 * u * crate::math::sqrt(BALTIC_FETCH / g);
-    pm.min(fetch)
+    let limited = 0.0016 * u * crate::math::sqrt(fetch / g);
+    pm.min(limited)
 }
 
 /// Douglas sea state (0–9, continuous) of a significant wave height (m): class limits 0, 0.1,
@@ -130,8 +171,8 @@ pub fn douglas(hs: f64) -> f64 {
     9.0
 }
 
-/// Sea state raised by a 10 m wind (m/s) on the Baltic.
-pub fn sea_state(u10: f64) -> f64 { douglas(wave_height(u10)) }
+/// Sea state raised by a 10 m wind (m/s) at a point (radians), over the fetch of its basin.
+pub fn sea_state(u10: f64, lat: f64, lon: f64) -> f64 { douglas(wave_height(u10, Basin::at(lat, lon).fetch())) }
 
 /// Share of the top speed a hull of `length` keeps in sea state `ss` (Douglas 0–9): none lost up to
 /// 3 + length/50, then 15 % per step, never below 30 %.
@@ -147,9 +188,24 @@ impl SeaModel {
     pub fn battery_only(&self) -> bool {
         self.submarine && self.fuel_max <= 0.0 && self.aip_max <= 0.0 && !self.plants.is_empty() && self.plants.iter().all(|p| p.store == Store::Battery)
     }
-    /// Plant in use at depth `h` with the stores of `s`: nuclear or surface plant within its bands,
-    /// then air-independent, then battery.
-    pub fn plant(&self, s: &SeaState) -> Option<&Plant> {
+    /// Plant in use at depth `h` with the stores of `s`, at the speed of `s`: see [`Self::plant_for`].
+    pub fn plant(&self, s: &SeaState) -> Option<&Plant> { self.plant_for(s, s.v) }
+
+    /// Plant driving the boat at `speed` (m/s) at depth `h` with the stores of `s`: nuclear or surface
+    /// plant within its bands, then air-independent, then battery. Registry 27.9: the
+    /// air-independent plant only drives the boat up to its own top speed (the published AIP patrol
+    /// speed, or the speed its published power reaches); asked to go faster, the submarine runs on
+    /// its battery while it holds charge, and falls back on the air-independent plant when it is flat.
+    pub fn plant_for(&self, s: &SeaState, speed: f64) -> Option<&Plant> {
+        let p = self.plant_by_store(s);
+        if let Some(a) = p && self.submarine && a.store == Store::Aip && speed > a.v_max(s.h) + 1e-6
+            && let Some(b) = self.plants.iter().find(|q| q.store == Store::Battery && s.battery > 0.0 && q.works_at(s.h)) {
+            return Some(b);
+        }
+        p
+    }
+
+    fn plant_by_store(&self, s: &SeaState) -> Option<&Plant> {
         let has = |p: &Plant| match p.store {
             Store::Fuel => s.fuel > 0.0, Store::Battery => s.battery > 0.0, Store::Aip => s.aip > 0.0, Store::Unlimited => true,
         };
@@ -167,7 +223,7 @@ impl SeaModel {
 
 /// One step of `dt` seconds; `ss` is the sea state (Douglas). A pure function of the previous state.
 pub fn step(m: &SeaModel, s: &SeaState, c: &SeaControl, ss: f64, dt: f64) -> SeaState {
-    let plant = m.plant(s);
+    let plant = m.plant_for(s, c.speed);
     // Surface (and periscope depth) speed is limited by the sea; deep submarines are not.
     let sea = if s.h > -20.0 { sea_speed_factor(ss, m.length) } else { 1.0 };
     let vmax = plant.map(|p| p.v_max(s.h)).unwrap_or(0.0) * sea;
@@ -205,6 +261,9 @@ pub fn step(m: &SeaModel, s: &SeaState, c: &SeaControl, ss: f64, dt: f64) -> Sea
                 let extra = if slowest > 0.0 && rate > slowest { math::pow(rate / slowest, k - 1.0) } else { 1.0 };
                 n.battery = (s.battery - used * extra).max(0.0);
             }
+            // Registry 27.9: the store burns as the power drawn (rows of the plant). Hypothesis H: the
+            // air-independent plant does not recharge the battery (published on some boats, never
+            // quantified in the admitted sources).
             Store::Aip => n.aip = (s.aip - used).max(0.0),
             Store::Unlimited => {}
         }
@@ -267,11 +326,29 @@ mod tests {
 
     #[test]
     fn sea_state_from_wind() {
-        assert_eq!(sea_state(0.0), 0.0);
+        let (la, lo) = (55.0 * math::DEG, 19.0 * math::DEG);
+        assert_eq!(sea_state(0.0, la, lo), 0.0);
         // Force 4 (7 m/s): slight sea; force 8 (19 m/s): fetch-limited on the Baltic, about 4.7 m.
-        assert!((sea_state(7.0) - 3.0).abs() < 0.6, "{}", sea_state(7.0));
-        assert!((wave_height(19.0) - 4.8).abs() < 0.3, "{}", wave_height(19.0));
-        assert!(sea_state(19.0) > 5.0 && sea_state(19.0) < 6.0);
+        assert!((sea_state(7.0, la, lo) - 3.0).abs() < 0.6, "{}", sea_state(7.0, la, lo));
+        assert!((wave_height(19.0, BALTIC_FETCH) - 4.8).abs() < 0.3, "{}", wave_height(19.0, BALTIC_FETCH));
+        assert!(sea_state(19.0, la, lo) > 5.0 && sea_state(19.0, la, lo) < 6.0);
+    }
+
+    #[test]
+    fn fetch_and_shipping_follow_the_theatre() {
+        // Registry 27.6: Baltic, Black Sea (off Sevastopol), open Atlantic.
+        let d = math::DEG;
+        let (baltic, black, open) = (Basin::at(55.0 * d, 19.0 * d), Basin::at(44.0 * d, 33.0 * d), Basin::at(45.0 * d, -20.0 * d));
+        assert_eq!((baltic, black, open), (Basin::Baltic, Basin::BlackSea, Basin::Open));
+        // Force 8: the longer the fetch, the higher the sea; the open sea is fully developed.
+        let hs = |b: Basin| wave_height(19.0, b.fetch());
+        assert!(hs(baltic) < hs(black) && hs(black) < hs(open), "{} {} {}", hs(baltic), hs(black), hs(open));
+        assert!((hs(open) - 0.21 * (1.07 * 19.0) * (1.07 * 19.0) / crate::flight::G).abs() < 1e-9);
+        assert!(sea_state(19.0, 45.0 * d, -20.0 * d) > sea_state(19.0, 55.0 * d, 19.0 * d));
+        // Shipping: heavy in the Baltic, less elsewhere; it shows below 1 kHz.
+        let amb = |b: Basin| crate::acoustic::ambient_spectrum(100.0, 1.0, b.shipping_db());
+        assert!(amb(baltic) > amb(black) + 3.0 && amb(black) > amb(open) + 3.0);
+        assert_eq!(crate::acoustic::ambient_spectrum(3000.0, 1.0, BALTIC_SHIPPING_DB), crate::acoustic::ambient_spectrum(3000.0, 1.0, OPEN_SEA_SHIPPING_DB));
     }
 
     #[test]
@@ -329,5 +406,32 @@ mod tests {
         assert!((up.h - (-50.0 + 100.0 * BUOYANT_ASCENT)).abs() < 0.01, "{}", up.h);
         let top = run(&m, up, c, 0.0, 600.0);
         assert!(top.h == 0.0 && top.v < 0.01, "{top:?}");
+    }
+
+    #[test]
+    fn an_aip_submarine_patrols_on_its_plant_then_on_battery() {
+        // Registry 27.9: a Gotland-like boat, AIP plant up to 5 kn, battery up to 20 kn.
+        let mut m = test_kilo();
+        m.plants.insert(1, Plant { store: Store::Aip, bands: vec![PlantBand { lo: -240.0, hi: 0.0,
+            rows: vec![(2.5 * KT, 0.2 / 60.0), (5.0 * KT, 1.6 / 60.0)] }] });
+        m.aip_max = 1000.0;
+        // Slow and deep: the AIP store burns, the battery holds.
+        let s = SeaState { v: 4.0 * KT, h: -100.0, ..rest(&m) };
+        let slow = run(&m, s, SeaControl { speed: 4.0 * KT, depth: -100.0, hdg: 0.0 }, 0.0, 600.0);
+        assert!(slow.aip < m.aip_max && slow.battery == m.battery_max, "{slow:?}");
+        assert_eq!(m.plant(&slow).map(|p| p.store), Some(Store::Aip));
+        // Faster than the AIP plant: on battery, the AIP store untouched.
+        let fast = run(&m, slow, SeaControl { speed: 12.0 * KT, depth: -100.0, hdg: 0.0 }, 0.0, 600.0);
+        assert!((fast.v - 12.0 * KT).abs() < 0.1 && fast.battery < m.battery_max && fast.aip == slow.aip, "{fast:?}");
+        assert_eq!(m.plant(&fast).map(|p| p.store), Some(Store::Battery));
+        // AIP store empty: back on battery at patrol speed.
+        let dry = run(&m, SeaState { aip: 0.0, ..slow }, SeaControl { speed: 4.0 * KT, depth: -100.0, hdg: 0.0 }, 0.0, 600.0);
+        assert!(dry.battery < m.battery_max && dry.aip == 0.0);
+        // Battery flat, AIP left: the AIP plant holds 5 kn at most.
+        let flat = run(&m, SeaState { battery: 0.0, ..slow }, SeaControl { speed: 12.0 * KT, depth: -100.0, hdg: 0.0 }, 0.0, 1200.0);
+        assert!((flat.v - 5.0 * KT).abs() < 0.05 && flat.aip < slow.aip, "{} kt", flat.v / KT);
+        // At snorkel depth the diesels still take over (and recharge the battery).
+        let up = SeaState { h: -10.0, battery: 4000.0, ..slow };
+        assert_eq!(m.plant_for(&up, 4.0 * KT).map(|p| p.store), Some(Store::Fuel));
     }
 }

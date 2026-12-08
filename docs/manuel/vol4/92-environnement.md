@@ -1,10 +1,10 @@
 # 11. Environnement : météo, espace, GNSS, géopolitique et cyber
 
-Ce chapitre décrit les tables qui fixent le cadre de la partie : la météo du théâtre et son évolution, le domaine spatial et ses brouillages, la géopolitique et les équipes cyber. Les événements de la géopolitique ont leur propre chapitre (9).
+Ce chapitre décrit les tables qui fixent le cadre de la simulation : la météo du théâtre et son évolution, le domaine spatial et ses brouillages, la géopolitique et les équipes cyber. Les événements de la géopolitique ont leur propre chapitre (9).
 
 ## 11.1 La météo : `[weather]`
 
-La météo d'un scénario se compose d'une **météo de fond**, valable sur tout le théâtre et pour toute la partie, de **zones** (des polygones qui peuvent dériver et changer avec le temps) et de **fronts** (des lignes qui se déplacent avec leur bande de mauvais temps). En un point, la zone ou le front l'emporte sur la météo de fond, avec un passage progressif sur leur bord.
+La météo d'un scénario se compose d'une **météo de fond**, valable sur tout le théâtre et pour toute la simulation, de **zones** (des polygones qui peuvent dériver et changer avec le temps) et de **fronts** (des lignes qui se déplacent avec leur bande de mauvais temps). En un point, la zone ou le front l'emporte sur la météo de fond, avec un passage progressif sur leur bord.
 
 ### 11.1.1 La météo de fond
 
@@ -56,7 +56,7 @@ temperature_c = 9
 | Clé | Type | Unité | Défaut | Rôle |
 |---|---|---|---|---|
 | `name` | chaîne | — | obligatoire | nom de la zone |
-| `polygon` | liste de [lat, lon] | degrés | obligatoire | contour au début de la partie, trois points au moins |
+| `polygon` | liste de [lat, lon] | degrés | obligatoire | contour au début de la simulation, trois points au moins |
 | `drift_to` | nombre | degrés | — | direction vers laquelle la zone se déplace |
 | `drift_kt` | nombre | kt | — | vitesse de déplacement |
 | `edge_km` | nombre | km | 0 | largeur du bord progressif, sur laquelle la zone s'estompe |
@@ -356,7 +356,7 @@ Chaque camp possède un territoire : par défaut, les terres des pays de ses uni
 | `cohesion` | nombre | 0 à 100 | 70 | cohésion de l'alliance au départ |
 
 :::attention
-La clé `polygon` s'écrit en **[longitude, latitude]**, à l'inverse de toutes les autres positions du fichier, et le cadre `area` en [ouest, sud, est, nord]. Depuis le lot M29, préférez `territory`, en [latitude, longitude] comme le reste du fichier, et `bounds = { south, west, north, east }` ; les clés anciennes gardent leur sens (4.3.6).
+La clé `polygon` s'écrit en **[longitude, latitude]**, à l'inverse de toutes les autres positions du fichier, et le cadre `area` en [ouest, sud, est, nord]. Préférez `territory`, en [latitude, longitude] comme le reste du fichier, et `bounds = { south, west, north, east }` ; `polygon` et `area` restent acceptés (4.3.6).
 :::
 
 ```toml

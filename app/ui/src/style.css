@@ -450,3 +450,9 @@ body[data-theme=jour] #packs{background:rgba(200,203,207,.55)}
 #maplegend svg{vertical-align:middle;margin-right:2px}
 #maplegend .lg-sides{display:flex;gap:12px;padding-bottom:3px;margin-bottom:3px;border-bottom:1px solid var(--line)}
 #maplegend .lg-note{color:var(--t4);white-space:normal}
+
+/* ---- Line-of-sight tool: verdict and terrain profile ---- */
+#sightbox{position:absolute;left:14px;bottom:40px;z-index:5;padding:8px 12px;background-color:var(--glass);border:1px solid var(--line2);color:var(--t2);font-size:13px;pointer-events:none;max-width:344px}
+#sightbox[hidden]{display:none}
+#sightbox small{display:block;color:var(--t4);font-size:12px;margin-top:2px}
+#sightbox svg{display:block;margin-top:6px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}

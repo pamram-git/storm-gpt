@@ -169,6 +169,20 @@ Each segment bears its label: the distance and the bearing, followed by the reci
 
 Distances follow the unit of measure chosen in the Options (chapter 17). With mixed units, the ruler displays both nautical miles and kilometres.
 
+### 5.7.1 Line of sight and viewshed
+
+The **V** key (or **View › Line of sight and viewshed**) takes up the line-of-sight tool; the pointer becomes a cross. It answers two questions: “does this point see that one?” and “what can be seen from here?”.
+
+1. **Click** the observer, then the **target**. The line is **green** if the target is seen. If it is not, the line is green up to the first obstacle, marked with a red dot, then **red** and dashed up to the target. A new click starts again with a new observer.
+2. A **right click** (or **Shift + click**) draws the **viewshed** around the point clicked, out to 10 km: the visible ground is covered with a transparent green tint, dead ground stays bare.
+3. **V** or **Esc** puts the tool away and clears what it drew.
+
+If **only one of your units is selected**, it is the observer: one click gives the target directly, and the viewshed is drawn around it. The eye height depends on the unit: 2.5 m for a vehicle, 15 m for a ship, the flight altitude for an aircraft. With no unit selected, the eye is 2 m above the ground; the target is always taken 2 m above its ground.
+
+A box at the bottom left gives the verdict (“Seen” or “Masked”), the distance, the cause and distance of the obstacle (terrain, or trees and buildings), the eye and target altitudes, and the terrain **profile** between the two: the ground filled, trees and buildings as a thin line, the line of sight in colour. The profile takes the roundness of the Earth into account, which is why a flat sea seems to bulge over a long distance.
+
+The computation follows the same rules as those ground units use to see each other: the terrain, the typical height of what covers the ground (forest, buildings, crops…), the Earth's curvature with standard refraction. A wood can be seen into over about a hundred metres before it masks. The viewshed is a slightly coarser approximation than the point-to-point line of sight: when in doubt, check with a click on the target. The tool changes nothing in the game: it reveals no enemy unit and can be used while paused.
+
 ## 5.8 The legend
 
 The legend is displayed by default at the bottom left of the map. It lists only what the map is showing at the present moment, with the colours actually used: it changes when you turn on a layer, move the map or change theme.

@@ -19,14 +19,14 @@ Le tir direct concerne les **véhicules de combat** dotés d'une trousse terrest
 | Caméra thermique, 2e génération | ×8 / ×14 | 10 km |
 | Caméra thermique, 3e génération | ×10 / ×18 | 10 km |
 
-La génération de la caméra et la présence d'un télémètre laser sont des données de la base ; les grossissements par génération sont des valeurs de jeu.
+La génération de la caméra et la présence d'un télémètre laser sont des données de la base ; les grossissements par génération sont des hypothèses STORM.
 **Réglage** : automatique.
 **IA** : identique.
 **Journal** : fiche d'unité, rubrique « Tir direct » (« caméra thermique », « télémètre laser »…).
 **Limites** : pas de jumelles de vision nocturne à intensification de lumière distinctes : un véhicule sans caméra thermique est soumis à la lumière ambiante.
 :::
 
-La **signature** d'un véhicule au sol se déduit de sa classe de taille : il est vu à l'œil nu, de jour et par temps clair, à 600 m par classe de taille (un char, de taille 4, à 2,4 km ; environ 6,8 km dans un viseur de jour ×8), et identifié à 30 % de cette distance ; la signature infrarouge vaut 1,3 fois la signature visuelle (valeurs de jeu). Cette signature varie :
+La **signature** d'un véhicule au sol se déduit de sa classe de taille : il est vu à l'œil nu, de jour et par temps clair, à 600 m par classe de taille (un char, de taille 4, à 2,4 km ; environ 6,8 km dans un viseur de jour ×8), et identifié à 30 % de cette distance ; la signature infrarouge vaut 1,3 fois la signature visuelle (hypothèses STORM). Cette signature varie :
 
 | Situation de la cible | Facteur |
 |---|---|
@@ -39,7 +39,7 @@ La lumière ne compte que pour la vision : pleine au-dessus de 10 000 lux, envir
 :::fiche Ligne de vue entre unités au sol
 **Déclenchement** : toute détection et tout tir entre deux unités terrestres.
 **Ce que fait l'unité** : la ligne part des viseurs du tireur, à 2,5 m au-dessus de son sol, et vise le sommet de la cible (hauteur de caisse plus tourelle, 2,2 m par défaut). Elle est suivie tous les 30 m, sur le relief augmenté de la hauteur de ce qui le couvre (4.1.2), avec la courbure de la Terre. Le relief et les bâtiments l'arrêtent. Un bois la laisse passer sur **100 m** de profondeur cumulée ; au-delà, elle est coupée. Les 40 premiers et derniers mètres ne comptent pas : un véhicule à la lisière d'un bois voit hors du bois et y est vu. Un nuage de fumigènes la coupe.
-**Valeurs** : œil à 2,5 m, pas de 30 m, lisières de 40 m, 100 m de bois traversables (valeurs de jeu).
+**Valeurs** : œil à 2,5 m, pas de 30 m, lisières de 40 m, 100 m de bois traversables (hypothèses STORM).
 **Réglage** : automatique.
 **IA** : identique.
 **Journal** : aucun ; un tir refusé faute de vue ne part pas.
@@ -69,7 +69,7 @@ La lumière ne compte que pour la vision : pleine au-dessus de 10 000 lux, envir
 - **correction de visée** sur une cible qui se déplace en travers : l'erreur vaut entre 5 % et 20 % (selon la conduite de tir) du déplacement de la cible pendant le temps de vol.
 
 La silhouette présentée dépend de l'angle sous lequel la cible est vue (largeur de face ou longueur de flanc) et de sa hauteur (tourelle seule en défilement).
-**Valeurs** : vitesses moyennes des projectiles (valeurs de jeu) :
+**Valeurs** : vitesses moyennes des projectiles (hypothèses STORM) :
 
 | Projectile | Vitesse moyenne |
 |---|---|
@@ -81,7 +81,7 @@ La silhouette présentée dépend de l'angle sous lequel la cible est vue (large
 | Roquette | 600 m/s |
 | Missile antichar | 200 m/s |
 
-Une rafale de canon automatique compte 3 coups, une rafale de mitrailleuse 5, chacun avec cette probabilité. Le modèle est calé pour qu'un char moderne (télémètre laser, bonne conduite de tir, canon stabilisé) touche un char arrêté vu de face 9 fois sur 10 à 1 km, 7 à 2 km, 5 à 3 km (valeurs de jeu).
+Une rafale de canon automatique compte 3 coups, une rafale de mitrailleuse 5, chacun avec cette probabilité. Le modèle est calé pour qu'un char moderne (télémètre laser, bonne conduite de tir, canon stabilisé) touche un char arrêté vu de face 9 fois sur 10 à 1 km, 7 à 2 km, 5 à 3 km (hypothèses STORM).
 **Réglage** : automatique.
 **IA** : identique.
 **Journal** : « {0} tire {1} ({2}) sur {3} — {4} % de toucher ».
@@ -121,7 +121,7 @@ Un missile n'est jamais tiré sur un véhicule léger, ni sur une cible que le c
 :::fiche Arrêt pour tirer (canon non stabilisé)
 **Déclenchement** : un véhicule dont le canon n'est pas stabilisé a une cible à engager.
 **Ce que fait l'unité** : elle s'arrête (freinage à 4 m/s²) pour 10 s, renouvelées tant qu'elle engage ; elle ne tire pas tant qu'elle roule à plus de 1 m/s.
-**Valeurs** : arrêt de 10 s (valeur de jeu).
+**Valeurs** : arrêt de 10 s (hypothèse STORM).
 **Réglage** : automatique.
 **IA** : identique.
 **Journal** : aucun.
@@ -143,7 +143,7 @@ La **portée pratique** d'une arme, affichée sur la fiche d'unité, est la plus
 | Missile guidé par le tireur, tireur en mouvement avec stabilisation | 0,5 |
 | Missile guidé par le tireur, tireur en mouvement sans stabilisation | pas de tir |
 
-Sont « tire et oublie » : Javelin, Spike, MMP, Akeron, NLAW, Brimstone ; les autres missiles antichars sont guidés par le tireur (valeurs de jeu).
+Sont « tire et oublie » : Javelin, Spike, MMP, Akeron, NLAW, Brimstone ; les autres missiles antichars sont guidés par le tireur (hypothèses STORM).
 **Réglage** : automatique.
 **IA** : identique.
 **Journal** : « guidage perdu » dans la ligne de résultat quand le tireur perd la cible ou est tué.
@@ -184,7 +184,7 @@ Exemple : un tireur placé à 30° de l'axe d'un char le touche sur la face avan
 | Charge creuse, missile, roquette à charge creuse | perforation publiée, constante avec la distance |
 | Explosif, balle de mitrailleuse | équivalent de perforation de l'arme (donnée de la base), contre le blindage cinétique |
 
-Les décroissances sont des valeurs de jeu.
+Les décroissances sont des hypothèses STORM.
 **Réglage** : automatique.
 **IA** : identique.
 **Journal** : la perforation est le troisième nombre de la ligne de résultat.
@@ -207,7 +207,7 @@ Les décroissances sont des valeurs de jeu.
 **Réglage** : automatique.
 **IA** : identique.
 **Journal** : « {0}, brique réactive » à la place de la face, quand une brique a fonctionné.
-**Limites** : l'obus perforant plein calibre et l'obus explosif ne déclenchent pas de brique. Une face qui a perdu ses briques reste dégarnie jusqu'à la fin de la partie.
+**Limites** : l'obus perforant plein calibre et l'obus explosif ne déclenchent pas de brique. Une face qui a perdu ses briques reste dégarnie jusqu'à la fin de la simulation.
 :::
 
 :::fiche Protection active
@@ -220,7 +220,7 @@ Les décroissances sont des valeurs de jeu.
 | Destructif | 0,8 | 0,5 | 0,8 |
 | Brouillage | 0 | 0 | 0,5 |
 
-Valeurs de jeu ; le nombre de coups est une donnée de la base.
+Hypothèses STORM ; le nombre de coups est une donnée de la base.
 **Réglage** : automatique.
 **IA** : identique.
 **Journal** : « détruit par la protection active ».
@@ -230,7 +230,7 @@ Valeurs de jeu ; le nombre de coups est une donnée de la base.
 :::fiche Fumigènes
 **Déclenchement** : ordre « Fumigènes » (véhicule ou formation), ou réflexe : un missile guidé suivi en vol, qui se dirige vers le véhicule, arrive à moins de 3 km.
 **Ce que fait l'unité** : elle tire une salve de ses lance-pots : un nuage de 60 m de rayon se forme 50 m devant elle et dérive avec le vent pendant 2 min. Tant qu'il dure, il coupe la ligne de vue entre unités au sol qui le traverse, pour la détection, le tir et le guidage d'un missile par son tireur.
-**Valeurs** : rayon 60 m, à 50 m devant, durée 120 s (valeurs de jeu) ; nombre de salves : donnée de la base.
+**Valeurs** : rayon 60 m, à 50 m devant, durée 120 s (hypothèses STORM) ; nombre de salves : donnée de la base.
 **Réglage** : bouton « Fumigènes » de la fiche d'unité ou de la formation ; réflexe : Options › Réalisme › Réflexes de mes unités.
 **IA** : identique.
 **Journal** : aucun propre ; fiche d'unité « Fumigènes » (salves restantes).
@@ -242,7 +242,7 @@ Valeurs de jeu ; le nombre de coups est une donnée de la base.
 :::fiche Faire face à la menace
 **Déclenchement** : une fois par seconde, un véhicule arrêté et sans ordre, quand l'image tactique de son camp montre une piste terrestre ennemie localisée à moins de 6 km.
 **Ce que fait l'unité** : elle tourne sa caisse vers la piste la plus proche, pour lui présenter sa face avant, la mieux blindée.
-**Valeurs** : 6 km, au-delà de la portée pratique des canons de char et de la plupart des missiles antichars ; rotation de 20°/s pour un chenillé (pivot), 10°/s pour un véhicule à roues (valeurs de jeu).
+**Valeurs** : 6 km, au-delà de la portée pratique des canons de char et de la plupart des missiles antichars ; rotation de 20°/s pour un chenillé (pivot), 10°/s pour un véhicule à roues (hypothèses STORM).
 **Réglage** : Options › Réalisme › Réflexes de mes unités.
 **IA** : identique.
 **Journal** : aucun.
@@ -257,7 +257,7 @@ Valeurs de jeu ; le nombre de coups est une donnée de la base.
 - marge inférieure à 0,8 : pas de perforation ; 5 % de chances de mettre l'optique hors service ;
 - de 0,8 à 1 : perforation limite ; 30 % de chances d'un dégât, également réparti entre immobilisation, armement hors service, optique hors service et perte d'un membre d'équipage ;
 - 1 ou plus : perforation. Un char à carrousel (famille T-64, T-72, T-80, T-90) percé au flanc de caisse explose dans 70 % des cas. Sinon, le véhicule est détruit avec la probabilité de sa classe ; s'il survit, il peut être immobilisé (30 %), perdre son armement (30 %), son optique (20 %), et perd un membre d'équipage (deux si la marge dépasse 1,5). Sans équipage, il est détruit.
-**Valeurs** : probabilité de destruction après perforation (valeurs de jeu), qui croît avec la marge jusqu'à une marge de 2 :
+**Valeurs** : probabilité de destruction après perforation (hypothèses STORM), qui croît avec la marge jusqu'à une marge de 2 :
 
 | Classe | Destruction |
 |---|---|

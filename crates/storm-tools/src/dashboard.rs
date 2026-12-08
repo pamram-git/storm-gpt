@@ -1,6 +1,6 @@
-//! Dashboard of the open-source base (lot P10.106): one self-contained HTML page, after the
-//! dashboard of the CMO database, built from the storm-dbs files (every value with its class and
-//! provenance), the source register, the taxonomy, the STORM models and the compiled base.
+//! Dashboard of the open-source base (lot P10.106): one self-contained HTML page, built from the
+//! storm-dbs files (every value with its class and provenance), the source register, the taxonomy,
+//! the STORM models and the compiled base.
 //!
 //! The data travel inside the page as JSON compressed with raw DEFLATE and encoded in base64; the
 //! page inflates them with the browser's `DecompressionStream`. Nothing is fetched: the page works

@@ -19,10 +19,10 @@ Requests are made in the **Intelligence** tab of the Space window (**Windows ›
 3. The request is sent immediately: STORM schedules it (7.2.2) and displays the expected satellite and time.
 A pending request can be **cancelled** (Cancel button on its line); other faction requests are then rescheduled.
 **Values**: 
-- radius from 0.5 to 50 km (as the engine, lot M30a), 5 km for a single click; the AI asks for 10 km;
-- product delay after capture: 15 min (urgent), 1 h (priority), 4 h (routine) (game values);
+- radius from 0.5 to 50 km (as the engine), 5 km for a single click; the AI asks for 10 km;
+- product delay after capture: 15 min (urgent), 1 h (priority), 4 h (routine) (STORM assumptions);
 - first possible capture 2 min after request, time for the task to upload to the satellite;
-- request lifespan: 24 h (game values).
+- request lifespan: 24 h (STORM assumptions).
 **Adjustment**: Intelligence tab of the Space window. **Options › Realism › Space product delay**: “per priority” (default) or “none” (product arrives immediately upon capture, regardless of priority; setting applies to next simulation).
 **AI**: Makes its own requests, at “Priority” level and 10 km radius (7.6.3).
 **Log**: 
@@ -42,7 +42,7 @@ A pending request can be **cancelled** (Cancel button on its line); other factio
 - at night, for an optical satellite, possesses an **infrared channel**.
 The view is captured at the **zenith** of the pass. An urgent request made after a routine request can therefore steal the last view of a routine pass: the routine request slides to the next pass.
 If no faction satellite can see the area before the request expires, it is **refused** immediately. If passes exist but all their views are full, it stays **waiting for a free satellite**, then is abandoned after 24 h.
-**Values**: **3 views per pass** for an optical satellite (an agile satellite points at three scenes), **2 views** for a radar satellite; minimum elevations of 45° (optical, i.e., ~40° off-nadir at 500–800 km altitude) and 35° (radar) (game values). Night begins when the sun dips below the horizon at the area center.
+**Values**: **3 views per pass** for an optical satellite (an agile satellite points at three scenes), **2 views** for a radar satellite; minimum elevations of 45° (optical, i.e., ~40° off-nadir at 500–800 km altitude) and 35° (radar) (STORM assumptions). Night begins when the sun dips below the horizon at the area center.
 **Adjustment**: Request priority.
 **AI**: AI requests are scheduled using the same rules, with its own satellites.
 **Log**: “Image capture request {0} refused: no faction satellite sees the area within 24 h”; “Image capture request {0} abandoned: not serviced within 24 h”.
@@ -62,7 +62,7 @@ With a single optical satellite and many requests, quotas fill quickly. Group yo
 2. **Counter-space**: A hostile dazzler or jammer can spoil the view (7.5). The request reschedules.
 3. **Ground stations**: If the faction has zero operational ground stations, the view is captured but lost; the request is closed.
 4. Otherwise, the view is captured: the **scene** is the requested circle, reduced if necessary to the satellite's half-swath; the **resolution** is the satellite's day resolution, or its night IR resolution.
-**Values**: Cloud threshold 50% (game value); day/night resolution, swath: database data. For example, per the database, a CSO satellite sees at 0.35 m by day and 2.2 m by night via its IR channel.
+**Values**: Cloud threshold 50% (STORM assumption); day/night resolution, swath: database data. For example, per the database, a CSO satellite sees at 0.35 m by day and 2.2 m by night via its IR channel.
 **Adjustment**: Automatic.
 **AI**: Same rules.
 **Log**: 
@@ -89,7 +89,7 @@ Each object is evaluated based on the number of pixels covering its **critical d
 | 3 to less than 7 | **recognized** | its class (tank, truck, ship…) |
 | 7 and more | **identified** | its exact type |
 
-These thresholds are calibrated to the civil imagery interpretability scale (NIIRS): a vehicle is detected starting at ~3.5 m resolution, a tank distinguished from a truck at ~1.2 m, its type identified at ~0.5 m (game values).
+These thresholds are calibrated to the civil imagery interpretability scale (NIIRS): a vehicle is detected starting at ~3.5 m resolution, a tank distinguished from a truck at ~1.2 m, its type identified at ~0.5 m (STORM assumptions).
 
 | Required resolution | Vehicle (optical) | Vehicle (radar) | Ship, ground aircraft (optical) | Ship, ground aircraft (radar) |
 |---|---|---|---|---|
@@ -104,7 +104,7 @@ These thresholds are calibrated to the civil imagery interpretability scale (NII
 2. On a **radar** image, a **moving object** (>1 m/s) is only detected, regardless of resolution: its echo is smeared;
 3. A vehicle **under trees** escapes the image with an 80% chance in day optical, 50% in night IR and radar;
 4. Position is given with an error equal to 5 m plus 20× the resolution (radius at ~2σ).
-**Values**: Critical dimensions 3.5 m and 10 m; thresholds 1, 3, and 7 pixels; radar factor 1.5; motion threshold 1 m/s; masking chances 80% and 50%; error of 5 m + 20×resolution, i.e., ~12 m for 0.35 m resolution and 65 m for 3 m (game values). Forest cover comes from the terrain occupation dataset loaded with theater data.
+**Values**: Critical dimensions 3.5 m and 10 m; thresholds 1, 3, and 7 pixels; radar factor 1.5; motion threshold 1 m/s; masking chances 80% and 50%; error of 5 m + 20×resolution, i.e., ~12 m for 0.35 m resolution and 65 m for 3 m (STORM assumptions). Forest cover comes from the terrain occupation dataset loaded with theater data.
 **Adjustment**: Automatic.
 **AI**: AI reads its products like you (7.6.4).
 **Log**: Space Product window summarizes “{0} detected, {1} recognized, {2} identified” and lists each object (level, position, error, “moving”).
@@ -158,7 +158,7 @@ The ocean surveillance satellite (Pion-NKS in the database, for example) listens
 **What the unit does**: 
 1. Electronic listening, exactly as in 7.2.6, with its own product;
 2. Radar search for **surface ships** of other factions located within **250 km** of the satellite ground track during the pass (500 km wide band), day or night and in any weather. Each ship is found with a probability scaling with its average **radar cross-section (RCS)**: zero up to 1 m², 50% at 10 m², certain from 100 m². It is localized within **1 km** and only detected.
-**Values**: 500 km band; probabilities per RCS (10 m² if database lacks data); 1 km error (game values). Priority delay (1 h).
+**Values**: 500 km band; probabilities per RCS (10 m² if database lacks data); 1 km error (STORM assumptions). Priority delay (1 h).
 **Adjustment**: Automatic.
 **AI**: Same rules for AI satellites.
 **Log**: “Ocean surveillance of {0}: {1} ship(s) radar-detected”; the Space Product window gives “{0} km band along satellite track” and “ships localized to {0} m precision”.

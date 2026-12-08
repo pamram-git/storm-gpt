@@ -90,6 +90,7 @@ C'est le menu le plus long : il règle l'apparence de la carte et les couches d'
 | Mode Ares (la vérité, toutes les unités) | Ctrl+Shift+A | montre toutes les unités telles qu'elles sont (chapitre 10) |
 | Bandeau d'exercice | | affiche ou masque le bandeau en haut de l'écran |
 | Règle, compas et distance | R | mesure une distance et un cap sur la carte |
+| Ligne de vue et zone vue | V | dit si un point en voit un autre et trace la zone vue d'un point (section 5.7.1) |
 | Suivre l'unité sélectionnée | T | garde l'unité sélectionnée au centre de la carte |
 | Afficher / masquer les noms | * | affiche ou masque les noms des unités sur la carte |
 | Zoom avant | Page préc. | rapproche la carte |

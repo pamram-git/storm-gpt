@@ -10,6 +10,50 @@ seed = 20270215
 [end]
 hours = 4
 
+# Objectifs (lot V0b, 07/12/2026). Bleu : couler le Karakurt par la frappe des Rafale, garder le
+# porte-avions, son guet aérien et le ciel du groupe ; rouge : frapper le porte-avions et garder sa
+# corvette. Zone du groupe : sa route vers l'est pendant les quatre heures (de 15,8° à 18,0° E).
+# Pas de fin sur objectifs : le scénario montre aussi l'appontage des avions au retour.
+[[objective]]
+side = "blue"
+name = "Couler le Karakurt"
+kind = "detruire"
+zone = { lat = 55.55, lon = 18.85, radius_km = 30 }
+platforms = ["dbs:surface:karakurt"]
+value = 6
+[[objective]]
+side = "blue"
+name = "Protéger le Charles de Gaulle"
+kind = "proteger"
+units = ["Charles de Gaulle"]
+value = 6
+[[objective]]
+side = "blue"
+name = "Protéger le Hawkeye"
+kind = "proteger"
+units = ["Hawkeye"]
+value = 2
+[[objective]]
+side = "blue"
+name = "Interdire le ciel du groupe aéronaval"
+kind = "interdire"
+zone = { lat = 55.30, lon = 16.90, radius_km = 70 }
+domains = ["air"]
+value = 3
+[[objective]]
+side = "red"
+name = "Couler le Charles de Gaulle"
+kind = "detruire"
+zone = { lat = 55.30, lon = 16.90, radius_km = 70 }
+platforms = ["dbs:surface:charles-de-gaulle"]
+value = 6
+[[objective]]
+side = "red"
+name = "Protéger le Karakurt"
+kind = "proteger"
+units = ["Karakurt"]
+value = 3
+
 [[base]]
 name = "Chkalovsk"
 lat = 54.766

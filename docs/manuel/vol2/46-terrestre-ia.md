@@ -20,14 +20,14 @@ Il raisonne sur trois niveaux :
 
 **Ce qu'il sait de l'ennemi.** Un contact nouveau n'entre dans sa situation qu'après un **délai de réaction** tiré entre la moitié et une fois et demie d'une moyenne de 90 s (recrue), 30 s (vétéran) ou 5 s (expert). Un ennemi perdu de vue reste en mémoire là où il a été vu, avec une incertitude qui grandit de 8 m/s pour une unité terrestre, pendant 30 min (recrue) ou 6 h (vétéran, expert). Le renseignement initial du scénario compte comme des ennemis vus au départ.
 
-**Ce qu'il estime.** La puissance d'une unité terrestre, amie ou ennemie, vaut 0,5, plus 0,5 si elle porte une arme antiaérienne de plus de 20 km de portée (valeurs de jeu). Les forces d'un secteur sont la somme de ces puissances dans la zone de l'objectif élargie de 20 km.
+**Ce qu'il estime.** La puissance d'une unité terrestre, amie ou ennemie, vaut 0,5, plus 0,5 si elle porte une arme antiaérienne de plus de 20 km de portée (hypothèses STORM). Les forces d'un secteur sont la somme de ces puissances dans la zone de l'objectif élargie de 20 km.
 
 ### 4.6.2 L'effort principal
 
 :::fiche Choix de l'effort principal
 **Déclenchement** : cycle de théâtre, changement de phase, ou surprise (les forces ennemies estimées dans un secteur ont gagné au moins 1 et au moins la moitié de ce qu'elles valaient quand le plan a été fait).
 **Ce que fait l'unité** : le commandant note les premiers objectifs de la phase (2 pour une recrue, 4 pour un vétéran, tous pour un expert). Un objectif **offensif** (prendre, détruire) vaut sa valeur × le poids offensif du profil × (1 + forces amies) / (1 + forces ennemies) ; un objectif **défensif** (tenir, interdire, protéger) vaut sa valeur × (forces ennemies + 0,5) / (forces amies + 1), divisée par le poids offensif. Le meilleur devient l'effort principal ; il ne remplace l'effort en cours que s'il le dépasse de l'inertie du profil.
-**Valeurs** : poids offensif 1,4 (agressif), 0,7 (prudent), 1,0 (méthodique), 1,1 (opportuniste) ; inertie 25 %, 50 %, 10 %, 15 % ; délai minimal entre deux surprises 15, 5 ou 2 min selon la difficulté (valeurs de jeu).
+**Valeurs** : poids offensif 1,4 (agressif), 0,7 (prudent), 1,0 (méthodique), 1,1 (opportuniste) ; inertie 25 %, 50 %, 10 %, 15 % ; délai minimal entre deux surprises 15, 5 ou 2 min selon la difficulté (hypothèses STORM).
 **Réglage** : scénario (doctrine, profil, difficulté de l'IA ; objectifs, valeurs et phases).
 **IA** : c'est le comportement de l'IA.
 **Journal** : « Effort principal : {0} ({1} ; forces estimées {2} amies contre {3} ennemies). » ; « Changement d'effort : {0} → {1}. … » ; variantes « (surprise : l'ennemi se renforce à {…}) » ; « Effort maintenu sur {0} malgré {1} (note {2} contre {3}, inertie du profil). »
@@ -39,7 +39,7 @@ Il raisonne sur trois niveaux :
 :::fiche Garnisons
 **Déclenchement** : au premier cycle opérationnel, puis à chaque cycle.
 **Ce que fait l'unité** : le commandant classe une fois pour toutes ses formations : celle dont le centre se trouve, à la prise de commandement, dans un secteur défensif terrestre (élargi de 5 km) en devient la **garnison**. Chaque garnison reçoit une mission de **défense** de son secteur, dans un rayon d'au plus 3 km autour de son centre, qu'il soit ou non l'effort principal. Les autres formations **manœuvrent** (4.6.5).
-**Valeurs** : 5 km de marge, rayon de défense plafonné à 3 km (valeurs de jeu).
+**Valeurs** : 5 km de marge, rayon de défense plafonné à 3 km (hypothèses STORM).
 **Réglage** : scénario (position des formations au départ, objectifs).
 **IA** : c'est le comportement de l'IA.
 **Journal** : « Mission {0} : {1} unité(s) pour {2}. »
@@ -51,7 +51,7 @@ Il raisonne sur trois niveaux :
 :::fiche Freinage (IA)
 **Déclenchement** : la doctrine prévoit un freinage (distance non nulle), le secteur a au moins deux garnisons, et l'ennemi y est estimé présent.
 **Ce que fait l'unité** : la **première** garnison du secteur ne défend pas : elle reçoit une mission de **freinage** dans une zone de 1,5 km de rayon, placée en avant du centre du secteur vers l'ennemi terrestre connu le plus proche, à la distance de la doctrine (au plus à mi-chemin de cet ennemi). Elle s'y porte, armes libres, puis se replie sur le centre du secteur dès qu'un contact terrestre confirmé arrive à moins de 3 km (4.2.5). Les autres garnisons défendent.
-**Valeurs** : 10 km en avant (doctrine russe ; l'OTAN n'en fait pas) ; zone de 1,5 km (valeurs de jeu).
+**Valeurs** : 10 km en avant (doctrine russe ; l'OTAN n'en fait pas) ; zone de 1,5 km (hypothèses STORM).
 **Réglage** : doctrine (`delay_ahead_km`).
 **IA** : c'est le comportement de l'IA.
 **Journal** : « Mission {0} : {1} unité(s) pour {2}. » (la mission est de type « freinage », code DELAY).
@@ -96,7 +96,7 @@ L'IA conduit son artillerie de campagne et ses lance-roquettes (armes de tir ind
 | Pièces par contact | une à la fois ; la mission de tir du moteur fait le reste (4.4.2) |
 | Escalade | jamais au-delà du niveau autorisé |
 
-Ce sont des valeurs de jeu ; seuls les contacts terrestres présents dans l'image (non les souvenirs) sont pris à partie.
+Ce sont des hypothèses STORM ; seuls les contacts terrestres présents dans l'image (non les souvenirs) sont pris à partie.
 
 :::fiche Appui des unités au contact (IA)
 **Déclenchement** : un contact terrestre ennemi est à moins de la distance d'appui de la doctrine d'une unité terrestre amie.
@@ -143,7 +143,7 @@ Ce sont des valeurs de jeu ; seuls les contacts terrestres présents dans l'imag
 :::fiche Discrétion au passage d'un satellite (IA)
 **Déclenchement** : un satellite adverse d'imagerie ou d'écoute connu du camp va passer au-dessus du théâtre dans la minute (espace actif).
 **Ce que fait l'unité** : les unités terrestres sans mission et sans contact ennemi à moins de 15 km s'arrêtent et se taisent (radars et radio) ; à la fin du passage, elles reprennent leur route et leurs émissions.
-**Valeurs** : 60 s d'avance, 15 km (valeurs de jeu) ; chaque passage pour un expert, un sur deux pour un vétéran, jamais pour une recrue.
+**Valeurs** : 60 s d'avance, 15 km (hypothèses STORM) ; chaque passage pour un expert, un sur deux pour un vétéran, jamais pour une recrue.
 **Réglage** : difficulté.
 **IA** : c'est le comportement de l'IA.
 **Journal** : « Passage d'un satellite d'observation adverse : {0} unités terrestres s'arrêtent et se taisent (environ {1} min) » ; « Fin du passage : {0} unités reprennent leur route et leurs émissions ».
@@ -167,7 +167,7 @@ La **difficulté** règle les rythmes, le nombre d'options comparées, la mémoi
 
 ### 4.6.9 Lire le journal des décisions
 
-La fenêtre **Décisions de l'IA** n'est lisible qu'en mode Ares (menu Affichage) pendant la partie, puis au débriefing. Au sol, on y lit :
+La fenêtre **Décisions de l'IA** n'est lisible qu'en mode Ares (menu Affichage) pendant la simulation, puis au débriefing. Au sol, on y lit :
 
 - **théâtre** : prise de commandement, effort principal, changements d'effort et surprises ;
 - **opérationnel** : missions créées (« Mission ATK-12 : 4 unité(s) pour Objectif Nord »), annulées, échouées ou terminées, attaques différées, préparations d'artillerie, contacts nouveaux pris en compte (« {0} nouveau(x) contact(s) pris en compte dans la situation (délai de réaction moyen {1} s, niveau {2}). »), discrétion au passage des satellites ;

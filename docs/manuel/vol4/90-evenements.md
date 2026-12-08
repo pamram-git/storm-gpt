@@ -1,8 +1,8 @@
 # 9. Événements et déclencheurs
 
-Un scénario vit aussi par ce qui arrive en cours de partie : un ultimatum à heure fixe, une seconde vague engagée au bout de trois heures, un pays neutre qui rejoint un camp quand le conflit s'étend, une médiation qui met fin à la crise si un camp perd toute légitimité. STORM écrit ces faits comme des **événements du scénario** : un déclencheur (une heure, une jauge politique, un niveau d'escalade) et des effets (un message, des jauges modifiées, un niveau imposé, des renforts, un pays qui change de camp, une fin).
+Un scénario vit aussi par ce qui arrive en cours de simulation : un ultimatum à heure fixe, une seconde vague engagée au bout de trois heures, un pays neutre qui rejoint un camp quand le conflit s'étend, une médiation qui met fin à la crise si un camp perd toute légitimité. STORM écrit ces faits comme des **événements du scénario** : un déclencheur (une heure, une jauge politique, un niveau d'escalade) et des effets (un message, des jauges modifiées, un niveau imposé, des renforts, un pays qui change de camp, une fin).
 
-Les événements appartiennent au module de **géopolitique** : ils s'écrivent dans `[[geopolitics.event]]` et n'agissent que si la géopolitique est active, c'est-à-dire si le scénario a une section `[geopolitics]` (qui ne la désactive pas par `enabled = false`) **et** si le joueur a activé la géopolitique dans ses Options. Le chapitre 11 (11.4) décrit le reste de la section ; ce chapitre décrit les événements, puis les autres moyens de scripter une partie (9.5).
+Les événements appartiennent au module de **géopolitique** : ils s'écrivent dans `[[geopolitics.event]]` et n'agissent que si la géopolitique est active, c'est-à-dire si le scénario a une section `[geopolitics]` (qui ne la désactive pas par `enabled = false`) **et** si le joueur a activé la géopolitique dans ses Options. Le chapitre 11 (11.4) décrit le reste de la section ; ce chapitre décrit les événements, puis les autres moyens de scripter une simulation (9.5).
 
 ## 9.1 La table `[[geopolitics.event]]`
 
@@ -59,7 +59,7 @@ Combiner une heure et une jauge donne un événement **conditionnel à partir d'
 
 **Le message** est écrit au journal pour tous les joueurs. C'est le moyen de raconter la crise : ultimatum, déclaration, communiqué. Un événement sans message agit en silence.
 
-**Les jauges** (`change`) varient du nombre de points indiqué, en plus ou en moins : légitimité, opinion et cohésion du camp désigné par `side`. Elles valent 60, 60 et 70 au départ, sauf si `[[geopolitics.side]]` en donne d'autres (11.4.2). Deux seuils de jauge ont des conséquences propres, indépendantes des événements : un camp dont l'**opinion** tombe sous 15 subit une **défaite politique** (fin de la partie, victoire décisive de l'autre camp) ; un camp dont la **cohésion** tombe sous 30 voit ses alliés (unités d'autres nations que sa nation principale) passer en armes tenues (volume 2, 9.0.8).
+**Les jauges** (`change`) varient du nombre de points indiqué, en plus ou en moins : légitimité, opinion et cohésion du camp désigné par `side`. Elles valent 60, 60 et 70 au départ, sauf si `[[geopolitics.side]]` en donne d'autres (11.4.2). Deux seuils de jauge ont des conséquences propres, indépendantes des événements : un camp dont l'**opinion** tombe sous 15 subit une **défaite politique** (fin de la simulation, victoire décisive de l'autre camp) ; un camp dont la **cohésion** tombe sous 30 voit ses alliés (unités d'autres nations que sa nation principale) passer en armes tenues (volume 2, 9.0.8).
 
 **Le niveau** (`set_level`) impose au camp un niveau d'escalade autorisé, de 1 à 4, et annule sa demande d'escalade en attente.
 
@@ -67,7 +67,7 @@ Combiner une heure et une jauge donne un événement **conditionnel à partir d'
 
 **Le pays** (`join`) donné par son code ISO à deux lettres passe du territoire neutre au territoire du camp. Les tirs sur son sol cessent d'être des dépassements contre un neutre (volume 2, 9.0.5). Le pays doit être neutre à ce moment-là ; s'il appartient déjà à un camp, l'effet est sans objet.
 
-**La fin** (`end`) termine le scénario : le camp nommé l'emporte, ou la partie est nulle. Le verdict n'est alors pas décisif (10.5). L'arrêt suit les mêmes règles que les autres fins : le temps s'arrête et le débriefing s'ouvre.
+**La fin** (`end`) termine le scénario : le camp nommé l'emporte, ou la simulation se conclut par un match nul. Le verdict n'est alors pas décisif (10.5). L'arrêt suit les mêmes règles que les autres fins : le temps s'arrête et le débriefing s'ouvre.
 
 :::attention
 Les renforts dépendent de la géopolitique. Si le joueur l'a désactivée dans ses Options, la section `[geopolitics]` est ignorée, et les unités citées par `reinforce` sont **présentes dès le début**. Un scénario qui repose sur des renforts doit le dire dans sa description, ou écrire ses secondes vagues autrement (9.5).
@@ -113,7 +113,7 @@ level_at_least = 3
 join = "SE"
 message = "La Suède ouvre son territoire et son espace aérien aux forces de l'OTAN"
 
-# Si la légitimité bleue tombe sous 20, la partie s'arrête sur une victoire rouge.
+# Si la légitimité bleue tombe sous 20, la simulation s'arrête sur une victoire rouge.
 [[geopolitics.event]]
 name = "Médiation"
 side = "blue"
@@ -146,7 +146,7 @@ gauge = "opinion"
 above = 75
 change = { cohesion = 10, legitimite = 5 }
 
-# Cessez-le-feu : à 18 h, la partie s'arrête sur un nul.
+# Cessez-le-feu : à 18 h, la simulation s'arrête sur un nul.
 [[geopolitics.event]]
 name = "Cessez-le-feu"
 at_h = 18
@@ -166,7 +166,7 @@ message = "Les deux parties acceptent un cessez-le-feu sous l'égide de l'ONU"
 | `geopolitics: event …: no country "…"` | code de pays inconnu |
 | `geopolitics: event …: end "…" (blue, red or draw)` | fin inconnue |
 
-Ces erreurs n'apparaissent qu'avec la géopolitique active : la vérification de l'éditeur ne les voit pas, le test de dix minutes et le lancement de la partie si (2.11).
+Ces erreurs n'apparaissent qu'avec la géopolitique active : la vérification de l'éditeur ne les voit pas, le test de dix minutes et le lancement de la simulation si (2.11).
 
 ## 9.5 Scripter sans événements
 

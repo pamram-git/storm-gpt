@@ -37,6 +37,7 @@ pub mod space;
 pub mod intel;
 pub mod gnss;
 pub mod satcom;
+pub mod linkloss;
 pub mod early_warning;
 pub mod emplace;
 pub mod weaponloc;
@@ -555,6 +556,7 @@ impl Engine {
         world.insert_resource(gnss::GnssGrid::default());
         world.insert_resource(gnss::GnssJam::default());
         world.insert_resource(satcom::SatcomJam::default());
+        world.insert_resource(linkloss::LinkLoss::default());
         world.insert_resource(early_warning::EarlyWarning::default());
         world.insert_resource(counterspace::CounterSpace::default());
         world.insert_resource(geopol::Geopolitics::default());
@@ -1215,6 +1217,8 @@ impl Engine {
         self.run_attacks(t);
         self.run_rams(t);
         self.run_space(t);
+        // Registry 27.7a: drones that lost their operator link hold, then return, every second.
+        self.run_link_loss(t);
         // Lot P11.7: early warning of ballistic missile launches, every second.
         self.run_early_warning(t);
         self.run_weapon_locating(t);
@@ -1581,6 +1585,8 @@ impl Engine {
 
     /// Carry out one order at tick `t`; false when it is refused.
     fn exec(&mut self, t: Tick, c: Command) -> bool {
+        // Registry 27.7b: a fibre drone's move order stops at the end of its fibre.
+        let c = self.tether_goto(c);
         match c {
             Command::AssignMission { unit, mission } => return self.assign(unit, Some(mission)),
             Command::LeaveMission { unit } => { let had = self.mission_of(unit).is_some(); return self.assign(unit, None) && had && { self.release_unit(unit); true }; }
@@ -2012,6 +2018,15 @@ impl Engine {
                 f.add(u64::from_le_bytes(w));
             }
         }
+        // Registry 27.7a: drones without their operator link, once there is one (unchanged before).
+        let ll = &self.world.resource::<linkloss::LinkLoss>().lost;
+        if !ll.is_empty() {
+            for b in bincode::serialize(ll).expect("link loss serialises").chunks(8) {
+                let mut w = [0u8; 8];
+                w[..b.len()].copy_from_slice(b);
+                f.add(u64::from_le_bytes(w));
+            }
+        }
         f.add(self.start().to_bits());
         // Space (lot P11.2), only when it is on: with space off, the fingerprint is the one of before.
         let sp = self.world.resource::<space::Space>();
@@ -2409,3 +2424,7 @@ mod tests_m31e;
 mod tests_m31h;
 #[cfg(test)]
 mod tests_v0a;
+#[cfg(test)]
+mod tests_v0b_link;
+#[cfg(test)]
+mod tests_v0b_fiber;

@@ -17,7 +17,7 @@ La **carte de situation** est ce que croit le commandant. Elle n'est pas une cop
 | **Valeur** | Que vaut chaque objectif de la phase ? | choix de l'effort principal |
 | **Couverture** | Ce point est-il sous les capteurs du camp ? | calculée, sans effet sur les décisions actuelles (2.9) |
 
-Le commandant reconstruit sa carte à chaque réflexion, donc chaque seconde. Seule la **mémoire** (les souvenirs et le renseignement) est conservée d'une réflexion à l'autre ; elle est enregistrée avec la partie.
+Le commandant reconstruit sa carte à chaque réflexion, donc chaque seconde. Seule la **mémoire** (les souvenirs et le renseignement) est conservée d'une réflexion à l'autre ; elle est enregistrée avec la simulation.
 
 ## 2.2 L'image de son camp
 
@@ -42,7 +42,7 @@ Ses propres unités sont connues en entier : position, milieu, armes et leur por
 | Vétéran | 30 s | 15 à 45 s |
 | Expert | 5 s | 2,5 à 7,5 s |
 
-(valeurs de jeu ; le tirage est reproductible, propre à chaque camp et à chaque contact.)
+(hypothèses STORM ; le tirage est reproductible, propre à chaque camp et à chaque contact.)
 **Réglage** : difficulté de l'IA dans le scénario.
 **IA** : c'est le comportement de l'IA.
 **Journal** : une fois par cycle opérationnel, s'il y en a : « {0} nouveau(x) contact(s) pris en compte dans la situation (délai de réaction moyen {1} s, niveau {2}). »
@@ -66,7 +66,7 @@ Quand l'image du camp perd un contact, le commandant ne l'oublie pas : il garde 
 | Terrestre | 8 m/s (environ 29 km/h) | 6 h |
 | Autre | 10 m/s | 6 h |
 
-Une recrue, en outre, n'utilise pas les souvenirs de plus de **30 min**, quel que soit le milieu ; un vétéran et un expert les utilisent tant qu'ils existent. (Valeurs de jeu.)
+Une recrue, en outre, n'utilise pas les souvenirs de plus de **30 min**, quel que soit le milieu ; un vétéran et un expert les utilisent tant qu'ils existent. (Hypothèses STORM.)
 **Réglage** : difficulté.
 **IA** : c'est le comportement de l'IA.
 **Journal** : aucun.
@@ -92,9 +92,9 @@ Rompre le contact ne fait pas disparaître vos forces de la carte adverse : elle
 Le scénario peut fournir au commandant des **groupes ennemis estimés** : un centre, un milieu, un nombre d'unités et une incertitude. C'est le briefing de l'adversaire.
 
 :::fiche Renseignement initial
-**Déclenchement** : début de la partie, si le scénario en donne.
-**Ce que fait l'IA** : chaque unité d'un groupe devient un ennemi de la carte, placé au centre du groupe, vu au début de la partie, avec l'incertitude du groupe, sans type. Ces ennemis sont pris en compte immédiatement, sans délai de réaction. Quand l'image du camp confirme un contact du même milieu à moins de l'incertitude du groupe plus 5 km, ce contact **remplace** une des estimations du groupe (une par contact). Les estimations non remplacées vieillissent comme des souvenirs.
-**Valeurs** : incertitude par défaut 10 km, une unité par groupe par défaut ; marge de remplacement 5 km ; effacement après 30 min pour un groupe aérien, 6 h pour les autres ; une recrue cesse de s'en servir au bout de 30 min (valeurs de jeu).
+**Déclenchement** : début de la simulation, si le scénario en donne.
+**Ce que fait l'IA** : chaque unité d'un groupe devient un ennemi de la carte, placé au centre du groupe, vu au début de la simulation, avec l'incertitude du groupe, sans type. Ces ennemis sont pris en compte immédiatement, sans délai de réaction. Quand l'image du camp confirme un contact du même milieu à moins de l'incertitude du groupe plus 5 km, ce contact **remplace** une des estimations du groupe (une par contact). Les estimations non remplacées vieillissent comme des souvenirs.
+**Valeurs** : incertitude par défaut 10 km, une unité par groupe par défaut ; marge de remplacement 5 km ; effacement après 30 min pour un groupe aérien, 6 h pour les autres ; une recrue cesse de s'en servir au bout de 30 min (hypothèses STORM).
 **Réglage** : scénario (groupes de renseignement du camp de l'IA : position, milieu, nombre, incertitude).
 **IA** : c'est le comportement de l'IA.
 **Journal** : aucun.
@@ -109,7 +109,7 @@ Les **objectifs planifiés** du camp (installations fixes localisées avant le d
 
 Quand l'espace est actif et que son camp dispose de satellites d'imagerie, le commandant :
 
-- **demande** des prises de vue : d'abord sur ses objectifs, au début de la partie, puis, chaque minute, sur les ennemis dont il n'a plus de nouvelles depuis près de six heures (juste avant que sa mémoire ne les efface), au plus quatre demandes en attente à la fois (volume 2, 7.6.3) ;
+- **demande** des prises de vue : d'abord sur ses objectifs, au début de la simulation, puis, chaque minute, sur les ennemis dont il n'a plus de nouvelles depuis près de six heures (juste avant que sa mémoire ne les efface), au plus quatre demandes en attente à la fois (volume 2, 7.6.3) ;
 - **lit** chaque produit livré à son camp : chaque objet vu devient un ennemi de sa carte, avec la position, l'erreur, le milieu et, s'il est identifié, le type que donne le produit. Ces ennemis entrent sans délai de réaction et sont traités comme du renseignement : un contact de l'image qui les confirme les remplace (volume 2, 7.6.4).
 
 Les produits obéissent aux mêmes contraintes que les vôtres : passages, nuages, quotas, délais de livraison. Un produit livré tard décrit une situation déjà ancienne ; le commandant le date de sa **livraison**, si bien que l'incertitude qu'il prête à ces ennemis ne compte pas le temps écoulé entre la prise de vue et la livraison.
@@ -121,7 +121,7 @@ Les **alertes avancées** de lancement de missiles balistiques reçues par son c
 :::fiche Couche de menace
 **Déclenchement** : à la demande d'une décision.
 **Ce que fait l'IA** : pour un point et un milieu visé (avions, navires, sol, sous-marins), elle compte les ennemis, vus ou remémorés, dont l'arme la plus longue contre ce milieu atteint le point, en ajoutant à cette portée leur incertitude (au plus 50 km). La portée retenue est celle du **type** si l'ennemi est identifié (la plus longue arme qu'emporte une unité de ce type, connaissance publique des matériels), sinon une portée **supposée** selon son milieu.
-**Valeurs** : portées supposées d'un ennemi non identifié (valeurs de jeu) :
+**Valeurs** : portées supposées d'un ennemi non identifié (hypothèses STORM) :
 
 | Ennemi non identifié | contre avions | contre navires | contre le sol | contre sous-marins |
 |---|---|---|---|---|
@@ -146,7 +146,7 @@ Deux conséquences méritent d'être retenues :
 :::fiche Couche des forces
 **Déclenchement** : à la demande d'une décision.
 **Ce que fait l'IA** : pour une zone, elle additionne la **puissance** de ses unités qui s'y trouvent, et celle des ennemis vus ou remémorés qui s'y trouvent, la zone étant agrandie, pour chaque ennemi, de son incertitude (au plus 20 km).
-**Valeurs** : puissance d'une unité, amie ou ennemie (valeurs de jeu) :
+**Valeurs** : puissance d'une unité, amie ou ennemie (hypothèses STORM) :
 
 | Milieu | Puissance | Bonus |
 |---|---|---|

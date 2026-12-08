@@ -64,7 +64,7 @@ La vitesse estimée est bornée par la vitesse maximale admise du milieu : une m
 :::fiche Fusion des contacts
 **Déclenchement** : chaque seconde, pour chaque camp.
 **Ce que fait l'unité** : rien : l'état-major du camp regroupe, associe, filtre et fusionne.
-**Valeurs** : porte d'association 4 écarts types ; confirmation à 3 détections ; abandon d'un contact naissant après 30 s ; fusion à 2 écarts types (4 pour un contact qui dérive) ; seuils de vitesse ci-dessus. Toutes sont des valeurs de jeu.
+**Valeurs** : porte d'association 4 écarts types ; confirmation à 3 détections ; abandon d'un contact naissant après 30 s ; fusion à 2 écarts types (4 pour un contact qui dérive) ; seuils de vitesse ci-dessus. Toutes sont des hypothèses STORM.
 **Réglage** : aucun.
 **IA** : identique : l'image de l'IA est fabriquée de la même façon.
 **Journal** : aucun ; un doublon fusionné disparaît de la fenêtre Contacts.
@@ -78,13 +78,13 @@ Un contact a l'un de trois niveaux, affichés dans la colonne Classe :
 | Niveau | Ce que le camp sait | Comment on l'atteint |
 |---|---|---|
 | **détecté** | qu'il y a quelque chose | toute détection |
-| **classé** | son milieu (aérien, surface, sous-marin, terrestre) | trois détections par n'importe quel capteur sur au moins 20 s (lot M30a), ou un regard optique au-delà de la portée de classement, ou un détecteur d'émissions non précis |
+| **classé** | son milieu (aérien, surface, sous-marin, terrestre) | trois détections par n'importe quel capteur sur au moins 20 s, ou un regard optique au-delà de la portée de classement, ou un détecteur d'émissions non précis |
 | **identifié** | son type exact (nom de la plateforme) | un regard optique dans la portée de classement, un détecteur d'émissions précis, un radar NCTR dans ses conditions (5.1.8) |
 
 Un contact ne redescend pas de niveau, sauf dans un cas : quand son objet est détruit et que le contact est repris par un autre objet d'un autre type (5.4.6).
 
 :::attention
-Un contact est montré après trois détections et classé quand ces détections couvrent au moins 20 s (lot M30a) : un contact nouveau reste donc « détecté » quelques secondes à quelques dizaines de secondes, selon la cadence de ses capteurs, sauf si un détecteur d'émissions ou un regard optique le classe d'emblée. La colonne Type affiche alors le milieu (« aérien », « surface »…) pour un contact classé, le nom de la plateforme pour un contact identifié, « inconnu » sinon.
+Un contact est montré après trois détections et classé quand ces détections couvrent au moins 20 s : un contact nouveau reste donc « détecté » quelques secondes à quelques dizaines de secondes, selon la cadence de ses capteurs, sauf si un détecteur d'émissions ou un regard optique le classe d'emblée. La colonne Type affiche alors le milieu (« aérien », « surface »…) pour un contact classé, le nom de la plateforme pour un contact identifié, « inconnu » sinon.
 :::
 
 **Règles d'engagement et classement.** En règles « restreintes », un tir automatique exige un contact **identifié**, ou un contact aérien jugé **hostile par l'IFF** (5.1.8). Un ordre d'attaque passe outre (voir le chapitre consacré aux armes et aux règles d'engagement).
@@ -104,7 +104,7 @@ La fenêtre Contacts grise les contacts vus il y a plus de 60 s ; leur colonne �
 :::fiche Vieillissement des contacts
 **Déclenchement** : chaque seconde, pour chaque contact non vu.
 **Ce que fait l'unité** : rien : le contact est prédit, puis dérive, puis est abandonné.
-**Valeurs** : 30 s de prédiction pleine ; amortissement de 2 % par seconde ensuite ; abandon à 30 min ou 100 km d'erreur ; 30 s pour un contact naissant (valeurs de jeu).
+**Valeurs** : 30 s de prédiction pleine ; amortissement de 2 % par seconde ensuite ; abandon à 30 min ou 100 km d'erreur ; 30 s pour un contact naissant (hypothèses STORM).
 **Réglage** : aucun.
 **IA** : identique ; l'IA garde en outre sa propre mémoire des forces ennemies (30 min pour un aéronef, 6 h pour le reste) dans sa carte de situation, distincte de l'image.
 **Journal** : aucun.

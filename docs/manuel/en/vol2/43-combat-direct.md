@@ -19,14 +19,14 @@ Direct fire concerns **combat vehicles** with a land kit in the database: tanks,
 | Thermal camera, 2nd generation | ×8 / ×14 | 10 km |
 | Thermal camera, 3rd generation | ×10 / ×18 | 10 km |
 
-The camera generation and the presence of a laser rangefinder are database values; the magnifications by generation are game values.
+The camera generation and the presence of a laser rangefinder are database values; the magnifications by generation are STORM assumptions.
 **Setting**: automatic.
 **AI**: identical.
 **Log**: unit card, “Direct fire” section (“thermal sight”, “laser rangefinder”…).
 **Limits**: no separate image-intensifying night vision goggles: a vehicle without a thermal camera is subject to ambient light.
 :::
 
-The **signature** of a ground vehicle is deduced from its size class: it is seen with the naked eye, by day and in clear weather, at 600 m per size class (a tank, of size 4, at 2.4 km; about 6.8 km in a ×8 day sight), and identified at 30 % of that distance; the infrared signature is 1.3 times the visual signature (game values). This signature varies:
+The **signature** of a ground vehicle is deduced from its size class: it is seen with the naked eye, by day and in clear weather, at 600 m per size class (a tank, of size 4, at 2.4 km; about 6.8 km in a ×8 day sight), and identified at 30 % of that distance; the infrared signature is 1.3 times the visual signature (STORM assumptions). This signature varies:
 
 | Target situation | Factor |
 |---|---|
@@ -39,7 +39,7 @@ Light only matters for vision: full above 10,000 lux, about a third at sunset, a
 :::fiche Line of sight between ground units
 **Trigger**: any detection and any shot between two land units.
 **What the unit does**: the line starts from the firer's sights, 2.5 m above its ground, and aims at the top of the target (hull height plus turret, 2.2 m by default). It is followed every 30 m, over the terrain raised by the height of what covers it (4.1.2), with the curvature of the Earth. Terrain and buildings stop it. A wood lets it through for **100 m** of cumulative depth; beyond that, it is cut. The first and last 40 metres do not count: a vehicle at the edge of a wood sees out of the wood and is seen there. A smoke cloud cuts it.
-**Values**: eye at 2.5 m, 30 m step, 40 m edges, 100 m of wood passable (game values).
+**Values**: eye at 2.5 m, 30 m step, 40 m edges, 100 m of wood passable (STORM assumptions).
 **Setting**: automatic.
 **AI**: identical.
 **Log**: none; a shot refused for lack of sight is not fired.
@@ -69,7 +69,7 @@ Light only matters for vision: full above 10,000 lux, about a third at sunset, a
 - **aim correction** on a target crossing laterally: the error is between 5 % and 20 % (depending on the fire control) of the target's movement during the time of flight.
 
 The silhouette presented depends on the angle at which the target is seen (frontal width or flank length) and on its height (turret alone when hull-down).
-**Values**: mean projectile velocities (game values):
+**Values**: mean projectile velocities (STORM assumptions):
 
 | Projectile | Mean velocity |
 |---|---|
@@ -81,7 +81,7 @@ The silhouette presented depends on the angle at which the target is seen (front
 | Rocket | 600 m/s |
 | Anti-tank missile | 200 m/s |
 
-An automatic cannon burst counts 3 rounds, a machine gun burst 5, each with this probability. The model is calibrated so that a modern tank (laser rangefinder, good fire control, stabilised gun) hits a stationary tank seen from the front 9 times out of 10 at 1 km, 7 at 2 km, 5 at 3 km (game values).
+An automatic cannon burst counts 3 rounds, a machine gun burst 5, each with this probability. The model is calibrated so that a modern tank (laser rangefinder, good fire control, stabilised gun) hits a stationary tank seen from the front 9 times out of 10 at 1 km, 7 at 2 km, 5 at 3 km (STORM assumptions).
 **Setting**: automatic.
 **AI**: identical.
 **Log**: “{0} fires {1} ({2}) at {3} — {4} % to hit”.
@@ -121,7 +121,7 @@ A missile is never fired at a light vehicle, nor at a target that the main gun c
 :::fiche Stopping to fire (unstabilised gun)
 **Trigger**: a vehicle whose gun is not stabilised has a target to engage.
 **What the unit does**: it stops (braking at 4 m/s²) for 10 s, renewed as long as it is engaging; it does not fire while moving at more than 1 m/s.
-**Values**: 10 s stop (game value).
+**Values**: 10 s stop (STORM assumption).
 **Setting**: automatic.
 **AI**: identical.
 **Log**: none.
@@ -143,7 +143,7 @@ The **practical range** of a weapon, displayed on the unit card, is the greatest
 | Missile guided by the firer, firer moving with stabilisation | 0.5 |
 | Missile guided by the firer, firer moving without stabilisation | no fire |
 
-“Fire and forget”: Javelin, Spike, MMP, Akeron, NLAW, Brimstone; the other anti-tank missiles are guided by the firer (game values).
+“Fire and forget”: Javelin, Spike, MMP, Akeron, NLAW, Brimstone; the other anti-tank missiles are guided by the firer (STORM assumptions).
 **Setting**: automatic.
 **AI**: identical.
 **Log**: “guidance lost” in the result line when the firer loses the target or is killed.
@@ -184,7 +184,7 @@ Example: a firer placed 30° from a tank's axis hits it on the front face at 30�
 | Shaped charge, missile, shaped-charge rocket | published penetration, constant with distance |
 | High-explosive, machine gun bullet | penetration equivalent of the weapon (database value), against kinetic armour |
 
-The decreases are game values.
+The decreases are STORM assumptions.
 **Setting**: automatic.
 **AI**: identical.
 **Log**: the penetration is the third number in the result line.
@@ -220,7 +220,7 @@ The decreases are game values.
 | Hard-kill | 0.8 | 0.5 | 0.8 |
 | Jamming | 0 | 0 | 0.5 |
 
-Game values; the number of rounds is a database value.
+STORM assumptions; the number of rounds is a database value.
 **Setting**: automatic.
 **AI**: identical.
 **Log**: “destroyed by active protection”.
@@ -230,7 +230,7 @@ Game values; the number of rounds is a database value.
 :::fiche Smoke
 **Trigger**: “Smoke” order (vehicle or formation), or reflex: a guided missile tracked in flight, heading towards the vehicle, comes within 3 km.
 **What the unit does**: it fires a salvo from its dischargers: a cloud of 60 m radius forms 50 m in front of it and drifts with the wind for 2 min. While it lasts, it cuts the line of sight between ground units passing through it, for detection, fire and the guidance of a missile by its firer.
-**Values**: radius 60 m, 50 m ahead, duration 120 s (game values); number of salvoes: database value.
+**Values**: radius 60 m, 50 m ahead, duration 120 s (STORM assumptions); number of salvoes: database value.
 **Setting**: “Smoke” button of the unit card or of the formation; reflex: Options › Realism › Reflexes of my units.
 **AI**: identical.
 **Log**: none of its own; unit card “Smoke” (remaining salvoes).
@@ -242,7 +242,7 @@ Game values; the number of rounds is a database value.
 :::fiche Facing the threat
 **Trigger**: once per second, a stationary vehicle without orders, when its side's tactical picture shows a located enemy land track less than 6 km away.
 **What the unit does**: it turns its hull towards the nearest track, to present its front face, the best armoured.
-**Values**: 6 km, beyond the practical range of tank guns and of most anti-tank missiles; rotation of 20°/s for a tracked vehicle (pivot), 10°/s for a wheeled vehicle (game values).
+**Values**: 6 km, beyond the practical range of tank guns and of most anti-tank missiles; rotation of 20°/s for a tracked vehicle (pivot), 10°/s for a wheeled vehicle (STORM assumptions).
 **Setting**: Options › Realism › Reflexes of my units.
 **AI**: identical.
 **Log**: none.
@@ -257,7 +257,7 @@ Game values; the number of rounds is a database value.
 - margin below 0.8: no penetration; 5 % chance of putting the optics out of action;
 - from 0.8 to 1: marginal penetration; 30 % chance of damage, equally distributed between immobilisation, weapons out of action, optics out of action and loss of a crew member;
 - 1 or more: penetration. A carousel-loader tank (T-64, T-72, T-80, T-90 family) penetrated in the hull flank explodes in 70 % of cases. Otherwise, the vehicle is destroyed with the probability of its class; if it survives, it may be immobilised (30 %), lose its weapons (30 %), its optics (20 %), and loses a crew member (two if the margin exceeds 1.5). Without crew, it is destroyed.
-**Values**: probability of destruction after penetration (game values), which increases with the margin up to a margin of 2:
+**Values**: probability of destruction after penetration (STORM assumptions), which increases with the margin up to a margin of 2:
 
 | Class | Destruction |
 |---|---|

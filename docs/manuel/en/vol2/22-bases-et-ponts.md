@@ -11,7 +11,7 @@ Each aircraft has a **home base**: an air base set by the scenario, or the deck 
 
 | Quantity | Value |
 |---|---|
-| Turnaround time | 45 min (game value) |
+| Turnaround time | 45 min (STORM assumption) |
 | Take-off | the aircraft appears 300 m above its base, at its loiter speed, tanks full |
 | Aircraft on the ground assigned to a mission | ready within 15 min at most (alert) |
 
@@ -59,7 +59,7 @@ The facilities of a base can be put **out of action** by hits (a share of their 
 | Location | Capacity | Effect of an attack |
 |---|---|---|
 | Hardened shelter | 1 aircraft | shelter destroyed: aircraft destroyed; shelter out of action: aircraft damaged, held on the ground until the shelter is repaired |
-| Hangar | 4 aircraft (game value) | the same for all the aircraft it houses |
+| Hangar | 4 aircraft (STORM assumption) | the same for all the aircraft it houses |
 | Parking area | unlimited | exposed to every nearby explosion (blast and fragments against a soft target): destroyed, or damaged and held on the ground for 6 h |
 
 **Setting**: automatic; the scenario places the shelters and hangars.
@@ -118,7 +118,7 @@ A ship with a flight deck serves as a mobile base: the home base of its aircraft
 |---|---|
 | Entry into the pattern | 10 km |
 | Recovery distance | 3 km |
-| Interval between two landings | 45 s (game value, US Navy rate) |
+| Interval between two landings | 45 s (STORM assumption, US Navy rate) |
 
 **Setting**: automatic.
 **AI**: identical.
@@ -145,7 +145,7 @@ A ship with a flight deck serves as a mobile base: the home base of its aircraft
 :::fiche Deck out of action
 **Trigger**: ship sunk, put out of action, or having lost half of its damage points.
 **What the unit does**: nothing takes off. Aircraft in the air join another deck of their side that has room, otherwise divert to the nearest serviceable land runway, otherwise circle over the ship until they run out of fuel. Aircraft on the deck of a ship that sinks are lost with it. An aircraft landed on a land runway now belongs to that base.
-**Values**: 50 % of the damage points (game value).
+**Values**: 50 % of the damage points (STORM assumption).
 **Setting**: automatic.
 **AI**: identical.
 **Log**: “{0} sinks”, then “{0} is destroyed” for the aircraft on board.

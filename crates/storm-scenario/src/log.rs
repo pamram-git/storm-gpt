@@ -248,6 +248,17 @@ pub fn lines(e: &Engine, names: &BTreeMap<u32, String>, platform_name: &dyn Fn(u
         let (kind, key) = match sh.what { K::Loaded => ("logistique", "log.cargo_loaded"), K::Delivered => ("logistique", "log.cargo_delivered"), K::Lost => ("perte", "log.cargo_lost") };
         out.push(Line { unit: Some(sh.unit.0), tick: sh.tick.0, text: t(key, &[&unit_name(sh.unit), &sh.rounds.to_string(), &sh.base]), own: true, kind });
     }
+    // Registry 27.7a: operator links of the viewer's drones (lost, return, resumed).
+    {
+        use storm_core::engine::linkloss::{LinkEventKind as L, HOLD_S};
+        let mins = format!("{:.0}", HOLD_S / 60.0);
+        for ev in e.link_loss().events.iter().filter(|ev| viewer.is_none_or(|v| ev.side == v)) {
+            let key = match ev.kind { L::Lost => "log.link_lost", L::Returning => "log.link_returning", L::Resumed => "log.link_resumed", L::Home => "log.link_home", L::Restored => "log.link_restored", L::FiberLimit => "log.fiber_limit" };
+            // Registry 27.7b: the fibre length (km) for a drone stopped at the end of its fibre.
+            let arg = if ev.kind == L::FiberLimit { format!("{:.1}", e.fiber_length(ev.unit).unwrap_or(0.0) / 1000.0) } else { mins.clone() };
+            out.push(Line { unit: Some(ev.unit.0), tick: ev.tick.0, text: t(key, &[&unit_name(ev.unit), &arg]), own: true, kind: "auto" });
+        }
+    }
     // Lot P11.3: adverse intelligence satellites over the theatre, ten minutes ahead of each
     // pass the viewer can foresee (the public catalogue and nothing else); the arbiter sees both.
     if e.space_enabled() {

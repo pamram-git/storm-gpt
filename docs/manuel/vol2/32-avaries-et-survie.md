@@ -6,7 +6,7 @@ Ce modèle s'applique aux navires de surface et aux sous-marins. Les véhicules 
 
 ### 3.2.1 Points de dommage et compartiments
 
-**Points de dommage.** Chaque bâtiment a une capacité d'encaisser, ses points de dommage, fondée sur la loi de Beall (estimation à partir du déplacement, donnée de la base). Sans valeur dans la base : 500 points pour un navire de surface, 400 pour un sous-marin (valeurs de jeu). Une arme apporte ses propres points de dommage, réduits si elle explose à distance (mines, éclats).
+**Points de dommage.** Chaque bâtiment a une capacité d'encaisser, ses points de dommage, fondée sur la loi de Beall (estimation à partir du déplacement, donnée de la base). Sans valeur dans la base : 500 points pour un navire de surface, 400 pour un sous-marin (hypothèses STORM). Une arme apporte ses propres points de dommage, réduits si elle explose à distance (mines, éclats).
 
 **Tranches et zones.** La coque est coupée en quatre tranches dans sa longueur, chacune au-dessus et au-dessous de la flottaison, soit huit zones :
 
@@ -42,7 +42,7 @@ Le niveau (au-dessus ou au-dessous de la flottaison) : torpilles et mines frappe
 5. Une torpille ou une mine qui explose sous la quille avec assez de charge **brise la poutre** du navire.
 6. Une tranche qui a perdu toute sa part est **détruite** : tous ses systèmes sont détruits et sa partie basse s'envahit.
 
-**Valeurs** (valeurs de jeu, calées pour que l'HMS Sheffield soit hors de combat après un Exocet et le Moskva coulé par deux Neptune, à ±15 %) :
+**Valeurs** (hypothèses STORM, calées pour que l'HMS Sheffield soit hors de combat après un Exocet et le Moskva coulé par deux Neptune, à ±15 %) :
 
 | Effet | Règle |
 |---|---|
@@ -78,7 +78,7 @@ Un système hors service revient au bout de **10 minutes**, à condition que le 
 :::fiche Lutte contre l'incendie
 **Déclenchement** : une zone haute en feu.
 **Ce que fait l'équipage** : il attaque tous les feux, son effort partagé entre eux. Chaque seconde, un feu grandit de 0,2 % de son intensité (plus un petit terme constant) et recule de l'effort de l'équipage. Un feu de plus de la moitié de son intensité peut se propager à une zone haute voisine. Un feu ronge les points de dommage du bâtiment et peut mettre hors service les systèmes de sa zone.
-**Valeurs** (valeurs de jeu) :
+**Valeurs** (hypothèses STORM) :
 
 | Grandeur | Valeur |
 |---|---|
@@ -104,7 +104,7 @@ Un système hors service revient au bout de **10 minutes**, à condition que le 
 :::fiche Voies d'eau, envahissement et naufrage
 **Déclenchement** : une zone avec une voie d'eau ouverte.
 **Ce que fait le moteur et l'équipage** : l'eau remplit la zone au débit de la voie d'eau (part de la zone par minute) ; l'équipage étanche progressivement la brèche. L'eau passe dans la partie basse de la tranche voisine par une cloison percée, et dans la partie haute d'une tranche dont le bas est plein quand l'envahissement est déjà sérieux. Une zone pleine (95 %) noie ses systèmes.
-**Valeurs** (valeurs de jeu) :
+**Valeurs** (hypothèses STORM) :
 
 | Grandeur | Valeur |
 |---|---|
@@ -171,6 +171,6 @@ Une mine n'est pas une munition tirée : un navire ennemi endommagé par l'une d
 
 - Pas de chavirement, de gîte, d'assiette ni de stabilité dynamique.
 - Pas de soutes qui explosent, pas d'effet propre des carburants.
-- Les coefficients d'incendie, de voie d'eau, de cloisons et de poutre sont des valeurs de jeu calées sur deux cas historiques ; ils n'ont pas de source directe.
+- Les coefficients d'incendie, de voie d'eau, de cloisons et de poutre sont des hypothèses STORM calées sur deux cas historiques ; ils n'ont pas de source directe.
 - La répartition des systèmes dans les tranches suit une règle générale par type, pas les plans réels de chaque classe.
 - Un sous-marin avarié ne remonte pas en urgence et ne se pose pas sur le fond ; il coule par perte de flottabilité comme un navire de surface.

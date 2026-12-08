@@ -48,15 +48,15 @@ pub fn absorption(f: f64) -> f64 {
 
 /// Ambient noise spectrum level (dB re 1 µPa²/Hz) at a frequency (Hz): wind by sea state
 /// (Knudsen's curves: 44.5 dB at 1 kHz in a calm sea, 64.5 in sea state 3, 70 in sea state 6,
-/// falling 17 dB per decade above 1 kHz; Wenz: about flat below 500 Hz), and the heavy
-/// shipping of the Baltic below 1 kHz.
-pub fn ambient_spectrum(f: f64, sea_state: f64) -> f64 {
+/// falling 17 dB per decade above 1 kHz; Wenz: about flat below 500 Hz), and the shipping below
+/// 1 kHz, `shipping_db` at 100 Hz (registry 27.6: by basin, `naval::Basin::shipping_db`).
+pub fn ambient_spectrum(f: f64, sea_state: f64, shipping_db: f64) -> f64 {
     const KNUDSEN: [f64; 7] = [44.5, 55.0, 61.5, 64.5, 66.5, 68.5, 70.0];
     let ss = sea_state.clamp(0.0, 6.0);
     let i = (ss as usize).min(5);
     let at_1k = KNUDSEN[i] + (ss - i as f64) * (KNUDSEN[i + 1] - KNUDSEN[i]);
     let wind = at_1k - 17.0 * math::log10((f / 1000.0).max(0.5));
-    let shipping = if f < 1000.0 { 75.0 - 20.0 * math::log10((f / 100.0).max(0.5)) } else { 0.0 };
+    let shipping = if f < 1000.0 { shipping_db - 20.0 * math::log10((f / 100.0).max(0.5)) } else { 0.0 };
     10.0 * math::log10(math::pow(10.0, wind / 10.0) + math::pow(10.0, shipping / 10.0))
 }
 
@@ -335,10 +335,11 @@ mod tests {
     #[test]
     fn absorption_and_noise_are_sane() {
         assert!(absorption(200.0) < 0.02 && (absorption(10_000.0) - 0.9).abs() < 0.4);
-        assert!(ambient_spectrum(3000.0, 4.0) > ambient_spectrum(3000.0, 1.0));
-        assert!(ambient_spectrum(200.0, 2.0) > ambient_spectrum(3000.0, 2.0));
+        let ship = crate::naval::BALTIC_SHIPPING_DB;
+        assert!(ambient_spectrum(3000.0, 4.0, ship) > ambient_spectrum(3000.0, 1.0, ship));
+        assert!(ambient_spectrum(200.0, 2.0, ship) > ambient_spectrum(3000.0, 2.0, ship));
         // Knudsen, sea state 3 at 1 kHz.
-        assert!((ambient_spectrum(1000.0, 3.0) - 64.5).abs() < 0.5, "{}", ambient_spectrum(1000.0, 3.0));
+        assert!((ambient_spectrum(1000.0, 3.0, ship) - 64.5).abs() < 0.5, "{}", ambient_spectrum(1000.0, 3.0, ship));
         assert_eq!(month_of(1_802_703_600.0), 2);
     }
 }

@@ -103,15 +103,21 @@ pub struct LogInfo { folder: String, file: String }
 #[tauri::command(async)]
 pub fn log_info() -> LogInfo { LogInfo { folder: folder().display().to_string(), file: path_shown() } }
 
-/// Help pages (lot P9, asked by P): Markdown compiled in; French for now, the English page falls
-/// back on it until it is written.
+/// Help pages: Markdown compiled in, in the language of the interface (`lang`, "fr" or "en");
+/// French when no page exists in that language.
 #[tauri::command(async)]
-pub fn help_text(topic: String) -> Result<String, String> {
-    match topic.as_str() {
-        "scenarios" => Ok(include_str!("../../../data/help/scenarios-fr.md").to_string()),
-        "espace" => Ok(include_str!("../../../data/help/espace-fr.md").to_string()),
-        "geopolitique" => Ok(include_str!("../../../data/help/geopolitique-fr.md").to_string()),
-        "fenetres" => Ok(include_str!("../../../data/help/fenetres-fr.md").to_string()),
-        t => Err(format!("no help page {t:?}")),
-    }
+pub fn help_text(topic: String, lang: Option<String>) -> Result<String, String> {
+    let en = lang.as_deref() == Some("en");
+    let page = match (topic.as_str(), en) {
+        ("scenarios", true) => include_str!("../../../data/help/scenarios-en.md"),
+        ("scenarios", false) => include_str!("../../../data/help/scenarios-fr.md"),
+        ("espace", true) => include_str!("../../../data/help/espace-en.md"),
+        ("espace", false) => include_str!("../../../data/help/espace-fr.md"),
+        ("geopolitique", true) => include_str!("../../../data/help/geopolitique-en.md"),
+        ("geopolitique", false) => include_str!("../../../data/help/geopolitique-fr.md"),
+        ("fenetres", true) => include_str!("../../../data/help/fenetres-en.md"),
+        ("fenetres", false) => include_str!("../../../data/help/fenetres-fr.md"),
+        (t, _) => return Err(format!("no help page {t:?}")),
+    };
+    Ok(page.to_string())
 }

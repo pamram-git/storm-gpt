@@ -4,8 +4,13 @@
 //! - **Moving base**: the home of an embarked aircraft is the ship's current position, at the
 //!   height of the deck; an aircraft on the deck moves with the ship.
 //! - **Launch**: a fixed-wing aircraft with a mission (patrol, transit) leaves the deck only when the catapults are free, one every
-//!   `launch_interval` seconds of the ship (published: 30 s for the Charles de Gaulle). Helicopters
-//!   take off from their spots without waiting for the catapults.
+//!   `launch_interval` seconds of the ship (published: 30 s for the Charles de Gaulle) at the
+//!   soonest, and no sooner than its catapults allow (registry 27.6, `launch_interval_s`): each
+//!   catapult launches one aircraft every `CATAPULT_CYCLE_S`. Helicopters take off from their spots
+//!   without waiting for the catapults.
+//! - **Ski-jump or flat deck without catapult** (registry 27.6, the base's `catapults` = 0): a
+//!   rolling take-off, one at a time, every `SKI_JUMP_S` at the soonest; the aircraft leaves with
+//!   a take-off mass limited to `SKI_JUMP_MASS_SHARE` of its full mass (`ski_jump_fuel`).
 //! - **Recovery**: a fixed-wing aircraft coming home flies the pattern around the ship and is
 //!   recovered when the deck is free, the one with the least fuel first, one every
 //!   `RECOVERY_S` seconds. Launches and recoveries never overlap: on the Charles de Gaulle the
@@ -21,7 +26,7 @@
 //!   aircraft above `SEA_MAX_FIXED`, of helicopters above `SEA_MAX_ROTARY` (Douglas, at the ship);
 //!   aircraft coming home hold over the ship until the sea calms down or they divert.
 //!
-//! Simulation hypotheses (H, to be sourced): `SEA_MAX_FIXED`, `SEA_MAX_ROTARY`, `RECOVERY_S` (the 45 s interval of the US Navy,
+//! Simulation hypotheses (H, to be sourced): `CATAPULT_CYCLE_S`, `SKI_JUMP_S`, `SKI_JUMP_MASS_SHARE`, `SEA_MAX_FIXED`, `SEA_MAX_ROTARY`, `RECOVERY_S` (the 45 s interval of the US Navy,
 //! Air & Space Magazine, Smithsonian, 2015), `DECK_DAMAGE`, `DECK_ALT`, `LANDING_RADIUS`.
 
 use super::damage::{Airbases, Closures, Function, Hulls, Structures};
@@ -34,6 +39,21 @@ use std::collections::BTreeMap;
 
 /// Interval between two recoveries (s): the US Navy's "perfect interval" of 45 s (H).
 pub const RECOVERY_S: f64 = 45.0;
+/// Registry 27.6: cycle of one catapult (s): hook-up, launch, recharge and shuttle return.
+/// Hypothesis H, 60 s, the published 30 s of the two catapults of the Charles de Gaulle taken as
+/// two catapults working in turn.
+pub const CATAPULT_CYCLE_S: f64 = 60.0;
+/// Registry 27.6: interval between two rolling take-offs from a deck without catapult (ski-jump or
+/// flat deck, s). Hypothesis H: the run is used by one aircraft at a time, the next one taxiing to
+/// its mark and running up once it is clear, about a minute.
+pub const SKI_JUMP_S: f64 = 60.0;
+/// Registry 27.6: take-off mass of a fixed-wing aircraft from a deck without catapult, as a share
+/// of its full mass (dry mass and full tanks; stores are not weighed yet). Hypothesis H, 90 %: the
+/// short take-off run and the ski-jump lift less than a catapult (the MiG-29K and Su-33 of the
+/// Kuznetsov leave its short positions well below their maximum take-off mass); the loss is taken
+/// on the fuel.
+pub const SKI_JUMP_MASS_SHARE: f64 = 0.9;
+
 /// Share of its damage points lost that closes a flight deck (H).
 pub const DECK_DAMAGE: f64 = 0.5;
 /// Height of a flight deck above the sea (m, H).
@@ -53,6 +73,26 @@ pub const AWAITING: Tick = Tick(u64::MAX / 2);
 /// What the base says of a flight deck.
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
 pub struct DeckSpec { pub catapults: u32, pub launch_interval: f64, pub aircraft_max: u32 }
+
+impl DeckSpec {
+    /// Registry 27.6: interval between two launches of fixed-wing aircraft (s): the ship's published
+    /// interval at the soonest, and no sooner than its catapults launch (`CATAPULT_CYCLE_S` shared
+    /// among them) or, without catapult, than a rolling take-off clears the deck (`SKI_JUMP_S`).
+    pub fn launch_interval_s(&self) -> f64 {
+        let gear = if self.catapults > 0 { CATAPULT_CYCLE_S / self.catapults as f64 } else { SKI_JUMP_S };
+        self.launch_interval.max(gear).max(1.0)
+    }
+    /// The deck launches without catapult (ski-jump or flat deck).
+    pub fn ski_jump(&self) -> bool { self.catapults == 0 }
+}
+
+/// Registry 27.6: most fuel (kg) a fixed-wing aircraft takes off with from a deck without catapult,
+/// for a take-off mass of `SKI_JUMP_MASS_SHARE` of its dry mass and full tanks.
+/// An electric aircraft (no mass per unit of store) is not limited.
+pub fn ski_jump_fuel(m: &crate::flight::AirModel) -> f64 {
+    if m.store_mass <= 0.0 { return m.fuel_max; }
+    ((SKI_JUMP_MASS_SHARE * m.mass(m.fuel_max) - m.dry_mass) / m.store_mass).clamp(0.0, m.fuel_max)
+}
 
 /// A flight deck and its state.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -78,11 +118,15 @@ impl Decks {
     pub fn recovered(&self, u: &Unit, air: &AirModels) -> bool {
         self.hosted.contains_key(&u.id) && fixed(u, air)
     }
+    /// Registry 27.6: whether the unit is a fixed-wing aircraft of a deck without catapult.
+    pub fn ski_jump(&self, u: &Unit, air: &AirModels) -> bool {
+        fixed(u, air) && self.hosted.get(&u.id).and_then(|s| self.decks.get(s)).is_some_and(|k| k.spec.ski_jump())
+    }
     fn aboard(&self, ship: UnitId) -> u32 { self.hosted.values().filter(|s| **s == ship).count() as u32 }
 }
 
 /// Sea state (Douglas) at a point and time.
-fn sea_at(weather: &crate::weather::Weather, t: Tick, lat: f64, lon: f64) -> f64 { crate::naval::sea_state(weather.at(t, lat, lon).wind_speed) }
+fn sea_at(weather: &crate::weather::Weather, t: Tick, lat: f64, lon: f64) -> f64 { crate::naval::sea_state(weather.at(t, lat, lon).wind_speed, lat, lon) }
 
 impl Decks {
     /// Whether the sea lets an aircraft of a flight deck take off from it or land on it (lot M12):
@@ -167,7 +211,7 @@ pub(crate) fn deck_ops(mut q: Query<&mut Unit>, clock: Res<Clock>, mut decks: Re
                 deck.recoveries += 1;
             } else if let Some(i) = mine.iter().copied().filter(|&i| ready(&units[i]) && units[i].mission != Mission::None).min_by_key(|&i| units[i].id) {
                 chosen = Some(i);
-                deck.busy_until = Tick(t.0 + (deck.spec.launch_interval.max(1.0) / crate::time::TICK_S) as u64);
+                deck.busy_until = Tick(t.0 + (deck.spec.launch_interval_s() / crate::time::TICK_S) as u64);
                 deck.launches += 1;
             }
         }

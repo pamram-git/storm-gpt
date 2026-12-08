@@ -157,10 +157,11 @@ pub const BALTIC_MUD_DEPTH: f64 = 50.0;
 /// floor (m). Position in radians.
 pub fn side_scan_bed(lat: f64, lon: f64, water: f64) -> crate::uuv::Seabed {
     use crate::uuv::Seabed;
-    let (la, lo) = (lat / math::DEG, lon / math::DEG);
-    if (53.0..=66.0).contains(&la) && (9.0..=31.0).contains(&lo) { return if water > BALTIC_MUD_DEPTH { Seabed::Mud } else { Seabed::Sand }; }
-    if (40.5..=47.5).contains(&la) && (27.0..=42.0).contains(&lo) { return Seabed::Mud; }
-    SIDE_SCAN_BED
+    match crate::naval::Basin::at(lat, lon) {
+        crate::naval::Basin::Baltic => if water > BALTIC_MUD_DEPTH { Seabed::Mud } else { Seabed::Sand },
+        crate::naval::Basin::BlackSea => Seabed::Mud,
+        crate::naval::Basin::Open => SIDE_SCAN_BED,
+    }
 }
 
 /// Point 3.9: what scenario minefields add to their mines, kept apart from the mines (save format

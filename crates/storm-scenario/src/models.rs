@@ -601,6 +601,12 @@ pub fn comm_model(c: &storm_data::Comm) -> storm_core::engine::comms::CommModel 
 /// when the base gives them no means (lot P10.104).
 pub const DRONE_CLASSES: [&str; 8] = ["male-drone", "tactical-drone", "interceptor-drone", "decoy-drone", "multirotor-bomber", "fpv-drone", "unmanned-surface-vessel", "unmanned-underwater-vehicle"];
 
+/// Classes among `DRONE_CLASSES` that search on their own, without their operator (registry
+/// 27.7a): they keep their behaviour when the operator link drops. An underwater vehicle runs its
+/// programmed survey submerged, out of any radio link; a decoy flies its programmed route.
+/// Hypothesis H (choice of classes).
+pub const AUTONOMOUS_SEARCH_CLASSES: [&str; 2] = ["unmanned-underwater-vehicle", "decoy-drone"];
+
 /// Key of the scenario cache that holds the Starlink option (lot P11.6.d): the side whose
 /// Starlink terminals work (the blue side, decision of P); absent, every terminal works.
 pub const STARLINK_OPTION: &str = "opt:starlink";
@@ -662,6 +668,12 @@ pub fn fit_comms(e: &mut storm_core::engine::Engine, base: &storm_data::Base, ca
         fits.push(storm_core::engine::comms::CommFit { model, relay: false });
     }
     if fits.is_empty() { return Ok(()); }
+    // Registry 27.7a: a drone steered by its operator (radio, FPV radio or fibre) holds, then
+    // returns, when that link drops; the classes searching on their own are left out.
+    if DRONE_CLASSES.contains(&p.class.as_str()) && !AUTONOMOUS_SEARCH_CLASSES.contains(&p.class.as_str())
+        && fits.iter().any(|f| e.comm_model_family(f.model).is_some_and(storm_core::engine::comms::is_operator)) {
+        e.set_link_drone(unit);
+    }
     // Lot P11.6.f: a drone carrying a satellite terminal (or steered through one) is followed for
     // its satellite link: cut for two minutes, it returns.
     if DRONE_CLASSES.contains(&p.class.as_str()) {

@@ -1,6 +1,6 @@
 ## 7.5 Counter-space
 
-Counter-space covers what one side can do against the other side's satellites: dazzle them, jam their links, destroy them, or attack the ground stations that receive their products. STORM handles it **at the level of game rules**: each means has a simple, predictable effect, framed by a rule of engagement specific to space.
+Counter-space covers what one side can do against the other side's satellites: dazzle them, jam their links, destroy them, or attack the ground stations that receive their products. STORM handles it **at the level of simulation rules**: each means has a simple, predictable effect, framed by a rule of engagement specific to space.
 
 ### 7.5.1 The “space weapons” rule of engagement
 
@@ -55,7 +55,7 @@ The dazzling laser in the database is the Russian Peresvet.
 **Trigger**: an **optical** satellite of another side takes a shot whose centre is less than **90 km** from the laser, while the laser is switched on and the “space weapons” rule of its side is at least “Reversible”.
 **What the unit does**: if the satellite flies between **200 km** and the laser's ceiling, it is dazzled: the shot yields nothing and the request starts again at the next pass (7.2.2). The next pass is normal: dazzling does not damage the satellite.
 **Values**: radius of 90 km around the laser (one complex covers an area about 180 km across according to open sources); floor of 200 km; ceiling: database value (1,100 km according to the database).
-**Setting**: the laser is **switched off at the start of the simulation** (lot M30a); the **Jamming** button on the unit card switches it on or off (one line per jammer when the unit carries several). The AI switches it on one minute before the pass of an enemy imaging or listening satellite it knows of, if its “space weapons” rule allows it, and off afterwards.
+**Setting**: the laser is **switched off at the start of the simulation**; the **Jamming** button on the unit card switches it on or off (one line per jammer when the unit carries several). The AI switches it on one minute before the pass of an enemy imaging or listening satellite it knows of, if its “space weapons” rule allows it, and off afterwards.
 **AI**: the AI does not control its lasers as such: they stay switched on, and act only if the rule of its side allows it.
 **Log**:
 - for the side that requested the shot: “Shot by {0} lost: satellite dazzled by a laser (request {1}); new attempt at the next pass”; the product shows “Dazzled: nothing seen”;
@@ -90,7 +90,7 @@ A satellite link jammer kept switched on next to a sensitive position protects i
 - some destroyed or out of service: products arrive **2 h** later;
 - all destroyed or out of service: the side receives nothing more. A shot is lost (“No station: lost”) and the request is closed; eavesdropping and ocean surveillance produce nothing more.
 A side without a station in the scenario is not affected. Independently of the stations, a successful enemy cyber operation against a side's space products also delays them by 2 h.
-**Values**: delay of 2 h (game value).
+**Values**: delay of 2 h (STORM assumption).
 **Setting**: automatic; the stations are installations that can be struck.
 **AI**: the AI has no specific behaviour towards ground stations.
 **Log**: “Shot by {0} lost: no ground station left to receive it (request {1})”; the product shows “No ground station of the side can receive the images any more: the product is lost.”
