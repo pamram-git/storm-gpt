@@ -3,7 +3,7 @@
 // dedicated scenario builder (decision of P, 01/12/2026) can reuse them. Needs t() from the page.
 
 const EDCK_ZONE_OBJ = ['tenir', 'prendre', 'interdire', 'detruire'];
-const EDCK_NO_ZONE_MIS = ['escorte', 'ravitaillement', 'convoi'];
+const EDCK_NO_ZONE_MIS = ['escorte', 'ravitaillement', 'convoi', 'couverture', 'soutien'];
 const EDCK_STRIKE_MIS = ['frappe', 'suppression'];
 // Point 26.15: alternative names of the mission kinds that the scenario loader accepts
 // (storm-scenario file.rs), shown and selected under the canonical French name. The file keeps
@@ -17,6 +17,8 @@ const EDCK_MIS_ALIAS = {
   'mine-laying': 'minage', minelaying: 'minage', 'mine-clearance': 'deminage', 'déminage': 'deminage', mcm: 'deminage', convoy: 'convoi', convoyage: 'convoi',
   // Lot V0d: electronic support.
   'soutien-électronique': 'soutien-electronique', 'ew-support': 'soutien-electronique', ews: 'soutien-electronique',
+  // Requirement F-31: screen and fire support.
+  screen: 'couverture', support: 'soutien', appui: 'soutien',
 };
 /** Canonical (French) name of a scenario mission kind, alias or not. */
 const edMisKind = (k) => EDCK_MIS_ALIAS[k] || k;
@@ -65,6 +67,14 @@ function edLint(d) {
     if (m.kind === 'minage' && !(m.count > 0)) add('err', 'missions', key, t('ck.mine_count', name));
     if (m.kind === 'convoi' && (!m.start || !m.destination)) add('err', 'missions', key, t('ck.convoy_ends', name));
     for (const e of m.escorts || []) if (!(m.units || []).includes(e)) { add('err', 'missions', key, t('ck.convoy_escort', name, e)); break; }
+    // Requirement F-31: a screen has a line of two points and a fallback point; a fire support
+    // names an earlier mission of its side.
+    if (m.kind === 'couverture' && (m.line || []).length !== 2) add('err', 'missions', key, t('ck.screen_line', name));
+    if (m.kind === 'couverture' && !m.fallback) add('err', 'missions', key, t('ck.screen_fallback', name));
+    if (m.kind === 'soutien') {
+      const prior = (d.mission || []).slice(0, i).find((x) => x.name === m.supported);
+      if (!m.supported || !prior || edckSide(prior.side) !== edckSide(m.side)) add('err', 'missions', key, t('ck.support_mission', name));
+    }
     // Point 7.4: links name a mission of the same side; no loop (the engine says so too).
     const mates = (d.mission || []).filter((x) => edckSide(x.side) === edckSide(m.side));
     for (const r of [m.after, m.cancel_with]) if (r && !mates.some((x) => x.name === r)) add('err', 'missions', key, t('ck.link_unknown', name, r));

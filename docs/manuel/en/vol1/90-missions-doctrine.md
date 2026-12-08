@@ -19,7 +19,7 @@ The window bears the title **Missions and objectives**, followed by the current 
 
 ### 9.1.1 Creating a mission
 
-The **New mission** part offers fourteen types, one button each. The lit button is the type chosen.
+The **New mission** part offers sixteen types, one button each. The lit button is the type chosen.
 
 | Button | Domain | What creation requires |
 |---|---|---|
@@ -36,6 +36,8 @@ The **New mission** part offers fourteen types, one button each. The lit button 
 | attack | land | a zone |
 | defence | land | a zone |
 | delaying action | land | a zone, then a fallback point |
+| screen | land | depth and fall-back ratio, then a line and a fallback point |
+| fire support | land | the mission supported, no zone |
 | resupply | logistics | a departure base, an arrival base and a load |
 
 Depending on the type, rows are added under the buttons:
@@ -46,13 +48,20 @@ Depending on the type, rows are added under the buttons:
 
 The action button depends on the type:
 
-- **Draw the zone on the map**, for all types with a zone. The cursor becomes a cross and a message reminds you of the gesture: **press at the centre** of the zone, **drag** to set its radius (displayed while dragging, “Radius 35 km”), **release**. A simple click gives a zone with a 20 km radius. **Escape** abandons the drawing. For a **delaying action**, a second message then asks you to **click the fallback point**.
+- **Draw the zone on the map**, for all types with a zone. The cursor becomes a cross and a message reminds you of the gesture: **press at the centre** of the zone, **drag** to set its radius (displayed while dragging, “Radius 35 km”), **release**. A simple click gives a zone with a 20 km radius. **Escape** abandons the drawing. For a **delaying action**, a second message then asks you to **click the fallback point**. For a **screen**, the gesture draws a line: **press** at one end, **release** at the other (a simple click gives a 10 km line to the east), then **click the fallback point**. Two boxes come before the drawing: **Depth (m)**, 2,000 by default, and **Fall-back ratio**, 3 by default.
+- **Create the fire support**, for a fire support. The **Mission supported** row offers your side's active or waiting missions, other fire supports excepted.
 - **Create the escort**, for an escort. The **Escorted mission** row offers the list of your side's active air missions; if there are none, the button is greyed out and the window says so.
 - **Create the resupply**, for a resupply: the window shows a **From … to …** form (two lists of your air bases), the ammunition stock of the departure base with a quantity box per weapon, and the **Rotations until cancelled** box. The button stays greyed out as long as no quantity is entered, or beyond four weapons. At least two air bases of your side are required; chapter 11 describes this form.
 
 The message area confirms the creation. The mission receives a short name made of a code and a number, for example **CAP-1** for a combat air patrol.
 
 The window is not the only way to create a mission: the radial menu, on a point of the map, offers **New mission here**, which creates a mission with a 20 km radius centred on that point and assigns the selection to it (section 6.3.3).
+
+#### Screen and fire support
+
+**Screen.** The ground units of the mission take posts spread at equal intervals along the line (in the order of their numbers), move to them and hold them. They report in the log each land contact your side knows within the depth plus 5 km of the line, once per contact; the mission's row in the list gives the number of contacts reported. When the enemy land contacts within 5 km of its units reach the fall-back ratio times the number of units of the screen (3 to 1 by default), the whole screen falls back to the fallback point, says so in the log and stays there; it does not return to the line by itself. A unit lost frees its post: the posts are shared again among the units left. The mission does not change its units' rules of engagement and lasts until cancelled. On the map, the line is dashed and the fallback point is labelled.
+
+**Fire support.** The artillery units (guns and rocket launchers reaching 100 km at most) assigned to a fire support fire first for the units of the mission supported, then for your side's other ground units. A call for fire is an enemy land contact known to your side, located within 500 m, within 4 km of a friendly ground unit and more than 400 m from any friendly unit. Each call gets the nearest ready unit that reaches it within three quarters of its range, through an ordinary attack order: the fire, its effects and the damage assessment are the engine's. The rules of engagement in force apply (weapons tight: an identified or IFF-hostile contact; weapons hold: no fire), and so does the escalation level allowed when geopolitics are on. Each fire given for the mission supported is written in the log. The log also says, once at each change, that a unit serves a unit other than the mission supported, and, when a unit leaves an attack order you gave it for a call of the mission supported, that your order was replaced. The fire support ends (accomplished) when the mission supported ends, and its units stop. The AI gives no fire order to the units of a fire support.
 
 ### 9.1.2 The mission on the map
 

@@ -780,7 +780,7 @@ fn unit_value() -> f64 { 1.0 }
 /// A mission set by the scenario: kind "patrouille-aerienne", "balayage", "frappe" (with
 /// `domains`), "escorte" (with `lead`, the name of another mission), "suppression",
 /// "patrouille-navale", "anti-sous-marine", "attaque", "defense", "freinage" (with `fallback`),
-/// "reconnaissance"; `alt` in metres for aircraft (point 27.29: `alt_m` accepted, as everywhere
+/// "reconnaissance", "couverture" (with `line` and `fallback`), "soutien" (with `supported`); `alt` in metres for aircraft (point 27.29: `alt_m` accepted, as everywhere
 /// else; the editor writes `alt`); `delay_min` before the units get it.
 #[derive(Debug, Deserialize, serde::Serialize)]
 #[serde(deny_unknown_fields)]
@@ -917,6 +917,20 @@ pub struct MissionFileSpec {
     pub start_min: Option<f64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub end_min: Option<f64>,
+    /// Requirement F-31, screen ("couverture"): the line held, two points [lat, lon] in degrees
+    /// (`ligne` accepted), the depth watched on either side of it (m, 2000 by default;
+    /// `profondeur_m`), the ratio of enemy land contacts per unit of the screen that makes it fall
+    /// back to `fallback` (3 by default; `rapport`).
+    #[serde(default, skip_serializing_if = "Vec::is_empty", alias = "ligne")]
+    pub line: Vec<[f64; 2]>,
+    #[serde(default, skip_serializing_if = "Option::is_none", alias = "profondeur_m")]
+    pub depth_m: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none", alias = "rapport")]
+    pub ratio: Option<f64>,
+    /// Requirement F-31, fire support ("soutien"): the mission supported (its name, an earlier
+    /// mission of the side; `mission_soutenue` accepted).
+    #[serde(default, skip_serializing_if = "Option::is_none", alias = "mission_soutenue")]
+    pub supported: Option<String>,
 }
 
 /// Requirement F-30: a channel (polyline in radians, width in m) as a polygon zone: its left edge
@@ -1065,9 +1079,9 @@ fn ctx(what: &str, msg: String) -> String {
 const ALL_DOMAINS: u8 = storm_core::engine::sense::AIR | storm_core::engine::sense::SURFACE | storm_core::engine::sense::SUBSURFACE | storm_core::engine::sense::LAND;
 
 /// Kinds of mission the file accepts, French first (point 27.36, listed in the error message).
-const MISSION_KINDS: [&str; 34] = ["patrouille-aerienne", "balayage", "frappe", "escorte", "suppression", "patrouille-navale", "anti-sous-marine", "attaque", "defense",
-    "freinage", "reconnaissance", "guet-aerien", "ravitailleur", "ravitaillement", "minage", "deminage", "convoi", "soutien-electronique", "cap", "sweep", "strike", "escort", "sead", "asw", "attack", "defend", "delay", "recon", "aew", "tanker",
-    "mine-laying", "mine-clearance", "convoy", "ew-support"];
+const MISSION_KINDS: [&str; 38] = ["patrouille-aerienne", "balayage", "frappe", "escorte", "suppression", "patrouille-navale", "anti-sous-marine", "attaque", "defense",
+    "freinage", "reconnaissance", "guet-aerien", "ravitailleur", "ravitaillement", "minage", "deminage", "convoi", "soutien-electronique", "couverture", "soutien", "cap", "sweep", "strike", "escort", "sead", "asw", "attack", "defend", "delay", "recon", "aew", "tanker",
+    "mine-laying", "mine-clearance", "convoy", "ew-support", "screen", "support"];
 
 fn domain_bits(list: &[String], what: &str) -> Result<u8, String> {
     use storm_core::engine::sense::{AIR, LAND, SUBSURFACE, SURFACE};
@@ -2011,6 +2025,27 @@ pub fn load_seeded(text: &str, base: &Base, opts: LoadOptions, seed: Option<u64>
                 }
                 // Lot V0d: electronic support (stand-off jamming) over a zone or along an axis.
                 "soutien-electronique" | "soutien-électronique" | "ew-support" | "ews" => ew_support_kind(m, &what, alt)?,
+                // Requirement F-31: screen on a line, fire support of another mission.
+                "couverture" | "screen" => {
+                    use storm_core::engine::landmis as lm;
+                    if m.zone.is_some() { return Err(format!("{what}: a screen holds a line (line = [[lat, lon], [lat, lon]]), not a zone")); }
+                    if m.line.len() != 2 { return Err(format!("{what}: line needs 2 points [lat, lon] ({} given)", m.line.len())); }
+                    if let Some(p) = m.line.iter().find(|p| !(-90.0..=90.0).contains(&p[0]) || !(-180.0..=180.0).contains(&p[1])) { return Err(format!("{what}: line point {p:?} outside the globe ([lat, lon] in degrees)")); }
+                    let fb = m.fallback.as_ref().ok_or_else(|| format!("{what}: fallback needed"))?;
+                    fb.check(&format!("{what}: fallback"), true)?;
+                    let fb = fb.zone();
+                    let depth = m.depth_m.unwrap_or(lm::DEPTH_DEFAULT);
+                    if !(0.0..=lm::DEPTH_MAX).contains(&depth) { return Err(format!("{what}: depth_m {depth} (0 to {})", lm::DEPTH_MAX)); }
+                    let ratio = m.ratio.unwrap_or(lm::RATIO_DEFAULT);
+                    if !(lm::RATIO_MIN..=lm::RATIO_MAX).contains(&ratio) { return Err(format!("{what}: ratio {ratio} ({} to {})", lm::RATIO_MIN, lm::RATIO_MAX)); }
+                    let p = |i: usize| (m.line[i][0] * storm_core::math::DEG, m.line[i][1] * storm_core::math::DEG);
+                    MissionKind::Screen { a: p(0), b: p(1), fallback: (fb.lat, fb.lon), depth, ratio }
+                }
+                "soutien" | "appui" | "support" => {
+                    if m.zone.is_some() { return Err(format!("{what}: a fire support has no zone (it follows the mission it supports)")); }
+                    let n = m.supported.as_deref().ok_or_else(|| format!("{what}: supported needed (name of an earlier mission of the side)"))?;
+                    MissionKind::Support { mission: *ids.get(n).ok_or_else(|| format!("{what}: supported must name an earlier mission ({n:?})"))? }
+                }
                 x => return Err(format!("{what}: unknown kind {x:?} ({})", MISSION_KINDS.join(", "))),
             };
             // `speed_kt` is shared by the convoy and the electronic support: checked below.
@@ -2032,6 +2067,24 @@ pub fn load_seeded(text: &str, base: &Base, opts: LoadOptions, seed: Option<u64>
             }
             if air_keys && matches!(kind, MissionKind::SeaPatrol { .. } | MissionKind::GroundAttack { .. } | MissionKind::GroundDefend { .. } | MissionKind::GroundDelay { .. }) {
                 return Err(format!("{what}: auto_loadout, continuous, refuel, relief_pool and loadout are for air missions"));
+            }
+            // Requirement F-31: the keys of the screen and the support, for those only.
+            if !matches!(kind, MissionKind::Screen { .. }) && (!m.line.is_empty() || m.depth_m.is_some() || m.ratio.is_some()) {
+                return Err(format!("{what}: line, depth_m and ratio are for a screen (couverture)"));
+            }
+            if !matches!(kind, MissionKind::Support { .. }) && m.supported.is_some() { return Err(format!("{what}: supported is for a fire support (soutien)")); }
+            // `fallback` is shared by the delaying action and the screen.
+            if m.fallback.is_some() && !matches!(kind, MissionKind::GroundDelay { .. } | MissionKind::Screen { .. }) {
+                return Err(format!("{what}: fallback is for a delaying action (freinage) and a screen (couverture)"));
+            }
+            if kind.land() {
+                if air_keys || !m.waypoints.is_empty() { return Err(format!("{what}: air keys and waypoints are not for a ground mission")); }
+                for n in &m.units {
+                    let Some(&uid) = by_name.get(n.as_str()) else { continue };
+                    let ground = e.unit(UnitId(uid)).is_some_and(|u| matches!(u.motion, storm_core::engine::Motion::Ground(_)));
+                    if matches!(kind, MissionKind::Screen { .. }) && !ground { return Err(format!("{what}: unit {n:?} is not a ground unit")); }
+                    if matches!(kind, MissionKind::Support { .. }) && !e.is_artillery(UnitId(uid)) { return Err(format!("{what}: unit {n:?} carries no field or rocket artillery")); }
+                }
             }
             let id = e.next_mission_id(side);
             e.define_mission(id, side, &m.name, kind).map_err(|x| ctx(&what, x))?;

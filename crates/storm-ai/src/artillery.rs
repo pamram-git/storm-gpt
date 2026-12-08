@@ -71,6 +71,10 @@ pub fn think(view: &SideView, sit: &Situation, tu: &Tuning, ours: &BTreeSet<u32>
     // Units given an order in this call already (counter-battery on an early warning).
     let ordered: BTreeSet<UnitId> = th.orders.iter().map(|c| c.unit()).collect();
     guns.retain(|g| g.ready && !ordered.contains(&g.id));
+    // Requirement F-31: the units of a fire-support mission are the engine's to order
+    // (`storm_core::engine::landmis`), for the mission they support first.
+    let supports: BTreeSet<u32> = view.missions().iter().filter(|m| matches!(m.kind, storm_core::engine::missions::MissionKind::Support { .. })).map(|m| m.id).collect();
+    if !supports.is_empty() { guns.retain(|g| view.mission_of(g.id).is_none_or(|m| !supports.contains(&m))); }
     if guns.is_empty() { return; }
     // Contacts already taken by an attack order of the side, given or on its way.
     let mut taken: BTreeSet<u32> = view.own().iter().filter_map(|u| view.attack_of(u.id)).collect();

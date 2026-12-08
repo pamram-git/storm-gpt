@@ -303,7 +303,7 @@ function Todo() {
 // ---- Missions and objectives of the player (lot P9.4) -------------------------------------------
 const MISSION_KINDS = [['air_patrol', 'air'], ['sweep', 'air'], ['strike', 'air'], ['sead', 'air'], ['escort', 'air'], ['aew', 'air'], ['tanker', 'air'], ['ew_support', 'air'], ['recon', 'any'],
   ['sea_patrol', 'sea'], ['asw_patrol', 'sea'], ['mine_lay', 'sea'], ['mine_hunt', 'sea'], ['mine_sweep', 'sea'], ['convoy', 'sea'],
-  ['ground_attack', 'ground'], ['ground_defend', 'ground'], ['ground_delay', 'ground'], ['resupply', 'log']];
+  ['ground_attack', 'ground'], ['ground_defend', 'ground'], ['ground_delay', 'ground'], ['screen', 'ground'], ['support', 'ground'], ['resupply', 'log']];
 /** Requirement F-30: progress of a naval mission (mines laid, lanes searched, ships of a convoy). */
 function navText(m) {
   const p = m.naval;
@@ -606,12 +606,17 @@ function Missions() {
   const [mspace, setMspace] = useState(150);
   const [cspeed, setCspeed] = useState(10);
   const [closs, setCloss] = useState(50);
+  // Requirement F-31: depth and ratio of a screen, mission a fire support supports.
+  const [sdepth, setSdepth] = useState(2000);
+  const [sratio, setSratio] = useState(3);
+  const [sup, setSup] = useState(null);
   if (!v) return html`<div class="pane"></div>`;
   const air = (MISSION_KINDS.find((k) => k[0] === kind) || [])[1] === 'air' && kind !== 'escort';
   const sel = ST.ui.selected.filter((id) => { const m = ST.meta.get(id); return m && m.side === 0; });
   const draw = () => {
     const spec = { kind, assign, alt: air ? alt : null, domains: kind === 'strike' ? Object.keys(dom).filter((k) => dom[k]) : null,
-      count: kind === 'mine_lay' ? mcount : null, spacing: kind === 'mine_lay' ? mspace : null, speedKt: kind === 'convoy' ? cspeed : null, lossPct: kind === 'convoy' ? closs : null };
+      count: kind === 'mine_lay' ? mcount : null, spacing: kind === 'mine_lay' ? mspace : null, speedKt: kind === 'convoy' ? cspeed : null, lossPct: kind === 'convoy' ? closs : null,
+      depthM: kind === 'screen' ? sdepth : null, ratio: kind === 'screen' ? sratio : null };
     if (kind === 'ew_support') {
       const num = (x) => (x === '' || !Number.isFinite(Number(x)) ? null : Number(x));
       Object.assign(spec, { axis: ewAxis, speedKt: num(ewSpeed), startInMin: num(ewStart), endInMin: num(ewEnd) });
@@ -624,7 +629,19 @@ function Missions() {
     const l = lead ?? (leads[0] && leads[0].id);
     if (l == null) return;
     try {
-      const id = await invoke('sim_mission_new', { seq: 0, kind: 'escort', lat: 0, lon: 0, radiusKm: 1, alt: null, domains: null, lead: l, fallbackLat: null, fallbackLon: null });
+      const id = await invoke('sim_mission_new', { seq: 0, kind: 'escort', lat: 0, lon: 0, radiusKm: 1, alt: null, domains: null, lead: l, fallbackLat: null, fallbackLon: null,
+        lineLat: null, lineLon: null, depthM: null, ratio: null });
+      if (assign && sel.length) setTimeout(() => each(sel, { kind: 'assign', mission: id }), 300);
+    } catch (e) { report('mission', e); }
+  };
+  // Requirement F-31: a fire support follows a mission of the side (not another support).
+  const supported = v.missions.filter((m) => (m.state === 'active' || m.state === 'waiting') && m.kind !== 'mk.support');
+  const support = async () => {
+    const l = sup ?? (supported[0] && supported[0].id);
+    if (l == null) return;
+    try {
+      const id = await invoke('sim_mission_new', { seq: 0, kind: 'support', lat: 0, lon: 0, radiusKm: 1, alt: null, domains: null, lead: l, fallbackLat: null, fallbackLon: null,
+        lineLat: null, lineLon: null, depthM: null, ratio: null });
       if (assign && sel.length) setTimeout(() => each(sel, { kind: 'assign', mission: id }), 300);
     } catch (e) { report('mission', e); }
   };
@@ -704,12 +721,19 @@ function Missions() {
         <div class="row"><span class="k">${t('ews.start')}</span><input type="number" min="0" step="5" placeholder="—" value=${ewStart} onInput=${(e) => setEwStart(e.target.value)} />
           <span class="k">${t('ews.end')}</span><input type="number" min="0" step="15" placeholder="—" value=${ewEnd} onInput=${(e) => setEwEnd(e.target.value)} /></div>
         <div class="row"><span class="hint">${t('ews.times_hint')}</span></div>` : ''}
+      ${kind === 'screen' ? html`<div class="row"><span class="k" title=${t('land.depth_hint')}>${t('land.depth')}</span><input type="number" min="0" max="20000" step="500" value=${sdepth} onInput=${(e) => setSdepth(Math.max(0, Math.min(20000, Number(e.target.value) || 0)))} />
+        <span class="k" title=${t('land.ratio_hint')}>${t('land.ratio')}</span><input type="number" min="0.5" max="20" step="0.5" value=${sratio} onInput=${(e) => setSratio(Math.max(0.5, Math.min(20, Number(e.target.value) || 3)))} /></div>` : ''}
       <div class="row"><label><input type="checkbox" checked=${assign} onChange=${(e) => setAssign(e.target.checked)} /> ${t('mission.assign_selection', sel.length)}</label></div>
-      ${kind === 'resupply' ? resupplyForm() : kind === 'escort' ? html`<div class="row"><span class="k">${t('mission.escorted')}</span>${leads.length
+      ${kind === 'resupply' ? resupplyForm() : kind === 'support' ? html`<div class="row"><span class="k">${t('land.supported')}</span>${supported.length
+          ? html`<select value=${sup ?? supported[0].id} onChange=${(e) => setSup(Number(e.target.value))}>${supported.map((m) => html`<option value=${m.id}>${m.name}</option>`)}</select>`
+          : html`<span class="hint">${t('land.no_supported')}</span>`}</div>
+        <div class="row"><span class="hint">${t('land.how_support')}</span></div>
+        <div class="row"><span class="cut"><button disabled=${!supported.length} onClick=${support}>${t('land.create_support')}</button></span></div>`
+        : kind === 'escort' ? html`<div class="row"><span class="k">${t('mission.escorted')}</span>${leads.length
           ? html`<select value=${lead ?? leads[0].id} onChange=${(e) => setLead(Number(e.target.value))}>${leads.map((m) => html`<option value=${m.id}>${m.name}</option>`)}</select>`
           : html`<span class="hint">${t('mission.no_lead')}</span>`}</div>
         <div class="row"><span class="cut"><button disabled=${!leads.length} onClick=${escort}>${t('mission.create_escort')}</button></span></div>`
-        : html`<div class="row"><span class="cut"><button onClick=${draw}>${t('mission.draw')}</button></span><span class="hint">${t(kind === 'ground_delay' ? 'mission.draw_how_delay' : kind === 'convoy' ? 'mission.draw_how_convoy' : kind === 'ew_support' && ewAxis ? 'ews.draw_axis_how' : 'mission.draw_how')}</span></div>`}
+        : html`<div class="row"><span class="cut"><button onClick=${draw}>${t('mission.draw')}</button></span><span class="hint">${t(kind === 'ground_delay' ? 'mission.draw_how_delay' : kind === 'convoy' ? 'mission.draw_how_convoy' : kind === 'screen' ? 'land.draw_how_screen' : kind === 'ew_support' && ewAxis ? 'ews.draw_axis_how' : 'mission.draw_how')}</span></div>`}
     </div>
     ${sel.length ? html`<div class="dragsel"><span class="k">${t('mission.drag_hint')}</span>
       <span class="chip all" onMouseDown=${(e) => dragIds(e, sel)}>${t('mission.drag_all', sel.length)}</span>
@@ -718,7 +742,7 @@ function Missions() {
     ${list.length ? list.map((m) => html`<div key=${m.id} class=${`mission ${m.state}${m.units.length || m.state === 'waiting' ? '' : ' empty'}${over === m.id ? ' dropping' : ''}`} data-mid=${m.id}>
         <div class="top" onClick=${() => setOpen(open === m.id ? null : m.id)}>
           <b>${m.name}</b><span class="kind">${t(m.kind)}${m.alt != null ? ` · ${fmtAlt(m.alt)}` : ''}${m.lead != null ? ` · ${(v.missions.find((x) => x.id === m.lead) || {}).name || ''}` : ''}${m.ew ? ewText(m.ew) : ''}</span>
-          <span class="st">${t(STATE_KEY[m.state])} · ${t('mission.units', m.units.length)}${m.naval ? ` · ${navText(m)}` : ''}</span>
+          <span class="st">${t(STATE_KEY[m.state])} · ${t('mission.units', m.units.length)}${m.naval ? ` · ${navText(m)}` : ''}${m.screen ? ` · ${t('land.reported', m.screen.reported)}` : ''}</span>
           ${m.state === 'waiting' ? html`<span class=${`wait${m.can_fire ? '' : ' dead'}`}>${waitText(m, v.missions)}</span>` : ''}
           ${m.objective != null ? html`<span class="lks"><span class="lk obj" title=${t(m.objective_stop ? 'mobj.tip_stop' : 'mobj.tip_continue')}>◎ ${(v.objectives.find((o) => o.id === m.objective) || {}).name || `#${m.objective}`}${m.objective_stop ? ' ⏹' : ''}</span></span>` : ''}
           ${m.after || m.coord || m.cancel_with != null || hasPlanBadge(m) || v.missions.some((x) => x.after && x.after.mission === m.id) ? html`<span class="lks">${linkBadges(m, v.missions)}${planBadges(m)}</span>` : ''}</div>
@@ -1708,9 +1732,26 @@ function edNaval(m, i, change, nbr, posBtn, pick) {
     <span class="f wide"><span>${t('nav.escorts')}</span><span class="row wrap">${(m.units || []).map((n) => html`<label class="ck"><input type="checkbox" checked=${(m.escorts || []).includes(n)} onChange=${(e) => change((x) => { const l = new Set(x.mission[i].escorts || []); if (e.target.checked) l.add(n); else l.delete(n); if (l.size) x.mission[i].escorts = [...l]; else delete x.mission[i].escorts; })} />${n}</label>`)}</span></span>`;
 }
 
+/** Requirement F-31: keys of the ground missions in the editor: a screen's line (two points),
+ *  fallback point, depth and ratio; the mission a fire support supports. */
+function edLand(m, i, change, nbr, posBtn, pick, sel, others) {
+  const setK = (k, v) => change((x) => { if (v == null || v === '') delete x.mission[i][k]; else x.mission[i][k] = v; });
+  if (m.kind === 'soutien') return html`${sel('land.supported', m.supported || '', [['', '—'], ...others], (v) => setK('supported', v || null))}
+    <span class="hint wide">${t('land.how_support')}</span>`;
+  const ln = m.line || [];
+  return html`<span class="f pos wide"><span>${t('land.line')}</span><span class="row"><button onClick=${() => pick(`mission:${i}:line`, 'line')}>${t('ed.pick')}</button>
+      ${ln.length ? html`<button onClick=${() => change((x) => { delete x.mission[i].line; })}>${t('ed.clear_pos')}</button>` : null}</span>
+      <small>${ln.length ? t('ed.wx_points', ln.length) : t('land.line_none')}</small></span>
+    ${posBtn(`mission:${i}:fallback`, m.fallback ? m.fallback.lat : null, m.fallback ? m.fallback.lon : null, 'zone', 'ed.fallback')}
+    ${nbr('land.depth', m.depth_m ?? null, (v) => setK('depth_m', v != null && v >= 0 ? v : null), 500)}
+    ${nbr('land.ratio', m.ratio ?? null, (v) => setK('ratio', v > 0 ? v : null), 0.5)}`;
+}
+
 const ED_TABS = [['general', 'ed.tab_general'], ['forces', 'ed.tab_forces'], ['map', 'ed.tab_map'], ['objectives', 'ed.tab_objectives'], ['missions', 'ed.tab_missions'], ['timeline', 'ed.tab_timeline'], ['command', 'ed.tab_command'], ['file', 'ed.tab_file']];
 const OBJ_KINDS = ['tenir', 'prendre', 'interdire', 'detruire', 'proteger', 'durer'];
-const MIS_KINDS = ['patrouille-aerienne', 'balayage', 'frappe', 'escorte', 'suppression', 'guet-aerien', 'ravitailleur', 'soutien-electronique', 'patrouille-navale', 'anti-sous-marine', 'minage', 'deminage', 'convoi', 'attaque', 'defense', 'freinage', 'reconnaissance', 'ravitaillement'];
+const MIS_KINDS = ['patrouille-aerienne', 'balayage', 'frappe', 'escorte', 'suppression', 'guet-aerien', 'ravitailleur', 'soutien-electronique', 'patrouille-navale', 'anti-sous-marine', 'minage', 'deminage', 'convoi', 'attaque', 'defense', 'freinage', 'couverture', 'soutien', 'reconnaissance', 'ravitaillement'];
+// Requirement F-31: ground missions without a zone (a screen holds a line, a support follows a mission).
+const MIS_LAND = ['couverture', 'soutien'];
 const MIS_AIR = ['patrouille-aerienne', 'balayage', 'frappe', 'escorte', 'suppression', 'guet-aerien', 'ravitailleur', 'soutien-electronique'];
 // Point 26.12: missions flying a racetrack that can be kept continuously (key `continuous`).
 const MIS_STANDING = ['patrouille-aerienne', 'guet-aerien', 'ravitailleur', 'soutien-electronique'];
@@ -2660,13 +2701,13 @@ function Editor() {
           ${txt('ed.name', m.name, (v) => change((x) => {
             // Point 7.4: the other missions name this one (escort, chain, linked cancellation).
             const old = x.mission[i].name;
-            for (const y of x.mission) { if (y.lead === old) y.lead = v; if (y.after === old) y.after = v; if (y.cancel_with === old) y.cancel_with = v; }
+            for (const y of x.mission) { if (y.lead === old) y.lead = v; if (y.after === old) y.after = v; if (y.cancel_with === old) y.cancel_with = v; if (y.supported === old) y.supported = v; }
             x.mission[i].name = v;
           }))}
           ${sideSel(m.side, (v) => change((x) => { x.mission[i].side = v; }))}
-          ${sel('ed.kind', m.kind, MIS_KINDS.map((k) => [k, t(`ed.mis_${k}`)]), (v) => change((x) => { x.mission[i].kind = v; }))}
-          ${m.kind === 'ravitaillement' ? resupplyRows(m, i) : m.kind === 'convoi' ? null : m.kind !== 'escorte' ? zoneBtns(`mission:${i}:zone`, m.zone) : sel('ed.lead', m.lead || '', [['', '—'], ...others], (v) => change((x) => { x.mission[i].lead = v; }))}
-          ${m.kind !== 'escorte' && m.kind !== 'ravitaillement' && m.kind !== 'convoi' && m.zone ? radius(circleOf(m.zone), (v) => change((x) => { x.mission[i].zone.radius_km = v || 1; })) : null}
+          ${sel('ed.kind', m.kind, MIS_KINDS.map((k) => [k, t(`ed.mis_${k}`)]), (v) => change((x) => { x.mission[i].kind = v; if (MIS_LAND.includes(v)) delete x.mission[i].zone; }))}
+          ${m.kind === 'ravitaillement' ? resupplyRows(m, i) : m.kind === 'convoi' ? null : MIS_LAND.includes(m.kind) ? edLand(m, i, change, nbr, posBtn, pick, sel, others) : m.kind !== 'escorte' ? zoneBtns(`mission:${i}:zone`, m.zone) : sel('ed.lead', m.lead || '', [['', '—'], ...others], (v) => change((x) => { x.mission[i].lead = v; }))}
+          ${m.kind !== 'escorte' && m.kind !== 'ravitaillement' && m.kind !== 'convoi' && !MIS_LAND.includes(m.kind) && m.zone ? radius(circleOf(m.zone), (v) => change((x) => { x.mission[i].zone.radius_km = v || 1; })) : null}
           ${edNaval(m, i, change, nbr, posBtn, pick)}
           ${m.kind === 'escorte' ? html`<label class="ck" title=${t('fp.escort_jam_hint')}><input type="checkbox" checked=${!!m.escort_jam} onChange=${(e) => change((x) => { if (e.target.checked) x.mission[i].escort_jam = true; else delete x.mission[i].escort_jam; })} /> ${t('fp.escort_jam')}</label>` : null}
           ${MIS_AIR.includes(m.kind) ? nbr('ed.alt', m.alt, (v) => change((x) => { x.mission[i].alt = v; }), 100) : null}

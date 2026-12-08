@@ -117,6 +117,7 @@ Les clés sont rangées par ordre alphabétique ; une même clé qui existe dans
 | `delays` | `[[command]]` | chaîne | — | `none` | délais d'ordres : `none`, `simplified`, `realistic` | 5.8 |
 | `depth` | `[[sub_reflex]]` | booléen | — | obligatoire | réflexe d'immersion actif ou non | 7.4 |
 | `depth_m` | `[[unit]]` | nombre | m | 50 | immersion d'un sous-marin | 5.2 |
+| `depth_m` | `[[mission]]` | nombre | m | 2 000 | couverture : profondeur surveillée de part et d'autre de la ligne (0 à 20 000) | 6.2 |
 | `description` | `[scenario]` | chaîne | — | vide | situation affichée à l'accueil et au briefing | 4.4 |
 | `difficulty` | `[[ai]]` | chaîne | — | `veteran` | `recrue`, `veteran`, `expert` | 8.1 |
 | `doctrine` | `[[ai]]` | chaîne | — | obligatoire | `otan` ou `russie` | 8.1 |
@@ -149,7 +150,7 @@ Les clés sont rangées par ordre alphabétique ; une même clé qui existe dans
 
 | Clé | Table | Type | Unité (fichier → moteur) | Défaut | Rôle | § |
 |---|---|---|---|---|---|---|
-| `fallback` | `[[mission]]` | zone | — | — | freinage : zone de repli | 6.2 |
+| `fallback` | `[[mission]]` | zone | — | — | freinage, couverture : zone de repli | 6.2 |
 | `flight_size` | `[[mission]]` | entier 0–255 | avions | 0 | taille des patrouilles | 6.2 |
 | `formation` | `[[formation]]` | chaîne | clé `dbs:formation:` | obligatoire | formation de la base | 5.3 |
 | `from` | `[[mission]]` | chaîne | — | — | ravitaillement : base de départ | 6.2 |
@@ -214,6 +215,7 @@ Les clés sont rangées par ordre alphabétique ; une même clé qui existe dans
 | `level` | `[[geopolitics.side]]` | entier ou chaîne | niveau 1–4 | `crise` | niveau autorisé au départ | 11.4.2 |
 | `level_at_least` | `[[geopolitics.event]]` | entier ou chaîne | niveau 1–4 | — | déclencheur : niveau autorisé | 9.1 |
 | `line` | `[[weather.front]]` | liste de [lat, lon] | ° | obligatoire | ligne du front, 2 points au moins | 11.1.3 |
+| `line` | `[[mission]]` | deux points [lat, lon] | ° → rad | obligatoire (couverture) | couverture : ligne tenue (0,2 à 100 km) | 6.2 |
 | `load` | `[[mission]]` | liste de `{ weapon, count }` | — | — | ravitaillement : chargement par rotation | 6.2 |
 | `loadout` | `[[air_logistics]]` | booléen | — | `true` | configuration automatique | 7.3 |
 | `loadout` | `[[mission]]` | chaîne | — | — | configuration publiée imposée | 6.2 |
@@ -312,6 +314,7 @@ Les clés sont rangées par ordre alphabétique ; une même clé qui existe dans
 | `radius_km` | `[objective.zone]` | nombre > 0 | km → m | obligatoire sans polygone | rayon du cercle | 6.2.3 |
 | `radius_km` | `[[space.satcom_zone]]` | nombre | km → m | obligatoire | rayon | 11.3.2 |
 | `range_pct` | `[[weapon_doctrine]]` | entier 30–100 | % → fraction | 85 (air), 90 | distance de tir | 7.1 |
+| `ratio` | `[[mission]]` | nombre | — | 3 | couverture : contacts terrestres ennemis par unité qui déclenchent le repli (0,5 à 20) | 6.2 |
 | `reflexes` | `[[command]]` | booléen | — | `true` | réflexes tactiques du camp | 5.8 |
 | `refuel` | `[[mission]]` | booléen | — | réglage du camp | ravitaillement en vol | 6.2 |
 | `reinforce` | `[[geopolitics.event]]` | liste de noms | — | — | effet : renforts | 9.1 |
@@ -371,6 +374,7 @@ Les clés sont rangées par ordre alphabétique ; une même clé qui existe dans
 | `stock` | `[[base]]` | liste de `{ weapon, count }` | — | aucun | munitions en stock | 5.5 |
 | `stock` | `[[unit]]` | liste de `{ weapon, count }` | — | — | magasin d'un porte-avions | 5.2 |
 | `stores` | `[[unit]]` | liste de `{ weapon, count }` | — | dotation de la base | emports choisis | 5.2 |
+| `supported` | `[[mission]]` | chaîne | — | obligatoire (soutien) | soutien : mission soutenue (écrite avant, même camp) | 6.2 |
 
 ### T
 

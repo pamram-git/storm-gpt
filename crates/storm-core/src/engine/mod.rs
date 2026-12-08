@@ -25,6 +25,7 @@ pub mod combat;
 pub mod comms;
 pub mod logistics;
 pub mod missions;
+pub mod landmis;
 pub mod navalops;
 pub mod navmissions;
 pub mod reflexes;
@@ -598,6 +599,7 @@ impl Engine {
         world.insert_resource(events::ScenarioEvents::default());
         world.insert_resource(navmissions::NavMissions::default());
         world.insert_resource(groups::GroupOps::default());
+        world.insert_resource(landmis::LandMissions::default());
         world.insert_resource(early_warning::EarlyWarning::default());
         world.insert_resource(counterspace::CounterSpace::default());
         world.insert_resource(geopol::Geopolitics::default());
@@ -2199,6 +2201,15 @@ impl Engine {
                 f.add(u64::from_le_bytes(w) ^ 54 << 56);
             }
         }
+        // Requirement F-31: screen and support missions, once one ran (unchanged fingerprint before).
+        let lm = self.world.resource::<landmis::LandMissions>();
+        if !lm.is_empty() {
+            for b in bincode::serialize(lm).expect("land missions serialise").chunks(8) {
+                let mut w = [0u8; 8];
+                w[..b.len()].copy_from_slice(b);
+                f.add(u64::from_le_bytes(w));
+            }
+        }
         f.add(self.start().to_bits());
         // Space (lot P11.2), only when it is on: with space off, the fingerprint is the one of before.
         let sp = self.world.resource::<space::Space>();
@@ -2613,3 +2624,5 @@ mod tests_v0d_navmis;
 mod tests_v0d;
 #[cfg(test)]
 mod tests_v0d_ews;
+#[cfg(test)]
+mod tests_v0d_landmis;
