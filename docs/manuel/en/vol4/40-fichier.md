@@ -186,7 +186,7 @@ A few keys have two spellings; the loader reads both, never changing the meaning
 
 **The start time** is written `YYYY-MM-DDTHH:MM:SSZ`, in universal time: `start = "2027-09-15T05:00:00Z"`. The seconds are optional (`2027-09-15T05:00Z` is read), and so is the final `Z`, but the `T` between the date and the time is required. The whole scenario is timed from this moment: delays in minutes, times on target, weather steps, events in hours, end in hours.
 
-**The seed** fixes all the engine's draws: detections, hits, mine dispersion, positions of satellites without public orbital elements. Two simulations with the same seed, played with the same orders, unfold identically; this is what makes it possible to compare two settings with the same seed. The built-in scenarios often take the date as the seed (`seed = 20270310`). The editor sets 1 when the field is empty; the assistant draws a seed at random.
+**The seed** fixes all the engine's draws: detections, hits, mine dispersion, positions of satellites without public orbital elements. Two simulations with the same seed, played with the same orders, unfold identically; this is what makes it possible to compare two settings with the same seed. The built-in scenarios often take the date as the seed (`seed = 20270310`). The editor sets 1 when the field is empty; the assistant draws a seed at random. The `seed` key is only a default: the player can replace it at launch (**Seed** field of the home screen) or on the command line (`storm scenario <base> <scenario> --seed <n>`), and the seed in effect is shown in the briefing and the debriefing.
 
 ```toml
 [scenario]
