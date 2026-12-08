@@ -108,16 +108,56 @@ pub const BUOYANT_ASCENT: f64 = 0.14;
 
 /// Effective fetch of the Baltic (m): waves rarely grow over more than a few hundred kilometres.
 pub const BALTIC_FETCH: f64 = 250_000.0;
+/// Registry 27.6: effective fetch of the Black Sea (m). The basin spans about 1 175 km from east
+/// to west and 260 to 600 km from north to south; hypothesis H, 400 km, between its width and
+/// its length (winds blow along every axis).
+pub const BLACK_SEA_FETCH: f64 = 400_000.0;
+/// Registry 27.6: effective fetch of the open sea (m), every other theatre. Hypothesis H, 2 000 km:
+/// a mid-latitude storm's fetch; with it the Pierson–Moskowitz fully developed sea governs up to
+/// winds of about 30 m/s (fetch-limited JONSWAP and fully developed seas meet at F ≈ 2 300 U², F in m and U in m/s).
+pub const OPEN_SEA_FETCH: f64 = 2_000_000.0;
+/// Registry 27.6: shipping noise spectrum level at 100 Hz (dB re 1 µPa²/Hz), by basin, after the
+/// shipping curves of Wenz (1962, about 60 light, 70 moderate, 75–80 heavy). Baltic: heavy (one of
+/// the busiest seas, some 2 000 ships under way at any time, the value used so far); Black Sea:
+/// hypothesis H, moderate (traffic through the Bosporus and to its ports, much thinner than the
+/// Baltic's); open sea: hypothesis H, 65, between light and moderate (distant shipping).
+pub const BALTIC_SHIPPING_DB: f64 = 75.0;
+pub const BLACK_SEA_SHIPPING_DB: f64 = 70.0;
+pub const OPEN_SEA_SHIPPING_DB: f64 = 65.0;
 
-/// Significant wave height (m) raised by a 10 m wind `u10` (m/s): the smaller of the fully developed
-/// sea (Pierson–Moskowitz, Hs = 0.21 U19.5²/g, U19.5 ≈ 1.07 U10) and the fetch-limited sea (JONSWAP,
-/// g·Hs/U² = 0.0016 (g·F/U²)^½).
-pub fn wave_height(u10: f64) -> f64 {
+/// Registry 27.6: sea basin of a point, for the fetch of its waves and its shipping noise. Broad
+/// boxes (the same as the seabed of `navalops::side_scan_bed`): Baltic 53–66° N, 9–31° E; Black
+/// Sea 40.5–47.5° N, 27–42° E; open sea elsewhere.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Basin { Baltic, BlackSea, Open }
+
+impl Basin {
+    /// Basin of a point (radians).
+    pub fn at(lat: f64, lon: f64) -> Basin {
+        let (la, lo) = (lat / math::DEG, lon / math::DEG);
+        if (53.0..=66.0).contains(&la) && (9.0..=31.0).contains(&lo) { return Basin::Baltic; }
+        if (40.5..=47.5).contains(&la) && (27.0..=42.0).contains(&lo) { return Basin::BlackSea; }
+        Basin::Open
+    }
+    /// Effective fetch of the basin's waves (m).
+    pub fn fetch(self) -> f64 {
+        match self { Basin::Baltic => BALTIC_FETCH, Basin::BlackSea => BLACK_SEA_FETCH, Basin::Open => OPEN_SEA_FETCH }
+    }
+    /// Shipping noise spectrum level at 100 Hz (dB re 1 µPa²/Hz).
+    pub fn shipping_db(self) -> f64 {
+        match self { Basin::Baltic => BALTIC_SHIPPING_DB, Basin::BlackSea => BLACK_SEA_SHIPPING_DB, Basin::Open => OPEN_SEA_SHIPPING_DB }
+    }
+}
+
+/// Significant wave height (m) raised by a 10 m wind `u10` (m/s) over a fetch (m): the smaller of
+/// the fully developed sea (Pierson–Moskowitz, Hs = 0.21 U19.5²/g, U19.5 ≈ 1.07 U10) and the
+/// fetch-limited sea (JONSWAP, g·Hs/U² = 0.0016 (g·F/U²)^½).
+pub fn wave_height(u10: f64, fetch: f64) -> f64 {
     let u = u10.max(0.0);
     let g = crate::flight::G;
     let pm = 0.21 * (1.07 * u) * (1.07 * u) / g;
-    let fetch = 0.0016 * u * crate::math::sqrt(BALTIC_FETCH / g);
-    pm.min(fetch)
+    let limited = 0.0016 * u * crate::math::sqrt(fetch / g);
+    pm.min(limited)
 }
 
 /// Douglas sea state (0–9, continuous) of a significant wave height (m): class limits 0, 0.1,
@@ -130,8 +170,8 @@ pub fn douglas(hs: f64) -> f64 {
     9.0
 }
 
-/// Sea state raised by a 10 m wind (m/s) on the Baltic.
-pub fn sea_state(u10: f64) -> f64 { douglas(wave_height(u10)) }
+/// Sea state raised by a 10 m wind (m/s) at a point (radians), over the fetch of its basin.
+pub fn sea_state(u10: f64, lat: f64, lon: f64) -> f64 { douglas(wave_height(u10, Basin::at(lat, lon).fetch())) }
 
 /// Share of the top speed a hull of `length` keeps in sea state `ss` (Douglas 0–9): none lost up to
 /// 3 + length/50, then 15 % per step, never below 30 %.
@@ -267,11 +307,29 @@ mod tests {
 
     #[test]
     fn sea_state_from_wind() {
-        assert_eq!(sea_state(0.0), 0.0);
+        let (la, lo) = (55.0 * math::DEG, 19.0 * math::DEG);
+        assert_eq!(sea_state(0.0, la, lo), 0.0);
         // Force 4 (7 m/s): slight sea; force 8 (19 m/s): fetch-limited on the Baltic, about 4.7 m.
-        assert!((sea_state(7.0) - 3.0).abs() < 0.6, "{}", sea_state(7.0));
-        assert!((wave_height(19.0) - 4.8).abs() < 0.3, "{}", wave_height(19.0));
-        assert!(sea_state(19.0) > 5.0 && sea_state(19.0) < 6.0);
+        assert!((sea_state(7.0, la, lo) - 3.0).abs() < 0.6, "{}", sea_state(7.0, la, lo));
+        assert!((wave_height(19.0, BALTIC_FETCH) - 4.8).abs() < 0.3, "{}", wave_height(19.0, BALTIC_FETCH));
+        assert!(sea_state(19.0, la, lo) > 5.0 && sea_state(19.0, la, lo) < 6.0);
+    }
+
+    #[test]
+    fn fetch_and_shipping_follow_the_theatre() {
+        // Registry 27.6: Baltic, Black Sea (off Sevastopol), open Atlantic.
+        let d = math::DEG;
+        let (baltic, black, open) = (Basin::at(55.0 * d, 19.0 * d), Basin::at(44.0 * d, 33.0 * d), Basin::at(45.0 * d, -20.0 * d));
+        assert_eq!((baltic, black, open), (Basin::Baltic, Basin::BlackSea, Basin::Open));
+        // Force 8: the longer the fetch, the higher the sea; the open sea is fully developed.
+        let hs = |b: Basin| wave_height(19.0, b.fetch());
+        assert!(hs(baltic) < hs(black) && hs(black) < hs(open), "{} {} {}", hs(baltic), hs(black), hs(open));
+        assert!((hs(open) - 0.21 * (1.07 * 19.0) * (1.07 * 19.0) / crate::flight::G).abs() < 1e-9);
+        assert!(sea_state(19.0, 45.0 * d, -20.0 * d) > sea_state(19.0, 55.0 * d, 19.0 * d));
+        // Shipping: heavy in the Baltic, less elsewhere; it shows below 1 kHz.
+        let amb = |b: Basin| crate::acoustic::ambient_spectrum(100.0, 1.0, b.shipping_db());
+        assert!(amb(baltic) > amb(black) + 3.0 && amb(black) > amb(open) + 3.0);
+        assert_eq!(crate::acoustic::ambient_spectrum(3000.0, 1.0, BALTIC_SHIPPING_DB), crate::acoustic::ambient_spectrum(3000.0, 1.0, OPEN_SEA_SHIPPING_DB));
     }
 
     #[test]
