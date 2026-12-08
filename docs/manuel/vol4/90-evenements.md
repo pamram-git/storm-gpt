@@ -209,7 +209,7 @@ Le déclencheur et chaque condition ont la même forme : une clé `type` et les 
 
 - La zone s'écrit comme partout ailleurs : un cercle `{ lat, lon, radius_km }` ou un polygone `{ polygon = [[lat, lon], …] }` de trois points ou plus (6.2.3). Le déclencheur regarde la position des unités chaque seconde : une unité déjà dans la zone au début le déclenche dès la première seconde.
 - Les domaines sont ceux des objectifs : `air`, `surface`, `subsurface` (`sous-marin`), `land` (`terre`).
-- `outcome` vaut `achieved` (`atteint`), `failed` (`echoue`) ou `decided` (`tranche`, par défaut : l'un ou l'autre). L'objectif est jugé comme pendant la partie (10.4) : un objectif « prendre », « détruire » ou « durer » est tranché quand il est atteint, un objectif « protéger » quand il est perdu ; « tenir » et « interdire » ne sont tranchés qu'à la fin. Si deux camps ont un objectif du même nom, `side` dit lequel.
+- `outcome` vaut `achieved` (`atteint`), `failed` (`echoue`) ou `decided` (`tranche`, par défaut : l'un ou l'autre). L'objectif est jugé comme pendant la simulation (10.4) : un objectif « prendre », « détruire » ou « durer » est tranché quand il est atteint, un objectif « protéger » quand il est perdu ; un objectif « tenir » ou « interdire » compte comme atteint après une heure tenue sans interruption, la même règle que pour les missions rattachées à un objectif et la fin sur objectifs tranchés. Si deux camps ont un objectif du même nom, `side` dit lequel.
 - Une unité tenue en renfort n'est pas perdue tant qu'elle n'est pas entrée en jeu.
 
 ### 9.5.2 Les actions

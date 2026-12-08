@@ -209,7 +209,7 @@ The trigger and each condition have the same form: a `type` key and the keys of 
 
 - The zone is written as everywhere else: a circle `{ lat, lon, radius_km }` or a polygon `{ polygon = [[lat, lon], …] }` of three points or more (6.2.3). The trigger looks at the units' positions every second: a unit already in the zone at the start fires it at the first second.
 - The domains are those of the objectives: `air`, `surface`, `subsurface` (`sous-marin`), `land` (`terre`).
-- `outcome` is `achieved` (`atteint`), `failed` (`echoue`) or `decided` (`tranche`, the default: either one). The objective is judged as during the game (10.4): a "take", "destroy" or "endure" objective is decided when achieved, a "protect" objective when lost; "hold" and "deny" are only decided at the end. If both sides have an objective of the same name, `side` says which.
+- `outcome` is `achieved` (`atteint`), `failed` (`echoue`) or `decided` (`tranche`, the default: either one). The objective is judged as during the simulation (10.4): a "take", "destroy" or "endure" objective is decided when achieved, a "protect" objective when lost; a "hold" or "deny" objective counts as achieved once held for one hour without a break, the same rule as for the missions attached to an objective and the end on decided objectives. If both sides have an objective of the same name, `side` says which.
 - A unit held as a reinforcement is not lost while it has not entered the simulation.
 
 ### 9.5.2 The actions

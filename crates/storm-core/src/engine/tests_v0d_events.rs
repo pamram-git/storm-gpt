@@ -105,6 +105,27 @@ fn objective_trigger_fires_when_the_objective_is_decided() {
     assert!(fired(&e, 1).is_some() && fired(&e, 2).is_some());
 }
 
+/// Decision of P of 08/12/2026: a "tenir" objective fires an event once held for an hour without
+/// a break (`missions::HOLD_S`), at the same second as a mission attached to it would end.
+#[test]
+fn hold_objective_trigger_fires_after_an_hour_held_as_for_the_missions() {
+    let mut e = world();
+    // A zone far from every unit: nobody of the other side in it, held from the first second.
+    e.add_objective(Objective { id: 1, side: 0, name: "Tenir".into(), kind: ObjectiveKind::Hold { zone: Zone { lat: 50.0 * DEG, lon: 10.0 * DEG, radius: 5_000.0 } }, value: 1.0, phase: 1 }).unwrap();
+    e.add_event(event("held", Cond::Objective { id: 1, on: Decided::Achieved }, message("held")));
+    e.add_event(event("failed", Cond::Objective { id: 1, on: Decided::Failed }, message("lost")));
+    let hold = (super::missions::HOLD_S / crate::time::TICK_S) as u64;
+    e.run_until(Tick(hold - 100 * 10));
+    assert!(fired(&e, 0).is_none(), "not before an hour held");
+    let o = e.objectives()[0].clone();
+    assert_eq!(e.objective_decided(&o), None);
+    e.run_until(Tick(hold + 100 * 10));
+    let t = fired(&e, 0).expect("held for an hour");
+    assert!(t >= Tick(hold) && t <= Tick(hold + 100 * 2), "{t:?}");
+    assert_eq!(e.objective_decided(&o), Some(true), "same rule as the missions attached to it");
+    assert!(fired(&e, 1).is_none());
+}
+
 #[test]
 fn conditions_must_hold_with_the_trigger() {
     let mut e = world();

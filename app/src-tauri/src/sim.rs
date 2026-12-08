@@ -3060,6 +3060,13 @@ fn bda_read(e: &Engine, c: &mut BdaCache) {
                     match l.iter_mut().find(|(k, _)| k == system) { Some(x) => x.1 |= *destroyed, None => l.push((*system, *destroyed)) }
                 }
             }
+            // Registry 26.67: an indirect-fire burst, or a bomb or missile on a vehicle, reads as
+            // the other hits (a burst without effect is a miss, as the engagement log says it).
+            Event::Blast { t, munition, target, effect, .. } => {
+                if matches!(effect, VE::Killed | VE::Exploded) { deaths.insert(*target, t.0); }
+                let mine = shooter.get(munition).and_then(|s| side_of(*s)) == Some(PLAYER_SIDE);
+                if mine { match effect { VE::Killed | VE::Exploded => bump(seen, *target, 3), VE::Damaged => bump(seen, *target, 2), VE::None => {} } }
+            }
             Event::Sunk { t, unit } => { deaths.insert(*unit, t.0); if seen.contains_key(unit) { bump(seen, *unit, 3); } }
             // Lot M30a (point 27.13): a mine of the player's side that burst under a ship counts
             // as its fire (a hit; the damage seen follows as for a munition).
@@ -3188,6 +3195,13 @@ pub fn sim_losses(sim: tauri::State<'_, Sim>) -> Result<LossesView, String> {
                 Event::DirectResult { t, shooter: s, target, result: HitResult::Hit { effect, .. }, .. } => {
                     if matches!(effect, VE::Killed | VE::Exploded) { dead.insert(*target, t.0); }
                     if side_of(*s) == Some(PLAYER_SIDE) { up(&mut struck, *target, match effect { VE::Killed | VE::Exploded => 3, VE::Damaged => 2, VE::None => 1 }, t.0); }
+                }
+                // Registry 26.67: indirect-fire bursts and bombs on vehicles, as the other hits.
+                Event::Blast { t, munition, target, effect, .. } => {
+                    if matches!(effect, VE::Killed | VE::Exploded) { dead.insert(*target, t.0); }
+                    if shooter.get(munition).and_then(|s| side_of(*s)) == Some(PLAYER_SIDE) {
+                        match effect { VE::Killed | VE::Exploded => up(&mut struck, *target, 3, t.0), VE::Damaged => up(&mut struck, *target, 2, t.0), VE::None => {} }
+                    }
                 }
                 Event::Sunk { t, unit } => { dead.insert(*unit, t.0); if struck.contains_key(unit) { up(&mut struck, *unit, 3, t.0); } }
                 _ => {}

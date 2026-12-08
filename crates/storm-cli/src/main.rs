@@ -1,10 +1,11 @@
 //! `storm` — headless mode. Usage:
-//!   storm bench [units] [seconds] [calm]   reference scenario, prints compression and state hash
+//!   storm bench [units] [seconds] [calm] [--seed <n>]   reference scenario, prints compression and state hash
 //!   storm base <storm-base.bin>            load a compiled equipment base and time it
-//!   storm run <base.bin> [units] [minutes] [save.sav]   reference scenario from the base, optional final save
+//!   storm run <base.bin> [units] [minutes] [save.sav] [--seed <n>]   reference scenario from the base, optional final save
 //!                                                    (STORM_GEO=<theatre folder>: ground vehicles on real relief and land cover)
-//!   storm demo <base.bin> [units] [minutes]          end-of-lot P1 demonstration: run, save at mid-course,
+//!   storm demo <base.bin> [units] [minutes] [--seed <n>]   end-of-lot P1 demonstration: run, save at mid-course,
 //!                                                    resume, replay; compares fingerprints and times each step
+//!                                                    (bench, run, demo: --seed replaces the reference seed 0x57022026, F-172)
 //!   storm range <base.bin> <name>                    ferry range of the matching aircraft (P3.2 flight model),
 //!                                                    low level and at the best band, against data/validation-ranges.toml
 //!   storm calibrate <base.bin> <validation-ranges.toml>  fuel flow factors fitted on the calibration
@@ -146,10 +147,15 @@ fn load_roads(dir: &str) -> Result<Option<std::sync::Arc<storm_core::roads::Road
 }
 
 fn run(args: &[String]) -> Result<(), String> {
+    let (args, seed) = split_seed(args)?;
+    let args = &args[..];
+    if args.len() < 3 { return Err("a base file is expected (storm run|demo <base.bin> …)".into()); }
     let base = load_base(&args[2]);
     let (units, minutes): (usize, f64) = (arg(args, 3, 2000), arg(args, 4, 60.0));
     let t0 = now();
-    let mut e = scenario::build(&base, units, 0x5702_2026)?;
+    let seed = seed.unwrap_or(REFERENCE_SEED);
+    println!("seed {seed}");
+    let mut e = scenario::build(&base, units, seed)?;
     // Optional land data for ground vehicles: STORM_GEO = theatre folder (terrain/, bare/, landcover/).
     if let Ok(dir) = std::env::var("STORM_GEO") {
         let g = storm_geo::land::GeoLand::open(&dir, 2048).map_err(|e| format!("{dir}: {e}"))?;
@@ -928,6 +934,9 @@ fn passes(args: &[String]) -> Result<(), String> {
     Ok(())
 }
 
+/// Seed of the reference scenario of `run`, `demo` (and of the bench, `BenchConfig::default`).
+const REFERENCE_SEED: u64 = 0x5702_2026;
+
 /// Lot V0d (F-172): takes `--seed <n>` (or `--seed=n`) out of the arguments; the seed, if given.
 fn split_seed(args: &[String]) -> Result<(Vec<String>, Option<u64>), String> {
     let (mut rest, mut seed) = (Vec::with_capacity(args.len()), None);
@@ -1102,12 +1111,15 @@ fn range(args: &[String]) -> Result<(), String> {
 }
 
 fn demo(args: &[String]) -> Result<(), String> {
+    let (args, seed) = split_seed(args)?;
+    let args = &args[..];
+    if args.len() < 3 { return Err("a base file is expected (storm run|demo <base.bin> …)".into()); }
     let base = load_base(&args[2]);
     let (units, minutes): (usize, f64) = (arg(args, 3, 2000), arg(args, 4, 60.0));
     let end = Tick((minutes * 60.0 / TICK_S) as u64);
     let mid = Tick(end.0 / 2);
-    let seed = 0x5702_2026;
-    println!("STORM P1 demonstration: {units} units from the base, {minutes} simulated minutes, {} threads", rayon::current_num_threads());
+    let seed = seed.unwrap_or(REFERENCE_SEED);
+    println!("STORM P1 demonstration: {units} units from the base, {minutes} simulated minutes, {} threads, seed {seed}", rayon::current_num_threads());
 
     // 1. Continuous run.
     let mut a = scenario::build(&base, units, seed)?;
@@ -1283,10 +1295,14 @@ fn main() {
     let args: Vec<String> = std::env::args().collect();
     match args.get(1).map(String::as_str) {
         Some("bench") => {
+            // F-172: `--seed <n>` replaces the reference seed (the expected hash holds for the default only).
+            let (args, seed) = split_seed(&args).unwrap_or_else(|e| { eprintln!("{e}"); std::process::exit(1) });
             let units = args.get(2).and_then(|s| s.parse().ok()).unwrap_or(2000);
             let seconds: f64 = args.get(3).and_then(|s| s.parse().ok()).unwrap_or(600.0);
             let combat = args.get(4).map(String::as_str) != Some("calm");
-            let mut b = Bench::new(BenchConfig { units, combat, ..Default::default() });
+            let mut cfg = BenchConfig { units, combat, ..Default::default() };
+            if let Some(s) = seed { cfg.seed = s; println!("seed {s} (given by --seed)"); }
+            let mut b = Bench::new(cfg);
             let ticks = (seconds / TICK_S) as u64;
             let t0 = now();
             for _ in 0..ticks { b.step(); }

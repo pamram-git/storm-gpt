@@ -713,9 +713,10 @@ mod tests {
         let snap = e.snapshot();
         let bytes = snap.to_bytes();
         let mut raw = lz4_flex::decompress_size_prepended(&bytes[20..]).unwrap();
+        // Registry 26.73: the whole end of the image from the strike planning on (format 39 and later).
         let tail = bincode::serialize(&StrikePlans::default()).unwrap();
-        assert!(raw.ends_with(&tail));
-        raw.truncate(raw.len() - tail.len());
+        assert!(raw[raw.len() - crate::engine::save::tail_len(&snap, "strike_plans")..].starts_with(&tail));
+        raw.truncate(raw.len() - crate::engine::save::tail_len(&snap, "strike_plans"));
         let mut old = bytes[..8].to_vec();
         old.extend_from_slice(&38u32.to_le_bytes());
         old.extend_from_slice(&lz4_flex::compress_prepend_size(&raw));

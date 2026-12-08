@@ -203,6 +203,18 @@ Le rejeu s'arrête à l'instant où il a été ouvert. Pour revoir la suite d'un
 
 ## 16.8 La graine de la simulation
 
-Tout ce qui relève du hasard dans STORM (détections, coups au but, pannes…) dépend d'un nombre, la **graine** de la simulation. Avec la même graine et les mêmes ordres, une simulation se déroule exactement de la même façon.
+Tout ce qui relève du hasard dans STORM dépend d'un nombre, la **graine** de la simulation. Le moteur n'a pas d'autre source de hasard : chaque tirage au sort (une détection, un coup au but et ses effets, une réaction de l'IA, la dispersion d'une mine, l'efficacité d'un brouillage…) est calculé à partir de cette graine.
 
-La graine figure dans le briefing et dans la barre d'outils du débriefing (« Graine : … »), et l'info-bulle de la barre de rejeu la rappelle. Pour rejouer une partie avec la même graine, ou au contraire tenter sa chance avec une autre, saisissez-la dans le champ **Graine** de la fiche du scénario, à l'écran d'accueil, avant de cliquer sur le bouton de lancement. Le champ accepte un nombre décimal, ou hexadécimal précédé de `0x`. Laissé vide, il garde la graine prévue par le scénario, indiquée en grisé dans le champ.
+**Même graine, même simulation.** Avec la même graine, le même scénario, la même base de matériels, les mêmes options de réalisme et les mêmes ordres donnés aux mêmes instants, la simulation se déroule exactement de la même façon, à chaque fois et sur tout ordinateur.
+
+**Autre graine, autre déroulement.** Avec une autre graine, les tirages au sort changent : un radar détecte un peu plus tôt ou plus tard, un missile atteint ou manque sa cible, l'IA choisit une autre réaction. Ces écarts s'additionnent, et le déroulement comme le résultat divergent.
+
+Le nombre lui-même n'a aucun sens : il n'y a ni bonne ni mauvaise graine, seulement des suites de tirages différentes.
+
+**À quoi elle sert :**
+
+- rejouer un scénario autrement, en changeant de graine, pour voir ce que donnent d'autres tirages ;
+- reproduire une simulation à l'identique, pour comprendre ce qui s'est passé ou pour signaler un défaut (indiquez alors la graine, le scénario et la version de STORM) ;
+- éprouver un plan : un plan qui ne réussit qu'avec une graine dépend de la chance. Dans l'éditeur, **Tester 10 min** joue le début du scénario avec plusieurs graines (volume 4, 2.14).
+
+**Où la lire, où la saisir.** La graine figure dans le briefing et dans la barre d'outils du débriefing (« Graine : … »), et l'info-bulle de la barre de rejeu la rappelle. Pour en choisir une, saisissez-la dans le champ **Graine** de la fiche du scénario, à l'écran d'accueil, avant de cliquer sur le bouton de lancement. Le champ accepte un nombre décimal, ou hexadécimal précédé de `0x`. Laissé vide, il garde la graine prévue par le scénario, indiquée en grisé dans le champ. En mode sans affichage, l'option `--seed <n>` du programme `storm` (sous-commandes `scenario`, `run`, `demo` et `bench`) remplace de même la graine prévue.

@@ -3438,10 +3438,19 @@ function startAlerts() {
     if (m !== sent) tauri.core.invoke('sim_autosave', { minutes: m }).then(() => { sent = m; }).catch((e) => report('autosave', e));
   };
   period();
+  // Registry 26.61: an automatic save is told once per session in the time bar; the later ones
+  // (very frequent at high compression) only in the tooltip of the Save button and the log.
+  let autoTold = false;
   setInterval(() => {
     period();
     tauri.core.invoke('sim_alerts').then((list) => {
       for (const a of list) {
+        if (a.kind === 'autosave') {
+          const b = document.getElementById('save');
+          if (b) b.title = `${t('tip.save')}\n${a.text}`;
+          if (autoTold) continue;
+          autoTold = true;
+        }
         notice(a.text);
         if (a.kind !== 'autosave') report(a.kind, a.text);
         if (a.kind === 'engine') window.alert(a.text);

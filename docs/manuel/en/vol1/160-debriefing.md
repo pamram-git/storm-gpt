@@ -203,6 +203,18 @@ The replay ends at the moment it was opened. To watch the rest of a simulation t
 
 ## 16.8 The seed of the simulation
 
-Everything left to chance in STORM (detections, hits, failures…) depends on one number, the **seed** of the simulation. With the same seed and the same orders, a simulation unfolds in exactly the same way.
+Everything left to chance in STORM depends on one number, the **seed** of the simulation. The engine has no other source of chance: every draw (a detection, a hit and its effects, a reaction of the AI, the dispersion of a mine, the effect of jamming…) is computed from this seed.
 
-The seed is shown in the briefing and in the toolbar of the debriefing (“Seed: …”), and the tooltip of the replay bar recalls it. To play a game again with the same seed, or on the contrary to try your luck with another, type it in the **Seed** field of the scenario sheet, on the home screen, before clicking the start button. The field accepts a decimal number, or a hexadecimal one after `0x`. Left empty, it keeps the seed the scenario provides, shown greyed in the field.
+**Same seed, same simulation.** With the same seed, the same scenario, the same equipment base, the same realism options and the same orders given at the same instants, the simulation unfolds in exactly the same way, every time and on any computer.
+
+**Another seed, another course.** With another seed, the draws change: a radar detects a little earlier or later, a missile hits or misses its target, the AI chooses another reaction. These differences add up, and both the course and the outcome diverge.
+
+The number itself means nothing: there is no good or bad seed, only different sequences of draws.
+
+**What it is for:**
+
+- playing a scenario out differently, by changing the seed, to see what other draws give;
+- reproducing a simulation identically, to understand what happened or to report a fault (then give the seed, the scenario and the version of STORM);
+- testing a plan: a plan that succeeds with one seed only depends on luck. In the editor, **Test 10 min** plays the start of the scenario with several seeds (volume 4, 2.14).
+
+**Where to read it, where to enter it.** The seed is shown in the briefing and in the toolbar of the debriefing (“Seed: …”), and the tooltip of the replay bar recalls it. To choose one, type it in the **Seed** field of the scenario sheet, on the home screen, before clicking the start button. The field accepts a decimal number, or a hexadecimal one after `0x`. Left empty, it keeps the seed the scenario provides, shown greyed in the field. In headless mode, the `--seed <n>` option of the `storm` program (subcommands `scenario`, `run`, `demo` and `bench`) likewise replaces the planned seed.
