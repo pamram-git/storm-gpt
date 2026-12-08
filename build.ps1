@@ -160,12 +160,12 @@ $DemoHash = 'c67d4a3a58cf2d4c'
 # Built-in scenarios at 5 min of simulated time (storm scenario <base> <file> 5).
 $ScenarioHashes = [ordered]@{
   'crepuscule-baltique' = 'bb09577fa0450c1f'; 'espace-baltique' = '99697216e7cab2c2'; 'frappe-antinavire' = '1b319224beb987cf'; 'frappe-mixte' = 'dd14ebcfa1dcf590'
-  'groupe-aeronaval' = '4db19251ef2595b4'; 'ia-kaliningrad' = '3700b1a56f8d0790'; 'raid-baltique' = '464b1166b649662c'
-  'raid-sebastopol' = '239f0611166e3802'; 'reseaux-baltique' = '28f553c066f28f58'; 'suwalki-bataillon' = '3b2497fa260432a4'
-  'test-ia-contre-ia' = 'ba175c1ec2ea8d4d'; 'tempete-baltique' = '3e57f3683c4045b6'; 'crise-baltique' = '3fa23174492a7916'
+  'groupe-aeronaval' = '4db19251ef2595b4'; 'ia-kaliningrad' = '1433ba44dc16bba7'; 'raid-baltique' = '464b1166b649662c'
+  'raid-sebastopol' = '62d069670241fb91'; 'reseaux-baltique' = '28f553c066f28f58'; 'suwalki-bataillon' = '3b2497fa260432a4'
+  'test-ia-contre-ia' = 'b98229671c8a15a7'; 'tempete-baltique' = 'a859262a4302faa4'; 'crise-baltique' = 'dabe0cf5fe306cc5'
 }
 # Same check with space switched on (lot P11.2, STORM_SPACE=1).
-$SpaceHashes = [ordered]@{ 'crepuscule-baltique' = '910e80e4e528baf2'; 'espace-baltique' = 'ce039beb868c8fc9'; 'tempete-baltique' = '6b6bf3c99d6af43a'; 'raid-sebastopol' = 'fc862a433b27e854' }
+$SpaceHashes = [ordered]@{ 'crepuscule-baltique' = '910e80e4e528baf2'; 'espace-baltique' = 'ce039beb868c8fc9'; 'tempete-baltique' = '73135afa5c21f746'; 'raid-sebastopol' = 'cdf3410610277d9c' }
 # Space intelligence (lot P11.4): a request of each side, 12 h of Suwałki (storm intel).
 $IntelHash = '0baec1c2abb97485'
 # GNSS jamming (lot P11.5.j): GBU-31 and GMLRS in and out of the Kaliningrad jamming, 8 seeds (storm gnss-demo).
@@ -181,7 +181,7 @@ $SpaceDemoHash = '679fc5055c1734c2'
 # End-of-lot demonstration of P12 (lot P12.8): scenario crise-baltique, 8 h, scripted blue against the AI (storm geo-demo).
 # 07/12/2026 (lot V0a, merge of v0a-tests and v0a-behaviour): escalation judged on the aimed unit
 # (Event::Aimed) together with the aircraft that stay on the ground and the other behaviour fixes.
-$GeoDemoHash = '5f24aad6ed4286c6'
+$GeoDemoHash = '27d5b529c1f5d180'
 
 function Step($text) { Write-Host ''; Write-Host "=== $text" -ForegroundColor Cyan }
 function Run($exe, [string[]]$arguments) {
