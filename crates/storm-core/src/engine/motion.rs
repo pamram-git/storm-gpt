@@ -97,6 +97,8 @@ pub fn advance_air(u: &Unit, m: &AirModel, env: &Env) -> (Unit, Event) {
         // Lot M12: no take-off from a flight deck in too heavy a sea.
         if !env.decks.sea_allows(u, env.air, env.weather, env.tick) { return (n, ev); }
         if fuel { n.fuel = m.fuel_max; }
+        // Registry 27.6: from a deck without catapult, a limited take-off mass (on the fuel).
+        if env.decks.ski_jump(u, env.air) { n.fuel = n.fuel.min(super::decks::ski_jump_fuel(m)); }
         n.alt = u.alt + 300.0;
         n.spd = m.v_loiter(n.alt);
         n.vs = 0.0;

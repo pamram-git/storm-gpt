@@ -3232,6 +3232,32 @@ fn aircraft_on_the_deck_are_lost_with_their_carrier_and_those_aloft_go_elsewhere
 }
 
 #[test]
+fn catapults_set_the_launch_rate_and_a_ski_jump_its_own() {
+    // Registry 27.6: one catapult launches every 60 s, two every 30 s; without catapult (ski-jump)
+    // one rolling take-off a minute, with a limited take-off mass.
+    let s = |catapults| decks::DeckSpec { catapults, launch_interval: 30.0, aircraft_max: 40 };
+    assert_eq!((s(2).launch_interval_s(), s(1).launch_interval_s(), s(4).launch_interval_s()), (30.0, 60.0, 30.0));
+    assert!(s(0).ski_jump() && s(0).launch_interval_s() == decks::SKI_JUMP_S && !s(1).ski_jump());
+    let m = crate::flight::test_fighter();
+    let cap = decks::ski_jump_fuel(&m);
+    assert!(cap < m.fuel_max && (m.mass(cap) - decks::SKI_JUMP_MASS_SHARE * m.mass(m.fuel_max)).abs() < 1e-6, "{cap}");
+    for (catapults, gap, full) in [(1, 60, true), (0, 60, false)] {
+        let mut e = carrier(2);
+        e.world.resource_mut::<decks::Decks>().decks.get_mut(&UnitId(1)).unwrap().spec.catapults = catapults;
+        for i in 0..2 { e.schedule(Tick(100), Command::Goto { unit: UnitId(10 + i), lat: 45.3 * DEG, lon: 5.0 * DEG, speed: 250.0 }); }
+        let mut off: BTreeMap<u32, (u64, f64)> = BTreeMap::new();
+        while e.tick() < Tick(100 * 200) {
+            e.step();
+            for i in 0..2 { let u = e.unit(UnitId(10 + i)).unwrap(); if !matches!(u.task, Task::Grounded { .. }) { off.entry(i).or_insert((e.tick().0, u.fuel)); } }
+        }
+        assert_eq!(off.len(), 2, "{catapults}: {off:?}");
+        assert!(off[&1].0 - off[&0].0 >= 100 * gap - 10, "{catapults}: {off:?}");
+        // Off the deck with full tanks after a catapult launch, with less from a ski-jump.
+        assert_eq!(off[&0].1 > cap + 1.0, full, "{catapults}: {off:?}");
+    }
+}
+
+#[test]
 fn helicopters_leave_the_deck_without_waiting_for_the_catapults() {
     let mut e = carrier(0);
     let mut helo = crate::flight::test_fighter();
