@@ -90,6 +90,7 @@ This is the longest menu: it sets the appearance of the map and the information 
 | Ares mode (the truth, all units) | Ctrl+Shift+A | shows all the units as they are (chapter 10) |
 | Exercise banner | | shows or hides the banner at the top of the screen |
 | Ruler, compass and distance | R | measures a distance and a bearing on the map |
+| Line of sight and viewshed | V | tells whether one point sees another and draws the viewshed of a point (section 5.7.1) |
 | Follow the selected unit | T | keeps the selected unit at the centre of the map |
 | Show / hide names | * | shows or hides the names of the units on the map |
 | Zoom in | Page Up | zooms the map in |

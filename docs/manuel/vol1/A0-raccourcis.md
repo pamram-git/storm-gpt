@@ -29,6 +29,7 @@ Les commandes « Avancer jusqu'à… » et « Arrêts automatiques… » n'ont p
 | Suivre l'unité sélectionnée | T | T |
 | Afficher / masquer les noms | * | * |
 | Règle, compas et distance | R | R |
+| Ligne de vue et zone vue | V | V |
 | Thème de carte suivant / précédent | Ctrl+→ / Ctrl+← | Ctrl+→ / Ctrl+← |
 | Thème d'interface suivant / précédent | Ctrl+↑ / Ctrl+↓ | Ctrl+↑ / Ctrl+↓ |
 | Mode Ares (la vérité, toutes les unités) | Ctrl+Shift+A | — |
@@ -117,6 +118,7 @@ Ces touches ne dépendent pas du jeu choisi et ne se modifient pas.
 | Situation | Touche | Effet |
 |---|---|---|
 | Règle active | Échap | referme la règle |
+| Ligne de vue active | Échap | range l'outil de ligne de vue |
 | « Aller à » en attente | Échap | renonce à fixer la destination |
 | Menu contextuel ou menu radial ouvert | Échap | ferme le menu |
 | Menu radial ouvert | Entrée ou Espace | choisit le secteur actif |

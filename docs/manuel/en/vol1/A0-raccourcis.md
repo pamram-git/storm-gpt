@@ -29,6 +29,7 @@ The “Run until…” and “Automatic stops…” commands have no key; they a
 | Follow the selected unit | T | T |
 | Show / hide names | * | * |
 | Ruler, compass and distance | R | R |
+| Line of sight and viewshed | V | V |
 | Next / previous map theme | Ctrl+→ / Ctrl+← | Ctrl+→ / Ctrl+← |
 | Next / previous interface theme | Ctrl+↑ / Ctrl+↓ | Ctrl+↑ / Ctrl+↓ |
 | Ares mode (the truth, all units) | Ctrl+Shift+A | — |
@@ -117,6 +118,7 @@ These keys do not depend on the set chosen and cannot be changed.
 | Situation | Key | Effect |
 |---|---|---|
 | Ruler active | Esc | closes the ruler |
+| Line of sight active | Esc | puts the line-of-sight tool away |
 | “Go to” pending | Esc | gives up setting the destination |
 | Context menu or radial menu open | Esc | closes the menu |
 | Radial menu open | Enter or Space | chooses the active sector |
