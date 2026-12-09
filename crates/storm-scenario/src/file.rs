@@ -60,7 +60,8 @@
 //! side = "red"                        # red | blue | neutral (point 26.33: passive, no AI, never engaged on anyone's own)
 //! count = 2                           # optional: several identical units in a group
 //! base = "Chkalovsk"                  # aircraft: home base; starts there unless lat/lon given
-//! ship = "Charles de Gaulle"          # aircraft: embarked on that carrier (unit named earlier), launched from its deck
+//! ship = "Charles de Gaulle"          # aircraft: embarked on that carrier (unit named earlier), launched from its deck;
+//!                                     # underwater vehicle (registry 24.29): carried by that ship, put in the water by order
 //! patrol = "CAP north"                # route flown in a loop (any unit since lot ED3 bis)
 //! route = "CAP north"                 # or: route followed once, a transit corridor (lot ED3 bis)
 //! alt_m = 7000
@@ -744,6 +745,15 @@ impl ZoneFileSpec {
         }
         storm_core::engine::missions::Zone { lat: self.lat * DEG, lon: self.lon * DEG, radius: self.radius_km * 1000.0 }
     }
+    /// Registry 15.7: a position given as a zone (the fallback of a delaying action or of a
+    /// screen): the centre of a circle, or a point inside a polygon (`shapes::interior_point`:
+    /// its middle, or the inside point nearest to it when the polygon is concave). Radians.
+    fn point(&self) -> (f64, f64) {
+        match self.poly() {
+            Some(p) => storm_core::engine::shapes::interior_point(&p),
+            None => (self.lat * storm_core::math::DEG, self.lon * storm_core::math::DEG),
+        }
+    }
     /// The polygon in radians, when there is one (three points or more).
     fn poly(&self) -> Option<Vec<(f64, f64)>> {
         (self.polygon.len() >= 3).then(|| self.polygon.iter().map(|p| (p[0] * storm_core::math::DEG, p[1] * storm_core::math::DEG)).collect())
@@ -1323,7 +1333,8 @@ pub struct UnitFileSpec {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub stores: Option<Vec<StoreSpec>>,
     /// Aircraft (lot 123 ter): carrier it is embarked on (name of a unit given earlier in the file);
-    /// it starts on the deck and is launched by the catapults.
+    /// it starts on the deck and is launched by the catapults. Registry 24.29: an unmanned
+    /// underwater vehicle carried by a surface ship starts on board, put in the water by order.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub ship: Option<String>,
     /// Carrier (lot 123 ter): munitions of its magazine, from which its aircraft rearm.
@@ -1641,7 +1652,15 @@ pub fn load_seeded(text: &str, base: &Base, opts: LoadOptions, seed: Option<u64>
                 if !e.decks().decks.contains_key(&id) { return Err(format!("unit {}: {n} has no flight deck", u.name)); }
                 Some(id)
             }
-            Some(_) => return Err(format!("unit {}: only an aircraft can be embarked on a ship", u.name)),
+            // Registry 24.29: an unmanned underwater vehicle carried by a ship named earlier in the
+            // file starts on board (put in the water by `Command::LaunchUuv` or by its first order).
+            Some(n) if p.domain == Domain::Subsurface => {
+                if home.is_some() { return Err(format!("unit {}: give a base or a ship, not both", u.name)); }
+                let id = names.iter().find(|(_, l)| l.as_str() == n.as_str()).map(|(id, _)| UnitId(*id))
+                    .ok_or_else(|| format!("unit {}: no ship named {n:?} before it in the file", u.name))?;
+                Some(id)
+            }
+            Some(_) => return Err(format!("unit {}: only an aircraft or an underwater vehicle can be embarked on a ship", u.name)),
             None => None,
         };
         let ship_at = ship.and_then(|id| e.unit(id)).map(|s| (s.lat / DEG, s.lon / DEG));
@@ -1716,7 +1735,10 @@ pub fn load_seeded(text: &str, base: &Base, opts: LoadOptions, seed: Option<u64>
                 let spec = storm_core::engine::decks::DeckSpec { catapults: fd.value.catapults, launch_interval: fd.value.launch_interval, aircraft_max: fd.value.aircraft_max };
                 e.add_deck(id, &label, spec)?;
             }
-            if let Some(sid) = ship { e.embark(id, sid).map_err(|m| format!("unit {}: {m}", u.name))?; }
+            if let Some(sid) = ship {
+                if p.domain == Domain::Subsurface { e.embark_uuv(id, sid).map_err(|m| format!("unit {}: {m}", u.name))?; }
+                else { e.embark(id, sid).map_err(|m| format!("unit {}: {m}", u.name))?; }
+            }
             models::fit_sensors(&mut e, base, &mut sensor_cache, id, p, emcon)?;
             let nation = unit_nation(p, u, side, &side_weights).map_err(|m| format!("unit {}: {m}", u.name))?;
             if let Some(n) = &nation { nations.entry(u.name.clone()).or_insert_with(|| n.clone()); unit_nations.insert(id.0, n.clone()); }
@@ -1756,7 +1778,11 @@ pub fn load_seeded(text: &str, base: &Base, opts: LoadOptions, seed: Option<u64>
             else if hold.contains(&si) { e.schedule(Tick(0), Command::HoldOnGround { unit: id, until: storm_core::engine::decks::AWAITING }); }
             // Lot 123 ter: an embarked aircraft waits on the deck for its order (its mission is set
             // at once and flown once it is launched); without one, until the player gives one.
-            if ship.is_some() {
+            if ship.is_some() && p.domain == Domain::Subsurface {
+                // Registry 24.29: a carried underwater vehicle given a route, a patrol or a point is
+                // put in the water after its delay; its orders follow once it is afloat.
+                if u.patrol.is_some() || u.goto.is_some() || u.route.is_some() { e.schedule(at, Command::LaunchUuv { unit: id }); }
+            } else if ship.is_some() {
                 let until = if u.patrol.is_some() || u.goto.is_some() || u.route.is_some() { at } else { storm_core::engine::decks::AWAITING };
                 e.schedule(Tick(0), Command::HoldOnGround { unit: id, until });
             }
@@ -1977,8 +2003,8 @@ pub fn load_seeded(text: &str, base: &Base, opts: LoadOptions, seed: Option<u64>
                 "freinage" | "delay" => {
                     let fb = m.fallback.as_ref().ok_or_else(|| format!("{what}: fallback needed"))?;
                     fb.check(&format!("{what}: fallback"), true)?;
-                    let fb = fb.zone();
-                    MissionKind::GroundDelay { zone: zone()?, fallback: (fb.lat, fb.lon) }
+                    // Registry 15.7: a circle or a polygon (its inside point).
+                    MissionKind::GroundDelay { zone: zone()?, fallback: fb.point() }
                 }
                 "reconnaissance" | "recon" => MissionKind::Recon { zone: zone()? },
                 // Point 7.4 (IA2.4): airborne early warning and air-to-air refuelling racetracks.
@@ -2033,13 +2059,13 @@ pub fn load_seeded(text: &str, base: &Base, opts: LoadOptions, seed: Option<u64>
                     if let Some(p) = m.line.iter().find(|p| !(-90.0..=90.0).contains(&p[0]) || !(-180.0..=180.0).contains(&p[1])) { return Err(format!("{what}: line point {p:?} outside the globe ([lat, lon] in degrees)")); }
                     let fb = m.fallback.as_ref().ok_or_else(|| format!("{what}: fallback needed"))?;
                     fb.check(&format!("{what}: fallback"), true)?;
-                    let fb = fb.zone();
+                    let fb = fb.point();
                     let depth = m.depth_m.unwrap_or(lm::DEPTH_DEFAULT);
                     if !(0.0..=lm::DEPTH_MAX).contains(&depth) { return Err(format!("{what}: depth_m {depth} (0 to {})", lm::DEPTH_MAX)); }
                     let ratio = m.ratio.unwrap_or(lm::RATIO_DEFAULT);
                     if !(lm::RATIO_MIN..=lm::RATIO_MAX).contains(&ratio) { return Err(format!("{what}: ratio {ratio} ({} to {})", lm::RATIO_MIN, lm::RATIO_MAX)); }
                     let p = |i: usize| (m.line[i][0] * storm_core::math::DEG, m.line[i][1] * storm_core::math::DEG);
-                    MissionKind::Screen { a: p(0), b: p(1), fallback: (fb.lat, fb.lon), depth, ratio }
+                    MissionKind::Screen { a: p(0), b: p(1), fallback: fb, depth, ratio }
                 }
                 "soutien" | "appui" | "support" => {
                     if m.zone.is_some() { return Err(format!("{what}: a fire support has no zone (it follows the mission it supports)")); }

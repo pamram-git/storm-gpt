@@ -153,6 +153,9 @@ $Versions = 'P:\Mes projets\claude\STORM\versions'
 # Hypotheses H2 naval (09/12/2026, branch h2-naval, points 2c.3, 3.7, 3.8): replenishment speed 16 kn, fuel
 # 85 kg/s and stores 8.8 kg/s (NWP 4-01.4); other constants kept with their justification. Bench, the thirteen
 # scenarios, the four with space and the geopolitics demo unchanged (no replenishment within their windows).
+# Lot H5 (09/12/2026, registry 15.7, 15.10, 24.29, 24.39: racetrack in a polygon, fallback zone as a polygon,
+# climatological weather of the editor's assistant, underwater drones launched and recovered by a ship, drift of a
+# drone with a flat battery, eye height of the vehicles): every fingerprint unchanged (container).
 $BenchHash = '212722c3450212c3'
 # 07/12/2026 (lot V0a): demo fingerprint confirmed by build.cmd -Check on P's PC (state of M31 with
 # the base recompiled from storm-dbs puma-6x6): a88612e858929e9f, continuous = resume = replay.

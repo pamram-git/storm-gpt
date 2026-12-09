@@ -33,6 +33,7 @@ pub mod motion;
 pub mod save;
 pub mod sense;
 pub mod shapes;
+pub mod uuvops;
 pub mod strikes;
 pub mod subreflex;
 pub mod space;
@@ -401,6 +402,12 @@ pub enum Command {
     SetGroupStyle { group: u32, style: u8 },
     /// Lot V0d (F-24): dissolve a group (its units stay where they are, with their orders).
     DissolveGroup { group: u32 },
+    /// Registry 24.29: an unmanned underwater vehicle on board its ship is put in the water
+    /// (`uuvops`). Appended last.
+    LaunchUuv { unit: UnitId },
+    /// Registry 24.29: an unmanned underwater vehicle in the water surfaces, comes back to its
+    /// ship and is taken on board. Appended last.
+    RecoverUuv { unit: UnitId },
 }
 
 /// Kinds of jammers of `Command::SetJammer` (lot M30a, point 27.22).
@@ -430,7 +437,7 @@ impl Command {
             | Command::Fire { unit, .. } | Command::SetJamming { unit, .. } | Command::SetRoe { unit, .. } | Command::PopSmoke { unit } | Command::FireAt { unit, .. }
             | Command::SetRadioSilence { unit, .. } | Command::AssignMission { unit, .. } | Command::LeaveMission { unit } | Command::Attack { unit, .. } | Command::CancelAttack { unit } | Command::SetRoads { unit, .. } | Command::ClearRoe { unit }
             | Command::LayMines { unit, .. } | Command::Replenish { unit, .. } | Command::Dip { unit, .. } | Command::AsatTarget { unit, .. } | Command::SetJammer { unit, .. } | Command::DemolishBridge { unit, .. } | Command::AirRefuel { unit, .. }
-            | Command::StayOnGround { unit } | Command::TakeOff { unit } => unit,
+            | Command::StayOnGround { unit } | Command::TakeOff { unit } | Command::LaunchUuv { unit } | Command::RecoverUuv { unit } => unit,
             Command::SetDomainRoe { level: weapons::Level::Unit, unit, .. } => unit,
             Command::SetDomainRoe { .. } | Command::SetLevelEmcon { .. } | Command::DefineObjective { .. } | Command::RemoveObjective { .. } => UnitId(u32::MAX),
             Command::SetSideRoe { .. } | Command::BreakBridge { .. } | Command::FormationGoto { .. } | Command::FormationStop { .. }
@@ -608,6 +615,7 @@ impl Engine {
         world.insert_resource(intel::SpaceIntel::default());
         world.insert_resource(Routes::default());
         world.insert_resource(shapes::Shapes::default());
+        world.insert_resource(uuvops::UuvOps::default());
         world.insert_resource(RoadsData::default());
         world.insert_resource(Drives::default());
         world.insert_resource(OffRoad::default());
@@ -1316,6 +1324,8 @@ impl Engine {
         // Point 7.4 (IA2.4): configurations, continuous patrols, air-to-air refuelling.
         self.run_air_logistics(t);
         self.run_itineraries(t);
+        // Registry 24.29: unmanned underwater vehicles put in the water and taken back, every second.
+        self.run_uuv_ops(t);
         self.run_ends(t);
         self.run_reflexes(t);
         // Point 26.14: depth reflex of the submarines, every 10 s.
@@ -2098,6 +2108,10 @@ impl Engine {
         if let Command::RetaskMission { id, kind } = c { return self.retask_mission(id, kind).is_ok(); }
         if let Command::StayOnGround { unit } = c { return self.stay_on_ground(unit); }
         if let Command::TakeOff { unit } = c { return self.take_off(unit, t); }
+        // Registry 24.29: launch and recovery of an unmanned underwater vehicle carried by a ship.
+        if let Command::LaunchUuv { unit } = c { return self.launch_uuv(unit, t); }
+        if let Command::RecoverUuv { unit } = c { return self.recover_uuv(unit); }
+        if let Command::Goto { unit, .. } | Command::Stop { unit } | Command::Patrol { unit, .. } | Command::SetHeading { unit, .. } | Command::AssignMission { unit, .. } = c { self.uuv_ordered(unit); }
         if let Command::DefineRoeZone { .. } | Command::AddRoeZonePoint { .. } | Command::RemoveRoeZone { .. } | Command::SetPosture { .. } = c { return self.exec_roe_ext(c); }
         // Lot 123 ter: an aircraft waiting on a flight deck keeps its transit for its launch.
         let on_deck = self.world.resource::<decks::Decks>().hosted.contains_key(&c.unit());
@@ -2154,6 +2168,15 @@ impl Engine {
         let sh = self.world.resource::<shapes::Shapes>();
         if !sh.is_empty() {
             for b in bincode::serialize(sh).expect("shapes serialise").chunks(8) {
+                let mut w = [0u8; 8];
+                w[..b.len()].copy_from_slice(b);
+                f.add(u64::from_le_bytes(w));
+            }
+        }
+        // Registry 24.29: carried underwater vehicles, once there is one (unchanged before).
+        let uo = self.world.resource::<uuvops::UuvOps>();
+        if !uo.is_empty() {
+            for b in bincode::serialize(uo).expect("uuv ops serialise").chunks(8) {
                 let mut w = [0u8; 8];
                 w[..b.len()].copy_from_slice(b);
                 f.add(u64::from_le_bytes(w));
@@ -2565,7 +2588,7 @@ fn apply(u: &mut Unit, c: Command) {
         | Command::SetStrikePlan { .. } | Command::SetGroupTot { .. } | Command::SetAirTactic { .. } | Command::SetAirLogistics { .. } | Command::SetMissionLoadout { .. } | Command::SetSubReflex { .. } | Command::EditFlightPlan { .. } | Command::DemolishBridge { .. }
         | Command::DelegateUnit { .. } | Command::Delegate { .. } | Command::DeclareChannel { .. } | Command::RetaskMission { .. }
         | Command::SetShootScoot { .. } | Command::SetEscortJam { .. } | Command::AirRefuel { .. }
-        | Command::StayOnGround { .. } | Command::TakeOff { .. }
+        | Command::StayOnGround { .. } | Command::TakeOff { .. } | Command::LaunchUuv { .. } | Command::RecoverUuv { .. }
         | Command::DefineRoeZone { .. } | Command::AddRoeZonePoint { .. } | Command::RemoveRoeZone { .. } | Command::SetPosture { .. } => {} // applied by `exec`
         | Command::SetMissionObjective { .. } | Command::FormGroup { .. } | Command::GroupAdd { .. } | Command::GroupRemove { .. }
         | Command::SetGroupLeader { .. } | Command::SetGroupStyle { .. } | Command::DissolveGroup { .. } => {} // applied by `exec`
@@ -2630,3 +2653,5 @@ mod tests_v0d;
 mod tests_v0d_ews;
 #[cfg(test)]
 mod tests_v0d_landmis;
+#[cfg(test)]
+mod tests_h5;

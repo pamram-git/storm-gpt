@@ -3529,6 +3529,8 @@ async function orderModel(map, point, lngLat, hit) {
     const busy = rows.filter((r) => r.attack != null).map((r) => r.id);
     const air = rows.filter((r) => r.alive && r.domain === 'Air').map((r) => r.id), subRows = rows.filter((r) => r.alive && r.domain === 'Subsurface'), subs = subRows.map((r) => r.id);
     const ground = rows.filter((r) => r.alive && r.domain === 'Ground').map((r) => r.id), alive = rows.filter((r) => r.alive).map((r) => r.id);
+    const uuvAboard = rows.filter((r) => r.alive && r.uuv_carrier != null && r.uuv_aboard).map((r) => r.id);
+    const uuvOut = rows.filter((r) => r.alive && r.uuv_carrier != null && !r.uuv_aboard).map((r) => r.id);
     const conduct = [
       ...[[0.25, '¼'], [0.5, '½'], [0.75, '¾'], [1, t('btn.max')]].map(([k, l]) => ({ label: `${t('card.ordered_speed')} ${l}`, run: () => each(alive, { kind: 'speed_share', speed: k }) })),
       ...(air.length ? [150, 1000, 3000, 6000, 9000].map((a) => ({ label: `${t('card.ordered_alt')} ${fmtAlt(a)}`, run: () => each(air, { kind: 'altitude', alt: a }) })) : []),
@@ -3553,6 +3555,11 @@ async function orderModel(map, point, lngLat, hit) {
       ...(air.length ? [{ icon: '⇵', label: t('rad.ground_air'), sub: [
         { label: t('rad.stay_ground'), run: () => { each(air, { kind: 'stay_ground' }); notice(t('order.stay_ground_sent', air.length)); } },
         { label: t('rad.take_off'), run: () => { each(air, { kind: 'take_off' }); notice(t('order.take_off_sent', air.length)); } },
+      ] }] : []),
+      // Registry 24.29: underwater drones carried by a ship are put in the water or recovered.
+      ...(uuvAboard.length || uuvOut.length ? [{ icon: '⇅', label: t('rad.uuv'), sub: [
+        { label: t('rad.launch_uuv'), disabled: !uuvAboard.length, run: () => { each(uuvAboard, { kind: 'launch_uuv' }); notice(t('order.launch_uuv_sent', uuvAboard.length)); } },
+        { label: t('rad.recover_uuv'), disabled: !uuvOut.length, run: () => { each(uuvOut, { kind: 'recover_uuv' }); notice(t('order.recover_uuv_sent', uuvOut.length)); } },
       ] }] : []),
       { icon: '✕', label: busy.length ? t('ctx.cancel_attack', busy.length) : t('rad.cancel_attack'), disabled: !busy.length, run: () => cancelAttacks(busy) },
     ];
