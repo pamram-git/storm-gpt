@@ -16,6 +16,8 @@ tauri-build = { version = "2", features = [] }
 [dependencies]
 tauri = { version = "2", features = [] }
 tauri-plugin-window-state = "2"
+# Native folder picker of the options (geographic data and logs folders), as tauri-plugin-dialog uses it.
+rfd = { version = "0.17", default-features = false, features = ["gtk3"] }
 # Signed updates (lot P13.3): built only with the feature `updater` (build.cmd -Installer).
 tauri-plugin-updater = { version = "2", optional = true }
 storm-core.workspace = true

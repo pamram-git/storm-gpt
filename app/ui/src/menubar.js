@@ -33,7 +33,7 @@ const MENUBAR = (() => {
       const wrap = document.createElement('div');
       wrap.className = 'mb-item mb-sub';
       wrap.tabIndex = -1;
-      wrap.innerHTML = `<span class="mb-check"></span><span class="mb-label">${t(def.sub)}</span><span class="mb-key">›</span>`;
+      wrap.innerHTML = `<span class="mb-check"></span><span class="mb-label">${escapeHtml(t(def.sub))}</span><span class="mb-key">›</span>`;
       const box = document.createElement('div');
       box.className = 'mb-drop mb-side';
       def.items.forEach((d) => box.appendChild(item(d)));
@@ -47,7 +47,7 @@ const MENUBAR = (() => {
     b.className = 'mb-item';
     b.dataset.id = id;
     b.disabled = kind === L;
-    b.innerHTML = `<span class="mb-check${kind === C ? ' box' : ''}"></span><span class="mb-label">${kind === L ? t('menu.later', label(id)) : label(id)}</span><span class="mb-key">${key}</span>`;
+    b.innerHTML = `<span class="mb-check${kind === C ? ' box' : ''}"></span><span class="mb-label">${escapeHtml(kind === L ? t('menu.later', label(id)) : label(id))}</span><span class="mb-key">${escapeHtml(key)}</span>`;
     if (kind === C) { b.setAttribute('role', 'menuitemcheckbox'); b.classList.toggle('on', !!checks.get(id)); }
     b.onclick = (e) => { e.stopPropagation(); close(); onChoose(id); };
     return b;

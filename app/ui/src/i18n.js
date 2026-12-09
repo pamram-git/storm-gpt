@@ -11,6 +11,13 @@ function t(key, ...args) {
   return s;
 }
 
+/** Text made safe for HTML built as a string (lot D1): `&`, `<`, `>`, `"` and `'` become
+ *  entities, so that a name, a briefing or a message read from a scenario, a save or the base can
+ *  neither add markup nor leave an attribute. null and undefined give an empty text. The one
+ *  escape function of the interface (photos.js, main.js and panels.js use it). */
+const HTML_ENTITIES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+function escapeHtml(x) { return String(x ?? '').replace(/[&<>"']/g, (c) => HTML_ENTITIES[c]); }
+
 /** The AI's doctrine, profile and level of a scenario summary in words (raw keys otherwise). */
 function aiWords(doc, prof, diff) {
   const w = (k, v) => (v ? (I18N.dict[k] != null ? t(k) : v) : '—');
@@ -31,7 +38,7 @@ function applyStatic(root = document) {
 
 /** Load the dictionary of the application's current language. */
 async function loadDict() {
-  const tauri = window.__TAURI__;
+  const tauri = window.STORM_TAURI;
   if (!tauri) return;
   const r = await tauri.core.invoke('ui_dict');
   I18N.lang = r.lang;
@@ -49,7 +56,7 @@ function fmtNum(x, digits = 0) {
   return Number(x).toLocaleString(I18N.lang === 'fr' ? 'fr-FR' : 'en-GB', { minimumFractionDigits: digits, maximumFractionDigits: digits });
 }
 
-if (window.__TAURI__) window.__TAURI__.event.listen('lang', () => loadDict().catch((e) => console.error('lang', e)));
+if (window.STORM_TAURI) window.STORM_TAURI.event.listen('lang', () => loadDict().catch((e) => console.error('lang', e)));
 
 // ---- Player options shared by all windows (lot P9.9) -------------------------------------------
 // Kept in localStorage (shared by the windows of the application); a change in the options
@@ -200,10 +207,13 @@ function moveHint(key) {
 
 // ---- Diagnostic log (P, 21/11/2026): errors of every window go to the session log file --------
 function diagLog(level, text) {
-  const tauri = window.__TAURI__;
+  const tauri = window.STORM_TAURI;
   if (!tauri) return;
   const win = window.STORM_PANEL || new URLSearchParams(location.search).get('p') || 'main';
   tauri.core.invoke('ui_log', { level, window: win, text: String(text).slice(0, 2000) }).catch(() => {});
 }
 window.addEventListener('error', (e) => diagLog('error', `${e.message} (${e.filename || ''}:${e.lineno || 0}:${e.colno || 0}) ${e.error && e.error.stack ? e.error.stack : ''}`));
+// Content security policy (lot D1): anything the policy blocks goes to the session log, so that a
+// violation shows in the release build too (Help > Diagnostic log), not only in the developer tools.
+document.addEventListener('securitypolicyviolation', (e) => diagLog('warn', `CSP: ${e.effectiveDirective || e.violatedDirective} blocked ${e.blockedURI || '(inline)'} (${e.sourceFile || ''}:${e.lineNumber || 0})`));
 window.addEventListener('unhandledrejection', (e) => diagLog('error', `unhandled promise: ${(e.reason && (e.reason.stack || e.reason.message)) || e.reason}`));

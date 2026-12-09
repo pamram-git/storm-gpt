@@ -4,9 +4,25 @@
   "identifier": "eu.stormengine.storm",
   "build": { "frontendDist": "../ui/dist" },
   "app": {
-    "withGlobalTauri": true,
+    "withGlobalTauri": false,
     "windows": [ { "label": "main", "title": "STORM", "width": 1600, "height": 900, "resizable": true } ],
-    "security": { "csp": null }
+    "security": {
+      "csp": {
+        "default-src": "'self'",
+        "script-src": "'self'",
+        "style-src": "'self'",
+        "style-src-attr": "'unsafe-inline'",
+        "img-src": "'self' data: blob: stormimg: http://stormimg.localhost storm: http://storm.localhost",
+        "font-src": "'self'",
+        "connect-src": "'self' ipc: http://ipc.localhost storm: http://storm.localhost stormimg: http://stormimg.localhost data: blob:",
+        "worker-src": "'self' blob:",
+        "child-src": "'self' blob:",
+        "frame-src": "'none'",
+        "object-src": "'none'",
+        "base-uri": "'self'",
+        "form-action": "'none'"
+      }
+    }
   },
   "bundle": { "active": false, "icon": ["icons/icon.ico", "icons/icon.png"], "copyright": "© 2026 StormEngine. Tous droits réservés.", "publisher": "StormEngine" }
 }

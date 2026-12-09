@@ -4,8 +4,8 @@
 //!
 //! It lives outside the simulated world: wall-clock times, nothing read back by the engine, so the
 //! determinism of the simulation is untouched. One file per session in the log folder:
-//! `STORM_LOGS`, else `STORM\journaux` next to the project folder on pCloud when it exists (so that
-//! it can be read without asking), else `Documents\STORM\journaux`. Writing stops past 20 MB.
+//! `STORM_LOGS`, else the folder chosen in the options, else the developer's folder, else
+//! `Documents\STORM\journaux` (see `paths`). Writing stops past 20 MB.
 
 use std::io::Write;
 use std::path::PathBuf;
@@ -19,11 +19,7 @@ const MAX_BYTES: u64 = 20 * 1024 * 1024;
 
 /// Folder of the session logs.
 pub fn folder() -> PathBuf {
-    if let Some(p) = std::env::var_os("STORM_LOGS") { return PathBuf::from(p); }
-    let project = PathBuf::from(r"P:\Mes projets\claude\STORM");
-    if project.is_dir() { return project.join("journaux"); }
-    let home = std::env::var_os("USERPROFILE").or_else(|| std::env::var_os("HOME")).map(PathBuf::from).unwrap_or_default();
-    home.join("Documents").join("STORM").join("journaux")
+    crate::paths::logs()
 }
 
 /// UTC date and time of the wall clock, "2026-11-21 13:42:07.123Z".

@@ -40,7 +40,13 @@ $ErrorActionPreference = 'Stop'
 $Root = $PSScriptRoot
 # Rebuilt base (lot P10.8); the old format 10 base is no longer read since lot 130.
 $Base = Join-Path $Root 'data\base\storm-base-osint.bin'
-$Versions = 'P:\Mes projets\claude\STORM\versions'
+# Developer's folders (lot D2): the application has no path of this PC in its code. When they exist, they are
+# written into the untracked file %USERPROFILE%\.storm\paths.toml (see Set-DevPaths), which the application
+# reads after the environment variables and the folders chosen in its options: logs in the project folder
+# on pCloud, geographic data in D:\STORM-geo, packs built by storm-geo-pack.ps1 in C:\STORM-build\geo-pack.
+$DevProject = 'P:\Mes projets\claude\STORM'
+$DevPaths = [ordered]@{ log_dir = "$DevProject\journaux"; geo_dir = 'D:\STORM-geo'; pack_dir = 'C:\STORM-build\geo-pack' }
+$Versions = "$DevProject\versions"  # string, not Join-Path: no error when P: is absent
 # Expected fingerprints (see the lot fiches); update when a lot changes them on purpose.
 # 04/12/2026 (decision of P): the Typhoon flight "Richthofen" of crepuscule-baltique is German (nation = "DE").
 # Lot M15 (04/12/2026): perf-propeller-v1 recalibrated on the published ferry range (point 2.18) changes the fuel
@@ -206,6 +212,29 @@ $SpaceDemoHash = 'ea02ecaac33b2f6f'
 $GeoDemoHash = 'e01f79595ca976bd'
 
 function Step($text) { Write-Host ''; Write-Host "=== $text" -ForegroundColor Cyan }
+# Lot D2: adds to %USERPROFILE%\.storm\paths.toml each developer's folder that exists and is not there yet
+# (a key already there, possibly edited by hand, is kept). The logs folder counts as existing when its
+# parent (the project folder) does, as the application creates it. Never versioned, never shipped.
+function Set-DevPaths {
+  $file = Join-Path $env:USERPROFILE '.storm\paths.toml'
+  $text = if (Test-Path $file) { [IO.File]::ReadAllText($file) } else { '' }
+  $added = @()
+  foreach ($k in $DevPaths.Keys) {
+    $dir = $DevPaths[$k]
+    $exists = if ($k -eq 'log_dir') { Test-Path (Split-Path $dir -Parent) } else { Test-Path $dir }
+    if ($exists -and $text -notmatch "(?m)^\s*$k\s*=") {
+      if ($text -and -not $text.EndsWith("`n")) { $text += "`n" }
+      $text += "$k = '$dir'`n"
+      $added += "$k = $dir"
+    }
+  }
+  if ($added) {
+    New-Item -ItemType Directory -Force -Path (Split-Path $file -Parent) | Out-Null
+    [IO.File]::WriteAllText($file, $text, (New-Object Text.UTF8Encoding($false)))
+    Write-Host "Dossiers du développeur ajoutés à $file :" -ForegroundColor Yellow
+    $added | ForEach-Object { Write-Host "  $_" }
+  }
+}
 function Run($exe, [string[]]$arguments) {
   & $exe @arguments
   if ($LASTEXITCODE -ne 0) { throw "Échec : $exe $($arguments -join ' ') (code $LASTEXITCODE)" }
@@ -240,6 +269,8 @@ try {
       exit $LASTEXITCODE
     }
   }
+
+  Set-DevPaths
 
   Step 'Moteur et ligne de commande (cargo build --release)'
   Run cargo @('build', '--release')

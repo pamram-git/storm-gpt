@@ -78,11 +78,11 @@ const PACKS = {
       const lx = this.x(a ? cx / a : 0), ly = this.y(a ? cy / a : 0);
       const th = (p.theatres || []).map((t) => {
         const [w, e, s, n] = t.extent;
-        return `<g class="pk-th" data-pack="${p.id}"><rect x="${this.x(w)}" y="${this.y(n)}" width="${this.x(e) - this.x(w)}" height="${this.y(s) - this.y(n)}"/>`
+        return `<g class="pk-th" data-pack="${esc(p.id)}"><rect x="${this.x(w)}" y="${this.y(n)}" width="${this.x(e) - this.x(w)}" height="${this.y(s) - this.y(n)}"/>`
           + `<text x="${this.x((w + e) / 2)}" y="${this.y(n) - 3}">${esc(this.theatreName(t.name))}</text></g>`;
       }).join('');
-      return `<g class="pk-zone ${st}${on ? ' on' : ''}" data-pack="${p.id}">${rects}</g>${th}`
-        + `<text class="pk-label" x="${lx}" y="${ly}" data-pack="${p.id}"><tspan x="${lx}">${esc(this.name(p))}</tspan><tspan x="${lx}" dy="16">${esc(this.size(p))}</tspan></text>`;
+      return `<g class="pk-zone ${st}${on ? ' on' : ''}" data-pack="${esc(p.id)}">${rects}</g>${th}`
+        + `<text class="pk-label" x="${lx}" y="${ly}" data-pack="${esc(p.id)}"><tspan x="${lx}">${esc(this.name(p))}</tspan><tspan x="${lx}" dy="16">${esc(this.size(p))}</tspan></text>`;
     }).join('');
     return `<svg class="pk-map" viewBox="0 0 ${this.W} ${this.H}" preserveAspectRatio="xMidYMid meet" overflow="hidden"><g class="pk-land">${land}</g>${zones}</svg>`;
   },
@@ -101,11 +101,11 @@ const PACKS = {
     const row = (p) => {
       const st = this.state(p.id), on = this.sel.has(p.id);
       const th = (p.theatres || []).map((x) => this.theatreName(x.name));
-      return `<div class="pk-row ${st}${on ? ' on' : ''}" data-pack="${p.id}">
-        <label><input type="checkbox" data-pack="${p.id}" ${on ? 'checked' : ''} ${st === 'available' && !this.busy ? '' : 'disabled'}>
+      return `<div class="pk-row ${st}${on ? ' on' : ''}" data-pack="${esc(p.id)}">
+        <label><input type="checkbox" data-pack="${esc(p.id)}" ${on ? 'checked' : ''} ${st === 'available' && !this.busy ? '' : 'disabled'}>
         <span><b>${esc(this.name(p))}</b><small>${esc(this.size(p))} · ${esc(t(`pk.st.${st}`))}</small>
         <small>${esc(th.length ? t('pk.theatres', th.join(', ')) : t('pk.no_theatre'))}</small></span></label>
-        ${st === 'installed' && !this.busy ? `<button data-remove="${p.id}">${esc(t('pk.remove'))}</button>` : ''}</div>`;
+        ${st === 'installed' && !this.busy ? `<button data-remove="${esc(p.id)}">${esc(t('pk.remove'))}</button>` : ''}</div>`;
     };
     const dev = v.root !== v.target;
     this.el.innerHTML = `<div class="pk-box">
@@ -113,6 +113,7 @@ const PACKS = {
       <div class="pk-main">
         <h2>${esc(t('pk.title'))}</h2>
         <p class="pk-intro">${esc(t('pk.intro'))}</p>
+        ${v.root_found === false ? `<p class="pk-intro pk-nodata">${esc(t('pk.no_data', v.root))}</p>` : ''}
         ${this.mapSvg(packs)}
         <div class="pk-legend"><i class="installed"></i>${esc(t('pk.st.installed'))}<i class="available"></i>${esc(t('pk.st.available'))}<i class="missing"></i>${esc(t('pk.st.missing'))}<i class="th"></i>${esc(t('pk.legend_theatre'))}</div>
       </div>
