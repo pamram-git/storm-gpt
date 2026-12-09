@@ -19,6 +19,7 @@
 //!   storm-tools dbs-compile <storm-dbs> <out.bin> [gaps.md]   compile storm-dbs to an engine base (format 22) and list its gaps (P10.3)
 //!   storm-tools dbs-orbits <storm-dbs> <AAAA-MM-JJ|latest> <out.tle>  orbit file of the developer from orbits/<date>/ (lot diffusion 2)
 //!   storm-tools dbs-dashboard <storm-dbs> <out.html>          self-contained dashboard of the base (P10.106)
+//!   storm-tools third-party-notices <storm> <out.txt>         licence notices of the shipped third-party components (lot diffusion 3)
 
 mod dbs;
 mod models;
@@ -31,6 +32,7 @@ mod dashboard;
 mod images;
 mod i18n;
 mod orbits;
+mod notices;
 
 use std::collections::BTreeSet;
 use std::path::Path;
@@ -124,8 +126,16 @@ fn main() {
         Some("dbs-images") if args.len() == 4 => images::export(Path::new(&args[2]), Path::new(&args[3])).map(|(n, b)| {
             println!("{}: {n} images, {} kB, index.json", args[3], b / 1000);
         }),
+        Some("third-party-notices") if args.len() == 4 => notices::build(Path::new(&args[2])).and_then(|(text, s)| {
+            std::fs::write(&args[3], text).map_err(|e| format!("cannot write {}: {e}", args[3]))?;
+            println!("{}: {} Rust crates, {} JavaScript packages, {} fonts", args[3], s.crates, s.js, s.fonts);
+            for (lic, n) in &s.by_license { println!("  {n:4}  {lic}"); }
+            if s.flagged.is_empty() { println!("no copyleft or unknown licence"); }
+            for f in &s.flagged { println!("CHECK: {f}"); }
+            Ok(())
+        }),
         _ => Err("usage: storm-tools export-json <base.bin> <base.json> | import-json <base.json> <base.bin> | export-sqlite <base.bin> <base.db3> \
-                  | check <base.bin> | report <base.bin> | show <base.bin> <name> | symbols <base.bin> | missing <base.bin> | no-comms <base.bin> | dbs-check <storm-dbs> | dbs-report <storm-dbs> [report.md] | dbs-compute <storm-dbs> | dbs-compile <storm-dbs> <out.bin> [gaps.md] | dbs-dashboard <storm-dbs> <out.html> | dbs-credits <storm-dbs> [credits.md] | dbs-images <storm-dbs> <out-dir> | dbs-models".into()),
+                  | check <base.bin> | report <base.bin> | show <base.bin> <name> | symbols <base.bin> | missing <base.bin> | no-comms <base.bin> | dbs-check <storm-dbs> | dbs-report <storm-dbs> [report.md] | dbs-compute <storm-dbs> | dbs-compile <storm-dbs> <out.bin> [gaps.md] | dbs-dashboard <storm-dbs> <out.html> | dbs-credits <storm-dbs> [credits.md] | dbs-images <storm-dbs> <out-dir> | dbs-models | third-party-notices <storm> <out.txt>".into()),
     };
     if let Err(e) = r { eprintln!("error: {e}"); std::process::exit(1); }
 }

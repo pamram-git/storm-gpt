@@ -6,8 +6,12 @@
     ],
     "shortDescription": "STORM — Simulation of Theater Operations, Realistic & Multidomains",
     "longDescription": "Theater-level joint military simulation: space, air, land, sea and undersea, computed from physics and a sourced equipment database.",
+    "licenseFile": "../../LICENSE",
     "resources": {
-      "../../target/release/images/**/*": "images/"
+      "../../target/release/images/**/*": "images/",
+      "../../LICENSE": "LICENSE.txt",
+      "../../CREDITS.md": "CREDITS.md",
+      "../../target/release/THIRD-PARTY-NOTICES.txt": "THIRD-PARTY-NOTICES.txt"
     },
     "windows": {
       "nsis": {

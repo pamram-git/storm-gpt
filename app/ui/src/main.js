@@ -2901,6 +2901,9 @@ const CREDITS = {
   ],
 };
 
+// Buttons of the About box's licence texts (lot diffusion 3): text name -> label key.
+const LEGAL = { license: 'about.legal_license', 'third-party': 'about.legal_third', credits: 'about.legal_credits' };
+
 function about() {
   const el = document.getElementById('about');
   const row = ([name, who, lic]) => `<tr><td><b>${esc(name)}</b><br><span class="small">${esc(who)}</span></td><td class="lic">${esc(lic)}</td></tr>`;
@@ -2916,9 +2919,26 @@ function about() {
     + `<h4>${esc(t('about.geo_h'))}</h4>${table(CREDITS.geo)}`
     + `<h4>${esc(t('about.soft_h'))}</h4>${table(CREDITS.soft)}`
     + `<h4>${esc(t('about.fonts_h'))}</h4>${table(CREDITS.fonts)}`
-    + `<h4>${esc(t('about.photos_h'))}</h4><div id="aboutphotos" class="small">…</div></div>`;
+    + `<h4>${esc(t('about.photos_h'))}</h4><div id="aboutphotos" class="small">…</div>`
+    + `<h4>${esc(t('about.legal_h'))}</h4><p class="small">${esc(t('about.legal_note'))}</p><div class="legalbtns">`
+    + ['license', 'third-party', 'credits'].map((k) => `<button class="mini" data-legal="${k}">${esc(t(LEGAL[k]))}</button>`).join(' ')
+    + `</div><pre id="aboutlegal" class="legal" hidden></pre></div>`;
   el.style.display = 'flex';
   el.querySelector('.close').onclick = () => { el.style.display = 'none'; };
+  // Lot diffusion 3: licence texts installed beside the application, shown in a scrollable block.
+  const legal = el.querySelector('#aboutlegal');
+  el.querySelector('.legalbtns').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-legal]');
+    if (!b) return;
+    if (!legal.hidden && legal.dataset.shown === b.dataset.legal) { legal.hidden = true; return; }
+    legal.dataset.shown = b.dataset.legal;
+    legal.textContent = '…';
+    legal.hidden = false;
+    if (!window.STORM_TAURI) { legal.textContent = t('about.legal_missing', b.dataset.legal); return; }
+    tauri.core.invoke('legal_text', { name: b.dataset.legal })
+      .then((text) => { legal.textContent = text; legal.scrollTop = 0; legal.scrollIntoView({ block: 'nearest' }); })
+      .catch((x) => { legal.textContent = t('about.legal_missing', String(x)); diagLog('error', `legal_text: ${x}`); });
+  });
   const box = el.querySelector('#aboutphotos');
   const fill = (list) => {
     if (!list.length) { box.textContent = t('about.photos_none'); return; }

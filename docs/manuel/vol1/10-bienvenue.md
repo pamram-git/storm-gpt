@@ -72,6 +72,8 @@ STORM s'installe sous Windows avec un installeur classique. L'installation se fa
 
 L'installeur copie l'application, sa base de matériels (intégrée à l'exécutable) et les photos des matériels (un dossier `images` à côté de l'exécutable). Il ne copie pas les données géographiques, qui sont livrées à part.
 
+Avant de copier quoi que ce soit, l'installeur affiche la licence de STORM, en français puis en anglais : STORM est protégé, tous droits réservés, et ne peut être ni copié, ni diffusé, ni modifié sans l'accord écrit de son auteur. Cliquez sur **J'accepte** pour poursuivre ; sans votre accord, l'installation s'arrête. L'installeur dépose aussi, à côté de l'application, trois textes : la licence de STORM (`LICENSE.txt`), les crédits des données, photos et polices (`CREDITS.md`) et les licences des bibliothèques logicielles et des polices de tiers que STORM contient (`THIRD-PARTY-NOTICES.txt`). Vous pouvez les relire à tout moment depuis l'écran **À propos de STORM** (menu **Aide**) : sous le titre **Licences**, les boutons **Licence de STORM**, **Licences des composants tiers** et **Crédits** affichent le texte complet dans un cadre que vous faites défiler ; un second clic sur le même bouton le referme.
+
 ### 1.3.2 Les packs de données géographiques
 
 Les cartes, le relief, l'occupation du sol, les routes et les fonds marins sont regroupés en **packs**. Chaque pack couvre une grande zone de conflit et contient les théâtres préparés pour cette zone. Vous n'installez que les packs dont vous avez besoin.

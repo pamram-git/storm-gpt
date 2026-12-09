@@ -72,6 +72,8 @@ STORM is installed on Windows with a standard installer. Installation is **for y
 
 The installer copies the application, its equipment database (built into the executable) and the equipment photos (an `images` folder next to the executable). It does not copy the geographic data, which is supplied separately.
 
+Before copying anything, the installer shows the STORM licence, in French then in English: STORM is protected, all rights reserved, and may not be copied, distributed or modified without its author's written permission. Click **I Agree** to continue; without your agreement, the installation stops. The installer also places three texts next to the application: the STORM licence (`LICENSE.txt`), the credits for data, photos and fonts (`CREDITS.md`) and the licences of the third-party software libraries and fonts that STORM contains (`THIRD-PARTY-NOTICES.txt`). You can read them again at any time from the **About STORM** screen (**Help** menu): under the **Licences** heading, the **STORM licence**, **Third-party component licences** and **Credits** buttons show the full text in a box you can scroll; a second click on the same button closes it.
+
 ### 1.3.2 Geographic data packs
 
 Maps, terrain, land cover, roads and seabed are grouped into **packs**. Each pack covers a large conflict zone and contains the theatres prepared for that zone. You install only the packs you need.
