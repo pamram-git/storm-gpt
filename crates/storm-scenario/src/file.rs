@@ -519,12 +519,13 @@ fn bloc(nation: &str) -> Option<u8> {
     if WEST.contains(&nation) { Some(0) } else if ["RU", "BY"].contains(&nation) { Some(1) } else { None }
 }
 
-/// Satellites of a scenario (lot P11.2): public elements of the base, reference orbits for the
-/// rest of each system, sides by nation and alliance, then the scenario's additions and removals.
+/// Satellites of a scenario (lot P11.2): public elements of the orbit file (lot diffusion 2,
+/// `crate::orbits`; none: every satellite on its reference orbit), reference orbits for the rest
+/// of each system, sides by nation and alliance, then the scenario's additions and removals.
 /// Satellites, reference point (rad), date of the elements, notes.
 type SpaceSetup = (Vec<storm_core::engine::space::SpaceSat>, f64, f64, String, Vec<String>);
 
-fn space_satellites(f: &ScenarioFile, base: &Base, e: &Engine) -> Result<SpaceSetup, String> {
+fn space_satellites(f: &ScenarioFile, base: &Base, e: &Engine, orbits: Option<&storm_data::orbits::OrbitFile>, mut notes: Vec<String>) -> Result<SpaceSetup, String> {
     use storm_core::engine::space::{reference_orbit, Orbit, SpaceSat, DRAG_MAX_AGE_S};
     let start = e.start();
     let spec = f.space.clone().unwrap_or_default();
@@ -582,20 +583,20 @@ fn space_satellites(f: &ScenarioFile, base: &Base, e: &Engine) -> Result<SpaceSe
         }
     }
     let mut sats = Vec::new();
-    let mut notes = Vec::new();
-    let mut date = String::new();
+    let date = orbits.map(|o| o.date.clone()).unwrap_or_default();
+    let assigned = orbits.map(|o| o.assign(&base.satellites)).unwrap_or_else(|| vec![Vec::new(); base.satellites.len()]);
     let mut old = 0usize;
     for (i, sys) in base.satellites.iter().enumerate() {
         let side = side_by_system[&sys.key];
-        if !sys.elements_date.is_empty() { date = sys.elements_date.clone(); }
-        for t in &sys.elements {
+        let elements = &assigned[i];
+        for t in elements {
             let rec = storm_core::sgp4::Satrec::from_tle(&t.line1, &t.line2).map_err(|e| format!("{}: {}", t.name, e.0))?;
             let epoch_unix = (rec.epoch_jd - 2_440_587.5 + rec.epoch_fr) * 86_400.0;
             let no_drag = (start - epoch_unix).abs() > DRAG_MAX_AGE_S;
             if no_drag { old += 1; }
             sats.push(SpaceSat { system: sys.key.clone(), name: t.name.clone(), side, orbit: Orbit::Tle { line1: t.line1.clone(), line2: t.line2.clone(), no_drag }, category: sys.category.clone(), public: true });
         }
-        let missing = sys.count.saturating_sub(sys.elements.len() as u32);
+        let missing = sys.count.saturating_sub(elements.len() as u32);
         if missing > 0 {
             // Pattern turned by a draw of the scenario's seed, one stream per system.
             let phase = storm_core::rng::uniform(f.scenario.seed, storm_core::rng::Stream::Space, i as u64, 0, 0);
@@ -1553,6 +1554,17 @@ pub fn load_with(text: &str, base: &Base, opts: LoadOptions) -> Result<Loaded, S
 /// F-172: replaying a simulation with the seed it showed, or trying another); `None` keeps the
 /// scenario's seed, exactly as `load_with`.
 pub fn load_seeded(text: &str, base: &Base, opts: LoadOptions, seed: Option<u64>) -> Result<Loaded, String> {
+    load_inner(text, base, opts, seed, None)
+}
+
+/// Loads a scenario with the given orbit file instead of the one of `crate::orbits` (lot
+/// diffusion 2): `None` flies every satellite on its reference orbit.
+pub fn load_with_orbits(text: &str, base: &Base, opts: LoadOptions, seed: Option<u64>, orbits: Option<&storm_data::orbits::OrbitFile>) -> Result<Loaded, String> {
+    load_inner(text, base, opts, seed, Some(orbits))
+}
+
+/// `given`: `None` reads the orbit file of `crate::orbits` (only when space is on), `Some(o)` uses `o`.
+fn load_inner(text: &str, base: &Base, opts: LoadOptions, seed: Option<u64>, given: Option<Option<&storm_data::orbits::OrbitFile>>) -> Result<Loaded, String> {
     let mut f: ScenarioFile = toml::from_str(text).map_err(|e| format!("scenario: {e}"))?;
     if let Some(s) = seed { f.scenario.seed = s; }
     let mut e = Engine::new(f.scenario.seed);
@@ -2324,7 +2336,25 @@ pub fn load_seeded(text: &str, base: &Base, opts: LoadOptions, seed: Option<u64>
     }
     // Space (lot P11.2): on in Options and not switched off by the scenario.
     if opts.space && f.space.as_ref().and_then(|s| s.enabled) != Some(false) && !base.satellites.is_empty() {
-        let (sats, lat, lon, date, notes) = space_satellites(&f, base, &e)?;
+        // Orbit file (lot diffusion 2): none, or unreadable, and every satellite flies its
+        // reference orbit.
+        let mut notes = Vec::new();
+        let read;
+        let orbits = match given {
+            Some(o) => o,
+            None => match crate::orbits::current() {
+                Ok(Some((o, _))) => { read = o; Some(&read) }
+                Ok(None) => None,
+                Err(err) => { notes.push(format!("Fichier d'orbites illisible ({err}) : tous les satellites sur l'orbite de référence de la base")); None }
+            },
+        };
+        // The space domain is in the state fingerprint (notes included): with an orbit file the
+        // notes stay those of before (its date is `Space::elements_date`, its source is
+        // `crate::orbits::current`); without one they say so.
+        if orbits.is_none() && notes.is_empty() {
+            notes.push("Pas de fichier d'orbites (éléments CelesTrak à télécharger) : tous les satellites sur l'orbite de référence de la base".into());
+        }
+        let (sats, lat, lon, date, notes) = space_satellites(&f, base, &e, orbits, notes)?;
         // Sensors of the imaging and listening satellites (lot P11.4), from their system.
         let sensors = sats.iter().map(|s| {
             let sys = base.satellites.iter().find(|b| b.key == s.system);

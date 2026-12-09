@@ -7,7 +7,7 @@ The built-in scenario **"Space over the Baltic"** brings all of this together ar
 ## Turning space on
 
 - **Options › Options… › Realism › Space (satellites)**: on by default. The setting applies to the **next** simulation. When it is off, STORM computes nothing in space.
-- Orbits come from public elements (CelesTrak); military satellites without published elements (CSO, SARah, CERES, KH-11, some of the SAR-Lupe) fly on a reference orbit.
+- Orbits come from CelesTrak's public elements, which you download at first start or in Options › Space (“Update orbits”, at most once every two hours); without them every satellite flies its reference orbit, offline. Military satellites without published elements (CSO, SARah, CERES, KH-11, some of the SAR-Lupe) always fly a reference orbit. A save keeps its orbits.
 
 ## On the map
 

@@ -7,6 +7,9 @@ use storm_core::time::Tick;
 use storm_scenario::file::{load, load_with, parse, summary, LoadOptions};
 
 fn base() -> storm_data::Base {
+    // Lot diffusion 2: the public elements of the 2026-11-28 download (test data, not in the
+    // executable), so that the satellites fly the orbits the fingerprints were taken with.
+    storm_scenario::orbits::set_orbit_path(Some(concat!(env!("CARGO_MANIFEST_DIR"), "/tests/data/orbits-2026-11-28.tle").into()));
     storm_data::Base::load(std::path::Path::new(concat!(env!("CARGO_MANIFEST_DIR"), "/../../data/base/storm-base-osint.bin"))).expect("base")
 }
 

@@ -217,3 +217,29 @@ window.addEventListener('error', (e) => diagLog('error', `${e.message} (${e.file
 // violation shows in the release build too (Help > Diagnostic log), not only in the developer tools.
 document.addEventListener('securitypolicyviolation', (e) => diagLog('warn', `CSP: ${e.effectiveDirective || e.violatedDirective} blocked ${e.blockedURI || '(inline)'} (${e.sourceFile || ''}:${e.lineNumber || 0})`));
 window.addEventListener('unhandledrejection', (e) => diagLog('error', `unhandled promise: ${(e.reason && (e.reason.stack || e.reason.message)) || e.reason}`));
+
+/** Lot diffusion 2: texts of the orbit download, shared by the start-up question (map window) and
+ *  Options › Space (panel window). Dates « AAAA-MM-JJ » are shown JJ/MM/AAAA in French. */
+const ORBITS_TEXT = {
+  date(iso) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso || '');
+    if (!m) return iso || '';
+    return I18N.lang === 'fr' ? `${m[3]}/${m[2]}/${m[1]}` : `${m[1]}-${m[2]}-${m[3]}`;
+  },
+  /** State line: the file in use, or the reference orbits. */
+  state(info) { return info && info.file ? t('opt.orbits_file', ORBITS_TEXT.date(info.date)) : t('opt.orbits_ref'); },
+  /** A download refused before it starts (error code of orbits_download). */
+  refused(e) {
+    const s = String(e);
+    if (s.startsWith('wait:')) return t('orb.wait', s.slice(5));
+    if (s === 'busy') return t('orb.busy');
+    if (s === 'nobase') return t('orb.nobase');
+    return t('orb.failed', s);
+  },
+  progress(p) { return p.system ? t('orb.progress_sys', p.done, p.total, p.system) : t('orb.progress', p.done, p.total); },
+  done(d) {
+    if (!d.ok) return t('orb.failed', d.error === 'unreachable' ? t('orb.err_unreachable') : d.error === 'empty' ? t('orb.err_empty') : d.error);
+    const m = t('orb.done', ORBITS_TEXT.date(d.date), d.sets, d.systems, d.total);
+    return d.missing && d.missing.length ? `${m} ${t('orb.missing', d.missing.join(', '))}` : m;
+  },
+};

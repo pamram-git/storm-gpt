@@ -7,7 +7,7 @@ Le scénario intégré **« Espace sur la Baltique »** réunit tout cela autour
 ## Activer l'espace
 
 - **Options › Options… › Réalisme › Espace (satellites)** : activé par défaut. Le réglage s'applique à la **prochaine** simulation. Désactivé, STORM ne calcule rien de spatial.
-- Les orbites viennent des éléments publics (CelesTrak) ; les satellites militaires sans éléments publiés (CSO, SARah, CERES, KH-11, une partie des SAR-Lupe) volent sur une orbite de référence.
+- Les orbites viennent des éléments publics de CelesTrak, que vous téléchargez au premier lancement ou dans Options › Espace (« Mettre à jour les orbites », pas plus d'une fois toutes les deux heures) ; sans eux, tous les satellites volent sur leur orbite de référence, hors connexion. Les satellites militaires sans éléments publiés (CSO, SARah, CERES, KH-11, une partie des SAR-Lupe) volent toujours sur une orbite de référence. Une sauvegarde garde ses orbites.
 
 ## Sur la carte
 

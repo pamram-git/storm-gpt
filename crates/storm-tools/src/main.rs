@@ -17,6 +17,7 @@
 //!   storm-tools dbs-compute <storm-dbs>                       derive the class C values with the STORM models (P10.2)
 //!   storm-tools dbs-models                                    list the STORM calculation models
 //!   storm-tools dbs-compile <storm-dbs> <out.bin> [gaps.md]   compile storm-dbs to an engine base (format 22) and list its gaps (P10.3)
+//!   storm-tools dbs-orbits <storm-dbs> <AAAA-MM-JJ|latest> <out.tle>  orbit file of the developer from orbits/<date>/ (lot diffusion 2)
 //!   storm-tools dbs-dashboard <storm-dbs> <out.html>          self-contained dashboard of the base (P10.106)
 
 mod dbs;
@@ -29,6 +30,7 @@ mod report;
 mod dashboard;
 mod images;
 mod i18n;
+mod orbits;
 
 use std::collections::BTreeSet;
 use std::path::Path;
@@ -92,10 +94,12 @@ fn main() {
         Some("dbs-compile") if args.len() == 4 || args.len() == 5 => compile::compile(Path::new(&args[2])).and_then(|(base, report)| {
             std::fs::write(&args[3], base.to_bytes()).map_err(|e| format!("{}: {e}", args[3]))?;
             if let Some(r) = args.get(4) { std::fs::write(r, &report).map_err(|e| format!("{r}: {e}"))?; }
-            println!("{}: {} platforms, {} sensors, {} weapons, {} comms, {} formations, {} satellite systems ({} element sets)", args[3],
-                base.platforms.len(), base.sensors.len(), base.weapons.len(), base.comms.len(), base.formations.len(),
-                base.satellites.len(), base.satellites.iter().map(|s| s.elements.len()).sum::<usize>());
+            println!("{}: {} platforms, {} sensors, {} weapons, {} comms, {} formations, {} satellite systems (elements not compiled: orbit file)", args[3],
+                base.platforms.len(), base.sensors.len(), base.weapons.len(), base.comms.len(), base.formations.len(), base.satellites.len());
             Ok(())
+        }),
+        Some("dbs-orbits") if args.len() == 5 => orbits::write(Path::new(&args[2]), &args[3], Path::new(&args[4])).map(|(date, n, systems)| {
+            println!("{}: {n} element set(s) of {systems} system(s), download of {date}", args[4]);
         }),
         Some("dbs-models") if args.len() == 2 => {
             for m in &models::MODELS { println!("{}\t{}", m.id, m.doc); }

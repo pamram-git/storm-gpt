@@ -24,15 +24,16 @@ Quelle que soit la commande choisie, la fenêtre s'ouvre en entier : les section
 
 ### 17.1.2 Sa présentation
 
-La fenêtre comprend sept sections, toujours dans cet ordre :
+La fenêtre comprend huit sections, toujours dans cet ordre :
 
 1. **Réalisme (prochaine simulation)** ;
-2. **Affichage** ;
-3. **Arrêts automatiques** ;
-4. **Fin de simulation** ;
-5. **Unités et heure** ;
-6. **Dossiers** ;
-7. **Raccourcis clavier**.
+2. **Espace** ;
+3. **Affichage** ;
+4. **Arrêts automatiques** ;
+5. **Fin de simulation** ;
+6. **Unités et heure** ;
+7. **Dossiers** ;
+8. **Raccourcis clavier**.
 
 Chaque réglage occupe une ligne : son libellé à gauche, ses choix à droite, sous la forme d'une rangée de boutons dont celui qui est allumé indique la valeur en vigueur. Un clic sur un autre bouton change la valeur ; il n'y a pas de bouton « Appliquer » ni « Valider ». Sous certains réglages, une petite note rappelle ce que fait chaque choix.
 
@@ -41,6 +42,7 @@ Chaque réglage occupe une ligne : son libellé à gauche, ses choix à droite, 
 | Section | Prise d'effet |
 |---|---|
 | Réalisme | au lancement de la **prochaine** simulation |
+| Espace (orbites des satellites) | au chargement du **prochain** scénario |
 | Affichage | immédiatement |
 | Arrêts automatiques | immédiatement |
 | Fin de simulation | au lancement de la **prochaine** simulation |
@@ -80,6 +82,10 @@ Pour savoir où en est la simulation ouverte, lisez la phrase qui conclut la sec
 :::conseil
 Pour une première simulation, gardez les réglages par défaut. Si vous voulez d'abord vous concentrer sur l'interface, passez les réseaux sur « désactivés » : vos ordres s'appliquent alors sans délai, et vous n'avez pas à vous soucier des liaisons de vos unités.
 :::
+
+### 17.2.1 Espace : les orbites des satellites
+
+La section **Espace** indique les orbites que prendront les satellites du prochain scénario chargé : « CelesTrak du JJ/MM/AAAA » quand des orbites publiques ont été téléchargées, sinon « orbites de référence STORM (aucun fichier téléchargé) ». Le bouton **Mettre à jour les orbites** télécharge les orbites du jour depuis CelesTrak ; l'avancement puis le résultat s'affichent dessous. Une simulation en cours et vos sauvegardes gardent leurs propres orbites. Le détail est au chapitre 14 (section 14.1.1).
 
 ## 17.3 Affichage
 

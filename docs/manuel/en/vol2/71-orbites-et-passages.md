@@ -6,8 +6,10 @@ Everything a satellite does depends on one question: where is it, and can we see
 
 Each satellite flies in one of two kinds of orbits:
 
-- **public orbital elements**: elements published by the public catalog (CelesTrak), at the date indicated in the Space window (“Orbital elements of …”); position is calculated using the reference propagation model used for these elements (SGP4);
-- **reference orbit**: for military satellites whose elements aren't published, the database provides perigee, apogee, inclination, and number of planes in the system; STORM distributes satellites evenly across these planes. Their position is plausible, not real.
+- **public orbital elements**: elements published by the public catalog (CelesTrak), which you have downloaded, at the date indicated in the Space window (“Orbital elements of …”); position is calculated using the reference propagation model used for these elements (SGP4);
+- **reference orbit**: for military satellites whose elements aren't published, and for every satellite as long as no public orbits have been downloaded, the database provides perigee, apogee, inclination, and number of planes in the system; STORM distributes satellites evenly across these planes. Their position is plausible, not real.
+
+**Where the public elements come from.** STORM does not supply them: you download them from CelesTrak (T. S. Kelso), either when STORM offers it at first start, or later with **Options › Space › Update orbits** (volume 1, section 14.1.1). The download is small (about 50 KB) and cannot be repeated less than two hours after the previous one, at CelesTrak's request. Without downloaded orbits, STORM works offline and every satellite flies on its reference orbit; the Space window then shows “STORM reference orbits” instead of the elements date. Downloaded orbits apply to scenarios loaded afterwards; a save always keeps its satellites' orbits, so a resumed or replayed game sees the same passes whatever orbits were downloaded since.
 
 Satellite position is a pure function of time: nothing is integrated step-by-step, and two simulations launched on the same scenario will show satellites at exactly the same locations.
 
@@ -17,7 +19,7 @@ Satellite position is a pure function of time: nothing is integrated step-by-ste
 **Values**: 30-day threshold beyond which drag is ignored (STORM assumption); WGS-84 terrestrial ellipsoid for altitudes and elevations.
 **Adjustment**: Automatic. The scenario author chooses each faction's systems.
 **AI**: N/A.
-**Log**: None; the Space window displays element dates and notes on reference orbits.
+**Log**: None; the Space window displays element dates (or “STORM reference orbits”) and notes on reference orbits.
 **Limits**: No maneuvering, no station-keeping. A reference orbit does not replicate the satellite's real orbit: its pass times are fictional, even if their frequency is realistic.
 :::
 

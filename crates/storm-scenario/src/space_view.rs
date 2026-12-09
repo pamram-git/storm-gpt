@@ -305,7 +305,7 @@ pub fn card(e: &Engine, base: &Base, viewer: Option<u8>, i: u32) -> Option<SatCa
         i, name: s.name.clone(), system: s.system.clone(), system_name: sys.map(|b| b.name.clone()).unwrap_or_default(),
         category: s.category.clone(), family: s.family(), mission: sys.map(|b| b.mission.clone()).unwrap_or_default(),
         nations: sys.map(|b| b.nations.clone()).unwrap_or_default(), side: s.side.map_or(-1, |x| x as i8), public: s.public,
-        elements_date: sp.elements_date.clone(), count: sys.map_or(0, |b| b.count), published: sys.map_or(0, |b| b.elements.len() as u32),
+        elements_date: sp.elements_date.clone(), count: sys.map_or(0, |b| b.count), published: sp.sats.iter().filter(|x| x.system == s.system && x.public).count() as u32,
         planes: sys.map_or(1, |b| b.planes),
         lon: p.map_or(0.0, |p| wrap180(p.lon / DEG)), lat: p.map_or(0.0, |p| p.lat / DEG), alt: p.map_or(0.0, |p| p.alt), above,
         period: e.satellite_period(i as usize).unwrap_or(0.0), inclination: incl / DEG, eccentricity: ecc,

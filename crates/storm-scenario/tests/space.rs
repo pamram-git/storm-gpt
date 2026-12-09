@@ -4,6 +4,9 @@ use storm_core::engine::{save::Snapshot, Engine};
 use storm_scenario::file::{load, load_with, LoadOptions};
 
 fn base() -> storm_data::Base {
+    // Lot diffusion 2: the public elements of the 2026-11-28 download (test data, not in the
+    // executable), so that the satellites fly the orbits the fingerprints were taken with.
+    storm_scenario::orbits::set_orbit_path(Some(concat!(env!("CARGO_MANIFEST_DIR"), "/tests/data/orbits-2026-11-28.tle").into()));
     storm_data::Base::load(std::path::Path::new(concat!(env!("CARGO_MANIFEST_DIR"), "/../../data/base/storm-base-osint.bin"))).expect("base")
 }
 
@@ -1022,4 +1025,41 @@ fn the_passes_can_be_computed_over_a_region_of_the_theatre() {
     let far = storm_scenario::space_view::view_region(&e, &b, None, &fams, false, None, Some(at("Loin")));
     let f: std::collections::BTreeSet<_> = far.passes.iter().map(key).collect();
     assert!(!f.is_empty() && f != a);
+}
+
+/// Lot diffusion 2: without an orbit file every satellite flies the reference orbit of its
+/// system (as many as the system has in service), and the notes say so.
+#[test]
+fn without_orbit_file_every_satellite_is_on_its_reference_orbit() {
+    let b = base();
+    let opts = LoadOptions { space: true, geopolitics: true };
+    let with = load_with(DUSK, &b, opts).unwrap().engine;
+    let none = storm_scenario::file::load_with_orbits(DUSK, &b, opts, None, None).unwrap().engine;
+    assert!(with.space().sats.iter().filter(|s| s.public).count() > 100);
+    assert_eq!(with.space().elements_date, "2026-11-28");
+    assert_eq!(none.space().sats.len() as u32, b.satellites.iter().map(|s| s.count).sum::<u32>());
+    assert!(none.space().sats.iter().all(|s| !s.public && matches!(s.orbit, storm_core::engine::space::Orbit::Reference(_))));
+    assert!(none.space().notes.iter().any(|n| n.contains("Pas de fichier d'orbites")));
+    assert!(!none.space().passes.is_empty());
+}
+
+/// Lot diffusion 2: a save holds the orbit of each satellite, so resuming it does not depend on
+/// the orbit file: the image restored is the one saved (public elements included) and runs on
+/// bit for bit, while a fresh load without the file would fly other orbits.
+#[test]
+fn saves_carry_the_orbits_without_the_orbit_file() {
+    let b = base();
+    let opts = LoadOptions { space: true, geopolitics: true };
+    let mut e = load_with(DUSK, &b, opts).unwrap().engine;
+    run(&mut e, 6000);
+    let bytes = e.snapshot().to_bytes();
+    let mut r = Engine::from_snapshot(&Snapshot::from_bytes(&bytes).unwrap()).unwrap();
+    assert_eq!(r.space(), e.space());
+    assert!(r.space().sats.iter().any(|s| matches!(s.orbit, storm_core::engine::space::Orbit::Tle { .. })));
+    run(&mut e, 30_000);
+    run(&mut r, 30_000);
+    assert_eq!(e.fingerprint(), r.fingerprint());
+    let mut none = storm_scenario::file::load_with_orbits(DUSK, &b, opts, None, None).unwrap().engine;
+    run(&mut none, 36_000);
+    assert_ne!(none.fingerprint(), e.fingerprint());
 }

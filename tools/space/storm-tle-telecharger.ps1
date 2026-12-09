@@ -9,6 +9,10 @@
     catnr = [43866, 47305]            NORAD catalogue numbers (one request each)
   and asks CelesTrak's public GP service (https://celestrak.org) for the elements in the
   three-line TLE format. Rocket bodies and debris (R/B, DEB) are left out.
+  Every kind present is asked (group, names and catnr together), each satellite kept once by its
+  catalogue number. Developer tool: it feeds storm-dbs orbits\<date>\ (storm-tools dbs-orbits);
+  players download their orbits from the application (Options > Space), which asks the same
+  queries.
   A satellite without public elements (KH-11) has an empty [tle] block: its orbit is built later
   from its perigee, apogee and inclination (lot P11.2).
 
@@ -92,29 +96,26 @@ foreach ($f in Get-ChildItem -Path $dir -Filter "*.toml" | Sort-Object Name) {
   $key = $f.BaseName
   $t = Read-Tle $f.FullName
   $sets = New-Object System.Collections.Generic.List[object]
-  if ($t.group) {
-    Log "$key : group $($t.group)"
-    $got = Get-Gp ("GROUP=" + [uri]::EscapeDataString($t.group))
-    foreach ($g in $got) { $sets.Add($g) }
-    $manifest += "$key;GROUP=$($t.group);$($got.Count)"
-  } elseif ($t.names.Count -gt 0) {
-    foreach ($n in $t.names) {
-      Log "$key : name $n"
-      $got = Get-Gp ("NAME=" + [uri]::EscapeDataString($n))
-      foreach ($g in $got) { $sets.Add($g) }
-      $manifest += "$key;NAME=$n;$($got.Count)"
-    }
-  } elseif ($t.catnr.Count -gt 0) {
-    foreach ($n in $t.catnr) {
-      Log "$key : NORAD $n"
-      $got = Get-Gp ("CATNR=" + $n)
-      foreach ($g in $got) { $sets.Add($g) }
-      $manifest += "$key;CATNR=$n;$($got.Count)"
-    }
-  } else {
+  # Every kind of query present is asked (group, then each name, then each number), as the
+  # application's downloader does; a satellite returned twice is kept once (catalogue number).
+  $seen = @{}
+  $queries = @()
+  if ($t.group) { $queries += ,@("group $($t.group)", ("GROUP=" + [uri]::EscapeDataString($t.group)), "GROUP=$($t.group)") }
+  foreach ($n in $t.names) { $queries += ,@("name $n", ("NAME=" + [uri]::EscapeDataString($n)), "NAME=$n") }
+  foreach ($n in $t.catnr) { $queries += ,@("NORAD $n", ("CATNR=" + $n), "CATNR=$n") }
+  if ($queries.Count -eq 0) {
     Log "$key : no public elements (orbit built from its perigee, apogee and inclination)"
     $manifest += "$key;-;0"
     continue
+  }
+  foreach ($q in $queries) {
+    Log "$key : $($q[0])"
+    $got = Get-Gp $q[1]
+    foreach ($g in $got) {
+      $num = $g.L1.Substring(2, 5)
+      if (-not $seen.ContainsKey($num)) { $seen[$num] = $true; $sets.Add($g) }
+    }
+    $manifest += "$key;$($q[2]);$($got.Count)"
   }
   $body = New-Object System.Collections.Generic.List[string]
   foreach ($s in $sets) {

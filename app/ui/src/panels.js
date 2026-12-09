@@ -1189,7 +1189,7 @@ function SatsTab() {
         <td style=${`color:${col(s)}`}>${s.name}${s.public ? '' : html` <small title=${t('space.classified_tip')}>◆</small>`}</td><td>${s.system_name}<br/><small>${t(`space.cat.${s.category}`)}</small></td>
         <td>${s.side === 0 || s.side === 1 ? side(s.side) : '—'}</td><td class="num">${n0(s.alt / 1000)} km</td>
         <td>${p ? (p.aos <= v.now ? (p.open ? t('space.always') : t('space.now_until', spHm(p.los))) : `${spHm(p.aos)} (${spIn(p.aos - v.now)})`) : '—'}</td><td class="num">${p ? `${Math.round(p.max_elev)}°` : ''}</td></tr>`; })}</tbody></table>
-    <div class="foot"><a onClick=${() => setOpen(!open)}>${t('space.notes', v.elements_date)}</a>${open ? html`<ul>${v.notes.map((n) => html`<li>${n}</li>`)}</ul>` : ''}</div></div>`;
+    <div class="foot"><a onClick=${() => setOpen(!open)}>${v.elements_date ? t('space.notes', v.elements_date) : t('space.notes_ref')}</a>${open ? html`<ul>${v.notes.map((n) => html`<li>${n}</li>`)}</ul>` : ''}</div></div>`;
 }
 
 // ---- Briefing and debriefing (lot P9.8, screens S-03 and S-05) ----------------------------------
@@ -1581,6 +1581,7 @@ function Options() {
     ${row('opt.geopolitics', seg('realism.geopolitics', 'on', [['on', 'opt.on'], ['off', 'opt.off']]), t('opt.geopolitics_note'))}
     ${row('opt.intel_delay', seg('realism.intel_delay', 'priority', [['priority', 'opt.intel_delay_priority'], ['none', 'opt.intel_delay_none']]), t('opt.intel_delay_note'))}
     <p class="note">${t('opt.realism_note')} ${realism}</p>
+    <${OptOrbits} />
     <div class="lab sect">${t('opt.display')}</div>
     ${row('opt.ranges', seg('rangekinds', 'both', [['both', 'opt.ranges_both'], ['weapons', 'opt.ranges_weapons'], ['sensors', 'opt.ranges_sensors']]))}
     ${row('opt.compact', seg('compact', '0', [['1', 'opt.on'], ['0', 'opt.off']], (v) => { document.body.dataset.compact = v === '1' ? '1' : ''; }))}
@@ -1615,6 +1616,35 @@ function Options() {
     <div class="keys">${OPT_KEYS.map((id) => html`<div class="krow"><span>${t(`menu.${id.replace(/:/g, '.')}`)}</span>
       <button class=${grab === id ? 'grab' : ''} onClick=${() => setGrab(id)}>${grab === id ? t('opt.keys_press') : (KEYS.label(keys[id]) || t('opt.keys_none'))}</button></div>`)}</div>
   </div></div>`;
+}
+
+/** Lot diffusion 2: the « Space » section of the options: the orbit file in use (CelesTrak of a
+ *  date, or STORM's reference orbits) and the button that downloads the orbits again, with its
+ *  progress and result. The two-hour rule of CelesTrak is checked by the application. */
+function OptOrbits() {
+  const [info, setInfo] = useState(null);
+  const [msg, setMsg] = useState({ text: '', bad: false });
+  const [busy, setBusy] = useState(false);
+  const load = () => invoke('orbits_info').then((i) => { setInfo(i); setBusy(i.busy); }).catch((e) => report('orbits_info', e));
+  useEffect(() => {
+    load();
+    const subs = [
+      tauri.event.listen('orbits_progress', (e) => { setBusy(true); setMsg({ text: ORBITS_TEXT.progress(e.payload), bad: false }); }),
+      tauri.event.listen('orbits_done', (e) => { setBusy(false); setMsg({ text: ORBITS_TEXT.done(e.payload), bad: !e.payload.ok }); load(); }),
+    ];
+    return () => subs.forEach((p) => p.then((u) => u()).catch(() => {}));
+  }, []);
+  const update = () => {
+    setBusy(true); setMsg({ text: '', bad: false });
+    invoke('orbits_download').catch((e) => { setBusy(false); setMsg({ text: ORBITS_TEXT.refused(e), bad: true }); });
+  };
+  if (!info) return null;
+  return html`<div class="lab sect">${t('opt.space_sect')}</div>
+    <div class="orow"><span class="ol">${t('opt.orbits')}</span><span class="oc">
+      <b>${ORBITS_TEXT.state(info)}</b>
+      <button class="mini" disabled=${busy} onClick=${update}>${t('opt.orbits_update')}</button>
+      ${msg.text ? html`<small class=${msg.bad ? 'warn' : ''}>${msg.text}</small>` : null}</span></div>
+    <p class="note">${t('opt.orbits_note', info.dir)}</p>`;
 }
 
 /** Lot D2: the « Folders » section of the options: geographic data folder and log folder, each
