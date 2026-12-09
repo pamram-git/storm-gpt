@@ -7,6 +7,7 @@ Ce chapitre montre où trouver tout cela dans l'interface. Il ne décrit pas le 
 | Où regarder | Ce que vous y trouvez | Section |
 |---|---|---|
 | Options › Réalisme › **Espace (satellites)** | la mise en marche de l'espace | 14.1 |
+| Options › **Espace** › **Orbites des satellites** | le téléchargement des orbites publiques | 14.1.1 |
 | Couche **Espace (satellites)** | les satellites, leurs traces au sol, la carte en globe | 14.2 |
 | Couche **Brouillage (GNSS et satellites)** | les zones de brouillage, la précision de navigation de votre camp | 14.5 |
 | Fenêtre **Espace (satellites)**, onglet **Satellites** | la liste, la frise des passages, le contre-espace | 14.3, 14.6 |
@@ -19,6 +20,20 @@ Ce chapitre montre où trouver tout cela dans l'interface. Il ne décrit pas le 
 Les fonctions spatiales se règlent dans **Options › Réalisme › Espace (satellites)** : « oui » par défaut. Comme tous les réglages de réalisme, celui-ci est fixé au lancement d'une simulation et enregistré avec elle ; le changer en cours de simulation ne vaut que pour la suivante (section 17.2). Le réglage voisin, **Délai des produits spatiaux**, décide si un produit de renseignement arrive après un délai qui dépend de sa priorité ou dès la prise de vue.
 
 Un scénario peut aussi exclure l'espace, quel que soit votre réglage (volume 4, section 11.2). Quand l'espace n'est pas calculé, la fenêtre Espace affiche « L'espace est désactivé pour cette simulation (Options › Réalisme › Espace). », et le même message s'affiche une fois quand vous allumez la couche Espace.
+
+### 14.1.1 Les orbites des satellites
+
+Les orbites publiques des satellites ne sont pas fournies avec STORM : vous les téléchargez depuis CelesTrak, le catalogue public tenu par T. S. Kelso. Elles font correspondre les passages des satellites à la réalité à la date du scénario.
+
+- **Au premier lancement**, si aucune orbite n'a encore été téléchargée, STORM vous le propose dans la fenêtre **Orbites des satellites** : **Télécharger** les récupère tout de suite (environ 50 Ko, quelques dizaines de secondes) ; **Plus tard** ferme la fenêtre, qui ne s'affiche plus.
+- **Ensuite**, à tout moment, ouvrez **Options › Espace** : la ligne **Orbites des satellites** indique « CelesTrak du JJ/MM/AAAA » ou « orbites de référence STORM (aucun fichier téléchargé) », et le bouton **Mettre à jour les orbites** lance un nouveau téléchargement. L'avancement, puis le résultat, s'affichent sous le bouton ; un système dont aucune orbite n'a été reçue y est nommé et vole sur son orbite de référence.
+- **Sans orbites téléchargées**, STORM fonctionne entièrement hors connexion : chaque satellite vole sur l'**orbite de référence** de son système (périgée, apogée, inclinaison et plans donnés par la base). Ses passages ont une fréquence réaliste, mais leurs heures ne sont pas réelles.
+
+Les orbites téléchargées valent pour les scénarios que vous chargez ensuite. Une simulation déjà en cours garde les siennes, et une sauvegarde contient toujours les orbites de ses satellites : la reprendre ne demande aucun téléchargement et donne les mêmes passages.
+
+:::attention
+CelesTrak demande de ne pas télécharger les mêmes données plus d'une fois toutes les deux heures. STORM respecte cette règle : un nouveau téléchargement moins de deux heures après le précédent est refusé, avec le nombre de minutes à attendre.
+:::
 
 Pour rappel des règles en vigueur, ouvrez **Aide › Espace et satellites…**, ou le bouton **?** de la fenêtre Espace : l'aide intégrée s'ouvre à la page consacrée à l'espace.
 
@@ -105,7 +120,7 @@ La liste reprend les satellites affichés, triés par prochain passage. Ses colo
 | Prochain passage | « en permanence » pour un satellite toujours visible, « en cours jusqu'à HH:MM » pendant un passage, sinon l'heure du prochain passage et le temps qui reste |
 | Élév. max. | l'élévation maximale de ce passage |
 
-En bas, le lien **Éléments orbitaux du … · notes** déplie les notes sur l'origine des orbites.
+En bas, le lien **Éléments orbitaux du … · notes** déplie les notes sur l'origine des orbites. Quand le scénario a été chargé sans orbites téléchargées, il s'intitule **Orbites de référence STORM · notes** (section 14.1.1).
 
 :::attention
 Les heures de la fenêtre Espace, de la fiche d'un satellite et des produits de renseignement sont toujours données en temps universel (UTC), même si vous avez choisi l'heure locale dans les Options.

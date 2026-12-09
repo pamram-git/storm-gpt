@@ -1310,6 +1310,8 @@ async function startSim(map) {
   startPlans(map);
   refreshDamage();
   LOADER.after(() => HOME.start());
+  // Lot diffusion 2: the orbit question comes over the home screen, once.
+  LOADER.after(() => ORBIT_ASK.start());
   // Map legend, shown by default (P, 30/11/2026).
   LOADER.after(() => { if (typeof LEGEND !== 'undefined') LEGEND.start(); });
   // A selection made in a panel window (order of battle, table view, "To do") may ask to centre.
@@ -4936,6 +4938,44 @@ async function showLogPath() {
   el.style.display = 'block';
   el.querySelector('.close').onclick = () => { el.style.display = 'none'; };
 }
+
+// ---- Satellite orbits (lot diffusion 2): question at the first start without an orbit file ------
+// The executable holds no CelesTrak data. Without a downloaded file every satellite flies its
+// reference orbit; the player is asked once (Download / Later), and can download later from
+// Options › Space. The download runs in the application (orbits_download), with progress events.
+const ORBIT_ASK = {
+  async start() {
+    if (!tauri) return;
+    let info = null;
+    try { info = await tauri.core.invoke('orbits_info'); } catch (e) { report('orbits_info', e); return; }
+    if (info && info.prompt) this.show();
+  },
+  show() {
+    let el = document.getElementById('orbitask');
+    if (!el) { el = document.createElement('div'); el.id = 'orbitask'; document.body.appendChild(el); }
+    el.innerHTML = `<div class="oa-box" role="dialog" aria-modal="true" aria-labelledby="oa-t">
+      <h3 id="oa-t">${esc(t('orb.title'))}</h3><p>${esc(t('orb.text'))}</p>
+      <div class="oa-msg" aria-live="polite"></div>
+      <div class="oa-btns"><button class="oa-later">${esc(t('orb.later'))}</button><button class="oa-go primary">${esc(t('orb.download'))}</button><button class="oa-close primary" hidden>${esc(t('save.close'))}</button></div></div>`;
+    el.hidden = false;
+    const msg = el.querySelector('.oa-msg'), go = el.querySelector('.oa-go'), later = el.querySelector('.oa-later'), close = el.querySelector('.oa-close');
+    const unlisten = [];
+    const end = () => { el.hidden = true; el.innerHTML = ''; unlisten.forEach((u) => u()); };
+    const say = (text, bad) => { msg.textContent = text; msg.className = bad ? 'oa-msg bad' : 'oa-msg'; };
+    const finished = () => { go.hidden = true; later.hidden = true; close.hidden = false; close.focus(); };
+    later.onclick = () => { tauri.core.invoke('orbits_prompted').catch((e) => report('orbits_prompted', e)); end(); };
+    close.onclick = end;
+    go.onclick = async () => {
+      go.disabled = true; later.disabled = true;
+      tauri.core.invoke('orbits_prompted').catch((e) => report('orbits_prompted', e));
+      unlisten.push(await tauri.event.listen('orbits_progress', (e) => say(ORBITS_TEXT.progress(e.payload))));
+      unlisten.push(await tauri.event.listen('orbits_done', (e) => { say(ORBITS_TEXT.done(e.payload), !e.payload.ok); finished(); }));
+      try { await tauri.core.invoke('orbits_download'); } catch (e) { say(ORBITS_TEXT.refused(e), true); finished(); }
+    };
+    el.onkeydown = (e) => { e.stopPropagation(); if (e.key === 'Escape' && !go.disabled) later.onclick(); };
+    setTimeout(() => go.focus(), 30);
+  },
+};
 
 // ---- Ares access (P, 21/11/2026): a restricted-access screen, the code asked once per run -------
 const ARES_CODE = 'PA543';

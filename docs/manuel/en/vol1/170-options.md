@@ -24,15 +24,16 @@ Whichever command is chosen, the window opens in full: the sections follow one a
 
 ### 17.1.2 Its layout
 
-The window comprises seven sections, always in this order:
+The window comprises eight sections, always in this order:
 
 1. **Realism (next simulation)**;
-2. **Display**;
-3. **Automatic stops**;
-4. **End of the simulation**;
-5. **Units and time**;
-6. **Folders**;
-7. **Keyboard shortcuts**.
+2. **Space**;
+3. **Display**;
+4. **Automatic stops**;
+5. **End of the simulation**;
+6. **Units and time**;
+7. **Folders**;
+8. **Keyboard shortcuts**.
 
 Each setting occupies one line: its label on the left, its choices on the right, in the form of a row of buttons of which the lit one indicates the value in force. A click on another button changes the value; there is no “Apply” or “OK” button. Under some settings, a small note recalls what each choice does.
 
@@ -41,6 +42,7 @@ Each setting occupies one line: its label on the left, its choices on the right,
 | Section | Takes effect |
 |---|---|
 | Realism | when the **next** simulation starts |
+| Space (satellite orbits) | when the **next** scenario is loaded |
 | Display | immediately |
 | Automatic stops | immediately |
 | End of the simulation | when the **next** simulation starts |
@@ -80,6 +82,10 @@ To find out the state of the open simulation, read the sentence that concludes t
 :::conseil
 For a first simulation, keep the default settings. If you want to concentrate on the interface first, set the networks to “off”: your orders then apply without delay, and you do not have to worry about your units' links.
 :::
+
+### 17.2.1 Space: satellite orbits
+
+The **Space** section shows the orbits the satellites of the next scenario loaded will take: “CelesTrak of YYYY-MM-DD” when public orbits have been downloaded, otherwise “STORM reference orbits (no file downloaded)”. The **Update orbits** button downloads the day's orbits from CelesTrak; progress then the result show under it. A running simulation and your saves keep their own orbits. Details are in chapter 14 (section 14.1.1).
 
 ## 17.3 Display
 

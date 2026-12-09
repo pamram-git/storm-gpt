@@ -468,3 +468,15 @@ body[data-theme=jour] #packs{background:rgba(200,203,207,.55)}
 #home .hm-seed{display:flex;flex-direction:column;gap:2px;margin:6px 0 10px}
 #home .hm-seed input{width:180px;margin-left:6px}
 #home .hm-seed small{color:var(--t2)}
+/* Lot diffusion 2: start-up question on the satellite orbits (download from CelesTrak or later). */
+#orbitask{position:fixed;inset:0;z-index:35;display:flex;align-items:center;justify-content:center;background:rgba(6,6,6,.55)}
+#orbitask[hidden]{display:none}
+#orbitask .oa-box{width:min(520px,92vw);background:var(--panel);color:var(--t2);border:1px solid var(--line2);box-shadow:0 12px 36px rgba(0,0,0,.5);padding:16px 20px 14px}
+#orbitask h3{margin:0 0 8px;font-size:17px;font-weight:500;color:var(--t0)}
+#orbitask p{margin:0 0 12px;font-size:13px;line-height:1.5}
+#orbitask .oa-msg{min-height:18px;font-size:12px;color:var(--t4)}
+#orbitask .oa-msg.bad{color:#ff5b45}
+#orbitask .oa-btns{display:flex;justify-content:flex-end;gap:8px;margin-top:10px}
+#orbitask button{background:var(--raised);color:var(--t1);border:1px solid var(--edge);border-radius:2px;padding:5px 14px;cursor:pointer;font:inherit}
+#orbitask button.primary{border-color:var(--t2);color:var(--t0)}
+#orbitask button[hidden]{display:none}

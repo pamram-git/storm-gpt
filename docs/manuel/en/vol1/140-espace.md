@@ -7,6 +7,7 @@ This chapter shows where to find all this in the interface. It does not describe
 | Where to look | What you find there | Section |
 |---|---|---|
 | Options › Realism › **Space (satellites)** | switching space on | 14.1 |
+| Options › **Space** › **Satellite orbits** | downloading the public orbits | 14.1.1 |
 | **Space (satellites)** layer | satellites, their ground tracks, the globe map | 14.2 |
 | **Jamming (GNSS and satellites)** layer | jamming areas, your side's navigation accuracy | 14.5 |
 | **Space (satellites)** window, **Satellites** tab | the list, the pass timeline, counter-space | 14.3, 14.6 |
@@ -19,6 +20,20 @@ This chapter shows where to find all this in the interface. It does not describe
 Space functions are set in **Options › Realism › Space (satellites)**: “yes” by default. Like all realism settings, this one is fixed when a simulation starts and saved with it; changing it during a simulation applies only to the next one (section 17.2). The neighbouring setting, **Delay of space products**, decides whether an intelligence product arrives after a delay that depends on its priority or as soon as the shot is taken.
 
 A scenario can also exclude space, whatever your setting (volume 4, section 11.2). When space is not calculated, the Space window displays “Space is off for this simulation (Options › Realism › Space).”, and the same message is displayed once when you switch on the Space layer.
+
+### 14.1.1 Satellite orbits
+
+The public orbits of the satellites are not supplied with STORM: you download them from CelesTrak, the public catalogue maintained by T. S. Kelso. They make satellite passes match reality on the scenario date.
+
+- **At first start**, if no orbits have been downloaded yet, STORM offers it in the **Satellite orbits** window: **Download** fetches them at once (about 50 KB, a few tens of seconds); **Later** closes the window, which does not show again.
+- **Afterwards**, at any time, open **Options › Space**: the **Satellite orbits** line reads “CelesTrak of YYYY-MM-DD” or “STORM reference orbits (no file downloaded)”, and the **Update orbits** button starts a new download. Progress, then the result, show under the button; a system for which no orbit was received is named there and flies its reference orbit.
+- **Without downloaded orbits**, STORM works entirely offline: each satellite flies the **reference orbit** of its system (perigee, apogee, inclination and planes given by the database). Its passes have a realistic frequency, but their times are not real.
+
+Downloaded orbits apply to the scenarios you load afterwards. A simulation already running keeps its own, and a save always contains the orbits of its satellites: resuming it needs no download and gives the same passes.
+
+:::attention
+CelesTrak asks not to download the same data more than once every two hours. STORM follows this rule: a new download less than two hours after the previous one is refused, with the number of minutes to wait.
+:::
 
 For a reminder of the rules in force, open **Help › Space and satellites…**, or the **?** button of the Space window: the built-in help opens at the page devoted to space.
 
@@ -105,7 +120,7 @@ The list shows the displayed satellites, sorted by next pass. Its columns:
 | Next pass | “permanently” for a satellite that is always visible, “under way until HH:MM” during a pass, otherwise the time of the next pass and the time remaining |
 | Max elev. | the maximum elevation of this pass |
 
-At the bottom, the **Orbital elements of … · notes** link expands the notes on the origin of the orbits.
+At the bottom, the **Orbital elements of … · notes** link expands the notes on the origin of the orbits. When the scenario was loaded without downloaded orbits, it reads **STORM reference orbits · notes** (section 14.1.1).
 
 :::attention
 Times in the Space window, in a satellite's card and in intelligence products are always given in Universal Time (UTC), even if you have chosen local time in the Options.

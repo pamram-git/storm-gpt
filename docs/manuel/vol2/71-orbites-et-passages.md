@@ -6,8 +6,10 @@ Tout ce que fait un satellite dépend d'une seule question : où est-il, et le v
 
 Chaque satellite vole sur l'une de deux sortes d'orbites :
 
-- **éléments orbitaux publics** : les éléments publiés par le catalogue public (CelesTrak), à la date indiquée dans la fenêtre Espace (« Éléments orbitaux du … ») ; la position est calculée par le modèle de propagation de référence employé pour ces éléments (SGP4) ;
-- **orbite de référence** : pour les satellites militaires dont les éléments ne sont pas publiés, la base donne le périgée, l'apogée, l'inclinaison et le nombre de plans du système ; STORM répartit les satellites régulièrement dans ces plans. Leur position est plausible, pas réelle.
+- **éléments orbitaux publics** : les éléments publiés par le catalogue public (CelesTrak), que vous avez téléchargés, à la date indiquée dans la fenêtre Espace (« Éléments orbitaux du … ») ; la position est calculée par le modèle de propagation de référence employé pour ces éléments (SGP4) ;
+- **orbite de référence** : pour les satellites militaires dont les éléments ne sont pas publiés, et pour tous les satellites tant qu'aucune orbite publique n'a été téléchargée, la base donne le périgée, l'apogée, l'inclinaison et le nombre de plans du système ; STORM répartit les satellites régulièrement dans ces plans. Leur position est plausible, pas réelle.
+
+**D'où viennent les éléments publics.** STORM ne les fournit pas : vous les téléchargez depuis CelesTrak (T. S. Kelso), soit quand STORM vous le propose au premier lancement, soit plus tard avec **Options › Espace › Mettre à jour les orbites** (volume 1, section 14.1.1). Le téléchargement est léger (environ 50 Ko) et ne peut pas être répété moins de deux heures après le précédent, à la demande de CelesTrak. Sans orbites téléchargées, STORM fonctionne hors connexion et tous les satellites volent sur leur orbite de référence ; la fenêtre Espace affiche alors « Orbites de référence STORM » au lieu de la date des éléments. Les orbites téléchargées valent pour les scénarios chargés ensuite ; une sauvegarde garde toujours les orbites de ses satellites, si bien qu'une partie reprise ou rejouée voit les mêmes passages, quelles que soient les orbites téléchargées depuis.
 
 La position d'un satellite est une fonction pure de l'heure : rien n'est intégré pas à pas, et deux simulations lancées sur le même scénario voient les satellites exactement aux mêmes endroits.
 
@@ -17,7 +19,7 @@ La position d'un satellite est une fonction pure de l'heure : rien n'est intégr
 **Valeurs** : écart de 30 jours au-delà duquel le freinage est ignoré (hypothèse STORM) ; ellipsoïde terrestre WGS-84 pour les altitudes et les élévations.
 **Réglage** : automatique. L'auteur du scénario choisit les systèmes de chaque camp.
 **IA** : sans objet.
-**Journal** : aucun ; la fenêtre Espace affiche la date des éléments et des notes sur les orbites de référence.
+**Journal** : aucun ; la fenêtre Espace affiche la date des éléments (ou « Orbites de référence STORM ») et des notes sur les orbites de référence.
 **Limites** : pas de manœuvre, pas de maintien à poste. Une orbite de référence ne reproduit pas l'orbite réelle du satellite : ses heures de passage sont fictives, même si leur fréquence est réaliste.
 :::
 
