@@ -638,7 +638,11 @@ pub enum Outcome {
 /// lethal radius (m): the interceptor must strike the target's body, whose half-size with the small
 /// fragment ring of the lethality enhancer is taken at 3 m; its attitude control motors (180 small
 /// thrusters on the PAC-3) answer the target's last manoeuvres twice as fast (time constant halved,
-/// a quarter of the manoeuvre error). Simulation hypotheses (H), to be sourced.
+/// a quarter of the manoeuvre error). Simulation hypotheses (H). Point 3.7 (09/12/2026), kept:
+/// the homing error and the lethal radius of hit-to-kill interceptors are not published; 0.7 m
+/// one sigma against 3 m of lethal radius gives a direct hit on a target that does not manoeuvre
+/// in nearly every shot, which is what « hit-to-kill » claims, and the misses come from the
+/// target's manoeuvre (`HTK_DIVERT`).
 pub const HTK_NOISE: f64 = 0.7;
 pub const HTK_LETHAL: f64 = 3.0;
 pub const HTK_DIVERT: f64 = 0.25;

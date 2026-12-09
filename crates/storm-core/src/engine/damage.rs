@@ -28,7 +28,10 @@
 //!
 //! Simulation hypotheses (H), to be sourced: the slice volumes, the coefficients of systems, fires,
 //! leaks, bulkheads, the keel and the buoyancy reserve; calibrated on the HMS Sheffield (one
-//! Exocet: out of combat) and the Moskva (two Neptune: sunk), ±15 %.
+//! Exocet: out of combat) and the Moskva (two Neptune: sunk), ±15 %. Point 3.8 (09/12/2026): slice
+//! volumes, reserve, keel, damage control without power and burning checked against naval
+//! architecture criteria and four further cases (Stark, Samuel B. Roberts, General Belgrano,
+//! Eilat), kept.
 //!
 //! Vehicles and installations only lose damage points (destroyed when they are gone, slowed past
 //! half; armour per face comes in P6).
@@ -68,17 +71,45 @@ pub enum SysState {
 /// Slices of a ship (lot M10): fore, centre, machinery, aft.
 pub const SLICES: usize = 4;
 pub const ZONES: usize = 2 * SLICES;
-/// Share of the hull volume and of the staying power in each slice (H).
+/// Share of the hull volume and of the staying power in each slice (H). Point 3.8 (09/12/2026),
+/// kept: each slice is 20 to 30 % of the length, about the extent of damage a warship is built to
+/// survive (15 % of the waterline length, 21 m at least in the United Kingdom, three compartments
+/// in practice; E. Boulougouris, S. Winnie, A. Papanikolaou, « Advanced damage stability
+/// assessment for surface combatants », Ocean Engineering, 2016, University of Strathclyde; US Navy
+/// damage control training, « Flooding 15 % LBP » for ships over 300 ft): one slice holed and
+/// flooded leaves the ship afloat, as the design criteria require.
 pub const VOLUME: [f64; SLICES] = [0.20, 0.30, 0.30, 0.20];
 /// Share of the hull's volume flooded (lower zones 80 %, upper 20 %) at which it sinks; with a
-/// broken keel (H).
+/// broken keel (H). Point 3.8 (09/12/2026), kept: a frigate built to the 15 % criterion fails its
+/// reserve buoyancy criterion (margin line) in several cases at a damage of 24 % of its length
+/// (Boulougouris et al., 2016), i.e. about 0.2 of the volume here (one slice and a half of lower
+/// zones). Failing the criterion is not sinking (the margin line lies 3 in below the bulkhead
+/// deck, the hull above it still floats), hence a reserve of 0.5, two slices and more flooded:
+/// the Moskva (calibration) and the General Belgrano, torpedoed twice and sunk, reach it (test
+/// `compartment_damage_checked_on_further_documented_cases`, which also lists the gaps of the
+/// Stark, the Samuel B. Roberts and the Eilat, left to P).
 pub const RESERVE: f64 = 0.5;
 pub const RESERVE_KEEL: f64 = 0.3;
 /// Share of the staying power that a burst under the keel must reach to break the girder (H).
+/// Point 3.8 (09/12/2026), kept: the 250 lb (113 kg) of TNT of the mine that broke the keel of
+/// the USS Samuel B. Roberts (4 100 t; USNI News, B. Peniston, 22/05/2015) are about a third of
+/// her staying power by Beall's law (335 kg): a quarter breaks it. She was saved after five hours
+/// of damage control, where the engine sinks her every time (the break floods three slices at
+/// once): a gap of the flooding after a break, not of this threshold (registry).
 pub const KEEL_BREAK: f64 = 0.25;
-/// Damage control without power: share of its effect (H).
+/// Damage control without power: share of its effect (H). Point 3.8 (09/12/2026), kept: without
+/// power the fire main and the electric pumps stop (General Belgrano: « the electrical power
+/// failure » kept the water from being pumped out); the HMS Sheffield, her fire main breached,
+/// fought her fire with portable pumps and buckets for almost four hours (Wikipedia, both
+/// ships): about half the effect.
 pub const NO_POWER_DC: f64 = 0.5;
 /// Damage points a fire burns, per second, as a share of the staying power per unit of intensity (H).
+/// Point 3.8 (09/12/2026), kept: a zone fully ablaze for an hour burns 1.8 times the staying power
+/// of the ship (0.05 %/s): an uncontrolled fire ends a ship within hours (HMS Sheffield abandoned
+/// after almost four hours of fire fighting, the Moskva lost within the day), a fire fought down in
+/// minutes costs a few per cent; calibrated with the other coefficients on the Sheffield. The
+/// Stark (one Exocet burst, fire, saved) is sunk within 24 h in 0.65 of the draws: fires without
+/// power may burn too much (registry).
 pub const BURN: f64 = 0.0005;
 
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
