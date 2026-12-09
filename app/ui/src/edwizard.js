@@ -5,17 +5,51 @@
 // apart from panels.js so that a future dedicated scenario builder (decision of P, 01/12/2026)
 // can reuse it. Needs html, useState, useEffect, t, fmtNum from the page and edoob.js.
 
-/** Theatres offered by the assistant: centre (degrees), zoom of the map, a weather default. */
+/** Theatres offered by the assistant: centre (degrees), zoom of the map, visibility (km). */
 const ED_THEATRES = [
-  { k: 'baltic', lat: 55.5, lon: 19.5, zoom: 6, wx: { wind_from: 250, wind_kt: 12, cloud_cover: 0.5, visibility_km: 20, temperature_c: 12 } },
-  { k: 'suwalki', lat: 54.2, lon: 22.8, zoom: 7.5, wx: { wind_from: 270, wind_kt: 8, cloud_cover: 0.4, visibility_km: 25, temperature_c: 14 } },
-  { k: 'finland', lat: 59.8, lon: 26.0, zoom: 7, wx: { wind_from: 230, wind_kt: 10, cloud_cover: 0.6, visibility_km: 18, temperature_c: 8 } },
-  { k: 'blacksea', lat: 44.6, lon: 33.5, zoom: 6.5, wx: { wind_from: 200, wind_kt: 10, cloud_cover: 0.3, visibility_km: 25, temperature_c: 20 } },
-  { k: 'northsea', lat: 56.5, lon: 3.5, zoom: 6, wx: { wind_from: 240, wind_kt: 18, cloud_cover: 0.7, visibility_km: 15, temperature_c: 10 } },
-  { k: 'giuk', lat: 63.5, lon: -14.0, zoom: 5, wx: { wind_from: 220, wind_kt: 22, cloud_cover: 0.8, visibility_km: 12, temperature_c: 6 } },
-  { k: 'barents', lat: 70.5, lon: 33.0, zoom: 5.5, wx: { wind_from: 300, wind_kt: 15, cloud_cover: 0.7, visibility_km: 15, temperature_c: -2 } },
-  { k: 'medeast', lat: 35.0, lon: 27.5, zoom: 6, wx: { wind_from: 320, wind_kt: 10, cloud_cover: 0.2, visibility_km: 30, temperature_c: 24 } },
+  { k: 'baltic', lat: 55.5, lon: 19.5, zoom: 6, vis: 20 },
+  { k: 'suwalki', lat: 54.2, lon: 22.8, zoom: 7.5, vis: 25 },
+  { k: 'finland', lat: 59.8, lon: 26.0, zoom: 7, vis: 18 },
+  { k: 'blacksea', lat: 44.6, lon: 33.5, zoom: 6.5, vis: 25 },
+  { k: 'northsea', lat: 56.5, lon: 3.5, zoom: 6, vis: 15 },
+  { k: 'giuk', lat: 63.5, lon: -14.0, zoom: 5, vis: 12 },
+  { k: 'barents', lat: 70.5, lon: 33.0, zoom: 5.5, vis: 15 },
+  { k: 'medeast', lat: 35.0, lon: 27.5, zoom: 6, vis: 30 },
 ];
+
+/** Registry 15.10: climatological normals of each theatre, month by month (January first), for
+ *  the weather of a new scenario at its start date: mean temperature `t` (°C), mean wind speed
+ *  at 10 m `w` (kt), prevailing direction the wind blows from `d` (degrees, to the nearest
+ *  cardinal point; 225 and 315 where two directions share the month) and cloud cover `c` (0–1).
+ *  The sea state follows from the wind in the engine (`naval::sea_state`); the visibility stays the
+ *  theatre's indicative value.
+ *  Source: Weather Spark, "Average Weather … Year Round" pages (consulted 09/12/2026), period
+ *  1980–2016: temperatures from the stations (mean of the average daily high and low), wind and
+ *  clouds from NASA's MERRA-2 reanalysis. Places: Klaipėda (baltic; stations Palanga, Khrabrovo),
+ *  Suwałki (suwalki; Kaunas, Khrabrovo), Helsinki (finland; Helsinki-Malmi, Tallinn), Sevastopol
+ *  (blacksea; Simferopol), Helgoland (northsea; Cuxhaven-Nordholz, Westerland/Sylt…), Höfn
+ *  (giuk; Akurnes — the wind there is northerly all year, off the land, a coastal effect),
+ *  Vardø (barents; Vardø-Svartnes), Karpathos (medeast; Karpathos airport). Conversions: °F to
+ *  °C, mph to kt; cloud cover = 0.25 + 0.6 × the share of time the sky is overcast or mostly
+ *  cloudy (the page's figure), taking about 0.85 cover for those hours and 0.25 for the others
+ *  (approximation H). */
+const ED_CLIMATE = {
+  baltic: { t: [-1.7, -1.7, 1.1, 5.8, 11.1, 14.2, 17.2, 16.9, 13.1, 8.3, 3.6, 0.3], w: [14, 13, 11, 10, 9, 9, 9, 9, 11, 12, 13, 13], d: [270, 270, 270, 270, 270, 270, 270, 270, 270, 270, 180, 270], c: [0.66, 0.64, 0.62, 0.59, 0.54, 0.52, 0.5, 0.52, 0.54, 0.59, 0.65, 0.66] },
+  suwalki: { t: [-4.2, -3.3, 0.8, 6.9, 12.5, 15.3, 17.5, 16.4, 11.9, 6.7, 1.4, -2.5], w: [9, 9, 8, 7, 7, 7, 6, 6, 7, 8, 8, 9], d: [270, 270, 270, 270, 0, 270, 270, 270, 270, 270, 180, 270], c: [0.7, 0.68, 0.63, 0.59, 0.56, 0.54, 0.52, 0.53, 0.56, 0.63, 0.7, 0.71] },
+  finland: { t: [-4.4, -5.0, -1.7, 3.9, 9.4, 13.9, 16.9, 15.3, 10.8, 5.8, 1.1, -2.2], w: [9, 8, 8, 7, 6, 6, 6, 7, 8, 9, 10, 10], d: [270, 180, 180, 270, 270, 270, 270, 270, 270, 270, 180, 270], c: [0.69, 0.68, 0.65, 0.61, 0.54, 0.53, 0.51, 0.53, 0.56, 0.62, 0.67, 0.68] },
+  blacksea: { t: [1.7, 1.9, 5.3, 10.6, 15.8, 20.0, 22.8, 22.2, 17.8, 12.8, 7.2, 3.3], w: [11, 11, 10, 9, 7, 8, 8, 8, 9, 10, 11, 11], d: [0, 0, 0, 90, 90, 0, 0, 0, 0, 90, 90, 0], c: [0.62, 0.6, 0.59, 0.54, 0.48, 0.41, 0.32, 0.33, 0.42, 0.51, 0.58, 0.62] },
+  northsea: { t: [3.6, 3.1, 4.7, 7.5, 11.4, 14.2, 16.7, 16.9, 14.7, 11.4, 7.5, 5.0], w: [17, 16, 14, 12, 11, 12, 12, 12, 14, 16, 16, 17], d: [270, 270, 270, 270, 270, 270, 270, 270, 270, 270, 180, 270], c: [0.66, 0.65, 0.63, 0.57, 0.55, 0.54, 0.53, 0.54, 0.57, 0.61, 0.65, 0.66] },
+  giuk: { t: [0.8, 1.1, 1.7, 3.6, 6.7, 8.9, 10.6, 10.6, 8.1, 5.0, 2.5, 1.1], w: [17, 17, 16, 14, 12, 10, 9, 10, 13, 14, 15, 16], d: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], c: [0.66, 0.66, 0.65, 0.62, 0.6, 0.6, 0.61, 0.62, 0.63, 0.64, 0.65, 0.66] },
+  barents: { t: [-4.7, -5.0, -3.9, -1.1, 2.8, 6.7, 9.7, 9.4, 6.7, 2.5, -1.4, -3.3], w: [16, 16, 15, 13, 11, 10, 9, 9, 11, 14, 15, 15], d: [180, 180, 180, 225, 90, 90, 90, 180, 180, 270, 270, 270], c: [0.75, 0.74, 0.72, 0.69, 0.65, 0.63, 0.63, 0.64, 0.65, 0.71, 0.72, 0.74] },
+  medeast: { t: [13.1, 13.1, 14.2, 16.7, 20.0, 23.6, 25.6, 25.8, 24.2, 21.1, 17.5, 14.4], w: [13, 14, 13, 11, 10, 12, 14, 14, 12, 11, 12, 13], d: [0, 0, 0, 270, 270, 270, 270, 270, 315, 0, 0, 0], c: [0.45, 0.44, 0.42, 0.42, 0.38, 0.29, 0.25, 0.26, 0.29, 0.39, 0.45, 0.46] },
+};
+
+/** Weather default of a theatre for the month of `date` ("YYYY-MM-DD"; January without a date). */
+function edTheatreWeather(th, date) {
+  const m = Math.min(11, Math.max(0, (Number(String(date || '').slice(5, 7)) || 1) - 1));
+  const c = ED_CLIMATE[th.k] || ED_CLIMATE.baltic;
+  return { wind_from: c.d[m], wind_kt: c.w[m], cloud_cover: c.c[m], visibility_km: th.vis, temperature_c: c.t[m] };
+}
 
 /** Objectives the assistant proposes, around the centre of the theatre. */
 const ED_OBJ_PRESETS = ['hold_blue', 'take_red', 'deny_air', 'destroy_sea', 'endure_blue'];
@@ -25,7 +59,7 @@ function edWizardBuild(w) {
   const th = ED_THEATRES.find((x) => x.k === w.theatre) || ED_THEATRES[0];
   const data = {
     scenario: { name: w.name || t('ed.new'), description: w.description || '', start: `${w.date}T${w.time}:00Z`, seed: w.seed },
-    weather: { ...th.wx },
+    weather: edTheatreWeather(th, w.date),
   };
   const ai = [];
   for (const [side, who] of [['blue', w.blue], ['red', w.red]]) {
