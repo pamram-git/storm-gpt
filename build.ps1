@@ -12,7 +12,9 @@
                                              (photos and credits next to the executables) and
                                              storm-tools dbs-orbits (orbit file of the checks,
                                              target\release\orbits-dev.tle, set as STORM_ORBITS)
-    6. prints the version of what was built
+    6. storm-tools third-party-notices: THIRD-PARTY-NOTICES.txt, LICENSE.txt and CREDITS.md next to
+       the executables (About box; installed by the installer)
+    7. prints the version of what was built
   Options:
     -Check    : also runs the reference bench, the demo and the thirteen built-in scenarios (5 min), one with space on,
                 and compares their fingerprints with the container's
@@ -355,6 +357,13 @@ try {
     Run (Join-Path $bin 'storm-tools.exe') @('dbs-orbits', $dbs, '2026-11-28', $orbits)
   } else { Write-Host "Pas de dossier orbits\2026-11-28 dans $dbs : contrôles espace sans éléments publics" -ForegroundColor Yellow }
 
+  # Lot diffusion 3: licence texts beside the executables (About box) and in the installer: STORM's
+  # licence, the credits and the third-party notices regenerated from cargo metadata and node_modules.
+  Step 'Licences des composants tiers (storm-tools third-party-notices)'
+  Run (Join-Path $bin 'storm-tools.exe') @('third-party-notices', $Root, (Join-Path $bin 'THIRD-PARTY-NOTICES.txt'))
+  Copy-Item (Join-Path $Root 'LICENSE') (Join-Path $bin 'LICENSE.txt') -Force
+  Copy-Item (Join-Path $Root 'CREDITS.md') (Join-Path $bin 'CREDITS.md') -Force
+
   $version = (& (Join-Path $bin 'storm.exe') version)
   Step "Version construite : $version"
 
@@ -526,6 +535,9 @@ try {
       Write-Host "  $exe"
     }
     if (Test-Path (Join-Path $bin 'images')) { Copy-Item (Join-Path $bin 'images') $dest -Recurse -Force; Write-Host '  images\' }
+    foreach ($f in 'LICENSE.txt', 'CREDITS.md', 'THIRD-PARTY-NOTICES.txt') {
+      if (Test-Path (Join-Path $bin $f)) { Copy-Item (Join-Path $bin $f) $dest -Force; Write-Host "  $f" }
+    }
     if ($setup) {
       Copy-Item $setup.FullName $dest -Force; Write-Host "  $($setup.Name)"
       $sig = "$($setup.FullName).sig"

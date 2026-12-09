@@ -10,9 +10,21 @@ totale ou partielle, est interdite sans l'accord écrit de l'auteur.
 
 Les données géographiques, bibliothèques logicielles, polices et photos de
 tiers restent sous leur propre licence ; elles sont listées dans
-`CREDITS.md` et dans l'écran « À propos de STORM ».
+`CREDITS.md`, dans `THIRD-PARTY-NOTICES.txt` et dans l'écran « À propos de
+STORM ».
 
-All rights reserved. No licence is granted to copy, distribute, modify or
-reuse this software, its scenarios or its data, in whole or in part, without
-the author's written permission. Third-party components remain under their
-own licences (see CREDITS.md).
+--- English ---
+
+STORM — Simulation of Theater Operations, Realistic & Multidomains
+Developed and Published by StormEngine.
+Author: totobimbo.
+Copyright © 2026 StormEngine. All rights reserved.
+
+The software (engine, tools, interface), the scenarios, the built-in equipment
+database and the documentation are the property of their author. No licence
+is granted: any reproduction, distribution, modification or reuse, in whole
+or in part, is prohibited without the author's written permission.
+
+Third-party geographic data, software libraries, fonts and photos remain
+under their own licences; they are listed in `CREDITS.md`, in
+`THIRD-PARTY-NOTICES.txt` and in the "About STORM" screen.
