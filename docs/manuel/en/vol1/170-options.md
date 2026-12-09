@@ -24,14 +24,15 @@ Whichever command is chosen, the window opens in full: the sections follow one a
 
 ### 17.1.2 Its layout
 
-The window comprises six sections, always in this order:
+The window comprises seven sections, always in this order:
 
 1. **Realism (next simulation)**;
 2. **Display**;
 3. **Automatic stops**;
 4. **End of the simulation**;
 5. **Units and time**;
-6. **Keyboard shortcuts**.
+6. **Folders**;
+7. **Keyboard shortcuts**.
 
 Each setting occupies one line: its label on the left, its choices on the right, in the form of a row of buttons of which the lit one indicates the value in force. A click on another button changes the value; there is no “Apply” or “OK” button. Under some settings, a small note recalls what each choice does.
 
@@ -44,6 +45,7 @@ Each setting occupies one line: its label on the left, its choices on the right,
 | Automatic stops | immediately |
 | End of the simulation | when the **next** simulation starts |
 | Units and time | immediately, in all windows |
+| Folders | at the **next start** of STORM |
 | Keyboard shortcuts | immediately; the menus display your keys at once |
 
 Settings that take effect immediately also apply to windows that are already open: for example, you see the unit card change units of measure while you click.
@@ -202,6 +204,8 @@ The **Reset** button, on the title line of the section, erases your changes and 
 ## 17.7 Geographic data
 
 The **Options › Geographic data…** command opens a separate window, in which you install or remove the data packs of each theatre. It is described in chapter 1 (section 1.3.3).
+
+The **Folders** section tells where STORM reads its geographic data and writes its diagnostic logs: for each, type a folder or click **Choose…**, then restart STORM; the line says whether geographic data are found there, and **Default** goes back to the original folder (`geo` next to the application, or `Documents\STORM\geo`; `Documents\STORM\journaux`).
 
 ## 17.8 Where the options are kept
 

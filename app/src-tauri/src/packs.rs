@@ -3,7 +3,7 @@
 //! installer or in a known folder. A pack is a zip archive (`tools/geo/storm-geo-pack.ps1 -Split
 //! -Zip`) whose files all sit under `geo/`, with its manifest `geo/packs/<id>.json` (name, date,
 //! size, list of files). Packs are unzipped into the `geo` folder next to the executable, which
-//! the application then prefers to `D:\STORM-geo`; a file shared by two packs is the same file.
+//! the application then prefers to the developer's folder (see `paths`); a file shared by two packs is the same file.
 //! Removing a pack deletes only the files that no other installed pack lists.
 
 use serde::{Deserialize, Serialize};
@@ -51,8 +51,10 @@ pub struct PacksView {
     available: Vec<Archive>,
     /// Folder the packs are installed into (`geo` next to the executable).
     target: String,
-    /// Folder the application reads now (may be the development folder D:\STORM-geo).
+    /// Folder the application reads now (may be another folder: STORM_GEO, options, developer's).
     root: String,
+    /// The folder read now holds at least one theatre.
+    root_found: bool,
     /// The folders searched for archives.
     searched: Vec<String>,
 }
@@ -62,7 +64,7 @@ fn target_dir() -> PathBuf {
 }
 
 /// Folders where archives are looked for: next to the executable (and its `packs` folder),
-/// Downloads, Desktop, the build output of storm-geo-pack.ps1, and the folders given by the
+/// Downloads, Desktop, the developer's build output of storm-geo-pack.ps1, and the folders given by the
 /// player (installer page or "Other folder…").
 fn search_dirs(extra: &[String]) -> Vec<PathBuf> {
     let mut v = Vec::new();
@@ -74,7 +76,8 @@ fn search_dirs(extra: &[String]) -> Vec<PathBuf> {
         v.push(home.join("Downloads"));
         v.push(home.join("Desktop"));
     }
-    v.push(PathBuf::from(r"C:\STORM-build\geo-pack"));
+    // The developer's build output of storm-geo-pack.ps1 (untracked `.storm\paths.toml`).
+    v.extend(crate::paths::pack_dir());
     v.extend(extra.iter().map(PathBuf::from));
     let mut seen = BTreeSet::new();
     v.into_iter().filter(|p| p.is_dir() && seen.insert(p.clone())).collect()
@@ -150,6 +153,7 @@ pub fn geo_packs(folder: Option<String>) -> PacksView {
         available,
         target: target_dir().display().to_string(),
         root: crate::geo::root().display().to_string(),
+        root_found: !crate::geo::theatres(&crate::geo::root()).is_empty(),
         searched: dirs.iter().map(|d| d.display().to_string()).collect(),
     }
 }
@@ -224,7 +228,7 @@ pub fn geo_pack_install(app: AppHandle, paths: Vec<String>) -> Result<(), String
 }
 
 /// Removes an installed pack: the files it lists that no other installed pack lists, then its
-/// manifest. The development folder D:\STORM-geo is never touched.
+/// manifest. A folder other than the `geo` folder next to the executable is never touched.
 #[tauri::command]
 pub fn geo_pack_remove(id: String) -> Result<u64, String> {
     let all = installed();

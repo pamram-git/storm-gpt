@@ -113,6 +113,7 @@ const PACKS = {
       <div class="pk-main">
         <h2>${esc(t('pk.title'))}</h2>
         <p class="pk-intro">${esc(t('pk.intro'))}</p>
+        ${v.root_found === false ? `<p class="pk-intro pk-nodata">${esc(t('pk.no_data', v.root))}</p>` : ''}
         ${this.mapSvg(packs)}
         <div class="pk-legend"><i class="installed"></i>${esc(t('pk.st.installed'))}<i class="available"></i>${esc(t('pk.st.available'))}<i class="missing"></i>${esc(t('pk.st.missing'))}<i class="th"></i>${esc(t('pk.legend_theatre'))}</div>
       </div>

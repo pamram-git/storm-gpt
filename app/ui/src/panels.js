@@ -1547,6 +1547,9 @@ function Options() {
   const [cur, setCur] = useState(null);
   const [grab, setGrab] = useState(null);
   useEffect(() => { invoke('sim_realism').then(setCur).catch(() => {}); }, []);
+  // Lot D2: geographic data and log folders (saved by the application, applied at the next start).
+  const [paths, setPaths] = useState(null);
+  useEffect(() => { invoke('paths_info').then(setPaths).catch((e) => report('paths_info', e)); }, []);
   useEffect(() => {
     if (!grab) return undefined;
     const f = (e) => {
@@ -1605,12 +1608,39 @@ function Options() {
     ${row('opt.units_sys', seg('units', 'mixed', [['mixed', 'opt.units_mixed'], ['metric', 'opt.units_metric'], ['nautical', 'opt.units_nautical'], ['imperial', 'opt.units_imperial']]), sample)}
     ${row('opt.time', seg('time', 'zulu', [['zulu', 'opt.time_zulu'], ['local', 'opt.time_local']]), t('opt.time_note'))}
     ${row('opt.lang', html`<span class="seg">${[['fr', 'Français'], ['en', 'English']].map(([l, lab]) => html`<button class=${I18N.lang === l ? 'on' : ''} onClick=${() => invoke('ui_lang', { lang: l }).catch((e) => report('lang', e))}>${lab}</button>`)}</span>`)}
+    ${paths ? optFolders(paths, setPaths) : null}
     <div class="lab sect">${t('opt.keys')}<button class="mini" onClick=${() => { KEYS.reset(); tauri.event.emitTo('main', 'menu', 'opt:keys_changed').catch(() => {}); redraw(); }}>${t('opt.keys_reset')}</button></div>
     ${row('opt.keyset', html`<span class="seg">${[['wargame', 'opt.keyset_wargame'], ['storm', 'opt.keyset_storm']].map(([k, l]) => html`<button class=${KEYS.set_name === k ? 'on' : ''} onClick=${() => { KEYS.use(k); tauri.event.emitTo('main', 'menu', 'opt:keys_changed').catch(() => {}); redraw(); }}>${t(l)}</button>`)}</span>`, t('opt.keyset_note'))}
     <p class="note">${t('opt.keys_note')}</p>
     <div class="keys">${OPT_KEYS.map((id) => html`<div class="krow"><span>${t(`menu.${id.replace(/:/g, '.')}`)}</span>
       <button class=${grab === id ? 'grab' : ''} onClick=${() => setGrab(id)}>${grab === id ? t('opt.keys_press') : (KEYS.label(keys[id]) || t('opt.keys_none'))}</button></div>`)}</div>
   </div></div>`;
+}
+
+/** Lot D2: the « Folders » section of the options: geographic data folder and log folder, each
+ *  typed or chosen with the system's folder picker; empty goes back to the default. Saved in
+ *  Documents/STORM/options.toml and applied at the next start; an environment variable
+ *  (STORM_GEO, STORM_LOGS) still wins. */
+function optFolders(paths, setPaths) {
+  const set = (kind, path) => invoke('paths_set', { kind, path }).then(setPaths).catch((e) => report('paths_set', e));
+  const pick = (kind, f) => invoke('paths_pick', { start: f.chosen || f.next || null })
+    .then((p) => { if (p) set(kind, p); }).catch((e) => report('paths_pick', e));
+  const one = (kind, label, f) => {
+    const state = kind === 'geo' ? t(f.found ? 'opt.geo_found' : 'opt.geo_missing', f.next) : t('opt.logs_next', f.next);
+    const notes = [state];
+    if (f.env) notes.push(t('opt.folder_env', f.env));
+    else if (f.next !== f.current) notes.push(t('opt.folder_restart', f.current));
+    return html`<div class="orow"><span class="ol">${t(label)}</span><span class="oc">
+      <input class="ofolder" type="text" value=${f.chosen} placeholder=${f.default} spellcheck="false"
+        onChange=${(e) => set(kind, e.target.value)} />
+      <button class="mini" onClick=${() => pick(kind, f)}>${t('opt.folder_pick')}</button>
+      <button class="mini" disabled=${!f.chosen} onClick=${() => set(kind, '')}>${t('opt.folder_default')}</button>
+      ${notes.map((n) => html`<small class=${kind === 'geo' && !f.found && n === state ? 'warn' : ''}>${n}</small>`)}</span></div>`;
+  };
+  return html`<div class="lab sect">${t('opt.folders')}</div>
+    ${one('geo', 'opt.geo_dir', paths.geo)}
+    ${one('logs', 'opt.log_dir', paths.logs)}
+    <p class="note">${t('opt.folders_note', paths.file)}</p>`;
 }
 
 // ---- Scenario editor (lot P9.10, screen S-06) ---------------------------------------------------
