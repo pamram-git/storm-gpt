@@ -209,7 +209,7 @@ The trigger and each condition have the same form: a `type` key and the keys of 
 
 - The zone is written as everywhere else: a circle `{ lat, lon, radius_km }` or a polygon `{ polygon = [[lat, lon], …] }` of three points or more (6.2.3). The trigger looks at the units' positions every second: a unit already in the zone at the start fires it at the first second.
 - The domains are those of the objectives: `air`, `surface`, `subsurface` (`sous-marin`), `land` (`terre`).
-- `outcome` is `achieved` (`atteint`), `failed` (`echoue`) or `decided` (`tranche`, the default: either one). The objective is judged as during the game (10.4): a "take", "destroy" or "endure" objective is decided when achieved, a "protect" objective when lost; "hold" and "deny" are only decided at the end. If both sides have an objective of the same name, `side` says which.
+- `outcome` is `achieved` (`atteint`), `failed` (`echoue`) or `decided` (`tranche`, the default: either one). The objective is judged as during the simulation (10.4): a "take", "destroy" or "endure" objective is decided when achieved, a "protect" objective when lost; a "hold" or "deny" objective counts as achieved once held for one hour without a break, the same rule as for the missions attached to an objective and the end on decided objectives. If both sides have an objective of the same name, `side` says which.
 - A unit held as a reinforcement is not lost while it has not entered the simulation.
 
 ### 9.5.2 The actions
@@ -223,7 +223,7 @@ The actions of an event run in the order of the table: message, cancellations, a
 - **Rules of engagement**: the side takes the level given, and its units lose the rules of their own (a unit's `roe`, the player's orders); the other side does not change.
 - **End**: the simulation ends on the victory of the side given, or on a draw; an end already reached is not replaced.
 
-Events are evaluated once per simulated second, in the order of the file: an event that fires can make the next one true in the same second. Their state (events already fired, reinforcements still held) is saved with the game.
+Events are evaluated once per simulated second, in the order of the file: an event that fires can make the next one true in the same second. Their state (events already fired, reinforcements still held) is kept in the save.
 
 ### 9.5.3 Example
 
@@ -296,6 +296,6 @@ Besides scenario events (9.5), many sequences can be written without geopolitics
 | changing weather | `[[weather.zone.step]]`, `[[weather.front.step]]` steps | 11.1.3 |
 | an objective that only counts later | objective phases | 10.3 |
 | an end on a result | `[end]`: decided objectives, score margin, losses, calm | 10.4 |
-| reinforcements, a message, missions, rules of engagement or an end on a fact of the game | `[[event]]` | 9.5 |
+| reinforcements, a message, missions, rules of engagement or an end on a fact of the simulation | `[[event]]` | 9.5 |
 
 Only political gauges, escalation and countries changing side require geopolitics.

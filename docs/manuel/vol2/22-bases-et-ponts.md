@@ -22,7 +22,7 @@ Chaque aéronef a une **base de rattachement** : une base aérienne fixée par l
 :::
 
 :::attention
-Un avion de votre camp qui n'a ni mission ni patrouille redécolle quand même à la fin de sa remise en œuvre, puis tourne en attente au-dessus de sa base jusqu'à son bingo, et ainsi de suite. Vous n'avez pas d'ordre « rester au sol » : pour garder un avion disponible sans le faire voler, affectez-le à une mission en attente de déclenchement (2.3.5), ou à une patrouille continue dont il formera la réserve (2.6.2).
+Un avion de votre camp qui n'a ni mission ni patrouille redécolle quand même à la fin de sa remise en œuvre, puis tourne en attente au-dessus de sa base jusqu'à son bingo, et ainsi de suite. Vous n'avez pas d'ordre « rester au sol » : pour garder un avion disponible sans le faire voler, affectez-le à une mission en attente de déclenchement (2.3.5), ou à une patrouille continue dont il formera la réserve (2.6.3).
 :::
 
 ### 2.2.2 Pistes, réservoirs et déroutement

@@ -30,7 +30,7 @@ Sous le titre, quatre boutons choisissent l'onglet affiché :
 Une ligne au bas de la fenêtre rappelle ce que montre le débriefing : « Le débriefing montre la vérité de l'arbitre, les deux camps compris : pertes, objectifs et décisions de l'IA. » Cette règle connaît une exception, l'onglet **Pertes et munitions**, qui montre votre propre vision des coups portés à l'ennemi (16.3).
 
 :::attention
-En cours de simulation et hors mode Ares, le débriefing ne montre que ce que sait votre camp : vos objectifs, votre score, vos unités, la chronologie telle que votre camp la voit. Le score et les objectifs de l'adversaire, ses unités, le verdict provisoire, les scores politiques et l'onglet « Intentions de l'IA » restent cachés (« Révélé à la fin de la simulation (ou en mode Arès). ») ; le pied de la fenêtre le rappelle : « Simulation en cours : le débriefing ne montre que ce que sait ton camp […]. Les intentions de l'IA et la vérité sur l'adversaire sont révélées à la fin. » À la fin de la simulation, ou en mode Ares, il montre toute la vérité de l'arbitre comme décrit ci-dessous.
+En cours de simulation et hors mode Ares, le débriefing ne montre que ce que sait votre camp : vos objectifs, votre score, vos unités, la chronologie telle que votre camp la voit. Le score et les objectifs de l'adversaire, ses unités, le verdict provisoire, les scores politiques et l'onglet « Intentions de l'IA » restent cachés (« Révélé à la fin de la simulation (ou en mode Ares). ») ; le pied de la fenêtre le rappelle : « Simulation en cours : le débriefing ne montre que ce que sait ton camp […]. Les intentions de l'IA et la vérité sur l'adversaire sont révélées à la fin. » À la fin de la simulation, ou en mode Ares, il montre toute la vérité de l'arbitre comme décrit ci-dessous.
 :::
 
 ## 16.2 L'onglet « Résultat »
@@ -181,7 +181,7 @@ De gauche à droite :
 | vitesse | temps simulé par seconde réelle, de ×1 (temps réel) à ×10 min/s ; les boutons **+** et **−** de la barre du temps la changent aussi |
 | curseur de temps | position de la lecture entre le début et la fin du rejeu ; faites-le glisser pour sauter à un instant |
 | heure | heure simulée affichée, suivie de l'heure de fin du rejeu |
-| regard | **Arès (vérité)**, **Vue du camp bleu** ou **Vue du camp rouge** |
+| regard | **Ares (vérité)**, **Vue du camp bleu** ou **Vue du camp rouge** |
 | **✕** | ferme le rejeu et rend la carte à la simulation |
 
 Pendant le rejeu, la barre du temps du haut de l'écran affiche « rejeu » et la vitesse choisie à la place de la compression.
@@ -190,7 +190,7 @@ Un saut en arrière est presque immédiat. Un saut loin en avant demande de reca
 
 ### 16.7.2 Les regards
 
-- **Arès (vérité)** montre toutes les unités des deux camps et toutes les munitions, comme le mode Arès (chapitre 10).
+- **Ares (vérité)** montre toutes les unités des deux camps et toutes les munitions, comme le mode Ares (chapitre 10).
 - **Vue du camp bleu** et **Vue du camp rouge** montrent ce que ce camp voyait à cet instant : ses propres unités, ses contacts tels que ses capteurs les tenaient, ses munitions et celles qu'il détectait.
 
 Comparer la vue de l'adversaire à la vérité est la meilleure façon de savoir quand vous avez été détecté, et ce que l'adversaire ignorait.
@@ -203,6 +203,18 @@ Le rejeu s'arrête à l'instant où il a été ouvert. Pour revoir la suite d'un
 
 ## 16.8 La graine de la simulation
 
-Tout ce qui relève du hasard dans STORM (détections, coups au but, pannes…) dépend d'un nombre, la **graine** de la simulation. Avec la même graine et les mêmes ordres, une simulation se déroule exactement de la même façon.
+Tout ce qui relève du hasard dans STORM dépend d'un nombre, la **graine** de la simulation. Le moteur n'a pas d'autre source de hasard : chaque tirage au sort (une détection, un coup au but et ses effets, une réaction de l'IA, la dispersion d'une mine, l'efficacité d'un brouillage…) est calculé à partir de cette graine.
 
-La graine figure dans le briefing et dans la barre d'outils du débriefing (« Graine : … »), et l'info-bulle de la barre de rejeu la rappelle. Pour rejouer une partie avec la même graine, ou au contraire tenter sa chance avec une autre, saisissez-la dans le champ **Graine** de la fiche du scénario, à l'écran d'accueil, avant de cliquer sur le bouton de lancement. Le champ accepte un nombre décimal, ou hexadécimal précédé de `0x`. Laissé vide, il garde la graine prévue par le scénario, indiquée en grisé dans le champ.
+**Même graine, même simulation.** Avec la même graine, le même scénario, la même base de matériels, les mêmes options de réalisme et les mêmes ordres donnés aux mêmes instants, la simulation se déroule exactement de la même façon, à chaque fois et sur tout ordinateur.
+
+**Autre graine, autre déroulement.** Avec une autre graine, les tirages au sort changent : un radar détecte un peu plus tôt ou plus tard, un missile atteint ou manque sa cible, l'IA choisit une autre réaction. Ces écarts s'additionnent, et le déroulement comme le résultat divergent.
+
+Le nombre lui-même n'a aucun sens : il n'y a ni bonne ni mauvaise graine, seulement des suites de tirages différentes.
+
+**À quoi elle sert :**
+
+- rejouer un scénario autrement, en changeant de graine, pour voir ce que donnent d'autres tirages ;
+- reproduire une simulation à l'identique, pour comprendre ce qui s'est passé ou pour signaler un défaut (indiquez alors la graine, le scénario et la version de STORM) ;
+- éprouver un plan : un plan qui ne réussit qu'avec une graine dépend de la chance. Dans l'éditeur, **Tester 10 min** joue le début du scénario avec plusieurs graines (volume 4, 2.14).
+
+**Où la lire, où la saisir.** La graine figure dans le briefing et dans la barre d'outils du débriefing (« Graine : … »), et l'info-bulle de la barre de rejeu la rappelle. Pour en choisir une, saisissez-la dans le champ **Graine** de la fiche du scénario, à l'écran d'accueil, avant de cliquer sur le bouton de lancement. Le champ accepte un nombre décimal, ou hexadécimal précédé de `0x`. Laissé vide, il garde la graine prévue par le scénario, indiquée en grisé dans le champ. En mode sans affichage, l'option `--seed <n>` du programme `storm` (sous-commandes `scenario`, `run`, `demo` et `bench`) remplace de même la graine prévue.

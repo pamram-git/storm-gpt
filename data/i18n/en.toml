@@ -2821,7 +2821,7 @@
 "ck.obj_negative" = "Objective {0}: the value cannot be negative."
 "ck.phase_zero" = "Objective {0}: phases start at 1."
 "ed.sections" = "Advanced sections (TOML text)"
-"ed.sections_note" = "What the editor does not show as fields is set here, section by section, in the scenario file format (manual, volume 2). « Apply » replaces the whole section; an empty text removes it. The live checks verify the result. A section marked • is present in the scenario."
+"ed.sections_note" = "What the editor does not show as fields is set here, section by section, in the scenario file format (manual, volume 4). « Apply » replaces the whole section; an empty text removes it. The live checks verify the result. A section marked • is present in the scenario."
 "ed.sections_apply" = "Apply"
 "ed.sections_revert" = "Discard changes"
 "ed.sec_battery" = "Air-defence batteries [[battery]]"

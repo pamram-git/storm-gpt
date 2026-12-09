@@ -186,7 +186,7 @@ Quelques clés ont deux orthographes ; le chargeur lit les deux, sans jamais cha
 
 **L'heure de début** s'écrit `AAAA-MM-JJTHH:MM:SSZ`, en temps universel : `start = "2027-09-15T05:00:00Z"`. Les secondes sont facultatives (`2027-09-15T05:00Z` est lu), le `Z` final aussi, mais le `T` entre la date et l'heure est obligatoire. Tout le scénario se date à partir de cette heure : délais en minutes, heures sur l'objectif, étapes météo, événements en heures, fin en heures.
 
-**La graine** fixe tous les tirages du moteur : détections, coups au but, dispersion des mines, positions des satellites sans élément orbital public. Deux simulations de même graine, menées avec les mêmes ordres, se déroulent à l'identique ; c'est ce qui permet de comparer deux réglages à graine égale. Les scénarios intégrés prennent souvent la date comme graine (`seed = 20270310`). L'éditeur met 1 quand le champ est vide, l'assistant tire une graine au hasard.
+**La graine** fixe tous les tirages du moteur : détections, coups au but, dispersion des mines, positions des satellites sans élément orbital public. Deux simulations de même graine, menées avec les mêmes ordres, se déroulent à l'identique ; c'est ce qui permet de comparer deux réglages à graine égale. Les scénarios intégrés prennent souvent la date comme graine (`seed = 20270310`). L'éditeur met 1 quand le champ est vide, l'assistant tire une graine au hasard. La clé `seed` n'est qu'une valeur par défaut : le joueur peut la remplacer au lancement (champ **Graine** de l'écran d'accueil) ou en ligne de commande (`storm scenario <base> <scénario> --seed <n>`), et la graine effective s'affiche dans le briefing et le débriefing.
 
 ```toml
 [scenario]

@@ -152,19 +152,19 @@ La fenêtre « À traiter » liste vos unités avariées (« avarie · {0} de d�
 
 ### 3.2.8 Dégâts constatés sur un ennemi
 
-Vous ne voyez jamais l'état réel d'un bâtiment ennemi. La fiche d'un contact identifié affiche un bloc **« Dégâts constatés »** construit seulement à partir de ce que vos propres armes ont produit :
+Vous ne voyez jamais l'état réel d'un bâtiment ennemi. La fiche d'un contact identifié affiche un bloc **« Dégâts constatés »** construit seulement à partir de ce que vos propres armes et vos propres mines ont produit :
 
 | Niveau | Texte | Quand |
 |---|---|---|
-| aucun | « aucun dégât constaté » | aucune de vos munitions ne l'a touché |
-| touché | « touché, effet inconnu » | une de vos munitions l'a atteint |
+| aucun | « aucun dégât constaté » | ni vos munitions ni vos mines ne l'ont touché |
+| touché | « touché, effet inconnu » | une de vos munitions l'a atteint, ou une de vos mines a explosé sous lui |
 | endommagé | « endommagé » | vos coups ont produit un dommage visible ou mis un système hors service |
 | détruit | « détruit » | coulé ou détruit après vos coups |
 
 Les systèmes que vos coups ont touchés sont listés (« touché » ou « détruit »). Une note rappelle : « Ce que votre camp a pu constater des coups de ses propres armes ; l'état réel de l'unité n'est pas connu. » Le « Bilan des pertes » suit la même règle ; seul le débriefing montre la vérité de l'arbitre.
 
 :::attention
-Une mine n'est pas une munition tirée : un navire ennemi endommagé par l'une de vos mines n'apparaît pas dans « Dégâts constatés », sauf s'il avait déjà été touché par vos armes. L'explosion elle-même est en revanche journalisée si vous suiviez ce navire (« Une mine explose sous {0} ({1} m) »).
+Une mine de votre camp qui explose sous un navire ennemi compte comme un coup de vos armes : le navire passe à « touché, effet inconnu », puis à « endommagé » ou « détruit » selon les effets constatés, comme pour une munition. L'explosion est journalisée si vous suiviez ce navire (« Une mine explose sous {0} ({1} m) »).
 :::
 
 ### 3.2.9 Limites

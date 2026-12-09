@@ -97,7 +97,9 @@ impl Engine {
         if o.phase < self.phase(o.side) { return Some(true); }
         // A unit to protect is only judged at the end, unless it is lost.
         if matches!(o.kind, ObjectiveKind::Protect { .. }) { return (self.objective_status(o) == Status::Failed).then_some(false); }
-        self.objective_held(o).then_some(true)
+        // "Tenir" and "interdire" held for `HOLD_S`, the others achieved (decision of P of 08/12/2026:
+        // the same rule as the scenario events and the end on objectives).
+        (self.objective_decided_now(o) == Status::Achieved).then_some(true)
     }
 
     /// Once a second, before the mission links: open missions attached to a decided objective end

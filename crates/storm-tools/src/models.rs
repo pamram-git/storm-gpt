@@ -492,7 +492,9 @@ pub const MODELS: [Model; 68] = [
         doc: "Battery energy of an electric aircraft that publishes none (lot P17, point 24.7; platform field \
               `propulsion` = electric): E = endurance x P(v_l), P(v_l) = m g v_l / (L/D x eta), m the maximum \
               take-off mass, v_l = 0.45 v_max the loiter speed of perf-propeller-v1 (the row the endurance is \
-              flown at), L/D = 10 (hypothesis: small fixed-wing drone at the speed of minimum power), \
+              flown at), L/D = 10 (hypothesis: small fixed-wing drone at the speed of minimum power; 4 for a \
+              multirotor, `category` fpv-drone or multirotor-bomber, point 26.64: equivalent ratio weight x speed / \
+              power of rotors carrying the weight in forward flight, hypothesis), \
               eta = 0.7 (propeller, as perf-propeller-v1) x 0.85 (motor and controller, hypothesis); payload and \
               avionics consumption left out (version 1). Refused when the battery it implies, at 250 Wh/kg \
               (lithium-ion cells, hypothesis), would weigh more than half the take-off mass: such an endurance is \
@@ -538,15 +540,23 @@ pub const MODELS: [Model; 68] = [
     },
     Model {
         id: "rcs-sub-surfaced-v1",
-        doc: "Median radar cross-section of a surfaced submarine (lot V0c): Skolnik's ship formula \
-              (rcs-ship-skolnik-v1, RCS = 52 * f^(1/2) * D^(3/2) at 3 GHz) applied to the emerged volume only, \
-              D = submerged - surfaced displacement (the reserve buoyancy, i.e. the hull volume above the \
-              waterline), taken as the above-water part of a ship of that displacement. A surfaced submarine \
-              shows only its sail and a low deck awash; applying the formula to the whole surfaced \
-              displacement treated it as a ship of 7 to 14 kt (10^5 m2 by the beam). Gives a few hundred to \
-              a few thousand m2 (Gotland 0.1 kt: about 100 m2; Astute 0.4 kt: about 700 m2; Kilo or SSBN \
-              1.6 to 1.9 kt: 6 000 to 7 000 m2). Emerged volumes lie below the 2-17 kt fitting domain of \
-              the formula: hypothesis H to be validated by P.",
+        doc: "Median radar cross-section of a surfaced submarine (lot V0c, recalibrated by point 26.62): \
+              Skolnik's ship formula (rcs-ship-skolnik-v1, RCS = 52 * f^(1/2) * D^(3/2) at 3 GHz) applied to the \
+              emerged volume only, D = submerged - surfaced displacement (the reserve buoyancy, i.e. the hull \
+              volume above the waterline), times 0.08 (-11 dB). A surfaced submarine shows only its sail and a \
+              low deck awash; applying the formula to the whole surfaced displacement treated it as a ship of 7 \
+              to 14 kt. The emerged volumes lie below the 2-17 kt fitting domain of the formula, and the formula \
+              alone gave broadside values of 1 440 m2 (Astute) to 14 700 m2 (Vanguard): ten times too much \
+              against the only published measurement found, an airborne one by the Naval Research Laboratory \
+              (May-June 1966, four-frequency radar in P, L, C and X bands, 10-15 degrees elevation) of a \
+              surfaced submarine of 306 x 27.5 ft: median about 23 dBsm (200 m2) at broadside, 10 to 20 dBsm \
+              towards bow and stern (Corriher, Pyron, Wetherington and Abeling, Radar Reflectivity of Sea \
+              Targets, vol. I, Georgia Institute of Technology for the Office of Naval Research, 1967, DTIC \
+              AD0829538, section 3-3). The factor 0.08 makes the broadside value (twice the median, \
+              rcs-aspect-v1) 200 m2 for a reserve buoyancy of 0.59 kt, that of a modernised US fleet submarine \
+              (GUPPY, 1 850 t surfaced, 2 440 t submerged), whose dimensions the measured boat has (hypothesis: \
+              the report does not name it). Gives Gotland about 16 m2, Astute about 115 m2, an SSBN about \
+              1 000 m2 at broadside.",
     },
 ];
 
@@ -639,15 +649,20 @@ fn rcs_ship(t: &Table, field_disp: &'static str) -> Vec<Computed> {
     out
 }
 
+/// Calibration factor of rcs-sub-surfaced-v1 (point 26.62, -11 dB): NRL airborne measurement of
+/// a surfaced submarine, 23 dBsm at broadside (DTIC AD0829538, section 3-3).
+pub const SUB_SURFACED_FACTOR: f64 = 0.08;
+
 /// rcs-sub-surfaced-v1 median cross-section of a surfaced submarine (Skolnik on the emerged volume,
 /// submerged minus surfaced displacement), then its values by aspect (rcs-aspect-v1).
 fn rcs_sub(t: &Table) -> Vec<Computed> {
     let (Some(sub), Some(surf)) = (num(t, "displacement_submerged"), num(t, "displacement_surfaced")) else { return Vec::new() };
     let kt = (sub - surf) / 1.0e6; // kg -> kilotons
     if kt <= 0.0 { return Vec::new(); }
-    let v = round_sig(52.0 * math::sqrt(SHIP_RCS_REF_MHZ) * math::pow(kt, 1.5));
+    let v = round_sig(SUB_SURFACED_FACTOR * 52.0 * math::sqrt(SHIP_RCS_REF_MHZ) * math::pow(kt, 1.5));
     let note = format!("médiane à incidence rasante, à 3 GHz, sous-marin en surface : formule de Skolnik appliquée au volume émergé \
-                        (déplacement en plongée − en surface = {:.0} t) ; varie comme la racine de la fréquence", kt * 1000.0);
+                        (déplacement en plongée − en surface = {:.0} t), × 0,08 (recalage sur la mesure NRL de 1966, DTIC AD0829538 : \
+                        23 dBsm par le travers) ; varie comme la racine de la fréquence", kt * 1000.0);
     let mut out = vec![Computed { text: None, field: "rcs_mean", value: v, unit: "m2", model: MODELS[67].id,
         inputs: vec!["displacement_submerged", "displacement_surfaced"], note }];
     out.extend(rcs_aspects(t, v, "rcs_mean", &SHIP_ASPECT, "SER médiane", false));
@@ -1264,6 +1279,12 @@ pub fn is_electric(t: &Table) -> bool {
 
 /// air-battery-v1 hypotheses: lift-to-drag ratio, propeller and motor efficiencies, cell energy (J/kg).
 pub const AIR_LD: f64 = 10.0;
+/// Equivalent lift-to-drag ratio (weight x speed / power) of a multirotor in forward flight
+/// (point 26.64): its rotors carry the weight, at a figure of merit far below a wing's finesse.
+pub const AIR_LD_MULTIROTOR: f64 = 4.0;
+
+/// Lift-to-drag ratio of air-battery-v1 for this platform: multirotor or fixed wing.
+fn air_ld(t: &Table) -> f64 { if MULTIROTOR_CATEGORIES.contains(&category(t)) { AIR_LD_MULTIROTOR } else { AIR_LD } }
 pub const AIR_ETA_PROP: f64 = 0.7;
 pub const AIR_ETA_MOTOR: f64 = 0.85;
 pub const AIR_CELL_J_PER_KG: f64 = 250.0 * 3600.0;
@@ -1276,13 +1297,14 @@ fn air_battery(t: &Table) -> Option<Computed> {
     let (m, vmax, e) = (num(t, "mass_max")?, num(t, "speed_max")?, num(t, "endurance")?);
     if m <= 0.0 || vmax <= 0.0 || e <= 0.0 { return None; }
     let vl = LOITER_SHARE * vmax;
-    let p = m * storm_core::flight::G * vl / (AIR_LD * AIR_ETA_PROP * AIR_ETA_MOTOR);
+    let ld = air_ld(t);
+    let p = m * storm_core::flight::G * vl / (ld * AIR_ETA_PROP * AIR_ETA_MOTOR);
     let energy = e * p;
     let cells = energy / AIR_CELL_J_PER_KG;
     if cells > 0.5 * m { return None; }
     Some(Computed { text: None, field: "battery_energy", value: round_sig(energy), unit: "J", model: MODELS[63].id, inputs: vec!["mass_max", "speed_max", "endurance"],
-        note: format!("{:.0} Wh : {:.0} W à la vitesse d'attente de {:.0} km/h pendant l'endurance publiée (finesse 10, rendement 0,7 × 0,85), soit {} kg d'éléments à 250 Wh/kg ({:.0} % de la masse au décollage)",
-            energy / 3600.0, p, vl * 3.6, format!("{cells:.1}").replace('.', ","), 100.0 * cells / m) })
+        note: format!("{:.0} Wh : {:.0} W à la vitesse d'attente de {:.0} km/h pendant l'endurance publiée ({}, rendement 0,7 × 0,85), soit {} kg d'éléments à 250 Wh/kg ({:.0} % de la masse au décollage)",
+            energy / 3600.0, p, vl * 3.6, if ld == AIR_LD { "finesse 10" } else { "multirotor, finesse équivalente 4" }, format!("{cells:.1}").replace('.', ","), 100.0 * cells / m) })
 }
 
 /// Electric aircraft whose published endurance a battery cannot give (air-battery-v1 refuses them):
@@ -1290,7 +1312,7 @@ fn air_battery(t: &Table) -> Option<Computed> {
 pub fn air_battery_refused(t: &Table) -> Option<f64> {
     if !is_electric(t) || !open_field(t, "battery_energy") { return None; }
     let (m, vmax, e) = (num(t, "mass_max")?, num(t, "speed_max")?, num(t, "endurance")?);
-    let cells = e * m * storm_core::flight::G * LOITER_SHARE * vmax / (AIR_LD * AIR_ETA_PROP * AIR_ETA_MOTOR) / AIR_CELL_J_PER_KG;
+    let cells = e * m * storm_core::flight::G * LOITER_SHARE * vmax / (air_ld(t) * AIR_ETA_PROP * AIR_ETA_MOTOR) / AIR_CELL_J_PER_KG;
     (cells > 0.5 * m).then_some(cells)
 }
 
@@ -2282,6 +2304,11 @@ mod tests {
         let t: Table = format!("propulsion = \"electric\"\n{}{}{}", q("mass_max", 25.0), q("speed_max", 23.61), q("endurance", 79200.0)).parse().unwrap();
         assert!(air_battery(&t).is_none());
         assert!(air_battery_refused(&t).is_some_and(|kg| kg > 30.0 && kg < 45.0));
+        // A multirotor (point 26.64): equivalent L/D 4, so 2.5 times the energy of a fixed wing:
+        // 15 minutes at 5 kg, 123.6 W x 2.5 x 900 s = 278 kJ.
+        let fpv = format!("{}{}{}", q("mass_max", 5.0), q("speed_max", 33.33), q("endurance", 900.0));
+        let t: Table = format!("category = \"fpv-drone\"\npropulsion = \"electric\"\n{fpv}").parse().unwrap();
+        assert_eq!(air_battery(&t).unwrap().value, 278_000.0);
     }
 
     #[test]
@@ -2452,13 +2479,13 @@ mod tests {
     #[test]
     fn surfaced_submarine_rcs_uses_the_emerged_volume() {
         // Lot V0c (rcs-sub-surfaced-v1): Astute, 7 400 t surfaced, 7 800 t submerged: 0.4 kt emerged,
-        // 52 * sqrt(3000) * 0.4^1.5 = 721 m2 median (the whole surfaced hull gave 57 300 m2).
+        // 52 * sqrt(3000) * 0.4^1.5 = 721 m2, x 0.08 (point 26.62) = 57.6 m2 median.
         let t: Table = "key = \"ssn\"\n[displacement_surfaced]\nvalue = 7400000.0\nunit = \"kg\"\nclass = \"P\"\nsource = \"x\"\n\
                         [displacement_submerged]\nvalue = 7800000.0\nunit = \"kg\"\nclass = \"P\"\nsource = \"x\"\n".parse().unwrap();
         let c = compute_object("platforms/subsurface", &t);
         let v = |f: &str| c.iter().find(|x| x.field == f).map(|x| (x.value, x.model)).unwrap();
-        assert_eq!(v("rcs_mean"), (721.0, "rcs-sub-surfaced-v1"));
-        assert_eq!(v("rcs_side"), (1440.0, "rcs-aspect-v1"));
+        assert_eq!(v("rcs_mean"), (57.6, "rcs-sub-surfaced-v1"));
+        assert_eq!(v("rcs_side"), (115.0, "rcs-aspect-v1"));
         // Without the submerged displacement, no cross-section.
         let t: Table = "key = \"s\"\n[displacement_surfaced]\nvalue = 7400000.0\nunit = \"kg\"\nclass = \"P\"\nsource = \"x\"\n".parse().unwrap();
         assert!(compute_object("platforms/subsurface", &t).iter().all(|x| x.field != "rcs_mean"));

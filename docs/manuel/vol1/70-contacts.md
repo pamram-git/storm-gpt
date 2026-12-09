@@ -159,7 +159,7 @@ Les capteurs, armes et communications de la fiche sont ceux que la base de maté
 
 ### 7.3.4 Les dégâts constatés
 
-Sous le tableau, le bloc **Dégâts constatés** dit ce que votre camp a pu observer des coups de ses propres armes sur ce contact :
+Sous le tableau, le bloc **Dégâts constatés** dit ce que votre camp a pu observer des coups de ses propres armes sur ce contact, munitions et mines :
 
 | Mention | Barre |
 |---|---|
