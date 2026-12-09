@@ -1846,13 +1846,12 @@ pub fn compile(root: &Path) -> Result<(Base, String), String> {
     Ok((base, report))
 }
 
-/// Satellite systems (lot P11.2): `platforms/space/*.toml` with the public elements of the most
-/// recent `orbits/AAAA-MM-JJ/<key>.tle` download.
+/// Satellite systems (lot P11.2): `platforms/space/*.toml` with their reference orbit and, since
+/// base format 26 (lot diffusion 2), their CelesTrak query (`[tle]` block). The public elements
+/// are no longer compiled into the base: the user downloads them (orbit file, `storm_data::orbits`;
+/// for the developer, `storm-tools dbs-orbits` writes it from `orbits/AAAA-MM-JJ/`). Every system
+/// must therefore be able to fly its reference orbit.
 fn satellites(root: &Path) -> Result<(Vec<SatelliteSystem>, Vec<String>), String> {
-    let mut dates: Vec<String> = std::fs::read_dir(root.join("orbits")).map(|rd| rd.filter_map(|e| e.ok())
-        .filter(|e| e.path().is_dir()).map(|e| e.file_name().to_string_lossy().into_owned()).collect()).unwrap_or_default();
-    dates.sort();
-    let date = dates.last().cloned().unwrap_or_default();
     let mut out = Vec::new();
     let mut lines = Vec::new();
     for t in read_folder(root, "platforms/space")? {
@@ -1860,34 +1859,31 @@ fn satellites(root: &Path) -> Result<(Vec<SatelliteSystem>, Vec<String>), String
         let full = format!("dbs:satellite:{key}");
         let num = |f: &str| val(&t, f);
         let text = |f: &str| t.get(f).and_then(|v| v.get("value").and_then(Value::as_str).or_else(|| v.as_str())).unwrap_or("").to_string();
-        let mut elements = Vec::new();
-        if !date.is_empty() {
-            let path = root.join("orbits").join(&date).join(format!("{key}.tle"));
-            if let Ok(txt) = std::fs::read_to_string(&path) {
-                let ls: Vec<&str> = txt.lines().map(str::trim_end).filter(|l| !l.is_empty()).collect();
-                if !ls.len().is_multiple_of(3) { return Err(format!("{}: {} lignes, pas un multiple de 3", path.display(), ls.len())); }
-                for c in ls.chunks(3) {
-                    if !c[1].starts_with("1 ") || !c[2].starts_with("2 ") { return Err(format!("{}: TLE illisible ({})", path.display(), c[0])); }
-                    storm_core::sgp4::Satrec::from_tle(c[1], c[2]).map_err(|e| format!("{}: {} : {}", path.display(), c[0], e.0))?;
-                    elements.push(Tle { name: c[0].trim().to_string(), line1: c[1].to_string(), line2: c[2].to_string() });
-                }
-            }
-        }
+        let tle = t.get("tle");
+        let strings = |f: &str| tle.and_then(|x| x.get(f)).and_then(Value::as_array).map(|a| a.iter().filter_map(Value::as_str).map(str::to_string).collect()).unwrap_or_default();
+        let query = TleQuery {
+            group: tle.and_then(|x| x.get("group")).and_then(Value::as_str).map(str::to_string),
+            names: strings("names"),
+            catnr: tle.and_then(|x| x.get("catnr")).and_then(Value::as_array).map(|a| a.iter().filter_map(Value::as_integer).map(|n| n as u32).collect()).unwrap_or_default(),
+        };
         let sys = SatelliteSystem {
             key: full.clone(), name: s(&t, "name").to_string(), category: s(&t, "category").to_string(), mission: text("mission"),
             nations: t.get("nations").and_then(Value::as_array).map(|a| a.iter().filter_map(Value::as_str).map(str::to_string).collect()).unwrap_or_default(),
-            count: num("count").unwrap_or(elements.len().max(1) as f64).round() as u32,
+            count: num("count").unwrap_or(1.0).round() as u32,
             planes: num("planes").unwrap_or(1.0).round().max(1.0) as u32,
             perigee: num("perigee").unwrap_or(0.0), apogee: num("apogee").or(num("perigee")).unwrap_or(0.0), inclination: num("inclination").unwrap_or(0.0),
-            resolution: num("resolution"), swath: num("swath"), night_resolution: num("night_resolution"), elements, elements_date: date.clone(),
+            resolution: num("resolution"), swath: num("swath"), night_resolution: num("night_resolution"), query,
         };
-        if sys.perigee <= 0.0 && sys.elements.is_empty() { return Err(format!("{full} : ni éléments publics ni périgée")); }
-        if sys.count > sys.elements.len() as u32 && sys.inclination <= 0.0 && !sys.category.contains("early-warning") && !sys.category.contains("milsatcom") {
-            return Err(format!("{full} : orbite de référence sans inclinaison (satellites sans élément public)"));
+        if sys.perigee <= 0.0 { return Err(format!("{full} : pas de périgée (orbite de référence impossible sans fichier d'orbites)")); }
+        if sys.inclination <= 0.0 && !sys.category.contains("early-warning") && !sys.category.contains("milsatcom") {
+            return Err(format!("{full} : orbite de référence sans inclinaison"));
         }
-        let reference = sys.count.saturating_sub(sys.elements.len() as u32);
-        lines.push(format!("- `{full}` : {} élément(s) public(s) ({}){}", sys.elements.len(), if sys.elements.is_empty() { "—".into() } else { date.clone() },
-            if reference > 0 { format!(", {reference} sur orbite de référence") } else { String::new() }));
+        let q = &sys.query;
+        let ask = if let Some(g) = &q.group { format!("GROUP={g}") }
+            else if !q.names.is_empty() { format!("NAME={}", q.names.join(", ")) }
+            else if !q.catnr.is_empty() { format!("CATNR={}", q.catnr.iter().map(u32::to_string).collect::<Vec<_>>().join(", ")) }
+            else { "aucune".into() };
+        lines.push(format!("- `{full}` : {} satellite(s), requête CelesTrak {ask} ; orbite de référence sans fichier d'orbites", sys.count));
         out.push(sys);
     }
     out.sort_by(|a, b| a.key.cmp(&b.key));

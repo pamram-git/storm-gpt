@@ -9,13 +9,16 @@ use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 
 pub mod app6;
+pub mod orbits;
 
 /// Base format version; bumped on every incompatible change of these types. Format 25 (lot M28):
 /// the structures of the imported data model are gone (detailed weapon sheets, mounts, magazines
 /// and loadouts, imported protection, type codes and running gear, all empty in the reconstructed
 /// base); ships carry their published draught, the published places of their sensors and their
-/// helicopter deck (`PlatformPhysics`).
-pub const BASE_FORMAT: u32 = 25;
+/// helicopter deck (`PlatformPhysics`). Format 26 (lot diffusion 2): the satellite systems carry
+/// their CelesTrak query instead of public elements (`SatelliteSystem::query`); the elements come
+/// from an orbit file downloaded by the user (`orbits`).
+pub const BASE_FORMAT: u32 = 26;
 
 /// How much a value can be trusted (study E7 §3).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
@@ -741,8 +744,10 @@ impl Texts {
     }
 }
 
-/// A satellite system (format 20, lot P11.2): reference orbit from the base, public two-line
-/// elements of its satellites when there are some (date of download in `elements_date`).
+/// A satellite system (format 20, lot P11.2): reference orbit from the base and, since format 26
+/// (lot diffusion 2), the CelesTrak query that finds the public two-line elements of its
+/// satellites. The elements themselves are no longer in the base: they come from an orbit file
+/// downloaded by the user (`orbits`), and a satellite without elements flies its reference orbit.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, Default)]
 pub struct SatelliteSystem {
     pub key: String,
@@ -764,8 +769,19 @@ pub struct SatelliteSystem {
     /// Optical satellites with an infrared channel: ground resolution at night (m, format 21,
     /// lot P11.4); none for a daylight-only camera.
     pub night_resolution: Option<f64>,
-    pub elements: Vec<Tle>,
-    pub elements_date: String,
+    /// CelesTrak query of the system's public elements (format 26), from its `[tle]` block.
+    pub query: TleQuery,
+}
+
+/// CelesTrak query of a satellite system (format 26, `[tle]` block of `platforms/space/*.toml`):
+/// a GP group (the whole constellation, e.g. `gps-ops`), else object names (CelesTrak `NAME=`
+/// search: the name contains the text, case ignored, e.g. `CSG-`), else NORAD catalogue numbers.
+/// The downloader asks for the group if any, else each name, else each number.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize, Default)]
+pub struct TleQuery {
+    pub group: Option<String>,
+    pub names: Vec<String>,
+    pub catnr: Vec<u32>,
 }
 
 /// A two-line element set with the name of its satellite.

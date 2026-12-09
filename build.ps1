@@ -9,7 +9,9 @@
     3. npm install (when dependencies change), npm run build   (interface)
     4. cargo build --release -p storm-app    (storm-app.exe, with the fresh interface)
     5. storm-dbs cloned beside storm (first time) or updated, then storm-tools dbs-images
-                                             (photos and credits next to the executables)
+                                             (photos and credits next to the executables) and
+                                             storm-tools dbs-orbits (orbit file of the checks,
+                                             target\release\orbits-dev.tle, set as STORM_ORBITS)
     6. prints the version of what was built
   Options:
     -Check    : also runs the reference bench, the demo and the thirteen built-in scenarios (5 min), one with space on,
@@ -344,6 +346,14 @@ try {
     if (Test-Path $img) { Remove-Item $img -Recurse -Force }
     Run (Join-Path $bin 'storm-tools.exe') @('dbs-images', $dbs, $img)
   } else { Write-Host "Pas de dossier images dans $dbs : photos non exportées" -ForegroundColor Yellow }
+  # Lot diffusion 2: the public orbital elements are no longer in the base nor the executable.
+  # The checks fly the satellites on the 2026-11-28 download kept in storm-dbs (orbit file of
+  # the developer, read by the loader through STORM_ORBITS), as the fingerprints were taken.
+  $orbits = Join-Path $bin 'orbits-dev.tle'
+  if (Test-Path (Join-Path $dbs 'orbits\2026-11-28')) {
+    Step 'Fichier d''orbites de développement (storm-tools dbs-orbits)'
+    Run (Join-Path $bin 'storm-tools.exe') @('dbs-orbits', $dbs, '2026-11-28', $orbits)
+  } else { Write-Host "Pas de dossier orbits\2026-11-28 dans $dbs : contrôles espace sans éléments publics" -ForegroundColor Yellow }
 
   $version = (& (Join-Path $bin 'storm.exe') version)
   Step "Version construite : $version"
@@ -401,6 +411,7 @@ try {
 
   $ok = $true
   if ($Check) {
+    if (Test-Path $orbits) { $env:STORM_ORBITS = $orbits }
     Step 'Banc de référence (storm bench 2000 600)'
     $out = & (Join-Path $bin 'storm.exe') bench 2000 600
     $out | Write-Host
@@ -499,6 +510,7 @@ try {
         Write-Host "Démonstration : empreinte attendue ($DemoHash), continu = reprise = replay" -ForegroundColor Green
       } else { Write-Host "Démonstration : EMPREINTE DIFFÉRENTE (attendue $DemoHash)" -ForegroundColor Red; $ok = $false }
     } else { Write-Host "Base introuvable, démonstration sautée : $Base" -ForegroundColor Yellow }
+    Remove-Item Env:STORM_ORBITS -ErrorAction SilentlyContinue
   }
 
   if ($Archive) {
