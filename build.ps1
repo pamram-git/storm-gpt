@@ -215,6 +215,29 @@ function Step($text) { Write-Host ''; Write-Host "=== $text" -ForegroundColor Cy
 # Lot D2: adds to %USERPROFILE%\.storm\paths.toml each developer's folder that exists and is not there yet
 # (a key already there, possibly edited by hand, is kept). The logs folder counts as existing when its
 # parent (the project folder) does, as the application creates it. Never versioned, never shipped.
+function Set-RemapFlags {
+  # Release builds must not carry the developer's paths (Windows user name, build folder): rustc
+  # writes source paths into the executables (panic messages, file!()). They are rewritten as
+  # neutral prefixes; the simulation never reads them, so the fingerprints do not change.
+  # When several prefixes match, rustc uses the last one: the broadest comes first.
+  $cargoHome = if ($env:CARGO_HOME) { $env:CARGO_HOME } else { Join-Path $env:USERPROFILE '.cargo' }
+  $rustupHome = if ($env:RUSTUP_HOME) { $env:RUSTUP_HOME } else { Join-Path $env:USERPROFILE '.rustup' }
+  $maps = @(
+    "--remap-path-prefix=$($env:USERPROFILE)=/home",
+    "--remap-path-prefix=$rustupHome=/rustup",
+    "--remap-path-prefix=$cargoHome=/cargo",
+    "--remap-path-prefix=$(Split-Path $Root -Parent)=/build",
+    "--remap-path-prefix=$Root=/storm"
+  )
+  # CARGO_ENCODED_RUSTFLAGS (separator 0x1f) keeps paths with spaces whole; flags already set by
+  # the user in RUSTFLAGS are kept in front.
+  $flags = @()
+  if ($env:RUSTFLAGS) { $flags += ($env:RUSTFLAGS -split '\s+' | Where-Object { $_ }) }
+  $flags += $maps
+  $env:CARGO_ENCODED_RUSTFLAGS = $flags -join [char]0x1f
+  Remove-Item Env:RUSTFLAGS -ErrorAction SilentlyContinue
+}
+
 function Set-DevPaths {
   $file = Join-Path $env:USERPROFILE '.storm\paths.toml'
   $text = if (Test-Path $file) { [IO.File]::ReadAllText($file) } else { '' }
@@ -271,6 +294,7 @@ try {
   }
 
   Set-DevPaths
+  Set-RemapFlags
 
   Step 'Moteur et ligne de commande (cargo build --release)'
   Run cargo @('build', '--release')
