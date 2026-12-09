@@ -665,8 +665,9 @@ pub const HTK_DIVERT: f64 = 0.25;
 /// 3 g), some 3 to 6 missiles per kill: not consistent, by a factor of about 3. The figure is a
 /// combat coefficient claimed by one side over mixed targets, not a single-shot probability, so
 /// the constant is not changed; the way to close the gap is a `single_shot_pk` on those
-/// munitions in storm-dbs (command-noise-v1 then gives a sigma of about 1.6 to 2.5 m), a data
-/// decision left to P.
+/// munitions in storm-dbs. Done (option 2 of P, 09/12/2026): storm-dbs gives the 9M330/9M331
+/// and the 9M338 a `single_shot_pk` of 0.8 (class E), which command-noise-v1 turns into 1.4 m
+/// and 1.6 m, so 0.80 against a target in straight flight.
 fn seeker_noise(k: Option<SeekerKind>) -> f64 {
     match k {
         Some(SeekerKind::Infrared | SeekerKind::Optical) => 2.0,
