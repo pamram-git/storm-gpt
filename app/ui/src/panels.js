@@ -1734,7 +1734,7 @@ function edNaval(m, i, change, nbr, posBtn, pick) {
 
 /** Requirement F-31: keys of the ground missions in the editor: a screen's line (two points),
  *  fallback point, depth and ratio; the mission a fire support supports. */
-function edLand(m, i, change, nbr, posBtn, pick, sel, others) {
+function edLand(m, i, change, nbr, posBtn, pick, sel, others, fallbackBtns) {
   const setK = (k, v) => change((x) => { if (v == null || v === '') delete x.mission[i][k]; else x.mission[i][k] = v; });
   if (m.kind === 'soutien') return html`${sel('land.supported', m.supported || '', [['', '—'], ...others], (v) => setK('supported', v || null))}
     <span class="hint wide">${t('land.how_support')}</span>`;
@@ -1742,7 +1742,7 @@ function edLand(m, i, change, nbr, posBtn, pick, sel, others) {
   return html`<span class="f pos wide"><span>${t('land.line')}</span><span class="row"><button onClick=${() => pick(`mission:${i}:line`, 'line')}>${t('ed.pick')}</button>
       ${ln.length ? html`<button onClick=${() => change((x) => { delete x.mission[i].line; })}>${t('ed.clear_pos')}</button>` : null}</span>
       <small>${ln.length ? t('ed.wx_points', ln.length) : t('land.line_none')}</small></span>
-    ${posBtn(`mission:${i}:fallback`, m.fallback ? m.fallback.lat : null, m.fallback ? m.fallback.lon : null, 'zone', 'ed.fallback')}
+    ${fallbackBtns(i, m.fallback)}
     ${nbr('land.depth', m.depth_m ?? null, (v) => setK('depth_m', v != null && v >= 0 ? v : null), 500)}
     ${nbr('land.ratio', m.ratio ?? null, (v) => setK('ratio', v > 0 ? v : null), 0.5)}`;
 }
@@ -2199,13 +2199,14 @@ function Editor() {
         const list = a1 ? ((c.data[a0] || {})[a1] || []) : (c.data[arr] || []);
         const it = list[Number(i)];
         if (!it) return x;
-        if (p.points && field === 'zpoly') {
+        if (p.points && (field === 'zpoly' || field === 'fbpoly')) {
           // Lot ED3 bis: a polygon zone; its centre and radius (enclosing circle) are kept for display.
+          // Registry 15.7: the fallback zone of a delaying action or of a screen too ('fbpoly').
           const pts = p.points.map(([la, lo]) => [r4(la), r4(lo)]);
           if (pts.length < 3) return x;
           const la = pts.reduce((a, q) => a + q[0], 0) / pts.length, lo = pts.reduce((a, q) => a + q[1], 0) / pts.length;
           const rad = Math.max(...pts.map((q) => distKm(la, lo, q[0], q[1])));
-          it.zone = { lat: r4(la), lon: r4(lo), radius_km: Math.round(rad * 10) / 10, polygon: pts };
+          it[field === 'zpoly' ? 'zone' : 'fallback'] = { lat: r4(la), lon: r4(lo), radius_km: Math.round(rad * 10) / 10, polygon: pts };
           return c;
         }
         // Point 27.48: waypoints of a mission's flight plan, drawn as a line; what was set on the
@@ -2316,6 +2317,14 @@ function Editor() {
     return html`<span class="f pos wide"><span>${t('ed.zone')}</span>
       <span class="row zbtns"><button onClick=${() => pick(tag, 'zone')}>${t('ed.zone_circle')}</button><button onClick=${() => pick(tag.replace(/:zone$/, ':zpoly'), 'polygon')}>${t('ed.zone_polygon')}</button></span>
       <small>${!z ? t('ed.none') : poly ? t('ed.zone_poly_n', z.polygon.length) : `${fmtNum(z.lat, 3)}° ${fmtNum(z.lon, 3)}° · ${fmtNum(z.radius_km, 1)} km`}</small></span>`;
+  };
+  // Registry 15.7: the fallback zone of a delaying action or of a screen, a circle or a polygon
+  // (the units fall back to its centre, or to a point inside the polygon).
+  const fallbackBtns = (i, z) => {
+    const poly = z && (z.polygon || []).length >= 3;
+    return html`<span class="f pos wide"><span>${t('ed.fallback')}</span>
+      <span class="row zbtns"><button onClick=${() => pick(`mission:${i}:fallback`, 'zone')}>${t('ed.zone_circle')}</button><button onClick=${() => pick(`mission:${i}:fbpoly`, 'polygon')}>${t('ed.zone_polygon')}</button></span>
+      <small>${!z ? t('ed.none') : poly ? t('ed.zone_poly_n', z.polygon.length) : `${fmtNum(z.lat, 3)}° ${fmtNum(z.lon, 3)}°`}</small></span>`;
   };
   const circleOf = (z) => (z && !(z.polygon || []).length ? z : null);
   const head = (key, title, sub, onDel) => html`<div class=${`it ${open === key ? 'open' : ''}`}><button class="ith" onClick=${() => setOpen(open === key ? null : key)}><b>${title || t('ed.unnamed')}</b><small>${sub}</small></button>
@@ -2441,6 +2450,11 @@ function Editor() {
         // Point 27.32: an aircraft given a base starts parked there, not in flight where it was clicked.
         const y = x.unit[i];
         if (v) { y.base = v; delete y.lat; delete y.lon; delete y.alt_m; } else delete y.base;
+      })) : null}
+      ${sub && carriers(i).length ? sel('ed.carrier_uuv', u.ship || '', [['', t('ed.no_carrier')], ...carriers(i)], (v) => change((x) => {
+        // Registry 24.29: an underwater drone carried by a ship (named before it) starts on board.
+        const y = x.unit[i];
+        if (v) { y.ship = v; delete y.lat; delete y.lon; delete y.depth_m; } else delete y.ship;
       })) : null}
       ${air && carriers(i).length ? sel('ed.carrier', u.ship || '', [['', t('ed.no_carrier')], ...carriers(i)], (v) => change((x) => {
         // Point 27.48: an aircraft on a carrier's deck (named before it in the file) starts there.
@@ -2706,7 +2720,7 @@ function Editor() {
           }))}
           ${sideSel(m.side, (v) => change((x) => { x.mission[i].side = v; }))}
           ${sel('ed.kind', m.kind, MIS_KINDS.map((k) => [k, t(`ed.mis_${k}`)]), (v) => change((x) => { x.mission[i].kind = v; if (MIS_LAND.includes(v)) delete x.mission[i].zone; }))}
-          ${m.kind === 'ravitaillement' ? resupplyRows(m, i) : m.kind === 'convoi' ? null : MIS_LAND.includes(m.kind) ? edLand(m, i, change, nbr, posBtn, pick, sel, others) : m.kind !== 'escorte' ? zoneBtns(`mission:${i}:zone`, m.zone) : sel('ed.lead', m.lead || '', [['', '—'], ...others], (v) => change((x) => { x.mission[i].lead = v; }))}
+          ${m.kind === 'ravitaillement' ? resupplyRows(m, i) : m.kind === 'convoi' ? null : MIS_LAND.includes(m.kind) ? edLand(m, i, change, nbr, posBtn, pick, sel, others, fallbackBtns) : m.kind !== 'escorte' ? zoneBtns(`mission:${i}:zone`, m.zone) : sel('ed.lead', m.lead || '', [['', '—'], ...others], (v) => change((x) => { x.mission[i].lead = v; }))}
           ${m.kind !== 'escorte' && m.kind !== 'ravitaillement' && m.kind !== 'convoi' && !MIS_LAND.includes(m.kind) && m.zone ? radius(circleOf(m.zone), (v) => change((x) => { x.mission[i].zone.radius_km = v || 1; })) : null}
           ${edNaval(m, i, change, nbr, posBtn, pick)}
           ${m.kind === 'escorte' ? html`<label class="ck" title=${t('fp.escort_jam_hint')}><input type="checkbox" checked=${!!m.escort_jam} onChange=${(e) => change((x) => { if (e.target.checked) x.mission[i].escort_jam = true; else delete x.mission[i].escort_jam; })} /> ${t('fp.escort_jam')}</label>` : null}
@@ -2715,7 +2729,7 @@ function Editor() {
             ${(m.axis || []).length === 2 ? html`<span class="hint wide">${t('ews.ed_axis', m.axis.map((p) => `${p[0]}, ${p[1]}`).join(' → '))}</span>` : null}` : null}
           ${m.kind === 'frappe' ? html`<span class="f wide" title=${t('ed.strike_domains_hint')}><span>${t('ed.domains')}</span><span class="row">${DOMS.map((k) => html`<label class="ck"><input type="checkbox" checked=${(m.domains || []).includes(k)} onChange=${(e) => change((x) => { const l = new Set(x.mission[i].domains || []); if (e.target.checked) l.add(k); else l.delete(k); x.mission[i].domains = [...l]; })} />${t(`ed.dom_${k}`)}</label>`)}</span></span>` : null}
           ${MIS_AIR.includes(m.kind) || m.kind === 'reconnaissance' || (m.waypoints || []).length ? edWaypoints(m, i, change, pick) : null}
-          ${m.kind === 'freinage' ? posBtn(`mission:${i}:fallback`, m.fallback ? m.fallback.lat : null, m.fallback ? m.fallback.lon : null, 'zone', 'ed.fallback') : null}
+          ${m.kind === 'freinage' ? fallbackBtns(i, m.fallback) : null}
           <span class="f wide"><span>${t('ed.units')}</span><span class="row wrap">${unitLabels(d, sideOf(m.side)).map((n) => html`<label class="ck"><input type="checkbox" checked=${(m.units || []).includes(n)} onChange=${(e) => change((x) => { const l = new Set(x.mission[i].units || []); if (e.target.checked) l.add(n); else l.delete(n); x.mission[i].units = [...l]; })} />${n}</label>`)}</span></span>
           ${nbr('ed.delay', m.delay_min || null, (v) => change((x) => { if (v > 0) x.mission[i].delay_min = v; else delete x.mission[i].delay_min; }))}
           ${edLinks(d, m, i, change, nbr, sel)}

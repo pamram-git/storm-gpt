@@ -38,7 +38,8 @@ function edLint(d) {
     const key = `unit:${i}`, name = u.name || t('ed.unnamed');
     if (!u.platform) { add('err', 'forces', key, t('ck.no_platform', name)); return; }
     const air = edckDom(u.platform) === 'aircraft';
-    if (u.lat == null && !(air && (u.base || u.ship))) add('err', 'forces', key, t('ck.no_position', name));
+    // Registry 24.29: an underwater drone carried by a ship starts on board (no position).
+    if (u.lat == null && !(air && (u.base || u.ship)) && !(edckDom(u.platform) === 'subsurface' && u.ship)) add('err', 'forces', key, t('ck.no_position', name));
     if (air && u.base && !bases.has(u.base)) add('err', 'forces', key, t('ck.bad_base', name, u.base));
     if (air && !u.base && !u.ship) add('warn', 'forces', key, t('ck.homeless', name));
     if (u.patrol && !(d.route || []).some((r) => r.name === u.patrol)) add('err', 'forces', key, t('ck.bad_route', name, u.patrol));

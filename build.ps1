@@ -150,6 +150,9 @@ $Versions = 'P:\Mes projets\claude\STORM\versions'
 # crepuscule-baltique, ia-kaliningrad, raid-baltique, raid-sebastopol, reseaux-baltique, test-ia-contre-ia,
 # crise-baltique, space crepuscule-baltique, space raid-sebastopol, intel, geodemo. Bench unchanged. The demo
 # fingerprint is left as it was (2,000-unit demo not run in the container): to be confirmed by build.cmd -Check.
+# Lot H5 (09/12/2026, registry 15.7, 15.10, 24.29, 24.39: racetrack in a polygon, fallback zone as a polygon,
+# climatological weather of the editor's assistant, underwater drones launched and recovered by a ship, drift of a
+# drone with a flat battery, eye height of the vehicles): every fingerprint unchanged (container).
 $BenchHash = '212722c3450212c3'
 # 07/12/2026 (lot V0a): demo fingerprint confirmed by build.cmd -Check on P's PC (state of M31 with
 # the base recompiled from storm-dbs puma-6x6): a88612e858929e9f, continuous = resume = replay.

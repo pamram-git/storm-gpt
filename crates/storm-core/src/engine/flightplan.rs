@@ -376,7 +376,14 @@ impl Engine {
             let (lp, _, _) = self.flight_plan(lead)?;
             return Some(escort_plan(&lp, self.plan_origin(l)));
         }
-        generate(&m.kind, self.plan_origin(m), None)
+        let mut p = generate(&m.kind, self.plan_origin(m), None)?;
+        // Registry 15.7: the stations of a racetrack in a polygon zone are those the engine flies.
+        if standing(&m.kind) && let Some((a, b)) = self.mission_track(m) {
+            let mut st = p.wps.iter_mut().filter(|w| w.kind == WpKind::Station);
+            if let Some(w) = st.next() { (w.lat, w.lon) = a; }
+            if let Some(w) = st.next() { (w.lat, w.lon) = b; }
+        }
+        Some(p)
     }
 
     /// The custom plan of a mission, if any.

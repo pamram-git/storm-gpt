@@ -1750,7 +1750,7 @@ fn formation_drives_in_column_and_spreads_in_line() {
 
 use super::combat::{Vehicle, VClass, VDamage};
 
-fn test_vehicle(smoke: u32) -> Vehicle {
+pub(super) fn test_vehicle(smoke: u32) -> Vehicle {
     Vehicle { ke: [0.5; 7], ce: [0.6; 7], era: None, era_left: [0; 7], era_in_armour: [false; 7], aps_hard: false, aps_shots: 0, smoke,
         rangefinder: 3, fire_control: 0.5, stabilised: true, thermal: true, length: 6.9, width: 3.6, hull_h: 1.6, turret_h: 0.7,
         class: VClass::Tank { carousel: false }, crew: 3, guns: vec![], damage: VDamage::default(), shots: 0 }

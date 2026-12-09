@@ -200,13 +200,15 @@ Unmanned underwater vehicles (REMUS, HUGIN and comparable craft) are uncrewed su
 
 :::fiche Unmanned underwater vehicle with a flat battery
 **Trigger**: the battery of an unmanned underwater vehicle reaches zero.
-**What the unit does**: it stops and rises to the surface through its positive buoyancy, without way on, then stays there motionless.
+**What the unit does**: it stops and rises to the surface through its positive buoyancy, without way on, then drifts downwind at 2 % of the wind speed (estimate from the US Coast Guard leeway measurements; no current in the ocean data) until it reaches land.
 **Values**: rate of ascent 0.14 m/s (estimate: buoyancy of about 1 % of weight against the drag of the hull rising flat). From 50 m, about six minutes.
 **Setting**: automatic; watch the “Battery” line on the card.
 **AI**: identical.
 **Log**: no line.
-**Limits**: no recovery or recharging by a mother ship; no launch from a ship (the vehicle is a unit of the scenario in its own right).
+**Limits**: its carrier ship has to come and fetch it (see below).
 :::
+
+**Carrier ship.** A drone put aboard a surface ship (scenario key `ship`, “Carrier ship” in the editor) waits there unseen, its battery recharged; the “Launch” order (radial menu, “Underwater drone”) puts it in the water in 15 minutes, and “Recover on board” brings it back to the surface near the ship, where it is taken aboard in 20 minutes (estimates), ship at 5 knots at most and sea state 4 at most.
 
 Unmanned underwater vehicles are not subject to automatic depth: they stay at the depth you give them, below the bottom limit. They carry a **side-scan sonar** (3.5.6): the one in their database entry, otherwise a default model according to their size (high frequency, 50 m on each side, for craft less than 0.5 m in diameter; lower frequency, 150 m on each side, for larger ones).
 

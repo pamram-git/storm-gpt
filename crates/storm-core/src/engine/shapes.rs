@@ -55,9 +55,107 @@ pub fn enclosing(poly: &[(f64, f64)]) -> (f64, f64, f64) {
     (lat, lon, r)
 }
 
+/// Registry 15.7: distances (m) under which a point of an itinerary counts as reached, by kind
+/// of unit. Hypotheses H (no published value for a simulated waypoint), each chosen so that a
+/// unit cannot fly or steam round a point it fails to hit, and well above what it covers between
+/// two checks (once a second: 250 m for a fighter in transit, 15 m for a ship):
+/// - aircraft, 3 km: the radius of a navigation turn (`flight::N_NAV`, r = v²/(g·√(n²−1))) is
+///   2.2 km at the patrol speed (220 m/s) and 2.8 km at 250 m/s; closer than that, an aircraft
+///   overshooting the point would circle it. Same value as the waypoints of the air missions
+///   (`missions::WP_REACHED`);
+/// - ships and submarines, 1 km: the minimum turning radius of the model (`SeaModel::turn_radius`,
+///   half a tactical diameter of five lengths) of a 400 m hull, the longest afloat;
+/// - ground vehicles, 300 m: the tolerance within which a ground unit is on its post
+///   (`landmis::POST_TOLERANCE`); the point ordered may also be moved to the nearest shore or
+///   passable ground by the engine (`plan_drive`);
+/// - other (kinematic) units, 500 m.
+pub const REACH_AIR: f64 = 3_000.0;
+pub const REACH_SEA: f64 = 1_000.0;
+pub const REACH_GROUND: f64 = super::landmis::POST_TOLERANCE;
+pub const REACH_OTHER: f64 = 500.0;
+/// Registry 15.7: a unit stopped short of a point of its itinerary (an evasion, a detour that
+/// failed, a point on land for a ship) is ordered there again, and the point is passed after this
+/// many attempts (H): three interruptions in a row are taken as an unreachable point, and the
+/// itinerary goes on rather than stall (the same point once more could still be reached after a
+/// single evasion).
+pub const ITINERARY_TRIES: u8 = 3;
+
 /// Distance (m) under which a point of an itinerary counts as reached, by kind of unit.
 fn reach(u: &Unit) -> f64 {
-    match u.motion { Motion::Air(_) => 3_000.0, Motion::Sea(_) => 1_000.0, Motion::Ground(_) => 300.0, _ => 500.0 }
+    match u.motion { Motion::Air(_) => REACH_AIR, Motion::Sea(_) => REACH_SEA, Motion::Ground(_) => REACH_GROUND, _ => REACH_OTHER }
+}
+
+/// Registry 15.7: a point inside a polygon, for a fallback position drawn as a zone: the mean of
+/// its points when it lies inside (any convex polygon), else the inside point nearest to it on a
+/// 16 × 16 grid over the polygon's bounds (a concave polygon, an L-shaped wood), else its first
+/// point. Pure function of the polygon (radians).
+pub fn interior_point(poly: &[(f64, f64)]) -> (f64, f64) {
+    if poly.is_empty() { return (0.0, 0.0); }
+    let n = poly.len() as f64;
+    let (cl, co) = (poly.iter().map(|p| p.0).sum::<f64>() / n, poly.iter().map(|p| p.1).sum::<f64>() / n);
+    if in_polygon(poly, cl, co) { return (cl, co); }
+    let (la0, la1) = poly.iter().fold((f64::INFINITY, f64::NEG_INFINITY), |a, p| (a.0.min(p.0), a.1.max(p.0)));
+    let (lo0, lo1) = poly.iter().fold((f64::INFINITY, f64::NEG_INFINITY), |a, p| (a.0.min(p.1), a.1.max(p.1)));
+    const N: usize = 16;
+    let mut best: Option<(f64, (f64, f64))> = None;
+    for i in 0..N { for j in 0..N {
+        let la = la0 + (la1 - la0) * (i as f64 + 0.5) / N as f64;
+        let lo = lo0 + (lo1 - lo0) * (j as f64 + 0.5) / N as f64;
+        if !in_polygon(poly, la, lo) { continue; }
+        let d = super::motion::distance(cl, co, la, lo);
+        if best.is_none_or(|b| d < b.0) { best = Some((d, (la, lo))); }
+    } }
+    best.map_or(poly[0], |b| b.1)
+}
+
+/// Registry 15.7: turning points of a racetrack flown inside a polygon zone: along the polygon's
+/// long axis (the principal axis of its points, on the local plane: the long side of a corridor,
+/// not its diagonal; the bearing between its two points farthest apart when the points show no
+/// axis), through the inside point nearest to its middle (`interior_point`), from one edge of
+/// the polygon to the other on that line; the turning points at 60 % of the half-length from the
+/// middle, as the racetrack across a circle (`missions::racetrack`). The first point is the one
+/// towards the north-west, as there. None when the line does not cross the polygon over 1 km at
+/// least (the circle is flown then).
+pub fn polygon_racetrack(poly: &[(f64, f64)]) -> Option<((f64, f64), (f64, f64))> {
+    if poly.len() < 3 { return None; }
+    let mut best: Option<(f64, f64)> = None;
+    for i in 0..poly.len() { for j in i + 1..poly.len() {
+        let (d, b) = super::motion::distance_bearing(poly[i].0, poly[i].1, poly[j].0, poly[j].1);
+        if best.is_none_or(|x| d > x.0) { best = Some((d, b)); }
+    } }
+    let (len, far) = best?;
+    // Second moments of the points (east x, north y, in metres around their mean).
+    let n = poly.len() as f64;
+    let (ml, mo) = (poly.iter().map(|p| p.0).sum::<f64>() / n, poly.iter().map(|p| p.1).sum::<f64>() / n);
+    let k = crate::math::cos(ml) * crate::math::R_EARTH;
+    let (mut sxx, mut syy, mut sxy) = (0.0, 0.0, 0.0);
+    for p in poly {
+        let (x, y) = ((p.1 - mo) * k, (p.0 - ml) * crate::math::R_EARTH);
+        sxx += x * x; syy += y * y; sxy += x * y;
+    }
+    let spread = sxx + syy;
+    let aniso = crate::math::sqrt(crate::math::sq(sxx - syy) + 4.0 * sxy * sxy);
+    // Angle of the axis from east, counter-clockwise; as a bearing from north.
+    let brg = if spread > 0.0 && aniso > 0.05 * spread { 0.5 * crate::math::PI - 0.5 * crate::math::atan2(2.0 * sxy, sxx - syy) } else { far };
+    let (cl, co) = interior_point(poly);
+    if !in_polygon(poly, cl, co) { return None; }
+    // Out from the middle both ways, in steps of a fiftieth of the longest axis (200 m at least),
+    // to the last point inside.
+    let step = (len / 50.0).max(200.0);
+    let reach = |b: f64| {
+        let mut s = 0.0;
+        while s + step <= len { let (la, lo) = super::motion::move_by(cl, co, b, s + step); if !in_polygon(poly, la, lo) { break; } s += step; }
+        s
+    };
+    let (fwd, back) = (reach(brg), reach(brg + crate::math::PI));
+    if fwd + back < 1_000.0 { return None; }
+    let half = 0.5 * (fwd + back);
+    let (ml, mo) = if fwd >= back { super::motion::move_by(cl, co, brg, half - back) } else { super::motion::move_by(cl, co, brg + crate::math::PI, half - fwd) };
+    let a = super::motion::move_by(ml, mo, brg, 0.6 * half);
+    let b = super::motion::move_by(ml, mo, brg + crate::math::PI, 0.6 * half);
+    // North-west first: the point with the larger (north − east) offset.
+    let nw = |p: (f64, f64)| p.0 - (p.1 - mo) * crate::math::cos(ml);
+    Some(if nw(a) >= nw(b) { (a, b) } else { (b, a) })
 }
 
 impl Engine {
@@ -108,9 +206,9 @@ impl Engine {
                     issue = true;
                 } else if !heading_there {
                     // Stopped short (an evasion, a point it could not reach): ordered again, then
-                    // the point is passed after three attempts.
+                    // the point is passed after `ITINERARY_TRIES` attempts.
                     it.tries += 1;
-                    if it.tries > 3 { it.next = (it.next + 1) % route.len() as u32; it.tries = 0; if !it.looped && it.next == 0 { self.drop_itinerary(id); continue; } }
+                    if it.tries > ITINERARY_TRIES { it.next = (it.next + 1) % route.len() as u32; it.tries = 0; if !it.looped && it.next == 0 { self.drop_itinerary(id); continue; } }
                     issue = true;
                 }
             }

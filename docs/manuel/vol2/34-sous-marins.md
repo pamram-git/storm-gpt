@@ -200,13 +200,15 @@ Les drones sous-marins (REMUS, HUGIN et engins comparables) sont des sous-marins
 
 :::fiche Drone sous-marin à batterie vide
 **Déclenchement** : la batterie d'un drone sous-marin atteint zéro.
-**Ce que fait l'unité** : elle s'arrête et remonte en surface par sa flottabilité positive, sans erre, puis y reste immobile.
+**Ce que fait l'unité** : elle s'arrête et remonte en surface par sa flottabilité positive, sans erre, puis dérive sous le vent à 2 % de la vitesse du vent (estimation tirée des mesures de dérive de la garde côtière américaine ; pas de courant dans les données océaniques), jusqu'à toucher terre.
 **Valeurs** : vitesse de remontée 0,14 m/s (estimation : flottabilité d'environ 1 % du poids contre la traînée de la coque montant à plat). Depuis 50 m, environ six minutes.
 **Réglage** : automatique ; surveillez la ligne « Batterie » de la fiche.
 **IA** : identique.
 **Journal** : aucune ligne.
-**Limites** : pas de récupération ni de rechargement par un navire porteur ; pas de mise à l'eau depuis un navire (le drone est une unité indépendante du scénario).
+**Limites** : le navire porteur doit venir le chercher (voir ci-dessous).
 :::
+
+**Navire porteur.** Un drone placé à bord d'un navire de surface (clé `ship` du scénario, « Navire porteur » dans l'éditeur) y attend, invisible, sa batterie rechargée ; l'ordre « Mettre à l'eau » (menu circulaire, « Drone sous-marin ») le pose à l'eau en 15 minutes, et « Récupérer à bord » le fait revenir en surface près du navire, où il est repris en 20 minutes (estimations), navire à 5 nœuds au plus et mer 4 au plus.
 
 Les drones sous-marins ne sont pas soumis à l'immersion automatique : ils restent à l'immersion que vous leur donnez, sous la limite du fond. Ils portent un **sonar latéral** (3.5.6) : celui de leur fiche, sinon un modèle par défaut selon leur taille (haute fréquence, 50 m de chaque bord, pour les engins de moins de 0,5 m de diamètre ; plus basse fréquence, 150 m de chaque bord, pour les plus gros).
 
