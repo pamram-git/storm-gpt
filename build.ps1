@@ -162,6 +162,10 @@ $Versions = 'P:\Mes projets\claude\STORM\versions'
 # changed: crepuscule-baltique, raid-baltique, test-ia-contre-ia, tempete-baltique, space crepuscule-baltique,
 # space tempete-baltique, geodemo. Bench unchanged. The demo fingerprint is left as it was (2,000-unit demo
 # not run in the container): to be confirmed by build.cmd -Check.
+# Base recompiled from storm-dbs h4-data (09/12/2026, registry 14.9, 3.13, 3.11: Sky Sabre fire group with a separate
+# Giraffe AMB radar, Bay class weapons, machine guns of eleven platforms, Leopard 2 shaped-charge armour): changed:
+# espace-baltique, test-ia-contre-ia, tempete-baltique, space espace-baltique, space tempete-baltique, spacedemo, counter.
+# Bench, intel, gnss, satcom, warning and geodemo unchanged; demo left to build.cmd -Check.
 $BenchHash = '212722c3450212c3'
 # 07/12/2026 (lot V0a): demo fingerprint confirmed by build.cmd -Check on P's PC (state of M31 with
 # the base recompiled from storm-dbs puma-6x6): a88612e858929e9f, continuous = resume = replay.
@@ -189,9 +193,9 @@ $SatcomHash = '1cd11fa2cc306d72'
 # Early warning of ballistic launches (lot P11.7): Iskander against a Patriot battery, 4 seeds (storm warning-demo).
 $WarningHash = '80a8faf17789789b'
 # Counter-space (lot P11.8): Nudol, Peresvet and Tirada-2S against blue imaging requests, three rules (storm counterspace-demo).
-$CounterHash = 'ca6f6e0f49ef884d'
+$CounterHash = '12294c3ac1bba323'
 # End-of-lot demonstration of P11 (lot P11.10): scenario espace-baltique, space on and off (storm space-demo).
-$SpaceDemoHash = '679fc5055c1734c2'
+$SpaceDemoHash = 'ea02ecaac33b2f6f'
 # End-of-lot demonstration of P12 (lot P12.8): scenario crise-baltique, 8 h, scripted blue against the AI (storm geo-demo).
 # 07/12/2026 (lot V0a, merge of v0a-tests and v0a-behaviour): escalation judged on the aimed unit
 # (Event::Aimed) together with the aircraft that stay on the ground and the other behaviour fixes.
