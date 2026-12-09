@@ -304,8 +304,12 @@ pub const AIM_FIXED: f64 = 0.57;
 pub const DISPERSION: f64 = 0.2e-3;
 pub const AIM_FC: f64 = 0.9e-3;
 /// Angular dispersion (rad, one standard deviation) of an unguided air-to-ground rocket (lot
-/// P10.72): 6 mrad, template to be sourced (fin-stabilised 70–80 mm rockets).
-pub const ROCKET_DISPERSION: f64 = 6.0e-3;
+/// P10.72), fin-stabilised 70–80 mm rockets. Registry H 3.6 (09/12/2026): 6 mrad before, now
+/// 24 mrad from the published value: « Current dispersion of unguided motor is 29 mils CEP »
+/// for the Hydra-70 MK 66 motor, aircraft effects and pilot aiming included (E. Hawley, NSWC
+/// Indian Head, « Advanced Propulsion Concepts for the HYDRA-70 Rocket System », NDIA, 27 March
+/// 2003); 29 mils (28.5 to 29 mrad) of CEP / 1.1774 = 24 mrad, one sigma per axis.
+pub const ROCKET_DISPERSION: f64 = 24.0e-3;
 /// Guidance success of an anti-tank missile, and of one guided by a gunner on the move.
 pub const ATGM_P: f64 = 0.9;
 pub const ATGM_P_MOVING: f64 = 0.5;

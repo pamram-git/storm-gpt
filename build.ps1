@@ -174,6 +174,10 @@ $BenchHash = '212722c3450212c3'
 # 3f94b3e935adf490 (continuous = resume = replay, container).
 # 08/12/2026 (lot V0e data): base from storm-dbs 0349121 (surfaced submarine RCS, FPV battery,
 # Global Hawk wing): c67d4a3a58cf2d4c -> 6cb9868fba98d714 (continuous = resume = replay, container).
+# 09/12/2026 (registry H 3.1 and 3.6): base from storm-dbs h3-tor 8e31de4 (Tor single-shot Pk 0.8) and
+# rocket dispersion 24 mrad: bench, the 13 scenarios, the 4 with space, intel, GNSS, satcom, warning,
+# counter-space, SpaceDemo and GeoDemo unchanged. Demo not run in the container: to be confirmed by
+# build.cmd -Check.
 $DemoHash = '6cb9868fba98d714'
 # Built-in scenarios at 5 min of simulated time (storm scenario <base> <file> 5).
 $ScenarioHashes = [ordered]@{

@@ -55,6 +55,14 @@ fn facility(root: &Path, t: &Table, p: &mut Platform) -> Result<Option<Traced<f6
 /// when it has lost the share `threshold` of its damage points, and brought back into action
 /// `repair_h` hours later (fixed delay by type, decision of P, 23/11/2026). `[out-of-action.<name>]`
 /// of templates.toml, `<name>` being the facility template or `ground-system`. Game hypotheses.
+///
+/// Registry H 3.6 (09/12/2026), values of storm-dbs templates.toml: runway 0.25 and 4 h, which is
+/// consistent with the US Air Force's Rapid Airfield Damage Recovery (about 18 craters in some
+/// 6.5 h, PACOM news « Pacific Air Force civil engineers improve airfield repair skills »;
+/// craters filled in 1 h 58 min in exercise, af.mil « Airmen ready to rapidly repair runways »).
+/// Every other threshold (0.5) and delay (shelter, hangar, fuel tank, warehouse, barracks,
+/// command bunker 12 h; industrial building 24 h; satellite ground station 48 h; ground system
+/// 1 h): STORM hypothesis kept, no published value found.
 pub const OUT_OF_ACTION_MODEL: &str = "out-of-action-v1";
 fn out_of_action(root: &Path, name: &str) -> Result<Traced<Structure>, String> {
     let path = root.join("templates.toml");
