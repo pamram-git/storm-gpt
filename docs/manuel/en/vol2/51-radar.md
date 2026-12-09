@@ -188,14 +188,14 @@ Against ships, an airborne Doppler radar switches to its **sea-search mode**: no
 
 **Munitions in flight.** Each radar that is on and sees aircraft also sees enemy munitions in flight over sea or land, within its range and below its horizon, with the munition's RCS (database value, otherwise 0.1 m²). A munition seen in the last 3 seconds is a **known threat** to the side: it is to this that defences and evasion reflexes react. A sea-skimming missile stays below the horizon for a long time; it only appears at the last moment.
 
-**Non-cooperative target recognition (NCTR).** A radar for which the database publishes a non-cooperative identification mode **identifies the type** of an aircraft (and not just its domain) when two conditions are met: it sees it within 60° of its nose (the air intakes are visible) and within half of its detection range against it.
+**Non-cooperative target recognition (NCTR).** A radar for which the database publishes a non-cooperative identification mode **identifies the type** of an aircraft (and not just its domain) when two conditions are met: it sees it within 30° of its nose (the air intakes are visible) and within half of its detection range against it.
 
 **IFF.** All radar carriers are deemed to interrogate the aircraft they track. STORM simulates neither civil traffic nor neutrals: a **confirmed** air contact, whose position is known and which has been seen by a radar in the last 10 seconds, is declared **hostile** if it does not reply. The tooltip shows “hostile (no IFF reply)”. This is enough to fire under weapons tight rules of engagement, without knowing the type.
 
 :::fiche Identification by radar
 **Trigger**: at each radar detection of an aircraft.
 **What the unit does**: NCTR: if both conditions are met, the contact becomes “identified”. IFF: the contact is judged hostile at every instant as long as its radar position is less than 10 s old.
-**Values**: half-angle 60° around the nose, half the detection range (STORM assumptions); IFF freshness 10 s (STORM assumption).
+**Values**: half-angle 30° around the nose (beyond it, the engine modulation disappears: A. French's thesis, UCL, 2010), half the detection range (STORM assumption); IFF freshness 10 s, one turn of the slowest search radar of the database (STORM assumption).
 **Setting**: none.
 **AI**: identical.
 **Log**: none; the tooltip and the Class column change.

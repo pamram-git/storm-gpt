@@ -22,7 +22,7 @@ Pour chaque émetteur de la cible, le moteur calcule la puissance reçue (en dBm
 
 P reçue = P crête (dBm) + gain de l'antenne d'émission dans la direction du récepteur + 20 log(λ / 4πR)
 
-et retient l'émetteur le plus fort. La **marge** est la différence entre cette puissance et la sensibilité du détecteur (donnée de la base, sinon −60 dBm). La probabilité d'interception par balayage croît linéairement de 0 à 1 entre une marge de −3 dB et une marge de +3 dB.
+et retient l'émetteur le plus fort. La **marge** est la différence entre cette puissance et la sensibilité du détecteur (donnée de la base, sinon −65 dBm, sensibilité maximale typique d'un détecteur d'alerte radar selon le manuel de guerre électronique de la Marine américaine, NAWCWD TP 8347). La probabilité d'interception par balayage croît linéairement de 0 à 1 entre une marge de −3 dB et une marge de +3 dB.
 
 **Le lobe principal.** Une antenne tournante balaie tout l'horizon : son lobe principal passe sur le récepteur à chaque tour, et c'est son gain qui compte. Un radar de conduite de tir aéroporté ne balaie qu'un secteur de ±60° devant l'avion ; un récepteur hors de ce secteur ne reçoit que les lobes secondaires, 30 dB plus bas.
 
@@ -34,12 +34,12 @@ et retient l'émetteur le plus fort. La **marge** est la différence entre cette
 | Brouilleur de radar | sa puissance et son gain, en bande X, rayonnement sur tout l'horizon |
 | Radio | puissance supposée (hypothèse STORM) : 50 W pour une radio tactique, 200 W pour une liaison de données, 400 W pour un poste HF, 1 W pour la radio de commande d'un drone FPV ; antenne omnidirectionnelle ; −20 dB pour un moyen à faible probabilité d'interception |
 
-**Ordres de grandeur.** Un radar de veille de 100 kW et 33 dBi en bande S donne −38,5 dBm à 300 km : un détecteur de sensibilité −60 dBm l'entend avec certitude à n'importe quelle distance jusqu'à l'horizon. En pratique, **l'interception d'un radar n'est limitée que par l'horizon et par la portée maximale du détecteur**. Une radio de 50 W en VHF basse (60 MHz) s'entend à environ 50 km avec la même sensibilité ; un poste HF de 400 W, jusqu'à l'horizon.
+**Ordres de grandeur.** Un radar de veille de 100 kW et 33 dBi en bande S donne −38,5 dBm à 300 km : un détecteur de sensibilité −65 dBm l'entend avec certitude à n'importe quelle distance jusqu'à l'horizon. En pratique, **l'interception d'un radar n'est limitée que par l'horizon et par la portée maximale du détecteur**. Une radio de 50 W en VHF basse (60 MHz) s'entend à environ 50 km avec la même sensibilité ; un poste HF de 400 W, jusqu'à l'horizon.
 
 :::fiche Interception d'un radar
 **Déclenchement** : à chaque balayage d'un détecteur d'émissions, contre chaque unité ennemie dont un radar ou un brouilleur de radar est allumé, dans la portée maximale du détecteur et au-dessus de l'horizon.
 **Ce que fait l'unité** : elle calcule la marge de l'émetteur le plus fort, tire au sort, et obtient un **relèvement** de la cible si le relief ne la masque pas. Si le détecteur identifie précisément les émetteurs (donnée de la base), la cible est **identifiée** (son type est connu) ; sinon elle est **classée**.
-**Valeurs** : sensibilité (donnée de la base, sinon −60 dBm) ; certitude à +3 dB, rien sous −3 dB (hypothèse STORM) ; lobes secondaires −30 dB (hypothèse STORM) ; précision du relèvement : donnée de la base, au moins 1°.
+**Valeurs** : sensibilité (donnée de la base, sinon −65 dBm) ; certitude à +3 dB, rien sous −3 dB (hypothèse STORM) ; lobes secondaires −30 dB (hypothèse STORM) ; précision du relèvement : donnée de la base, au moins 1°.
 **Réglage** : aucun. Un détecteur passif n'est jamais coupé par la posture d'émission.
 **IA** : identique.
 **Journal** : aucune ligne ; le contact apparaît avec « ESM » dans la colonne Capteurs, d'abord sous forme de relèvement.
@@ -111,4 +111,4 @@ Une fois la position résolue, un relèvement seul **corrige** la position en tr
 - Pas de bibliothèque de menaces ni d'erreur de classement : le classement dépend du seul niveau de précision du détecteur.
 - Un sonar actif n'est jamais intercepté (3.3).
 - L'écoute des radios suppose qu'elles émettent à chaque compte rendu : il n'y a pas de discipline d'émission plus fine que le silence radio.
-- La sensibilité par défaut (−60 dBm) est généreuse : la quasi-totalité des radars sont entendus jusqu'à l'horizon.
+- La sensibilité par défaut (−65 dBm) est généreuse : la quasi-totalité des radars sont entendus jusqu'à l'horizon.

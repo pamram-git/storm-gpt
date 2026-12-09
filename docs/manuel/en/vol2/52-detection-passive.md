@@ -22,7 +22,7 @@ For each emitter of the target, the engine computes the received power (in dBm):
 
 P received = peak P (dBm) + gain of the transmitting antenna in the direction of the receiver + 20 log(λ / 4πR)
 
-and retains the strongest emitter. The **margin** is the difference between this power and the detector's sensitivity (database value, otherwise −60 dBm). The probability of intercept per sweep rises linearly from 0 to 1 between a margin of −3 dB and a margin of +3 dB.
+and retains the strongest emitter. The **margin** is the difference between this power and the detector's sensitivity (database value, otherwise −65 dBm, the typical maximum sensitivity of a radar warning receiver according to the US Navy's electronic warfare handbook, NAWCWD TP 8347). The probability of intercept per sweep rises linearly from 0 to 1 between a margin of −3 dB and a margin of +3 dB.
 
 **The main lobe.** A rotating antenna sweeps the whole horizon: its main lobe passes over the receiver at each turn, and it is its gain that counts. An airborne fire control radar only sweeps a sector of ±60° ahead of the aircraft; a receiver outside this sector only receives the sidelobes, 30 dB lower.
 
@@ -34,12 +34,12 @@ and retains the strongest emitter. The **margin** is the difference between this
 | Radar jammer | its power and gain, in X band, radiating over the whole horizon |
 | Radio | assumed power (STORM assumption): 50 W for a tactical radio, 200 W for a data link, 400 W for an HF set, 1 W for the control radio of an FPV drone; omnidirectional antenna; −20 dB for a low probability of intercept system |
 
-**Orders of magnitude.** A 100 kW, 33 dBi surveillance radar in S band gives −38.5 dBm at 300 km: a detector with a sensitivity of −60 dBm hears it with certainty at any distance up to the horizon. In practice, **the interception of a radar is limited only by the horizon and by the detector's maximum range**. A 50 W radio in low VHF (60 MHz) is heard at about 50 km with the same sensitivity; a 400 W HF set, up to the horizon.
+**Orders of magnitude.** A 100 kW, 33 dBi surveillance radar in S band gives −38.5 dBm at 300 km: a detector with a sensitivity of −65 dBm hears it with certainty at any distance up to the horizon. In practice, **the interception of a radar is limited only by the horizon and by the detector's maximum range**. A 50 W radio in low VHF (60 MHz) is heard at about 50 km with the same sensitivity; a 400 W HF set, up to the horizon.
 
 :::fiche Intercepting a radar
 **Trigger**: at each sweep of an emission detector, against each enemy unit with a radar or radar jammer on, within the detector's maximum range and above the horizon.
 **What the unit does**: it computes the margin of the strongest emitter, draws at random, and obtains a **bearing** on the target if terrain does not mask it. If the detector identifies emitters precisely (database value), the target is **identified** (its type is known); otherwise it is **classified**.
-**Values**: sensitivity (database value, otherwise −60 dBm); certainty at +3 dB, nothing below −3 dB (STORM assumption); sidelobes −30 dB (STORM assumption); bearing accuracy: database value, at least 1°.
+**Values**: sensitivity (database value, otherwise −65 dBm); certainty at +3 dB, nothing below −3 dB (STORM assumption); sidelobes −30 dB (STORM assumption); bearing accuracy: database value, at least 1°.
 **Setting**: none. A passive detector is never switched off by the emission posture.
 **AI**: identical.
 **Log**: no line; the contact appears with “ESM” in the Sensors column, first as a bearing.
@@ -111,4 +111,4 @@ Once the position is resolved, a single bearing **corrects** the position across
 - No threat library nor classification error: classification depends solely on the detector's accuracy level.
 - An active sonar is never intercepted (3.3).
 - Radio interception assumes that radios transmit at every report: there is no emission discipline finer than radio silence.
-- The default sensitivity (−60 dBm) is generous: virtually all radars are heard up to the horizon.
+- The default sensitivity (−65 dBm) is generous: virtually all radars are heard up to the horizon.
