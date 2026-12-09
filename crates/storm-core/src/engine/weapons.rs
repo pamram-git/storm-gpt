@@ -212,8 +212,8 @@ pub struct WeaponDoctrine {
 pub struct Employ { pub rounds: [u8; 4], pub range_pct: [u8; 4] }
 
 /// Rounds per target and firing distance (% of the reach) without doctrine.
-pub const DEFAULT_ROUNDS: [u8; 4] = [2, 4, 1, 1];
-pub const DEFAULT_RANGE_PCT: [u8; 4] = [85, 90, 90, 90];
+pub const DEFAULT_ROUNDS: [u8; 4] = [1, 1, 1, 1];
+pub const DEFAULT_RANGE_PCT: [u8; 4] = [60, 90, 90, 90];
 /// Bounds of a setting: 1 to 8 rounds, 30 to 100 % of the reach.
 pub const MAX_ROUNDS: u8 = 8;
 pub const RANGE_PCT_BOUNDS: (u8, u8) = (30, 100);
