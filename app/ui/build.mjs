@@ -1,9 +1,13 @@
 // Assemble ui/dist: our sources + vendored libraries and map assets (offline, no CDN).
 import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
+import { buildSync } from 'esbuild';
 rmSync('dist', { recursive: true, force: true });
 mkdirSync('dist/lib', { recursive: true });
 cpSync('src', 'dist', { recursive: true });
+// Tauri API (lot D1): the few functions of @tauri-apps/api the interface uses, bundled into one
+// classic script (no global `window.__TAURI__`; see tauri-bridge.mjs).
+buildSync({ entryPoints: ['tauri-bridge.mjs'], bundle: true, format: 'iife', outfile: 'dist/lib/tauri.js', legalComments: 'inline', logLevel: 'warning' });
 // MapLibre GL JS 6: ES module and its worker (loaded by boot.js).
 for (const f of ['maplibre-gl.mjs', 'maplibre-gl-worker.mjs']) cpSync(`node_modules/maplibre-gl/dist/${f}`, `dist/lib/${f}`);
 cpSync('node_modules/maplibre-gl/dist/maplibre-gl.css', 'dist/lib/maplibre-gl.css');

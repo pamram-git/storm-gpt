@@ -5,7 +5,7 @@
 // (nuclear, battery only) gets the usual periscope depth (same helper in main.js and panels.js).
 const PERISCOPE_DEFAULT_M = 18;
 const periscopeDepth = (snorkel) => (snorkel < -1 ? -snorkel : PERISCOPE_DEFAULT_M);
-const tauri = window.__TAURI__;
+const tauri = window.STORM_TAURI;
 const BASE = location.href.replace(/[^/]*$/, '');
 const status = (t) => { document.getElementById('status').textContent = t; };
 // Errors are counted in the header (the developer tools are not open in normal use).
@@ -569,7 +569,7 @@ function unitFeatures(f) {
 // ---- Contacts of the player's side (lot P4.10) ---------------------------------------------
 const DOM_BITS = { 1: 'Air', 2: 'Surface', 4: 'Subsurface', 8: 'Ground' };
 const DOM_SIDC = { 1: 'SHAP------', 2: 'SHSP------', 4: 'SHUP------', 8: 'SHGPE-----' };
-const escHtml = (x) => String(x).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;" }[c]));
+const escHtml = escapeHtml;   // i18n.js (lot D1)
 const CLASS_KEYS = ['cls.detected', 'cls.classified', 'cls.identified'];
 const SENSOR_KEYS = ['sensor.radar', 'sensor.esm', 'sensor.visual', 'sensor.ir', 'sensor.sonar_passive', 'sensor.sonar_active'];
 const DOMAIN_KEYS = { 1: 'dom.air', 2: 'dom.surface', 4: 'dom.subsurface', 8: 'dom.ground' };
@@ -2933,7 +2933,7 @@ function about() {
       if (b) tauri.core.invoke('open_source', { url: b.dataset.source }).catch((x) => diagLog('error', `source: ${x}`));
     });
   };
-  if (window.__TAURI__) tauri.core.invoke('image_credits').then(fill).catch((e) => { box.textContent = String(e); diagLog('error', `image_credits: ${e}`); });
+  if (window.STORM_TAURI) tauri.core.invoke('image_credits').then(fill).catch((e) => { box.textContent = String(e); diagLog('error', `image_credits: ${e}`); });
   else fill([]);
 }
 
@@ -3074,7 +3074,6 @@ function sightBox() {
   if (!box) { box = document.createElement('div'); box.id = 'sightbox'; box.className = 'corners'; document.body.appendChild(box); }
   box.hidden = false;
   const c = sightColours();
-  const esc = (s) => String(s).replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
   let html = '';
   if (L) {
     const verdict = L.visible ? `<b style="color:${c.seen}">${esc(t('sight.visible'))}</b>` : `<b style="color:${c.hidden}">${esc(t('sight.masked'))}</b>`;
@@ -4006,7 +4005,7 @@ async function openPalette() {
   draw();
   input.focus();
 }
-const esc = (x) => String(x ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const esc = escapeHtml;   // i18n.js (lot D1)
 
 // ---- Automatic stops (lot P9.7, F-03): the time stops by itself on chosen events ----------------
 const STOP_KINDS = ['contact', 'inbound', 'loss', 'severe', 'mission', 'mission_started', 'fuel', 'satellite', 'ballistic', 'escalation', 'intrusion', 'gauge', 'geo_event', 'roe'];

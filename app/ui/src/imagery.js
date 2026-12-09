@@ -8,7 +8,7 @@
 // P11 prototype (land cover, relief and OpenStreetMap), computed by the interface, never by the
 // engine. Annotations (names, error circles) sit above the picture, unblurred.
 (function () {
-  const tauri = window.__TAURI__;
+  const tauri = window.STORM_TAURI;
   let libs = null;
   async function load() {
     if (libs) return libs;
@@ -169,11 +169,11 @@
           const d = document.createElement('div');
           d.className = `obj-note ${o.class}`;
           d.title = `${o.label} · ${t(`intel.cls.${o.class}`)} · ±${Math.round(o.error_m)} m`;
-          d.innerHTML = `<i></i><span>${o.label.replace(/[&<>"]/g, '')}</span>`;
+          d.innerHTML = `<i></i><span>${escapeHtml(o.label)}</span>`;
           markers.push(new ml.Marker({ element: d, anchor: 'left' }).setLngLat([o.lon, o.lat]).addTo(map));
         }
       }
-    }).catch((e) => { el.innerHTML = `<div class="fog">${t('intel.no_image')}<br/><small>${String(e).replace(/[&<>"]/g, '')}</small></div>`; });
+    }).catch((e) => { el.innerHTML = `<div class="fog">${t('intel.no_image')}<br/><small>${escapeHtml(e)}</small></div>`; });
     return () => { dead = true; for (const m of markers) m.remove(); if (map) map.remove(); map = null; el.textContent = ''; };
   }
   window.STORM_IMAGERY = { mount };

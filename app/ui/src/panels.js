@@ -2,11 +2,11 @@
 // in a window of its own (panel.html?p=…), moved and resized at will. The map window publishes
 // its selection and the Ares mode (`ui` event); a panel asks the engine through the same commands
 // as the map, and sends its orders the same way.
-const tauri = window.__TAURI__;
+const tauri = window.STORM_TAURI;
 const { html, render, useState, useEffect, useRef } = window.htmPreact;
 const PANEL = window.STORM_PANEL || new URLSearchParams(location.search).get('p');
 const invoke = (cmd, args) => tauri.core.invoke(cmd, args);
-const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const esc = escapeHtml;   // i18n.js (lot D1)
 
 // Lot M30a (point 27.10): "periscope" depth of a submarine (m, positive): its snorkel depth, the
 // deepest depth where its diesels still run, as on the unit card; a boat without a diesel plant
@@ -3040,7 +3040,7 @@ function photo(key) {
 // comparable equipment, note; read from the engine when the block is first opened.
 function sourcesBlock(key) {
   if (!key) return '';
-  return `<details class="pinfo psrc" data-key="${esc(key)}" ontoggle="loadSources(this)"><summary>${esc(t('card.sources'))}</summary><div class="ptext srcs"></div></details>`;
+  return `<details class="pinfo psrc" data-key="${esc(key)}"><summary>${esc(t('card.sources'))}</summary><div class="ptext srcs"></div></details>`;
 }
 async function loadSources(d) {
   if (!d.open || d._done) return;
@@ -3057,7 +3057,7 @@ function sourceRow(r) {
   let from = '';
   if (r.class === 'P' && r.source) {
     const what = r.title ? (r.publisher ? `${r.publisher} — ${r.title}` : r.title) : r.source;
-    from = `<a href="#" data-src="${esc(r.source)}" onclick="openReference(this);return false">${esc(what)}</a>${r.reference ? ` · ${esc(r.reference)}` : ''}`;
+    from = `<a href="#" data-src="${esc(r.source)}">${esc(what)}</a>${r.reference ? ` · ${esc(r.reference)}` : ''}`;
   } else if (r.class === 'C' && r.model) from = `${esc(t('src.model'))} ${esc(r.model)}`;
   else if (r.class === 'E' && r.like) from = `${esc(t('src.like'))} ${esc(r.like)}`;
   const text = [r.why, r.note].filter(Boolean).map(esc).join(' — ');
@@ -3067,10 +3067,25 @@ function sourceRow(r) {
 }
 // Lot D1: a sensor, weapon or means of the card opens its full sheet of the base.
 function dbLink(name, key) {
-  return key ? `<a href="#" class="dblink" data-db="${esc(key)}" title="${esc(t('db.open'))}" onclick="openDb(this.dataset.db);return false">${esc(name)}</a>` : esc(name);
+  return key ? `<a href="#" class="dblink" data-db="${esc(key)}" title="${esc(t('db.open'))}">${esc(name)}</a>` : esc(name);
 }
 function openDb(key) { OPTS.write('dbsheet', key); invoke('open_panel', { name: 'dbsheet' }).catch((e) => report('dbsheet', e)); }
 function openReference(a) { invoke('open_reference', { id: a.dataset.src }).catch((e) => report('source', e)); }
+// Lot D1: the content security policy forbids handlers written in the markup (onclick="…"), so
+// the links and folding blocks of the cards and sheets are served here, once for the window.
+// `toggle` does not bubble: it is caught on its way down.
+document.addEventListener('click', (e) => {
+  const a = e.target.closest && e.target.closest('a[data-src], a.dblink[data-db]');
+  if (!a) return;
+  e.preventDefault();
+  if (a.dataset.db) openDb(a.dataset.db); else openReference(a);
+});
+document.addEventListener('toggle', (e) => {
+  const d = e.target;
+  if (!(d instanceof HTMLDetailsElement)) return;
+  if (d.classList.contains('psrc')) loadSources(d);
+  else if (d.classList.contains('pgen')) OPTS.write('pinfo', d.open ? '1' : '0');
+}, true);
 
 // The card is rebuilt at each refresh of its unit (about once a second). Its picture and general
 // information block is kept as it is while it does not change, so that the text can be scrolled
@@ -3097,7 +3112,7 @@ function platformInfo(p) {
   if (!text) return '';
   const open = OPTS.read('pinfo', '1') === '1';
   const html = text.split(/\n\s*\n/).map((par) => `<p>${esc(par.trim()).replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, (_, k, l) => `<b>${l || k.split(':').pop()}</b>`)}</p>`).join('');
-  return `<details class="pinfo" ${open ? 'open' : ''} ontoggle="OPTS.write('pinfo', this.open ? '1' : '0')"><summary>${esc(t('card.general_info'))}</summary><div class="ptext">${html}</div></details>`;
+  return `<details class="pinfo pgen" ${open ? 'open' : ''}><summary>${esc(t('card.general_info'))}</summary><div class="ptext">${html}</div></details>`;
 }
 // Rules of engagement: order keyword, key of the level, key of the button.
 const ROE_BUTTONS = [['free', 'roe.free', 'btn.roe_free'], ['tight', 'roe.tight', 'btn.roe_tight'], ['hold', 'roe.hold', 'btn.roe_hold']];
@@ -3295,11 +3310,11 @@ function ident(name, kind, s, thumb = '') {
 function vehicleRows(v, own, row, seen = false) {
   const F = ['face.s.hull_front', 'face.s.hull_side', 'face.s.hull_rear', 'face.s.turret_front', 'face.s.turret_side', 'face.s.turret_rear', 'face.roof'];
   const pl = (n, one, many) => t(n > 1 ? many : one, n);
-  row(t('card.class'), v.class);
+  row(t('card.class'), esc(v.class));
   const cells = F.map((f, i) => `<tr><td>${t(f)}</td><td>${v.ke[i]}</td><td>${v.ce[i]}</td></tr>`).join('');
   row(t('card.armour'), `<table class="armour"><tr><td></td><td>${t('round.sabot')}</td><td>${t('card.heat_s')}</td></tr>${cells}</table><i class="unit">${t('card.rha')}</i>`);
   if (v.era) row(t('card.era'), `${esc(v.era)}${seen ? '' : ` · ${t('card.bricks', v.bricks)}`}${v.era_in_armour ? ` ${t('card.era_included')}` : ''}`);
-  if (v.aps) row(t('card.aps'), seen ? esc(v.aps) : `${v.aps} · ${pl(v.aps_shots, 'card.charge', 'card.charges')}`);
+  if (v.aps) row(t('card.aps'), seen ? esc(v.aps) : `${esc(v.aps)} · ${pl(v.aps_shots, 'card.charge', 'card.charges')}`);
   if (!seen) row(t('card.smoke'), `${pl(v.smoke, 'card.salvo', 'card.salvos')}${own && v.smoke > 0 ? ` <button class="mini" data-smoke="1">${t('btn.fire')}</button>` : ''}`);
   row(t('card.fire_control'), `${esc(v.sights)} · ${t('card.quality', v.fire_control)}`);
   row(t('card.crew'), seen ? String(v.crew) : `${v.crew - Math.min(v.crew, v.crew_lost)} / ${v.crew}`);
@@ -3331,7 +3346,7 @@ async function satCard(el, i) {
   row(t('sat.reach'), `${n0(c.reach_km)} km`);
   if (c.resolution != null) row(t('sat.resolution'), `${fmtNum(c.resolution, c.resolution < 1 ? 2 : 1)} m`);
   if (c.swath != null) row(t('sat.swath'), `${n0(c.swath / 1000)} km`);
-  row(t('sat.elements'), c.public ? t('sat.public', c.elements_date) : t('sat.classified'));
+  row(t('sat.elements'), esc(c.public ? t('sat.public', c.elements_date) : t('sat.classified')));
   const passes = c.passes.map((p) => `<li class="on">${hm(p.aos)} → ${p.open ? t('space.always') : hm(p.los)} <i>${Math.round(p.max_elev)}°</i></li>`).join('');
   const ph = photo(c.system);
   setCard(el, ident(c.name, c.system_name, c.side === 1 ? 1 : 0, ph.thumb), ph.figure, `<table>${rows.join('')}</table>`
@@ -3514,7 +3529,7 @@ async function refreshCard() {
       // Lot P9.3: the posture its levels ask for, and where it comes from.
       const want = u.emcon_want ? `<span class="from">${esc(t('card.emcon_want', t(u.emcon_want), u.emcon_from || ''))}</span>` : '';
       emcon = own ? `<div class="lab">${t('card.emissions')}${want}</div><div class="seg">${LEVELS.map(([k, key, b]) => `<button data-emcon="${k}" class="${pending === k ? 'pending' : !pending && u.emcon === key ? 'on' : ''}">${t(b)}</button>`).join('')}</div>${note}` : '';
-      if (!emcon) row(t('card.emissions'), t(u.emcon));
+      if (!emcon) row(t('card.emissions'), esc(t(u.emcon)));
       row(t('col.sensors'), `<ul class="sensors">${u.sensors.map((x) => `<li class="${x.on ? (x.emits ? 'emit' : 'on') : 'off'}" title="${esc(t(x.kind))} · ${Math.round(x.range_km)} km">${dbLink(x.name, x.key)} <i>${esc(t(x.kind))}</i></li>`).join('')}</ul>`);
     }
     let roe = '';
@@ -3522,7 +3537,7 @@ async function refreshCard() {
       // Lot P9.5: where the rules come from, and a way back to the inherited rules.
       roe = own ? `<div class="lab">${t('card.roe')}<span class="from">${esc(u.roe_from || '')}</span></div><div class="seg">${ROE_BUTTONS.map(([k, key, b]) => `<button data-roe="${k}" class="${u.roe === key ? 'on' : ''}">${t(b)}</button>`).join('')}`
         + `${u.roe_own ? `<button data-clearroe="1" title="${t('doc.inherit_hint')}">${t('doc.inherit')}</button>` : ''}</div>` : '';
-      if (!own) row(t('card.roe'), t(u.roe));
+      if (!own) row(t('card.roe'), esc(t(u.roe)));
       // Lot P9.5: the rules in force by domain of contact, and the unit's own domain settings.
       if (own && u.roe_dom) {
         const opts = (code) => [['inherit', 'doc.inherit', 0], ['free', 'btn.roe_free', 1], ['tight', 'btn.roe_tight', 2], ['hold', 'btn.roe_hold', 3]]
