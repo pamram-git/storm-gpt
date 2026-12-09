@@ -74,7 +74,7 @@ The sea state used is that at the midpoint of the path. A rough sea makes all pa
 
 ### 3.3.4 The arrays
 
-The sonar characteristics that the database does not publish (array gain, recognition thresholds) come from templates by type, drawn from the orders of magnitude in textbooks (estimates). The source level of an active sonar is a database value when published, otherwise 220 dB (middle of the range of medium-frequency hull sonars). The maximum range is a ceiling (database value, otherwise 30 km for a hull or dipping array, 60 km for a towed array); below it, physics decides.
+The sonar characteristics that the database does not publish (array gain, recognition thresholds) come from templates by type, drawn from the orders of magnitude in textbooks (estimates). The source level of an active sonar is a database value when published, otherwise 220 dB (middle of the range of medium-frequency hull sonars) for a hull sonar and 217 dB for a dipping sonar (about 18 dB less than a surface ship sonar, according to the US Navy). The maximum range is a ceiling (database value, otherwise 30 km for a hull or dipping array, 60 km for a towed array); below it, physics decides.
 
 | Type | Bands listened to | Active band | Array gain | Passive / active threshold | Array depth |
 |---|---|---|---|---|---|
@@ -101,7 +101,7 @@ The array is always brought back above the bottom: in 40 m of water, a towed arr
 :::fiche Active transmission
 **Trigger**: an active sonar switched on. Active sonars work only at the “all active” emission level.
 **What the unit does**: it obtains a position (and not just a bearing) of the ships and submarines whose echo exceeds the noise in the receiver band. Target strength depends on the aspect presented (bow, beam, stern).
-**Values**: source level (database value or 220 dB); receiver band of 500 Hz; target strength (database value by aspect).
+**Values**: source level (database value, otherwise 220 dB, 217 dB for a dipping sonar); receiver band of 500 Hz; target strength (database value by aspect).
 **Setting**: emission control of the unit, its formation, its mission or the side (“Doctrine and ROE” window, “Emissions” line of the card): “silent”, “navigation”, “radars”, “all active”. By default, ships are on “radars” (active sonar off) and submarines on “silent”.
 **AI**: the AI follows the same emission levels.
 **Log**: no line.

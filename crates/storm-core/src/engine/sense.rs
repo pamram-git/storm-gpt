@@ -1181,17 +1181,21 @@ fn masked_path(land: &dyn crate::ground::Land, slat: f64, slon: f64, h1: f64, tl
 }
 
 /// Half-angle (rad) about the target's nose within which an NCTR radar sees its engine faces
-/// (jet engine modulation), nctr-v1.
-pub const NCTR_ASPECT: f64 = 60.0 * math::DEG;
+/// (jet engine modulation), nctr-v1: the modulation lines disappear beyond about 30° from nose-on
+/// (Piazza, cited by A. French, Target recognition techniques for multifunction phased array
+/// radar, UCL thesis, 2010; point 3.2 of the register, lot H1; 60° before).
+pub const NCTR_ASPECT: f64 = 30.0 * math::DEG;
 /// Share of the radar's detection range against the target (50 % per scan) within which an NCTR
-/// mode identifies it, nctr-v1: about 12 dB more signal than detection needs.
+/// mode identifies it, nctr-v1: about 12 dB more signal than detection needs. Hypothesis kept (no
+/// published threshold found): the engine lines lie well below the skin echo (60 dB of
+/// signal-to-noise needed by the Jindalee HF radar, French 2010), which a microwave radar offsets
+/// by integrating a dwell of 16 to 32 pulses or more; no radar publishes its NCTR range.
 pub const NCTR_RANGE_SHARE: f64 = 0.5;
 
-/// nctr-v1 (lot P10.109, decision of P, 25/11/2026): a radar with a published non-cooperative
-/// target recognition mode identifies the type of an aircraft it sees within `NCTR_ASPECT` of its
-/// nose (engine faces in view) and within `NCTR_RANGE_SHARE` of its detection range against it.
-/// Both thresholds are hypotheses of the author (orders of magnitude of the open literature on
-/// jet engine modulation: the inlets must be in view and the signal strong), to be sourced.
+/// nctr-v1 (lot P10.109, decision of P, 25/11/2026; aspect sourced in lot H1): a radar with a
+/// published non-cooperative target recognition mode identifies the type of an aircraft it sees
+/// within `NCTR_ASPECT` of its nose (engine faces in view) and within `NCTR_RANGE_SHARE` of its
+/// detection range against it.
 fn nctr_class(m: &SensorModel, rcs: &[f64; 4], s: &Unit, tg: &Unit, dom: u8, r: f64) -> Class {
     let Some(rp) = m.radar else { return Class::Detected };
     if !m.precise_id || dom != AIR { return Class::Detected; }
@@ -1204,7 +1208,9 @@ fn nctr_class(m: &SensorModel, rcs: &[f64; 4], s: &Unit, tg: &Unit, dom: u8, r: 
     if r <= NCTR_RANGE_SHARE * r_detect { Class::Identified } else { Class::Detected }
 }
 
-/// Freshness (s) of the radar fix behind an IFF judgement, iff-v1.
+/// Freshness (s) of the radar fix behind an IFF judgement, iff-v1. Hypothesis kept (point 3.2,
+/// lot H1): an interrogation answers in milliseconds, so the bound is the age of the radar fix, one
+/// scan of the slowest search radar of the base (published rotation of 6 turns a minute, 10 s).
 pub const IFF_FRESH_S: f64 = 10.0;
 
 /// iff-v1 (lot P10.109, decision of P, 25/11/2026): the side's radars interrogate the aircraft
