@@ -1513,6 +1513,25 @@ fn formation(t: &Table) -> Formation {
 /// factor is averaged apart from the combat aircraft.
 const LARGE_AIRFRAMES: [&str; 5] = ["aew", "electronic-warfare", "transport", "tanker", "maritime-patrol"];
 
+/// Load factor (g) above which a `reconnaissance` aircraft is a combat type (registry 26.63): the
+/// reconnaissance jets derived from airliners or business jets (Gulfstream IV and G550, RC-135)
+/// publish no load factor or one of 2.5 to 3 g, the tactical reconnaissance fighters 7 g or more.
+const RECONNAISSANCE_COMBAT_G: f64 = 5.0;
+
+/// Fuel-factor group of a jet aircraft: 1 for the large airframes (the categories of
+/// `LARGE_AIRFRAMES`, and the `reconnaissance` aircraft with no published load factor above
+/// `RECONNAISSANCE_COMBAT_G`), 0 for the combat aircraft (registry 26.63).
+fn fuel_group(class: &str, load_factor: Option<f64>) -> usize {
+    let large = LARGE_AIRFRAMES.contains(&class) || (class == "reconnaissance" && load_factor.is_none_or(|n| n <= RECONNAISSANCE_COMBAT_G));
+    usize::from(large)
+}
+
+/// Aircraft without external tanks, whose published ferry range is their range on internal fuel
+/// (registry 26.63): the uncrewed aircraft (categories ending in `-drone`) and the reconnaissance
+/// conversions of business jets and airliners (`reconnaissance` in the large-airframe group), for
+/// which the sources publish only the range of the airframe.
+fn no_external_tanks(class: &str, group: usize) -> bool { class.ends_with("-drone") || (class == "reconnaissance" && group == 1) }
+
 /// Compiles the repository; returns the base and the gap report (markdown, French).
 pub fn compile(root: &Path) -> Result<(Base, String), String> {
     let mut platforms = Vec::new();
@@ -1588,24 +1607,30 @@ pub fn compile(root: &Path) -> Result<(Base, String), String> {
     }
     // Fuel flows: recalibrated on the published range on internal fuel where there is one; the
     // others take the geometric mean of those factors within their group (combat aircraft versus
-    // large airframes derived from airliners or business jets), reported.
-    let group = |class: &str| if LARGE_AIRFRAMES.contains(&class) { 1usize } else { 0usize };
+    // large airframes derived from airliners or business jets), reported. An aircraft without
+    // external tanks (drones, reconnaissance conversions of business jets and airliners) is
+    // recalibrated on its published ferry range instead; it stays out of the means.
+    let group = |p: &Platform| fuel_group(&p.class, physics.get(&p.key).and_then(|x| x.load_factor.as_ref()).map(|n| n.value));
     let mut means = [1.0f64; 2];
     let mut counts = [0usize; 2];
     for (g, m) in means.iter_mut().enumerate() {
-        let factors: Vec<f64> = fits.iter().filter(|(i, _)| group(&platforms[*i].class) == g).filter_map(|(_, f)| f.as_ref().ok().and_then(|f| f.published.map(|r| f.range / r))).collect();
+        let factors: Vec<f64> = fits.iter().filter(|(i, _)| group(&platforms[*i]) == g).filter_map(|(_, f)| f.as_ref().ok().and_then(|f| f.published.map(|r| f.range / r))).collect();
         counts[g] = factors.len();
         if !factors.is_empty() { *m = storm_core::math::exp(factors.iter().map(|f| storm_core::math::ln(*f)).sum::<f64>() / factors.len() as f64); }
     }
     const GROUP_NAMES: [&str; 2] = ["avions de combat", "grands porteurs"];
     for (idx, f) in &fits {
-        let g = group(&platforms[*idx].class);
+        let g = group(&platforms[*idx]);
         let p = &mut platforms[*idx];
         match f {
             Err(why) => perf_lines.push(format!("- **{}** : {why}.", p.name)),
             Ok(f) => {
                 let (factor, how) = match f.published {
                     Some(r) => (f.range / r, format!("publiée {:.0} km (carburant interne)", r / 1000.0)),
+                    None if no_external_tanks(&p.class, g) && f.ferry.is_some() => {
+                        let r = f.ferry.unwrap_or(1.0);
+                        (f.range / r, format!("convoyage publié {:.0} km retenu comme distance sur carburant interne (appareil sans réservoirs externes)", r / 1000.0))
+                    }
                     // The range on internal fuel cannot exceed a published ferry range.
                     None if f.ferry.is_some_and(|r| f.range / means[g] > r) => {
                         let r = f.ferry.unwrap_or(1.0);
@@ -1906,6 +1931,23 @@ pub fn mount_arcs(place: &str) -> u16 {
 
 #[cfg(test)]
 mod tests {
+    /// Registry 26.63: the reconnaissance jets derived from business jets or airliners average with
+    /// the large airframes, a reconnaissance fighter (7 g or more) with the combat aircraft; drones
+    /// take their published ferry range as their internal range.
+    #[test]
+    fn fuel_groups_of_reconnaissance_aircraft_and_drones() {
+        assert_eq!(fuel_group("reconnaissance", None), 1);
+        assert_eq!(fuel_group("reconnaissance", Some(2.5)), 1);
+        assert_eq!(fuel_group("reconnaissance", Some(7.0)), 0);
+        assert_eq!(fuel_group("tanker", None), 1);
+        assert_eq!(fuel_group("fighter", None), 0);
+        assert_eq!(fuel_group("male-drone", None), 0);
+        assert!(no_external_tanks("male-drone", 0) && no_external_tanks("tactical-drone", 0));
+        assert!(no_external_tanks("reconnaissance", fuel_group("reconnaissance", None)));
+        assert!(!no_external_tanks("reconnaissance", fuel_group("reconnaissance", Some(7.0))));
+        assert!(!no_external_tanks("fighter", 0) && !no_external_tanks("tanker", 1) && !no_external_tanks("aew", 1));
+    }
+
     /// Lot P17, point 24.9: a battery drone radiates far less than a piston drone of the same
     /// power; a small drone is seen in the thermal band at least as far as by eye; jets keep
     /// ir-thrust-v1.
