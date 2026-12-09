@@ -2,8 +2,9 @@
 //! PMTiles archives from the data folder with HTTP range requests, so MapLibre reads only the
 //! tiles it shows. Nothing goes to the network.
 //!
-//! Data folder: environment variable `STORM_GEO`, else `geo` next to the executable, else
-//! `D:\STORM-geo` (decision of P, 17/11/2026: outside pCloud). Expected layout:
+//! Data folder: environment variable `STORM_GEO`, else the folder chosen in the options, else
+//! `geo` next to the executable, else the developer's folder, else `Documents\STORM\geo` (see
+//! `paths`). Without it the map has no relief and the sonars no ocean. Expected layout:
 //! `display/<theatre>-elevation.pmtiles`, `sources/vector/<theatre>-z14-<date>.pmtiles` per
 //! theatre (`baltique`, `mer-noire` since lot P10.99) and, optionally,
 //! `sources/vector/europe-z8-<date>.pmtiles` (coarse map beyond the theatre).
@@ -14,15 +15,7 @@ use std::path::{Path, PathBuf};
 use tauri::http::{header, Request, Response, StatusCode};
 
 pub fn root() -> PathBuf {
-    if let Some(p) = std::env::var_os("STORM_GEO") {
-        return PathBuf::from(p);
-    }
-    if let Some(dir) = std::env::current_exe().ok().and_then(|e| e.parent().map(|d| d.join("geo")))
-        && dir.is_dir()
-    {
-        return dir;
-    }
-    PathBuf::from(r"D:\STORM-geo")
+    crate::paths::geo()
 }
 
 #[derive(serde::Serialize, Clone)]

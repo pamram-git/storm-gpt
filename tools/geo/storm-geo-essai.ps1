@@ -9,7 +9,9 @@
     z13     the same at zoom 13;
     actuel  the application uses D:\STORM-geo again, exactly as before.
 
-  How: the application looks for a folder "geo" next to storm-app.exe before D:\STORM-geo.
+  How: the application looks for a folder "geo" next to storm-app.exe before D:\STORM-geo (which it
+  finds through %USERPROFILE%\.storm\paths.toml, written by build.ps1); STORM_GEO and a folder chosen in
+  Options › Folders come before both.
   The script builds each pack once with storm-geo-pack.ps1 (copy of the useful files from
   D:\STORM-geo, maps reduced with pmtiles.exe) into C:\STORM-build\geo-pack\z12 or \z13, then puts
   next to each storm-app.exe a "geo" link (directory junction) to the chosen pack. A link takes
@@ -40,6 +42,10 @@ $ErrorActionPreference = "Stop"
 if (Get-Process -Name 'storm-app' -ErrorAction SilentlyContinue) { throw "STORM est ouvert : ferme-le avant de changer de données géographiques." }
 if ($env:STORM_GEO) {
   Write-Host "Attention : la variable STORM_GEO ($env:STORM_GEO) est définie ; elle passe avant le dossier geo." -ForegroundColor Yellow
+}
+$options = Join-Path $env:USERPROFILE 'Documents\STORM\options.toml'
+if ((Test-Path $options) -and ((Get-Content $options -Raw) -match '(?m)^\s*geo_dir\s*=')) {
+  Write-Host "Attention : un dossier géographique est choisi dans Options › Dossiers ($options) ; il passe avant le dossier geo." -ForegroundColor Yellow
 }
 
 # Where storm-app.exe lives.

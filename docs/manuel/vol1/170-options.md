@@ -24,14 +24,15 @@ Quelle que soit la commande choisie, la fenêtre s'ouvre en entier : les section
 
 ### 17.1.2 Sa présentation
 
-La fenêtre comprend six sections, toujours dans cet ordre :
+La fenêtre comprend sept sections, toujours dans cet ordre :
 
 1. **Réalisme (prochaine simulation)** ;
 2. **Affichage** ;
 3. **Arrêts automatiques** ;
 4. **Fin de simulation** ;
 5. **Unités et heure** ;
-6. **Raccourcis clavier**.
+6. **Dossiers** ;
+7. **Raccourcis clavier**.
 
 Chaque réglage occupe une ligne : son libellé à gauche, ses choix à droite, sous la forme d'une rangée de boutons dont celui qui est allumé indique la valeur en vigueur. Un clic sur un autre bouton change la valeur ; il n'y a pas de bouton « Appliquer » ni « Valider ». Sous certains réglages, une petite note rappelle ce que fait chaque choix.
 
@@ -44,6 +45,7 @@ Chaque réglage occupe une ligne : son libellé à gauche, ses choix à droite, 
 | Arrêts automatiques | immédiatement |
 | Fin de simulation | au lancement de la **prochaine** simulation |
 | Unités et heure | immédiatement, dans toutes les fenêtres |
+| Dossiers | au **prochain lancement** de STORM |
 | Raccourcis clavier | immédiatement ; les menus affichent aussitôt vos touches |
 
 Les réglages qui prennent effet immédiatement s'appliquent aussi aux fenêtres déjà ouvertes : vous voyez par exemple la fiche d'unité changer d'unités de mesure pendant que vous cliquez.
@@ -202,6 +204,8 @@ Le bouton **Rétablir**, sur la ligne du titre de la section, efface vos modific
 ## 17.7 Données géographiques
 
 La commande **Options › Données géographiques…** ouvre une fenêtre à part, où vous installez ou retirez les packs de données de chaque théâtre. Elle est décrite au chapitre 1 (section 1.3.3).
+
+La section **Dossiers** indique où STORM lit ses données géographiques et écrit ses journaux de diagnostic : pour chacun, tapez un dossier ou cliquez sur **Choisir…**, puis relancez STORM ; la ligne dit si des données géographiques y sont trouvées, et **Par défaut** revient au dossier d'origine (`geo` à côté de l'application, ou `Documents\STORM\geo` ; `Documents\STORM\journaux`).
 
 ## 17.8 Où les options sont conservées
 

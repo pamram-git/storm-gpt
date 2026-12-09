@@ -23,6 +23,24 @@
 - Moteur et outils : `cargo build --release`, puis `./target/release/storm bench 2000 600` (banc de référence).
 - Interface : `cd app/ui && npm ci && npm run build`, puis `cargo build --release -p storm-app` (Windows, ou Linux avec WebKitGTK).
 
+### Dossiers de l'application
+
+Le code ne contient aucun chemin propre à un ordinateur. Chaque dossier est cherché dans cet ordre :
+
+| Dossier | 1. variable d'environnement | 2. choix des Options | 3. par défaut |
+|---|---|---|---|
+| Données géographiques | `STORM_GEO` | « Dossier des données géographiques » | `geo` à côté de l'exécutable (packs installés), puis le dossier du développeur, puis `Documents\STORM\geo` |
+| Journaux de diagnostic | `STORM_LOGS` | « Dossier des journaux » | le dossier du développeur, puis `Documents\STORM\journaux` |
+
+Les choix des Options sont enregistrés dans `Documents\STORM\options.toml` (à côté des sauvegardes) et prennent effet au lancement suivant. Sans données géographiques, l'application démarre sans relief ni océan et ouvre la fenêtre des packs avec un message.
+
+**Poste du développeur.** Ses propres dossiers sont dans un fichier local non versionné, `%USERPROFILE%\.storm\paths.toml` (clés `geo_dir`, `log_dir`, `pack_dir` : dossier supplémentaire où chercher les archives de packs), lu après les Options. `build.ps1` y ajoute, quand ils existent et n'y figurent pas encore, les dossiers indiqués en tête du script (`$DevPaths`) ; une clé déjà présente n'est jamais modifiée. Exemple :
+
+```toml
+geo_dir = 'D:\STORM-geo'
+log_dir = 'P:\Mes projets\claude\STORM\journaux'
+```
+
 ## Licence et crédits
 
 Developed and Published by StormEngine ; auteur : totobimbo. © 2026 StormEngine, tous droits réservés (voir `LICENSE`). Données, bibliothèques, polices et photos de tiers : voir `CREDITS.md` et l'écran « À propos de STORM » (menu Aide).
