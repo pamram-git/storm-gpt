@@ -178,7 +178,7 @@ $BenchHash = '212722c3450212c3'
 # rocket dispersion 24 mrad: bench, the 13 scenarios, the 4 with space, intel, GNSS, satcom, warning,
 # counter-space, SpaceDemo and GeoDemo unchanged. Demo not run in the container: to be confirmed by
 # build.cmd -Check.
-$DemoHash = '6cb9868fba98d714'
+$DemoHash = '466df52e7b1978d4'
 # Built-in scenarios at 5 min of simulated time (storm scenario <base> <file> 5).
 $ScenarioHashes = [ordered]@{
   'crepuscule-baltique' = 'b979fc2b2b76e825'; 'espace-baltique' = '38a5897fff35db7c'; 'frappe-antinavire' = '1b319224beb987cf'; 'frappe-mixte' = 'dd14ebcfa1dcf590'
