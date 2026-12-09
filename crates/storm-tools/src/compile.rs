@@ -616,10 +616,23 @@ fn fighter_heat_ref(platforms: &[Platform]) -> (Option<f64>, usize) {
 /// same model (they fell back on the engine's default ranges, 7 / 14 / 7 / 18 km, longer than a
 /// C-130's): a turboshaft is the same gas generator and free turbine as a turboprop, its exhaust
 /// carrying the heat its shaft does not (hypothesis H: same thermal efficiency, 0.28, and exhaust
-/// share, 0.9). No exhaust suppressor is applied (hypothesis H: some helicopters carry one, but no
-/// admitted source gives the reduction it brings; a register point), nor any rotor downwash mixing
-/// of the plume.
+/// share, 0.9). No rotor downwash mixing of the plume.
+///
+/// Lot N4 (point 26.6, decision of P of 09/12/2026): a helicopter whose infrared exhaust suppressor
+/// is published (storm-dbs `ir_suppressor`, a traced text of class P or E, see `ir_suppressor`)
+/// rejects half the heat in its exhaust, IR_SUPPRESSOR_FACTOR = 0.5 (hypothesis H: no admitted
+/// source gives the reduction a suppressor brings; the range falls by 1 / sqrt(2), about 29 %).
 pub const IR_TURBOPROP_MODEL: &str = "ir-turboprop-v1";
+/// Share of the exhaust heat left by a published infrared exhaust suppressor (ir-turboprop-v1,
+/// lot N4, point 26.6; hypothesis H decided by P on 09/12/2026).
+pub const IR_SUPPRESSOR_FACTOR: f64 = 0.5;
+
+/// Whether a platform of storm-dbs declares an infrared exhaust suppressor: `[ir_suppressor]`, a
+/// traced text (`value = "fitted"`) of class P (source cited) or E (analogy), lot N4.
+pub fn ir_suppressor(t: &Table) -> bool {
+    t.get("ir_suppressor").and_then(Value::as_table).is_some_and(|q| matches!(q.get("class").and_then(Value::as_str), Some("P" | "E"))
+        && q.get("value").and_then(Value::as_str).is_some_and(|v| v != "none"))
+}
 /// Thermal efficiency of a turboprop and share of its rejected heat in the exhaust (ir-turboprop-v1).
 pub const TURBOPROP_EFFICIENCY: f64 = 0.28;
 pub const TURBOPROP_EXHAUST_SHARE: f64 = 0.9;
@@ -634,8 +647,9 @@ pub fn turboprop_exhaust_heat(shaft: f64) -> f64 {
     shaft * (1.0 - TURBOPROP_EFFICIENCY) / TURBOPROP_EFFICIENCY * TURBOPROP_EXHAUST_SHARE
 }
 
-/// ir-turboprop-v1 for the aircraft of `turboprops` (key -> published shaft power of all engines, W).
-fn ir_turboprop(platforms: &mut [Platform], turboprops: &BTreeMap<String, f64>) -> Vec<String> {
+/// ir-turboprop-v1 for the aircraft of `turboprops` (key -> published shaft power of all engines, W);
+/// those of `suppressed` carry an infrared exhaust suppressor (lot N4).
+fn ir_turboprop(platforms: &mut [Platform], turboprops: &BTreeMap<String, f64>, suppressed: &BTreeSet<String>) -> Vec<String> {
     let (q_ref, n) = fighter_heat_ref(platforms);
     let Some(q_ref) = q_ref else { return Vec::new() };
     let r0 = storm_core::engine::weapons::SEEKER_REF_IR;
@@ -643,7 +657,8 @@ fn ir_turboprop(platforms: &mut [Platform], turboprops: &BTreeMap<String, f64>) 
         q_ref / 1e6, turboprop_exhaust_heat(1.0))];
     for p in platforms.iter_mut().filter(|p| p.domain == Domain::Air) {
         let Some(&shaft) = turboprops.get(&p.key) else { continue };
-        let q = turboprop_exhaust_heat(shaft);
+        let sup = suppressed.contains(&p.key);
+        let q = turboprop_exhaust_heat(shaft) * if sup { IR_SUPPRESSOR_FACTOR } else { 1.0 };
         let rear = r0 * storm_core::math::sqrt(q / q_ref);
         let front = rear * IR_FRONT_SHARE;
         let mut sg = p.signatures.as_ref().map(|s| s.value.clone()).unwrap_or_default();
@@ -651,7 +666,8 @@ fn ir_turboprop(platforms: &mut [Platform], turboprops: &BTreeMap<String, f64>) 
         sg.ir_classification = Some(Aspects { front: front * IR_CLASS_SHARE, side: rear * IR_CLASS_SHARE, rear: rear * IR_CLASS_SHARE, top: rear * IR_CLASS_SHARE });
         let origin = p.signatures.as_ref().map(|s| match &s.source { Source::Reconstructed { origin, .. } => format!("{origin}, {IR_TURBOPROP_MODEL}"), _ => IR_TURBOPROP_MODEL.to_string() }).unwrap_or_else(|| IR_TURBOPROP_MODEL.to_string());
         p.signatures = Some(Traced::new(sg, Source::Reconstructed { class: 'C', origin }, Confidence::Estimated));
-        lines.push(format!("- **{}** : puissance sur l'arbre {:.0} kW, chaleur à l'échappement {:.1} MW, détection infrarouge {:.1} km de face, {:.1} km de l'arrière.", p.name, shaft / 1000.0, q / 1e6, front / 1000.0, rear / 1000.0));
+        lines.push(format!("- **{}** : puissance sur l'arbre {:.0} kW, chaleur à l'échappement {:.1} MW{}, détection infrarouge {:.1} km de face, {:.1} km de l'arrière.", p.name, shaft / 1000.0, q / 1e6,
+            if sup { format!(" (réducteur infrarouge publié : × {IR_SUPPRESSOR_FACTOR})") } else { String::new() }, front / 1000.0, rear / 1000.0));
     }
     lines
 }
@@ -1522,6 +1538,8 @@ pub fn compile(root: &Path) -> Result<(Base, String), String> {
     // Lots M17-M18 (points 24.36, 24.36 ter): turboprop aircraft and turboshaft helicopters, and
     // their published shaft power (W, all engines).
     let mut turboprops: BTreeMap<String, f64> = BTreeMap::new();
+    // Lot N4 (point 26.6): the helicopters with a published infrared exhaust suppressor.
+    let mut suppressed: BTreeSet<String> = BTreeSet::new();
     let mut sea_lines: Vec<String> = Vec::new();
     let mut fits: Vec<(usize, Result<Fitted, String>)> = Vec::new();
     let engines: BTreeMap<String, Table> = read_folder(root, "engines")?.into_iter().map(|t| (format!("dbs:engine:{}", s(&t, "key")), t)).collect();
@@ -1558,6 +1576,7 @@ pub fn compile(root: &Path) -> Result<(Base, String), String> {
                 if let Some((k, n)) = engine_links(&t).into_iter().next() && let Some(e) = engines.get(&k).filter(|e| ir_shaft_engine(s(e, "kind")))
                     && let Some(w) = val(e, "power_max").filter(|w| *w > 0.0) {
                     turboprops.insert(p.key.clone(), w * f64::from(n.max(1)));
+                    if ir_suppressor(&t) { suppressed.insert(p.key.clone()); }
                 }
                 p.fuel = traced(&t, "fuel_internal").map(|f| Traced { value: vec![Tank { kind: FuelKind::Aviation, capacity: f.value }], source: f.source, confidence: f.confidence });
                 let rotor = fit_rotorcraft(&t, &engines);
@@ -1625,7 +1644,7 @@ pub fn compile(root: &Path) -> Result<(Base, String), String> {
     // Infrared signature (ir-thrust-v1), once the thrust of every aircraft is known.
     let ir_lines = ir_signatures(&mut platforms, &other_engines, &turboprops);
     // Turboprops (ir-turboprop-v1, lot M17, point 24.36).
-    let ir_tp_lines = ir_turboprop(&mut platforms, &turboprops);
+    let ir_tp_lines = ir_turboprop(&mut platforms, &turboprops, &suppressed);
     // Propeller drones (ir-propeller-v1, lot P17, point 24.9).
     let ir_prop_lines = ir_propeller(&mut platforms, &other_engines);
     // Gaps are listed once the propulsion is known.
@@ -1974,7 +1993,7 @@ mod tests {
         let tp: BTreeMap<String, f64> = [("c130".to_string(), 4.0 * 3_460_000.0)].into_iter().collect();
         ir_signatures(&mut ps, &BTreeSet::new(), &tp);
         assert!(ps[1].signatures.is_none(), "ir-thrust-v1 leaves the turboprops alone");
-        ir_turboprop(&mut ps, &tp);
+        ir_turboprop(&mut ps, &tp, &BTreeSet::new());
         let ir = ps[1].signatures.as_ref().unwrap().value.ir_detection.unwrap();
         let q = 4.0 * 3_460_000.0 * (1.0 - 0.28) / 0.28 * 0.9;
         assert!((turboprop_exhaust_heat(4.0 * 3_460_000.0) - q).abs() < 1e-3);
@@ -2005,8 +2024,17 @@ mod tests {
         // A twin-engine attack helicopter of 2 x 1.4 MW on the shaft, against 4 x 3.46 MW.
         let tp: BTreeMap<String, f64> = [("heli".to_string(), 2.0 * 1_400_000.0), ("c130".to_string(), 4.0 * 3_460_000.0)].into_iter().collect();
         ir_signatures(&mut ps, &BTreeSet::new(), &tp);
-        ir_turboprop(&mut ps, &tp);
+        let mut sup_ps = ps.clone();
+        ir_turboprop(&mut ps, &tp, &BTreeSet::new());
         let ir = |i: usize| ps[i].signatures.as_ref().unwrap().value.ir_detection.unwrap();
+        // Lot N4 (point 26.6): a published exhaust suppressor halves the heat, range / sqrt(2).
+        ir_turboprop(&mut sup_ps, &tp, &["heli".to_string()].into_iter().collect());
+        let sup = sup_ps[1].signatures.as_ref().unwrap().value.ir_detection.unwrap();
+        assert!((sup.rear - ir(1).rear * storm_core::math::sqrt(IR_SUPPRESSOR_FACTOR)).abs() < 1e-6, "{sup:?}");
+        assert!((sup_ps[2].signatures.as_ref().unwrap().value.ir_detection.unwrap().rear - ir(2).rear).abs() < 1e-9);
+        let t = |src: &str| src.parse::<Table>().unwrap();
+        assert!(ir_suppressor(&t("[ir_suppressor]\nvalue = \"fitted\"\nclass = \"P\"\nsource = \"s\"")));
+        assert!(!ir_suppressor(&t("[ir_suppressor]\nclass = \"I\"")) && !ir_suppressor(&t("key = \"x\"")));
         let rear = storm_core::engine::weapons::SEEKER_REF_IR * storm_core::math::sqrt(turboprop_exhaust_heat(2.8e6) / (76_000.0 * 2.2e-5 * FUEL_LHV));
         assert!((ir(1).rear - rear).abs() < 1e-6, "{:?}", ir(1));
         // About 6.5 MW in the exhaust: some 6 km from the rear, half a C-130's, under the default.
