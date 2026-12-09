@@ -58,6 +58,7 @@ fn import_json(src: &str, out: &str) -> Result<(), String> {
 fn main() {
     let args: Vec<String> = std::env::args().collect();
     let r = match args.get(1).map(String::as_str) {
+        Some("--version") | Some("-V") | Some("version") => { println!("storm-tools {}", storm_core::version_string()); Ok(()) }
         Some("export-json") if args.len() == 4 => load(&args[2]).and_then(|b| {
             let json = serde_json::to_string_pretty(&b).map_err(|e| e.to_string())?;
             std::fs::write(&args[3], json).map_err(|e| e.to_string())

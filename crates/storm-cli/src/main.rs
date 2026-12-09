@@ -1294,6 +1294,7 @@ fn main() {
     storm_ai::install();
     let args: Vec<String> = std::env::args().collect();
     match args.get(1).map(String::as_str) {
+        Some("--version") | Some("-V") => println!("{}", storm_core::version_string()),
         Some("bench") => {
             // F-172: `--seed <n>` replaces the reference seed (the expected hash holds for the default only).
             let (args, seed) = split_seed(&args).unwrap_or_else(|e| { eprintln!("{e}"); std::process::exit(1) });

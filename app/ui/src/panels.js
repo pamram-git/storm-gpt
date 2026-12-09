@@ -371,13 +371,13 @@ function LinkEdit({ m, all, groups }) {
 }
 // ---- Series 1: strike planning (points 7.14, 7.15, 7.16) ------------------------------------------
 const p2 = (n) => String(n).padStart(2, '0');
-/** Military date-time group of a tick, as the clock of the map window writes it (15\1542Z SEP 27). */
+/** Military date-time group of a tick, as the clock of the map window writes it (15·1542Z SEP 27). */
 function fmtDtg(tick) {
   if (tick == null) return '—';
   if (ST.info && ST.info.start > 0) {
     const { d, z } = simTime(ST.info.start + tick / 100);
     const mon = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'][d.getUTCMonth()];
-    return `${p2(d.getUTCDate())}\\${p2(d.getUTCHours())}${p2(d.getUTCMinutes())}${z} ${mon} ${p2(d.getUTCFullYear() % 100)}`;
+    return `${p2(d.getUTCDate())}·${p2(d.getUTCHours())}${p2(d.getUTCMinutes())}${z} ${mon} ${p2(d.getUTCFullYear() % 100)}`;
   }
   const s = Math.floor(tick / 100);
   return `${t('time.day', Math.floor(s / 86400))} ${p2(Math.floor(s / 3600) % 24)}:${p2(Math.floor(s / 60) % 60)}`;
