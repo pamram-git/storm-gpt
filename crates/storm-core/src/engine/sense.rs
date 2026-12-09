@@ -1044,10 +1044,25 @@ fn masked(land: &dyn crate::ground::Land, memo: &LosMemo, s: &Unit, ds: u8, t: &
     v
 }
 
-/// Height of a vehicle's sights and of the top of a target vehicle above the ground (m); the
-/// target's own height (`target_height`) replaces `GROUND_TARGET` when it is known.
+/// Height of a ground unit's sights and of the top of a target vehicle above the ground (m); the
+/// vehicle's own heights (`eye_height`, `target_height`) replace them when it has a combat vehicle.
 pub const GROUND_EYE: f64 = 2.5;
 pub const GROUND_TARGET: f64 = 2.2;
+
+/// Registry 24.39: the sights of a vehicle (gunner's sight head on the turret roof, commander's
+/// periscopes and panoramic sight; on the hull roof without turret) sit just under its overall
+/// height, which the published figures measure to the top of the turret or of the commander's
+/// sight: taken `EYE_UNDER_TOP` under the vehicle's height (hull plus turret, scaled to the
+/// published height when the base gives one, point 24.31; the defaults of its class otherwise),
+/// `EYE_MIN` at least. Hypothesis H, 0.3 m: the depth of a sight head or of a cupola.
+pub const EYE_UNDER_TOP: f64 = 0.3;
+pub const EYE_MIN: f64 = 1.0;
+
+/// Registry 24.39: height (m) of a ground unit's sights above its ground: from its combat
+/// vehicle's height (see `EYE_UNDER_TOP`), `GROUND_EYE` without one (infantry, sites).
+pub fn eye_height(vehicles: &super::combat::Vehicles, id: UnitId) -> f64 {
+    vehicles.0.get(&id).map(|v| v.hull_h + v.turret_h).filter(|h| h.is_finite() && *h > 0.0).map_or(GROUND_EYE, |h| (h - EYE_UNDER_TOP).max(EYE_MIN))
+}
 
 /// Height (m) of the top of a ground target above its ground, for the line of sight between two
 /// ground units (point 24.31): hull plus turret of its combat vehicle (the scenario takes them
@@ -1166,17 +1181,21 @@ fn masked_path(land: &dyn crate::ground::Land, slat: f64, slon: f64, h1: f64, tl
 }
 
 /// Half-angle (rad) about the target's nose within which an NCTR radar sees its engine faces
-/// (jet engine modulation), nctr-v1.
-pub const NCTR_ASPECT: f64 = 60.0 * math::DEG;
+/// (jet engine modulation), nctr-v1: the modulation lines disappear beyond about 30° from nose-on
+/// (Piazza, cited by A. French, Target recognition techniques for multifunction phased array
+/// radar, UCL thesis, 2010; point 3.2 of the register, lot H1; 60° before).
+pub const NCTR_ASPECT: f64 = 30.0 * math::DEG;
 /// Share of the radar's detection range against the target (50 % per scan) within which an NCTR
-/// mode identifies it, nctr-v1: about 12 dB more signal than detection needs.
+/// mode identifies it, nctr-v1: about 12 dB more signal than detection needs. Hypothesis kept (no
+/// published threshold found): the engine lines lie well below the skin echo (60 dB of
+/// signal-to-noise needed by the Jindalee HF radar, French 2010), which a microwave radar offsets
+/// by integrating a dwell of 16 to 32 pulses or more; no radar publishes its NCTR range.
 pub const NCTR_RANGE_SHARE: f64 = 0.5;
 
-/// nctr-v1 (lot P10.109, decision of P, 25/11/2026): a radar with a published non-cooperative
-/// target recognition mode identifies the type of an aircraft it sees within `NCTR_ASPECT` of its
-/// nose (engine faces in view) and within `NCTR_RANGE_SHARE` of its detection range against it.
-/// Both thresholds are hypotheses of the author (orders of magnitude of the open literature on
-/// jet engine modulation: the inlets must be in view and the signal strong), to be sourced.
+/// nctr-v1 (lot P10.109, decision of P, 25/11/2026; aspect sourced in lot H1): a radar with a
+/// published non-cooperative target recognition mode identifies the type of an aircraft it sees
+/// within `NCTR_ASPECT` of its nose (engine faces in view) and within `NCTR_RANGE_SHARE` of its
+/// detection range against it.
 fn nctr_class(m: &SensorModel, rcs: &[f64; 4], s: &Unit, tg: &Unit, dom: u8, r: f64) -> Class {
     let Some(rp) = m.radar else { return Class::Detected };
     if !m.precise_id || dom != AIR { return Class::Detected; }
@@ -1189,7 +1208,9 @@ fn nctr_class(m: &SensorModel, rcs: &[f64; 4], s: &Unit, tg: &Unit, dom: u8, r: 
     if r <= NCTR_RANGE_SHARE * r_detect { Class::Identified } else { Class::Detected }
 }
 
-/// Freshness (s) of the radar fix behind an IFF judgement, iff-v1.
+/// Freshness (s) of the radar fix behind an IFF judgement, iff-v1. Hypothesis kept (point 3.2,
+/// lot H1): an interrogation answers in milliseconds, so the bound is the age of the radar fix, one
+/// scan of the slowest search radar of the base (published rotation of 6 turns a minute, 10 s).
 pub const IFF_FRESH_S: f64 = 10.0;
 
 /// iff-v1 (lot P10.109, decision of P, 25/11/2026): the side's radars interrogate the aircraft
@@ -1362,6 +1383,7 @@ pub(crate) fn detect(q: Query<&Unit>, clock: Res<Clock>, models: Res<SensorModel
     let doms: Vec<u8> = units.iter().map(|u| domain_of(u)).collect();
     // Point 24.31: height of each ground target above its ground, its own when known.
     let tops: Vec<f64> = units.iter().map(|u| target_height(&vehicles, u.id)).collect();
+    let eyes: Vec<f64> = units.iter().map(|u| eye_height(&vehicles, u.id)).collect();
     let grid = UnitGrid::build(&units);
     // Per unit, once (lot P10.78): cosine of the latitude for a cheap lower bound of the distance,
     // and the root of the antenna height for the horizon (same arithmetic as `horizon`).
@@ -1557,7 +1579,7 @@ pub(crate) fn detect(q: Query<&Unit>, clock: Res<Clock>, models: Res<SensorModel
                         // Masking last: only for a draw that would detect (the cost is in the terrain).
                         // Between two ground units (lot P6.4): fine terrain profile and smoke.
                         let hidden = |s: &Unit, tg: &Unit| if doms[i] == LAND && doms[j] == LAND {
-                            bf.smoke_blocks(t, (s.lat, s.lon), (tg.lat, tg.lon)) || ground_masked(land.0.as_ref(), &los, s, tg, GROUND_EYE, tops[j])
+                            bf.smoke_blocks(t, (s.lat, s.lon), (tg.lat, tg.lon)) || ground_masked(land.0.as_ref(), &los, s, tg, eyes[i], tops[j])
                         } else { masked(land.0.as_ref(), &los, s, doms[i], tg, doms[j], r) };
                         if draw < p && (sonar || !hidden(s, tg)) {
                             let key = (u64::from(s.id.0) << 8) | slot as u64;

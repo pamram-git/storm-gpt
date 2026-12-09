@@ -1497,6 +1497,9 @@ pub fn sim_order(sim: tauri::State<'_, Sim>, seq: u32, unit: u32, kind: String, 
         // Registry 27.3: an aircraft stays on the ground at its base, or takes off (after its turnaround).
         "stay_ground" => Command::StayOnGround { unit: id },
         "take_off" => Command::TakeOff { unit: id },
+        // Registry 24.29: an underwater drone carried by a ship is put in the water, or recovered.
+        "launch_uuv" => Command::LaunchUuv { unit: id },
+        "recover_uuv" => Command::RecoverUuv { unit: id },
         // Lot M11: lay mines of a launcher in a zone (centre in degrees, radius m, number `salvo`).
         "lay_mines" => Command::LayMines { unit: id, launcher: launcher.ok_or("launcher")?, lat: lat.ok_or("lat")? * DEG, lon: lon.ok_or("lon")? * DEG,
             radius: radius.ok_or("radius")?, count: salvo.unwrap_or(u32::MAX).max(1) },
@@ -2619,6 +2622,10 @@ pub struct RosterRow {
     /// Lot M30a (point 27.10): deepest depth where the diesels still run (m, negative; 0: none,
     /// nuclear or another unit), so the "periscope" order of a group matches the unit card.
     snorkel: f64,
+    /// Registry 24.29: ship carrying this underwater drone (unit id), and whether the drone is on
+    /// board (or being put in the water or taken back) rather than in the water.
+    uuv_carrier: Option<u32>,
+    uuv_aboard: bool,
 }
 
 /// The player's units, or those of `ids` (lot P9.3: order of battle, table view, "To do").
@@ -2686,6 +2693,8 @@ pub fn sim_roster(sim: tauri::State<'_, Sim>, ids: Option<Vec<u32>>) -> Result<V
                 max_depth: match u.motion { Motion::Sea(i) => e.sea_model(i).filter(|m| m.submarine).map_or(0.0, |m| m.max_depth), _ => 0.0 },
                 seabed_limit: seabed.map_or(0.0, |l| l.0), seabed_floor: seabed.map_or(0.0, |l| l.1),
                 snorkel: match u.motion { Motion::Sea(i) => e.sea_model(i).filter(|m| m.submarine).map_or(0.0, |m| m.snorkel), _ => 0.0 },
+                uuv_carrier: e.uuv_ops().carried.get(&u.id).map(|c| c.carrier.0),
+                uuv_aboard: e.uuv_ops().aboard(u.id),
                 fuel: (fuel_max > 0.0).then(|| (u.fuel / fuel_max).clamp(0.0, 1.0)),
                 fuel_low: u.alive && fuel_max > 0.0 && u.fuel <= bingo,
                 electric: electric(e, u),
@@ -4120,7 +4129,8 @@ pub struct EwView { track: [[f64; 2]; 2], axis: bool, speed: Option<f64>, start:
 
 fn ew_view(e: &Engine, m: &storm_core::engine::missions::MissionRec) -> Option<EwView> {
     let storm_core::engine::missions::MissionKind::EwSupport { zone, speed, axis, start, stop, .. } = m.kind else { return None };
-    let (a, b) = storm_core::engine::missions::ew_track(&zone, &axis);
+    // Registry 15.7: the racetrack the engine flies (inside the mission's polygon when it has one).
+    let (a, b) = e.mission_track(m).unwrap_or_else(|| storm_core::engine::missions::ew_track(&zone, &axis));
     let jamming = m.legs.keys().filter(|u| e.jammers(**u).is_some_and(|v| v.iter().any(|j| j.on)) || e.comms().jammers.get(u).is_some_and(|v| v.iter().any(|j| j.on))).count() as u32;
     Some(EwView { track: [[a.0 / DEG, a.1 / DEG], [b.0 / DEG, b.1 / DEG]], axis: axis.is_some(), speed: (speed > 0.0).then_some(speed),
         start: start.map(|x| x.0), stop: stop.map(|x| x.0),

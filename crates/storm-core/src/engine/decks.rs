@@ -26,8 +26,9 @@
 //!   aircraft above `SEA_MAX_FIXED`, of helicopters above `SEA_MAX_ROTARY` (Douglas, at the ship);
 //!   aircraft coming home hold over the ship until the sea calms down or they divert.
 //!
-//! Simulation hypotheses (H, to be sourced): `CATAPULT_CYCLE_S`, `SKI_JUMP_S`, `SKI_JUMP_MASS_SHARE`, `SEA_MAX_FIXED`, `SEA_MAX_ROTARY`, `RECOVERY_S` (the 45 s interval of the US Navy,
-//! Air & Space Magazine, Smithsonian, 2015), `DECK_DAMAGE`, `DECK_ALT`, `LANDING_RADIUS`.
+//! Simulation hypotheses (H, to be sourced): `CATAPULT_CYCLE_S`, `SKI_JUMP_S`, `SKI_JUMP_MASS_SHARE`, `LANDING_RADIUS`.
+//! Point 2c.3 (09/12/2026): `RECOVERY_S`, `SEA_MAX_FIXED`, `SEA_MAX_ROTARY`, `DECK_DAMAGE`,
+//! `DECK_ALT` and the wind over the deck checked against published figures and kept (see each).
 
 use super::damage::{Airbases, Closures, Function, Hulls, Structures};
 use super::weapons::{EngageLog, Event};
@@ -37,7 +38,11 @@ use bevy_ecs::prelude::*;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 
-/// Interval between two recoveries (s): the US Navy's "perfect interval" of 45 s (H).
+/// Interval between two recoveries (s). Point 2c.3 (09/12/2026), kept: the « perfect interval »
+/// of 45 s, inside the 35 to 60 s between landings of US carriers (Air & Space Magazine,
+/// Smithsonian, « Hook and release », 2015; the arresting gear resets in 35 s at the soonest)
+/// and close to the 50 to 60 s of a Case I recovery (Wikipedia « Modern United States Navy
+/// carrier air operations »).
 pub const RECOVERY_S: f64 = 45.0;
 /// Registry 27.6: cycle of one catapult (s): hook-up, launch, recharge and shuttle return.
 /// Hypothesis H, 60 s, the published 30 s of the two catapults of the Charles de Gaulle taken as
@@ -54,9 +59,15 @@ pub const SKI_JUMP_S: f64 = 60.0;
 /// on the fuel.
 pub const SKI_JUMP_MASS_SHARE: f64 = 0.9;
 
-/// Share of its damage points lost that closes a flight deck (H).
+/// Share of its damage points lost that closes a flight deck (H). Point 2c.3 (09/12/2026), kept:
+/// no published threshold; half the damage points is the rule that puts any ship out of combat
+/// (`Hull::out_of_combat`), and a carrier that has lost them has lost its flight deck or the
+/// power of its catapults and arresting gear with them.
 pub const DECK_DAMAGE: f64 = 0.5;
-/// Height of a flight deck above the sea (m, H).
+/// Height of a flight deck above the sea (m, H). Point 2c.3 (09/12/2026), kept: no published
+/// height found in admitted sources; 20 m is an order of magnitude of the freeboard of a large
+/// carrier (hangar deck above the waterline, hangar, flight deck on top) and only sets the
+/// altitude at which aircraft leave and land.
 pub const DECK_ALT: f64 = 20.0;
 /// Distance (m) from the ship within which an aircraft in the pattern can be recovered.
 pub const LANDING_RADIUS: f64 = 3000.0;
@@ -64,6 +75,19 @@ pub const LANDING_RADIUS: f64 = 3000.0;
 pub const PATTERN: f64 = 10_000.0;
 
 /// Highest sea state (Douglas) for deck operations of fixed-wing aircraft and of helicopters (H).
+/// Point 2c.3 (09/12/2026), both kept:
+/// - helicopters, 5: the ship helicopter operating limits are set in roll and pitch, not in sea
+///   state (20 to 25° of roll and 4 to 6° of pitch for haul-down landings on Canadian frigates);
+///   with a haul-down device trials reach high sea states 5 and 6 (J. L. Colwell, DRDC Atlantic,
+///   « Real time ship motion criteria for maritime helicopter operations », ICAS 2002). The
+///   engine has no haul-down device per ship, hence the lower bound for every ship.
+/// - fixed-wing aircraft, 6: no published sea state limit found; a large carrier moves far less
+///   than a frigate (about 1° of pitch, single amplitude, in the measured example of S. L. Bales,
+///   « Practical seakeeping using directional wave spectra », JHU APL Technical Digest 8-1,
+///   1987), so its operations stop one state above the helicopters'.
+/// - wind over the deck: no effect, kept (H). The ship steams into the wind for its launches and
+///   recoveries (natural or ship-made wind, same Wikipedia page); the published intervals used
+///   here already assume it, and the engine does not turn the ship for its air operations.
 pub const SEA_MAX_FIXED: f64 = 6.0;
 pub const SEA_MAX_ROTARY: f64 = 5.0;
 

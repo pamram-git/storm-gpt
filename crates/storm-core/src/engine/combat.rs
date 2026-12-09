@@ -304,8 +304,12 @@ pub const AIM_FIXED: f64 = 0.57;
 pub const DISPERSION: f64 = 0.2e-3;
 pub const AIM_FC: f64 = 0.9e-3;
 /// Angular dispersion (rad, one standard deviation) of an unguided air-to-ground rocket (lot
-/// P10.72): 6 mrad, template to be sourced (fin-stabilised 70–80 mm rockets).
-pub const ROCKET_DISPERSION: f64 = 6.0e-3;
+/// P10.72), fin-stabilised 70–80 mm rockets. Registry H 3.6 (09/12/2026): 6 mrad before, now
+/// 24 mrad from the published value: « Current dispersion of unguided motor is 29 mils CEP »
+/// for the Hydra-70 MK 66 motor, aircraft effects and pilot aiming included (E. Hawley, NSWC
+/// Indian Head, « Advanced Propulsion Concepts for the HYDRA-70 Rocket System », NDIA, 27 March
+/// 2003); 29 mils (28.5 to 29 mrad) of CEP / 1.1774 = 24 mrad, one sigma per axis.
+pub const ROCKET_DISPERSION: f64 = 24.0e-3;
 /// Guidance success of an anti-tank missile, and of one guided by a gunner on the move.
 pub const ATGM_P: f64 = 0.9;
 pub const ATGM_P_MOVING: f64 = 0.5;
@@ -378,11 +382,13 @@ fn take(g: &mut Gun, round: Round) -> bool {
 
 /// Whether the shooter sees the target (no smoke, not masked by the ground at full height), and
 /// whether only the turret shows (hull down).
-pub fn sight(bf: &Battlefield, land: &dyn crate::ground::Land, memo: &super::sense::LosMemo, t: Tick, s: &Unit, tg: &Unit, tv: &Vehicle) -> Option<bool> {
-    use super::sense::{ground_masked, GROUND_EYE};
+/// Registry 24.39: `eye` is the height of the shooter's sights (`sense::eye_height`).
+#[allow(clippy::too_many_arguments)]
+pub fn sight(bf: &Battlefield, land: &dyn crate::ground::Land, memo: &super::sense::LosMemo, t: Tick, s: &Unit, tg: &Unit, tv: &Vehicle, eye: f64) -> Option<bool> {
+    use super::sense::ground_masked;
     if bf.smoke_blocks(t, (s.lat, s.lon), (tg.lat, tg.lon)) { return None; }
-    if ground_masked(land, memo, s, tg, GROUND_EYE, tv.hull_h + tv.turret_h) { return None; }
-    Some(tv.turret_h > 0.0 && ground_masked(land, memo, s, tg, GROUND_EYE, 0.8 * tv.hull_h))
+    if ground_masked(land, memo, s, tg, eye, tv.hull_h + tv.turret_h) { return None; }
+    Some(tv.turret_h > 0.0 && ground_masked(land, memo, s, tg, eye, 0.8 * tv.hull_h))
 }
 
 /// Fire weapon `gun` of a vehicle at a target: checks, round taken, shot in flight. A shot whose
@@ -400,7 +406,7 @@ pub fn fire(bf: &mut Battlefield, vehicles: &mut Vehicles, models: &DirectModels
     let round = match round { Some(r) => r, None => choose_round(&g, m, &tv).ok_or(Refusal::NoRound)? };
     let r = range(s, tg);
     if r > m.range { return Err(Refusal::OutOfRange); }
-    let hull_down = sight(bf, land, memo, t, s, tg, &tv).ok_or(Refusal::NoSight)?;
+    let hull_down = sight(bf, land, memo, t, s, tg, &tv, super::sense::eye_height(vehicles, s.id)).ok_or(Refusal::NoSight)?;
     let rel = math::wrap_pi(bearing(tg, s) - tg.hdg);
     let cross = tg.spd * math::sin(math::wrap_pi(tg.hdg - bearing(s, tg)));
     let p = p_hit(sv, m, round, r, &tv, rel, hull_down, cross, s.spd > 1.0);
@@ -579,9 +585,10 @@ pub(crate) fn resolve_shots(mut q: Query<&mut Unit>, clock: Res<Clock>, land: Re
         let Some(m) = models.0.get(shot.model as usize) else { continue };
         let s = units.get(&shot.shooter).map(|u| **u);
         let Some(tv) = vehicles.0.get(&shot.target).cloned() else { continue };
+        let eye = super::sense::eye_height(&vehicles, shot.shooter);
         // A missile guided by its gunner needs him alive and the target in his sight to the end.
         let guided = match m.kind {
-            DKind::Atgm { command: true } => s.as_ref().zip(units.get(&shot.target)).is_some_and(|(s, tg)| s.alive && sight(&bf, land.0.as_ref(), &memo, t, s, tg, &tv).is_some()),
+            DKind::Atgm { command: true } => s.as_ref().zip(units.get(&shot.target)).is_some_and(|(s, tg)| s.alive && sight(&bf, land.0.as_ref(), &memo, t, s, tg, &tv, eye).is_some()),
             _ => true,
         };
         let Some(tg) = units.get_mut(&shot.target) else { continue };

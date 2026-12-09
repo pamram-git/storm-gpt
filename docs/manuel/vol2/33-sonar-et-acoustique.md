@@ -74,7 +74,7 @@ L'état de la mer retenu est celui du milieu du trajet. Une mer forte rend tous 
 
 ### 3.3.4 Les antennes
 
-Les caractéristiques des sonars que la base ne publie pas (gain d'antenne, seuils de reconnaissance) viennent de gabarits par type, tirés des ordres de grandeur des manuels (estimations). Le niveau d'émission d'un sonar actif est une donnée de la base quand elle est publiée, sinon 220 dB (milieu de la plage des sonars de coque moyenne fréquence). La portée maximale est un plafond (donnée de la base, sinon 30 km pour une antenne de coque ou trempée, 60 km pour une antenne remorquée) ; en deçà, c'est la physique qui décide.
+Les caractéristiques des sonars que la base ne publie pas (gain d'antenne, seuils de reconnaissance) viennent de gabarits par type, tirés des ordres de grandeur des manuels (estimations). Le niveau d'émission d'un sonar actif est une donnée de la base quand elle est publiée, sinon 220 dB (milieu de la plage des sonars de coque moyenne fréquence) pour un sonar de coque et 217 dB pour un sonar trempé (environ 18 dB de moins qu'un sonar de navire de surface, selon la Marine américaine). La portée maximale est un plafond (donnée de la base, sinon 30 km pour une antenne de coque ou trempée, 60 km pour une antenne remorquée) ; en deçà, c'est la physique qui décide.
 
 | Type | Bandes écoutées | Bande active | Gain d'antenne | Seuil passif / actif | Immersion de l'antenne |
 |---|---|---|---|---|---|
@@ -101,7 +101,7 @@ L'antenne est toujours ramenée au-dessus du fond : dans 40 m d'eau, une antenne
 :::fiche Émission active
 **Déclenchement** : un sonar actif allumé. Les sonars actifs ne fonctionnent qu'au niveau d'émissions « tout actif ».
 **Ce que fait l'unité** : elle obtient une position (et non un simple relèvement) des navires et sous-marins dont l'écho dépasse le bruit dans la bande du récepteur. L'indice de cible dépend de l'aspect présenté (avant, travers, arrière).
-**Valeurs** : niveau d'émission (donnée de la base ou 220 dB) ; bande du récepteur de 500 Hz ; indice de cible (donnée de la base par aspect).
+**Valeurs** : niveau d'émission (donnée de la base, sinon 220 dB, 217 dB pour un sonar trempé) ; bande du récepteur de 500 Hz ; indice de cible (donnée de la base par aspect).
 **Réglage** : contrôle des émissions de l'unité, de sa formation, de sa mission ou du camp (fenêtre « Doctrine et ROE », ligne « Émissions » de la fiche) : « silence », « navigation », « radars », « tout actif ». Par défaut, les navires sont en « radars » (sonar actif coupé) et les sous-marins en « silence ».
 **IA** : l'IA suit les mêmes niveaux d'émission.
 **Journal** : aucune ligne.

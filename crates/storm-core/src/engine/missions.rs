@@ -453,6 +453,27 @@ pub fn ew_track(zone: &Zone, axis: &Option<[(f64, f64); 2]>) -> ((f64, f64), (f6
 pub fn racetrack(zone: &Zone) -> ((f64, f64), (f64, f64)) {
     (zone.at(math::PI * 1.75, zone.radius * 0.6), zone.at(math::PI * 0.75, zone.radius * 0.6))
 }
+
+/// Registry 15.7: turning points of the racetrack of a standing air mission over its zone, and
+/// inside its polygon when it has one (`shapes::polygon_racetrack`, along the polygon's longest
+/// axis); the circle's racetrack otherwise. An electronic support flown along an axis keeps it.
+pub fn track_in(zone: &Zone, poly: Option<&Vec<(f64, f64)>>) -> ((f64, f64), (f64, f64)) {
+    poly.and_then(|p| super::shapes::polygon_racetrack(p)).unwrap_or_else(|| racetrack(zone))
+}
+
+impl Engine {
+    /// Registry 15.7: the racetrack mission `m` flies (patrol, sweep, early warning, tanker,
+    /// electronic support), in its polygon zone when it has one; None for the other kinds.
+    pub fn mission_track(&self, m: &MissionRec) -> Option<((f64, f64), (f64, f64))> {
+        let poly = self.world.resource::<super::shapes::Shapes>().missions.get(&m.id);
+        match &m.kind {
+            MissionKind::AirPatrol { zone, .. } | MissionKind::Sweep { zone, .. } | MissionKind::Aew { zone, .. } | MissionKind::Tanker { zone, .. } => Some(track_in(zone, poly)),
+            MissionKind::EwSupport { axis: Some([a, b]), .. } => Some((*a, *b)),
+            MissionKind::EwSupport { zone, axis: None, .. } => Some(track_in(zone, poly)),
+            _ => None,
+        }
+    }
+}
 pub(crate) const AIR_PATROL: f64 = 220.0;
 const SEA_CRUISE: f64 = 9.0;
 const ASW_SPEED: f64 = 5.0;
@@ -1160,8 +1181,9 @@ impl Engine {
                 if leg.stage == 0 && zone.dist(u.lat, u.lon) > zone.radius { if u.task == Task::Idle || leg.since == t || leg.wp == 0 { go(out, zone.lat, zone.lon, AIR_TRANSIT); leg.wp = 9; } return; }
                 if leg.stage == 0 { leg.stage = 1; leg.since = t; leg.wp = 0; }
                 if sweep && t.0.saturating_sub(leg.since.0) >= 20 * 60 * 100 { out.push(Command::ReturnToBase { unit: u.id }); leg.stage = 2; return; }
-                // Racetrack across the zone, north-west to south-east.
-                let (a, b) = racetrack(zone);
+                // Racetrack across the zone, north-west to south-east; registry 15.7: along the
+                // longest axis of its polygon, inside it, when the zone is one.
+                let (a, b) = track_in(zone, self.world.resource::<super::shapes::Shapes>().missions.get(&m.id));
                 let (wl, wo) = if leg.wp == 0 { a } else { b };
                 let near = super::motion::distance(u.lat, u.lon, wl, wo) < WP_REACHED;
                 // Point 26.20: a tanker with receivers in contact holds its heading rather than
@@ -1185,7 +1207,7 @@ impl Engine {
                 // Electronic support: to the racetrack (its nearer end along an axis), then
                 // around it at the mission's speed; the jammers are run by `run_ew_support`.
                 if leg.stage == 0 { out.push(Command::SetAltitude { unit: u.id, alt: *alt }); }
-                let (a, b) = ew_track(zone, axis);
+                let (a, b) = match axis { Some(_) => ew_track(zone, axis), None => track_in(zone, self.world.resource::<super::shapes::Shapes>().missions.get(&m.id)) };
                 let v = if *speed > 0.0 { speed.min(u.max_speed) } else { AIR_PATROL.min(u.max_speed) };
                 if leg.stage == 0 && zone.dist(u.lat, u.lon) > zone.radius {
                     if u.task == Task::Idle || leg.since == t || leg.wp == 0 {

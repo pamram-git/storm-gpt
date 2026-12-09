@@ -1750,7 +1750,7 @@ fn formation_drives_in_column_and_spreads_in_line() {
 
 use super::combat::{Vehicle, VClass, VDamage};
 
-fn test_vehicle(smoke: u32) -> Vehicle {
+pub(super) fn test_vehicle(smoke: u32) -> Vehicle {
     Vehicle { ke: [0.5; 7], ce: [0.6; 7], era: None, era_left: [0; 7], era_in_armour: [false; 7], aps_hard: false, aps_shots: 0, smoke,
         rangefinder: 3, fire_control: 0.5, stabilised: true, thermal: true, length: 6.9, width: 3.6, hull_h: 1.6, turret_h: 0.7,
         class: VClass::Tank { carousel: false }, crew: 3, guns: vec![], damage: VDamage::default(), shots: 0 }
@@ -3874,6 +3874,62 @@ fn compartment_damage_matches_the_sheffield_and_the_moskva_within_15_percent() {
     eprintln!("Sheffield: {sheffield:.2} Exocet to put her out of combat; Moskva: {moskva:.2} Neptune to sink her");
     assert!((sheffield - 1.0).abs() <= 0.15, "Sheffield {sheffield}");
     assert!((moskva - 2.0).abs() <= 0.30, "Moskva {moskva}");
+}
+
+/// Point 3.8 (hypotheses H2): bursts `(kg TNT, under the keel, kind)` 60 s apart on a ship of
+/// staying power `dp`, then `hours` of damage control: (sunk, out of combat at the end, keel
+/// broken).
+fn bursts(seed: u64, dp: f64, list: &[(f64, bool, WeaponKind)], hours: f64) -> (bool, bool, bool) {
+    let (mut u, mut h, mut f, sm, mut a) = warship(seed, dp);
+    let mut log = EngageLog::default();
+    let total = (hours * 3600.0) as u64;
+    for s in 0..total {
+        let t = Tick(s * 100);
+        if s % 60 == 0 && let Some(&(tnt, below, kind)) = list.get((s / 60) as usize) {
+            let rel = crate::math::wrap_pi(2.0 * crate::math::PI * crate::rng::uniform(seed, crate::rng::Stream::Kill, s, 77, 1));
+            damage::hit(&mut u, &mut h, t, seed, tnt, rel, below, kind, &mut f, &sm, &mut a, &mut log, s);
+        }
+        if damage::evolve_one(&mut u, &mut h, seed, t, &mut f, &sm, &mut a, &mut log) { return (true, true, h.keel); }
+    }
+    (false, h.out_of_combat(), h.keel)
+}
+
+/// Share of `trials` seeds for which `goal` holds.
+fn share_of(trials: u64, run: impl Fn(u64) -> (bool, bool, bool), goal: impl Fn((bool, bool, bool)) -> bool) -> f64 {
+    (0..trials).filter(|&s| goal(run(2000 + s))).count() as f64 / trials as f64
+}
+
+#[test]
+fn compartment_damage_checked_on_further_documented_cases() {
+    // Point 3.8 (hypotheses H2, 09/12/2026): cases beyond the two of the calibration, as a check
+    // of the slice volumes, the buoyancy reserve and the keel rule (no new tuning).
+    // USS Stark (FFG-31, Perry class, 4 100 t full load), 17/05/1987: two Exocet AM39, one warhead
+    // burst (56.8 kg × 1.17 TNT); fire, out of action, did not sink (Wikipedia « USS Stark incident »).
+    let stark = |s| bursts(s, beall(4100.0), &[(56.8 * 1.17, false, WeaponKind::Missile)], 24.0);
+    let stark_afloat = share_of(40, stark, |r| !r.0);
+    // USS Samuel B. Roberts (FFG-58, 4 100 t), 14/04/1988: a moored mine of 250 lb of TNT (113 kg)
+    // against the hull, keel broken, engine room flooded, saved after five hours of damage
+    // control (USNI News, B. Peniston, 22/05/2015; Wikipedia).
+    let sbr = |s| bursts(s, beall(4100.0), &[(113.0, true, WeaponKind::Mine)], 24.0);
+    let sbr_keel = share_of(40, sbr, |r| r.2);
+    let sbr_afloat = share_of(40, sbr, |r| !r.0);
+    // ARA General Belgrano (12 242 t full load), 02/05/1982: two Mk 8 torpedoes (363 kg of Torpex
+    // each, × 1.5 TNT), power lost, abandoned after 20 min, sunk (Wikipedia).
+    let belgrano = |s| bursts(s, beall(12_242.0), &[(363.0 * 1.5, true, WeaponKind::Torpedo), (363.0 * 1.5, true, WeaponKind::Torpedo)], 4.0);
+    let belgrano_sunk = share_of(40, belgrano, |r| r.0);
+    // INS Eilat (2 570 t full load), 21/10/1967: two P-15 (454 kg warhead) did not sink her
+    // within the hour; a third amidships did, two minutes later (Wikipedia).
+    let eilat2 = |s| bursts(s, beall(2570.0), &[(454.0, false, WeaponKind::Missile); 2], 1.0);
+    let eilat2_sunk = share_of(40, eilat2, |r| r.0);
+    eprintln!("Stark afloat {stark_afloat:.2}; Samuel B. Roberts keel {sbr_keel:.2} afloat {sbr_afloat:.2}; \
+               Belgrano sunk {belgrano_sunk:.2}; Eilat sunk by two P-15 within the hour {eilat2_sunk:.2}");
+    // State of 09/12/2026 (40 seeds): Belgrano sunk 1.00, Samuel B. Roberts keel broken 1.00: as
+    // published. Gaps, left to P (registry): the Stark stays afloat 0.35 of the time only (an
+    // uncontrolled fire without power burns the staying power within hours), the Samuel B. Roberts
+    // never (a broken keel floods three slices at once, past `RESERVE_KEEL`), and two P-15 sink the
+    // Eilat within the hour (a 454 kg warhead exceeds her Beall staying power, 287 kg).
+    assert!(belgrano_sunk >= 0.9, "Belgrano {belgrano_sunk}");
+    assert!(sbr_keel >= 0.9, "Samuel B. Roberts keel {sbr_keel}");
 }
 
 #[test]

@@ -36,8 +36,8 @@ fn a_frigate_rearms_its_empty_launcher_from_a_supply_ship_alongside() {
 
 #[test]
 fn a_load_crosses_at_the_stores_rate() {
-    // 8 rounds of 100 kg at 8 kg/s: 100 s.
-    assert_eq!(navalops::ras_load_s(100.0, 8), 100);
+    // 8 rounds of 100 kg at 8.8 kg/s (NWP 4-01.4): 90.9 s, rounded up to 91 s.
+    assert_eq!(navalops::ras_load_s(100.0, 8), 91);
     assert_eq!(navalops::ras_load_s(0.0, 0), 1);
 }
 

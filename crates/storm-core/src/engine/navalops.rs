@@ -60,7 +60,9 @@
 //! channel stay exposed to the mines near its edges. Without channels nothing changes (same
 //! draws, same fingerprints). The channels are saved since format 43 (`MineChannels`).
 //!
-//! Simulation hypotheses (H), to be sourced: every constant below.
+//! Simulation hypotheses (H): every constant below. Point 3.7 (09/12/2026): replenishment
+//! sourced on NWP 4-01.4 (speed, fuel and stores rates changed, distances checked); hunting,
+//! neutralisation, dipping and mines kept with their justification.
 
 use bevy_ecs::prelude::*;
 use serde::{Deserialize, Serialize};
@@ -73,9 +75,13 @@ use crate::math;
 use crate::rng::{uniform, Stream};
 use crate::time::{Tick, TICK_S};
 
-/// Distance between two mines of a line (m).
+/// Distance between two mines of a line (m). Point 3.7 (09/12/2026), kept (H): no published
+/// spacing found in admitted sources; 150 m keeps a ground mine out of the sympathetic
+/// detonation of its neighbour (a few tens of metres for charges of hundreds of kg) while a
+/// line still bars a channel to a ship crossing it.
 pub const MINE_SPACING: f64 = 150.0;
-/// Delay before a mine laid is armed (s): the layer leaves the field.
+/// Delay before a mine laid is armed (s): the layer leaves the field. Point 3.7, kept (H): no
+/// published arming delay found; 10 min takes a layer at 10 kn about 3 km away, clear of a field.
 pub const ARM_DELAY_S: f64 = 600.0;
 /// Keel shock factor at which a mine is set to fire against the reference hull.
 pub const KSF_DESIGN: f64 = 0.6;
@@ -91,18 +97,41 @@ pub const MCM_SIGNATURE: f64 = 0.3;
 /// Draught of a surface ship as a share of its length (frigate 130 m: 5.9 m).
 pub const DRAUGHT_RATIO: f64 = 0.045;
 /// Reach of a mine-hunting sonar (m), top speed while hunting (m/s, 6 kn), chance a second to
-/// find a mine within reach.
+/// find a mine within reach. Point 3.7 (09/12/2026), all kept (H):
+/// - `HUNT_SPEED`: 6 kn, below the 7 kn top speed of the Tripartite minehunters on their
+///   minehunting propulsion (Wikipedia « Tripartite-class minehunter »).
+/// - `HUNT_RANGE`: no published detection range of a current hull or variable-depth mine-hunting
+///   sonar was found; the only figure found, 80 m to detect and classify for the old DUBM 21B
+///   (same page), is far shorter and stays a registry point (to compare with Sonar 2093 or
+///   later sonars when a figure is published).
+/// - `HUNT_P`: 2 % a second gives, for a mine passed abeam at 6 kn inside the reach (about
+///   300 s in reach), a near-certain find; the losses come from the reach and the lanes.
 pub const HUNT_RANGE: f64 = 500.0;
 pub const HUNT_SPEED: f64 = 3.1;
 pub const HUNT_P: f64 = 0.02;
-/// Distance (m) at which a minehunter neutralises a known mine, time per mine (s).
+/// Distance (m) at which a minehunter neutralises a known mine, time per mine (s). Point 3.7
+/// (09/12/2026), kept (H): a mine disposal vehicle runs at « better than 5 kts » (Atlas
+/// Elektronik, SeaFox) and pinpoints a detected object « within minutes »: 1 km out and the
+/// identification take about 10 min, the charge, the return and the recovery the rest of 15 min.
 pub const NEUTRALISE_RANGE: f64 = 1000.0;
 pub const NEUTRALISE_S: f64 = 900.0;
-/// Replenishment: distance alongside (m), top speed of the tanker (m/s, 15 kn), fuel flow (kg/s:
-/// about 300 m³/h of diesel through one rig), station abeam (m).
+/// Replenishment (point 3.7, hypotheses H2 of 09/12/2026, source: US Navy NWP 4-01.4
+/// « Underway Replenishment », 1996, change 1 of 2001, §2.2.2.4, §2.2.5 and figure 1-2):
+/// - `RAS_DISTANCE`, distance centre to centre within which the ships count as alongside (m),
+///   kept at 120 m: the publication's widest separation side to side is 200 ft (61 m) for the
+///   STREAM fuel rig and 300 ft (91 m) for STREAM solids, to which the half-beams of the two
+///   ships (about 25 m for a frigate beside a fleet tanker) are added.
+/// - `RAS_SPEED_MAX`, top speed of the tanker (m/s): 16 kn (was 15 kn), the top of the « 12 to 16
+///   knots » the publication calls usually advisable (faster only in good weather, further apart).
+/// - `RAS_RATE`, fuel flow through one rig (kg/s): 85 (was 70), the mean of the four average
+///   rates of F-76 through one hose of figure 1-2 (2 070 to 2 600 barrels an hour, 329 to 413 m³/h,
+///   mean 362 m³/h) at a density of 0.85 t/m³.
+/// - `RAS_ABEAM`, station abeam centre to centre (m), kept at 60 m: about 35 to 40 m side to side
+///   (115 to 130 ft) once the half-beams are taken off, inside the normal 80 to 180 ft of the
+///   STREAM fuel rig.
 pub const RAS_DISTANCE: f64 = 120.0;
-pub const RAS_SPEED_MAX: f64 = 7.72;
-pub const RAS_RATE: f64 = 70.0;
+pub const RAS_SPEED_MAX: f64 = 8.23;
+pub const RAS_RATE: f64 = 85.0;
 pub const RAS_ABEAM: f64 = 60.0;
 /// Lot M30a (point 27.13): rigs of a tanker (one each side) and spacing of the ships waiting
 /// their turn in line astern of it (m). Hypotheses H.
@@ -111,15 +140,20 @@ pub const RAS_ASTERN: f64 = 800.0;
 /// Below this speed (m/s, H: 1 m/s, 2 kn) the tanker counts as stopped: the receiver steers on
 /// the station point itself (point 26.18).
 pub const RAS_UNDER_WAY: f64 = 1.0;
-/// Registry 26.18: munitions crossing from a supply ship to a ship alongside (kg/s, H: about
-/// 30 t/h through one heavy jackstay rig carrying loads of up to 2 t; to source).
-pub const RAS_STORES_RATE: f64 = 8.0;
+/// Registry 26.18: munitions crossing from a supply ship to a ship alongside (kg/s). Point 3.7
+/// (09/12/2026): 8.8 kg/s (was 8), the 35 short tons (31.7 t) an hour of palletised ordnance
+/// through one connected-replenishment rig of NWP 4-01.4, figure 1-2.
+pub const RAS_STORES_RATE: f64 = 8.8;
 
 /// Registry 26.18: seconds for the load of one launcher (`n` rounds of `mass` kg) to cross.
 pub fn ras_load_s(mass: f64, n: u32) -> u64 { ((mass.max(1.0) * f64::from(n.max(1))) / RAS_STORES_RATE).ceil().max(1.0) as u64 }
 
 /// Dipping sonar: hover (m/s), top height of the hover (m), height of a dip order (m), distance at
-/// which a dip order stops the helicopter (m).
+/// which a dip order stops the helicopter (m). Point 3.7 (09/12/2026), kept (H): no published
+/// hover height or speed of a dipping helicopter found in admitted sources (the makers give the
+/// cable, 2 500 ft for the AN/AQS-22, and the depths, 500 m for the FLASH family). 2.5 m/s is a
+/// hover held by the automatic coupler (the drift a cable of hundreds of metres can bear), 30 m
+/// keeps rotor clearance over the swell and 150 m bounds the band where the body can be lowered.
 pub const DIP_SPEED: f64 = 2.5;
 pub const DIP_ALT_MAX: f64 = 150.0;
 pub const DIP_ALT: f64 = 30.0;

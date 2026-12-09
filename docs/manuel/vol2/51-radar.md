@@ -188,14 +188,14 @@ Contre les navires, un radar Doppler aéroporté passe en **mode de recherche ma
 
 **Munitions en vol.** Chaque radar allumé qui voit les aéronefs voit aussi les munitions ennemies en vol au-dessus de la mer ou du sol, dans sa portée et sous son horizon, avec la SER de la munition (donnée de la base, sinon 0,1 m²). Une munition vue dans les 3 dernières secondes est une **menace connue** du camp : c'est sur elle que réagissent les défenses et les réflexes d'esquive. Un missile rasant reste longtemps sous l'horizon ; il n'apparaît qu'au dernier moment.
 
-**Identification non coopérative (NCTR).** Un radar dont la base publie un mode d'identification non coopérative **identifie le type** d'un aéronef (et non seulement son milieu) quand deux conditions sont réunies : il le voit à moins de 60° de son nez (les entrées d'air sont visibles) et à moins de la moitié de sa portée de détection contre lui.
+**Identification non coopérative (NCTR).** Un radar dont la base publie un mode d'identification non coopérative **identifie le type** d'un aéronef (et non seulement son milieu) quand deux conditions sont réunies : il le voit à moins de 30° de son nez (les entrées d'air sont visibles) et à moins de la moitié de sa portée de détection contre lui.
 
 **IFF.** Tous les porteurs de radar sont réputés interroger les aéronefs qu'ils suivent. STORM ne simule ni trafic civil ni neutres : un contact aérien **confirmé**, dont la position est connue et qui a été vu par un radar dans les 10 dernières secondes, est déclaré **hostile** s'il ne répond pas. L'infobulle affiche « hostile (IFF sans réponse) ». Cela suffit pour tirer en règles d'engagement restreintes, sans connaître le type.
 
 :::fiche Identification par le radar
 **Déclenchement** : à chaque détection radar d'un aéronef.
 **Ce que fait l'unité** : NCTR : si les deux conditions sont réunies, le contact passe « identifié ». IFF : le contact est jugé hostile à chaque instant tant que sa position radar a moins de 10 s.
-**Valeurs** : demi-angle 60° autour du nez, moitié de la portée de détection (hypothèses STORM) ; fraîcheur de l'IFF 10 s (hypothèse STORM).
+**Valeurs** : demi-angle 30° autour du nez (au-delà, la modulation des réacteurs disparaît : thèse d'A. French, UCL, 2010), moitié de la portée de détection (hypothèse STORM) ; fraîcheur de l'IFF 10 s, un tour du radar de veille le plus lent de la base (hypothèse STORM).
 **Réglage** : aucun.
 **IA** : identique.
 **Journal** : aucun ; l'infobulle et la colonne Classe changent.

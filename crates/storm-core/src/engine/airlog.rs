@@ -813,7 +813,7 @@ impl Engine {
     pub(crate) fn tanker_ahead(&self, k: &Unit, dt: f64) -> (f64, f64) {
         let mut left = k.spd.max(1.0) * dt.max(0.0);
         let track = self.mission_of(k.id).and_then(|m| self.missions().get(&m)).and_then(|m| match m.kind {
-            MissionKind::Tanker { zone, .. } => m.legs.get(&k.id).filter(|l| l.stage == 1).map(|l| (super::missions::racetrack(&zone), l.wp.min(1))),
+            MissionKind::Tanker { .. } => m.legs.get(&k.id).filter(|l| l.stage == 1).and_then(|l| self.mission_track(m).map(|t| (t, l.wp.min(1)))),
             _ => None,
         });
         let towing = self.world.resource::<AirLogistics>().towing(k.id);

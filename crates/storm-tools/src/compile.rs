@@ -55,6 +55,14 @@ fn facility(root: &Path, t: &Table, p: &mut Platform) -> Result<Option<Traced<f6
 /// when it has lost the share `threshold` of its damage points, and brought back into action
 /// `repair_h` hours later (fixed delay by type, decision of P, 23/11/2026). `[out-of-action.<name>]`
 /// of templates.toml, `<name>` being the facility template or `ground-system`. Game hypotheses.
+///
+/// Registry H 3.6 (09/12/2026), values of storm-dbs templates.toml: runway 0.25 and 4 h, which is
+/// consistent with the US Air Force's Rapid Airfield Damage Recovery (about 18 craters in some
+/// 6.5 h, PACOM news « Pacific Air Force civil engineers improve airfield repair skills »;
+/// craters filled in 1 h 58 min in exercise, af.mil « Airmen ready to rapidly repair runways »).
+/// Every other threshold (0.5) and delay (shelter, hangar, fuel tank, warehouse, barracks,
+/// command bunker 12 h; industrial building 24 h; satellite ground station 48 h; ground system
+/// 1 h): STORM hypothesis kept, no published value found.
 pub const OUT_OF_ACTION_MODEL: &str = "out-of-action-v1";
 fn out_of_action(root: &Path, name: &str) -> Result<Traced<Structure>, String> {
     let path = root.join("templates.toml");
@@ -865,17 +873,30 @@ fn sensor(t: &Table) -> Sensor {
 
 /// Model of the non-radar sensor kits (sonar, ESM, IRST, illuminators).
 pub const SENSOR_KIT_MODEL: &str = "sensor-kit-v1";
-/// sensor-kit-v1 defaults, used only when the sensor file gives no published value:
+/// sensor-kit-v1 defaults, used only when the sensor file gives no published value (point 1.3 of
+/// the register, lot H1: each default checked against open orders of magnitude):
 /// - hull and bow sonar source level 220 dB re 1 µPa at 1 m (middle of the 210–235 dB span of
-///   hull-mounted medium-frequency sonars, Ainslie, Principles of Sonar Performance Modelling);
+///   hull-mounted medium-frequency sonars, Ainslie, Principles of Sonar Performance Modelling;
+///   the largest, AN/SQS-53C, publishes 235 dB, DOSITS; the medium hull sonars of frigates and
+///   corvettes that publish nothing are smaller arrays, so the middle of the span is kept);
+/// - dipping sonar source level 217 dB: a helicopter dipping sonar is "approximately 18 dB less"
+///   than a surface ship sonar (Federal Register 74-16, AFAST rule, 2009), 235 - 18 dB;
 /// - sonar reach 30 km for a hull or bow array, 60 km for a towed array (first convergence zone
-///   about 55 km, Urick), the physics of the engine deciding below that ceiling;
-/// - ESM reach 500 km (the radar horizon limits it first), sensitivity -60 dBm (engine default),
+///   about 55 km, Urick; the SQS-53C publishes 64 km in convergence zone, the hull sonars of the
+///   base that publish a range 15 km), a ceiling only, the physics of the engine deciding below it;
+/// - ESM reach 500 km, a ceiling only (hypothesis kept, no published figure found): the radar
+///   horizon limits it first against surface emitters (about 410 km from an aircraft at 10 000 m,
+///   4/3 earth); between two aircraft at altitude (horizon about 820 km) the ceiling binds;
+/// - ESM sensitivity -65 dBm: typical maximum sensitivity of a radar warning receiver (NAWCWD
+///   Electronic Warfare and Radar Systems Engineering Handbook, TP 8347), taken for all the ESM
+///   without published figure (naval and surveillance receivers are at least as sensitive);
 ///   bearing accuracy 1°; a naval or surveillance ESM identifies the emitter from its threat
 ///   library, an airborne radar warning receiver only classifies it;
 /// - IRST: zoom such that a reference fighter (rear signature SEEKER_REF_IR) is seen at the
 ///   published rear-aspect range: zoom = (range / SEEKER_REF_IR)².
 pub const SONAR_SL_DEFAULT: f64 = 220.0;
+pub const SONAR_SL_DIPPING: f64 = 217.0;
+pub const ESM_SENSITIVITY: f64 = -65.0;
 
 /// Type code of a mine-hunting sonar (lot M11), read by the scenario loader.
 pub const MINE_HUNTING_CODE: u32 = 5091;
@@ -984,7 +1005,7 @@ fn sensors_of(t: &Table) -> (Vec<Sensor>, Vec<String>) {
             let mut d = blank_detail(5033);
             d.resolution_range = 50.0;
             d.resolution_angle = 2.0 * storm_core::math::DEG;
-            d.sonar = Some(params(sl.as_ref().map(|x| x.value).unwrap_or(SONAR_SL_DEFAULT)));
+            d.sonar = Some(params(sl.as_ref().map(|x| x.value).unwrap_or(SONAR_SL_DIPPING)));
             base.detail = Some(kit(d, sl.as_ref()));
             let mut p = base.clone();
             p.key = format!("{}-passive", base.key);
@@ -1012,7 +1033,7 @@ fn sensors_of(t: &Table) -> (Vec<Sensor>, Vec<String>) {
             }
             let mut d = blank_detail(3001);
             d.bearing_accuracy = storm_core::math::DEG;
-            d.esm = Some(EsmParams { sensitivity_db: -60.0, loss_db: 0.0, channels: 0, precise_id: kind != "esm-airborne" });
+            d.esm = Some(EsmParams { sensitivity_db: ESM_SENSITIVITY, loss_db: 0.0, channels: 0, precise_id: kind != "esm-airborne" });
             base.detail = Some(kit(d, None));
         }
         "irst" => {
@@ -2109,6 +2130,11 @@ mod tests {
         assert_eq!((d.type_code, d.sonar.unwrap().source_level_db), (5003, 235.0));
         assert_eq!(list[1].detail.as_ref().unwrap().value.type_code, 5001);
         assert_eq!(list[0].range_max.as_ref().unwrap().value, SONAR_REACH_HULL);
+        // Lot H1 (point 1.3): unpublished dipping sonar 18 dB under the SQS-53C, RWR sensitivity.
+        let t: Table = "key = \"d\"\nname = \"D\"\nkind = \"sonar-dipping\"\n".parse().unwrap();
+        assert_eq!(sensors_of(&t).0[0].detail.as_ref().unwrap().value.sonar.unwrap().source_level_db, 217.0);
+        let t: Table = "key = \"e\"\nname = \"E\"\nkind = \"esm-airborne\"\n".parse().unwrap();
+        assert_eq!(sensors_of(&t).0[0].detail.as_ref().unwrap().value.esm.unwrap().sensitivity_db, -65.0);
         let t: Table = "key = \"i\"\nname = \"I\"\nkind = \"irst\"\n[range_rear]\nvalue = 90000.0\nunit = \"m\"\nclass = \"P\"\nsource = \"x\"\n".parse().unwrap();
         let (list, _) = sensors_of(&t);
         let z = list[0].detail.as_ref().unwrap().value.ir_zoom.unwrap().0;

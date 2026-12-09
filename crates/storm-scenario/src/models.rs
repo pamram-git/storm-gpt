@@ -260,8 +260,17 @@ pub fn sensor_model(s: &storm_data::Sensor) -> Option<SensorModel> {
 /// category; reference range (50 % per scan against 5 m²) from the published range against a
 /// stated target when there is one, else the published maximum range taken as that reference
 /// (template); scan period from the published rotation rate (lot P10.115), else by role; accuracy
-/// and peak power by role when not published (templates radar-template-v1, to be sourced); antenna gain from the published diameter at the band's
-/// frequency (efficiency 0.6).
+/// and peak power by role when not published (templates radar-template-v1); antenna gain from the
+/// published diameter at the band's frequency (efficiency 0.6).
+/// radar-template-v1, checked against open orders of magnitude (point 1.3, lot H1), kept:
+/// - peak power of an airborne radar 10 kW: the airborne fire-control radars of the base that
+///   publish it span 4 kW (N011M Bars) to 20 kW (Irbis-E), other Zhuk 5 and 6 kW (Wikipedia),
+///   geometric mean about 7 kW; early warning 1 MW and other ground or naval radars 100 kW, between
+///   the AN/SPS-49 (360 kW) and the light surveillance radars (tens of kW); no wider set published;
+/// - accuracy 30 m in range and 0.25° in angle: with a 1 µs pulse (150 m of resolution) and the
+///   13 dB of signal-to-noise of a 50 % detection, range accuracy c·τ / (2·√(2·SNR)) ≈ 24 m, angle
+///   accuracy of a 2° beam θ / (1.6·√(2·SNR)) ≈ 0.2° (Skolnik, Introduction to Radar Systems);
+///   no radar of the base publishes its accuracy.
 pub fn radar_model_phys(s: &storm_data::Sensor) -> Option<SensorModel> {
     use storm_core::math::{log10, DEG, PI};
     let k = s.kind.as_str();

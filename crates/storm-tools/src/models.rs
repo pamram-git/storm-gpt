@@ -359,7 +359,10 @@ pub const MODELS: [Model; 68] = [
               modules of comparable power and a half-wavelength spacing, power and aperture both grow like N, so \
               R ~ N^(3/4)). R = K x N^(3/4), K = geometric mean of R(1 m2) / N^(3/4) over the AESA radars of the \
               base that publish both their module count and a range with its reference target. Version 1: module \
-              power and processing taken alike across makers and generations. Lot P10.115.",
+              power and processing taken alike across makers and generations. Lot P10.115. Lot H1 (point 1.2): the \
+              power of a module is published by no maker (classified, Aviation Week); the AN/APG-81 (published \
+              range of more than 150 km, taken against 1 m2) joins the calibration set, so that K averages the \
+              Russian export figures (Zhuk-AE) and a US one instead of giving every radar the Russian modules.",
     },
     Model {
         id: "seeker-aperture-v1",

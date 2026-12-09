@@ -272,8 +272,31 @@ pub fn advance_sea(u: &Unit, m: &SeaModel, env: &Env) -> (Unit, Event) {
         _ => if step > 0.0 { let (la, lo) = move_by(u.lat, u.lon, ns.hdg, step); n.lat = la; n.lon = lo; }
     }
     n.spd = ns.v; n.alt = ns.h; n.hdg = ns.hdg; n.fuel = ns.fuel; n.battery = ns.battery; n.aip = ns.aip; n.vs = ns.vs;
+    // Registry 24.39: an unmanned underwater vehicle with a flat battery, afloat, drifts before the
+    // wind (`UUV_LEEWAY`); it stops on reaching land (aground).
+    if m.battery_only() && ns.battery <= 0.0 && ns.h >= -UUV_AWASH && !matches!(u.task, Task::Grounded { .. }) {
+        let w = env.weather.at(env.tick, n.lat, n.lon);
+        let drift = UUV_LEEWAY * w.wind_speed * DT_SLOW;
+        if drift > 0.0 {
+            let (la, lo) = move_by(n.lat, n.lon, w.wind_from + crate::math::PI, drift);
+            let ashore = env.land.elevation(la, lo) > 0.0 && env.land.cover(la, lo) != crate::ground::Cover::Water;
+            if !ashore { n.lat = la; n.lon = lo; }
+        }
+    }
     (n, ev)
 }
+
+/// Registry 24.39: leeway of an unmanned underwater vehicle adrift (battery flat, floating up to
+/// the surface, `naval::step`), as a share of the wind speed at 10 m, downwind. Hypothesis H, 2 %:
+/// the leeway of drifting objects measured by the US Coast Guard (Allen & Plourde, "Review of
+/// Leeway: Field Experiments and Implementation", USCG R&D Center, report CG-D-08-99, 1999, DTIC
+/// ADA366414) runs from about 1 % of the wind for objects floating almost awash (a person in the
+/// water) to 3–6 % for life rafts (3.3 % for a four-person raft, 5.7 % for a 12-ft rubber raft);
+/// a vehicle floating with only its top above the water is near the low end. Surface currents (and the Stokes drift of the waves) are not modelled: the
+/// ocean data of the engine carries no currents.
+pub const UUV_LEEWAY: f64 = 0.02;
+/// Depth (m) down to which a vehicle counts as afloat for the drift (its hull awash).
+pub const UUV_AWASH: f64 = 0.5;
 
 /// Distance (m) ahead at which a ground vehicle reads the terrain: more than it covers while
 /// braking from road speed at the 1 Hz step (about 27 m from 60 km/h).
