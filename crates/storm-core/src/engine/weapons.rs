@@ -414,6 +414,10 @@ pub fn gun_burst(dist: f64, tof: f64, rounds: u32, n_target: f64, area: f64, exp
 /// Distance (m) from its arrival within which a munition sent at a land contact strikes the unit
 /// behind the contact (lot P10.90, simulation rule: a strike needs a contact located well enough
 /// and then rolls its hit): the size of a company position.
+/// Registry H 3.6 (09/12/2026): consistent with US War Department FM 7-10, Rifle Company,
+/// Infantry Regiment (1942), chapter 5, § 116: a platoon is given 250 to 500 yd of front and
+/// physically occupies no more than 300 yd, so a company of two or three platoons holds some
+/// 500 to 900 m, the diameter of this 300 m circle.
 pub const LAND_STRIKE_RADIUS: f64 = 300.0;
 /// Speed (m/s) under which a ship counts as stopped for a coordinate-seeking munition (lot P10.93).
 pub const STILL_SPEED: f64 = 1.0;
@@ -540,6 +544,12 @@ pub fn blast_reach(explosive: f64) -> f64 {
 }
 
 /// Radius (m) of half chance against an unarmoured vehicle (for display and tests).
+/// Registry H 3.6 (09/12/2026), r50: 15.6 m for the 6.86 kg TNT of a 155 mm M107 shell, 9 m
+/// for 2.3 kg, 27 m for 20 kg. STORM hypothesis kept, no published r50 against unarmoured
+/// vehicles found. Its inputs are of the published order: the model breaks the M107 case into
+/// 6.86 / 0.25 / 0.010 = 2 744 fragments, where Wikipedia (« M107 projectile ») gives about
+/// 1 950, and its 0.25 charge-to-case ratio compares with 6.86 kg of TNT in a 43.2 kg round
+/// (about 0.19).
 pub fn soft_radius(explosive: f64) -> f64 {
     let (mut lo, mut hi) = (0.0, 2000.0);
     for _ in 0..40 { let mid = 0.5 * (lo + hi); if soft_kill(explosive, mid) >= 0.5 { lo = mid } else { hi = mid } }
@@ -644,6 +654,19 @@ pub const HTK_LETHAL: f64 = 3.0;
 pub const HTK_DIVERT: f64 = 0.25;
 
 /// Homing noise of the seeker (m, one sigma per axis).
+///
+/// Registry H 3.1 (09/12/2026), `None` (command guidance without a published kill probability,
+/// 8 m): STORM hypothesis kept, no published guidance error found. Comparison: the Bolshaya
+/// rossiyskaya entsiklopediya (article « Tor-M2KM », section « Boevoe primenenie ») gives a
+/// coefficient of 1.1 to 1.2 SAMs spent per target for the Tor-M2KM in Nagorno-Karabakh 2020
+/// (9M331, over 60 aircraft, mostly drones), i.e. roughly 0.83 to 0.91 per missile with
+/// shoot-look-shoot. With 8 m the endgame below gives the 9M331 (5.26 kg, L 7.0 m) and the
+/// 9M338 (7.16 kg, L 7.7 m) 0.27 and 0.32 against a target flying straight (0.16 to 0.19 at
+/// 3 g), some 3 to 6 missiles per kill: not consistent, by a factor of about 3. The figure is a
+/// combat coefficient claimed by one side over mixed targets, not a single-shot probability, so
+/// the constant is not changed; the way to close the gap is a `single_shot_pk` on those
+/// munitions in storm-dbs (command-noise-v1 then gives a sigma of about 1.6 to 2.5 m), a data
+/// decision left to P.
 fn seeker_noise(k: Option<SeekerKind>) -> f64 {
     match k {
         Some(SeekerKind::Infrared | SeekerKind::Optical) => 2.0,
