@@ -503,6 +503,14 @@ pub const TURNAROUND_S: f64 = 45.0 * 60.0;
 #[derive(Resource, Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct SeaModels(pub Vec<crate::naval::SeaModel>);
 
+/// sub-noise-v2 (registry 26.5): acoustic generation of each sea model (indexed as `SeaModels`):
+/// 1 older, 2 intermediate, 3 recent nuclear submarine; 0 or absent: unspecified (intermediate
+/// for a nuclear boat, unused for other plants). Set by the scenario loader from the year of
+/// entry into service (`sense::nuclear_generation`). Kept apart from `SeaModel` so that the
+/// layout of the saved models does not change (appended last to the image, format 54).
+#[derive(Resource, Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct SubNoise(pub Vec<u8>);
+
 /// Ground vehicle models in play, indexed by `Motion::Ground`.
 #[derive(Resource, Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct GroundModels(pub Vec<crate::ground::GroundModel>);
@@ -592,6 +600,7 @@ impl Engine {
         world.insert_resource(Stats::default());
         world.insert_resource(AirModels::default());
         world.insert_resource(SeaModels::default());
+        world.insert_resource(SubNoise::default());
         world.insert_resource(GroundModels::default());
         world.insert_resource(LandData(std::sync::Arc::new(crate::ground::Flat)));
         world.insert_resource(WeatherData::default());
@@ -717,6 +726,15 @@ impl Engine {
         (v.0.len() - 1) as u32
     }
     pub fn sea_model(&self, i: u32) -> Option<&crate::naval::SeaModel> { self.world.resource::<SeaModels>().0.get(i as usize) }
+    /// Sets the acoustic generation (sub-noise-v2: 1 older, 2 intermediate, 3 recent) of sea model `i`.
+    pub fn set_noise_generation(&mut self, i: u32, generation: u8) {
+        let mut v = self.world.resource_mut::<SubNoise>();
+        let i = i as usize;
+        if v.0.len() <= i { v.0.resize(i + 1, 0); }
+        v.0[i] = generation;
+    }
+    /// Acoustic generation of sea model `i` (0: unspecified).
+    pub fn noise_generation(&self, i: u32) -> u8 { self.world.resource::<SubNoise>().0.get(i as usize).copied().unwrap_or(0) }
     /// Deepest depth a submarine may hold where it is because of the sea floor (m, negative) and
     /// the depth of the floor (m, positive); `None` for another unit or without ocean data.
     pub fn seabed_limit(&self, id: UnitId) -> Option<(f64, f64)> {

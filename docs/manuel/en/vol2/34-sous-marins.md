@@ -69,7 +69,7 @@ The unit card shows “Battery {percentage} % · {energy} / {maximum energy}”.
 
 ### 3.4.3 Noise and depth
 
-Radiated noise depends on the plant that is running (3.3.5): on battery, a conventional submarine is very quiet; at snorkel depth, it is twenty decibels noisier; a nuclear boat is between the two. Depth acts on what it hears and what hears it through propagation (layer, shadow zones), and on the swell: above 20 m, its speed is limited by heavy seas like that of a ship (3.1.4).
+Radiated noise depends on the plant that is running (3.3.5): on battery, a conventional submarine is very quiet; at snorkel depth, it is twenty decibels noisier; a nuclear boat is between the two, according to its generation (older, intermediate, recent). Depth also acts on the noise of a fast nuclear boat: the deeper it is, the later its propeller cavitates. It acts on what it hears and what hears it through propagation (layer, shadow zones), and on the swell: above 20 m, its speed is limited by heavy seas like that of a ship (3.1.4).
 
 ### 3.4.4 The bottom limit
 

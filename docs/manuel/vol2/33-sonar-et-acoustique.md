@@ -112,7 +112,7 @@ L'antenne est toujours ramenée au-dessus du fond : dans 40 m d'eau, une antenne
 
 ### 3.3.5 Bruit rayonné des sous-marins
 
-La base ne publie aucun niveau de bruit rayonné pour les sous-marins. STORM l'**estime** selon l'installation propulsive en service et la vitesse :
+La base ne publie aucun niveau de bruit rayonné pour les sous-marins ni pour les drones sous-marins. STORM l'**estime** selon l'installation propulsive en service, la vitesse et, pour un nucléaire, la génération et l'immersion :
 
 - un **plancher de machines**, qui ne dépend pas de la vitesse ;
 - un **bruit d'hélice et d'écoulement** qui croît comme la puissance cinquième de la vitesse et égale le plancher sur batterie à 5,9 kt ;
@@ -122,7 +122,9 @@ La base ne publie aucun niveau de bruit rayonné pour les sous-marins. STORM l'*
 |---|---|---|---|
 | Batterie (ou anaérobie) | 90 dB | 104 dB | sous-marin classique silencieux des années 1980 |
 | Diesels (surface, schnorchel) | 110 dB | 124 dB | « acoustiquement très bruyants » : +20 dB, ordre de grandeur |
-| Réacteur nucléaire | 99,5 dB | 113,5 dB | pompes de refroidissement toujours en marche |
+| Réacteur nucléaire, génération ancienne | 109,5 dB | 123,5 dB | entrée en service avant 1980 |
+| Réacteur nucléaire, génération intermédiaire | 99,5 dB | 113,5 dB | entrée en service de 1980 à 1996 |
+| Réacteur nucléaire, génération récente | 89,5 dB | 103,5 dB | entrée en service à partir de 1997 |
 
 | Vitesse | Excès sur le plancher (batterie) |
 |---|---|
@@ -131,11 +133,25 @@ La base ne publie aucun niveau de bruit rayonné pour les sous-marins. STORM l'*
 | 8 kt | + 7,5 dB |
 | 12 kt | + 15 dB |
 
+**Sous-marins nucléaires.** Le réacteur et ses pompes de refroidissement tournent en permanence ; le plancher dépend de la génération acoustique de la classe, déduite de son année d'entrée en service (année inconnue : génération intermédiaire). Les trois niveaux sont espacés de 10 dB à l'intérieur de l'écart entre les modèles « bruyant », « silencieux » et « très silencieux » de Miasnikov (1994). Exemples : Rubis, Trafalgar, Akula, Los Angeles améliorés en génération intermédiaire ; Triomphant, Astute, Suffren, Virginia, Seawolf, Iassen, Boreï en génération récente.
+
+**Cavitation (sous-marins nucléaires).** Au-delà d'une vitesse critique, l'hélice cavite et le bruit rayonné augmente de 15 dB sur toutes les bandes, progressivement sur 1,5 kt. La vitesse critique croît avec l'immersion comme la racine de la pression statique : v_c = v_c0 × √(1 + immersion / 10,3 m).
+
+| Génération | v_c0 (surface) | À 18 m | À 100 m | À 300 m |
+|---|---|---|---|---|
+| Ancienne | 4 kt | 6,6 kt | 13,1 kt | 22,0 kt |
+| Intermédiaire | 6 kt | 9,9 kt | 19,6 kt | 32,9 kt |
+| Récente | 8 kt | 13,3 kt | 26,2 kt | 43,9 kt |
+
+Un sous-marin nucléaire qui veut rester discret à vitesse élevée descend donc : la même vitesse, inaudible à 300 m, peut le trahir près de la surface. Les sous-marins classiques (batterie, anaérobie, diesels) n'ont pas de terme de cavitation.
+
+**Drones sous-marins.** Un drone sous-marin (moteur électrique, petite hélice) rayonne un bruit qui dépend de sa longueur L et de sa vitesse v : 85 dB à 1 kHz pour un engin de 1 m à 3 kt (5 dB sous le plancher d'un sous-marin classique sur batterie), + 10 log L (en mètres), + 50 log (v / 3 kt), avec la même pente en fréquence. En dessous de 1 kt, il garde le niveau de 1 kt ; à l'arrêt, il est silencieux. Un drone de 1,6 m à 3 kt n'est entendu par une antenne remorquée qu'à courte distance : une chance sur deux vers 500 à 800 m dans un essai en eau isotherme.
+
 :::conseil
-**Ordres de grandeur.** Un sous-marin classique sur batterie à 4 kt, écouté par une antenne remorquée par mer 3 en Baltique, n'est entendu avec une chance sur deux qu'à quelques centaines de mètres : le trafic maritime et le vent couvrent son bruit. Le même bâtiment au schnorchel gagne une vingtaine de décibels et devient audible à plusieurs kilomètres. Un sous-marin nucléaire au ralenti se situe entre les deux. Pour un sous-marin, la discrétion tient d'abord à l'installation qui tourne, ensuite à la vitesse.
+**Ordres de grandeur.** Un sous-marin classique sur batterie à 4 kt, écouté par une antenne remorquée par mer 3 en Baltique, n'est entendu avec une chance sur deux qu'à quelques centaines de mètres : le trafic maritime et le vent couvrent son bruit. Le même bâtiment au schnorchel gagne une vingtaine de décibels et devient audible à plusieurs kilomètres. Un sous-marin nucléaire au ralenti se situe entre les deux, d'autant plus près du sous-marin sur batterie que sa génération est récente : à 5 kt et 100 m, dans un essai en eau isotherme, une antenne remorquée l'entend avec une chance sur deux vers 20 km (génération ancienne), 5 km (intermédiaire) ou 1 km (récente). Pour un sous-marin, la discrétion tient d'abord à l'installation qui tourne, ensuite à la vitesse.
 :::
 
-Les navires de surface gardent le bruit rayonné de leur fiche (estimation de la base par un modèle de bruit des navires) : une antenne remorquée entend typiquement un bâtiment de guerre à 30–40 km. Les drones sous-marins gardent les valeurs de leur fiche (aucune publiée à ce jour).
+Les navires de surface gardent le bruit rayonné de leur fiche (estimation de la base par un modèle de bruit des navires) : une antenne remorquée entend typiquement un bâtiment de guerre à 30–40 km.
 
 ### 3.3.6 Les sonars aéroportés
 

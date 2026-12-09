@@ -137,6 +137,24 @@ pub fn sea_model(p: &Platform) -> Option<SeaModel> {
     })
 }
 
+/// sub-noise-v2 (registry 26.5): acoustic generation of a nuclear submarine (1 older, 2
+/// intermediate, 3 recent) by the year of entry into service of its class; 0 for every other
+/// ship or submarine.
+pub fn noise_generation(p: &Platform, m: &SeaModel) -> u8 {
+    if m.submarine && m.plants.iter().any(|pl| pl.store == Store::Unlimited) {
+        storm_core::engine::sense::nuclear_generation(p.in_service.as_ref().map(|t| t.value.0))
+    } else { 0 }
+}
+
+/// Adds the sea model of `p` to the engine with its acoustic generation; its index.
+pub fn add_sea_model(e: &mut storm_core::engine::Engine, p: &Platform) -> Option<u32> {
+    let m = sea_model(p)?;
+    let generation = noise_generation(p, &m);
+    let k = e.add_sea_model(m);
+    if generation > 0 { e.set_noise_generation(k, generation); }
+    Some(k)
+}
+
 /// Wheeled ground classes (imported vocabulary); every other vehicle class is taken as tracked.
 pub const WHEELED: [&str; 8] = ["APC (Wheel)", "Light APC", "Scout Vehicle", "Armoured Car", "Heavy Armoured Car", "Truck", "Radar Vehicle", "APC"];
 

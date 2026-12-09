@@ -112,7 +112,7 @@ The array is always brought back above the bottom: in 40 m of water, a towed arr
 
 ### 3.3.5 Radiated noise of submarines
 
-The database publishes no radiated noise level for submarines. STORM **estimates** it according to the propulsion plant in service and the speed:
+The database publishes no radiated noise level for submarines or underwater drones. STORM **estimates** it according to the propulsion plant in service, the speed and, for a nuclear boat, the generation and depth:
 
 - a **machinery floor**, which does not depend on speed;
 - a **propeller and flow noise** that grows as the fifth power of speed and equals the floor on battery at 5.9 kt;
@@ -122,7 +122,9 @@ The database publishes no radiated noise level for submarines. STORM **estimates
 |---|---|---|---|
 | Battery (or air-independent) | 90 dB | 104 dB | quiet conventional submarine of the 1980s |
 | Diesels (surface, snorkel) | 110 dB | 124 dB | “acoustically very noisy”: +20 dB, order of magnitude |
-| Nuclear reactor | 99.5 dB | 113.5 dB | coolant pumps always running |
+| Nuclear reactor, older generation | 109.5 dB | 123.5 dB | entered service before 1980 |
+| Nuclear reactor, intermediate generation | 99.5 dB | 113.5 dB | entered service 1980 to 1996 |
+| Nuclear reactor, recent generation | 89.5 dB | 103.5 dB | entered service from 1997 |
 
 | Speed | Excess over the floor (battery) |
 |---|---|
@@ -131,11 +133,25 @@ The database publishes no radiated noise level for submarines. STORM **estimates
 | 8 kt | + 7.5 dB |
 | 12 kt | + 15 dB |
 
+**Nuclear submarines.** The reactor and its coolant pumps run at all times; the floor depends on the acoustic generation of the class, derived from its year of entry into service (unknown year: intermediate generation). The three levels are 10 dB apart, within the span of Miasnikov's “noisy”, “quiet” and “very quiet” models (1994). Examples: Rubis, Trafalgar, Akula, improved Los Angeles in the intermediate generation; Triomphant, Astute, Suffren, Virginia, Seawolf, Yasen, Borei in the recent generation.
+
+**Cavitation (nuclear submarines).** Above an inception speed, the propeller cavitates and the radiated noise rises by 15 dB on every band, progressively over 1.5 kt. The inception speed grows with depth as the square root of the static pressure: v_c = v_c0 × √(1 + depth / 10.3 m).
+
+| Generation | v_c0 (surface) | At 18 m | At 100 m | At 300 m |
+|---|---|---|---|---|
+| Older | 4 kt | 6.6 kt | 13.1 kt | 22.0 kt |
+| Intermediate | 6 kt | 9.9 kt | 19.6 kt | 32.9 kt |
+| Recent | 8 kt | 13.3 kt | 26.2 kt | 43.9 kt |
+
+A nuclear submarine that wants to stay quiet at high speed therefore goes deep: the same speed, inaudible at 300 m, can give it away near the surface. Conventional submarines (battery, air-independent, diesels) have no cavitation term.
+
+**Underwater drones.** An underwater drone (electric motor, small propeller) radiates a noise that depends on its length L and speed v: 85 dB at 1 kHz for a 1 m vehicle at 3 kt (5 dB under the floor of a conventional submarine on battery), + 10 log L (in metres), + 50 log (v / 3 kt), with the same frequency slope. Below 1 kt it keeps the 1 kt level; at rest it is silent. A 1.6 m drone at 3 kt is heard by a towed array only at short range: a one-in-two chance at about 500 to 800 m in an isothermal-water test.
+
 :::conseil
-**Orders of magnitude.** A conventional submarine on battery at 4 kt, listened for by a towed array in sea 3 in the Baltic, is heard with a one-in-two chance only at a few hundred metres: shipping and wind mask its noise. The same boat at snorkel depth gains some twenty decibels and becomes audible at several kilometres. A nuclear submarine at low speed lies between the two. For a submarine, stealth depends first on the plant that is running, then on speed.
+**Orders of magnitude.** A conventional submarine on battery at 4 kt, listened for by a towed array in sea 3 in the Baltic, is heard with a one-in-two chance only at a few hundred metres: shipping and wind mask its noise. The same boat at snorkel depth gains some twenty decibels and becomes audible at several kilometres. A nuclear submarine at low speed lies between the two, the closer to the battery boat the more recent its generation: at 5 kt and 100 m, in an isothermal-water test, a towed array hears it with a one-in-two chance at about 20 km (older generation), 5 km (intermediate) or 1 km (recent). For a submarine, stealth depends first on the plant that is running, then on speed.
 :::
 
-Surface ships keep the radiated noise of their database entry (database estimate from a ship noise model): a towed array typically hears a warship at 30–40 km. Unmanned underwater vehicles keep the values of their database entry (none published to date).
+Surface ships keep the radiated noise of their database entry (database estimate from a ship noise model): a towed array typically hears a warship at 30–40 km.
 
 ### 3.3.6 Airborne sonars
 
