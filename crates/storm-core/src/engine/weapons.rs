@@ -212,8 +212,8 @@ pub struct WeaponDoctrine {
 pub struct Employ { pub rounds: [u8; 4], pub range_pct: [u8; 4] }
 
 /// Rounds per target and firing distance (% of the reach) without doctrine.
-pub const DEFAULT_ROUNDS: [u8; 4] = [2, 4, 1, 1];
-pub const DEFAULT_RANGE_PCT: [u8; 4] = [85, 90, 90, 90];
+pub const DEFAULT_ROUNDS: [u8; 4] = [1, 1, 1, 1];
+pub const DEFAULT_RANGE_PCT: [u8; 4] = [60, 60, 90, 90];
 /// Bounds of a setting: 1 to 8 rounds, 30 to 100 % of the reach.
 pub const MAX_ROUNDS: u8 = 8;
 pub const RANGE_PCT_BOUNDS: (u8, u8) = (30, 100);
@@ -822,7 +822,11 @@ pub struct Launcher {
 
 /// Rounds still to fire at an aim.
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
-pub struct Salvo { pub aim: Aim, pub left: u32 }
+pub struct Salvo { pub aim: Aim, pub left: u32,
+ /// True when the salvo was queued by automatic engagement.
+    #[serde(default)]
+    pub auto: bool
+}
 
 /// A magazine holding rounds of one weapon type for the launchers of the same weapon.
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
@@ -843,6 +847,35 @@ impl Arsenal {
         self.launchers.iter().filter(|l| l.weapon == weapon).map(|l| l.ready + l.reserve + l.loading.is_some() as u32).sum::<u32>()
             + self.stores.iter().filter(|s| s.weapon == weapon).map(|s| s.count).sum::<u32>()
     }
+	
+
+
+    /// Rounds of `weapon` available to automatic offensive fire: 50 % of the
+    /// current total, leaving at least one quarter as a self-defence reserve.
+    pub fn auto_rounds(&self, weapon: u32) -> u32 {
+        self.rounds(weapon).saturating_mul(2) / 4
+    }
+
+    /// Rounds already committed to automatic offensive salvoes of this weapon.
+    ///
+    /// Self-defence salvoes (`Aim::Munition`) are excluded: they may use the
+    /// reserve.
+    pub fn auto_allocated(&self, weapon: u32) -> u32 {
+        self.launchers.iter()
+            .filter(|l| l.weapon == weapon)
+            .filter_map(|l| l.salvo)
+            .filter(|s| s.auto && !matches!(s.aim, Aim::Munition(_)))
+            .map(|s| s.left)
+            .sum()
+    }
+
+    /// Rounds still available to automatic offensive fire for this weapon.
+    pub fn auto_available(&self, weapon: u32) -> u32 {
+        self.auto_rounds(weapon).saturating_sub(self.auto_allocated(weapon))
+    }
+
+		
+	
 }
 
 /// What a munition is fired at.
@@ -1181,7 +1214,7 @@ pub(crate) fn accept_fire(world: &mut World, unit: UnitId, launcher: u16, aim: A
         return false;
     }
     if let Some(l) = world.resource_mut::<Arsenals>().0.get_mut(&unit).and_then(|a| a.launchers.get_mut(launcher as usize)) {
-        l.salvo = Some(Salvo { aim, left: salvo });
+		l.salvo = Some(Salvo { aim, left: salvo, auto: false });
     }
     true
 }
@@ -1267,7 +1300,7 @@ pub(crate) fn step(q: Query<&Unit>, clock: Res<Clock>, models: Res<WeaponModels>
                 let l = &mut a.launchers[li];
                 l.ready -= 1;
                 l.next = Tick(t.0 + l.cycle.max(1));
-                l.salvo = if sv.left > 1 { Some(Salvo { aim: sv.aim, left: sv.left - 1 }) } else { None };
+                l.salvo = if sv.left > 1 { Some(Salvo { aim: sv.aim, left: sv.left - 1, auto: false }) } else { None };
                 continue;
             }
             // Missiles leave at the launcher's speed (aircraft) or from rest, climbing out of a
@@ -1299,7 +1332,7 @@ pub(crate) fn step(q: Query<&Unit>, clock: Res<Clock>, models: Res<WeaponModels>
             let l = &mut a.launchers[li];
             l.ready -= 1;
             l.next = Tick(t.0 + l.cycle.max(1));
-            l.salvo = if sv.left > 1 { Some(Salvo { aim: sv.aim, left: sv.left - 1 }) } else { None };
+            l.salvo = if sv.left > 1 { Some(Salvo { aim: sv.aim, left: sv.left - 1, auto: sv.auto }) } else { None };
         }
     }
 
@@ -2176,6 +2209,36 @@ pub(crate) fn auto_engage(q: Query<&Unit>, clock: Res<Clock>, models: Res<Weapon
         let Some(u) = units.get(id) else { continue };
         for l in a.launchers.iter() { if let (Some(sv), Some(k)) = (l.salvo, l.salvo.and_then(|s| of(u.side, s.aim))) { *committed.entry((u.side, group(&pools, u.side, *id, k), k)).or_default() += sv.left; } }
     }
+	
+     // Patch perso
+    let is_missile = |w: u32| models.0.get(w as usize).is_some_and(|m| m.kind == WeaponKind::Missile);
+
+    let mut observe: std::collections::BTreeSet<(UnitId, ObserveKey)> =
+        std::collections::BTreeSet::new();
+
+    // Missiles already in flight.
+    for m in mun.live.values() {
+        if is_missile(m.weapon)
+            && let Some(k) = ObserveKey::of(m.aim) {
+                observe.insert((m.shooter, k));
+            }
+    }
+
+    // Missiles still queued in automatic or manual salvoes.
+    for (&unit_id, a) in arsenals.0.iter() {
+        for l in &a.launchers {
+            if let Some(sv) = l.salvo
+                && is_missile(l.weapon)
+                    && let Some(k) = ObserveKey::of(sv.aim) {
+                        observe.insert((unit_id, k));
+                    }
+        }
+    }	
+	
+	
+	
+	
+	
     // Lot P10.69: unguided indirect rounds each side fired at each contact within the mission
     // window (from the engagement log, newest first).
     let arty_w = |w: u32| models.0.get(w as usize).is_some_and(|m| m.kind == WeaponKind::Indirect && m.cep[1] > 0.0);
@@ -2277,7 +2340,7 @@ pub(crate) fn auto_engage(q: Query<&Unit>, clock: Res<Clock>, models: Res<Weapon
                 // shot at a target falling at several kilometres a second misses).
                 let ballistic = mun.live.get(&mid).is_some_and(|m| ew.ballistic.contains(&m.weapon));
                 let Some(li) = pick(a, h, 0, dist, brg, true, talt, closing, if ballistic { BALLISTIC_MARGIN } else { 0.9 }, false) else { continue };
-                a.launchers[li].salvo = Some(Salvo { aim: Aim::Munition(mid), left: 1 });
+                a.launchers[li].salvo = Some(Salvo { aim: Aim::Munition(mid), left: 1, auto: true });
                 *committed.entry(key).or_default() += 1;
                 if models.0.get(a.launchers[li].weapon as usize).is_some_and(|m| m.needs_channel) { pools.take(id); }
             }
@@ -2394,14 +2457,19 @@ pub(crate) fn auto_engage(q: Query<&Unit>, clock: Res<Clock>, models: Res<Weapon
                 let goal = if arty(l.weapon) { ARTY_SALVO.max(want) } else { want };
                 if done >= goal { break; }
                 if !tr.solved && !models.0.get(l.weapon as usize).is_some_and(|m| m.kind == WeaponKind::Torpedo && m.seeker.is_some()) { break; }
-                let n = (goal - done).min(l.ready + l.reserve).max(1);
+
+                // --- Réserve de munitions automatiques ---				
+				let n = (goal - done).min(l.ready + l.reserve).max(1);
+                let n = n.min(a.auto_available(l.weapon));
+				if n == 0 { break; }
+				
                 // Lot P10.106: against a small craft every gun within reach takes a burst, rather than
                 // the longest-ranged mount firing the whole engagement (the Kord beside the AK-725).
                 let n = if small && models.0.get(l.weapon as usize).is_some_and(|m| m.kind == WeaponKind::Gun) { 1 } else { n };
                 // Lot P10.96: a loitering munition is sent to search around where the contact is
                 // believed to be; its operator then picks the best target the video shows.
                 if loiter.0.contains_key(&l.weapon) {
-                    a.launchers[li].salvo = Some(Salvo { aim: Aim::Area { lat: tr.lat, lon: tr.lon, radius: LOITER_AI_RADIUS }, left: 1 });
+                    a.launchers[li].salvo = Some(Salvo { aim: Aim::Area { lat: tr.lat, lon: tr.lon, radius: LOITER_AI_RADIUS }, left: 1, auto: true });
                     *committed.entry(key).or_default() += 1;
                     continue;
                 }
@@ -2409,9 +2477,36 @@ pub(crate) fn auto_engage(q: Query<&Unit>, clock: Res<Clock>, models: Res<Weapon
                 // an unguided rocket fired at a target the shooter sees with its own sensors is laid
                 // by its own fire control, on the target itself.
                 let direct = models.0.get(l.weapon as usize).is_some_and(|m| matches!(m.kind, WeaponKind::Gun | WeaponKind::Rocket));
-                let aim = if direct && tr.solved && comms.networked.contains(&u.side) && comms.saw(id, tr.src, t) { Aim::Unit(tr.src) } else { aim };
-                a.launchers[li].salvo = Some(Salvo { aim, left: n });
+                
+                let final_aim = if direct && tr.solved && comms.networked.contains(&u.side) && comms.saw(id, tr.src, t) {
+                    Aim::Unit(tr.src)
+                } else {
+                    aim
+                };
+
+
+
+                // --- Fire-observe-fire pour les missiles ---
+                let missile = models.0.get(l.weapon as usize).is_some_and(|m| m.kind == WeaponKind::Missile);
+                if missile
+                    && let Some(k) = ObserveKey::of(final_aim)
+                    && observe.contains(&(id, k))
+                {
+                    break; // attendre le résultat du missile en vol ou en salve
+                }
+                let n = if missile { n.min(1) } else { n }; // un seul missile à la fois par cible
+                a.launchers[li].salvo = Some(Salvo { aim: final_aim, left: n, auto: true });
                 *committed.entry(key).or_default() += n;
+
+                if missile
+                    && let Some(k) = ObserveKey::of(final_aim)
+                {
+                    observe.insert((id, k));
+                }
+			
+
+
+			
             }
         }
     }
@@ -2432,6 +2527,26 @@ const BEARING_SHOT: f64 = 10_000.0;
 enum Aim2 { Contact(u32), Munition(u32) }
 impl Aim2 {
     fn of(a: Aim) -> Option<Aim2> { match a { Aim::Contact(c) => Some(Aim2::Contact(c)), Aim::Munition(m) => Some(Aim2::Munition(m)), _ => None } }
+}
+
+
+/// Target key used only by the fire-observe-fire protocol.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+enum ObserveKey {
+    Contact(u32),
+    Unit(UnitId),
+    Munition(u32),
+}
+
+impl ObserveKey {
+    fn of(a: Aim) -> Option<ObserveKey> {
+        match a {
+            Aim::Contact(c) => Some(ObserveKey::Contact(c)),
+            Aim::Unit(u) => Some(ObserveKey::Unit(u)),
+            Aim::Munition(m) => Some(ObserveKey::Munition(m)),
+            _ => None,
+        }
+    }
 }
 
 /// Reach of each missile by launch conditions (memo, not part of the simulated state).
