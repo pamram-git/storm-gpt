@@ -2460,7 +2460,17 @@ pub(crate) fn auto_engage(q: Query<&Unit>, clock: Res<Clock>, models: Res<Weapon
 
                 // --- Réserve de munitions automatiques ---				
 				let n = (goal - done).min(l.ready + l.reserve).max(1);
-                let n = n.min(a.auto_available(l.weapon));
+                // A/D (decision of P, 2026-12-10): the self-defence reserve (`auto_available`)
+                // is kept only on the unit's own initiative and only for a weapon that can
+                // actually intercept incoming munitions (a missile or gun that reaches the air
+                // domain, i.e. what serves the `Aim::Munition` defence). An explicit player
+                // attack order (`forced`), or a purely offensive weapon (an anti-radiation or
+                // anti-ship missile, a torpedo, artillery), is never capped by it: the order
+                // must be able to spend its rounds and end, and a single-round offensive weapon
+                // must not be zeroed by the reserve's floor division.
+                let air_defence = models.0.get(l.weapon as usize)
+                    .is_some_and(|m| matches!(m.kind, WeaponKind::Missile | WeaponKind::Gun) && m.range_max[0] > 0.0);
+                let n = if !forced && air_defence { n.min(a.auto_available(l.weapon)) } else { n };
 				if n == 0 { break; }
 				
                 // Lot P10.106: against a small craft every gun within reach takes a burst, rather than
