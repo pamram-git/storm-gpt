@@ -23,10 +23,11 @@ use toml::{Table, Value};
 pub const LANGS: [&str; 5] = ["en", "fr", "de", "it", "es"];
 
 /// Object folders and their key namespace in the compiled base.
-pub const FOLDERS: [(&str, &str); 13] = [
+pub const FOLDERS: [(&str, &str); 14] = [
     ("platforms/air", "aircraft"), ("platforms/surface", "surface"), ("platforms/subsurface", "subsurface"),
     ("platforms/ground", "ground"), ("platforms/facility", "facility"), ("platforms/space", "satellite"), ("engines", "engine"),
     ("sensors", "sensor"), ("comms", "comm"), ("weapons", "weapon"), ("munitions", "munition"), ("orbats", "formation"), ("sites", "site"),
+    ("countries", "country"),
 ];
 
 /// Short fingerprint of a French text (FNV-1a 64 bits, hexadecimal), kept beside a translation.

@@ -1394,11 +1394,13 @@ fn strike(dp: f64, damage: f64, kind: WeaponKind, n: u32, run_s: u64) -> Engine 
 }
 
 #[test]
-fn a_small_ship_sinks_under_one_heavy_warhead_and_a_large_one_fights_its_fires() {
-    // 166 points (a Harpoon) on 140 (a Visby): lost at once.
+fn a_small_ship_is_put_out_of_combat_by_one_heavy_warhead_and_a_large_one_fights_its_fires() {
+    // 166 points (a Harpoon) on 140 (a Visby): out of combat at once. Registry 26.79 (10/12/2026):
+    // no longer sunk at once, a hit costs at most the share of its slice and a ship is lost at 1.5
+    // times her staying power (the Eilat took two hits of 1.6 times hers and stayed afloat).
     let small = strike(140.0, 166.0, WeaponKind::Missile, 1, 120);
-    assert!(!small.unit(UnitId(2)).unwrap().alive);
-    assert!(small.engagements().iter().any(|x| matches!(x, Event::Sunk { unit: UnitId(2), .. })));
+    let h = small.hull(UnitId(2)).unwrap();
+    assert!(small.unit(UnitId(2)).unwrap().alive && h.out_of_combat(), "{h:?}");
     // The same on 1 270 (an Arleigh Burke): it survives, its damage control puts the fire out.
     let big = strike(1270.0, 166.0, WeaponKind::Missile, 1, 1800);
     let u = big.unit(UnitId(2)).unwrap();
@@ -1420,22 +1422,25 @@ fn torpedoes_flood_the_hull_until_it_sinks_and_hits_knock_out_systems() {
     let (mut u, mut h, mut f, sm, mut a, mut log) = bare_ship(1000.0);
     damage::hit(&mut u, &mut h, Tick(0), 1, 120.0, 0.0, true, WeaponKind::Torpedo, &mut f, &sm, &mut a, &mut log, 0);
     assert!(h.zones[1].leak > 0.3 && !h.keel, "{h:?}");
-    for s in 0..3600 { assert!(!damage::evolve_one(&mut u, &mut h, 1, Tick(s * 100), &mut f, &sm, &mut a, &mut log)); }
+    for s in 0..3600 { assert!(!damage::evolve_one(&mut u, &mut h, 1.0, 1, Tick(s * 100), &mut f, &sm, &mut a, &mut log)); }
     assert!(h.zones[1].flood > 0.5 && h.flooding() < 0.3, "{h:?}");
     // A heavyweight torpedo under the keel amidships breaks the girder: the slices around flood and
     // she sinks within the hour.
     let (mut u, mut h, mut f, sm, mut a, mut log) = bare_ship(1000.0);
     damage::hit(&mut u, &mut h, Tick(0), 1, 300.0, 0.5 * crate::math::PI, true, WeaponKind::Torpedo, &mut f, &sm, &mut a, &mut log, 0);
     assert!(h.keel, "{h:?}");
-    let sunk = (0..3600).any(|s| damage::evolve_one(&mut u, &mut h, 1, Tick(s * 100), &mut f, &sm, &mut a, &mut log));
+    let sunk = (0..3600).any(|s| damage::evolve_one(&mut u, &mut h, 1.0, 1, Tick(s * 100), &mut f, &sm, &mut a, &mut log));
     assert!(sunk && !u.alive, "{}", h.flooding());
     assert!(log.0.iter().any(|x| matches!(x, Event::Sunk { .. })));
-    // Water passes a breached bulkhead into the next slice.
-    let (mut u, mut h, mut f, sm, mut a, mut log) = bare_ship(1000.0);
-    h.zones[3].leak = 2.0;
-    h.bulkheads[1] = true;
-    for s in 0..1200 { damage::evolve_one(&mut u, &mut h, 1, Tick(s * 100), &mut f, &sm, &mut a, &mut log); }
-    assert!(h.zones[5].flood > 0.1 && h.zones[7].flood == 0.0 && h.zones[1].flood == 0.0, "{h:?}");
+    // Water passes a breached bulkhead into the next slice, unless the damage control shores it
+    // (registry 26.79): a full crew stops it, a crew at a quarter of its effect does not.
+    for (dc, passes) in [(1.0, false), (0.25, true)] {
+        let (mut u, mut h, mut f, sm, mut a, mut log) = bare_ship(1000.0);
+        h.zones[3].leak = 2.0;
+        h.bulkheads[1] = true;
+        for s in 0..1200 { damage::evolve_one(&mut u, &mut h, dc, 1, Tick(s * 100), &mut f, &sm, &mut a, &mut log); }
+        assert!((h.zones[5].flood > 0.1) == passes && h.zones[7].flood == 0.0 && h.zones[1].flood == 0.0, "{h:?}");
+    }
     // Propulsion is in the machinery slice, below: hits there stop the ship.
     let (mut u, mut h, mut f, sm, mut a, mut log) = bare_ship(1000.0);
     let mut k = 0;
@@ -2639,7 +2644,8 @@ fn a_strike_closes_fires_what_it_carries_and_ends() {
     e.define_mission(5, 0, "Frappe", MissionKind::Strike { zone: zone(55.45, 18.0, 15.0), domains: SURFACE, alt: 0.0 }).unwrap();
     e.submit(Command::AssignMission { unit: UnitId(1), mission: 5 });
     assert_eq!(e.objective_status(&e.objectives()[0].clone()), Status::Pending);
-    e.run_until(Tick(100 * 3600));
+    // Registry 26.79: the one missile that strikes floods the ship, which sinks within two hours.
+    e.run_until(Tick(100 * 3 * 3600));
     assert!(!e.unit(UnitId(2)).unwrap().alive, "target sunk");
     assert_eq!(e.rounds_for(UnitId(1), SURFACE), 0);
     assert_eq!(e.missions()[&5].state, MissionState::Done);
@@ -3189,7 +3195,9 @@ fn a_drone_boat_ordered_to_attack_rams_its_target_and_blows_up() {
     assert!(e.engagements().iter().any(|x| matches!(x, Event::Rammed { unit: UnitId(3), target: UnitId(2), .. })), "{:?}", e.engagements());
     assert!(!e.unit(UnitId(3)).unwrap().alive, "the boat is lost with its charge");
     let hull = e.hull(UnitId(2)).expect("struck");
-    assert!(hull.dp_lost >= 200.0 && hull.flooding() > 0.0, "{hull:?}");
+    // Registry 26.79: the 200 kg cost the ship at most the share of the slice struck (a fifth of
+    // her 500 points at the ends).
+    assert!(hull.dp_lost >= 100.0 && hull.flooding() > 0.0, "{hull:?}");
     assert_eq!(e.attack_of(UnitId(3)), None);
     // No launch: the charge is not a munition.
     assert_eq!(e.engagements().iter().filter(|x| matches!(x, Event::Launch { .. })).count(), 0);
@@ -3456,10 +3464,11 @@ fn a_scenario_ends_at_its_time_or_at_the_safety_limit() {
 #[test]
 fn conditions_end_on_objectives_score_losses_or_quiet() {
     use super::ends::{EndReason, EndSpec, Sides};
-    // A: blue's only objective decided once the ship is sunk.
+    // A: blue's only objective decided once the ship is sunk (registry 26.79: by flooding, within
+    // two hours of the hit).
     let mut a = end_world(EndSpec { decided: Some(Sides::Blue), ..Default::default() });
     assert_eq!(a.scores(), [0.0, 0.0]);
-    a.run_until(Tick(100 * 3600));
+    a.run_until(Tick(100 * 3 * 3600));
     let r = a.ended().expect("ended").clone();
     assert_eq!(r.reason, EndReason::Decided { side: 0 });
     assert_eq!(r.scores, [10.0, 0.0]);
@@ -3469,19 +3478,19 @@ fn conditions_end_on_objectives_score_losses_or_quiet() {
     assert_eq!((v.winner, v.decisive), (Some(0), true));
     // Red has nothing to decide: "red" never ends, "either" ends like "blue".
     let mut b = end_world(EndSpec { decided: Some(Sides::Red), ..Default::default() });
-    b.run_until(Tick(100 * 3600));
+    b.run_until(Tick(100 * 3 * 3600));
     assert!(b.ended().is_none());
     // B: the same moment, by the score; C: red has lost all its units (checked first).
     let mut c = end_world(EndSpec { margin: Some(5.0), ..Default::default() });
-    c.run_until(Tick(100 * 3600));
+    c.run_until(Tick(100 * 3 * 3600));
     assert_eq!(c.ended().unwrap().reason, EndReason::Margin { side: 0 });
     assert_eq!(c.ended().unwrap().tick, r.tick);
     let mut d = end_world(EndSpec { margin: Some(5.0), attrition: Some((0.5, 0)), ..Default::default() });
-    d.run_until(Tick(100 * 3600));
+    d.run_until(Tick(100 * 3 * 3600));
     assert_eq!(d.ended().unwrap().reason, EndReason::Attrition { side: 1 });
     // C limited to aircraft: no aircraft, no end.
     let mut f = end_world(EndSpec { attrition: Some((0.5, AIR)), ..Default::default() });
-    f.run_until(Tick(100 * 3600));
+    f.run_until(Tick(100 * 3 * 3600));
     assert!(f.ended().is_none());
     // D: 20 min without a shot after the last missile (the approach, longer, does not count).
     let mut g = end_world(EndSpec { quiet: Some(Tick(100 * 1200)), ..Default::default() });
@@ -3783,7 +3792,7 @@ fn warship(seed: u64, dp: f64) -> (Unit, Hull, Fits, SensorModels, Arsenals) {
 
 /// `n` anti-ship missile hits (TNT kg each) 30 s apart at random aspects, then `hours` of damage
 /// control: (sunk, out of combat at the end, out of combat one hour after the first hit).
-fn salvo(seed: u64, dp: f64, tnt: f64, n: u32, hours: f64) -> (bool, bool, bool) {
+fn salvo(seed: u64, dp: f64, dc: f64, tnt: f64, n: u32, hours: f64) -> (bool, bool, bool) {
     let (mut u, mut h, mut f, sm, mut a) = warship(seed, dp);
     let mut log = EngageLog::default();
     let mut out_1h = false;
@@ -3794,17 +3803,17 @@ fn salvo(seed: u64, dp: f64, tnt: f64, n: u32, hours: f64) -> (bool, bool, bool)
             let rel = crate::math::wrap_pi(2.0 * crate::math::PI * crate::rng::uniform(seed, crate::rng::Stream::Kill, s, 77, 1));
             damage::hit(&mut u, &mut h, t, seed, tnt, rel, false, WeaponKind::Missile, &mut f, &sm, &mut a, &mut log, s);
         }
-        if damage::evolve_one(&mut u, &mut h, seed, t, &mut f, &sm, &mut a, &mut log) { return (true, true, true); }
+        if damage::evolve_one(&mut u, &mut h, dc, seed, t, &mut f, &sm, &mut a, &mut log) { return (true, true, true); }
         if s == 3600 { out_1h = h.out_of_combat(); }
     }
     (false, h.out_of_combat(), out_1h)
 }
 
 /// Mean number of hits needed (1..=6) for `goal` over `trials` seeds.
-fn hits_needed(dp: f64, tnt: f64, hours: f64, trials: u64, goal: impl Fn((bool, bool, bool)) -> bool) -> f64 {
+fn hits_needed(dp: f64, dc: f64, tnt: f64, hours: f64, trials: u64, goal: impl Fn((bool, bool, bool)) -> bool) -> f64 {
     let mut sum = 0.0;
     for seed in 0..trials {
-        let n = (1..=6).find(|&n| goal(salvo(1000 + seed, dp, tnt, n, hours))).unwrap_or(7);
+        let n = (1..=6).find(|&n| goal(salvo(1000 + seed, dp, dc, tnt, n, hours))).unwrap_or(7);
         sum += f64::from(n);
     }
     sum / trials as f64
@@ -3864,14 +3873,25 @@ fn published_sensor_places_override_the_rule() {
     assert_eq!(Snapshot::from_bytes(&old).unwrap(), snap);
 }
 
+/// Damage-control quality of the navies of the reference cases (registry 26.79, decision of P of
+/// 10/12/2026), as in storm-dbs `countries/` (class E): US Navy 1.5 (USS Stark and USS Samuel
+/// B. Roberts saved by their damage control, Perry class), Russian Navy 0.7 (Moskva). The HMS
+/// Sheffield is taken at 0.5 (Royal Navy of 1982, Type 42: deficiencies of the fire-fighting
+/// equipment and of the readiness found by the Board of Inquiry, The National Archives DEFE 25/555;
+/// the class is not in the base); the Israeli and Argentine navies at 1 (nothing published).
+const DC_US: f64 = 1.5;
+const DC_RU: f64 = 0.7;
+const DC_SHEFFIELD: f64 = 0.5;
+
 #[test]
 fn compartment_damage_matches_the_sheffield_and_the_moskva_within_15_percent() {
     // HMS Sheffield (Type 42, 4 820 t): one Exocet AM39 (56.8 kg × 1.17 TNT) put her out of combat
     // (fire, no power, no fire main), lost six days later.
-    let sheffield = hits_needed(beall(4820.0), 56.8 * 1.17, 1.5, 80, |r| r.2);
+    let sheffield = hits_needed(beall(4820.0), DC_SHEFFIELD, 56.8 * 1.17, 1.5, 80, |r| r.2);
     // Moskva (Slava, 12 490 t): two Neptune (51.6 kg × 1.17 TNT) sank her within the day.
-    let moskva = hits_needed(beall(12_490.0), 51.6 * 1.17, 24.0, 80, |r| r.0);
+    let moskva = hits_needed(beall(12_490.0), DC_RU, 51.6 * 1.17, 24.0, 80, |r| r.0);
     eprintln!("Sheffield: {sheffield:.2} Exocet to put her out of combat; Moskva: {moskva:.2} Neptune to sink her");
+    // Registry 26.79 (10/12/2026): Sheffield 1.09, Moskva 2.09.
     assert!((sheffield - 1.0).abs() <= 0.15, "Sheffield {sheffield}");
     assert!((moskva - 2.0).abs() <= 0.30, "Moskva {moskva}");
 }
@@ -3879,7 +3899,7 @@ fn compartment_damage_matches_the_sheffield_and_the_moskva_within_15_percent() {
 /// Point 3.8 (hypotheses H2): bursts `(kg TNT, under the keel, kind)` 60 s apart on a ship of
 /// staying power `dp`, then `hours` of damage control: (sunk, out of combat at the end, keel
 /// broken).
-fn bursts(seed: u64, dp: f64, list: &[(f64, bool, WeaponKind)], hours: f64) -> (bool, bool, bool) {
+fn bursts(seed: u64, dp: f64, dc: f64, list: &[(f64, bool, WeaponKind)], hours: f64) -> (bool, bool, bool) {
     let (mut u, mut h, mut f, sm, mut a) = warship(seed, dp);
     let mut log = EngageLog::default();
     let total = (hours * 3600.0) as u64;
@@ -3889,47 +3909,47 @@ fn bursts(seed: u64, dp: f64, list: &[(f64, bool, WeaponKind)], hours: f64) -> (
             let rel = crate::math::wrap_pi(2.0 * crate::math::PI * crate::rng::uniform(seed, crate::rng::Stream::Kill, s, 77, 1));
             damage::hit(&mut u, &mut h, t, seed, tnt, rel, below, kind, &mut f, &sm, &mut a, &mut log, s);
         }
-        if damage::evolve_one(&mut u, &mut h, seed, t, &mut f, &sm, &mut a, &mut log) { return (true, true, h.keel); }
+        if damage::evolve_one(&mut u, &mut h, dc, seed, t, &mut f, &sm, &mut a, &mut log) { return (true, true, h.keel); }
     }
     (false, h.out_of_combat(), h.keel)
 }
 
-/// Share of `trials` seeds for which `goal` holds.
-fn share_of(trials: u64, run: impl Fn(u64) -> (bool, bool, bool), goal: impl Fn((bool, bool, bool)) -> bool) -> f64 {
-    (0..trials).filter(|&s| goal(run(2000 + s))).count() as f64 / trials as f64
-}
-
 #[test]
-fn compartment_damage_checked_on_further_documented_cases() {
-    // Point 3.8 (hypotheses H2, 09/12/2026): cases beyond the two of the calibration, as a check
-    // of the slice volumes, the buoyancy reserve and the keel rule (no new tuning).
+fn compartment_damage_matches_the_six_reference_cases_in_70_percent_of_the_draws() {
+    // Registry 26.79 (criterion of P of 09/12/2026): each case ends as it did (lost or saved) in at
+    // least 70 % of 100 draws (deterministic seeds: 1000 + i for the two calibration cases, as
+    // `hits_needed`, 2000 + i for the others, as `share_of`).
+    const N: u64 = 100;
+    let share = |f: &dyn Fn(u64) -> bool, from: u64| (0..N).filter(|&i| f(from + i)).count() as f64 / N as f64;
     // USS Stark (FFG-31, Perry class, 4 100 t full load), 17/05/1987: two Exocet AM39, one warhead
-    // burst (56.8 kg × 1.17 TNT); fire, out of action, did not sink (Wikipedia « USS Stark incident »).
-    let stark = |s| bursts(s, beall(4100.0), &[(56.8 * 1.17, false, WeaponKind::Missile)], 24.0);
-    let stark_afloat = share_of(40, stark, |r| !r.0);
+    // burst (56.8 kg × 1.17 TNT); fire, out of action, saved (Wikipedia « USS Stark incident »).
+    let stark = share(&|s| !bursts(s, beall(4100.0), DC_US, &[(56.8 * 1.17, false, WeaponKind::Missile)], 24.0).0, 2000);
     // USS Samuel B. Roberts (FFG-58, 4 100 t), 14/04/1988: a moored mine of 250 lb of TNT (113 kg)
     // against the hull, keel broken, engine room flooded, saved after five hours of damage
     // control (USNI News, B. Peniston, 22/05/2015; Wikipedia).
-    let sbr = |s| bursts(s, beall(4100.0), &[(113.0, true, WeaponKind::Mine)], 24.0);
-    let sbr_keel = share_of(40, sbr, |r| r.2);
-    let sbr_afloat = share_of(40, sbr, |r| !r.0);
-    // ARA General Belgrano (12 242 t full load), 02/05/1982: two Mk 8 torpedoes (363 kg of Torpex
-    // each, × 1.5 TNT), power lost, abandoned after 20 min, sunk (Wikipedia).
-    let belgrano = |s| bursts(s, beall(12_242.0), &[(363.0 * 1.5, true, WeaponKind::Torpedo), (363.0 * 1.5, true, WeaponKind::Torpedo)], 4.0);
-    let belgrano_sunk = share_of(40, belgrano, |r| r.0);
+    let sbr_run = |s| bursts(s, beall(4100.0), DC_US, &[(113.0, true, WeaponKind::Mine)], 24.0);
+    let sbr = share(&|s| !sbr_run(s).0, 2000);
+    let sbr_keel = share(&|s| sbr_run(s).2, 2000);
     // INS Eilat (2 570 t full load), 21/10/1967: two P-15 (454 kg warhead) did not sink her
     // within the hour; a third amidships did, two minutes later (Wikipedia).
-    let eilat2 = |s| bursts(s, beall(2570.0), &[(454.0, false, WeaponKind::Missile); 2], 1.0);
-    let eilat2_sunk = share_of(40, eilat2, |r| r.0);
-    eprintln!("Stark afloat {stark_afloat:.2}; Samuel B. Roberts keel {sbr_keel:.2} afloat {sbr_afloat:.2}; \
-               Belgrano sunk {belgrano_sunk:.2}; Eilat sunk by two P-15 within the hour {eilat2_sunk:.2}");
-    // State of 09/12/2026 (40 seeds): Belgrano sunk 1.00, Samuel B. Roberts keel broken 1.00: as
-    // published. Gaps, left to P (registry): the Stark stays afloat 0.35 of the time only (an
-    // uncontrolled fire without power burns the staying power within hours), the Samuel B. Roberts
-    // never (a broken keel floods three slices at once, past `RESERVE_KEEL`), and two P-15 sink the
-    // Eilat within the hour (a 454 kg warhead exceeds her Beall staying power, 287 kg).
-    assert!(belgrano_sunk >= 0.9, "Belgrano {belgrano_sunk}");
-    assert!(sbr_keel >= 0.9, "Samuel B. Roberts keel {sbr_keel}");
+    let eilat2 = share(&|s| !bursts(s, beall(2570.0), 1.0, &[(454.0, false, WeaponKind::Missile); 2], 1.0).0, 2000);
+    let eilat3 = share(&|s| bursts(s, beall(2570.0), 1.0, &[(454.0, false, WeaponKind::Missile); 3], 1.0).0, 2000);
+    // HMS Sheffield: one Exocet, out of combat within the hour (lost six days later under tow).
+    let sheffield = share(&|s| salvo(s, beall(4820.0), DC_SHEFFIELD, 56.8 * 1.17, 1, 1.5).2, 1000);
+    // Moskva: two Neptune, sunk within the day.
+    let moskva = share(&|s| salvo(s, beall(12_490.0), DC_RU, 51.6 * 1.17, 2, 24.0).0, 1000);
+    // ARA General Belgrano (12 242 t full load), 02/05/1982: two Mk 8 torpedoes (363 kg of Torpex
+    // each, × 1.5 TNT), power lost, abandoned after 20 min, sunk (Wikipedia).
+    let belgrano = share(&|s| bursts(s, beall(12_242.0), 1.0, &[(363.0 * 1.5, true, WeaponKind::Torpedo); 2], 4.0).0, 2000);
+    eprintln!("Stark saved {stark:.2}; Samuel B. Roberts saved {sbr:.2} (keel broken {sbr_keel:.2}); Eilat afloat after two P-15 {eilat2:.2}, \
+               sunk by three {eilat3:.2}; Sheffield out of combat {sheffield:.2}; Moskva sunk {moskva:.2}; Belgrano sunk {belgrano:.2}");
+    // Before registry 26.79 (09/12/2026): 0.35, 0.00, 0.00, 1.00, 0.87, 0.67, 1.00. After (10/12/2026):
+    // 1.00, 1.00, 0.75, 0.72, 0.91, 0.75, 1.00.
+    for (case, rate) in [("Stark saved", stark), ("Samuel B. Roberts saved", sbr), ("Samuel B. Roberts keel broken", sbr_keel),
+                         ("Eilat afloat after two hits", eilat2), ("Eilat sunk by three hits", eilat3), ("Sheffield out of combat", sheffield),
+                         ("Moskva sunk", moskva), ("General Belgrano sunk", belgrano)] {
+        assert!(rate >= 0.7, "{case}: {rate:.2} of the draws, 0.70 at least");
+    }
 }
 
 #[test]
@@ -4771,3 +4791,5 @@ fn automatic_artillery_spares_a_contact_next_to_friends_and_shows_the_battery() 
     assert!(!launches(&far).is_empty());
     assert_eq!(far.battlefield().fired.get(&UnitId(3)), Some(&Tick(far.tick().0 - 1)));
 }
+
+
