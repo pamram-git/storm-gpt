@@ -1147,7 +1147,7 @@ fn demo(args: &[String]) -> Result<(), String> {
     let load = t2.elapsed().as_secs_f64();
     run_with_progress(&mut b, end, "step 2/3, resumed run");
     let fb = b.fingerprint();
-    println!("2. save at {:.0} min : game paused {:.1} ms, compress+write {:.1} ms ({} KiB), reload {:.1} ms; resumed fingerprint {fb:016x} {}",
+    println!("2. save at {:.0} min : sim paused {:.1} ms, compress+write {:.1} ms ({} KiB), reload {:.1} ms; resumed fingerprint {fb:016x} {}",
         mid.seconds() / 60.0, pause * 1e3, write * 1e3, bytes.len() / 1024, load * 1e3, if fb == fa { "= continuous" } else { "DIFFERENT" });
 
     // 3. Replay from the initial image and the journal, with key frames.
