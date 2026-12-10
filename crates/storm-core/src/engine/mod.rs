@@ -751,7 +751,7 @@ impl Engine {
         let c = pic.next_contact;
         pic.tracks.insert(c, sense::Track { contact: c, first: t, last: t, lat: u.lat, lon: u.lon, alt: u.alt, hdg: 0.0, spd: 0.0,
             error: sense::PLANNED_ERROR, class: sense::Class::Identified, domain: dom, by: 0, hits: sense::PLANNED_HITS,
-            vn: 0.0, ve: 0.0, cpv: 0.0, cvv: 0.0, fix: t, solved: true, sensed: dom, bearings: Vec::new(), src: target });
+            vn: 0.0, ve: 0.0, cpv: 0.0, cvv: 0.0, fix: t, solved: true, sensed: dom, bearings: Vec::new(), src: target, covered: Default::default() });
         Some(c)
     }
     pub fn formations(&self) -> &[FormationRec] { &self.world.resource::<Formations>().0 }
@@ -2655,3 +2655,5 @@ mod tests_v0d_ews;
 mod tests_v0d_landmis;
 #[cfg(test)]
 mod tests_h5;
+#[cfg(test)]
+mod tests_cover;

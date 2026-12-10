@@ -345,7 +345,7 @@ impl Engine {
         let c = pic.next_contact;
         pic.tracks.insert(c, super::sense::Track { contact: c, first: t, last: t, lat: u.lat, lon: u.lon, alt: u.alt, hdg: u.hdg, spd: 0.0,
             error: 100.0, class: super::sense::Class::Classified, domain: dom, by: 0, hits: 3,
-            vn: 0.0, ve: 0.0, cpv: 0.0, cvv: 0.0, fix: t, solved: true, sensed: dom, bearings: Vec::new(), src: op.target });
+            vn: 0.0, ve: 0.0, cpv: 0.0, cvv: 0.0, fix: t, solved: true, sensed: dom, bearings: Vec::new(), src: op.target, covered: Default::default() });
     }
 
     /// Radar neutralisation: sensors of the target off while it lasts (`on`), back as they were

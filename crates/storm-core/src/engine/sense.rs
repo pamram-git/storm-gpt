@@ -22,7 +22,7 @@ use crate::time::{Tick, TICK_S};
 use bevy_ecs::prelude::*;
 use rayon::prelude::*;
 use serde::{Deserialize, Serialize};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 /// Kind of sensor, which decides the physics and what the detection tells.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
@@ -372,6 +372,42 @@ pub struct Track {
     /// Engine bookkeeping only, never shown: the object behind the last measurement associated
     /// (for the platform of an identified track, and to drop the track when it is destroyed).
     pub src: UnitId,
+    /// Engine bookkeeping only, never shown (registry 24.39): the objects whose latest
+    /// measurement of this side was fused into this contact (a ground radar lumps a column into
+    /// one contact). When `src` is destroyed the contact passes to the nearest living one of them
+    /// (`fusion::reattach`). At most `COVER_MAX` ids. Not in the serialised track (the layout of
+    /// `Pictures` is shared by every save format): saved apart, in `TrackCover` (format 55).
+    #[serde(skip)]
+    pub covered: BTreeSet<UnitId>,
+}
+
+/// Most objects a contact keeps as covered (registry 24.39): a column larger than this keeps the
+/// first ones it saw until some of them are destroyed or seen in another contact. Bounds the
+/// memory of a track and the work of the fusion step.
+pub const COVER_MAX: usize = 32;
+
+/// The covered objects of every contact (registry 24.39, save format 55): side, contact number,
+/// set; contacts with an empty set are left out. Saved after the image of the pictures and put
+/// back into the tracks at loading; formats 54 and before are read with none (empty sets: a
+/// contact then passes on only by the association gate, as before).
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct TrackCover(pub BTreeMap<u8, BTreeMap<u32, BTreeSet<UnitId>>>);
+
+impl TrackCover {
+    /// The covered sets of the pictures.
+    pub fn of(pics: &Pictures) -> TrackCover {
+        TrackCover(pics.0.iter().filter_map(|(side, p)| {
+            let m: BTreeMap<u32, BTreeSet<UnitId>> = p.tracks.iter().filter(|(_, tr)| !tr.covered.is_empty()).map(|(c, tr)| (*c, tr.covered.clone())).collect();
+            (!m.is_empty()).then_some((*side, m))
+        }).collect())
+    }
+    /// Puts the sets back into the tracks of the pictures (the tracks without one get an empty set).
+    pub fn apply(&self, pics: &mut Pictures) {
+        for (side, p) in pics.0.iter_mut() {
+            let m = self.0.get(side);
+            for (c, tr) in p.tracks.iter_mut() { tr.covered = m.and_then(|m| m.get(c)).cloned().unwrap_or_default(); }
+        }
+    }
 }
 
 impl Track {

@@ -3240,7 +3240,7 @@ fn iff_marks_fresh_air_radar_contacts_hostile() {
     use super::sense::{iff_hostile, Class, Track, AIR, SURFACE};
     let t = Tick(100_000);
     let tr = Track { contact: 1, first: Tick(0), last: t, lat: 0.95, lon: 0.33, alt: 8000.0, hdg: 0.0, spd: 250.0, error: 500.0, class: Class::Classified,
-        domain: AIR, by: 0, hits: 10, vn: 250.0, ve: 0.0, cpv: 0.0, cvv: 1.0, fix: Tick(t.0 - 500), solved: true, sensed: AIR, bearings: Vec::new(), src: UnitId(9) };
+        domain: AIR, by: 0, hits: 10, vn: 250.0, ve: 0.0, cpv: 0.0, cvv: 1.0, fix: Tick(t.0 - 500), solved: true, sensed: AIR, bearings: Vec::new(), src: UnitId(9), covered: Default::default() };
     assert!(iff_hostile(&tr, t));
     assert!(!iff_hostile(&Track { fix: Tick(t.0 - 2_000), ..tr.clone() }, t));
     assert!(!iff_hostile(&Track { domain: SURFACE, sensed: SURFACE, ..tr.clone() }, t));
@@ -3846,18 +3846,7 @@ fn published_sensor_places_override_the_rule() {
     let snap = e.snapshot();
     let bytes = snap.to_bytes();
     let mut raw = lz4_flex::decompress_size_prepended(&bytes[20..]).unwrap();
-    let mut tail = bincode::serialize(&damage::SensorPlaces::default()).unwrap();
-    tail.extend(bincode::serialize(&super::missions::ObjectiveHolds::default()).unwrap());
-    tail.extend(bincode::serialize(&super::emplace::Emplacement::default()).unwrap());
-    tail.extend(bincode::serialize(&super::flightplan::PlanExt::default()).unwrap());
-    tail.extend(bincode::serialize(&super::linkloss::LinkLoss::default()).unwrap());
-    tail.extend(bincode::serialize(&super::weapons::RoeExt::default()).unwrap());
-    tail.extend(bincode::serialize(&super::events::ScenarioEvents::default()).unwrap());
-    tail.extend(bincode::serialize(&super::navmissions::NavMissions::default()).unwrap());
-    tail.extend(bincode::serialize(&super::groups::GroupOps::default()).unwrap());
-    tail.extend(bincode::serialize(&super::landmis::LandMissions::default()).unwrap());
-    assert!(raw.ends_with(&tail));
-    raw.truncate(raw.len() - tail.len());
+    raw.truncate(raw.len() - super::save::tail_len(&snap, "sensor_places"));
     let mut old = bytes[..8].to_vec();
     old.extend_from_slice(&46u32.to_le_bytes());
     old.extend_from_slice(&lz4_flex::compress_prepend_size(&raw));

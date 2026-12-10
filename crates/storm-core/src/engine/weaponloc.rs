@@ -155,7 +155,7 @@ impl Engine {
         let c = pic.next_contact;
         pic.tracks.insert(c, sense::Track { contact: c, first: t, last: t, lat: elat, lon: elon, alt: 0.0, hdg: 0.0, spd: 0.0,
             error, class: sense::Class::Classified, domain: sense::LAND, by: 0, hits: 3,
-            vn: 0.0, ve: 0.0, cpv: 0.0, cvv: 0.0, fix: t, solved: true, sensed: sense::LAND, bearings: Vec::new(), src: shooter });
+            vn: 0.0, ve: 0.0, cpv: 0.0, cvv: 0.0, fix: t, solved: true, sensed: sense::LAND, bearings: Vec::new(), src: shooter, covered: Default::default() });
         c
     }
 }
