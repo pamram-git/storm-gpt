@@ -11,10 +11,12 @@ use std::path::{Path, PathBuf};
 use toml::{Table, Value};
 
 /// Object folders and the key namespace of the objects they hold.
-const FOLDERS: [(&str, &str); 13] = [
+const FOLDERS: [(&str, &str); 14] = [
     ("platforms/air", "aircraft"), ("platforms/surface", "surface"), ("platforms/subsurface", "subsurface"),
     ("platforms/ground", "ground"), ("platforms/facility", "facility"), ("platforms/space", "satellite"), ("engines", "engine"), ("sensors", "sensor"),
     ("comms", "comm"), ("weapons", "weapon"), ("munitions", "munition"), ("orbats", "orbat"), ("sites", "site"),
+    // Navies (registry 26.79): key = ISO 3166 code in lower case, damage-control quality.
+    ("countries", "country"),
 ];
 /// Taxonomy domain expected for each platform folder.
 const DOMAINS: [(&str, &str); 6] = [
@@ -179,7 +181,26 @@ fn traced(t: &Table, at: &str, ctx: &mut Ctx, counts: &mut [usize; 4]) {
         }
         other => ctx.errors.push(format!("{at}: class {other:?}, expected P, C, E or I")),
     }
+    // Further sources of a value (`sources`, registry 26.79), all in the register.
+    for s in t.get("sources").and_then(Value::as_array).into_iter().flatten() {
+        match s.as_str() {
+            Some(id) if ctx.sources.contains(id) => {}
+            _ => ctx.errors.push(format!("{at}: source {s} is not in sources/registre.toml")),
+        }
+    }
     let _ = ctx.keys;
+}
+
+/// A navy (registry 26.79): its key is its ISO 3166 code in lower case; its damage-control quality,
+/// when given, is a positive number without dimension.
+fn country(t: &Table, at: &str, errors: &mut Vec<String>) {
+    let key = t.get("key").and_then(Value::as_str).unwrap_or_default();
+    if key.len() != 2 || !key.bytes().all(|b| b.is_ascii_lowercase()) { errors.push(format!("{at}: a country key is its ISO 3166 alpha-2 code in lower case")); }
+    if let Some(dc) = t.get("damage_control").and_then(Value::as_table) {
+        let v = dc.get("value").and_then(|v| v.as_float().or(v.as_integer().map(|i| i as f64)));
+        if dc.get("class").and_then(Value::as_str) != Some("I") && !v.is_some_and(|v| v > 0.0) { errors.push(format!("{at}.damage_control: a positive multiplier is expected")); }
+        if dc.get("unit").and_then(Value::as_str).is_some_and(|u| u != "1") { errors.push(format!("{at}.damage_control: unit \"1\" expected")); }
+    }
 }
 
 /// Check the repository at `root`.
@@ -230,6 +251,7 @@ pub fn check(root: &Path) -> Check {
                 if !ok { ctx.errors.push(format!("{at}: nation {n} is not an ISO 3166 alpha-2 code")); }
             }
         }
+        if folder == "countries" { country(t, &at, &mut ctx.errors); }
         store_groups(t, &at, &mut ctx.errors);
         loadouts(t, &at, ctx.sources, &mut ctx.errors);
         nation_limits(t, &at, &mut ctx.errors);

@@ -735,7 +735,7 @@ mod tests {
         e.spawn(storm_core::engine::UnitSpec { id: storm_core::engine::UnitId(1), side: 0, platform: 0, lat: 0.96, lon: 0.31, alt: -20.0, hdg: 0.0,
             max_speed: 2.0, motion: storm_core::engine::Motion::Kinematic, spd: 0.0, fuel: 0.0, home: None }).unwrap();
         let base = storm_data::Base { format: storm_data::BASE_FORMAT, theatre: "t".into(), year: 2026, platforms: vec![uuv(0.19)], sensors: vec![], weapons: vec![],
-            formations: vec![], comms: vec![], physics: Default::default(), weapon_physics: Default::default(), satellites: vec![], texts: Default::default(), nation_limits: Default::default() };
+            formations: vec![], comms: vec![], physics: Default::default(), weapon_physics: Default::default(), satellites: vec![], texts: Default::default(), nation_limits: Default::default(), damage_control: Default::default() };
         fit_sensors(&mut e, &base, &mut Default::default(), storm_core::engine::UnitId(1), &uuv(0.19), None).unwrap();
         let fits = e.fits(storm_core::engine::UnitId(1)).to_vec();
         assert_eq!(fits.len(), 1);

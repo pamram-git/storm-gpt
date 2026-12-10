@@ -15,23 +15,28 @@
 //!   watertight bulkheads of its slice. A slice that has lost all its share is wrecked: its systems
 //!   are destroyed and it floods.
 //! - A torpedo or a mine bursting under the keel with enough charge breaks the hull girder: the
-//!   slices around the burst flood fast.
+//!   slice of the burst floods fast, the next ones through their breached bulkheads (point 26.79).
 //! - Water fills a zone at its leak rate until the damage control shores it; it passes into the next
 //!   slice's lower zone once a bulkhead between them is breached, and into the upper zone of a full
 //!   lower one. Fires grow, spread and burn unless the damage control puts them out; without power
 //!   (power plant out of action) the pumps and fire mains are lost and the damage control does
-//!   half as well, and the radars and active sonars fall silent.
+//!   half as well, and the radars and active sonars fall silent. The damage control also shores
+//!   the breached bulkheads (point 26.79). Its effectiveness is that of the crew left
+//!   (`Hull::integrity`) times the damage-control quality of the ship's navy or class
+//!   (`DamageControl`, from the base, 1 by default; decision of P of 10/12/2026).
 //! - The ship sinks by loss of buoyancy (the volume flooded, lower zones first, past `RESERVE`, less
-//!   with a broken keel) or when all its damage points are gone; capsizing is not modelled (P).
-//!   It is out of combat (`Hull::out_of_combat`) once it cannot move, or has lost its power, or
-//!   half of its damage points.
+//!   with a broken keel) or when it has lost `SINK_MARGIN` times its damage points; capsizing is not
+//!   modelled (P). It is out of combat (`Hull::out_of_combat`) once it cannot move, or has lost its
+//!   power, or half of its damage points, or burns in a zone at `FIRE_OUT_OF_COMBAT` or more.
 //!
 //! Simulation hypotheses (H), to be sourced: the slice volumes, the coefficients of systems, fires,
 //! leaks, bulkheads, the keel and the buoyancy reserve; calibrated on the HMS Sheffield (one
 //! Exocet: out of combat) and the Moskva (two Neptune: sunk), ±15 %. Point 3.8 (09/12/2026): slice
 //! volumes, reserve, keel, damage control without power and burning checked against naval
 //! architecture criteria and four further cases (Stark, Samuel B. Roberts, General Belgrano,
-//! Eilat), kept.
+//! Eilat). Registry 26.79 (10/12/2026): recalibrated so that each of the six cases matches its
+//! historical outcome (lost or saved) in at least 70 % of 100 draws (decision of P of 09/12/2026),
+//! with the damage-control quality by navy and the flooding rules below.
 //!
 //! Vehicles and installations only lose damage points (destroyed when they are gone, slowed past
 //! half; armour per face comes in P6).
@@ -86,17 +91,37 @@ pub const VOLUME: [f64; SLICES] = [0.20, 0.30, 0.30, 0.20];
 /// zones). Failing the criterion is not sinking (the margin line lies 3 in below the bulkhead
 /// deck, the hull above it still floats), hence a reserve of 0.5, two slices and more flooded:
 /// the Moskva (calibration) and the General Belgrano, torpedoed twice and sunk, reach it (test
-/// `compartment_damage_checked_on_further_documented_cases`, which also lists the gaps of the
-/// Stark, the Samuel B. Roberts and the Eilat, left to P).
+/// `compartment_damage_checked_on_further_documented_cases`).
 pub const RESERVE: f64 = 0.5;
-pub const RESERVE_KEEL: f64 = 0.3;
+/// Reserve with a broken keel (H). Registry 26.79 (10/12/2026): 0.3 → 0.4. At 0.3 the flooded
+/// machinery slice alone (0.24 of the volume) used 80 % of it, and the USS Samuel B. Roberts, keel
+/// broken and engine room flooded, saved after five hours of damage control (USNI News,
+/// B. Peniston, 22/05/2015), was lost in every draw; 0.4 keeps a broken keel well below the
+/// reserve of a sound hull (two slices flooded still sink her: General Belgrano).
+pub const RESERVE_KEEL: f64 = 0.4;
 /// Share of the staying power that a burst under the keel must reach to break the girder (H).
 /// Point 3.8 (09/12/2026), kept: the 250 lb (113 kg) of TNT of the mine that broke the keel of
 /// the USS Samuel B. Roberts (4 100 t; USNI News, B. Peniston, 22/05/2015) are about a third of
-/// her staying power by Beall's law (335 kg): a quarter breaks it. She was saved after five hours
-/// of damage control, where the engine sinks her every time (the break floods three slices at
-/// once): a gap of the flooding after a break, not of this threshold (registry).
+/// her staying power by Beall's law (335 kg): a quarter breaks it. Registry 26.79: the break floods
+/// the slice of the burst at `KEEL_LEAK`, no longer the three slices around it at once; the next
+/// ones fill through the breached bulkheads (`BULKHEAD_FLOW`), as the damage control lets them.
 pub const KEEL_BREAK: f64 = 0.25;
+/// Leak (share of the zone per minute) opened by a broken keel in the lower zone of the slice of
+/// the burst (H, lot M10).
+pub const KEEL_LEAK: f64 = 1.5;
+/// Water passing a breached bulkhead, per second, per unit of difference of filling between the
+/// two lower zones (H). Registry 26.79 (10/12/2026): 0.002 → 0.0005: at 0.002 the next slice was
+/// a third full within five minutes and one holed slice flooded the ship within the hour (USS
+/// Samuel B. Roberts, INS Eilat, both afloat after hours); 0.0005 gives the damage control the
+/// half-hour or so it takes to shore and pump.
+pub const BULKHEAD_FLOW: f64 = 0.0005;
+/// Shoring of the breached bulkheads (H, registry 26.79): the flow through them is multiplied by
+/// 1 − `SHORING` × the damage control's effectiveness (no less than 0). A crew at half strength or
+/// better (or fewer, better trained: `DamageControl`) stops it; a ship wrecked or without power
+/// keeps flooding (General Belgrano: the power failure kept the water from being pumped out).
+/// The crew of the Samuel B. Roberts shored the bulkheads of the flooded engine room (USNI News,
+/// B. Peniston, 22/05/2015).
+pub const SHORING: f64 = 2.0;
 /// Damage control without power: share of its effect (H). Point 3.8 (09/12/2026), kept: without
 /// power the fire main and the electric pumps stop (General Belgrano: « the electrical power
 /// failure » kept the water from being pumped out); the HMS Sheffield, her fire main breached,
@@ -104,13 +129,53 @@ pub const KEEL_BREAK: f64 = 0.25;
 /// ships): about half the effect.
 pub const NO_POWER_DC: f64 = 0.5;
 /// Damage points a fire burns, per second, as a share of the staying power per unit of intensity (H).
-/// Point 3.8 (09/12/2026), kept: a zone fully ablaze for an hour burns 1.8 times the staying power
-/// of the ship (0.05 %/s): an uncontrolled fire ends a ship within hours (HMS Sheffield abandoned
-/// after almost four hours of fire fighting, the Moskva lost within the day), a fire fought down in
-/// minutes costs a few per cent; calibrated with the other coefficients on the Sheffield. The
-/// Stark (one Exocet burst, fire, saved) is sunk within 24 h in 0.65 of the draws: fires without
-/// power may burn too much (registry).
-pub const BURN: f64 = 0.0005;
+/// Registry 26.79 (10/12/2026): 0.0005 → 0.00008. At 0.0005 a zone fully ablaze burnt 1.8 times
+/// the staying power in an hour and ended a ship within twenty minutes, where the HMS Sheffield
+/// burnt for days before she sank under tow (Wikipedia), the USS Stark fought her fire for almost a
+/// day and was saved (M. Vlahos, « The Stark Report », Proceedings, May 1988) and the Moskva was
+/// lost the next day. Now a zone ablaze burns 0.29 of it per hour: an uncontrolled fire spreading
+/// through the ship ends her within hours, as before, but no longer within minutes.
+pub const BURN: f64 = 0.00008;
+/// Chance per second, per unit of intensity, that a zone burning at more than half its intensity
+/// sets the next zone alight (H). Registry 26.79 (10/12/2026): 0.003 → 0.0005, one spread in about
+/// half an hour for a zone fully ablaze instead of five minutes: steel decks and bulkheads hold a
+/// fire for tens of minutes while the damage control sets the fire boundaries (the fire of the
+/// Stark spread through the hull over hours, Proceedings, May 1988).
+pub const FIRE_SPREAD: f64 = 0.0005;
+/// Damage points, as a multiple of the staying power, at which a ship is lost (H). Registry 26.79
+/// (10/12/2026): 1 → 1.5. Beall's staying power is the charge that puts a ship out of action
+/// (`staying-power-beall-v1`), not the one that sinks her: the INS Eilat (2 570 t, 287 kg by
+/// Beall) took two P-15 of 454 kg each and stayed afloat for about two hours until a third sank her
+/// (Wikipedia). Ships sink by flooding first; a ship that has lost all her staying power is out of
+/// combat (`Hull::out_of_combat` from half of it). Vehicles and installations keep 1.
+pub const SINK_MARGIN: f64 = 1.5;
+/// Damage points a hit costs a ship at most, as a multiple of the share of its slice (H). Registry
+/// 26.79 (10/12/2026): a charge larger than what wrecks its slice vents into the air or the sea
+/// (overkill) rather than wrecking the rest of the hull in proportion: the two P-15 of the Eilat
+/// (454 kg each, 1.6 times her whole staying power) no longer end her at once.
+pub const HIT_CAP: f64 = 1.0;
+/// Leak (share per minute) of the lower zone of a slice wrecked by a burst above the waterline (H).
+/// Registry 26.79 (10/12/2026): 1 → 0.02 (1 stays for a burst below it). A hit above the
+/// waterline opens the hull above it: the slice takes water through its damaged plating and the
+/// fire-fighting water, which the damage control can pump, not as a hull holed below the
+/// waterline.
+pub const WRECK_LEAK_ABOVE: f64 = 0.02;
+/// Fire intensity in a zone from which the ship is out of combat (H, registry 26.79, 10/12/2026):
+/// the HMS Sheffield, one Exocet, fire not under control, was out of combat within the hour
+/// though her machinery aft was intact (Wikipedia).
+pub const FIRE_OUT_OF_COMBAT: f64 = 0.5;
+
+/// Damage-control quality of the ships (decision of P of 10/12/2026), by unit: multiplier of the
+/// effectiveness of the damage control (fires fought, leaks shored, bulkheads shored), 1 for an
+/// average navy. Given by the scenario loader from the base: the factor of the ship's class if a
+/// source describes it, else of her navy (`storm_data::Base::damage_control`). A unit not listed
+/// has 1. Save format 54.
+#[derive(Resource, Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct DamageControl(pub BTreeMap<UnitId, f64>);
+
+impl DamageControl {
+    pub fn of(&self, u: UnitId) -> f64 { self.0.get(&u).copied().unwrap_or(1.0) }
+}
 
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
 pub struct System {
@@ -181,10 +246,11 @@ impl Hull {
         out
     }
     /// Out of combat (lot M10): cannot move, or no power (radars, weapons, pumps), or half its
-    /// damage points lost, or sinking.
+    /// damage points lost, or sinking, or a zone burning at `FIRE_OUT_OF_COMBAT` (registry 26.79).
     pub fn out_of_combat(&self) -> bool {
         self.state_of(SysKind::Propulsion) == Some(SysState::Destroyed) || !self.powered()
             || self.dp_lost >= 0.5 * self.dp_max || self.buoyancy_used() >= 0.8
+            || self.zones.iter().any(|z| z.fire >= FIRE_OUT_OF_COMBAT)
     }
 }
 
@@ -306,8 +372,7 @@ pub(crate) fn hit(u: &mut Unit, hull: &mut Hull, t: Tick, seed: u64, damage: f64
                   fits: &mut Fits, smodels: &SensorModels, arsenals: &mut Arsenals, log: &mut EngageLog, salt: u64) {
     let dom = sense::domain_of(u);
     if hull.base_speed.is_none() { hull.base_speed = Some(u.max_speed); }
-    hull.dp_lost += damage;
-    if dom & LAND != 0 || dom == AIR { return; }
+    if dom & LAND != 0 || dom == AIR { hull.dp_lost += damage; return; }
     if hull.systems.is_empty() { hull.systems = layout(u.id, fits, smodels, arsenals, &[]); }
     let d = |k: u64| uniform(seed, Stream::Damage, (u64::from(u.id.0) << 24) ^ t.0, salt, k);
     let a = rel.abs();
@@ -316,7 +381,10 @@ pub(crate) fn hit(u: &mut Unit, hull: &mut Hull, t: Tick, seed: u64, damage: f64
     let level = if below || dom == SUBSURFACE || (kind == WeaponKind::Missile && d(1) < 0.3) { 1 } else { 0 };
     let zone = 2 * slice + level;
     let s = slice as usize;
-    hull.slice_lost[s] += damage;
+    // Registry 26.79: a hit costs the ship at most `HIT_CAP` times the share of its slice.
+    let cost = damage.min(HIT_CAP * hull.slice_share(s));
+    hull.dp_lost += cost;
+    hull.slice_lost[s] += cost;
     // Severity against the slice's share of the staying power.
     let sev = damage / hull.slice_share(s).max(1.0);
     for (i, sy) in hull.systems.iter_mut().enumerate() {
@@ -342,7 +410,7 @@ pub(crate) fn hit(u: &mut Unit, hull: &mut Hull, t: Tick, seed: u64, damage: f64
     // Hull girder broken by a burst under the keel.
     if below && matches!(kind, WeaponKind::Torpedo | WeaponKind::Mine) && damage >= KEEL_BREAK * hull.dp_max && !hull.keel {
         hull.keel = true;
-        for k in s.saturating_sub(1)..=(s + 1).min(SLICES - 1) { hull.zones[2 * k + 1].leak += 1.5; }
+        hull.zones[2 * s + 1].leak += KEEL_LEAK;
         if s > 0 { hull.bulkheads[s - 1] = true; }
         if s + 1 < SLICES { hull.bulkheads[s] = true; }
     }
@@ -352,7 +420,8 @@ pub(crate) fn hit(u: &mut Unit, hull: &mut Hull, t: Tick, seed: u64, damage: f64
             sy.state = SysState::Destroyed;
             log.push(Event::SystemHit { t, unit: u.id, system: sy.kind, destroyed: true });
         }
-        hull.zones[2 * s + 1].leak = hull.zones[2 * s + 1].leak.max(1.0);
+        let leak = if level == 0 { WRECK_LEAK_ABOVE } else { 1.0 };
+        hull.zones[2 * s + 1].leak = hull.zones[2 * s + 1].leak.max(leak);
     }
     effects(u, hull, fits, smodels, arsenals, t);
 }
@@ -386,12 +455,18 @@ fn effects(u: &mut Unit, hull: &Hull, fits: &mut Fits, smodels: &SensorModels, a
     let _ = t;
 }
 
-/// Destroyed or sunk (lot M10: loss of buoyancy).
-pub fn lost(h: &Hull) -> bool { h.dp_lost >= h.dp_max || h.buoyancy_used() >= 1.0 }
+/// Destroyed or sunk (lot M10: loss of buoyancy). A ship (systems laid out) is lost past
+/// `SINK_MARGIN` times its damage points (registry 26.79), a vehicle or an installation when they
+/// are all gone.
+pub fn lost(h: &Hull) -> bool {
+    let margin = if h.systems.is_empty() { 1.0 } else { SINK_MARGIN };
+    h.dp_lost >= margin * h.dp_max || h.buoyancy_used() >= 1.0
+}
 
 /// Fires, flooding, damage control and repairs, once a second (lot P5.8, compartments lot M10).
 #[allow(clippy::too_many_arguments)]
-pub(crate) fn evolve(mut q: Query<&mut Unit>, clock: Res<Clock>, mut hulls: ResMut<Hulls>, mut fits: ResMut<Fits>, smodels: Res<SensorModels>, mut arsenals: ResMut<Arsenals>, mut log: ResMut<EngageLog>) {
+pub(crate) fn evolve(mut q: Query<&mut Unit>, clock: Res<Clock>, mut hulls: ResMut<Hulls>, mut fits: ResMut<Fits>, smodels: Res<SensorModels>, mut arsenals: ResMut<Arsenals>, mut log: ResMut<EngageLog>,
+                     dcq: Res<DamageControl>) {
     if hulls.0.is_empty() { return; }
     let t = clock.tick;
     let mut units: Vec<Mut<Unit>> = q.iter_mut().filter(|u| hulls.0.contains_key(&u.id)).collect();
@@ -399,18 +474,20 @@ pub(crate) fn evolve(mut q: Query<&mut Unit>, clock: Res<Clock>, mut hulls: ResM
     for u in units.iter_mut() {
         if !u.alive { continue; }
         let h = hulls.0.get_mut(&u.id).expect("filtered");
-        evolve_one(u, h, clock.seed, t, &mut fits, &smodels, &mut arsenals, &mut log);
+        let dc = dcq.of(u.id);
+        evolve_one(u, h, dc, clock.seed, t, &mut fits, &smodels, &mut arsenals, &mut log);
     }
 }
 
-/// One second of a damaged unit: fires, water, damage control, repairs; true when it is lost.
+/// One second of a damaged unit: fires, water, damage control (quality `dc`, 1 for an average
+/// navy), repairs; true when it is lost.
 #[allow(clippy::too_many_arguments)]
-pub(crate) fn evolve_one(u: &mut Unit, h: &mut Hull, seed: u64, t: Tick, fits: &mut Fits, smodels: &SensorModels, arsenals: &mut Arsenals, log: &mut EngageLog) -> bool {
+pub(crate) fn evolve_one(u: &mut Unit, h: &mut Hull, dc: f64, seed: u64, t: Tick, fits: &mut Fits, smodels: &SensorModels, arsenals: &mut Arsenals, log: &mut EngageLog) -> bool {
     if h.systems.is_empty() && !h.burning() && h.zones.iter().all(|z| z.leak <= 0.0) {
         if lost(h) { u.alive = false; u.spd = 0.0; log.push(Event::Sunk { t, unit: u.id }); return true; }
         return false;
     }
-    let crew = h.integrity() * if h.powered() { 1.0 } else { NO_POWER_DC };
+    let crew = dc * h.integrity() * if h.powered() { 1.0 } else { NO_POWER_DC };
     let fires = h.zones.iter().filter(|z| z.fire > 0.0).count().max(1) as f64;
     let d = |k: u64| uniform(seed, Stream::Damage, (u64::from(u.id.0) << 24) ^ t.0, 0xF1, k);
     let mut ignite = [false; ZONES];
@@ -419,19 +496,21 @@ pub(crate) fn evolve_one(u: &mut Unit, h: &mut Hull, seed: u64, t: Tick, fits: &
             // Growth 0.2 %/s of itself, damage control 0.6 %/s shared between the fires.
             z.fire = (z.fire * 1.002 + 0.0005 - 0.006 * crew / fires).min(1.0);
             if z.fire <= 0.0 { z.fire = 0.0; }
-            if z.fire > 0.5 && d(i as u64) < 0.003 * z.fire { ignite[i] = true; }
+            if z.fire > 0.5 && d(i as u64) < FIRE_SPREAD * z.fire { ignite[i] = true; }
         }
         if z.leak > 0.0 {
             z.flood = (z.flood + z.leak / 60.0).min(1.0);
             z.leak = (z.leak - 0.0005 * crew).max(0.0);
         }
     }
-    // Progressive flooding (lot M10): through a breached bulkhead into the next lower zone, and
-    // from a full lower zone into the upper one.
+    // Progressive flooding (lot M10): through a breached bulkhead into the next lower zone, slowed
+    // by the shoring of the damage control (registry 26.79), and from a full lower zone into the
+    // upper one.
+    let shored = (1.0 - SHORING * crew).max(0.0);
     for b in 0..SLICES - 1 {
         if !h.bulkheads[b] { continue; }
         let (i, j) = (2 * b + 1, 2 * b + 3);
-        let flow = 0.002 * (h.zones[i].flood - h.zones[j].flood);
+        let flow = BULKHEAD_FLOW * shored * (h.zones[i].flood - h.zones[j].flood);
         if flow.abs() > 1e-6 && h.zones[i].flood.max(h.zones[j].flood) > 0.3 {
             h.zones[i].flood = (h.zones[i].flood - flow).clamp(0.0, 1.0);
             h.zones[j].flood = (h.zones[j].flood + flow).clamp(0.0, 1.0);

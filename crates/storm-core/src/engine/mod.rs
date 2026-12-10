@@ -669,6 +669,7 @@ impl Engine {
         world.insert_resource(ai::AiScopes::default());
         world.insert_resource(ai::DelegationDraft::default());
         world.insert_resource(damage::SensorPlaces::default());
+        world.insert_resource(damage::DamageControl::default());
         world.insert_resource(missions::ObjectiveHolds::default());
         world.insert_resource(emplace::Emplacement::default());
         world.insert_resource(flightplan::PlanExt::default());
@@ -1013,6 +1014,18 @@ impl Engine {
         if places.is_empty() { v.0.remove(&unit); } else { v.0.insert(unit, places); }
         Ok(())
     }
+    /// Damage-control quality of a ship (registry 26.79, decision of P of 10/12/2026): multiplier of
+    /// the effectiveness of its damage control, 1 for an average navy, from the base
+    /// (`storm_data::Base::damage_control`).
+    pub fn set_damage_control(&mut self, unit: UnitId, factor: f64) -> Result<(), String> {
+        if !self.index.contains_key(&unit) { return Err(format!("unit {} does not exist", unit.0)); }
+        if !factor.is_finite() || factor <= 0.0 { return Err(format!("unit {}: damage-control quality {factor} must be positive", unit.0)); }
+        let mut v = self.world.resource_mut::<damage::DamageControl>();
+        if factor == 1.0 { v.0.remove(&unit); } else { v.0.insert(unit, factor); }
+        Ok(())
+    }
+    /// Damage-control quality of a ship (1 unless the base gives another).
+    pub fn damage_control(&self, unit: UnitId) -> f64 { self.world.resource::<damage::DamageControl>().of(unit) }
     /// Published places of a ship's sensors (lot M28).
     pub fn sensor_places(&self, unit: UnitId) -> &[(u16, u8)] { self.world.resource::<damage::SensorPlaces>().0.get(&unit).map(Vec::as_slice).unwrap_or(&[]) }
     /// Whether a side's radars see a munition in flight (lot P5.9).

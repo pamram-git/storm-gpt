@@ -1570,7 +1570,7 @@ pub fn compile(root: &Path) -> Result<(Base, String), String> {
             let structure = match t.get("template").and_then(Value::as_str) { Some(n) if folder == "platforms/facility" => Some(out_of_action(root, n)?), _ => None };
             physics.insert(p.key.clone(), PlatformPhysics { mass_empty: traced(&t, "mass_empty"), wing_area: traced(&t, "wing_area"), load_factor: traced(&t, "load_factor_max"), stores: Vec::new(), staying_power: staying, store_groups: Vec::new(), payload_max: traced(&t, "payload_max"), structure, loadouts: loadouts(&t), flight_deck: flight_deck(&t),
                 draught: if matches!(domain, Domain::Surface | Domain::Subsurface) { traced(&t, "draught") } else { None },
-                sensor_places: sensor_places(&t), helicopters: helo_deck(&t) });
+                sensor_places: sensor_places(&t), helicopters: helo_deck(&t), damage_control: traced(&t, "damage_control") });
             if let Some(sg) = signatures(&t) { p.signatures = Some(Traced::new(sg, Source::Reconstructed { class: 'C', origin: "visual-johnson-v1, noise-ross-v1, sonar-ts-v1".into() }, Confidence::Estimated)); }
             if matches!(domain, Domain::Surface | Domain::Subsurface) {
                 match sea_propulsion(&t, domain == Domain::Subsurface) {
@@ -1886,8 +1886,23 @@ pub fn compile(root: &Path) -> Result<(Base, String), String> {
     report.push_str(&fun);
     let (satellites, sat_lines) = satellites(root)?;
     report.push_str(&format!("\n## Satellites (lot P11.2, hors règle du seuil P + C)\n\n{}\n", sat_lines.join("\n")));
-    let base = Base { format: BASE_FORMAT, theatre: "storm-dbs".into(), year: 2026, platforms, sensors, weapons, formations, comms, physics, weapon_physics, satellites, texts: crate::i18n::texts(root)?, nation_limits };
+    let base = Base { format: BASE_FORMAT, theatre: "storm-dbs".into(), year: 2026, platforms, sensors, weapons, formations, comms, physics, weapon_physics, satellites, texts: crate::i18n::texts(root)?, nation_limits, damage_control: damage_control(root)? };
     Ok((base, report))
+}
+
+/// Damage-control quality of the navies (registry 26.79, base format 27): `countries/<code>.toml`,
+/// `[damage_control]`, by ISO 3166 code (the key in capitals).
+fn damage_control(root: &Path) -> Result<BTreeMap<String, Traced<f64>>, String> {
+    let mut out = BTreeMap::new();
+    let Ok(rd) = std::fs::read_dir(root.join("countries")) else { return Ok(out) };
+    let mut paths: Vec<_> = rd.filter_map(|e| e.ok().map(|e| e.path())).filter(|p| p.extension().is_some_and(|x| x == "toml")).collect();
+    paths.sort();
+    for p in paths {
+        let t: Table = toml::from_str(&std::fs::read_to_string(&p).map_err(|e| format!("{}: {e}", p.display()))?).map_err(|e| format!("{}: {e}", p.display()))?;
+        let key = t.get("key").and_then(Value::as_str).unwrap_or_default().to_ascii_uppercase();
+        if let Some(v) = traced(&t, "damage_control") { out.insert(key, v); }
+    }
+    Ok(out)
 }
 
 /// Satellite systems (lot P11.2): `platforms/space/*.toml` with their reference orbit and, since
@@ -2224,7 +2239,7 @@ mod tests {
         assert_eq!(p.rcs.as_ref().unwrap().value.rear, 2.16);
         assert!(p.mass.is_none());
         assert_eq!(p.comms[0].comm, "dbs:comm:link-16");
-        let b = Base { format: BASE_FORMAT, theatre: "t".into(), year: 2026, platforms: vec![p], sensors: vec![], weapons: vec![], formations: vec![], comms: vec![], physics: Default::default(), weapon_physics: Default::default(), satellites: vec![], texts: Default::default(), nation_limits: Default::default() };
+        let b = Base { format: BASE_FORMAT, theatre: "t".into(), year: 2026, platforms: vec![p], sensors: vec![], weapons: vec![], formations: vec![], comms: vec![], physics: Default::default(), weapon_physics: Default::default(), satellites: vec![], texts: Default::default(), nation_limits: Default::default(), damage_control: Default::default() };
         assert_eq!(Base::from_bytes(&b.to_bytes()).unwrap(), b);
     }
 }
