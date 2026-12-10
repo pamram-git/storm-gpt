@@ -160,7 +160,7 @@ fn the_reflex_state_survives_a_save() {
     // A format 42 save (no reflex) reads with none.
     let s = e.snapshot();
     let mut raw = bincode::serialize(&s).unwrap();
-    raw.truncate(raw.len() - bincode::serialize(&s.sub_reflex).unwrap().len() - bincode::serialize(&s.air_logistics_ext).unwrap().len() - bincode::serialize(&s.mine_channels).unwrap().len() - bincode::serialize(&s.flight_plans).unwrap().len() - bincode::serialize(&s.sub_hold).unwrap().len() - bincode::serialize(&s.weapon_locating).unwrap().len() - bincode::serialize(&s.ai_scopes).unwrap().len() - bincode::serialize(&s.sensor_places).unwrap().len() - bincode::serialize(&s.objective_holds).unwrap().len() - bincode::serialize(&s.emplacement).unwrap().len() - bincode::serialize(&s.plan_ext).unwrap().len() - bincode::serialize(&s.link_loss).unwrap().len() - bincode::serialize(&s.roe_ext).unwrap().len() - bincode::serialize(&s.scenario_events).unwrap().len() - bincode::serialize(&s.nav_missions).unwrap().len() - bincode::serialize(&s.group_ops).unwrap().len() - bincode::serialize(&s.land_missions).unwrap().len() - bincode::serialize(&s.uuv_ops).unwrap().len() - bincode::serialize(&s.sub_noise).unwrap().len());
+    raw.truncate(raw.len() - super::save::tail_len(&s, "sub_reflex"));
     let mut bytes = b"STORMSAV".to_vec();
     bytes.extend_from_slice(&42u32.to_le_bytes());
     bytes.extend_from_slice(&lz4_flex::compress_prepend_size(&raw));
@@ -279,7 +279,7 @@ fn a_badly_located_contact_does_not_move_the_submarine() {
         e.run_until(Tick(300));
         let tr = sense::Track { contact: 1, first: Tick(0), last: Tick(300), lat: 55.15 * DEG, lon: 18.0 * DEG, alt: 0.0, hdg: 0.0, spd: 0.0, error,
             class: sense::Class::Classified, domain: sense::SURFACE, by: 0, hits: 10, vn: 0.0, ve: 0.0, cpv: 0.0, cvv: 0.0, fix: Tick(0), solved: true,
-            sensed: sense::SURFACE, bearings: vec![], src: UnitId(99) };
+            sensed: sense::SURFACE, bearings: vec![], src: UnitId(99), covered: Default::default() };
         e.world.resource_mut::<sense::Pictures>().0.entry(1).or_default().tracks.insert(1, tr);
         e.run_until(Tick(350));
         e
@@ -298,7 +298,7 @@ fn a_contact_gone_for_a_moment_keeps_the_submarine_hidden() {
     e.run_until(Tick(300));
     let tr = sense::Track { contact: 1, first: Tick(0), last: Tick(300), lat: 55.15 * DEG, lon: 18.0 * DEG, alt: 0.0, hdg: 0.0, spd: 0.0, error: 500.0,
         class: sense::Class::Classified, domain: sense::SURFACE, by: 0, hits: 10, vn: 0.0, ve: 0.0, cpv: 0.0, cvv: 0.0, fix: Tick(0), solved: true,
-        sensed: sense::SURFACE, bearings: vec![], src: UnitId(99) };
+        sensed: sense::SURFACE, bearings: vec![], src: UnitId(99), covered: Default::default() };
     e.world.resource_mut::<sense::Pictures>().0.entry(1).or_default().tracks.insert(1, tr);
     e.run_until(Tick(350));
     assert!(has(&e, "@ai.sub_deep") || has(&e, "@ai.sub_layer_h"), "{}", log(&e));

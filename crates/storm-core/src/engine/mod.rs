@@ -507,7 +507,7 @@ pub struct SeaModels(pub Vec<crate::naval::SeaModel>);
 /// 1 older, 2 intermediate, 3 recent nuclear submarine; 0 or absent: unspecified (intermediate
 /// for a nuclear boat, unused for other plants). Set by the scenario loader from the year of
 /// entry into service (`sense::nuclear_generation`). Kept apart from `SeaModel` so that the
-/// layout of the saved models does not change (appended last to the image, format 54).
+/// layout of the saved models does not change (appended to the image, format 55; read as none before).
 #[derive(Resource, Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct SubNoise(pub Vec<u8>);
 
@@ -769,7 +769,7 @@ impl Engine {
         let c = pic.next_contact;
         pic.tracks.insert(c, sense::Track { contact: c, first: t, last: t, lat: u.lat, lon: u.lon, alt: u.alt, hdg: 0.0, spd: 0.0,
             error: sense::PLANNED_ERROR, class: sense::Class::Identified, domain: dom, by: 0, hits: sense::PLANNED_HITS,
-            vn: 0.0, ve: 0.0, cpv: 0.0, cvv: 0.0, fix: t, solved: true, sensed: dom, bearings: Vec::new(), src: target });
+            vn: 0.0, ve: 0.0, cpv: 0.0, cvv: 0.0, fix: t, solved: true, sensed: dom, bearings: Vec::new(), src: target, covered: Default::default() });
         Some(c)
     }
     pub fn formations(&self) -> &[FormationRec] { &self.world.resource::<Formations>().0 }
@@ -2673,3 +2673,5 @@ mod tests_v0d_ews;
 mod tests_v0d_landmis;
 #[cfg(test)]
 mod tests_h5;
+#[cfg(test)]
+mod tests_cover;

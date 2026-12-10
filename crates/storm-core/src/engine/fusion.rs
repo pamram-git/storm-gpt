@@ -3,7 +3,7 @@
 //! Once a second, after the detections:
 //! 1. Every track is predicted one second ahead (estimated velocity) and its error grows; tracks
 //!    nobody has seen for `TRACK_DROP_S` are dropped. A track whose object is destroyed passes
-//!    to another living object it covers (point 24.31, `reattach`), or is dropped.
+//!    to another living object it covers (points 24.31 and 24.39, `reattach`), or is dropped.
 //! 2. The detections of one object within the second are put together (a side correlates its
 //!    own sensors within a second): an inverse-variance average of the position fixes, and the
 //!    bearings.
@@ -28,7 +28,7 @@
 //! updates of distinct contacts run in parallel; new contacts are numbered in group order and
 //! each contact applies its groups in their order, so the result does not depend on threads.
 
-use super::sense::{Bearing, Class, Meas, Picture, Pictures, Seen, SensorKind, Track, PLANNED_ERROR, TRACK_DROP_S};
+use super::sense::{Bearing, Class, Meas, Picture, Pictures, Seen, SensorKind, Track, COVER_MAX, PLANNED_ERROR, TRACK_DROP_S};
 use rayon::prelude::*;
 use super::UnitId;
 use crate::math::{self, sq, sqrt, R_EARTH};
@@ -231,6 +231,8 @@ fn merge_duplicates(pic: &mut Picture, t: Tick) {
                 k.bearings = d.bearings;
             }
             if d.class > k.class { k.class = d.class; }
+            // Registry 24.39: the kept contact covers the objects of both (up to `COVER_MAX`).
+            for id in d.covered { cover(k, id); }
             k.by |= d.by;
             if k.domain == 0 { k.domain = d.domain; }
             if d.first < k.first { k.first = d.first; }
@@ -255,6 +257,8 @@ fn predict(pic: &mut Picture, side: u8, t: Tick, objs: &BTreeMap<UnitId, Obj>) {
         pic.tracks.par_iter_mut().for_each(|(_, tr)| {
             // A planned target is a fixed site: it neither moves nor loses its position.
             if tr.planned() { tr.by = 0; tr.vn = 0.0; tr.ve = 0.0; tr.error = tr.error.min(PLANNED_ERROR); return; }
+            // Registry 24.39: destroyed objects no longer count among the covered ones.
+            if tr.covered.iter().any(|id| !alive(*id)) { tr.covered.retain(|id| alive(*id)); }
             // A contact nobody sees any more is not dead-reckoned at full speed for ever: its
             // velocity fades (half-life of about half a minute) and its error grows.
             if t.0.saturating_sub(tr.last.0) > coast {
@@ -280,14 +284,21 @@ fn predict(pic: &mut Picture, side: u8, t: Tick, objs: &BTreeMap<UnitId, Obj>) {
     }
 }
 
-/// Point 24.31: a located contact whose object is destroyed passes to the nearest other living
-/// object of another side and of its domain that it covers, that is within its association
-/// gate (`GATE` sigmas of its error) and not the object of another confirmed contact of the side: two
+/// Registry 24.39: a contact whose object is destroyed passes first to the nearest (to its
+/// estimate) other living object it covers (`Track::covered`: the objects whose latest measurement
+/// of the side was fused into it, as the vehicles of a column in one ground-radar contact) that
+/// is not the object of another confirmed contact of the side; there is no gate, since these
+/// objects fed the contact. Planned targets (fixed sites) end with their object.
+///
+/// Point 24.31, only when no covered object is left: a located contact passes to the nearest
+/// other living object of another side and of its domain that is within its association gate
+/// (`GATE` sigmas of its error) and not the object of another confirmed contact of the side: two
 /// vehicles or aircraft close together made one contact, the survivor keeps it (number, hits,
-/// estimate). Its identification stays only if the survivor is of the same type; otherwise the
-/// contact is only detected. Planned targets (fixed sites) and bearing-only contacts are not
-/// carried over: they end with their object. Nearest first, the lower id on a tie, contacts in
-/// number order: the result does not depend on threads.
+/// estimate). Bearing-only contacts are not carried over by this rule.
+///
+/// Either way its identification stays only if the new object is of the same type; otherwise the
+/// contact is only detected. Nearest first, the lower id on a tie, contacts in number order: the
+/// result does not depend on threads.
 fn reattach(pic: &mut Picture, side: u8, objs: &BTreeMap<UnitId, Obj>) {
     let alive = |id: &UnitId| objs.get(id).is_some_and(|o| o.alive);
     let dead: Vec<u32> = pic.tracks.iter().filter(|(_, tr)| !tr.planned() && !alive(&tr.src)).map(|(c, _)| *c).collect();
@@ -297,20 +308,35 @@ fn reattach(pic: &mut Picture, side: u8, objs: &BTreeMap<UnitId, Obj>) {
     let mut held: BTreeSet<UnitId> = pic.tracks.values().filter(|tr| tr.hits >= 3 && alive(&tr.src)).map(|tr| tr.src).collect();
     for c in dead {
         let Some(tr) = pic.tracks.get_mut(&c) else { continue };
-        if !tr.solved || tr.error > GRID_ERROR_MAX { continue; }
-        let gate = GATE * 0.5 * tr.error;
         let was = objs.get(&tr.src).map(|o| o.platform);
-        let best = objs.iter()
-            .filter(|(id, o)| o.alive && o.side != side && !held.contains(id) && (tr.sensed == 0 || o.domain & tr.sensed != 0))
-            .map(|(id, o)| (dist(tr.lat, tr.lon, o.lat, o.lon), *id, o.platform))
-            .filter(|(d, _, _)| *d <= gate)
-            .min_by(|a, b| a.0.total_cmp(&b.0).then(a.1.cmp(&b.1)));
+        let usable = |id: &UnitId, o: &Obj| o.alive && o.side != side && !held.contains(id) && (tr.sensed == 0 || o.domain & tr.sensed != 0);
+        let nearest = |a: &(f64, UnitId, u32), b: &(f64, UnitId, u32)| a.0.total_cmp(&b.0).then(a.1.cmp(&b.1));
+        // Registry 24.39: one of the objects it covers.
+        let mut best = tr.covered.iter()
+            .filter_map(|id| objs.get(id).filter(|o| usable(id, o)).map(|o| (dist(tr.lat, tr.lon, o.lat, o.lon), *id, o.platform)))
+            .min_by(nearest);
+        // Point 24.31: the nearest object within the gate of a located contact.
+        if best.is_none() && tr.solved && tr.error <= GRID_ERROR_MAX {
+            let gate = GATE * 0.5 * tr.error;
+            best = objs.iter()
+                .filter(|(id, o)| usable(id, o))
+                .map(|(id, o)| (dist(tr.lat, tr.lon, o.lat, o.lon), *id, o.platform))
+                .filter(|(d, _, _)| *d <= gate)
+                .min_by(nearest);
+        }
         if let Some((_, id, platform)) = best {
             held.insert(id);
             tr.src = id;
+            cover(tr, id);
             if was != Some(platform) { tr.class = Class::Detected; }
         }
     }
+}
+
+/// Registry 24.39: counts an object among those a contact covers, while there is room
+/// (`COVER_MAX`).
+fn cover(tr: &mut Track, id: UnitId) {
+    if tr.covered.len() < COVER_MAX || tr.covered.contains(&id) { tr.covered.insert(id); }
 }
 
 /// Steps 3–5 for one side.
@@ -372,6 +398,13 @@ fn associate_all(pic: &mut Picture, groups: &[Group], t: Tick) {
         };
         assign.push(c);
     }
+    // Registry 24.39: an object whose measurement goes to a contact is no longer covered by the
+    // others (one object per side has one group a second, so `latest` has one contact per object).
+    let latest: BTreeMap<UnitId, u32> = groups.iter().zip(&assign).map(|(g, c)| (g.src, *c)).collect();
+    pic.tracks.par_iter_mut().for_each(|(c, tr)| {
+        let other = |id: &UnitId| latest.get(id).is_some_and(|k| k != c);
+        if tr.covered.iter().any(other) { tr.covered.retain(|id| !other(id)); }
+    });
     // Updates: each contact takes its groups in their order; the contacts are independent, so
     // they run in parallel.
     let mut by_contact: BTreeMap<u32, Vec<usize>> = BTreeMap::new();
@@ -483,12 +516,13 @@ fn new_track(c: u32, g: &Group, t: Tick) -> Track {
         _ => unreachable!("a group has a measurement"),
     };
     Track { contact: c, first: t, last: t, lat, lon, alt, hdg: 0.0, spd: 0.0, error, class: Class::Detected, domain: 0, by: 0, hits: 0,
-            vn: 0.0, ve: 0.0, cpv: 0.0, cvv: sq(top_speed(g.domain)), fix: if solved { t } else { Tick(0) }, solved, sensed: g.domain, bearings: Vec::new(), src: g.src }
+            vn: 0.0, ve: 0.0, cpv: 0.0, cvv: sq(top_speed(g.domain)), fix: if solved { t } else { Tick(0) }, solved, sensed: g.domain, bearings: Vec::new(), src: g.src, covered: Default::default() }
 }
 
 fn apply(tr: &mut Track, g: &Group, t: Tick) {
     let fresh = tr.hits == 0;
     tr.src = g.src;
+    cover(tr, g.src);
     tr.last = t;
     tr.hits += 1;
     tr.by |= g.kinds;
@@ -733,7 +767,7 @@ mod merge_tests {
 
     fn track(c: u32, lat: f64, lon: f64, error: f64, last: Tick, hits: u32) -> Track {
         Track { contact: c, first: Tick(0), last, lat, lon, alt: 0.0, hdg: 0.0, spd: 10.0, error, class: Class::Identified, domain: SURFACE,
-                by: 0, hits, vn: 0.0, ve: -10.0, cpv: 0.0, cvv: 1.0, fix: last, solved: true, sensed: SURFACE, bearings: Vec::new(), src: UnitId(4) }
+                by: 0, hits, vn: 0.0, ve: -10.0, cpv: 0.0, cvv: 1.0, fix: last, solved: true, sensed: SURFACE, bearings: Vec::new(), src: UnitId(4), covered: Default::default() }
     }
 
     /// Lot P10.108 bis: the old contact of a ship that turned coasts 900 m away with a 610 m
@@ -766,5 +800,118 @@ mod merge_tests {
         pic.tracks.insert(3, track(3, lat, lon, 42.0, t, 91));
         merge_duplicates(&mut pic, t);
         assert_eq!(pic.tracks.len(), 2);
+    }
+}
+
+#[cfg(test)]
+mod cover_tests {
+    //! Registry 24.39: the objects a contact covers, and its hand-over when its object dies.
+    use super::*;
+    use super::super::sense::LAND;
+
+    const LAT: f64 = 55.0 * math::DEG;
+    const LON: f64 = 20.0 * math::DEG;
+    /// Latitude offset of `m` metres north.
+    fn north(m: f64) -> f64 { LAT + m / R_EARTH }
+
+    fn obj(lat: f64, alive: bool) -> Obj { Obj { alive, side: 1, lat, lon: LON, domain: LAND, platform: 7 } }
+    fn fix(id: u32, lat: f64) -> Seen {
+        Seen { side: 0, observer: UnitId(1), target: UnitId(id), kind: SensorKind::Radar, domain: LAND, class: Class::Detected,
+               meas: Meas::Fix { lat, lon: LON, alt: 0.0, sigma: 100.0 } }
+    }
+    fn track(src: u32, error: f64, covered: &[u32]) -> Track {
+        Track { contact: 1, first: Tick(0), last: Tick(1000), lat: LAT, lon: LON, alt: 0.0, hdg: 0.0, spd: 0.0, error, class: Class::Classified,
+                domain: LAND, by: 0, hits: 20, vn: 0.0, ve: 0.0, cpv: 0.0, cvv: 1.0, fix: Tick(1000), solved: true, sensed: LAND,
+                bearings: Vec::new(), src: UnitId(src), covered: covered.iter().map(|&i| UnitId(i)).collect() }
+    }
+    fn picture_with(tr: Track) -> Picture {
+        let mut pic = Picture::default();
+        pic.tracks.insert(1, tr);
+        pic.next_contact = 1;
+        pic
+    }
+
+    /// A ground radar lumps a column of five vehicles 40 m apart into one contact, which covers
+    /// all five; when the vehicle it follows is destroyed it stays on the column.
+    #[test]
+    fn a_radar_contact_over_a_column_stays_on_it_when_its_vehicle_dies() {
+        let mut objs: BTreeMap<UnitId, Obj> = (10..15).map(|i| (UnitId(i), obj(north(40.0 * f64::from(i - 10)), true))).collect();
+        let mut pics = Pictures::default();
+        for s in 1..=20u64 {
+            let seen: Vec<Seen> = objs.iter().map(|(id, o)| fix(id.0, o.lat)).collect();
+            update(&mut pics, seen, Tick(100 * s), &objs);
+        }
+        let pic = &pics.0[&0];
+        assert_eq!(pic.tracks.len(), 1, "{pic:?}");
+        let (&c, tr) = pic.tracks.iter().next().unwrap();
+        assert_eq!(tr.covered, (10..15).map(UnitId).collect::<BTreeSet<_>>());
+        let dead = tr.src;
+        objs.get_mut(&dead).unwrap().alive = false;
+        // The destroyed vehicle is seen no more; one second without any detection.
+        update(&mut pics, Vec::new(), Tick(2100), &objs);
+        let tr = &pics.0[&0].tracks[&c];
+        assert_ne!(tr.src, dead);
+        assert!(tr.covered.contains(&tr.src) && !tr.covered.contains(&dead) && tr.covered.len() == 4, "{tr:?}");
+        for s in 22..=30u64 {
+            let seen: Vec<Seen> = objs.iter().filter(|(_, o)| o.alive).map(|(id, o)| fix(id.0, o.lat)).collect();
+            update(&mut pics, seen, Tick(100 * s), &objs);
+        }
+        assert_eq!(pics.0[&0].tracks.keys().copied().collect::<Vec<_>>(), vec![c]);
+    }
+
+    /// The hand-over goes to a covered object even outside the association gate, before a nearer
+    /// object it never covered.
+    #[test]
+    fn a_covered_object_is_taken_before_an_uncovered_one_in_the_gate() {
+        let objs: BTreeMap<UnitId, Obj> = [(UnitId(10), obj(LAT, false)), (UnitId(11), obj(north(600.0), true)), (UnitId(20), obj(north(50.0), true))].into();
+        let mut pic = picture_with(track(10, 40.0, &[10, 11]));
+        reattach(&mut pic, 0, &objs);
+        assert_eq!(pic.tracks[&1].src, UnitId(11));
+        assert_eq!(pic.tracks[&1].class, Class::Classified);
+        // A covered object held by another confirmed contact is left to it: the gate rule applies.
+        let mut pic = picture_with(track(10, 40.0, &[10, 11]));
+        pic.tracks.insert(2, Track { contact: 2, ..track(11, 40.0, &[11]) });
+        reattach(&mut pic, 0, &objs);
+        assert_eq!(pic.tracks[&1].src, UnitId(20));
+        assert!(pic.tracks[&1].covered.contains(&UnitId(20)));
+    }
+
+    /// A contact that covered only its own object behaves as before: passed to a living object
+    /// within its gate, or dropped when there is none.
+    #[test]
+    fn a_lone_target_destroyed_behaves_as_before() {
+        let near: BTreeMap<UnitId, Obj> = [(UnitId(10), obj(LAT, false)), (UnitId(20), obj(north(50.0), true))].into();
+        for covered in [&[10][..], &[]] {
+            let mut pic = picture_with(track(10, 40.0, covered));
+            reattach(&mut pic, 0, &near);
+            assert_eq!(pic.tracks[&1].src, UnitId(20));
+        }
+        let far: BTreeMap<UnitId, Obj> = [(UnitId(10), obj(LAT, false)), (UnitId(20), obj(north(600.0), true))].into();
+        let mut pic = picture_with(track(10, 40.0, &[10]));
+        predict(&mut pic, 0, Tick(1100), &far);
+        assert!(pic.tracks.is_empty());
+    }
+
+    /// An object whose measurement goes to another contact leaves the set of the first; the set
+    /// never holds more than `COVER_MAX` objects.
+    #[test]
+    fn the_covered_set_follows_the_association_and_is_bounded() {
+        let mut tr = track(0, 40.0, &[]);
+        for i in 0..100 { cover(&mut tr, UnitId(i)); }
+        assert_eq!(tr.covered.len(), COVER_MAX);
+        assert_eq!(tr.covered.iter().next_back(), Some(&UnitId(COVER_MAX as u32 - 1)));
+        // Two vehicles 3 km apart: two contacts, each covering its own.
+        let objs: BTreeMap<UnitId, Obj> = [(UnitId(10), obj(LAT, true)), (UnitId(11), obj(north(3000.0), true))].into();
+        let mut pics = Pictures::default();
+        for s in 1..=5u64 { update(&mut pics, vec![fix(10, LAT), fix(11, north(3000.0))], Tick(100 * s), &objs); }
+        let pic = &pics.0[&0];
+        assert_eq!(pic.tracks.len(), 2);
+        assert!(pic.tracks.values().all(|t| t.covered.len() == 1 && t.covered.contains(&t.src)));
+        // The second one's measurement now falls on the first contact: it moves into its set.
+        let (c1, c2) = (pic.track_of(UnitId(10)).unwrap().contact, pic.track_of(UnitId(11)).unwrap().contact);
+        update(&mut pics, vec![fix(10, LAT), fix(11, north(20.0))], Tick(600), &objs);
+        let pic = &pics.0[&0];
+        assert_eq!(pic.tracks[&c1].covered, [UnitId(10), UnitId(11)].into());
+        assert!(pic.tracks[&c2].covered.is_empty());
     }
 }

@@ -184,7 +184,7 @@ fn a_format_53_save_is_read_without_naval_missions() {
     w.run_h(0.01);
     let s = w.e.snapshot();
     let mut raw = bincode::serialize(&s).unwrap();
-    raw.truncate(raw.len() - bincode::serialize(&s.roe_ext).unwrap().len() - bincode::serialize(&s.scenario_events).unwrap().len() - bincode::serialize(&s.nav_missions).unwrap().len() - bincode::serialize(&s.group_ops).unwrap().len() - bincode::serialize(&s.land_missions).unwrap().len() - bincode::serialize(&s.uuv_ops).unwrap().len() - bincode::serialize(&s.sub_noise).unwrap().len());
+    raw.truncate(raw.len() - super::save::tail_len(&s, "roe_ext"));
     let mut bytes = b"STORMSAV".to_vec();
     bytes.extend_from_slice(&53u32.to_le_bytes());
     bytes.extend_from_slice(&0u64.to_le_bytes());
