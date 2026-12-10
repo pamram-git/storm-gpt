@@ -29,6 +29,10 @@ pub const OUTSIDE_RULE: [&str; 1] = ["platforms/space"];
 /// SI units (and SI-derived compounds) accepted for a quantity.
 const UNITS: [&str; 23] = ["m", "m2", "m3", "kg", "s", "m/s", "m/s2", "rad", "rad/s", "N", "W", "J", "Hz", "K", "Pa",
     "kg/s", "kg/m", "kg/(N.s)", "dB", "dBsm", "1", "persons", "year"];
+/// Kinds of a site (reserved format, `sites/`): the facility words of `taxonomy.toml`.
+const SITE_KINDS: [&str; 4] = ["air-base", "naval-base", "port", "garrison"];
+/// Control links a drone platform may declare (`control_link`, read by `compile.rs`).
+const CONTROL_LINKS: [&str; 2] = ["radio", "fiber"];
 const SOURCE_KINDS: [&str; 5] = ["official", "manufacturer", "publication", "encyclopedia", "press"];
 
 /// Result of a check: errors (the repository is refused) and class counts.
@@ -203,6 +207,47 @@ fn country(t: &Table, at: &str, errors: &mut Vec<String>) {
     }
 }
 
+/// A site of `sites/` (reserved format, not compiled): `name`, `kind` among `SITE_KINDS`,
+/// `latitude` in [-90, 90] and `longitude` in [-180, 180] (plain numbers, decimal degrees), an
+/// optional ISO 3166 `country` in capitals, and a `source` of the register.
+fn site(t: &Table, at: &str, sources: &BTreeSet<String>, errors: &mut Vec<String>) {
+    match t.get("kind").and_then(Value::as_str) {
+        Some(k) if SITE_KINDS.contains(&k) => {}
+        Some(k) => errors.push(format!("{at}: site kind {k:?} is not one of {}", SITE_KINDS.join(", "))),
+        None => errors.push(format!("{at}: a site needs a `kind` ({})", SITE_KINDS.join(", "))),
+    }
+    for (field, lim) in [("latitude", 90.0), ("longitude", 180.0)] {
+        match t.get(field).and_then(|v| v.as_float().or(v.as_integer().map(|i| i as f64))) {
+            Some(x) if x.abs() <= lim => {}
+            Some(x) => errors.push(format!("{at}: {field} {x} is outside [-{lim}, {lim}] degrees")),
+            None => errors.push(format!("{at}: a site needs a numeric `{field}` in decimal degrees")),
+        }
+    }
+    if let Some(c) = t.get("country") && !c.as_str().is_some_and(|s| s.len() == 2 && s.bytes().all(|b| b.is_ascii_uppercase())) {
+        errors.push(format!("{at}: country {c} is not an ISO 3166 alpha-2 code"));
+    }
+    match t.get("source").and_then(Value::as_str) {
+        Some(id) if sources.contains(id) => {}
+        Some(id) => errors.push(format!("{at}: site source {id:?} is not in the register")),
+        None => errors.push(format!("{at}: a site needs a `source` of the register")),
+    }
+}
+
+/// `control_link` of a platform (simple text or traced text, as `compile.rs` reads it): `radio` or `fiber`.
+fn control_link(t: &Table, at: &str, errors: &mut Vec<String>) {
+    let Some(v) = t.get("control_link") else { return };
+    let text = match v {
+        Value::String(s) => Some(s.as_str()),
+        Value::Table(q) => q.get("value").and_then(Value::as_str),
+        _ => None,
+    };
+    match text {
+        Some(k) if CONTROL_LINKS.contains(&k) => {}
+        Some(k) => errors.push(format!("{at}: control_link {k:?} is not one of {}", CONTROL_LINKS.join(", "))),
+        None => errors.push(format!("{at}: control_link must be a text ({})", CONTROL_LINKS.join(", "))),
+    }
+}
+
 /// Check the repository at `root`.
 pub fn check(root: &Path) -> Check {
     let mut out = Check::default();
@@ -252,6 +297,8 @@ pub fn check(root: &Path) -> Check {
             }
         }
         if folder == "countries" { country(t, &at, &mut ctx.errors); }
+        if folder == "sites" { site(t, &at, ctx.sources, &mut ctx.errors); }
+        control_link(t, &at, &mut ctx.errors);
         store_groups(t, &at, &mut ctx.errors);
         loadouts(t, &at, ctx.sources, &mut ctx.errors);
         nation_limits(t, &at, &mut ctx.errors);
@@ -700,6 +747,45 @@ mod tests {
         write(&root, "platforms/surface/test-ship.toml", &bad);
         let all = check(&root).errors.join("\n");
         for needle in ["listed twice", "must be a year", "is not one of", "not in the register", "unknown field `colour`"] { assert!(all.contains(needle), "missing {needle:?} in\n{all}"); }
+        let _ = std::fs::remove_dir_all(&root);
+    }
+
+    /// Reserved format of `sites/`: a valid site is accepted; kind, bounds, country and source are checked.
+    #[test]
+    fn sites_are_checked() {
+        let root = fixture("sites");
+        let site = |kind: &str, lat: &str, lon: &str, extra: &str| format!("key = \"test-base\"\nname = \"Test base\"\nkind = \"{kind}\"\nlatitude = {lat}\nlongitude = {lon}\nsource = \"maker-sheet\"\n{extra}");
+        write(&root, "sites/test-base.toml", &site("air-base", "43.65", "-1", "country = \"FR\"\n"));
+        let c = check(&root);
+        assert!(c.errors.is_empty(), "{:?}", c.errors);
+        assert_eq!(c.objects, 2);
+        write(&root, "sites/test-base.toml", &site("airfield", "91.0", "-181.5", "country = \"fra\"\n").replace("maker-sheet", "nowhere"));
+        let all = check(&root).errors.join("\n");
+        for needle in ["site kind \"airfield\"", "latitude 91", "longitude -181.5", "not an ISO 3166", "not in the register"] { assert!(all.contains(needle), "missing {needle:?} in\n{all}"); }
+        write(&root, "sites/test-base.toml", "key = \"test-base\"\nname = \"Test base\"\n");
+        let all = check(&root).errors.join("\n");
+        for needle in ["needs a `kind`", "numeric `latitude`", "numeric `longitude`", "needs a `source`"] { assert!(all.contains(needle), "missing {needle:?} in\n{all}"); }
+        let _ = std::fs::remove_dir_all(&root);
+    }
+
+    /// `control_link` of a platform: `radio` or `fiber`, as simple text or traced text.
+    #[test]
+    fn control_links_are_checked() {
+        let root = fixture("link");
+        let jet = std::fs::read_to_string(root.join("platforms/air/test-jet.toml")).unwrap();
+        let with = |line: &str| format!("{line}\n{jet}");
+        write(&root, "platforms/air/test-jet.toml", &with("control_link = \"fiber\""));
+        assert!(check(&root).errors.is_empty());
+        let traced = |v: &str| format!("{jet}\n[control_link]\nvalue = \"{v}\"\nclass = \"P\"\nsource = \"maker-sheet\"\n");
+        write(&root, "platforms/air/test-jet.toml", &traced("radio"));
+        let c = check(&root);
+        assert!(c.errors.is_empty(), "{:?}", c.errors);
+        write(&root, "platforms/air/test-jet.toml", &with("control_link = \"wire\""));
+        assert!(check(&root).errors.join("\n").contains("control_link \"wire\" is not one of radio, fiber"));
+        write(&root, "platforms/air/test-jet.toml", &traced("satellite"));
+        assert!(check(&root).errors.join("\n").contains("control_link \"satellite\""));
+        write(&root, "platforms/air/test-jet.toml", &with("control_link = 3"));
+        assert!(check(&root).errors.join("\n").contains("control_link must be a text"));
         let _ = std::fs::remove_dir_all(&root);
     }
 
