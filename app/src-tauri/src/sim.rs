@@ -38,7 +38,7 @@
 //! for a point or a search zone, 0 otherwise or not shown).
 
 use std::collections::BTreeMap;
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 use std::sync::mpsc::{channel, Receiver, Sender};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
@@ -4731,7 +4731,7 @@ mod tests {
         // Only with the theatre's land grids (STORM_GEO); skipped otherwise.
         let Some(root) = std::env::var_os("STORM_GEO") else { return };
         let Ok(land) = storm_geo::land::GeoLand::open(&root, 64) else { return };
-        let roads = storm_geo::roads::load(Path::new(&root).join("roads").join("roads.bin")).ok().map(storm_core::roads::RoadNet::new);
+        let roads = storm_geo::roads::load(std::path::Path::new(&root).join("roads").join("roads.bin")).ok().map(storm_core::roads::RoadNet::new);
         for (la, lo) in [(54.71, 20.51), (54.62, 20.15), (54.47, 20.95), (54.93, 20.25), (54.25, 20.75)] {
             let t = terrain_at(Some(&land), roads.as_ref(), &Default::default(), la, lo);
             eprintln!("{la} {lo}: {} m ({}), surface {} m, {}, pente {:.1} %, chenillés {:.0} %, roues {:.0} %, route {:?}", t.elevation, t.bare, t.surface, t.cover_name, t.slope, t.going_tracked, t.going_wheeled, t.road.as_ref().map(|r| (&r.class, r.distance.round(), r.bridge, r.limit_t)));
@@ -4818,7 +4818,7 @@ mod tests {
 
     #[test]
     fn demo_scenario_loads() {
-        let base = Base::load(Path::new(&std::env::var("STORM_BASE").unwrap_or_default()));
+        let base = Base::load(std::path::Path::new(&std::env::var("STORM_BASE").unwrap_or_default()));
         if let Ok(b) = base { let s = scenario(&b).unwrap(); assert!(s.engine.unit_count() > 20 && !s.title.is_empty() && !s.names.is_empty()); }
     }
 
