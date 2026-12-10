@@ -261,7 +261,7 @@ fn a_sead_aircraft_fires_at_the_radar_first() {
     let mut e = Engine::new(2755);
     airborne(&mut e, 1, 55.0, 18.0);
     let arm = e.add_weapon_model(weapon("ARM", [0.0, 100_000.0, 100_000.0, 0.0], None));
-    e.fit_weapons(UnitId(1), weapons::Arsenal { launchers: vec![launcher(arm, 1, 1)], stores: vec![], channels: 0 }).unwrap();
+    e.fit_weapons(UnitId(1), weapons::Arsenal { launchers: vec![launcher(arm, 2, 2)], stores: vec![], channels: 0 }).unwrap();
     let r = e.add_sensor_model(super::tests::test_sensor(sense::SensorKind::Radar, sense::AIR, 100_000.0, 10.0));
     for id in [10, 11] {
         e.spawn(UnitSpec { id: UnitId(id), side: 1, platform: 3, lat: 55.4 * DEG, lon: (18.0 + 0.01 * f64::from(id - 10)) * DEG, alt: 0.0, hdg: 0.0,

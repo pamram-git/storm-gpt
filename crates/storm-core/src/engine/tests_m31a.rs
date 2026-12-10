@@ -26,6 +26,7 @@ fn ships(seed: u64, side: u8, other: u8) -> Engine {
     e.fit_sensors(UnitId(1), vec![Fit { model: radar, on: true }]).unwrap();
     let w = e.add_weapon_model(sam());
     e.fit_weapons(UnitId(1), Arsenal { launchers: vec![launcher(w, 4, 0, 1, 1)], stores: vec![], channels: 0 }).unwrap();
+    e.submit(Command::SetWeaponDoctrine { side: 0, unit: None, domain: 1, rounds: 4, range_pct: 90 });
     e
 }
 

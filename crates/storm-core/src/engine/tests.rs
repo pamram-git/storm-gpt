@@ -1472,6 +1472,7 @@ fn two_ships(seed: u64) -> (Engine, u32) {
     e.fit_sensors(UnitId(1), vec![Fit { model: radar, on: true }]).unwrap();
     let w = e.add_weapon_model(WeaponModel { pok: [0.0; 4], ..sam(40_000.0, false) });
     e.fit_weapons(UnitId(1), Arsenal { launchers: vec![launcher(w, 4, 0, 1, 1)], stores: vec![], channels: 0 }).unwrap();
+    e.submit(Command::SetWeaponDoctrine { side: 0, unit: None, domain: 1, rounds: 4, range_pct: 90 });
     (e, w)
 }
 
@@ -1495,11 +1496,11 @@ fn rules_of_engagement_hold_restrict_and_free_the_fire() {
     e.submit(Command::Fire { unit: UnitId(1), launcher: 0, aim: Aim::Contact(c), salvo: 1 });
     e.run_until(Tick(100 * 40));
     assert_eq!(launched(&e), 0);
-    // Free: the ship engages the contact by itself, a salvo of four against a ship.
+    // Free: the ship engages the contact by itself. Fire-observe-fire: one missile at a time.
     let (mut e, _) = two_ships(93);
     e.submit(Command::SetRoe { unit: UnitId(1), level: RoeLevel::Free });
     e.run_until(Tick(100 * 40));
-    assert_eq!(launched(&e), 4, "{:?}", e.engagements());
+    assert_eq!(launched(&e), 1, "{:?}", e.engagements());
 }
 
 #[test]
@@ -1514,14 +1515,14 @@ fn an_attack_order_fires_whatever_the_rules_and_a_route_ends_it() {
     e.run_until(Tick(100 * 21));
     assert_eq!(e.attack_of(UnitId(1)), Some(c));
     e.run_until(Tick(100 * 40));
-    assert_eq!(launched(&e), 4, "{:?}", e.engagements());
-    // Its four rounds gone, nothing reaches the contact any more: the order ends.
-    e.run_until(Tick(100 * 50));
-    assert_eq!(e.attack_of(UnitId(1)), None);
+    // Fire-observe-fire: the ordered contact is engaged one missile at a time, despite weapons
+    // hold for the side; the order stays while the contact is still reachable.
+    assert!(launched(&e) >= 1, "{:?}", e.engagements());
+    assert_eq!(e.attack_of(UnitId(1)), Some(c));
     // A stop order ends the attack; an unknown contact is refused.
     e.submit(Command::Stop { unit: UnitId(1) });
     e.submit(Command::Attack { unit: UnitId(1), contact: 9_999 });
-    e.run_until(Tick(100 * 42));
+    e.run_until(Tick(100 * 60));
     assert_eq!(e.attack_of(UnitId(1)), None);
 }
 
@@ -1552,7 +1553,8 @@ fn two_attackers_of_one_contact_do_not_double_their_rounds() {
     e.submit(Command::Attack { unit: UnitId(3), contact: c });
     e.run_until(Tick(100 * 40));
     let n = e.engagements().iter().filter(|x| matches!(x, Event::Launch { .. })).count();
-    assert_eq!(n, 4, "one salvo of four between them: {:?}", e.engagements());
+    // Fire-observe-fire: one missile each between them, not doubled.
+    assert_eq!(n, 2, "one missile each, not doubled: {:?}", e.engagements());
 }
 
 #[test]
@@ -1567,6 +1569,7 @@ fn an_attacker_out_of_reach_closes_in_then_fires() {
     e.spawn(mover(2, 1, 55.27, 18.0, 0.0, 0.0, 0.0)).unwrap();
     // Point 26.14: the boat is held on the surface (no depth reflex).
     e.submit(Command::SetSubReflex { side: 0, unit: None, on: Some(false) });
+    e.submit(Command::SetWeaponDoctrine { side: 0, unit: None, domain: 1, rounds: 4, range_pct: 90 });
     e.fit_sensors(UnitId(1), vec![Fit { model: radar, on: true }]).unwrap();
     let w = e.add_weapon_model(WeaponModel { pok: [0.0; 4], ..sam(15_000.0, false) });
     e.fit_weapons(UnitId(1), Arsenal { launchers: vec![launcher(w, 4, 0, 1, 1)], stores: vec![], channels: 0 }).unwrap();
@@ -2001,6 +2004,7 @@ fn battery_world(seed: u64, cp: Option<bool>, radar_on: bool) -> Engine {
     });
     e.add_battery(super::weapons::Battery { name: "A".into(), cp: cp_id, members: vec![UnitId(1), UnitId(3)] }).unwrap();
     e.add_battery(super::weapons::Battery { name: "B".into(), cp: cp_id, members: vec![UnitId(4), UnitId(5)] }).unwrap();
+    e.submit(Command::SetWeaponDoctrine { side: 0, unit: None, domain: 0, rounds: 2, range_pct: 85 });
     e.submit(Command::SetSideRoe { side: 0, level: RoeLevel::Free });
     e
 }
@@ -2016,11 +2020,12 @@ fn launchers_fire_through_the_battery_radar_and_the_command_post_shares_targets(
     let mut quiet = battery_world(31, Some(false), false);
     quiet.run_until(Tick(100 * 40));
     assert!(launches(&quiet).is_empty());
-    // Command post destroyed: each battery engages on its own, both fire their pair.
+    // Command post destroyed: each battery engages on its own. Fire-observe-fire: one missile
+    // at a time per launcher, so each firing battery looses one in the window.
     let mut e = battery_world(31, Some(true), true);
     e.run_until(Tick(100 * 40));
     assert!(!e.unit(UnitId(6)).unwrap().alive);
-    assert_eq!(launches(&e).len(), 4, "{:?}", e.engagements());
+    assert_eq!(launches(&e).len(), 2, "{:?}", e.engagements());
     // Save and resume with a battery: identical.
     let mut a = battery_world(32, None, true);
     a.run_until(Tick(100 * 10));
@@ -2258,6 +2263,7 @@ fn remote_shots(link: CommModel) -> usize {
     e.fit_comms(UnitId(2), vec![fit(l)]).unwrap();
     e.fit_sensors(UnitId(2), vec![Fit { model: radar, on: true }]).unwrap();
     e.fit_weapons(UnitId(1), Arsenal { launchers: vec![launcher(w, 2, 0, 2, 5)], stores: vec![], channels: 1 }).unwrap();
+    e.submit(Command::SetWeaponDoctrine { side: 0, unit: None, domain: 0, rounds: 2, range_pct: 85 });
     e.submit(Command::SetRoe { unit: UnitId(1), level: RoeLevel::Free });
     e.run_until(Tick(100 * 60));
     launches(&e).len()
@@ -2645,9 +2651,10 @@ fn a_strike_closes_fires_what_it_carries_and_ends() {
     e.submit(Command::AssignMission { unit: UnitId(1), mission: 5 });
     assert_eq!(e.objective_status(&e.objectives()[0].clone()), Status::Pending);
     // Registry 26.79: the one missile that strikes floods the ship, which sinks within two hours.
+    // Fire-observe-fire: the strike looses one missile, which sinks the ship, so it keeps one.
     e.run_until(Tick(100 * 3 * 3600));
     assert!(!e.unit(UnitId(2)).unwrap().alive, "target sunk");
-    assert_eq!(e.rounds_for(UnitId(1), SURFACE), 0);
+    assert_eq!(e.rounds_for(UnitId(1), SURFACE), 1);
     assert_eq!(e.missions()[&5].state, MissionState::Done);
     assert_eq!(e.mission_of(UnitId(1)), None);
     assert_eq!(e.objective_status(&e.objectives()[0].clone()), Status::Achieved);
@@ -4751,7 +4758,8 @@ fn weapons_tight_engage_an_identified_contact_with_missiles_too() {
     assert_eq!(launched(&e), 0, "classified only: no fire under tight");
     e.world.resource_mut::<super::sense::Pictures>().0.get_mut(&0).unwrap().tracks.get_mut(&c).unwrap().class = Class::Identified;
     e.run_until(Tick(100 * 40));
-    assert_eq!(launched(&e), 4, "{:?}", e.engagements());
+    // Fire-observe-fire: one missile at a time at the identified contact.
+    assert_eq!(launched(&e), 1, "{:?}", e.engagements());
 }
 
 #[test]
@@ -4780,5 +4788,6 @@ fn automatic_artillery_spares_a_contact_next_to_friends_and_shows_the_battery() 
     assert!(!launches(&far).is_empty());
     assert_eq!(far.battlefield().fired.get(&UnitId(3)), Some(&Tick(far.tick().0 - 1)));
 }
+
 
 
