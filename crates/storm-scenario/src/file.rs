@@ -1711,7 +1711,7 @@ fn load_inner(text: &str, base: &Base, opts: LoadOptions, seed: Option<u64>, giv
                     (Motion::Air(k), start_alt, m.v_loiter(start_alt).max(speed.min(m.v_cruise(start_alt))), m.fuel_max, speed)
                 }
                 Domain::Surface | Domain::Subsurface => {
-                    let k = *sea.entry(idx).or_insert_with(|| models::sea_model(p).map(|m| e.add_sea_model(m)));
+                    let k = *sea.entry(idx).or_insert_with(|| models::add_sea_model(&mut e, p));
                     let k = k.ok_or_else(|| format!("unit {}: {} has no sea model", u.name, p.name))?;
                     let m = e.sea_model(k).expect("just added");
                     let depth = if p.domain == Domain::Subsurface { -u.depth_m.unwrap_or(50.0).abs() } else { 0.0 };

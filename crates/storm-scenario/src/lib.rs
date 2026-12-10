@@ -71,9 +71,9 @@ pub fn build(base: &Base, n: usize, seed: u64) -> Result<Engine, String> {
             }))
         } else { None };
         let sea = if matches!(d, Domain::Surface | Domain::Subsurface) {
-            *sea_models.entry(platform).or_insert_with(|| models::sea_model(&base.platforms[platform as usize]).map(|m| {
-                let fuel = m.fuel_max;
-                (e.add_sea_model(m), fuel)
+            *sea_models.entry(platform).or_insert_with(|| models::add_sea_model(&mut e, &base.platforms[platform as usize]).map(|k| {
+                let fuel = e.sea_model(k).expect("just added").fuel_max;
+                (k, fuel)
             }))
         } else { None };
         let ground = if d == Domain::Ground {

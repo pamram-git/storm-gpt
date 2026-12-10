@@ -69,7 +69,7 @@ La fiche d'unité affiche « Batterie {pourcentage} % · {énergie} / {énergie 
 
 ### 3.4.3 Bruit et immersion
 
-Le bruit rayonné dépend de l'installation qui tourne (3.3.5) : sur batterie, un sous-marin classique est très silencieux ; au schnorchel, il est vingt décibels plus bruyant ; un nucléaire est entre les deux. L'immersion agit sur ce qu'il entend et ce qui l'entend par la propagation (couche, zones d'ombre), et sur la houle : au-dessus de 20 m, sa vitesse est limitée par la mer formée comme celle d'un navire (3.1.4).
+Le bruit rayonné dépend de l'installation qui tourne (3.3.5) : sur batterie, un sous-marin classique est très silencieux ; au schnorchel, il est vingt décibels plus bruyant ; un nucléaire est entre les deux, selon sa génération (ancienne, intermédiaire, récente). L'immersion agit aussi sur le bruit d'un nucléaire rapide : plus il est profond, plus tard son hélice cavite. Elle agit sur ce qu'il entend et ce qui l'entend par la propagation (couche, zones d'ombre), et sur la houle : au-dessus de 20 m, sa vitesse est limitée par la mer formée comme celle d'un navire (3.1.4).
 
 ### 3.4.4 La limite du fond
 

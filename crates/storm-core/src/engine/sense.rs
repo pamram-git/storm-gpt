@@ -944,7 +944,8 @@ pub const PASSIVE_SL_OFFSET: f64 = 12.0;
 /// model; same level on every aspect. Hypotheses H: one floor for every diesel-electric and AIP
 /// design (no generation or lithium-battery quieting), no cavitation (a submarine at high speed
 /// near the surface would be louder), no tonal lines. Diesel (snorkelling) and nuclear plants:
-/// sub-noise-v1 (lot M18, below); unmanned vehicles keep the base's values (none yet).
+/// sub-noise-v1 (lot M18, below); nuclear generations and cavitation: sub-noise-v2; unmanned
+/// vehicles: uuv-noise-v1 (registry 26.5).
 pub const SUB_BATTERY_SL_1KHZ: f64 = 90.0;
 /// Speed (m/s) at which propeller and flow noise equal the machinery floor: 5.9 kn.
 pub const SUB_FLOW_KNEE: f64 = 5.9 * 1852.0 / 3600.0;
@@ -981,10 +982,11 @@ pub fn submarine_battery_noise(v: f64) -> [[f64; 4]; 4] {
 ///   US Naval Institute Proceedings, June 2018; Elphick, above: "quiet, but not silent").
 ///
 /// Hypotheses H: the +20 dB of the diesel engines (order of magnitude, not published); one floor
-/// for every nuclear design (Miasnikov's "quiet" level: the latest designs, "very quiet" at 90 dB
-/// at 300 Hz, would be some 20 dB lower); propeller and flow noise of a nuclear hull taken equal to
+/// for every nuclear design (Miasnikov's "quiet" level; split into three generations, with
+/// cavitation, by sub-noise-v2 below); propeller and flow noise of a nuclear hull taken equal to
 /// a conventional one at the same speed (a larger hull would be louder); no tonal lines, no
-/// cavitation, no snorkel-mast flow noise; a surfaced diesel boat as a snorkelling one.
+/// cavitation of the diesel boats, no snorkel-mast flow noise; a surfaced diesel boat as a
+/// snorkelling one.
 pub const SUB_DIESEL_SL_1KHZ: f64 = SUB_BATTERY_SL_1KHZ + 20.0;
 /// Machinery floor of a nuclear submarine at 1 kHz (dB re 1 µPa²/Hz at 1 m): 110 dB at 300 Hz
 /// less 20 log10(1000 / 300).
@@ -998,15 +1000,112 @@ pub fn submarine_noise(floor: f64, v: f64) -> [[f64; 4]; 4] {
     crate::acoustic::BAND_HZ.map(|f| [sl - 20.0 * math::log10(f / 1000.0); 4])
 }
 
-/// The radiated noise of `u` from sub-noise-v1 when it applies: a manned submarine whose signature
-/// gives no radiated noise, by the plant in use: battery or air-independent store
-/// (sub-battery-noise-v1), diesel engines, nuclear plant. Unmanned vehicles (battery only) and
-/// surface ships keep their signature.
-pub fn sub_noise_of(u: &Unit, sea: &[crate::naval::SeaModel], sig: Option<&Signature>) -> Option<[[f64; 4]; 4]> {
+/// sub-noise-v2 (registry 26.5, designer decisions of 09/12/2026): the nuclear plant of sub-noise-v1
+/// split into three acoustic generations, with propeller cavitation, all hypotheses H.
+/// - Machinery floors at 1 kHz (dB re 1 µPa²/Hz at 1 m), `SUB_NUCLEAR_GEN_SL_1KHZ`: older 109.5,
+///   intermediate 99.5 (the single floor of sub-noise-v1, Miasnikov's "quiet" submarine: 110 dB
+///   at 300 Hz), recent 89.5. Miasnikov's three models are 140, 120 and 100 dB at 30 Hz for
+///   "noisy", "quiet" and "very quiet" submarines, 10 dB lower at 300 Hz (Science & Global
+///   Security 4, 1994, p. 219), so 119.5, 99.5 and 79.5 dB at 1 kHz with −20 log f; the designer
+///   keeps 10 dB steps inside that span (older between noisy and quiet, recent between quiet and
+///   very quiet: the same paper sees the latest US boats near the "very quiet" level, p. 242).
+/// - Generation by the year of entry into service of the class (`nuclear_generation`): before
+///   1980 older (first and second generations: Golf, Hotel, Yankee "noisy" in Miasnikov's note 4,
+///   Victor I/II, Sturgeon, early Los Angeles), 1980 to 1996 intermediate (Akula, Sierra, Rubis,
+///   Trafalgar, improved Los Angeles, Vanguard, Delta IV, Typhoon), from 1997 recent (Seawolf,
+///   Triomphant, Virginia, Astute, Yasen, Borei, Suffren). Unknown year: intermediate.
+/// - Cavitation: the propeller cavitates above the inception speed
+///   v_c = v_c0 · sqrt(1 + d / `CAV_DEPTH_M`), d the depth (m): at a fixed inception cavitation
+///   number σ = (p_atm + ρ g d − p_v) / (½ ρ V²), the speed grows as the square root of the
+///   static pressure, which doubles every 10.3 m of sea water (definition of the cavitation
+///   number: MIT OCW 2.611, "Cavitation", 2006). Surface inception speeds `SUB_CAV_V0_KN` 4, 6 and
+///   8 kn by generation (H: better propellers and pump-jets cavitate later). Above v_c the level
+///   rises by `SUB_CAV_DB` (15 dB, H) on every band, linearly over `SUB_CAV_RAMP_KN` (1.5 kn):
+///   the cavitation continuum also falls as the square of the frequency above 100 Hz (Miasnikov,
+///   1994, p. 218), the slope of the model. At 100 m the intermediate boat cavitates from 19.6 kn,
+///   at periscope depth (18 m) from 10 kn.
+///
+/// Diesel-electric boats (battery, air-independent plant, diesels) keep sub-noise-v1.
+pub const SUB_NUCLEAR_GEN_SL_1KHZ: [f64; 3] = [109.5, SUB_NUCLEAR_SL_1KHZ, 89.5];
+pub const SUB_CAV_V0_KN: [f64; 3] = [4.0, 6.0, 8.0];
+pub const SUB_CAV_DB: f64 = 15.0;
+pub const SUB_CAV_RAMP_KN: f64 = 1.5;
+/// Depth of sea water whose weight equals the atmospheric pressure (m).
+pub const CAV_DEPTH_M: f64 = 10.3;
+/// First year of service of the intermediate and of the recent generations.
+pub const NUCLEAR_GEN_YEARS: [u16; 2] = [1980, 1997];
+
+/// Acoustic generation (1 older, 2 intermediate, 3 recent) of a nuclear submarine class that
+/// entered service in `year`, sub-noise-v2.
+pub fn nuclear_generation(year: Option<u16>) -> u8 {
+    match year {
+        Some(y) if y > 0 && y < NUCLEAR_GEN_YEARS[0] => 1,
+        Some(y) if y >= NUCLEAR_GEN_YEARS[1] => 3,
+        _ => 2,
+    }
+}
+
+/// Generation index (0..3) of an acoustic generation (`SubNoise`; 0 unspecified: intermediate).
+fn gen_index(generation: u8) -> usize { match generation { 1 => 0, 3 => 2, _ => 1 } }
+
+/// Cavitation inception speed (m/s) of a nuclear submarine of `generation` at `depth` (m, positive).
+pub fn cavitation_speed(generation: u8, depth: f64) -> f64 {
+    SUB_CAV_V0_KN[gen_index(generation)] * 1852.0 / 3600.0 * math::sqrt(1.0 + depth.max(0.0) / CAV_DEPTH_M)
+}
+
+/// Extra level (dB) of propeller cavitation at speed `v` (m/s) and `depth` (m, positive).
+pub fn cavitation_db(generation: u8, v: f64, depth: f64) -> f64 {
+    let over = (v - cavitation_speed(generation, depth)) / (SUB_CAV_RAMP_KN * 1852.0 / 3600.0);
+    SUB_CAV_DB * over.clamp(0.0, 1.0)
+}
+
+/// True spectrum levels by band and aspect of a nuclear submarine of `generation` at speed `v`
+/// (m/s) and `depth` (m, positive), sub-noise-v2.
+pub fn nuclear_noise(generation: u8, v: f64, depth: f64) -> [[f64; 4]; 4] {
+    let cav = cavitation_db(generation, v, depth);
+    submarine_noise(SUB_NUCLEAR_GEN_SL_1KHZ[gen_index(generation)], v).map(|b| b.map(|x| x + cav))
+}
+
+/// uuv-noise-v1 (registry 26.5, designer decision of 09/12/2026): radiated noise of an unmanned
+/// underwater vehicle (electric motor and small propeller), which sub-noise-v1 left silent. True
+/// spectrum level at 1 kHz:
+///   SL = `UUV_SL_1KHZ` + 10 log10(L / 1 m) + 50 log10(v / `UUV_REF_KN`),
+/// the reference a 1 m-class vehicle at 3 kn, L its length; the v^5 law of propeller and flow
+/// noise of sub-battery-noise-v1 (Papangelopoulos, Naval Analyses, 2018); the power taken as
+/// growing with the length (H: wetted area and propeller grow with the hull, the 10 log L the
+/// mildest choice). Below `UUV_MIN_KN` the vehicle holds that level (motor and control thrusters),
+/// at rest (v below 0.05 m/s, drifting or lying on the floor) it is silent. Bands with the −20 log f
+/// slope of sub-battery-noise-v1. No published level in the admitted sources: hypotheses H
+/// (reference level, length law, no tonal line of the motor). Reference level: 85 dB, 5 dB under
+/// the battery floor of a manned conventional boat (a far smaller hull and machinery), chosen for
+/// the designer's aim, a vehicle audible at short range: a 1.6 m vehicle at 3 kn is heard by a
+/// towed array with one chance in two at 500 to 800 m (test `ranges_26_5`); the 100 dB first
+/// suggested made it heard at 15 to 30 km, further than an intermediate nuclear boat at 5 kn.
+pub const UUV_SL_1KHZ: f64 = 85.0;
+pub const UUV_REF_KN: f64 = 3.0;
+pub const UUV_MIN_KN: f64 = 1.0;
+
+/// True spectrum levels by band and aspect of an unmanned underwater vehicle `length` m long at
+/// speed `v` (m/s), uuv-noise-v1; `None` at rest.
+pub fn uuv_noise(length: f64, v: f64) -> Option<[[f64; 4]; 4]> {
+    if v < 0.05 { return None; }
+    let kn = (v * 3600.0 / 1852.0).max(UUV_MIN_KN);
+    let sl = UUV_SL_1KHZ + 10.0 * math::log10(length.max(0.1)) + 50.0 * math::log10(kn / UUV_REF_KN);
+    Some(crate::acoustic::BAND_HZ.map(|f| [sl - 20.0 * math::log10(f / 1000.0); 4]))
+}
+
+/// The radiated noise of `u` from the submarine models when they apply, for a submarine whose
+/// signature gives no radiated noise: manned boats by the plant in use, battery or air-independent
+/// store (sub-battery-noise-v1), diesel engines (sub-noise-v1), nuclear plant by generation with
+/// cavitation (sub-noise-v2); unmanned underwater vehicles (uuv-noise-v1). Surface ships keep their
+/// signature.
+/// `generations`: the acoustic generation of each sea model (`SubNoise`).
+pub fn sub_noise_of(u: &Unit, sea: &[crate::naval::SeaModel], generations: &[u8], sig: Option<&Signature>) -> Option<[[f64; 4]; 4]> {
     use crate::naval::Store;
     let Motion::Sea(i) = u.motion else { return None };
-    let m = sea.get(i as usize).filter(|m| m.submarine && !m.battery_only())?;
+    let m = sea.get(i as usize).filter(|m| m.submarine)?;
     if sig.is_some_and(|s| s.noise.iter().flatten().any(|x| *x > 0.0)) { return None; }
+    if m.battery_only() { return uuv_noise(m.length, u.spd); }
     let st = crate::naval::SeaState { v: u.spd, h: u.alt, hdg: u.hdg, fuel: u.fuel, battery: u.battery, aip: u.aip, vs: u.vs };
     Some(match m.plant(&st)?.store {
         // Registry 27.9: the air-independent plant (Stirling engines, fuel cells) keeps the battery
@@ -1015,7 +1114,7 @@ pub fn sub_noise_of(u: &Unit, sea: &[crate::naval::SeaModel], sig: Option<&Signa
         // quantified in the admitted sources.
         Store::Battery | Store::Aip => submarine_battery_noise(u.spd),
         Store::Fuel => submarine_noise(SUB_DIESEL_SL_1KHZ, u.spd),
-        Store::Unlimited => submarine_noise(SUB_NUCLEAR_SL_1KHZ, u.spd),
+        Store::Unlimited => nuclear_noise(generations.get(i as usize).copied().unwrap_or(0), u.spd, -u.alt),
     })
 }
 
@@ -1374,7 +1473,7 @@ type CommEmitters = BTreeMap<UnitId, Vec<(Emitter, (f64, f64))>>;
 pub(crate) fn detect(q: Query<&Unit>, clock: Res<Clock>, models: Res<SensorModels>, fits: Res<Fits>, sigs: Res<Signatures>,
                      weather: Res<super::WeatherData>, epoch: Res<super::Epoch>, land: Res<super::LandData>, acoustics: Res<Acoustics>, los: Res<LosMemo>,
                      jammers: Res<Jammers>, (bf, vehicles): (Res<super::combat::Battlefield>, Res<super::combat::Vehicles>), mut pics: ResMut<Pictures>, mut comms: ResMut<super::comms::Comms>,
-                     (air, sea, hulls): (Res<super::AirModels>, Res<super::SeaModels>, Res<super::damage::Hulls>), gjam: Res<super::gnss::GnssJam>) {
+                     (air, sea, hulls, sub_noise): (Res<super::AirModels>, Res<super::SeaModels>, Res<super::damage::Hulls>, Res<super::SubNoise>), gjam: Res<super::gnss::GnssJam>) {
     let t = clock.tick;
     let second = t.0 / 100;
     // Units in id order, with their domain; a grid of the alive ones.
@@ -1425,7 +1524,7 @@ pub(crate) fn detect(q: Query<&Unit>, clock: Res<Clock>, models: Res<SensorModel
     // Lots M17-M18 (points 1.6, 1.6 bis): radiated noise of the submarines without published
     // noise, by the plant in use (sub-battery-noise-v1, sub-noise-v1).
     let battery_noise: Vec<Option<[[f64; 4]; 4]>> = units.iter().zip(&sig_idx)
-        .map(|(u, k)| sub_noise_of(u, &sea.0, k.and_then(|k| sigs.models.get(k as usize)))).collect();
+        .map(|(u, k)| sub_noise_of(u, &sea.0, &sub_noise.0, k.and_then(|k| sigs.models.get(k as usize)))).collect();
     let esm = |m: &SensorModel, s: &Unit, tg: &Unit, j: usize, r: f64| esm_detect(m, s, tg, r, emit_idx[j]?);
     // Radios and data links transmitting (lot P7.7), and communications jammers: heard only by
     // the ESM able to intercept communications (band of the model), each emitter in its band.
