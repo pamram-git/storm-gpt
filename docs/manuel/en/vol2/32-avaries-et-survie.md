@@ -35,17 +35,18 @@ The level (above or below the waterline): torpedoes and mines strike below the w
 :::fiche Hit on a vessel
 **Trigger**: impact of a weapon (missile, shell, bomb, torpedo, mine) on a ship or a submarine.
 **What the engine does**:
-1. The damage points are removed from the vessel and from the section hit.
+1. The damage points are removed from the vessel and from the section hit, at most the share of that section: beyond it, the blast is lost outside the hull.
 2. The **severity** of the hit is the ratio between these points and the section's share. Each system in the zone, and to a lesser extent in neighbouring zones, may be put out of action or destroyed according to this severity.
 3. Above the waterline, the hit may start a **fire**; below it, it opens a **leak**.
 4. A severe hit may breach the section's **watertight bulkheads**, forward and aft.
 5. A torpedo or a mine that explodes under the keel with enough charge **breaks the ship's back**.
-6. A section that has lost its entire share is **destroyed**: all its systems are destroyed and its lower part floods.
+6. A section that has lost its entire share is **destroyed**: all its systems are destroyed and its lower part floods (fast if the hit was below the waterline, slowly above it).
 
-**Values** (STORM assumptions, calibrated so that HMS Sheffield is out of combat after one Exocet and the Moskva is sunk by two Neptunes, within ±15 %):
+**Values** (STORM assumptions, calibrated on six historical cases: USS Stark, USS Samuel B. Roberts, INS Eilat, HMS Sheffield, Moskva, General Belgrano; each ends as it did in at least 70 % of the draws):
 
 | Effect | Rule |
 |---|---|
+| Points removed | those of the weapon, at most the share of the section hit |
 | Weight of the hit on a system | 1 in its zone; 0.4 in the neighbouring zone (same section other level, or same level neighbouring section); 0.2 diagonally |
 | System put out of action | probability 2.5 × severity × weight (at most 1) |
 | System destroyed | probability severity × weight (at most 1) |
@@ -53,7 +54,7 @@ The level (above or below the waterline): torpedoes and mines strike below the w
 | Leak (low hit) | rate + 0.6 × severity per minute (torpedo, mine); + 0.15 × severity (missile striking low) |
 | Bulkheads breached | if severity > 0.3, each bulkhead of the section with a probability equal to the severity |
 | Back broken | torpedo or mine under the keel whose damage reaches 25 % of the vessel's points |
-| Effect of a broken back | leak of 1.5 per minute in the lower parts of the section hit and of both neighbours, bulkheads of the section breached, buoyancy reserve reduced |
+| Effect of a broken back | leak of 1.5 per minute in the lower part of the section hit, bulkheads of the section breached (the water reaches the neighbouring sections through them), buoyancy reserve reduced |
 
 **Setting**: automatic.
 **AI**: same rules for both sides.
@@ -77,16 +78,16 @@ A system out of action comes back after **10 minutes**, provided that the vessel
 
 :::fiche Firefighting
 **Trigger**: a high zone on fire.
-**What the unit does**: the crew attacks all fires, its effort shared between them. Each second, a fire grows by 0.2 % of its intensity (plus a small constant term) and recedes by the crew's effort. A fire above half its intensity may spread to a neighbouring high zone. A fire eats away at the vessel's damage points and may put the systems in its zone out of action.
+**What the unit does**: the crew attacks all fires, its effort shared between them, according to its capacity and the damage-control quality of its navy (3.2.5 bis). Each second, a fire grows by 0.2 % of its intensity (plus a small constant term) and recedes by the crew's effort. A fire above half its intensity may spread to a neighbouring high zone. A fire eats away at the vessel's damage points and may put the systems in its zone out of action.
 **Values** (STORM assumptions):
 
 | Quantity | Value |
 |---|---|
 | Growth | 0.2 % of intensity per second + 0.0005 |
 | Extinguishing effort | 0.6 % per second × crew capacity, shared between fires |
-| Crew capacity | share of remaining damage points; halved without power |
-| Spread (fire > 0.5) | 0.3 % × intensity per second towards a neighbouring high zone (new fire at 0.2) |
-| Damage | 0.05 % of the vessel's points per second for a zone entirely on fire |
+| Crew capacity | share of remaining damage points × damage-control quality; halved without power |
+| Spread (fire > 0.5) | 0.05 % × intensity per second towards a neighbouring high zone (new fire at 0.2) |
+| Damage | 0.008 % of the vessel's points per second for a zone entirely on fire |
 | Failure of a system in the fire | 0.1 % × intensity per second |
 
 **Setting**: automatic.
@@ -96,7 +97,7 @@ A system out of action comes back after **10 minutes**, provided that the vessel
 :::
 
 :::conseil
-**What to remember.** An intact vessel puts out a moderate fire in one to two minutes. A vessel that has lost half its points **and** its power has only a quarter of its capacity left: a medium-intensity fire sustains itself there, then spreads. A zone entirely on fire costs about 3 % of the ship's points per minute: a general fire sinks a vessel in a few tens of minutes. Protecting power means protecting damage control.
+**What to remember.** An intact vessel puts out a moderate fire in one to two minutes. A vessel that has lost half its points **and** its power has only a quarter of its capacity left: a medium-intensity fire sustains itself there, then spreads. A zone entirely on fire costs about 0.5 % of the ship's points per minute, and a fire not under control reaches a neighbouring zone in about half an hour: a general fire destroys a vessel in a few hours. A vessel with a zone burning at more than half its intensity is out of combat. Protecting power means protecting damage control.
 :::
 
 ### 3.2.5 Leaks and buoyancy
@@ -110,11 +111,11 @@ A system out of action comes back after **10 minutes**, provided that the vessel
 |---|---|
 | Filling | leak rate ÷ 60 per second |
 | Plugging | rate reduced by 0.0005 × crew capacity per second (0.03 per minute at full capacity) |
-| Passage through a breached bulkhead | 0.2 % of the level difference per second, as soon as one side exceeds 30 % |
+| Passage through a breached bulkhead | 0.05 % of the level difference per second, as soon as one side exceeds 30 %, multiplied by 1 − 2 × crew capacity (bulkheads shored: none from half capacity) |
 | Rise into the upper part | 3 % per minute if the lower part is full and the back is broken or total flooding exceeds 25 % |
-| Section destroyed | leak of at least 1 per minute in its lower part |
+| Section destroyed | leak of at least 1 per minute in its lower part if the hit was below the waterline, 0.02 per minute above it |
 | Total flooding | sum over the sections: share of volume × (80 % low level + 20 % high level) |
-| Sinking | flooding ≥ 50 % (30 % with a broken back), or all damage points lost |
+| Sinking | flooding ≥ 50 % (40 % with a broken back), or 1.5 times the damage points lost |
 
 **Setting**: automatic.
 **AI**: identical.
@@ -125,8 +126,18 @@ A system out of action comes back after **10 minutes**, provided that the vessel
 **Speed of a flooded vessel.** The maximum speed is multiplied by the share of the buoyancy reserve that remains. A ship that has used up 60 % of its reserve makes only 40 % of its maximum speed (after any effect of damaged propulsion).
 
 :::conseil
-**Example: a mine under a frigate.** A 1,120 kg ground mine (MDM-1, database value) that fires under a 130 m frigate at the limit of its actuation range delivers a little more than half its damage (3.5). If this damage reaches a quarter of the frigate's points, its back breaks: three lower sections flood at 1.5 per minute or more, the bulkheads of the section hit give way, and the buoyancy reserve falls to 30 % of the volume. Without a major breach, the same hit leaves the frigate afloat but slowed, and the crew has time to plug the leaks.
+**Example: a mine under a frigate.** A 1,120 kg ground mine (MDM-1, database value) that fires under a 130 m frigate at the limit of its actuation range delivers a little more than half its damage (3.5). If this damage reaches a quarter of the frigate's points, its back breaks: the section hit floods at 1.5 per minute or more, its bulkheads give way, the water reaches the neighbouring sections as long as the crew does not shore them, and the buoyancy reserve falls to 40 % of the volume. Without a major breach, the same hit leaves the frigate afloat but slowed, and the crew has time to plug the leaks.
 :::
+
+### 3.2.5 bis Damage-control quality
+
+The crew's effectiveness against fire and water (extinguishing, plugging, shoring the bulkheads) is multiplied by the vessel's **damage-control quality**, a database value: that of its class when a source describes it, otherwise that of its navy (the unit's country), 1 by default. The values are estimates (class E) drawn from documented cases:
+
+| Navy | Quality | Reference cases |
+|---|---|---|
+| United States | 1.5 | USS Stark (1987) and USS Samuel B. Roberts (1988), saved by their crews |
+| Russia | 0.7 | cruiser Moskva (2022), lost after two missiles |
+| others | 1 | — |
 
 ### 3.2.6 Out of combat
 
@@ -134,7 +145,8 @@ A vessel is **out of combat** as soon as one of these conditions is met:
 - its propulsion is destroyed;
 - it has no power left;
 - it has lost half its damage points;
-- it has used up 80 % of its buoyancy reserve.
+- it has used up 80 % of its buoyancy reserve;
+- one of its zones burns at half its intensity or more.
 
 It remains a target and can still fire with what it has left, but it can no longer carry out its mission. A flight deck is closed as soon as the vessel has lost half its points (3.6).
 
@@ -171,6 +183,6 @@ A mine of your side that explodes under an enemy ship counts as a hit by your we
 
 - No capsizing, list, trim or dynamic stability.
 - No exploding magazines, no specific effect of fuels.
-- The fire, leak, bulkhead and back-breaking coefficients are STORM assumptions calibrated on two historical cases; they have no direct source.
+- The fire, leak, bulkhead and back-breaking coefficients are STORM assumptions calibrated on six historical cases; they have no direct source. The damage-control quality applies to a whole navy, whatever the period, unless a class has its own value.
 - The distribution of systems among the sections follows a general rule by type, not the actual plans of each class.
 - A damaged submarine does not perform an emergency surface and does not settle on the bottom; it sinks through loss of buoyancy like a surface ship.

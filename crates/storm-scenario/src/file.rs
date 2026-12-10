@@ -1711,7 +1711,7 @@ fn load_inner(text: &str, base: &Base, opts: LoadOptions, seed: Option<u64>, giv
                     (Motion::Air(k), start_alt, m.v_loiter(start_alt).max(speed.min(m.v_cruise(start_alt))), m.fuel_max, speed)
                 }
                 Domain::Surface | Domain::Subsurface => {
-                    let k = *sea.entry(idx).or_insert_with(|| models::sea_model(p).map(|m| e.add_sea_model(m)));
+                    let k = *sea.entry(idx).or_insert_with(|| models::add_sea_model(&mut e, p));
                     let k = k.ok_or_else(|| format!("unit {}: {} has no sea model", u.name, p.name))?;
                     let m = e.sea_model(k).expect("just added");
                     let depth = if p.domain == Domain::Subsurface { -u.depth_m.unwrap_or(50.0).abs() } else { 0.0 };
@@ -1756,6 +1756,11 @@ fn load_inner(text: &str, base: &Base, opts: LoadOptions, seed: Option<u64>, giv
             if let Some(n) = &nation { nations.entry(u.name.clone()).or_insert_with(|| n.clone()); unit_nations.insert(id.0, n.clone()); }
             crate::arms::fit_weapons(&mut e, base, &mut sensor_cache, id, p, u.loadout.as_deref(), u.stores.as_deref(), nation.as_deref())?;
             if p.domain == Domain::Surface { models::place_sensors(&mut e, base, &sensor_cache, id, p)?; }
+            // Registry 26.79: damage-control quality of the ship, her class's or her navy's.
+            if matches!(p.domain, Domain::Surface | Domain::Subsurface) {
+                let dc = base.damage_control(&p.key, nation.as_deref());
+                if dc != 1.0 { e.set_damage_control(id, dc)?; }
+            }
             // Point 7.4 (IA2.4): the published configurations of an aircraft, for its rearming;
             // those of other nations barred to it. A tanker gives fuel in the air.
             if p.domain == Domain::Air {
@@ -2870,7 +2875,7 @@ mod tests {
             propulsion: Some(Traced::new(vec![storm_data::Engine { key: "e".into(), name: "e".into(), kind: EngineKind::Turbofan, count: 1,
                 thrust_military: Some(75_000.0), thrust_afterburner: None, sfc_military: None, sfc_afterburner: None, performance: rows }], s.clone(), Confidence::Estimated)),
             fuel: Some(Traced::new(vec![Tank { kind: FuelKind::Aviation, capacity: 3200.0 }], s, Confidence::Estimated)) };
-        storm_data::Base { format: BASE_FORMAT, theatre: "t".into(), year: 2026, platforms: vec![p], sensors: vec![], weapons: vec![], formations: vec![], comms: vec![], physics: Default::default(), weapon_physics: Default::default(), satellites: vec![], texts: Default::default(), nation_limits: Default::default() }
+        storm_data::Base { format: BASE_FORMAT, theatre: "t".into(), year: 2026, platforms: vec![p], sensors: vec![], weapons: vec![], formations: vec![], comms: vec![], physics: Default::default(), weapon_physics: Default::default(), satellites: vec![], texts: Default::default(), nation_limits: Default::default(), damage_control: Default::default() }
     }
 
     /// Point 3.9 (rest, lot M15): `own_risk` of a minefield, off unless given, kept by a round trip.

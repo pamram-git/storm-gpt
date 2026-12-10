@@ -65,3 +65,20 @@ fn the_scenario_gives_the_ships_the_places_of_their_sensors() {
     // Not the aircraft.
     assert!(e.sensor_places(id("Hawkeye")).is_empty());
 }
+
+#[test]
+fn the_ships_get_the_damage_control_quality_of_their_navy() {
+    // Registry 26.79 (decision of P of 10/12/2026): storm-dbs `countries/`, US Navy 1.5, Russian
+    // Navy 0.7, the other navies 1 (no class override yet).
+    let b = base();
+    assert_eq!(b.damage_control.get("US").map(|t| t.value), Some(1.5));
+    assert_eq!(b.damage_control.get("RU").map(|t| t.value), Some(0.7));
+    assert_eq!(b.damage_control("dbs:surface:slava", Some("RU")), 0.7);
+    assert_eq!(b.damage_control("dbs:surface:visby", Some("SE")), 1.0);
+    assert_eq!(b.damage_control("dbs:surface:slava", None), 1.0);
+    let l = storm_scenario::file::load(include_str!("../../../data/scenarios/crepuscule-baltique.toml"), &b).expect("scenario");
+    let id = |name: &str| UnitId(*l.names.iter().find(|(_, n)| n.as_str() == name).unwrap_or_else(|| panic!("{name}")).0);
+    assert_eq!(l.engine.damage_control(id("Steregushchiy")), 0.7);
+    assert_eq!(l.engine.damage_control(id("B-261")), 0.7);
+    assert_eq!(l.engine.damage_control(id("Visby")), 1.0);
+}

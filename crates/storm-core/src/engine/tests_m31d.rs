@@ -235,7 +235,7 @@ fn defence(e: &mut Engine) {
     let pic = pics.0.entry(0).or_default();
     pic.tracks.insert(9_000, sense::Track { contact: 9_000, first: now, last: now, lat: 55.95 * DEG, lon: 18.0 * DEG, alt: 0.0, hdg: 0.0, spd: 0.0,
         error: 100.0, class: sense::Class::Classified, domain: sense::LAND, by: 0, hits: 9, vn: 0.0, ve: 0.0, cpv: 0.0, cvv: 0.0, fix: now, solved: true,
-        sensed: sense::LAND, bearings: Vec::new(), src: UnitId(999) });
+        sensed: sense::LAND, bearings: Vec::new(), src: UnitId(999), covered: Default::default() });
 }
 
 /// One second, the contact put back just before the escort jamming looks at it (phase 82).

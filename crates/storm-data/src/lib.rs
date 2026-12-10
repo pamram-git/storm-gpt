@@ -17,8 +17,10 @@ pub mod orbits;
 /// base); ships carry their published draught, the published places of their sensors and their
 /// helicopter deck (`PlatformPhysics`). Format 26 (lot diffusion 2): the satellite systems carry
 /// their CelesTrak query instead of public elements (`SatelliteSystem::query`); the elements come
-/// from an orbit file downloaded by the user (`orbits`).
-pub const BASE_FORMAT: u32 = 26;
+/// from an orbit file downloaded by the user (`orbits`). Format 27 (registry 26.79): damage-control
+/// quality of the navies (`Base::damage_control`) and of the ship classes a source describes
+/// (`PlatformPhysics::damage_control`).
+pub const BASE_FORMAT: u32 = 27;
 
 /// How much a value can be trusted (study E7 §3).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
@@ -677,6 +679,10 @@ pub struct Base {
     /// Stores and published configurations limited to some of the platform's nations (format 24,
     /// lot P16.8), by platform key: a British Typhoon carries ASRAAM, a German one IRIS-T.
     pub nation_limits: BTreeMap<String, NationLimits>,
+    /// Damage-control quality of the navies (format 27, registry 26.79, decision of P of
+    /// 10/12/2026), by ISO 3166 code: multiplier of the effectiveness of a ship's damage control,
+    /// 1 for a navy not listed. From `countries/<code>.toml` of storm-dbs.
+    pub damage_control: BTreeMap<String, Traced<f64>>,
 }
 
 /// Nations allowed for some stores and configurations of a platform (format 24, lot P16.8): weapon
@@ -822,6 +828,9 @@ pub struct PlatformPhysics {
     /// Ships: helicopter deck and hangar (format 25, lot M28, point 3.10), from the published
     /// `helicopters` text; display only.
     pub helicopters: Option<Traced<HeloDeck>>,
+    /// Ships and submarines: damage-control quality of the class when a source describes it
+    /// (format 27, registry 26.79); it takes precedence over the navy's (`Base::damage_control`).
+    pub damage_control: Option<Traced<f64>>,
 }
 
 /// Slices of a ship's damage model, from the bow (same numbering as `storm_core::engine::damage`).
@@ -990,6 +999,13 @@ impl Base {
     pub fn store_allowed(&self, platform: &str, weapon: &str, nation: Option<&str>) -> bool {
         allowed(self.nation_limits.get(platform).and_then(|l| l.stores.get(weapon)), nation)
     }
+    /// Damage-control quality of a ship of this platform and nation (registry 26.79): the class's
+    /// if a source describes it, else the navy's, else 1.
+    pub fn damage_control(&self, platform: &str, nation: Option<&str>) -> f64 {
+        self.physics.get(platform).and_then(|p| p.damage_control.as_ref())
+            .or_else(|| nation.and_then(|n| self.damage_control.get(n)))
+            .map_or(1.0, |t| t.value)
+    }
     /// Same for a published configuration of the platform.
     pub fn loadout_allowed(&self, platform: &str, loadout: &str, nation: Option<&str>) -> bool {
         allowed(self.nation_limits.get(platform).and_then(|l| l.loadouts.get(loadout)), nation)
@@ -1034,7 +1050,7 @@ mod tests {
 
     #[test]
     fn round_trip_and_format_check() {
-        let b = Base { format: BASE_FORMAT, theatre: "test".into(), year: 2026, platforms: vec![], sensors: vec![], weapons: vec![], formations: vec![], comms: vec![], physics: BTreeMap::new(), weapon_physics: BTreeMap::new(), satellites: vec![], texts: Texts::default(), nation_limits: BTreeMap::new() };
+        let b = Base { format: BASE_FORMAT, theatre: "test".into(), year: 2026, platforms: vec![], sensors: vec![], weapons: vec![], formations: vec![], comms: vec![], physics: BTreeMap::new(), weapon_physics: BTreeMap::new(), satellites: vec![], texts: Texts::default(), nation_limits: BTreeMap::new(), damage_control: BTreeMap::new() };
         assert_eq!(Base::from_bytes(&b.to_bytes()).unwrap(), b);
         let mut old = b.clone();
         old.format = 0;

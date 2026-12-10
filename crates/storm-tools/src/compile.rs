@@ -616,10 +616,23 @@ fn fighter_heat_ref(platforms: &[Platform]) -> (Option<f64>, usize) {
 /// same model (they fell back on the engine's default ranges, 7 / 14 / 7 / 18 km, longer than a
 /// C-130's): a turboshaft is the same gas generator and free turbine as a turboprop, its exhaust
 /// carrying the heat its shaft does not (hypothesis H: same thermal efficiency, 0.28, and exhaust
-/// share, 0.9). No exhaust suppressor is applied (hypothesis H: some helicopters carry one, but no
-/// admitted source gives the reduction it brings; a register point), nor any rotor downwash mixing
-/// of the plume.
+/// share, 0.9). No rotor downwash mixing of the plume.
+///
+/// Lot N4 (point 26.6, decision of P of 09/12/2026): a helicopter whose infrared exhaust suppressor
+/// is published or, by analogy, estimated (storm-dbs `ir_suppressor`, a traced text of class P or E, see `ir_suppressor`)
+/// rejects half the heat in its exhaust, IR_SUPPRESSOR_FACTOR = 0.5 (hypothesis H: no admitted
+/// source gives the reduction a suppressor brings; the range falls by 1 / sqrt(2), about 29 %).
 pub const IR_TURBOPROP_MODEL: &str = "ir-turboprop-v1";
+/// Share of the exhaust heat left by an infrared exhaust suppressor (ir-turboprop-v1,
+/// lot N4, point 26.6; hypothesis H decided by P on 09/12/2026).
+pub const IR_SUPPRESSOR_FACTOR: f64 = 0.5;
+
+/// Whether a platform of storm-dbs declares an infrared exhaust suppressor: `[ir_suppressor]`, a
+/// traced text (`value = "fitted"`) of class P (source cited) or E (analogy), lot N4.
+pub fn ir_suppressor(t: &Table) -> bool {
+    t.get("ir_suppressor").and_then(Value::as_table).is_some_and(|q| matches!(q.get("class").and_then(Value::as_str), Some("P" | "E"))
+        && q.get("value").and_then(Value::as_str).is_some_and(|v| v != "none"))
+}
 /// Thermal efficiency of a turboprop and share of its rejected heat in the exhaust (ir-turboprop-v1).
 pub const TURBOPROP_EFFICIENCY: f64 = 0.28;
 pub const TURBOPROP_EXHAUST_SHARE: f64 = 0.9;
@@ -634,8 +647,9 @@ pub fn turboprop_exhaust_heat(shaft: f64) -> f64 {
     shaft * (1.0 - TURBOPROP_EFFICIENCY) / TURBOPROP_EFFICIENCY * TURBOPROP_EXHAUST_SHARE
 }
 
-/// ir-turboprop-v1 for the aircraft of `turboprops` (key -> published shaft power of all engines, W).
-fn ir_turboprop(platforms: &mut [Platform], turboprops: &BTreeMap<String, f64>) -> Vec<String> {
+/// ir-turboprop-v1 for the aircraft of `turboprops` (key -> published shaft power of all engines, W);
+/// those of `suppressed` carry an infrared exhaust suppressor (lot N4).
+fn ir_turboprop(platforms: &mut [Platform], turboprops: &BTreeMap<String, f64>, suppressed: &BTreeSet<String>) -> Vec<String> {
     let (q_ref, n) = fighter_heat_ref(platforms);
     let Some(q_ref) = q_ref else { return Vec::new() };
     let r0 = storm_core::engine::weapons::SEEKER_REF_IR;
@@ -643,7 +657,8 @@ fn ir_turboprop(platforms: &mut [Platform], turboprops: &BTreeMap<String, f64>) 
         q_ref / 1e6, turboprop_exhaust_heat(1.0))];
     for p in platforms.iter_mut().filter(|p| p.domain == Domain::Air) {
         let Some(&shaft) = turboprops.get(&p.key) else { continue };
-        let q = turboprop_exhaust_heat(shaft);
+        let sup = suppressed.contains(&p.key);
+        let q = turboprop_exhaust_heat(shaft) * if sup { IR_SUPPRESSOR_FACTOR } else { 1.0 };
         let rear = r0 * storm_core::math::sqrt(q / q_ref);
         let front = rear * IR_FRONT_SHARE;
         let mut sg = p.signatures.as_ref().map(|s| s.value.clone()).unwrap_or_default();
@@ -651,7 +666,8 @@ fn ir_turboprop(platforms: &mut [Platform], turboprops: &BTreeMap<String, f64>) 
         sg.ir_classification = Some(Aspects { front: front * IR_CLASS_SHARE, side: rear * IR_CLASS_SHARE, rear: rear * IR_CLASS_SHARE, top: rear * IR_CLASS_SHARE });
         let origin = p.signatures.as_ref().map(|s| match &s.source { Source::Reconstructed { origin, .. } => format!("{origin}, {IR_TURBOPROP_MODEL}"), _ => IR_TURBOPROP_MODEL.to_string() }).unwrap_or_else(|| IR_TURBOPROP_MODEL.to_string());
         p.signatures = Some(Traced::new(sg, Source::Reconstructed { class: 'C', origin }, Confidence::Estimated));
-        lines.push(format!("- **{}** : puissance sur l'arbre {:.0} kW, chaleur à l'échappement {:.1} MW, détection infrarouge {:.1} km de face, {:.1} km de l'arrière.", p.name, shaft / 1000.0, q / 1e6, front / 1000.0, rear / 1000.0));
+        lines.push(format!("- **{}** : puissance sur l'arbre {:.0} kW, chaleur à l'échappement {:.1} MW{}, détection infrarouge {:.1} km de face, {:.1} km de l'arrière.", p.name, shaft / 1000.0, q / 1e6,
+            if sup { format!(" (réducteur infrarouge : × {IR_SUPPRESSOR_FACTOR})") } else { String::new() }, front / 1000.0, rear / 1000.0));
     }
     lines
 }
@@ -1513,6 +1529,25 @@ fn formation(t: &Table) -> Formation {
 /// factor is averaged apart from the combat aircraft.
 const LARGE_AIRFRAMES: [&str; 5] = ["aew", "electronic-warfare", "transport", "tanker", "maritime-patrol"];
 
+/// Load factor (g) above which a `reconnaissance` aircraft is a combat type (registry 26.63): the
+/// reconnaissance jets derived from airliners or business jets (Gulfstream IV and G550, RC-135)
+/// publish no load factor or one of 2.5 to 3 g, the tactical reconnaissance fighters 7 g or more.
+const RECONNAISSANCE_COMBAT_G: f64 = 5.0;
+
+/// Fuel-factor group of a jet aircraft: 1 for the large airframes (the categories of
+/// `LARGE_AIRFRAMES`, and the `reconnaissance` aircraft with no published load factor above
+/// `RECONNAISSANCE_COMBAT_G`), 0 for the combat aircraft (registry 26.63).
+fn fuel_group(class: &str, load_factor: Option<f64>) -> usize {
+    let large = LARGE_AIRFRAMES.contains(&class) || (class == "reconnaissance" && load_factor.is_none_or(|n| n <= RECONNAISSANCE_COMBAT_G));
+    usize::from(large)
+}
+
+/// Aircraft without external tanks, whose published ferry range is their range on internal fuel
+/// (registry 26.63): the uncrewed aircraft (categories ending in `-drone`) and the reconnaissance
+/// conversions of business jets and airliners (`reconnaissance` in the large-airframe group), for
+/// which the sources publish only the range of the airframe.
+fn no_external_tanks(class: &str, group: usize) -> bool { class.ends_with("-drone") || (class == "reconnaissance" && group == 1) }
+
 /// Compiles the repository; returns the base and the gap report (markdown, French).
 pub fn compile(root: &Path) -> Result<(Base, String), String> {
     let mut platforms = Vec::new();
@@ -1522,6 +1557,8 @@ pub fn compile(root: &Path) -> Result<(Base, String), String> {
     // Lots M17-M18 (points 24.36, 24.36 ter): turboprop aircraft and turboshaft helicopters, and
     // their published shaft power (W, all engines).
     let mut turboprops: BTreeMap<String, f64> = BTreeMap::new();
+    // Lot N4 (point 26.6): the helicopters with an infrared exhaust suppressor (published, class P, or by analogy, class E).
+    let mut suppressed: BTreeSet<String> = BTreeSet::new();
     let mut sea_lines: Vec<String> = Vec::new();
     let mut fits: Vec<(usize, Result<Fitted, String>)> = Vec::new();
     let engines: BTreeMap<String, Table> = read_folder(root, "engines")?.into_iter().map(|t| (format!("dbs:engine:{}", s(&t, "key")), t)).collect();
@@ -1533,7 +1570,7 @@ pub fn compile(root: &Path) -> Result<(Base, String), String> {
             let structure = match t.get("template").and_then(Value::as_str) { Some(n) if folder == "platforms/facility" => Some(out_of_action(root, n)?), _ => None };
             physics.insert(p.key.clone(), PlatformPhysics { mass_empty: traced(&t, "mass_empty"), wing_area: traced(&t, "wing_area"), load_factor: traced(&t, "load_factor_max"), stores: Vec::new(), staying_power: staying, store_groups: Vec::new(), payload_max: traced(&t, "payload_max"), structure, loadouts: loadouts(&t), flight_deck: flight_deck(&t),
                 draught: if matches!(domain, Domain::Surface | Domain::Subsurface) { traced(&t, "draught") } else { None },
-                sensor_places: sensor_places(&t), helicopters: helo_deck(&t) });
+                sensor_places: sensor_places(&t), helicopters: helo_deck(&t), damage_control: traced(&t, "damage_control") });
             if let Some(sg) = signatures(&t) { p.signatures = Some(Traced::new(sg, Source::Reconstructed { class: 'C', origin: "visual-johnson-v1, noise-ross-v1, sonar-ts-v1".into() }, Confidence::Estimated)); }
             if matches!(domain, Domain::Surface | Domain::Subsurface) {
                 match sea_propulsion(&t, domain == Domain::Subsurface) {
@@ -1558,6 +1595,7 @@ pub fn compile(root: &Path) -> Result<(Base, String), String> {
                 if let Some((k, n)) = engine_links(&t).into_iter().next() && let Some(e) = engines.get(&k).filter(|e| ir_shaft_engine(s(e, "kind")))
                     && let Some(w) = val(e, "power_max").filter(|w| *w > 0.0) {
                     turboprops.insert(p.key.clone(), w * f64::from(n.max(1)));
+                    if ir_suppressor(&t) { suppressed.insert(p.key.clone()); }
                 }
                 p.fuel = traced(&t, "fuel_internal").map(|f| Traced { value: vec![Tank { kind: FuelKind::Aviation, capacity: f.value }], source: f.source, confidence: f.confidence });
                 let rotor = fit_rotorcraft(&t, &engines);
@@ -1588,24 +1626,30 @@ pub fn compile(root: &Path) -> Result<(Base, String), String> {
     }
     // Fuel flows: recalibrated on the published range on internal fuel where there is one; the
     // others take the geometric mean of those factors within their group (combat aircraft versus
-    // large airframes derived from airliners or business jets), reported.
-    let group = |class: &str| if LARGE_AIRFRAMES.contains(&class) { 1usize } else { 0usize };
+    // large airframes derived from airliners or business jets), reported. An aircraft without
+    // external tanks (drones, reconnaissance conversions of business jets and airliners) is
+    // recalibrated on its published ferry range instead; it stays out of the means.
+    let group = |p: &Platform| fuel_group(&p.class, physics.get(&p.key).and_then(|x| x.load_factor.as_ref()).map(|n| n.value));
     let mut means = [1.0f64; 2];
     let mut counts = [0usize; 2];
     for (g, m) in means.iter_mut().enumerate() {
-        let factors: Vec<f64> = fits.iter().filter(|(i, _)| group(&platforms[*i].class) == g).filter_map(|(_, f)| f.as_ref().ok().and_then(|f| f.published.map(|r| f.range / r))).collect();
+        let factors: Vec<f64> = fits.iter().filter(|(i, _)| group(&platforms[*i]) == g).filter_map(|(_, f)| f.as_ref().ok().and_then(|f| f.published.map(|r| f.range / r))).collect();
         counts[g] = factors.len();
         if !factors.is_empty() { *m = storm_core::math::exp(factors.iter().map(|f| storm_core::math::ln(*f)).sum::<f64>() / factors.len() as f64); }
     }
     const GROUP_NAMES: [&str; 2] = ["avions de combat", "grands porteurs"];
     for (idx, f) in &fits {
-        let g = group(&platforms[*idx].class);
+        let g = group(&platforms[*idx]);
         let p = &mut platforms[*idx];
         match f {
             Err(why) => perf_lines.push(format!("- **{}** : {why}.", p.name)),
             Ok(f) => {
                 let (factor, how) = match f.published {
                     Some(r) => (f.range / r, format!("publiée {:.0} km (carburant interne)", r / 1000.0)),
+                    None if no_external_tanks(&p.class, g) && f.ferry.is_some() => {
+                        let r = f.ferry.unwrap_or(1.0);
+                        (f.range / r, format!("convoyage publié {:.0} km retenu comme distance sur carburant interne (appareil sans réservoirs externes)", r / 1000.0))
+                    }
                     // The range on internal fuel cannot exceed a published ferry range.
                     None if f.ferry.is_some_and(|r| f.range / means[g] > r) => {
                         let r = f.ferry.unwrap_or(1.0);
@@ -1625,7 +1669,7 @@ pub fn compile(root: &Path) -> Result<(Base, String), String> {
     // Infrared signature (ir-thrust-v1), once the thrust of every aircraft is known.
     let ir_lines = ir_signatures(&mut platforms, &other_engines, &turboprops);
     // Turboprops (ir-turboprop-v1, lot M17, point 24.36).
-    let ir_tp_lines = ir_turboprop(&mut platforms, &turboprops);
+    let ir_tp_lines = ir_turboprop(&mut platforms, &turboprops, &suppressed);
     // Propeller drones (ir-propeller-v1, lot P17, point 24.9).
     let ir_prop_lines = ir_propeller(&mut platforms, &other_engines);
     // Gaps are listed once the propulsion is known.
@@ -1842,8 +1886,23 @@ pub fn compile(root: &Path) -> Result<(Base, String), String> {
     report.push_str(&fun);
     let (satellites, sat_lines) = satellites(root)?;
     report.push_str(&format!("\n## Satellites (lot P11.2, hors règle du seuil P + C)\n\n{}\n", sat_lines.join("\n")));
-    let base = Base { format: BASE_FORMAT, theatre: "storm-dbs".into(), year: 2026, platforms, sensors, weapons, formations, comms, physics, weapon_physics, satellites, texts: crate::i18n::texts(root)?, nation_limits };
+    let base = Base { format: BASE_FORMAT, theatre: "storm-dbs".into(), year: 2026, platforms, sensors, weapons, formations, comms, physics, weapon_physics, satellites, texts: crate::i18n::texts(root)?, nation_limits, damage_control: damage_control(root)? };
     Ok((base, report))
+}
+
+/// Damage-control quality of the navies (registry 26.79, base format 27): `countries/<code>.toml`,
+/// `[damage_control]`, by ISO 3166 code (the key in capitals).
+fn damage_control(root: &Path) -> Result<BTreeMap<String, Traced<f64>>, String> {
+    let mut out = BTreeMap::new();
+    let Ok(rd) = std::fs::read_dir(root.join("countries")) else { return Ok(out) };
+    let mut paths: Vec<_> = rd.filter_map(|e| e.ok().map(|e| e.path())).filter(|p| p.extension().is_some_and(|x| x == "toml")).collect();
+    paths.sort();
+    for p in paths {
+        let t: Table = toml::from_str(&std::fs::read_to_string(&p).map_err(|e| format!("{}: {e}", p.display()))?).map_err(|e| format!("{}: {e}", p.display()))?;
+        let key = t.get("key").and_then(Value::as_str).unwrap_or_default().to_ascii_uppercase();
+        if let Some(v) = traced(&t, "damage_control") { out.insert(key, v); }
+    }
+    Ok(out)
 }
 
 /// Satellite systems (lot P11.2): `platforms/space/*.toml` with their reference orbit and, since
@@ -1906,6 +1965,23 @@ pub fn mount_arcs(place: &str) -> u16 {
 
 #[cfg(test)]
 mod tests {
+    /// Registry 26.63: the reconnaissance jets derived from business jets or airliners average with
+    /// the large airframes, a reconnaissance fighter (7 g or more) with the combat aircraft; drones
+    /// take their published ferry range as their internal range.
+    #[test]
+    fn fuel_groups_of_reconnaissance_aircraft_and_drones() {
+        assert_eq!(fuel_group("reconnaissance", None), 1);
+        assert_eq!(fuel_group("reconnaissance", Some(2.5)), 1);
+        assert_eq!(fuel_group("reconnaissance", Some(7.0)), 0);
+        assert_eq!(fuel_group("tanker", None), 1);
+        assert_eq!(fuel_group("fighter", None), 0);
+        assert_eq!(fuel_group("male-drone", None), 0);
+        assert!(no_external_tanks("male-drone", 0) && no_external_tanks("tactical-drone", 0));
+        assert!(no_external_tanks("reconnaissance", fuel_group("reconnaissance", None)));
+        assert!(!no_external_tanks("reconnaissance", fuel_group("reconnaissance", Some(7.0))));
+        assert!(!no_external_tanks("fighter", 0) && !no_external_tanks("tanker", 1) && !no_external_tanks("aew", 1));
+    }
+
     /// Lot P17, point 24.9: a battery drone radiates far less than a piston drone of the same
     /// power; a small drone is seen in the thermal band at least as far as by eye; jets keep
     /// ir-thrust-v1.
@@ -1974,7 +2050,7 @@ mod tests {
         let tp: BTreeMap<String, f64> = [("c130".to_string(), 4.0 * 3_460_000.0)].into_iter().collect();
         ir_signatures(&mut ps, &BTreeSet::new(), &tp);
         assert!(ps[1].signatures.is_none(), "ir-thrust-v1 leaves the turboprops alone");
-        ir_turboprop(&mut ps, &tp);
+        ir_turboprop(&mut ps, &tp, &BTreeSet::new());
         let ir = ps[1].signatures.as_ref().unwrap().value.ir_detection.unwrap();
         let q = 4.0 * 3_460_000.0 * (1.0 - 0.28) / 0.28 * 0.9;
         assert!((turboprop_exhaust_heat(4.0 * 3_460_000.0) - q).abs() < 1e-3);
@@ -2005,8 +2081,17 @@ mod tests {
         // A twin-engine attack helicopter of 2 x 1.4 MW on the shaft, against 4 x 3.46 MW.
         let tp: BTreeMap<String, f64> = [("heli".to_string(), 2.0 * 1_400_000.0), ("c130".to_string(), 4.0 * 3_460_000.0)].into_iter().collect();
         ir_signatures(&mut ps, &BTreeSet::new(), &tp);
-        ir_turboprop(&mut ps, &tp);
+        let mut sup_ps = ps.clone();
+        ir_turboprop(&mut ps, &tp, &BTreeSet::new());
         let ir = |i: usize| ps[i].signatures.as_ref().unwrap().value.ir_detection.unwrap();
+        // Lot N4 (point 26.6): a published exhaust suppressor halves the heat, range / sqrt(2).
+        ir_turboprop(&mut sup_ps, &tp, &["heli".to_string()].into_iter().collect());
+        let sup = sup_ps[1].signatures.as_ref().unwrap().value.ir_detection.unwrap();
+        assert!((sup.rear - ir(1).rear * storm_core::math::sqrt(IR_SUPPRESSOR_FACTOR)).abs() < 1e-6, "{sup:?}");
+        assert!((sup_ps[2].signatures.as_ref().unwrap().value.ir_detection.unwrap().rear - ir(2).rear).abs() < 1e-9);
+        let t = |src: &str| src.parse::<Table>().unwrap();
+        assert!(ir_suppressor(&t("[ir_suppressor]\nvalue = \"fitted\"\nclass = \"P\"\nsource = \"s\"")));
+        assert!(!ir_suppressor(&t("[ir_suppressor]\nclass = \"I\"")) && !ir_suppressor(&t("key = \"x\"")));
         let rear = storm_core::engine::weapons::SEEKER_REF_IR * storm_core::math::sqrt(turboprop_exhaust_heat(2.8e6) / (76_000.0 * 2.2e-5 * FUEL_LHV));
         assert!((ir(1).rear - rear).abs() < 1e-6, "{:?}", ir(1));
         // About 6.5 MW in the exhaust: some 6 km from the rear, half a C-130's, under the default.
@@ -2154,7 +2239,7 @@ mod tests {
         assert_eq!(p.rcs.as_ref().unwrap().value.rear, 2.16);
         assert!(p.mass.is_none());
         assert_eq!(p.comms[0].comm, "dbs:comm:link-16");
-        let b = Base { format: BASE_FORMAT, theatre: "t".into(), year: 2026, platforms: vec![p], sensors: vec![], weapons: vec![], formations: vec![], comms: vec![], physics: Default::default(), weapon_physics: Default::default(), satellites: vec![], texts: Default::default(), nation_limits: Default::default() };
+        let b = Base { format: BASE_FORMAT, theatre: "t".into(), year: 2026, platforms: vec![p], sensors: vec![], weapons: vec![], formations: vec![], comms: vec![], physics: Default::default(), weapon_physics: Default::default(), satellites: vec![], texts: Default::default(), nation_limits: Default::default(), damage_control: Default::default() };
         assert_eq!(Base::from_bytes(&b.to_bytes()).unwrap(), b);
     }
 }

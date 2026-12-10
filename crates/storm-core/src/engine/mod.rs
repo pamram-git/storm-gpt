@@ -503,6 +503,14 @@ pub const TURNAROUND_S: f64 = 45.0 * 60.0;
 #[derive(Resource, Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct SeaModels(pub Vec<crate::naval::SeaModel>);
 
+/// sub-noise-v2 (registry 26.5): acoustic generation of each sea model (indexed as `SeaModels`):
+/// 1 older, 2 intermediate, 3 recent nuclear submarine; 0 or absent: unspecified (intermediate
+/// for a nuclear boat, unused for other plants). Set by the scenario loader from the year of
+/// entry into service (`sense::nuclear_generation`). Kept apart from `SeaModel` so that the
+/// layout of the saved models does not change (appended to the image, format 55; read as none before).
+#[derive(Resource, Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct SubNoise(pub Vec<u8>);
+
 /// Ground vehicle models in play, indexed by `Motion::Ground`.
 #[derive(Resource, Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct GroundModels(pub Vec<crate::ground::GroundModel>);
@@ -592,6 +600,7 @@ impl Engine {
         world.insert_resource(Stats::default());
         world.insert_resource(AirModels::default());
         world.insert_resource(SeaModels::default());
+        world.insert_resource(SubNoise::default());
         world.insert_resource(GroundModels::default());
         world.insert_resource(LandData(std::sync::Arc::new(crate::ground::Flat)));
         world.insert_resource(WeatherData::default());
@@ -660,6 +669,7 @@ impl Engine {
         world.insert_resource(ai::AiScopes::default());
         world.insert_resource(ai::DelegationDraft::default());
         world.insert_resource(damage::SensorPlaces::default());
+        world.insert_resource(damage::DamageControl::default());
         world.insert_resource(missions::ObjectiveHolds::default());
         world.insert_resource(emplace::Emplacement::default());
         world.insert_resource(flightplan::PlanExt::default());
@@ -717,6 +727,15 @@ impl Engine {
         (v.0.len() - 1) as u32
     }
     pub fn sea_model(&self, i: u32) -> Option<&crate::naval::SeaModel> { self.world.resource::<SeaModels>().0.get(i as usize) }
+    /// Sets the acoustic generation (sub-noise-v2: 1 older, 2 intermediate, 3 recent) of sea model `i`.
+    pub fn set_noise_generation(&mut self, i: u32, generation: u8) {
+        let mut v = self.world.resource_mut::<SubNoise>();
+        let i = i as usize;
+        if v.0.len() <= i { v.0.resize(i + 1, 0); }
+        v.0[i] = generation;
+    }
+    /// Acoustic generation of sea model `i` (0: unspecified).
+    pub fn noise_generation(&self, i: u32) -> u8 { self.world.resource::<SubNoise>().0.get(i as usize).copied().unwrap_or(0) }
     /// Deepest depth a submarine may hold where it is because of the sea floor (m, negative) and
     /// the depth of the floor (m, positive); `None` for another unit or without ocean data.
     pub fn seabed_limit(&self, id: UnitId) -> Option<(f64, f64)> {
@@ -751,7 +770,7 @@ impl Engine {
         let c = pic.next_contact;
         pic.tracks.insert(c, sense::Track { contact: c, first: t, last: t, lat: u.lat, lon: u.lon, alt: u.alt, hdg: 0.0, spd: 0.0,
             error: sense::PLANNED_ERROR, class: sense::Class::Identified, domain: dom, by: 0, hits: sense::PLANNED_HITS,
-            vn: 0.0, ve: 0.0, cpv: 0.0, cvv: 0.0, fix: t, solved: true, sensed: dom, bearings: Vec::new(), src: target });
+            vn: 0.0, ve: 0.0, cpv: 0.0, cvv: 0.0, fix: t, solved: true, sensed: dom, bearings: Vec::new(), src: target, covered: Default::default() });
         Some(c)
     }
     pub fn formations(&self) -> &[FormationRec] { &self.world.resource::<Formations>().0 }
@@ -995,6 +1014,18 @@ impl Engine {
         if places.is_empty() { v.0.remove(&unit); } else { v.0.insert(unit, places); }
         Ok(())
     }
+    /// Damage-control quality of a ship (registry 26.79, decision of P of 10/12/2026): multiplier of
+    /// the effectiveness of its damage control, 1 for an average navy, from the base
+    /// (`storm_data::Base::damage_control`).
+    pub fn set_damage_control(&mut self, unit: UnitId, factor: f64) -> Result<(), String> {
+        if !self.index.contains_key(&unit) { return Err(format!("unit {} does not exist", unit.0)); }
+        if !factor.is_finite() || factor <= 0.0 { return Err(format!("unit {}: damage-control quality {factor} must be positive", unit.0)); }
+        let mut v = self.world.resource_mut::<damage::DamageControl>();
+        if factor == 1.0 { v.0.remove(&unit); } else { v.0.insert(unit, factor); }
+        Ok(())
+    }
+    /// Damage-control quality of a ship (1 unless the base gives another).
+    pub fn damage_control(&self, unit: UnitId) -> f64 { self.world.resource::<damage::DamageControl>().of(unit) }
     /// Published places of a ship's sensors (lot M28).
     pub fn sensor_places(&self, unit: UnitId) -> &[(u16, u8)] { self.world.resource::<damage::SensorPlaces>().0.get(&unit).map(Vec::as_slice).unwrap_or(&[]) }
     /// Whether a side's radars see a munition in flight (lot P5.9).
@@ -2655,3 +2686,5 @@ mod tests_v0d_ews;
 mod tests_v0d_landmis;
 #[cfg(test)]
 mod tests_h5;
+#[cfg(test)]
+mod tests_cover;
