@@ -63,6 +63,8 @@ $srcFull = (Resolve-Path $Source).Path.TrimEnd('\')
 
 # -Encoding UTF8: Windows PowerShell 5.1 would read the accented names as ANSI.
 $def = Get-Content (Join-Path $PSScriptRoot 'packs.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+# With powershell -File, "-Packs a,b" arrives as one string "a,b": split it (10/12/2026).
+$Packs = @($Packs | ForEach-Object { $_ -split ',' } | ForEach-Object { $_.Trim() } | Where-Object { $_ })
 $known = @($def.packs | ForEach-Object { $_.id })
 foreach ($p in $Packs) { if ($known -notcontains $p) { throw "Pack inconnu : $p (connus : $($known -join ', '))" } }
 $chosen = @($def.packs | Where-Object { $_.always -or $Packs.Count -eq 0 -or $Packs -contains $_.id })
