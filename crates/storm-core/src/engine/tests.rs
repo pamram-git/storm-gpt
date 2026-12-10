@@ -1519,10 +1519,15 @@ fn an_attack_order_fires_whatever_the_rules_and_a_route_ends_it() {
     // hold for the side; the order stays while the contact is still reachable.
     assert!(launched(&e) >= 1, "{:?}", e.engagements());
     assert_eq!(e.attack_of(UnitId(1)), Some(c));
-    // A stop order ends the attack; an unknown contact is refused.
-    e.submit(Command::Stop { unit: UnitId(1) });
+    // An explicit attack order is never held back by the self-defence reserve: its four
+    // rounds go one by one, and once they are gone nothing reaches the contact any more, so
+    // the order ends on its own.
+    e.run_until(Tick(100 * 400));
+    assert_eq!(launched(&e), 4, "{:?}", e.engagements());
+    assert_eq!(e.attack_of(UnitId(1)), None);
+    // An unknown contact is refused.
     e.submit(Command::Attack { unit: UnitId(1), contact: 9_999 });
-    e.run_until(Tick(100 * 60));
+    e.run_until(Tick(100 * 410));
     assert_eq!(e.attack_of(UnitId(1)), None);
 }
 
@@ -2651,10 +2656,12 @@ fn a_strike_closes_fires_what_it_carries_and_ends() {
     e.submit(Command::AssignMission { unit: UnitId(1), mission: 5 });
     assert_eq!(e.objective_status(&e.objectives()[0].clone()), Status::Pending);
     // Registry 26.79: the one missile that strikes floods the ship, which sinks within two hours.
-    // Fire-observe-fire: the strike looses one missile, which sinks the ship, so it keeps one.
+    // The anti-ship missile is offensive (no air reach), so the self-defence reserve never
+    // holds it back: the strike fires one missile at a time (fire-observe-fire) and, the ship
+    // still afloat while it floods, looses the second too, spending what it carries, then ends.
     e.run_until(Tick(100 * 3 * 3600));
     assert!(!e.unit(UnitId(2)).unwrap().alive, "target sunk");
-    assert_eq!(e.rounds_for(UnitId(1), SURFACE), 1);
+    assert_eq!(e.rounds_for(UnitId(1), SURFACE), 0);
     assert_eq!(e.missions()[&5].state, MissionState::Done);
     assert_eq!(e.mission_of(UnitId(1)), None);
     assert_eq!(e.objective_status(&e.objectives()[0].clone()), Status::Achieved);
