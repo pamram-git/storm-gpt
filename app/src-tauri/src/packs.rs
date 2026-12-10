@@ -60,7 +60,8 @@ pub struct PacksView {
 }
 
 fn target_dir() -> PathBuf {
-    std::env::current_exe().ok().and_then(|e| e.parent().map(|d| d.join("geo"))).unwrap_or_else(|| PathBuf::from("geo"))
+    // Next to the executable, or Application Support for a macOS bundle (never inside it).
+    crate::paths::install_dir().join("geo")
 }
 
 /// Folders where archives are looked for: next to the executable (and its `packs` folder),
@@ -68,11 +69,12 @@ fn target_dir() -> PathBuf {
 /// player (installer page or "Other folder…").
 fn search_dirs(extra: &[String]) -> Vec<PathBuf> {
     let mut v = Vec::new();
-    if let Some(d) = std::env::current_exe().ok().and_then(|e| e.parent().map(Path::to_path_buf)) {
+    for d in crate::paths::resource_dirs() {
         v.push(d.join("packs"));
         v.push(d);
     }
-    if let Some(home) = std::env::var_os("USERPROFILE").or_else(|| std::env::var_os("HOME")).map(PathBuf::from) {
+    let home = crate::paths::home();
+    if !home.as_os_str().is_empty() {
         v.push(home.join("Downloads"));
         v.push(home.join("Desktop"));
     }

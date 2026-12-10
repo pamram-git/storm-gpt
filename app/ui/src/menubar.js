@@ -6,6 +6,9 @@ const MENUBAR = (() => {
   // [id, kind, shortcut]; kind: 'act' (default), 'check', 'later'; '-' is a separator;
   // { sub: key, items: [...] } a submenu.
   const L = 'later', C = 'check';
+  // Fixed shortcut labels on macOS (lot P13.2): ⌘ for Ctrl, ⌘Q to quit.
+  const MAC = /Mac/i.test(navigator.platform || navigator.userAgent || '');
+  const macKey = (k) => !MAC ? k : k === 'Alt+F4' ? '⌘Q' : k.replace('Ctrl+', '⌘').replace('Alt+', '⌥').replace('Shift+', '⇧');
   const TREE = [
     ['game', [[ 'game:home' ], [ 'game:new' ], [ 'game:create' ], [ 'game:open' ], [ 'game:briefing' ], '-',
       [ 'game:save', 'act', 'Ctrl+S' ], [ 'game:load', 'act', 'Ctrl+O' ], '-', [ 'game:debrief' ], [ 'game:replay' ], '-', [ 'game:quit', 'act', 'Alt+F4' ]]],
@@ -42,7 +45,7 @@ const MENUBAR = (() => {
     }
     const [id, kind = 'act'] = def;
     // Shortcuts come from the key map, which the player may change (lot P9.9).
-    const key = id in KEYS.defaults ? KEYS.label(KEYS.map()[id]) : (def[2] || '');
+    const key = id in KEYS.defaults ? KEYS.label(KEYS.map()[id]) : macKey(def[2] || '');
     const b = document.createElement('button');
     b.className = 'mb-item';
     b.dataset.id = id;
@@ -77,7 +80,7 @@ const MENUBAR = (() => {
     }
     const k = document.createElement('span');
     k.className = 'mb-hint';
-    k.textContent = `${t('menu.help.palette')}  Ctrl+K`;
+    k.textContent = `${t('menu.help.palette')}  ${macKey('Ctrl+K')}`;
     bar.appendChild(k);
   }
 

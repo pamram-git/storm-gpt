@@ -35,6 +35,7 @@ STORM (*Simulation of Theater Operations, Realistic & Multidomains*) : simulatio
 - `cargo build --release` / `cargo test --release` / `cargo clippy --release --all-targets -- -D warnings`
 - `./target/release/storm bench 2000 600` : banc de référence (compression et empreinte d'état).
 - Interface : `cd app/ui && npm install && npm run build`, puis `cargo build --release -p storm-app` (Windows, ou Linux avec WebKitGTK).
+- macOS (lot P13.2, MacBook Pro M1 de P) : `./build.sh [--check] [--bundle] [--archive] [--no-pull]`, pendant de `build.ps1` ; les empreintes attendues sont lues dans `build.ps1` (seule source). `--bundle` fait `STORM.app` et le `.dmg` (`app/src-tauri/tauri.macos.bundle.json`), signés Developer ID et notarisés si `~/.storm/apple.env` existe, sinon signés ad hoc. Dans un paquet `.app`, les fichiers livrés sont lus dans `Contents/Resources` et les packs géographiques s'installent dans `~/Library/Application Support/eu.stormengine.storm/geo` (`paths::resource_dirs`, `paths::install_dir`).
 
 ## Intégration continue
 `.github/workflows/ci.yml` : **à la demande seulement** depuis le 19/11/2026 (minutes GitHub Actions limitées, les machines Windows comptent double). Lancée à la main pour publier une version : clippy + tests sous Linux et Windows, même empreinte d'état sur les deux, exécutables Windows en artefact.

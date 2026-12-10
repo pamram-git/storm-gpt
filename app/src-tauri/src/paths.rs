@@ -22,6 +22,43 @@ pub fn home() -> PathBuf {
     std::env::var_os("USERPROFILE").or_else(|| std::env::var_os("HOME")).map(PathBuf::from).unwrap_or_default()
 }
 
+/// Folder of the running executable.
+pub fn exe_dir() -> Option<PathBuf> {
+    std::env::current_exe().ok().and_then(|e| e.parent().map(Path::to_path_buf))
+}
+
+/// The executable runs inside a macOS application bundle (`STORM.app/Contents/MacOS`): its
+/// resources are in `Contents/Resources`, and nothing may be written inside the bundle (it
+/// would break the code signature).
+pub fn in_app_bundle() -> bool {
+    cfg!(target_os = "macos")
+        && exe_dir().is_some_and(|d| {
+            d.file_name().is_some_and(|n| n == "MacOS")
+                && d.parent().and_then(Path::file_name).is_some_and(|n| n == "Contents")
+        })
+}
+
+/// Folders where the shipped files are read (pictures, licence texts, a base beside the
+/// application): `Contents/Resources` of a macOS bundle, then the executable's folder.
+pub fn resource_dirs() -> Vec<PathBuf> {
+    let mut v = Vec::new();
+    if let Some(d) = exe_dir() {
+        if in_app_bundle() && let Some(c) = d.parent() { v.push(c.join("Resources")); }
+        v.push(d);
+    }
+    v
+}
+
+/// Writable folder of the installed application, where geographic packs are installed: the
+/// executable's folder (Windows installer per user, developer build), or on macOS, for an
+/// application bundle, `~/Library/Application Support/eu.stormengine.storm`.
+pub fn install_dir() -> PathBuf {
+    if in_app_bundle() {
+        return home().join("Library").join("Application Support").join("eu.stormengine.storm");
+    }
+    exe_dir().unwrap_or_default()
+}
+
 /// `Documents\STORM`: saves, scenarios, group templates, options.
 pub fn documents() -> PathBuf {
     home().join("Documents").join("STORM")
@@ -68,9 +105,10 @@ impl Kind {
     fn key(self) -> &'static str { match self { Kind::Geo => "geo_dir", Kind::Logs => "log_dir" } }
 }
 
-/// `geo` next to the executable, when it exists (installed packs, or a test link).
+/// `geo` in the installation folder (next to the executable; Application Support for a macOS
+/// bundle), when it exists (installed packs, or a test link).
 fn geo_next_to_exe() -> Option<PathBuf> {
-    std::env::current_exe().ok().and_then(|e| e.parent().map(|d| d.join("geo"))).filter(|d| d.is_dir())
+    Some(install_dir().join("geo")).filter(|d| d.is_dir())
 }
 
 /// Portable default, without the environment variable nor the options' choice.
