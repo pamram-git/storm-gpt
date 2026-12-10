@@ -619,11 +619,11 @@ fn fighter_heat_ref(platforms: &[Platform]) -> (Option<f64>, usize) {
 /// share, 0.9). No rotor downwash mixing of the plume.
 ///
 /// Lot N4 (point 26.6, decision of P of 09/12/2026): a helicopter whose infrared exhaust suppressor
-/// is published (storm-dbs `ir_suppressor`, a traced text of class P or E, see `ir_suppressor`)
+/// is published or, by analogy, estimated (storm-dbs `ir_suppressor`, a traced text of class P or E, see `ir_suppressor`)
 /// rejects half the heat in its exhaust, IR_SUPPRESSOR_FACTOR = 0.5 (hypothesis H: no admitted
 /// source gives the reduction a suppressor brings; the range falls by 1 / sqrt(2), about 29 %).
 pub const IR_TURBOPROP_MODEL: &str = "ir-turboprop-v1";
-/// Share of the exhaust heat left by a published infrared exhaust suppressor (ir-turboprop-v1,
+/// Share of the exhaust heat left by an infrared exhaust suppressor (ir-turboprop-v1,
 /// lot N4, point 26.6; hypothesis H decided by P on 09/12/2026).
 pub const IR_SUPPRESSOR_FACTOR: f64 = 0.5;
 
@@ -667,7 +667,7 @@ fn ir_turboprop(platforms: &mut [Platform], turboprops: &BTreeMap<String, f64>, 
         let origin = p.signatures.as_ref().map(|s| match &s.source { Source::Reconstructed { origin, .. } => format!("{origin}, {IR_TURBOPROP_MODEL}"), _ => IR_TURBOPROP_MODEL.to_string() }).unwrap_or_else(|| IR_TURBOPROP_MODEL.to_string());
         p.signatures = Some(Traced::new(sg, Source::Reconstructed { class: 'C', origin }, Confidence::Estimated));
         lines.push(format!("- **{}** : puissance sur l'arbre {:.0} kW, chaleur à l'échappement {:.1} MW{}, détection infrarouge {:.1} km de face, {:.1} km de l'arrière.", p.name, shaft / 1000.0, q / 1e6,
-            if sup { format!(" (réducteur infrarouge publié : × {IR_SUPPRESSOR_FACTOR})") } else { String::new() }, front / 1000.0, rear / 1000.0));
+            if sup { format!(" (réducteur infrarouge : × {IR_SUPPRESSOR_FACTOR})") } else { String::new() }, front / 1000.0, rear / 1000.0));
     }
     lines
 }
@@ -1538,7 +1538,7 @@ pub fn compile(root: &Path) -> Result<(Base, String), String> {
     // Lots M17-M18 (points 24.36, 24.36 ter): turboprop aircraft and turboshaft helicopters, and
     // their published shaft power (W, all engines).
     let mut turboprops: BTreeMap<String, f64> = BTreeMap::new();
-    // Lot N4 (point 26.6): the helicopters with a published infrared exhaust suppressor.
+    // Lot N4 (point 26.6): the helicopters with an infrared exhaust suppressor (published, class P, or by analogy, class E).
     let mut suppressed: BTreeSet<String> = BTreeSet::new();
     let mut sea_lines: Vec<String> = Vec::new();
     let mut fits: Vec<(usize, Result<Fitted, String>)> = Vec::new();
