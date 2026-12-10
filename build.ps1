@@ -196,7 +196,7 @@ $BenchHash = '212722c3450212c3'
 # build.cmd -Check.
 # 10/12/2026 (night integration, branch nuit, save format 55, base format 27): 466df52e7b1978d4 ->
 # 7531791c07d76b5b (continuous = resume = replay, container, with orbits-dev.tle).
-$DemoHash = 'b92545dacfaf7e3d'
+$DemoHash = '559e1aee36f0f7aa'
 # Built-in scenarios at 5 min of simulated time (storm scenario <base> <file> 5).
 $ScenarioHashes = [ordered]@{
   'crepuscule-baltique' = 'b979fc2b2b76e825'; 'espace-baltique' = '38a5897fff35db7c'; 'frappe-antinavire' = '9c15d88326593b48'; 'frappe-mixte' = '55541aeeb57c0c3e'
