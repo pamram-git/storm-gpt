@@ -115,6 +115,9 @@ function simTime(unixSec) {
   return { d: new Date((unixSec + off * 60) * 1000), z, off };
 }
 
+/** macOS (lot P13.2): shortcut labels with ⌘; the keys themselves are the same. */
+const IS_MAC = /Mac/i.test(navigator.platform || navigator.userAgent || '');
+
 /** Keyboard shortcuts (lot P9.9, customisable): menu id → key. `Ctrl+x` for a control key. */
 // Lot P9.7: two sets of keys. « wargame » (default): the usual keys of naval and air wargames
 // (function keys for the unit's panels, letters for orders), adapted by P on 21/11/2026;
@@ -188,6 +191,13 @@ const KEYS = {
   /** How a key is shown in the menus. */
   label(k) {
     if (!k) return '';
+    // macOS (lot P13.2): the Command key plays the part of Ctrl (both are read), shown as ⌘ and ⌥.
+    if (IS_MAC) {
+      const m = k.match(/^(?:(?:Ctrl|Alt|Shift)\+)+/);
+      if (m && m[0].length < k.length) {
+        return m[0].replace('Ctrl+', '⌘').replace('Alt+', '⌥').replace('Shift+', '⇧') + KEYS.label(k.slice(m[0].length));
+      }
+    }
     if (k === ' ') return t('key.space');
     if (k === '-') return '−';
     if (k.length === 1) return k.toUpperCase();

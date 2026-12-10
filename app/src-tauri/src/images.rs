@@ -11,9 +11,8 @@ use tauri::http::{header, Request, Response, StatusCode};
 
 pub fn root() -> PathBuf {
     if let Some(p) = std::env::var_os("STORM_IMAGES") { return PathBuf::from(p); }
-    if let Some(dir) = std::env::current_exe().ok().and_then(|e| e.parent().map(|d| d.join("images")))
-        && dir.is_dir()
-    {
+    // Next to the executable, or in Contents/Resources of a macOS bundle.
+    if let Some(dir) = crate::paths::resource_dirs().into_iter().map(|d| d.join("images")).find(|d| d.is_dir()) {
         return dir;
     }
     crate::geo::root().join("images")

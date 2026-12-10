@@ -17,8 +17,9 @@ fn file(name: &str) -> Option<&'static str> {
 /// Folders searched: next to the executable, then the repository root of a developer build
 /// (`target/release/storm-app` two levels below it), for the licence and the credits.
 fn folders() -> Vec<PathBuf> {
-    let exe = std::env::current_exe().ok().and_then(|e| e.parent().map(PathBuf::from));
-    let mut out: Vec<PathBuf> = exe.iter().cloned().collect();
+    // Contents/Resources of a macOS bundle comes first, then the executable's folder.
+    let mut out = crate::paths::resource_dirs();
+    let exe = crate::paths::exe_dir();
     if let Some(root) = exe.as_ref().and_then(|d| d.parent()).and_then(|d| d.parent()) { out.push(root.to_path_buf()); }
     out
 }

@@ -2611,7 +2611,7 @@ function startPlans(map) {
       BOX.justDone = true; setTimeout(() => { BOX.justDone = false; }, 300);
       if (moved) tauri.event.emit('editor_picked', { tag: `${a}:${i}:pos`, lat: at.lat, lon: at.lng }).catch(() => {});
       // A click with Shift adds to the selection; a drag keeps the selection as it is.
-      else tauri.event.emit('editor_select', { arr: a, i, add: !!(e.originalEvent.shiftKey || e.originalEvent.ctrlKey) }).catch(() => {});
+      else tauri.event.emit('editor_select', { arr: a, i, add: !!(e.originalEvent.shiftKey || e.originalEvent.ctrlKey || e.originalEvent.metaKey) }).catch(() => {});
     });
   });
   // Defect D8 of the manual: the points of the editor leave the map when the scenario is tried.

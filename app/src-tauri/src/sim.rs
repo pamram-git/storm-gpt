@@ -313,8 +313,7 @@ fn saves_dir() -> PathBuf {
     if let Some(p) = std::env::var_os("STORM_SAVES") {
         return PathBuf::from(p);
     }
-    let home = std::env::var_os("USERPROFILE").or_else(|| std::env::var_os("HOME")).map(PathBuf::from).unwrap_or_default();
-    home.join("Documents").join("STORM").join("sauvegardes")
+    crate::paths::home().join("Documents").join("STORM").join("sauvegardes")
 }
 
 /// Name of a road class (lot P6.2), or "off road".
@@ -328,9 +327,9 @@ fn base_path() -> Option<PathBuf> {
     if let Some(p) = std::env::var_os("STORM_BASE") {
         return Some(PathBuf::from(p));
     }
-    if let Some(dir) = std::env::current_exe().ok().and_then(|e| e.parent().map(Path::to_path_buf))
-        && let Ok(it) = std::fs::read_dir(&dir)
-    {
+    // Next to the executable, or in Contents/Resources of a macOS bundle.
+    for dir in crate::paths::resource_dirs() {
+        let Ok(it) = std::fs::read_dir(&dir) else { continue };
         let mut v: Vec<PathBuf> = it.filter_map(|e| e.ok().map(|e| e.path()))
             .filter(|p| p.file_name().and_then(|n| n.to_str()).is_some_and(|n| n.starts_with("storm-base-osint") && n.ends_with(".bin")))
             .collect();
