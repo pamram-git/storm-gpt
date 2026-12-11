@@ -84,8 +84,22 @@ def uav(d, s):
     p([(352, 102), (372, 102), (396, 72), (386, 70)])
     p([(352, 110), (372, 110), (396, 140), (386, 142)])
 
-SHAPES = {'mast': mast, 'satcom': satcom, 'truck': truck, 'uav': uav}
-GROUND = {'mast', 'truck'}
+def tank(d, s):
+    def r(x0, y0, x1, y1): d.rectangle([x0 * s, y0 * s, x1 * s, y1 * s], fill=SHAPE)
+    def p(pts): d.polygon([(x * s, y * s) for x, y in pts], fill=SHAPE)
+    # Tracked tank in side view: hull with a sloped front, tracks with road wheels, turret, long gun.
+    p([(120, 132), (330, 132), (346, 146), (124, 146)])
+    d.rounded_rectangle([118 * s, 144 * s, 348 * s, 166 * s], radius=10 * s, fill=SHAPE)
+    for x in range(136, 344, 26):
+        d.ellipse([(x - 6) * s, 150 * s, (x + 6) * s, 162 * s], fill=HORIZON)
+    d.chord([196 * s, 92 * s, 276 * s, 150 * s], 180, 360, fill=SHAPE)
+    r(192, 128, 280, 134)
+    r(276, 108, 346, 114)
+    r(342, 104, 350, 118)
+
+SHAPES = {'mast': mast, 'satcom': satcom, 'truck': truck, 'uav': uav, 'tank': tank}
+GROUND = {'mast', 'truck', 'tank'}
+HORIZON_Y = {'truck': 170, 'tank': 168}
 
 def main():
     dbs, shape, key, reason = sys.argv[1:5]
@@ -95,7 +109,9 @@ def main():
     im = Image.new('RGB', (W, H), BG)
     d = ImageDraw.Draw(im)
     d.rectangle([6 * SS, 6 * SS, W - 7 * SS, H - 7 * SS], outline=FRAME, width=SS)
-    if shape in GROUND: d.line([30 * SS, (170 if shape == 'truck' else 158) * SS, 450 * SS, (170 if shape == 'truck' else 158) * SS], fill=HORIZON, width=SS)
+    if shape in GROUND:
+        hz = HORIZON_Y.get(shape, 158)
+        d.line([30 * SS, hz * SS, 450 * SS, hz * SS], fill=HORIZON, width=SS)
     SHAPES[shape](d, SS)
     bold = '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
     ft = ImageFont.truetype(bold, 19 * SS); fn = ImageFont.truetype(bold, 10 * SS)
