@@ -160,6 +160,7 @@ The keys are in alphabetical order; a key that exists in several tables (`name`,
 | `end` | `[[geopolitics.event]]` | string | — | — | effect: end (`blue`, `red`, `draw`) | 9.1 |
 | `end_min` | `[[mission]]` | number | min → s | — | electronic support: end of the mission, after the start | 6.3.4 |
 | `error_km` | `[[ai.intel]]` | number | km → m | 10 | uncertainty | 8.2 |
+| `escort_jam` (alias `brouillage`) | `[[mission]]` | boolean | — | `false` | escort: escort jamming of its aircraft (volume 2, 2.4.6) | 6.2.1 |
 | `escorts` | `[[mission]]` | list of names | — | armed ships without cargo | convoy: escorts, also to be listed in `units` | 6.6.3 |
 | `event` | `[geopolitics]` | array | — | — | events (9.1) | 11.4 |
 
