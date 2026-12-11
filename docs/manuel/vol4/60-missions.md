@@ -19,7 +19,7 @@ Trois règles comptent pour le concepteur :
 :::fiche [[mission]]
 **Rôle** : crée une mission d'un camp et y affecte des unités.
 **Clés obligatoires** : `side`, `name`, `kind` ; selon le type : `zone` (ou `axis`), `lead`, `fallback`, `from`, `to`, `load`, `count`, `start`, `destination`, `line`, `supported`.
-**Clés facultatives** : `units`, `alt`, `domains`, `depth_m`, `ratio`, `delay_min`, `after`, `after_on`, `after_delay_min`, `take_units`, `cancel_with`, `coord`, `objective`, `on_objective`, `flight_size`, `min_launch`, `tot_min`, `auto_loadout`, `continuous`, `refuel`, `relief_pool`, `loadout`, `waypoints`, `repeat`, `spacing_m`, `sweep`, `channel`, `channel_width_m`, `route`, `axis`, `speed_kt`, `loss_pct`, `escorts`, `start_min`, `end_min`.
+**Clés facultatives** : `units`, `alt`, `domains`, `depth_m`, `ratio`, `delay_min`, `after`, `after_on`, `after_delay_min`, `take_units`, `cancel_with`, `coord`, `objective`, `on_objective`, `flight_size`, `min_launch`, `tot_min`, `auto_loadout`, `continuous`, `refuel`, `relief_pool`, `loadout`, `waypoints`, `repeat`, `spacing_m`, `sweep`, `channel`, `channel_width_m`, `route`, `axis`, `speed_kt`, `loss_pct`, `escorts`, `escort_jam`, `start_min`, `end_min`.
 **Défauts** : `alt = 6000` ; `domains` surface et terre pour une frappe ; aucun délai ; liens, planification et logistique : ceux du camp ou aucun.
 **Contrôles** : type connu, zone et clés propres au type présentes, unités et missions citées existantes et du même camp, valeurs positives (6.9).
 **Voir aussi** : 2.8 (onglet Missions), volume 2 (2.3, 2.4, 2.6, 3.6, 4.2), volume 3 (8.6).
@@ -65,7 +65,7 @@ Notez que l'altitude d'une mission s'écrit `alt`, et non `alt_m` comme pour une
 | `patrouille-aerienne`, `cap` | patrouille aérienne | obligatoire | `alt` |
 | `balayage`, `sweep` | balayage | obligatoire | `alt` |
 | `frappe`, `strike` | frappe | obligatoire | `alt`, `domains` |
-| `escorte`, `escort` | escorte d'une autre mission | aucune | `lead` (obligatoire) |
+| `escorte`, `escort` | escorte d'une autre mission | aucune | `lead` (obligatoire) ; `escort_jam` (alias `brouillage`) : brouillage d'accompagnement, volume 2, 2.4.6 |
 | `suppression`, `sead` | suppression des défenses | obligatoire | `alt` |
 | `guet-aerien`, `guet-aérien`, `aew` | guet aérien (hippodrome de l'avion de guet) | obligatoire | `alt` |
 | `ravitailleur`, `ravitaillement-en-vol`, `tanker`, `aar` | ravitaillement en vol (hippodrome du ravitailleur) | obligatoire | `alt` |
@@ -571,6 +571,7 @@ Tous les messages de mission commencent par `mission` suivi du nom de la mission
 | `mission …: start needed`, `mission …: destination needed` | convoi sans point de rassemblement ou sans destination |
 | `mission …: speed_kt … (1 to 40)`, `mission …: loss_pct … (0 to 100)`, `mission …: route point … outside the globe` | convoi : vitesse, seuil ou point d'itinéraire hors limites |
 | `mission …: escort "…" is not a unit of the mission` | escorteur absent de `units` |
+| `mission …: escort_jam is for escort missions` | clé `escort_jam` (ou `brouillage`) sur une mission qui n'est pas une escorte |
 | `mission …: keys of another kind of mission (…)` | clé propre à un autre type de mission navale |
 | `mission …: air keys and waypoints are not for a naval mission` | logistique aérienne ou points de route sur une mission navale |
 | `mission …: line needs 2 points [lat, lon] (… given)` | couverture sans ligne, ou ligne qui n'a pas exactement deux points |

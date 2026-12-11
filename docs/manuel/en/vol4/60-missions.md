@@ -19,7 +19,7 @@ Three rules matter to the designer:
 :::fiche [[mission]]
 **Role**: creates a mission for a side and assigns units to it.
 **Required keys**: `side`, `name`, `kind`; depending on the type: `zone` (or `axis`), `lead`, `fallback`, `from`, `to`, `load`, `count`, `start`, `destination`, `line`, `supported`.
-**Optional keys**: `units`, `alt`, `domains`, `depth_m`, `ratio`, `delay_min`, `after`, `after_on`, `after_delay_min`, `take_units`, `cancel_with`, `coord`, `objective`, `on_objective`, `flight_size`, `min_launch`, `tot_min`, `auto_loadout`, `continuous`, `refuel`, `relief_pool`, `loadout`, `waypoints`, `repeat`, `spacing_m`, `sweep`, `channel`, `channel_width_m`, `route`, `axis`, `speed_kt`, `loss_pct`, `escorts`, `start_min`, `end_min`.
+**Optional keys**: `units`, `alt`, `domains`, `depth_m`, `ratio`, `delay_min`, `after`, `after_on`, `after_delay_min`, `take_units`, `cancel_with`, `coord`, `objective`, `on_objective`, `flight_size`, `min_launch`, `tot_min`, `auto_loadout`, `continuous`, `refuel`, `relief_pool`, `loadout`, `waypoints`, `repeat`, `spacing_m`, `sweep`, `channel`, `channel_width_m`, `route`, `axis`, `speed_kt`, `loss_pct`, `escorts`, `escort_jam`, `start_min`, `end_min`.
 **Defaults**: `alt = 6000`; `domains` surface and land for a strike; no delay; links, planning and logistics: those of the side, or none.
 **Checks**: known type, zone and type-specific keys present, named units and missions existing and of the same side, positive values (6.9).
 **See also**: 2.8 (Missions tab), volume 2 (2.3, 2.4, 2.6, 3.6, 4.2), volume 3 (8.6).
@@ -65,7 +65,7 @@ Note that the altitude of a mission is written `alt`, not `alt_m` as for a unit 
 | `patrouille-aerienne`, `cap` | combat air patrol | required | `alt` |
 | `balayage`, `sweep` | sweep | required | `alt` |
 | `frappe`, `strike` | strike | required | `alt`, `domains` |
-| `escorte`, `escort` | escort of another mission | none | `lead` (required) |
+| `escorte`, `escort` | escort of another mission | none | `lead` (required); `escort_jam` (alias `brouillage`): escort jamming, volume 2, 2.4.6 |
 | `suppression`, `sead` | suppression of enemy air defences | required | `alt` |
 | `guet-aerien`, `guet-aérien`, `aew` | airborne early warning (racetrack of the early warning aircraft) | required | `alt` |
 | `ravitailleur`, `ravitaillement-en-vol`, `tanker`, `aar` | air-to-air refuelling (racetrack of the tanker) | required | `alt` |
@@ -571,6 +571,7 @@ All mission messages begin with `mission` followed by the name of the mission.
 | `mission …: start needed`, `mission …: destination needed` | convoy without a gathering point or a destination |
 | `mission …: speed_kt … (1 to 40)`, `mission …: loss_pct … (0 to 100)`, `mission …: route point … outside the globe` | convoy: speed, threshold or itinerary point out of bounds |
 | `mission …: escort "…" is not a unit of the mission` | escort missing from `units` |
+| `mission …: escort_jam is for escort missions` | `escort_jam` (or `brouillage`) set on a mission that is not an escort |
 | `mission …: keys of another kind of mission (…)` | key of another kind of naval mission |
 | `mission …: air keys and waypoints are not for a naval mission` | air logistics or waypoints on a naval mission |
 | `mission …: line needs 2 points [lat, lon] (… given)` | screen without a line, or a line without exactly two points |
