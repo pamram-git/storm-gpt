@@ -16,7 +16,7 @@
 //!   storm-tools dbs-report <storm-dbs> [report.md]            coverage report by class P, C, E, I
 //!   storm-tools dbs-compute <storm-dbs>                       derive the class C values with the STORM models (P10.2)
 //!   storm-tools dbs-models                                    list the STORM calculation models
-//!   storm-tools dbs-compile <storm-dbs> <out.bin> [gaps.md]   compile storm-dbs to an engine base (format 22) and list its gaps (P10.3)
+//!   storm-tools dbs-compile <storm-dbs> <out.bin> [gaps.md]   compile storm-dbs to an engine base (current `BASE_FORMAT`) and list its gaps (P10.3)
 //!   storm-tools dbs-orbits <storm-dbs> <AAAA-MM-JJ|latest> <out.tle>  orbit file of the developer from orbits/<date>/ (lot diffusion 2)
 //!   storm-tools dbs-dashboard <storm-dbs> <out.html>          self-contained dashboard of the base (P10.106)
 //!   storm-tools third-party-notices <storm> <out.txt>         licence notices of the shipped third-party components (lot diffusion 3)

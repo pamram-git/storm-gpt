@@ -2,8 +2,8 @@
 //!
 //! `storm-tools dbs-compile <storm-dbs> <out.bin> [gaps.md]` reads every object file, keeps the
 //! class of each value as its source (`Source::Reconstructed`: P public, C computed, E analogy;
-//! class I values are left out), and writes a format 10 base the engine loads like the imported
-//! one. What the engine uses but storm-dbs does not hold yet (engine performance tables, aspect
+//! class I values are left out), and writes a base in the current `BASE_FORMAT` the engine loads like the
+//! imported one. What the engine uses but storm-dbs does not hold yet (engine performance tables, aspect
 //! signatures, mounts and loadouts, armour, damage) is listed in the gap report: those parts stay
 //! empty in the compiled base and the engine falls back on its defaults, flagged as such.
 
@@ -1562,7 +1562,7 @@ pub fn compile(root: &Path) -> Result<(Base, String), String> {
     let mut sea_lines: Vec<String> = Vec::new();
     let mut fits: Vec<(usize, Result<Fitted, String>)> = Vec::new();
     let engines: BTreeMap<String, Table> = read_folder(root, "engines")?.into_iter().map(|t| (format!("dbs:engine:{}", s(&t, "key")), t)).collect();
-    let mut report = String::from("# Compilation de storm-dbs vers le moteur\n\nGénéré par `storm-tools dbs-compile`. Base au format 22 ; chaque valeur garde sa classe (P, C, E) ; les valeurs I sont absentes.\n\n## Ce que le moteur lit et que storm-dbs ne fournit pas encore\n\nCes parties restent vides dans la base compilée ; le moteur applique alors ses valeurs par défaut, signalées comme telles.\n\n");
+    let mut report = format!("# Compilation de storm-dbs vers le moteur\n\nGénéré par `storm-tools dbs-compile`. Base au format {BASE_FORMAT} ; chaque valeur garde sa classe (P, C, E) ; les valeurs I sont absentes.\n\n## Ce que le moteur lit et que storm-dbs ne fournit pas encore\n\nCes parties restent vides dans la base compilée ; le moteur applique alors ses valeurs par défaut, signalées comme telles.\n\n");
     for (folder, ns, domain) in FOLDERS {
         for t in read_folder(root, folder)? {
             let mut p = platform(ns, domain, &t);

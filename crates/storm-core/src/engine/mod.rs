@@ -2378,7 +2378,11 @@ impl Engine {
                 .chain({ let n = self.world.resource::<navalops::NavalOps>(); if n.quiet() && n.cargo.is_empty() { Vec::new() } else { bincode::serialize(n).expect("naval serialise") } }.chunks(8))
                 // Resupply (lot P10.98): manifests, cargo and shipments, only when something moves.
                 .chain({ let l = self.world.resource::<logistics::Logistics>(); if l.quiet() { Vec::new() }
-                         else { bincode::serialize(&(&l.manifests, &l.freight, &l.journal)).expect("logistics serialise") } }.chunks(8)) {
+                         else {
+                             let mut b = bincode::serialize(&(&l.manifests, &l.freight, &l.journal)).expect("logistics serialise");
+                             // Registry 26.51: the fuel of the shipments (not in the serialised journal), only when a line carries some.
+                             if l.journal.iter().any(|s| s.fuel_kg > 0) { b.extend(bincode::serialize(&logistics::ShipmentFuel::of(l)).expect("fuel serialise")); }
+                             b } }.chunks(8)) {
                 let mut w = [0u8; 8];
                 w[..b.len()].copy_from_slice(b);
                 f.add(u64::from_le_bytes(w));
