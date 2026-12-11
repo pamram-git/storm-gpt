@@ -116,3 +116,29 @@ fn a_format_54_save_is_read_without_covered_objects() {
     // The association fills the sets again.
     assert!(r.picture(0).confirmed().all(|t| !t.covered.is_empty()));
 }
+
+/// Registry 26.51: the fuel of the logistics journal is saved (format 56); a format 55 save keeps
+/// the old sum in `rounds` and reads with no fuel.
+#[test]
+fn the_fuel_of_the_shipments_is_saved_and_a_format_55_save_is_read_without_it() {
+    use super::logistics::{Logistics, Shipment, ShipmentKind};
+    let mut e = column_world(1);
+    e.world.resource_mut::<Logistics>().journal.push(Shipment { tick: Tick(5), unit: UnitId(1), base: "A".into(), rounds: 30, fuel_kg: 5000, what: ShipmentKind::Loaded });
+    e.world.resource_mut::<Logistics>().journal.push(Shipment { tick: Tick(9), unit: UnitId(1), base: "B".into(), rounds: 7, fuel_kg: 0, what: ShipmentKind::Delivered });
+    let s = e.snapshot();
+    assert_eq!(super::save::SAVE_FORMAT, 56);
+    let back = Snapshot::from_bytes(&s.to_bytes()).unwrap();
+    assert_eq!(back.logistics.journal, e.world.resource::<Logistics>().journal);
+    assert_eq!(back.logistics.journal[0].fuel_kg, 5000);
+    // Format 55: no trailing fuel column; the journal line keeps `rounds` and gets no fuel.
+    let mut raw = bincode::serialize(&s).unwrap();
+    raw.truncate(raw.len() - tail_len(&s, "shipment_fuel"));
+    let mut bytes = b"STORMSAV".to_vec();
+    bytes.extend_from_slice(&55u32.to_le_bytes());
+    bytes.extend_from_slice(&0u64.to_le_bytes());
+    bytes.extend_from_slice(&lz4_flex::compress_prepend_size(&raw));
+    let old = Snapshot::from_bytes(&bytes).unwrap();
+    assert_eq!(old.logistics.journal.len(), 2);
+    assert_eq!((old.logistics.journal[0].rounds, old.logistics.journal[0].fuel_kg), (30, 0));
+    assert!(Engine::from_snapshot(&old).is_ok());
+}

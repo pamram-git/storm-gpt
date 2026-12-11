@@ -123,3 +123,23 @@ fn the_cargo_is_lost_with_the_aircraft() {
     assert!(j.iter().any(|s| s.what == ShipmentKind::Lost && s.rounds == 30), "{j:?}");
     assert_eq!((gbu38(&e, "Rear"), gbu38(&e, "Front")), (10, 2), "the 30 rounds are gone");
 }
+
+/// Registry 26.51: a load that mixes munitions and fuel is logged with two totals, rounds and kg.
+#[test]
+fn a_mixed_load_is_logged_with_munitions_and_fuel_apart() {
+    use storm_core::engine::{damage::FUEL_ITEM, Command};
+    let s = scenario("c-130j", "", "").replace("elevation_m = 50", "elevation_m = 50\nfuel_kg = 20000");
+    let mut e = storm_scenario::file::load(&s, &base()).expect("scenario").engine;
+    let w = *e.airbases().stocks.iter().find(|s| s.name == "Rear").unwrap().items.keys().find(|w| **w != FUEL_ITEM).unwrap();
+    let cargo = e.units().iter().filter(|u| matches!(u.motion, storm_core::engine::Motion::Air(_))).map(|u| u.id).min().expect("aircraft");
+    let side = e.unit(cargo).unwrap().side;
+    let id = e.define_resupply(side, "MIX", "Rear", "Front", vec![(w, 30), (FUEL_ITEM, 5000)], false).expect("mission");
+    e.submit(Command::AssignMission { unit: cargo, mission: id });
+    e.run_until(Tick(100 * 3600 * 4));
+    let j = &e.logistics().journal;
+    assert!(j.iter().any(|s| s.what == ShipmentKind::Loaded && s.rounds == 30 && s.fuel_kg == 5000), "{j:?}");
+    assert!(j.iter().any(|s| s.what == ShipmentKind::Delivered && s.rounds == 30 && s.fuel_kg == 5000 && s.base == "Front"), "{j:?}");
+    // The fuel survives a save and a reload.
+    let back = storm_core::engine::save::Snapshot::from_bytes(&e.snapshot().to_bytes()).expect("reload");
+    assert_eq!(back.logistics.journal, e.logistics().journal);
+}

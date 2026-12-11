@@ -246,7 +246,14 @@ pub fn lines(e: &Engine, names: &BTreeMap<u32, String>, platform_name: &dyn Fn(u
         if !mine(sh.unit) { continue; }
         use storm_core::engine::logistics::ShipmentKind as K;
         let (kind, key) = match sh.what { K::Loaded => ("logistique", "log.cargo_loaded"), K::Delivered => ("logistique", "log.cargo_delivered"), K::Lost => ("perte", "log.cargo_lost") };
-        out.push(Line { unit: Some(sh.unit.0), tick: sh.tick.0, text: t(key, &[&unit_name(sh.unit), &sh.rounds.to_string(), &sh.base]), own: true, kind });
+        // Registry 26.51: munitions (rounds) and fuel (kg) are shown apart; the suffix says which the load holds.
+        let (name, rounds, fuel) = (unit_name(sh.unit), sh.rounds.to_string(), sh.fuel_kg.to_string());
+        let text = match (sh.rounds > 0, sh.fuel_kg > 0) {
+            (true, true) => t(&format!("{key}_mixed"), &[&name, &rounds, &sh.base, &fuel]),
+            (false, true) => t(&format!("{key}_fuel"), &[&name, &fuel, &sh.base]),
+            _ => t(key, &[&name, &rounds, &sh.base]),
+        };
+        out.push(Line { unit: Some(sh.unit.0), tick: sh.tick.0, text, own: true, kind });
     }
     // Registry 27.7a: operator links of the viewer's drones (lost, return, resumed).
     {

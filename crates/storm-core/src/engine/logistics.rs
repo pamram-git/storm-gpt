@@ -47,9 +47,40 @@ pub struct Logistics {
     pub journal: Vec<Shipment>,
 }
 
-/// One line of the logistics log.
+/// One line of the logistics log (registry 26.51: munitions and fuel are counted apart).
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-pub struct Shipment { pub tick: Tick, pub unit: UnitId, pub base: String, pub rounds: u32, pub what: ShipmentKind }
+pub struct Shipment {
+    pub tick: Tick, pub unit: UnitId, pub base: String,
+    /// Munitions (number of rounds) of the load. Before format 56 this field also added the
+    /// kilograms of fuel of a mixed load; a line read from such a save keeps that sum here
+    /// (nothing says how to split it, the munitions get it) and `fuel_kg` is 0.
+    pub rounds: u32,
+    /// Fuel of the load (kg, SI). Not part of the image of `Logistics` (which keeps the layout of
+    /// formats 19 to 55): saved in the trailing `ShipmentFuel` of the snapshot (format 56).
+    #[serde(skip)]
+    pub fuel_kg: u32,
+    pub what: ShipmentKind,
+}
+
+/// Fuel of each line of the journal, in journal order (format 56, registry 26.51): the trailing
+/// part of the snapshot that carries `Shipment::fuel_kg`. Read as empty for formats 38 to 55.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct ShipmentFuel(pub Vec<u32>);
+
+impl ShipmentFuel {
+    /// The fuel column of a journal; empty when no line carries fuel (the usual save).
+    pub fn of(l: &Logistics) -> Self { if l.journal.iter().any(|s| s.fuel_kg > 0) { Self(l.journal.iter().map(|s| s.fuel_kg).collect()) } else { Self::default() } }
+    /// Put the fuel back into the journal (nothing to do when the column is empty).
+    pub fn apply(&self, l: &mut Logistics) {
+        if self.0.len() == l.journal.len() { for (s, k) in l.journal.iter_mut().zip(&self.0) { s.fuel_kg = *k; } }
+    }
+}
+
+/// Munitions (rounds) and fuel (kg) of a load, apart.
+fn split(cargo: &BTreeMap<u32, u32>) -> (u32, u32) {
+    let fuel = cargo.get(&super::damage::FUEL_ITEM).copied().unwrap_or(0);
+    (cargo.iter().filter(|(w, _)| **w != super::damage::FUEL_ITEM).map(|(_, n)| *n).sum(), fuel)
+}
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum ShipmentKind { Loaded, Delivered, Lost }
@@ -119,18 +150,18 @@ impl Engine {
                 *aboard.entry(w).or_insert(0) += k;
             }
         }
-        let n: u32 = aboard.values().sum();
+        let (n, fuel) = split(&aboard);
         let base = self.base_name(at);
         let mut l = self.world.resource_mut::<Logistics>();
         if n > 0 { l.freight.insert(unit, aboard); }
-        l.journal.push(Shipment { tick: t, unit, base, rounds: n, what: ShipmentKind::Loaded });
+        l.journal.push(Shipment { tick: t, unit, base, rounds: n, fuel_kg: fuel, what: ShipmentKind::Loaded });
     }
 
     /// Put the aircraft's cargo into the stock at `at` (a base without a stock gets one).
     fn unload(&mut self, unit: UnitId, at: (f64, f64), t: Tick) {
         let Some(cargo) = self.world.resource_mut::<Logistics>().freight.remove(&unit) else { return };
         let base = self.base_name(at);
-        let n: u32 = cargo.values().sum();
+        let (n, fuel) = split(&cargo);
         {
             let mut ab = self.world.resource_mut::<Airbases>();
             let i = match ab.stocks.iter().position(|s| near((s.lat, s.lon), at)) {
@@ -139,7 +170,7 @@ impl Engine {
             };
             for (w, k) in cargo { *ab.stocks[i].items.entry(w).or_insert(0) += k; }
         }
-        self.world.resource_mut::<Logistics>().journal.push(Shipment { tick: t, unit, base, rounds: n, what: ShipmentKind::Delivered });
+        self.world.resource_mut::<Logistics>().journal.push(Shipment { tick: t, unit, base, rounds: n, fuel_kg: fuel, what: ShipmentKind::Delivered });
     }
 
     fn set_home(&mut self, unit: UnitId, p: (f64, f64)) {
@@ -180,8 +211,8 @@ impl Engine {
     pub(crate) fn freight_losses(&mut self, t: Tick) {
         let dead: Vec<UnitId> = self.logistics().freight.keys().copied().filter(|id| self.unit(*id).is_none_or(|u| !u.alive)).collect();
         for id in dead {
-            let n: u32 = self.world.resource_mut::<Logistics>().freight.remove(&id).map(|c| c.values().sum()).unwrap_or(0);
-            self.world.resource_mut::<Logistics>().journal.push(Shipment { tick: t, unit: id, base: String::new(), rounds: n, what: ShipmentKind::Lost });
+            let (n, fuel) = self.world.resource_mut::<Logistics>().freight.remove(&id).map_or((0, 0), |c| split(&c));
+            self.world.resource_mut::<Logistics>().journal.push(Shipment { tick: t, unit: id, base: String::new(), rounds: n, fuel_kg: fuel, what: ShipmentKind::Lost });
         }
     }
 
