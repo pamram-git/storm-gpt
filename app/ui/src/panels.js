@@ -2074,7 +2074,7 @@ function endFields(d, change, nbr, sel) {
  *  planned targets, mine channels, weapon doctrine, air tactics, submarine reflex, geopolitics,
  *  and the whole of space, weather, command and AI for what their fields do not show). The live
  *  check says at once what the engine thinks of it. */
-const ED_SECTIONS = ['battery', 'planned_target', 'mine_channel', 'weapon_doctrine', 'air_tactics', 'sub_reflex', 'geopolitics', 'space', 'weather', 'command', 'ai', 'event'];
+const ED_SECTIONS = ['battery', 'planned_target', 'mine_channel', 'weapon_doctrine', 'air_tactics', 'sub_reflex', 'roe_zone', 'geopolitics', 'space', 'weather', 'command', 'ai', 'event'];
 function EdSections({ d, change }) {
   const [key, setKey] = useState(ED_SECTIONS[0]);
   const [text, setText] = useState('');

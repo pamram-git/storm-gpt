@@ -629,7 +629,7 @@ fn no_nulls(v: serde_json::Value) -> Option<serde_json::Value> {
 
 /// Point 27.48: sections of the scenario the editor has no fields for, edited as TOML text in
 /// the File tab (« Advanced sections »). Each is a top-level key of the scenario file.
-const SECTIONS: [&str; 12] = ["battery", "planned_target", "mine_channel", "weapon_doctrine", "air_tactics", "sub_reflex", "geopolitics", "space", "weather", "command", "ai", "event"];
+const SECTIONS: [&str; 13] = ["battery", "planned_target", "mine_channel", "weapon_doctrine", "air_tactics", "sub_reflex", "roe_zone", "geopolitics", "space", "weather", "command", "ai", "event"];
 
 fn section_text(key: &str, value: serde_json::Value) -> Result<String, String> {
     if !SECTIONS.contains(&key) { return Err(format!("section {key:?}")); }

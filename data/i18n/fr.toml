@@ -2842,6 +2842,7 @@
 "ed.sec_weapon_doctrine" = "Doctrine d'emploi des armes [[weapon_doctrine]]"
 "ed.sec_air_tactics" = "Tactiques aériennes [[air_tactics]]"
 "ed.sec_sub_reflex" = "Réflexe de plongée des sous-marins [[sub_reflex]]"
+"ed.sec_roe_zone" = "Zones d'engagement [[roe_zone]]"
 "ed.sec_geopolitics" = "Géopolitique [geopolitics]"
 "ed.sec_space" = "Espace, complet [space]"
 "ed.sec_weather" = "Météo, complète (étapes comprises) [weather]"
