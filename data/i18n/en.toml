@@ -1010,6 +1010,8 @@
 "mission.radius" = "Radius {0} km"
 "mission.created" = "Mission created"
 "mission.created_assigned" = "Mission created, {0} unit(s) assigned"
+"mission.created_alt" = "Mission created, altitude {0}"
+"mission.created_alt_assigned" = "Mission created, altitude {0}, {1} unit(s) assigned"
 "mission.assigned" = "{0} unit(s) assigned to {1}"
 "mission.leave" = "Leave its mission"
 "mission.none_active" = "No active mission (F11 to create one)"
