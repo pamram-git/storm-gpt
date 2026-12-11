@@ -3643,10 +3643,13 @@ async function missionItems(ids, rows) {
 
 /** A mission centred on a point (20 km), with the selection assigned (radial menu, lot P9.4). */
 async function missionHere(kind, ll, ids) {
+  // Point 27.1: an air mission made here says its altitude (the default of its kind) and sends it explicitly.
+  const alt = { strike: 300, aew: 9000, tanker: 8000, ew_support: 8000, air_patrol: 6000, sweep: 6000, sead: 6000 }[kind] ?? null;
   try {
-    const id = await tauri.core.invoke('sim_mission_new', { seq: ++SIM.seq, kind, lat: ll.lat, lon: ll.lng, radiusKm: 20, alt: null, domains: null, lead: null, fallbackLat: null, fallbackLon: null, lineLat: null, lineLon: null, depthM: null, ratio: null });
+    const id = await tauri.core.invoke('sim_mission_new', { seq: ++SIM.seq, kind, lat: ll.lat, lon: ll.lng, radiusKm: 20, alt, domains: null, lead: null, fallbackLat: null, fallbackLon: null, lineLat: null, lineLon: null, depthM: null, ratio: null });
     if (ids.length) setTimeout(() => { const seq = ++SIM.seq; for (const unit of ids) tauri.core.invoke('sim_order', { seq, unit, kind: 'assign', mission: id }).catch(() => {}); }, 300);
-    notice(ids.length ? t('mission.created_assigned', ids.length) : t('mission.created'));
+    notice(alt == null ? (ids.length ? t('mission.created_assigned', ids.length) : t('mission.created'))
+      : ids.length ? t('mission.created_alt_assigned', fmtAlt(alt), ids.length) : t('mission.created_alt', fmtAlt(alt)));
     refreshPlans();
   } catch (err) { report('mission', err); }
 }

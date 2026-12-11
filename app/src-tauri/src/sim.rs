@@ -3568,6 +3568,19 @@ fn ev_tick(x: &storm_core::engine::weapons::Event) -> u64 {
 /// same one (the engine's next free number only moves once an order is applied).
 static LAST_MISSION: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
 
+/// Altitude (m) a new air mission flies (point 27.1): the one asked for, clamped to 30..20 000 m,
+/// else the default of its kind (strike 300 m, AEW 9 000 m, tanker and electronic support 8 000 m,
+/// 6 000 m for the others). The Missions window and the radial menu always send it.
+pub(crate) fn mission_alt(kind: &str, asked: Option<f64>) -> Option<f64> {
+    let default = match kind {
+        "strike" => 300.0,
+        "aew" => 9000.0,
+        "tanker" | "ew_support" => 8000.0,
+        _ => 6000.0,
+    };
+    Some(asked.filter(|a| a.is_finite()).unwrap_or(default).clamp(30.0, 20_000.0))
+}
+
 /// New mission of the player's side over a circular zone (degrees, km). `kind`: air_patrol,
 /// sweep, strike, sead, aew, tanker, ew_support, sea_patrol, asw_patrol, ground_attack,
 /// ground_defend, recon, escort, ground_delay, mine_lay, mine_hunt, mine_sweep, convoy, screen, support; `alt` (m)
@@ -3588,19 +3601,21 @@ pub fn sim_mission_new(sim: tauri::State<'_, Sim>, seq: u32, kind: String, lat: 
     use storm_core::engine::sense::{LAND, SURFACE};
     use std::sync::atomic::Ordering;
     let zone = Zone { lat: lat * DEG, lon: lon * DEG, radius: (radius_km.clamp(1.0, 500.0)) * 1000.0 };
-    let a = alt.unwrap_or(6000.0).clamp(30.0, 20_000.0);
+    // Point 27.1: the altitude the screen shows is the one flown; the default is only for a caller that sends none.
+    let alt = mission_alt(&kind, alt);
+    let a = alt.unwrap_or(6000.0);
     let k = match kind.as_str() {
         "air_patrol" => K::AirPatrol { zone, alt: a },
         "sweep" => K::Sweep { zone, alt: a },
         "strike" => {
             let d = domains.unwrap_or_default();
             let bits = d.iter().fold(0u8, |b, x| b | match x.as_str() { "surface" => SURFACE, "land" => LAND, _ => 0 });
-            K::Strike { zone, domains: if bits == 0 { SURFACE | LAND } else { bits }, alt: alt.unwrap_or(300.0).clamp(30.0, 20_000.0) }
+            K::Strike { zone, domains: if bits == 0 { SURFACE | LAND } else { bits }, alt: a }
         }
         "sead" => K::Sead { zone, alt: a },
         // Point 26.12: airborne early warning and air-to-air refuelling racetracks.
-        "aew" => K::Aew { zone, alt: alt.unwrap_or(9000.0).clamp(30.0, 20_000.0) },
-        "tanker" => K::Tanker { zone, alt: alt.unwrap_or(8000.0).clamp(30.0, 20_000.0) },
+        "aew" => K::Aew { zone, alt: a },
+        "tanker" => K::Tanker { zone, alt: a },
         // Lot V0d: electronic support over the zone or along a drawn axis.
         "ew_support" => {
             let axis = match axis.as_deref() {
@@ -3618,7 +3633,7 @@ pub fn sim_mission_new(sim: tauri::State<'_, Sim>, seq: u32, kind: String, lat: 
             let (start, stop) = (at(start_in_min), at(end_in_min));
             if let (Some(a), Some(b)) = (start, stop) && b <= a { return Err("the end comes before the jammers go on".into()); }
             let speed = speed_kt.filter(|v| v.is_finite() && *v > 0.0).map_or(0.0, |v| (v * 1852.0 / 3600.0).clamp(30.0, 400.0));
-            K::EwSupport { zone, alt: alt.unwrap_or(8000.0).clamp(30.0, 20_000.0), speed, axis, start, stop }
+            K::EwSupport { zone, alt: a, speed, axis, start, stop }
         }
         "sea_patrol" => K::SeaPatrol { zone, asw: false },
         "asw_patrol" => K::SeaPatrol { zone, asw: true },
@@ -4845,6 +4860,21 @@ mod tests {
 #[cfg(test)]
 mod strike_tests {
     use super::*;
+
+    /// Point 27.1: a strike asked at 6 000 m is created at 6 000 m (it used to be shown as 6 000 m
+    /// and flown at 300 m); the default only applies when no altitude is sent.
+    #[test]
+    fn mission_altitude_is_the_one_asked() {
+        assert_eq!(mission_alt("strike", Some(6000.0)), Some(6000.0));
+        assert_eq!(mission_alt("strike", Some(150.0)), Some(150.0));
+        assert_eq!(mission_alt("strike", None), Some(300.0));
+        assert_eq!(mission_alt("strike", Some(f64::NAN)), Some(300.0));
+        assert_eq!(mission_alt("strike", Some(50_000.0)), Some(20_000.0));
+        assert_eq!(mission_alt("sead", Some(3000.0)), Some(3000.0));
+        assert_eq!(mission_alt("air_patrol", None), Some(6000.0));
+        assert_eq!(mission_alt("aew", None), Some(9000.0));
+        assert_eq!(mission_alt("tanker", None), Some(8000.0));
+    }
 
     /// Series 1: a ship's Tomahawk and an aircraft of one coordination group with a chosen time on
     /// target: the Missions window sees the group's time and the launcher, the journal tells the
