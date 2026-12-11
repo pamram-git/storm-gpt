@@ -40,6 +40,9 @@ pub struct Ocean {
     pub first_year: u32,
     index: Vec<(u64, u32)>,
     cache: RwLock<Blocks>,
+    /// FNV-1a hash of the file, computed once at opening: `identity` is called for every ship at
+    /// every step (sea-floor limit), and hashing the whole file each time cost a factor of 30.
+    id: u64,
 }
 
 fn rd<const N: usize>(b: &[u8], o: &mut usize) -> Result<[u8; N], String> {
@@ -68,7 +71,8 @@ impl Ocean {
             let off = u64::from_le_bytes(rd::<8>(&bytes, &mut o)?);
             index.push((off, u(&mut o)?));
         }
-        Ok(Ocean { bytes, months, nlat, nlon, nlev, lat0, dlat, lon0, dlon, depths, years, first_year, index, cache: RwLock::new(BTreeMap::new()) })
+        let id = storm_core::acoustic::fnv1a(&bytes);
+        Ok(Ocean { id, bytes, months, nlat, nlon, nlev, lat0, dlat, lon0, dlon, depths, years, first_year, index, cache: RwLock::new(BTreeMap::new()) })
     }
 
     /// Depths of the levels (m, positive downwards).
@@ -135,16 +139,27 @@ impl storm_core::acoustic::OceanEnv for Ocean {
     fn profile(&self, lat: f64, lon: f64, month: u32) -> Vec<(f64, f64)> {
         Ocean::profile(self, Field::SoundSpeed, month, lat / storm_core::math::DEG, lon / storm_core::math::DEG)
     }
-    fn identity(&self) -> u64 { storm_core::acoustic::fnv1a(&self.bytes) }
+    fn identity(&self) -> u64 { self.id }
 }
 
 /// The ocean climatologies of a data folder (`ocean/*-sound.stoc`, by file name): a point is
 /// answered by the first sea whose grid covers it and has water there.
 pub struct Oceans {
     seas: Vec<(String, Ocean)>,
+    /// Identity of the set, computed once at opening (see `Ocean::id`).
+    id: u64,
 }
 
 impl Oceans {
+    /// One sea: the identity of its file (so its precomputed tables stay valid); several: a hash
+    /// of their identities in file order.
+    fn identity_of(seas: &[(String, Ocean)]) -> u64 {
+        use storm_core::acoustic::OceanEnv;
+        if let [(_, o)] = seas { return o.identity(); }
+        let ids: Vec<u8> = seas.iter().flat_map(|(_, o)| o.identity().to_le_bytes()).collect();
+        storm_core::acoustic::fnv1a(&ids)
+    }
+
     /// Opens every `<dir>/ocean/*-sound.stoc`; an error if there is none or one fails to open.
     pub fn open_dir(dir: impl AsRef<Path>) -> Result<Oceans, String> {
         let mut paths = Self::files(dir, "stoc");
@@ -155,7 +170,8 @@ impl Oceans {
             let name = p.file_name().and_then(|n| n.to_str()).unwrap_or("").trim_end_matches("-sound.stoc").to_string();
             seas.push((name, Ocean::open(&p)?));
         }
-        Ok(Oceans { seas })
+        let id = Self::identity_of(&seas);
+        Ok(Oceans { seas, id })
     }
 
     /// `<dir>/ocean/*-sound.<ext>`, unsorted.
@@ -194,11 +210,7 @@ impl storm_core::acoustic::OceanEnv for Oceans {
     }
     /// One sea: the identity of its file (so its precomputed tables stay valid); several: a hash
     /// of their identities in file order.
-    fn identity(&self) -> u64 {
-        if let [(_, o)] = self.seas.as_slice() { return o.identity(); }
-        let ids: Vec<u8> = self.seas.iter().flat_map(|(_, o)| o.identity().to_le_bytes()).collect();
-        storm_core::acoustic::fnv1a(&ids)
-    }
+    fn identity(&self) -> u64 { self.id }
 }
 
 /// Lot V0e: the ocean climatologies of a data folder with their precomputed sonar tables, read
