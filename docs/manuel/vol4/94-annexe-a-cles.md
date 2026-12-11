@@ -1,6 +1,6 @@
 # Annexe A. Référence alphabétique des clés
 
-Cette annexe liste toutes les clés que le chargeur accepte dans un fichier de scénario : 321 clés, réparties en 46 tables et sous-tables. Une clé absente de cette liste est refusée au chargement (4.3.1).
+Cette annexe liste toutes les clés que le chargeur accepte dans un fichier de scénario : 345 lignes, une par clé et par table, alias compris, réparties en tables et sous-tables. Une clé absente de cette liste est refusée au chargement (4.3.1).
 
 ## A.1 Comment lire cette annexe
 
@@ -52,7 +52,7 @@ Les clés sont rangées par ordre alphabétique ; une même clé qui existe dans
 | `after_on` | `[[mission]]` | chaîne | — | `done` | condition : `done`, `failed`, `ended` | 6.2 |
 | `ahead_km` | `[[weather.front]]` | nombre | km → m | selon le type | bande devant la ligne | 11.1.3 |
 | `alt` | `[[mission]]` | nombre | m | 6 000 | altitude des missions aériennes (aussi `alt_m`, pas les deux) | 6.2 |
-| `alt_m` | `[[mission]]` | nombre | m | 6 000 | altitude des missions aériennes (forme préférée de `alt`) | 6.2 |
+| `alt_m` | `[[mission]]` | nombre | m | 6 000 | altitude des missions aériennes : alias de `alt`, qu'on écrit de préférence `alt` | 6.2 |
 | `alt_m` | `[[formation]]` | nombre | m | 6 000 | escadron en vol : altitude | 5.3 |
 | `alt_m` | `[[mission.waypoints]]` | nombre | m | altitude de la mission | altitude de la branche | 6.4 |
 | `alt_m` | `[[unit]]` | nombre | m | 6 000 | altitude de vol | 5.2 |
@@ -138,6 +138,7 @@ Les clés sont rangées par ordre alphabétique ; une même clé qui existe dans
 | `domains` | `[event.trigger]`, `[[event.condition]]` | liste | — | tous les milieux | `side_losses`, `zone_entered` : milieux comptés | 9.5.1 |
 | `domains` | `[[mission]]` | liste | — | surface et terre | frappe : milieux visés | 6.2 |
 | `domains` | `[[objective]]` | liste | — | tous les milieux | « interdire » : milieux | 10.2 |
+| `domains` | `[[ai]]` | liste de noms | — | tous | domaines confiés à l'IA : `air`, `mer`, `terre` | 8.1 |
 | `drift_kt` | `[[weather.front]]` | nombre | kt → m/s | — | vitesse de déplacement (avec `drift_to`) | 11.1.3 |
 | `drift_kt` | `[[weather.zone]]` | nombre | kt → m/s | — | vitesse de déplacement (avec `drift_to`) | 11.1.2 |
 | `drift_to` | `[[weather.front]]` | nombre | ° → rad | — | direction de déplacement (avec `drift_kt`) | 11.1.3 |
@@ -174,6 +175,7 @@ Les clés sont rangées par ordre alphabétique ; une même clé qui existe dans
 | `fr` | `[event.message]` | chaîne | — | texte `en` | message en français | 9.5 |
 | `from` | `[[mission]]` | chaîne | — | — | ravitaillement : base de départ | 6.2 |
 | `front` | `[weather]` | tableau | — | — | fronts météo (11.1.3) | 11.1.1 |
+| `fuel_kg` | `[[base]]` | nombre | kg | aucun | stock de carburant de la base ; sans lui, chargements par défaut si la base a un stock de munitions, ravitaillement gratuit sinon | 5.5 |
 
 ### G
 
@@ -283,6 +285,7 @@ Les clés sont rangées par ordre alphabétique ; une même clé qui existe dans
 | `name` | `[[weather.zone]]` | chaîne | — | obligatoire | nom | 11.1.2 |
 | `nation` | `[[formation]]` | chaîne | code ISO | — | nation (choix par nom, véhicules) | 5.3 |
 | `nation` | `[[unit]]` | chaîne | code ISO | 5.1 | nation de l'unité | 5.2 |
+| `nations` | `[[ai]]` | liste de noms | — | toutes | nations alliées commandées par l'IA, par exemple `GB` | 8.1 |
 | `notch` | `[[air_tactics]]` | booléen | — | `true` | mise en faisceau | 7.2 |
 
 ### O
@@ -411,6 +414,7 @@ Les clés sont rangées par ordre alphabétique ; une même clé qui existe dans
 | `stock` | `[[base]]` | liste de `{ weapon, count }` | — | aucun | munitions en stock | 5.5 |
 | `stock` | `[[unit]]` | liste de `{ weapon, count }` | — | — | magasin d'un porte-avions | 5.2 |
 | `stores` | `[[unit]]` | liste de `{ weapon, count }` | — | dotation de la base | emports choisis | 5.2 |
+| `supply` | `[[unit]]` | liste de `{ weapon, count }` | — | aucun | munitions d'un navire ravitailleur, remises en mer aux navires lanceurs des mêmes armes | 5.2 |
 | `supported` | `[[mission]]` | chaîne | — | obligatoire (soutien) | soutien : mission soutenue (écrite avant, même camp) | 6.2 |
 | `sweep` | `[[mission]]` | booléen | — | `false` | déminage : dragage au lieu de la chasse | 6.6.2 |
 
@@ -422,6 +426,7 @@ Les clés sont rangées par ordre alphabétique ; une même clé qui existe dans
 | `temperature_c` | `[weather]` | nombre | °C | 15 | température de l'air | 11.1.1 |
 | `temperature_c` | `[[weather.front.step]]` | nombre | °C | étape précédente | température de l'air | 11.1.4 |
 | `temperature_c` | `[[weather.zone.step]]` | nombre | °C | étape précédente | température de l'air | 11.1.4 |
+| `template` | `[scenario]` | booléen | — | `false` | modèle de scénario de l'éditeur (dossier `modeles`) : point de départ, non listé parmi les scénarios à jouer | 4.4 |
 | `territory` | `[[geopolitics.side]]` | liste de polygones de [lat, lon] | ° → rad | — | zones ajoutées au territoire (forme préférée de `polygon`) | 11.4.2 |
 | `to` | `[[mission]]` | chaîne | — | — | ravitaillement : base d'arrivée | 6.2 |
 | `tot_min` | `[[coord_group]]` | nombre | min → s | obligatoire | heure sur l'objectif | 6.7.2 |

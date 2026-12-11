@@ -1,6 +1,6 @@
 # Appendix A. Alphabetical reference of keys
 
-This appendix lists every key that the loader accepts in a scenario file: 321 keys, spread across 46 tables and sub-tables. A key missing from this list is rejected on loading (4.3.1).
+This appendix lists every key that the loader accepts in a scenario file: 345 lines, one per key and table, aliases included, spread across the tables and sub-tables. A key missing from this list is rejected on loading (4.3.1).
 
 ## A.1 How to read this appendix
 
@@ -52,7 +52,7 @@ The keys are in alphabetical order; a key that exists in several tables (`name`,
 | `after_on` | `[[mission]]` | string | — | `done` | condition: `done`, `failed`, `ended` | 6.2 |
 | `ahead_km` | `[[weather.front]]` | number | km → m | depends on type | band ahead of the line | 11.1.3 |
 | `alt` | `[[mission]]` | number | m | 6,000 | altitude of air missions (also `alt_m`, not both) | 6.2 |
-| `alt_m` | `[[mission]]` | number | m | 6,000 | altitude of air missions (preferred form of `alt`) | 6.2 |
+| `alt_m` | `[[mission]]` | number | m | 6,000 | altitude of air missions: alias of `alt`, which is the form to write | 6.2 |
 | `alt_m` | `[[formation]]` | number | m | 6,000 | squadron in flight: altitude | 5.3 |
 | `alt_m` | `[[mission.waypoints]]` | number | m | mission altitude | altitude of the leg | 6.4 |
 | `alt_m` | `[[unit]]` | number | m | 6,000 | flight altitude | 5.2 |
@@ -138,6 +138,7 @@ The keys are in alphabetical order; a key that exists in several tables (`name`,
 | `domains` | `[event.trigger]`, `[[event.condition]]` | list | — | every domain | `side_losses`, `zone_entered`: domains counted | 9.5.1 |
 | `domains` | `[[mission]]` | list | — | surface and land | strike: targeted domains | 6.2 |
 | `domains` | `[[objective]]` | list | — | every domain | “deny”: domains | 10.2 |
+| `domains` | `[[ai]]` | list of names | — | all | components entrusted to the AI: `air`, `sea`, `land` | 8.1 |
 | `drift_kt` | `[[weather.front]]` | number | kt → m/s | — | speed of movement (with `drift_to`) | 11.1.3 |
 | `drift_kt` | `[[weather.zone]]` | number | kt → m/s | — | speed of movement (with `drift_to`) | 11.1.2 |
 | `drift_to` | `[[weather.front]]` | number | ° → rad | — | direction of movement (with `drift_kt`) | 11.1.3 |
@@ -174,6 +175,7 @@ The keys are in alphabetical order; a key that exists in several tables (`name`,
 | `fr` | `[event.message]` | string | — | `en` text | message in French | 9.5 |
 | `from` | `[[mission]]` | string | — | — | resupply: departure base | 6.2 |
 | `front` | `[weather]` | array | — | — | weather fronts (11.1.3) | 11.1.1 |
+| `fuel_kg` | `[[base]]` | number | kg | none | fuel stock of the base; without it, default loads if the base has a munition stock, free refuelling otherwise | 5.5 |
 
 ### G
 
@@ -283,6 +285,7 @@ The keys are in alphabetical order; a key that exists in several tables (`name`,
 | `name` | `[[weather.zone]]` | string | — | required | name | 11.1.2 |
 | `nation` | `[[formation]]` | string | ISO code | — | nation (choice by name, vehicles) | 5.3 |
 | `nation` | `[[unit]]` | string | ISO code | 5.1 | nation of the unit | 5.2 |
+| `nations` | `[[ai]]` | list of names | — | all | allied nations commanded by the AI, e.g. `GB` | 8.1 |
 | `notch` | `[[air_tactics]]` | boolean | — | `true` | notching (beaming) | 7.2 |
 
 ### O
@@ -411,6 +414,7 @@ The keys are in alphabetical order; a key that exists in several tables (`name`,
 | `stock` | `[[base]]` | list of `{ weapon, count }` | — | none | munitions in stock | 5.5 |
 | `stock` | `[[unit]]` | list of `{ weapon, count }` | — | — | magazine of an aircraft carrier | 5.2 |
 | `stores` | `[[unit]]` | list of `{ weapon, count }` | — | base allocation | chosen stores | 5.2 |
+| `supply` | `[[unit]]` | list of `{ weapon, count }` | — | none | munitions a supply ship hands over at sea to the ships with launchers of the same weapons | 5.2 |
 | `supported` | `[[mission]]` | string | — | required (fire support) | fire support: mission supported (written before, same side) | 6.2 |
 | `sweep` | `[[mission]]` | boolean | — | `false` | mine clearance: sweeping instead of hunting | 6.6.2 |
 
@@ -422,6 +426,7 @@ The keys are in alphabetical order; a key that exists in several tables (`name`,
 | `temperature_c` | `[weather]` | number | °C | 15 | air temperature | 11.1.1 |
 | `temperature_c` | `[[weather.front.step]]` | number | °C | previous step | air temperature | 11.1.4 |
 | `temperature_c` | `[[weather.zone.step]]` | number | °C | previous step | air temperature | 11.1.4 |
+| `template` | `[scenario]` | boolean | — | `false` | editor scenario template (folder `modeles`): starting point, not listed among the scenarios to play | 4.4 |
 | `territory` | `[[geopolitics.side]]` | list of polygons of [lat, lon] | ° → rad | — | areas added to the territory (preferred form of `polygon`) | 11.4.2 |
 | `to` | `[[mission]]` | string | — | — | resupply: arrival base | 6.2 |
 | `tot_min` | `[[coord_group]]` | number | min → s | required | time on target | 6.7.2 |
