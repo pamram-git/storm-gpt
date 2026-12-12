@@ -168,7 +168,8 @@ fn fixed(u: &Unit, air: &AirModels) -> bool {
 /// Flight decks, ten times a second, before the aircraft move.
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn deck_ops(mut q: Query<&mut Unit>, clock: Res<Clock>, mut decks: ResMut<Decks>, hulls: Res<Hulls>, st: Res<Structures>,
-                       mut closures: ResMut<Closures>, air: Res<AirModels>, mut ab: ResMut<Airbases>, mut log: ResMut<EngageLog>, weather: Res<super::WeatherData>) {
+                       mut closures: ResMut<Closures>, air: Res<AirModels>, mut ab: ResMut<Airbases>, mut log: ResMut<EngageLog>, weather: Res<super::WeatherData>,
+                       plans: Res<super::missions::Plans>) {
     if decks.decks.is_empty() { return; }
     let t = clock.tick;
     let mut units: Vec<Mut<Unit>> = q.iter_mut().collect();
@@ -222,6 +223,9 @@ pub(crate) fn deck_ops(mut q: Query<&mut Unit>, clock: Res<Clock>, mut decks: Re
             .filter(|&i| units[i].alive && fixed(&units[i], &air)).collect();
         let deck = d.decks.get_mut(&sid).expect("listed");
         let ready = |u: &Unit| matches!(u.task, Task::Grounded { until } if until <= t);
+        // Registry 25.9b: an aircraft of a mission (a scenario's or the AI's) has its order in the
+        // plans, not in its own `mission`, as at a land base (`motion::advance_air`): it launches too.
+        let tasked = |u: &Unit| u.mission != Mission::None || plans.assigned.contains_key(&u.id);
         let mut chosen: Option<usize> = None;
         if deck.open && t >= deck.busy_until && sea_at(&weather.0, t, deck.lat, deck.lon) <= SEA_MAX_FIXED {
             let back = mine.iter().copied().filter(|&i| units[i].task == Task::ReturnToBase
@@ -233,7 +237,7 @@ pub(crate) fn deck_ops(mut q: Query<&mut Unit>, clock: Res<Clock>, mut decks: Re
                 u.task = Task::Grounded { until: Tick(t.0 + (TURNAROUND_S / crate::time::TICK_S) as u64) };
                 deck.busy_until = Tick(t.0 + (RECOVERY_S / crate::time::TICK_S) as u64);
                 deck.recoveries += 1;
-            } else if let Some(i) = mine.iter().copied().filter(|&i| ready(&units[i]) && units[i].mission != Mission::None).min_by_key(|&i| units[i].id) {
+            } else if let Some(i) = mine.iter().copied().filter(|&i| ready(&units[i]) && tasked(&units[i])).min_by_key(|&i| units[i].id) {
                 chosen = Some(i);
                 deck.busy_until = Tick(t.0 + (deck.spec.launch_interval_s() / crate::time::TICK_S) as u64);
                 deck.launches += 1;
@@ -248,7 +252,7 @@ pub(crate) fn deck_ops(mut q: Query<&mut Unit>, clock: Res<Clock>, mut decks: Re
         let helos: Vec<usize> = d.hosted.iter().filter(|(_, s)| **s == sid).filter_map(|(a, _)| idx.get(a).copied())
             .filter(|&i| units[i].alive && !fixed(&units[i], &air)).collect();
         for i in helos {
-            if ready(&units[i]) && units[i].mission == Mission::None { units[i].task = Task::Grounded { until: Tick(t.0 + 1) }; }
+            if ready(&units[i]) && !tasked(&units[i]) { units[i].task = Task::Grounded { until: Tick(t.0 + 1) }; }
         }
     }
     // 4. The decks as runways of their side (in action or not), for take-offs, landings and diversions.

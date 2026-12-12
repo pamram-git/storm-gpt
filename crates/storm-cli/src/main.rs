@@ -1068,7 +1068,9 @@ fn scenario_run(args: &[String]) -> Result<(), String> {
     }
     for u in e.units() {
         let n = l.names.get(&u.id.0).cloned().unwrap_or_default();
-        println!("{:>3} {:<16} {:>8.4} {:>8.4} alt {:>6.0} spd {:>5.1} fuel {:>7.0} {:?}", u.id.0, n, u.lat / storm_core::math::DEG, u.lon / storm_core::math::DEG, u.alt, u.spd, u.fuel, u.task);
+        // Registry 25.9d: the battery of a submarine or an underwater drone, when it has one.
+        let bat = if u.battery > 0.0 { format!(" bat {:.1} kWh", u.battery / 3.6e6) } else { String::new() };
+        println!("{:>3} {:<16} {:>8.4} {:>8.4} alt {:>6.0} spd {:>5.1} fuel {:>7.0}{bat} {:?}", u.id.0, n, u.lat / storm_core::math::DEG, u.lon / storm_core::math::DEG, u.alt, u.spd, u.fuel, u.task);
     }
     // Engagements (lot P5.10): the whole log in words (STORM_LOG=1), else a count by kind.
     let pname = |i: u32| base.platforms.get(i as usize).map(|p| p.name.clone()).unwrap_or_default();

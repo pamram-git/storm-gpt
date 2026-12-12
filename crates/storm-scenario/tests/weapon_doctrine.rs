@@ -30,11 +30,16 @@ fn without_doctrine_nothing_changes_and_a_doctrine_sets_the_salvo() {
     let n_plain = blue_shots(&mut plain, 15);
     let _ = blue_shots(&mut empty_side, 15);
     assert_eq!(plain.fingerprint(), empty_side.fingerprint());
-    assert!(n_plain >= 2, "the frigate fires its default salvo: {n_plain}");
-    let one = "\n[[weapon_doctrine]]\nside = \"blue\"\ndomain = \"surface\"\nrounds = 1\n";
-    let mut single = load(&duel(one), &b).unwrap().engine;
-    let n_one = blue_shots(&mut single, 15);
-    assert!(n_one >= 1 && n_one < n_plain, "one round per target: {n_one} against {n_plain}");
+    // Registry 29.4: the cautious default of 10/12/2026 fires one round per target, and within
+    // 15 s the launcher's cadence gives a single round whatever the doctrine: the doctrine is
+    // checked on its setting, the number of rounds fired on the default.
+    assert!(n_plain >= 1, "the frigate fires: {n_plain}");
+    let three = "\n[[weapon_doctrine]]\nside = \"blue\"\ndomain = \"surface\"\nrounds = 3\n";
+    let mut salvo = load(&duel(three), &b).unwrap().engine;
+    for _ in 0..5 { salvo.step(); }
+    let id = salvo.units().into_iter().find(|u| u.side == 0).map(|u| u.id).unwrap();
+    assert_eq!(salvo.weapon_doctrine().rounds(0, id, 1), 3, "three rounds per surface target");
+    assert_eq!(plain.weapon_doctrine().rounds(0, id, 1), u32::from(storm_core::engine::weapons::DEFAULT_ROUNDS[1]));
 }
 
 #[test]
@@ -48,8 +53,8 @@ fn a_unit_setting_comes_before_its_side() {
     let wd = e.weapon_doctrine();
     assert_eq!(wd.rounds(0, id, 1), 3, "the unit's own rounds");
     assert!((wd.range_share(0, id, 1) - 0.6).abs() < 1e-12, "the side's distance");
-    assert_eq!(wd.rounds(0, id, 0), 2, "air: the default");
-    assert!((wd.range_share(0, id, 0) - 0.85).abs() < 1e-12);
+    assert_eq!(wd.rounds(0, id, 0), u32::from(storm_core::engine::weapons::DEFAULT_ROUNDS[0]), "air: the default");
+    assert!((wd.range_share(0, id, 0) - f64::from(storm_core::engine::weapons::DEFAULT_RANGE_PCT[0]) / 100.0).abs() < 1e-12);
     assert_eq!(wd.rounds(1, id, 1), 3, "a unit setting follows the unit");
 }
 
