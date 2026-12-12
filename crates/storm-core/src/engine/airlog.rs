@@ -134,8 +134,8 @@ pub const TANKER_KEEP: f64 = 1.25;
 /// A receiver is full at this share of its tanks (H).
 pub const AAR_FULL: f64 = 0.98;
 /// An aircraft of the base borrowed for a relief is ready at the latest after this time (s, H): the
-/// scramble delay of `missions` (15 min).
-pub const POOL_READY_S: f64 = 15.0 * 60.0;
+/// scramble delay of `missions` (`SCRAMBLE_S`, 10 min since 12/12/2026).
+pub const POOL_READY_S: f64 = super::missions::SCRAMBLE_S;
 /// An aircraft going home diverts to a tanker when its fuel falls below this share of its bingo
 /// fuel (H): it is eating into the 10 % reserve of its tanks.
 pub const HOME_SHORT: f64 = 0.95;

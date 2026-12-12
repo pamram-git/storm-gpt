@@ -1,6 +1,6 @@
 //! Point 25.9 (mission « CAP-3 », 12/12/2026): aircraft held on the ground by a scenario delay
 //! (here `delay_min` of the unit, as the « Lightning Trieste » of `test-ia-25-9`) are scrambled
-//! when the player assigns them to a mission: ready within 15 min at most (`Engine::assign`,
+//! when the player assigns them to a mission: ready within 10 min at most (`SCRAMBLE_S`, `Engine::assign`,
 //! « an aircraft held on the ground scrambles »), not at the end of the delay. Without an order
 //! the delay still holds them.
 
@@ -59,7 +59,7 @@ fn a_player_assignment_lifts_the_scenario_delay() {
     let mut e = storm_scenario::file::load(SCENARIO, &b).expect("scenario").engine;
     e.run_until(Tick(40 * MIN));
     assert_eq!(airborne(&e), 0, "held by the 120 min delay");
-    // The player assigns them at 5 min: ready by 20 min, in the air well before 40 min.
+    // The player assigns them at 5 min: ready by 15 min, in the air well before 40 min.
     let mut e = storm_scenario::file::load(SCENARIO, &b).expect("scenario").engine;
     e.run_until(Tick(5 * MIN));
     let cap = *e.missions().iter().find(|(_, m)| m.name == "CAP").expect("mission CAP").0;

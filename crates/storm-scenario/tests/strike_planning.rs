@@ -30,7 +30,7 @@ fn minutes(e: &mut Engine, m: u64) { e.run_until(Tick(m * MIN)); }
 
 #[test]
 fn flights_leave_together_and_the_threshold_holds_everyone() {
-    // Four aircraft in flights of two; F4 is on the ground until 15 min (scramble): F3 waits for it.
+    // Four aircraft in flights of two; F4 is on the ground until 10 min (scramble, `SCRAMBLE_S`): F3 waits for it.
     let txt = format!("{HEAD}{}{}{}{}{}\
         [[mission]]\nside = \"blue\"\nname = \"Strike\"\nkind = \"frappe\"\ndomains = [\"terre\"]\nzone = {{ lat = 55.0, lon = 18.5, radius_km = 5 }}\nunits = [\"F1\", \"F2\", \"F3\"]\nalt = 3000\nflight_size = 2\n\n\
         [[mission]]\nside = \"blue\"\nname = \"Held\"\nkind = \"frappe\"\ndomains = [\"terre\"]\nzone = {{ lat = 55.0, lon = 18.5, radius_km = 5 }}\nunits = [\"H1\", \"H2\"]\nalt = 3000\nmin_launch = 3\n",
@@ -47,26 +47,26 @@ fn flights_leave_together_and_the_threshold_holds_everyone() {
     assert!(grounded(&e, f3), "F3 waits for the rest of its flight");
     assert!(grounded(&e, h1) && grounded(&e, h2), "below the launch threshold: held");
     assert!(e.strike_events().iter().any(|ev| ev.mission == held && ev.kind == StrikeEventKind::WaitingAircraft { have: 2, need: 3 }), "{:?}", e.strike_events());
-    // The second flight leaves when F4 is ready (scrambled: ready 15 min after it joined).
-    minutes(&mut e, 14);
+    // The second flight leaves when F4 is ready (scrambled: ready 10 min after it joined).
+    minutes(&mut e, 9);
     assert!(grounded(&e, f3) && grounded(&e, f4));
-    minutes(&mut e, 16);
+    minutes(&mut e, 11);
     assert!(!grounded(&e, f3) && !grounded(&e, f4), "the second flight took off together");
     let offs: Vec<_> = e.strike_events().iter().filter(|ev| ev.mission == strike).filter_map(|ev| match ev.kind { StrikeEventKind::FlightOff { flight, units } => Some((flight, units, ev.tick)), _ => None }).collect();
     assert_eq!(offs.len(), 2, "{offs:?}");
     assert_eq!((offs[0].0, offs[0].1, offs[1].0, offs[1].1), (0, 2, 1, 2));
-    assert!(offs[1].2.0 >= 15 * MIN && offs[0].2.0 < MIN, "{offs:?}");
+    assert!(offs[1].2.0 >= 10 * MIN && offs[0].2.0 < MIN, "{offs:?}");
     // The threshold lowered by the player (journaled order, no delay): the held pair leaves.
     assert!(grounded(&e, h1));
     e.submit(Command::SetStrikePlan { id: held, plan: StrikePlanning { min_launch: 2, ..Default::default() } });
-    e.run_until(Tick(16 * MIN + 300));
+    e.run_until(Tick(11 * MIN + 300));
     assert!(!grounded(&e, h1) && !grounded(&e, h2), "released once the threshold is met");
     assert!(e.strike_events().iter().any(|ev| ev.mission == held && ev.kind == StrikeEventKind::Launched { have: 2 }));
 }
 
 #[test]
 fn a_mission_without_flights_shows_its_actual_departure_once_gone() {
-    // Point 23.2: launch threshold of two, no flights; B is scrambled (ready 15 min after joining).
+    // Point 23.2: launch threshold of two, no flights; B is scrambled (ready 10 min after joining).
     let txt = format!("{HEAD}{}{}{}\
         [[mission]]\nside = \"blue\"\nname = \"Pair\"\nkind = \"frappe\"\ndomains = [\"terre\"]\nzone = {{ lat = 55.0, lon = 18.5, radius_km = 5 }}\nunits = [\"A\"]\nalt = 3000\nmin_launch = 2\n\n\
         [[mission]]\nside = \"blue\"\nname = \"Free\"\nkind = \"frappe\"\ndomains = [\"terre\"]\nzone = {{ lat = 55.0, lon = 18.5, radius_km = 5 }}\nunits = [\"C\"]\nalt = 3000\n",
@@ -83,15 +83,15 @@ fn a_mission_without_flights_shows_its_actual_departure_once_gone() {
     assert!(!grounded(&e, c));
     let g = &e.strike_schedule(free).unwrap().flights[0];
     assert!(g.departed && g.depart.is_some_and(|x| x.0 <= 2), "{g:?}");
-    minutes(&mut e, 20);
+    minutes(&mut e, 15);
     assert!(!grounded(&e, a) && !grounded(&e, b), "{:?} {:?}", e.unit(a).unwrap().task, e.unit(b).unwrap().task);
     let launched = e.strike_events().iter().find(|ev| ev.mission == pair && matches!(ev.kind, StrikeEventKind::Launched { .. })).expect("launched").tick;
-    assert!(launched.0 >= 15 * MIN, "{launched:?}");
+    assert!(launched.0 >= 10 * MIN, "{launched:?}");
     let f = &e.strike_schedule(pair).unwrap().flights[0];
     assert!(f.departed, "{f:?}");
     assert_eq!(f.depart, Some(launched), "the actual departure, not the mission start nor now");
     // The departure stays put as time goes on.
-    minutes(&mut e, 22);
+    minutes(&mut e, 17);
     assert_eq!(e.strike_schedule(pair).unwrap().flights[0].depart, Some(launched));
 }
 

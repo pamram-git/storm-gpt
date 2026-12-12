@@ -91,6 +91,10 @@ pub struct Objective { pub id: u32, pub side: u8, pub name: String, pub kind: Ob
 /// without a break before it counts for the passage to the next phase and for the end on
 /// objectives (s). It held at the first second on an empty zone, so that a phase passed at once.
 pub const HOLD_S: f64 = 3600.0;
+/// Longest wait on the ground of an aircraft held there (scenario delay, AI hold) once it is
+/// assigned to an active mission: it scrambles and is ready within this time (s). 15 min until
+/// 12/12/2026, 10 min by decision of P (point 25.9, mission « CAP-3 »).
+pub const SCRAMBLE_S: f64 = 10.0 * 60.0;
 
 /// Objectives held without a break and phase starts (point 27.39, saved from format 48).
 #[derive(bevy_ecs::prelude::Resource, Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
@@ -801,9 +805,9 @@ impl Engine {
             if !matches!(m, MissionState::Active | MissionState::Waiting) { return false; }
             waiting = m == MissionState::Waiting;
         }
-        // An aircraft held on the ground scrambles: ready within 15 min at most.
+        // An aircraft held on the ground scrambles: ready within `SCRAMBLE_S` at most.
         if mission.is_some() && !waiting && let (Motion::Air(_), Task::Grounded { until }) = (u.motion, u.task) && let Some(&e) = self.index.get(&unit) {
-            let soon = Tick(t.0 + (15.0 * 60.0 / crate::time::TICK_S) as u64);
+            let soon = Tick(t.0 + (SCRAMBLE_S / crate::time::TICK_S) as u64);
             if until > soon && let Some(mut x) = self.world.get_mut::<Unit>(e) { x.task = Task::Grounded { until: soon }; }
         }
         // Lot V0d: a unit taken from an electronic support switches its jammers off.
