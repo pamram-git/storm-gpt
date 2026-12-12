@@ -218,3 +218,25 @@ fn acoustic_generations_survive_a_save() {
     assert_eq!(back.noise_generation(k), 3);
     assert_eq!(back.noise_generation(k + 1), 0);
 }
+
+// --- Registry 26.5: surface ship noise varies with speed (ship-noise-speed-v1) ---
+#[test]
+fn surface_noise_follows_speed_and_caps_small_craft() {
+    use crate::engine::sense::{surface_noise, broadband_over_1khz, PASSIVE_SL_OFFSET, SMALL_CRAFT_MAX_DB};
+    let kn = |k: f64| k * 1852.0 / 3600.0;
+    // Signature as loaded: 1 kHz true level less the offset, −20 log f bands, all aspects.
+    let sig = |sl1k: f64| crate::acoustic::BAND_HZ.map(|f| [sl1k - PASSIVE_SL_OFFSET - 20.0 * crate::math::log10(f / 1000.0); 4]);
+    let at1k = |n: [[f64; 4]; 4]| n[0][0] + 20.0 * crate::math::log10(200.0 / 1000.0);
+    // A frigate (110 dB at 10 kn): unchanged at 10 kn, +18 dB at 20 kn, held below 3 kn, heard at rest.
+    let f = sig(110.0);
+    assert!((at1k(surface_noise(&f, 130.0, kn(10.0))) - 110.0).abs() < 1e-9);
+    assert!((at1k(surface_noise(&f, 130.0, kn(20.0))) - 128.06).abs() < 0.01);
+    assert_eq!(surface_noise(&f, 130.0, 0.0), surface_noise(&f, 130.0, kn(3.0)));
+    assert!(at1k(surface_noise(&f, 130.0, 0.0)) > 70.0);
+    // A Magura V5 (94 dB at 10 kn, 5.5 m): silent at rest, capped at 165 dB broadband at 42 kn.
+    let d = sig(94.0);
+    assert!(surface_noise(&d, 5.5, 0.0).iter().flatten().all(|x| *x == 0.0));
+    let top = at1k(surface_noise(&d, 5.5, kn(42.0))) + broadband_over_1khz();
+    assert!((top - SMALL_CRAFT_MAX_DB).abs() < 1e-9, "{top}");
+    assert!(at1k(surface_noise(&d, 5.5, kn(20.0))) + broadband_over_1khz() < SMALL_CRAFT_MAX_DB);
+}

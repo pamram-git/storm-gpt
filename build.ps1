@@ -198,14 +198,18 @@ $BenchHash = '212722c3450212c3'
 # 7531791c07d76b5b (continuous = resume = replay, container, with orbits-dev.tle).
 $DemoHash = 'f68c7838277c22ff'
 # Built-in scenarios at 5 min of simulated time (storm scenario <base> <file> 5).
+# 12/12/2026 (registry 26.5, ship-noise-speed-v1): surface ship noise varies with speed. Changed:
+# frappe-antinavire, frappe-mixte, raid-baltique, raid-sebastopol, reseaux-baltique, test-ia-contre-ia,
+# tempete-baltique (container). Bench, demo and geo-demo unchanged; space tempete-baltique and
+# raid-sebastopol to be read by build.cmd -Check (no orbit file in the container).
 $ScenarioHashes = [ordered]@{
-  'crepuscule-baltique' = 'b979fc2b2b76e825'; 'espace-baltique' = '38a5897fff35db7c'; 'frappe-antinavire' = '9c15d88326593b48'; 'frappe-mixte' = '55541aeeb57c0c3e'
-  'groupe-aeronaval' = 'af5f21edee903b29'; 'ia-kaliningrad' = '325d509f5bc6c5a2'; 'raid-baltique' = '26f53f0028605dd5'
-  'raid-sebastopol' = '8bc9dc2f338f8f02'; 'reseaux-baltique' = '205b50cad548f31c'; 'suwalki-bataillon' = '3b2497fa260432a4'
-  'test-ia-contre-ia' = 'fa9dd70e7246f489'; 'tempete-baltique' = '47e40e52b589c525'; 'crise-baltique' = 'c2480c50b9581959'
+  'crepuscule-baltique' = 'b979fc2b2b76e825'; 'espace-baltique' = '38a5897fff35db7c'; 'frappe-antinavire' = '6a33437af247783a'; 'frappe-mixte' = 'a15ba8f50a8ed2b2'
+  'groupe-aeronaval' = 'af5f21edee903b29'; 'ia-kaliningrad' = '325d509f5bc6c5a2'; 'raid-baltique' = '2294db6f478870fc'
+  'raid-sebastopol' = 'a93fb93da4131fe2'; 'reseaux-baltique' = 'c1912d592079350c'; 'suwalki-bataillon' = '3b2497fa260432a4'
+  'test-ia-contre-ia' = '0c918211330680b8'; 'tempete-baltique' = 'd2f9947df8e715a9'; 'crise-baltique' = 'c2480c50b9581959'
 }
 # Same check with space switched on (lot P11.2, STORM_SPACE=1).
-$SpaceHashes = [ordered]@{ 'crepuscule-baltique' = '793e688c635d95ef'; 'espace-baltique' = '85933564e92c0dcf'; 'tempete-baltique' = 'df2aa36aaa71030e'; 'raid-sebastopol' = '77f7b1126818e633' }
+$SpaceHashes = [ordered]@{ 'crepuscule-baltique' = '793e688c635d95ef'; 'espace-baltique' = '85933564e92c0dcf'; 'tempete-baltique' = '51bd342adf327175'; 'raid-sebastopol' = '9578b61929bb97dd' }
 # Space intelligence (lot P11.4): a request of each side, 12 h of Suwałki (storm intel).
 $IntelHash = 'a25ac3c52d965d66'
 # GNSS jamming (lot P11.5.j): GBU-31 and GMLRS in and out of the Kaliningrad jamming, 8 seeds (storm gnss-demo).

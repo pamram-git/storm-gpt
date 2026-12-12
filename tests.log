@@ -1,0 +1,513 @@
+   Compiling storm-core v0.0.192 (C:\STORM-build\storm\crates\storm-core)
+    Finished `release` profile [optimized] target(s) in 2m 40s
+     Running unittests src\lib.rs (target\release\build\storm-core/c26ba2dfcd417aee\out\storm_core-c26ba2dfcd417aee.exe)
+
+running 400 tests
+test acoustic::tests::bottom_reflects_below_the_critical_angle ... ok
+test acoustic::tests::absorption_and_noise_are_sane ... ok
+test acoustic::tests::the_sonic_layer_is_the_near_surface_speed_maximum ... ok
+test astro::tests::illuminance_levels ... ok
+test engine::clock::tests::lagging_lowers_the_level ... ok
+test astro::tests::calendar_and_sidereal_time ... ok
+test engine::gnss::tests::intensity_is_full_to_a_third_then_linear ... ok
+test astro::tests::sun_rise_set_published_tables ... ok
+test engine::space::tests::no_drag_blanks_bstar ... ok
+test engine::space::tests::reference_orbit_period_matches_kepler ... ok
+test engine::clock::tests::x60_gives_six_seconds_per_tenth ... ok
+test engine::fusion::cover_tests::a_covered_object_is_taken_before_an_uncovered_one_in_the_gate ... ok
+test astro::tests::rise_set_against_reference_ephemeris ... ok
+test engine::gnss::tests::levels_follow_the_count ... ok
+test engine::fusion::merge_tests::a_coasting_duplicate_is_merged_into_the_fed_contact ... ok
+test engine::fusion::merge_tests::two_fed_ships_close_together_stay_apart ... ok
+test engine::navalops::tests::a_large_bottom_mine_fires_under_a_frigate_and_spares_a_minehunter ... ok
+test engine::shapes::tests::polygon_contains ... ok
+test engine::clock::tests::fractions_are_carried_over_and_pause_stops ... ok
+test engine::gnss::tests::cells_clamp_to_the_edge ... ok
+test engine::strikes::tests::flight_time_of_indirect_fire_is_the_lob ... ok
+test acoustic::tests::isovelocity_shallow_water_spreads_between_spherical_and_cylindrical ... ok
+test engine::fusion::cover_tests::a_radar_contact_over_a_column_stays_on_it_when_its_vehicle_dies ... ok
+test engine::fusion::cover_tests::a_lone_target_destroyed_behaves_as_before ... ok
+test engine::fusion::cover_tests::the_covered_set_follows_the_association_and_is_bounded ... ok
+test engine::gnss::tests::guided_cep_moves_towards_inertial ... ok
+test engine::tests::a_burst_harms_by_blast_close_and_by_fragments_farther ... ok
+test engine::space::tests::positions_and_passes_are_sane ... ok
+test acoustic::tests::a_surface_duct_traps_sound_above_the_layer ... ok
+test engine::tests::a_guided_bomb_hits_a_ship_and_an_unguided_one_rarely_does ... ok
+test engine::tests::a_gun_burst_kills_close_and_fades_with_range_and_manoeuvre ... ok
+test engine::tests::a_hit_to_kill_interceptor_beats_a_large_blast_warhead ... ok
+test engine::tests::a_lob_reaches_the_published_range_at_45_degrees ... ok
+test engine::strikes::tests::a_save_of_format_38_is_read_without_strike_planning ... ok
+test engine::tests::a_ground_wave_radio_reaches_past_the_horizon_within_its_range ... ok
+test engine::tests::a_burst_kills_soft_targets_close_and_needs_a_hit_on_a_tank ... ok
+test engine::tests::a_fibre_drone_is_not_heard_and_two_fpv_drones_do_not_relay ... ok
+test engine::tests::a_format_39_save_is_read_without_mine_risk ... ok
+test engine::tests::a_chain_on_failure_starts_and_linked_cancellations_cascade ... ok
+test engine::tests::a_contact_over_two_objects_passes_to_the_survivor ... ok
+test engine::tests::a_command_missile_is_lost_when_the_target_hides_in_smoke ... ok
+test engine::tests::a_format_37_save_is_read_with_unlinked_missions ... ok
+test engine::tests::a_magazine_refills_an_empty_launcher_and_a_fleeing_target_outruns_the_range_budget ... ok
+test engine::tests::a_kill_removes_the_aircraft_and_is_logged ... ok
+test engine::tests::a_jammer_cuts_a_radio_link_and_frequency_hopping_holds_longer ... ok
+test engine::tests::a_missile_is_updated_only_while_its_launcher_holds_the_link ... ok
+test engine::tests::a_radar_track_learns_course_and_speed ... ok
+test engine::tests::a_moving_vehicle_is_seen_farther_than_a_still_one ... ok
+test engine::tests::a_howitzer_salvo_lands_around_its_aim_and_spares_armour_farther_out ... ok
+test engine::tests::a_radio_link_needs_the_horizon_and_a_satellite_does_not ... ok
+test engine::tests::a_fighter_sent_to_a_point_resumes_its_transit_after_an_evasion ... ok
+test engine::tests::a_ground_unit_blows_the_bridge_it_stands_by_after_the_demolition_time ... ok
+test engine::tests::a_second_network_group_reports_through_the_higher_echelons ... ok
+test engine::tests::a_salvo_leaves_at_the_launcher_cycle_and_reloads_from_the_reserve ... ok
+test engine::tests::a_ship_is_hit_across_its_hull ... ok
+test engine::tests::a_satellite_steered_drone_stays_on_its_side_network_beyond_the_horizon ... ok
+test engine::tests::a_round_fired_at_a_contact_flies_to_where_the_side_believes_the_target_is ... ok
+test engine::tests::a_howitzer_that_moved_fires_only_once_set_up ... ok
+test engine::tests::a_remote_track_takes_a_fire_control_link_cec_not_link_16 ... FAILED
+test engine::tests::a_fighter_beams_and_dives_away_from_a_radar_missile ... ok
+test engine::tests::a_dipping_sonar_listens_only_while_its_helicopter_hovers ... ok
+test engine::tests::a_patrolling_fighter_takes_up_its_patrol_again_after_an_evasion ... ok
+test engine::tests::a_self_protection_jammer_hides_its_aircraft_down_to_the_burn_through_range ... ok
+test engine::tests::a_contact_reaches_the_side_picture_after_the_delay_of_its_link ... ok
+test engine::tests::a_silent_or_distant_radar_locates_nothing_and_shells_are_seen_closer_than_rockets ... ok
+test engine::tests::a_fire_mission_stops_after_its_rounds_and_waits_for_the_assessment ... ok
+test engine::tests::a_mine_found_by_a_uuv_is_neutralised_by_a_minehunter ... ok
+test engine::tests::a_seeker_locks_one_aircraft_of_a_tight_pair ... ok
+test engine::tests::a_tall_vehicle_is_seen_over_a_bank_that_hides_a_low_one ... ok
+test engine::tests::a_drone_boat_ordered_to_attack_rams_its_target_and_blows_up ... ok
+test engine::tests::a_submarine_stays_above_the_sea_floor ... ok
+test bench::tests::thread_count_does_not_change_state ... ok
+test engine::tests::a_tight_formation_is_one_contact_until_it_splits ... ok
+test engine::tests::a_vehicle_laid_out_in_a_lake_lands_on_the_shore_and_a_goal_in_it_moves_ashore ... ok
+test engine::tests::a_drone_boat_with_weapons_free_picks_the_nearest_ship_and_holds_otherwise ... ok
+test engine::tests::a_drone_boat_run_replays_bit_for_bit ... ok
+test engine::tests::a_ship_counter_lets_the_first_ships_pass ... ok
+test engine::tests::a_vehicle_smokes_against_a_direct_fire_missile ... ok
+test engine::tests::a_vehicle_without_stabiliser_halts_to_fire ... ok
+test engine::tests::a_moored_mine_fires_only_under_a_hull_reaching_its_case ... ok
+test engine::tests::a_vehicle_told_to_keep_off_the_roads_drives_across_country ... ok
+test engine::tests::a_weapon_without_a_physical_model_has_no_effect ... ok
+test engine::tests::a_side_hit_blows_up_a_carousel_tank_and_a_frontal_one_bounces ... ok
+test engine::tests::a_quiet_submarine_hides_below_the_summer_layer ... ok
+test engine::tests::a_side_picture_depends_only_on_what_it_detects ... ok
+test engine::tests::a_uuv_with_a_flat_battery_floats_up_to_the_surface ... ok
+test engine::tests::an_active_seeker_finds_the_aircraft_a_bad_track_misses ... ok
+test engine::tests::an_aircraft_keeps_its_minimum_safe_height_over_the_relief ... ok
+test engine::tests::a_submerged_uuv_keeps_to_its_route_out_of_its_operator_link_and_rejoins_at_the_surface ... ok
+test engine::tests::an_attack_can_be_cancelled_without_a_new_route ... ok
+test engine::tests::a_uuv_stops_when_its_battery_is_empty ... ok
+test engine::tests::an_attack_order_fires_whatever_the_rules_and_a_route_ends_it ... FAILED
+test engine::tests::a_weapon_locating_radar_finds_the_battery_that_fired ... ok
+test engine::tests::an_anti_radiation_seeker_loses_its_lock_when_the_radar_goes_silent ... ok
+test engine::tests::an_oversized_image_size_is_refused_before_allocating ... ok
+test engine::tests::automatic_artillery_spares_a_contact_next_to_friends_and_shows_the_battery ... ok
+test engine::tests::an_fpv_radio_is_short_and_jammable_and_a_fibre_is_neither ... ok
+test engine::tests::an_isolated_unit_keeps_what_it_sees_to_itself ... ok
+test engine::tests::a_towed_decoy_is_streamed_once_and_may_still_let_the_warhead_reach_its_aircraft ... ok
+test engine::tests::a_small_ship_is_put_out_of_combat_by_one_heavy_warhead_and_a_large_one_fights_its_fires ... ok
+test engine::tests::command_noise_gives_back_the_published_kill_probability ... ok
+test engine::tests::a_glide_bomb_reaches_its_range_from_high_and_falls_short_from_low ... ok
+test engine::tests::an_aircraft_rearms_on_the_deck_from_the_magazine_of_its_ship ... ok
+test engine::tests::an_aircraft_orbits_at_the_end_of_its_transit ... ok
+test engine::tests::a_surface_to_air_missile_climbs_to_its_target_within_15_percent_of_its_range ... ok
+test engine::tests::coordination_group_names_are_journaled ... ok
+test engine::tests::cyber_delays_apply_without_order_delays ... ok
+test engine::tests::a_free_fall_bomb_hits_within_its_arc_and_waits_for_it_beyond ... ok
+test engine::tests::emcon_levels_switch_the_right_emitters ... ok
+test engine::tests::a_straight_runner_misses_a_moving_ship_that_a_wire_or_a_homing_torpedo_hits ... ok
+test engine::tests::faces_obliquity_and_kinetic_fall_with_range ... ok
+test engine::tests::emission_postures_by_level ... ok
+test engine::tests::fire_orders_outside_the_envelope_are_rejected ... ok
+test engine::tests::catapults_set_the_launch_rate_and_a_ski_jump_its_own ... ok
+test engine::tests::goto_reaches_target_at_platform_speed ... ok
+test engine::tests::an_attacker_out_of_reach_closes_in_then_fires ... FAILED
+test engine::tests::guided_rounds_wait_for_a_free_fire_control_channel ... ok
+test engine::tests::hard_protection_stops_most_missiles_and_era_eats_a_single_charge ... ok
+test engine::tests::helicopters_leave_the_deck_without_waiting_for_the_catapults ... ok
+test engine::tests::hit_probability_is_calibrated_on_a_modern_tank ... ok
+test engine::tests::homing_on_a_jammer_doubles_the_seeker_noise ... ok
+test engine::tests::iff_marks_fresh_air_radar_contacts_hostile ... ok
+test engine::tests::infrared_intensity_follows_power_speed_and_afterburner ... ok
+test engine::tests::broken_bridge_reroutes_and_save_resume_is_exact ... ok
+test engine::tests::hills_and_forests_hide_low_targets ... ok
+test engine::tests::eyes_need_light_and_clear_air_thermal_imagers_less ... ok
+test engine::tests::formation_drives_in_column_and_spreads_in_line ... ok
+test engine::tests::aircraft_on_the_deck_are_lost_with_their_carrier_and_those_aloft_go_elsewhere ... ok
+test engine::tests::laying_where_the_floor_does_not_suit_the_mine_is_refused ... ok
+test engine::tests::bearings_alone_fix_a_ship_only_after_a_manoeuvre ... ok
+test engine::tests::launchers_fire_through_the_battery_radar_and_the_command_post_shares_targets ... FAILED
+test engine::tests::invalid_saves_are_refused_cleanly ... ok
+test engine::tests::a_ship_defends_itself_in_layers_against_sea_skimmers ... ok
+test engine::tests::links_are_checked_journaled_and_saved ... ok
+test engine::tests::order_applies_at_next_tick_and_is_journaled ... ok
+test engine::tests::practical_range_of_a_modern_tank_gun_is_below_its_maximum ... ok
+test engine::tests::a_ramjet_anti_ship_missile_keeps_its_range_high_and_loses_it_low ... ok
+test engine::tests::precomputed_sonar_tables_match_on_demand ... ok
+test engine::tests::a_frigate_replenishes_from_a_tanker_alongside ... ok
+test engine::tests::network_modes_off_and_simplified ... ok
+test engine::tests::ground_vehicle_takes_the_road_through_the_forest ... ok
+test engine::tests::rates_are_phase_shifted ... ok
+test engine::tests::radar_follows_the_fourth_root_of_rcs_and_has_a_notch ... ok
+test engine::tests::objectives_that_cannot_be_decided_are_judged_at_the_end ... ok
+test engine::tests::published_sensor_places_override_the_rule ... ok
+test engine::tests::rules_by_level_keep_unit_settings_unless_overwritten ... ok
+test bench::tests::same_seed_same_state ... ok
+test engine::tests::radar_sees_within_range_and_horizon_esm_hears_emitters ... ok
+test engine::tests::a_chained_mission_waits_holds_its_units_then_starts_and_takes_the_units_of_the_first ... ok
+test engine::tests::saves_record_the_equipment_base ... ok
+test engine::tests::networks_and_reports_in_transit_survive_save_and_resume ... ok
+test engine::tests::a_minehunter_sweeping_at_eight_knots_clears_moored_and_ground_mines ... ok
+test engine::tests::rules_of_engagement_hold_restrict_and_free_the_fire ... FAILED
+test engine::tests::ship_and_vehicle_infrared_follow_power ... ok
+test engine::tests::the_burn_through_distance_follows_the_jamming_equation ... ok
+test engine::tests::the_endgame_kills_a_straight_flying_aircraft_and_struggles_against_a_hard_turning_one ... ok
+test engine::tests::the_player_defines_and_cancels_a_mission_by_orders ... ok
+test engine::tests::the_player_defines_and_removes_objectives ... ok
+test engine::tests::smoke_hides_for_two_minutes_and_survives_save_resume ... ok
+test engine::tests::radios_are_heard_by_comint_and_silence_hides_them ... ok
+test engine::tests::own_risk_makes_a_field_dangerous_to_its_own_side ... ok
+test engine::tests::two_attackers_of_one_contact_do_not_double_their_rounds ... FAILED
+test engine::tests::torpedoes_flood_the_hull_until_it_sinks_and_hits_knock_out_systems ... ok
+test engine::tests::save_resume_and_replay_with_munitions_in_flight_are_bit_identical ... ok
+test engine::tests::vehicles_engage_on_their_own_within_their_rules ... ok
+test engine::tests::weapons_tight_engage_an_identified_contact_with_missiles_too ... FAILED
+test engine::tests::weather_shapes_survive_a_save_and_format_33_is_read ... ok
+test engine::tests::shoot_and_scoot_moves_the_battery_off_its_located_firing_point ... ok
+test engine::tests::an_amraam_class_missile_reaches_a_head_on_target_within_15_percent_of_its_range ... ok
+test engine::tests::rules_by_domain_of_the_contact ... ok
+test engine::tests::ai_commander_orders_are_deterministic_saved_and_replayed ... ok
+test engine::tests_air_logistics::configurations_are_scored_for_the_mission ... ok
+test engine::tests_air_logistics::air_logistics_survive_a_save_and_a_format_41_save_is_read_without_them ... ok
+test engine::tests_air_logistics::an_aircraft_takes_the_configuration_of_its_mission_from_the_stock_of_its_base ... ok
+test engine::tests_air_tactics::a_shooter_cranks_while_its_missile_needs_it_then_takes_its_route_again ... ok
+test engine::tests_air_tactics::a_semi_active_missile_needs_its_shooter_to_hold_the_target ... ok
+test engine::tests_air_logistics::an_early_warning_aircraft_flies_its_racetrack ... ok
+test engine::tests::a_uuv_too_high_above_the_bottom_sees_nothing ... ok
+test engine::tests_air_tactics::an_aircraft_beams_the_radar_guiding_a_missile_until_the_evasion_takes_over ... ok
+test engine::tests_air_tactics::the_radar_supports_within_its_limits_and_seekers_lose_a_target_in_the_notch ... ok
+test engine::tests::submarine_sails_dives_and_stops_at_its_point ... ok
+test engine::tests_air_tactics::reflexes_off_do_not_switch_the_air_tactics_off ... ok
+test engine::tests_air_tactics::air_tactics_survive_a_save_and_a_format_40_save_is_read_without_them ... ok
+test engine::tests_cover::a_lone_vehicle_destroyed_ends_its_contact ... ok
+test engine::tests_cover::a_radar_contact_over_a_column_stays_on_the_column ... ok
+test engine::tests_cover::a_format_54_save_is_read_without_covered_objects ... ok
+test engine::tests_f34::polygon_zone_and_overlaps ... FAILED
+test engine::tests_f34::posture_by_contact ... FAILED
+test engine::tests_f34::zone_comes_after_the_unit_and_before_the_side ... FAILED
+test engine::tests_h5::a_patrol_mission_in_a_polygon_flies_inside_it ... ok
+test engine::tests_h5::a_racetrack_in_a_long_polygon_runs_along_it_inside ... ok
+test engine::tests_air_logistics::a_refuelling_without_tanker_ends_and_the_aircraft_takes_its_mission_up_again ... ok
+test engine::tests_air_tactics::radars_go_silent_in_a_known_threat_and_light_up_to_fire ... ok
+test engine::tests_h5::the_inside_point_of_a_concave_polygon_lies_inside_it ... ok
+test engine::tests_h5::the_sights_of_a_vehicle_follow_its_height ... ok
+test engine::tests_m16::an_asw_salvo_lays_its_charges_in_a_pattern ... ok
+test engine::tests_cover::the_covered_objects_survive_save_and_resume ... ok
+test engine::tests_m16::the_seabed_limit_of_a_submarine_is_readable ... ok
+test engine::tests_h5::carried_drones_are_saved_and_older_saves_read_without_them ... ok
+test engine::tests_m17::battery_noise_follows_the_machinery_floor_then_the_fifth_power_of_speed ... ok
+test engine::tests::an_air_patrol_flies_its_racetrack_goes_home_at_bingo_and_comes_back ... ok
+test engine::tests_air_logistics::a_tanker_refuels_two_receivers_at_a_time ... ok
+test engine::tests_m18::acoustic_generations_survive_a_save ... ok
+test engine::tests::a_ground_attack_drives_to_its_zone_and_a_lost_mission_fails ... ok
+test engine::tests_m18::ranges_26_5 ... ignored
+test engine::tests_m18::air_tactics_set_by_the_player_are_read_back_by_side_and_by_unit ... ok
+test engine::tests_m18::sub_noise_floors_by_plant ... ok
+test engine::tests_m18::sub_noise_v2_generations_and_cavitation ... ok
+test engine::tests_m18::uuv_noise_v1_by_size_and_speed ... ok
+test engine::tests_h5::a_rough_sea_holds_the_launch_and_a_sunk_ship_takes_its_drones_down ... ok
+test engine::tests_m19::the_interface_reads_the_offload_of_a_tanker_the_catalog_and_the_mission_options ... ok
+test engine::tests_m17::a_thermal_imager_sees_a_cold_drone_by_its_airframe ... ok
+test engine::tests_m21::an_imposed_configuration_barred_to_the_nation_is_refused ... ok
+test engine::tests_m22a::a_badly_located_contact_does_not_move_the_submarine ... ok
+test engine::tests_h5::a_drone_with_a_flat_battery_drifts_downwind ... ok
+test engine::tests_m22a::a_diesel_boat_snorkels_on_a_low_battery ... ok
+test engine::tests_m22a::a_depth_order_switches_the_reflex_off_until_it_is_switched_back_on ... ok
+test engine::tests_m22a::a_contact_gone_for_a_moment_keeps_the_submarine_hidden ... ok
+test engine::tests_m22a::a_player_submarine_keeps_its_scenario_depth_as_patrol_depth_within_the_floor ... ok
+test engine::tests_m22a::the_reasons_apply_in_their_order ... ok
+test engine::tests_m18::a_snorkelling_diesel_and_a_nuclear_submarine_are_heard_further_than_on_battery ... ok
+test engine::tests_m22n::a_channel_holds_the_points_within_half_its_width_of_a_leg ... ok
+test engine::tests_m17::a_submarine_on_battery_without_published_noise_is_heard_at_short_range ... ok
+test engine::tests_m18::nuclear_generations_and_uuvs_are_heard_at_their_ranges ... ok
+test engine::tests_m22n::channels_survive_a_save ... ok
+test engine::tests_m22n::no_mine_of_a_side_is_laid_inside_its_channel ... ok
+test engine::tests_m21::a_mine_imaged_by_a_side_scan_sonar_is_told_in_the_log ... ok
+test engine::tests_air_tactics::a_strike_flies_low_around_a_known_air_defence_and_pops_up_to_bomb ... ok
+test engine::tests_m22a::the_reflex_state_survives_a_save ... ok
+test engine::tests::thread_count_does_not_change_the_result ... ok
+test engine::tests_m23a::a_mission_without_a_custom_plan_flies_as_before ... ok
+test engine::tests_m23a::edits_keep_the_shape_of_the_plan_and_reset_goes_back ... ok
+test engine::tests_m23a::the_generated_plan_is_what_the_mission_flies_today ... ok
+test engine::tests_m23a::custom_plans_are_saved_and_replayed ... ok
+test engine::tests_m23a::a_strike_flies_its_dogleg_at_the_planned_altitude_then_its_egress_point ... ok
+test engine::tests_m23a::the_timeline_reads_the_tankers_racetrack_time ... ok
+test engine::tests_m23a::a_patrol_flies_its_own_racetrack ... ok
+test engine::tests_m23b::a_strike_gives_its_submarine_a_depth_and_not_the_aircraft_altitude ... ok
+test engine::tests_m30a::a_dazzling_laser_is_fitted_switched_off ... ok
+test engine::tests_m30a::a_contact_is_detected_before_it_is_classified ... ok
+test engine::tests_m30a::a_destroyed_passive_sensor_hears_nothing ... ok
+test engine::tests_m22a::an_aircraft_short_of_fuel_on_its_way_home_refuels_then_goes_home ... ok
+test engine::tests::chaff_draws_off_radar_homers_and_flares_infrared_ones ... ok
+test engine::tests_m30a::an_airborne_doppler_radar_sees_a_ship ... ok
+test engine::tests_m30a::one_kind_of_jammer_is_switched_alone ... ok
+test engine::tests_m30a::reverberation_is_stronger_in_shallow_water ... ok
+test engine::tests_m30a::the_floor_is_read_where_the_unit_is_not_at_the_centre_of_a_quarter_degree_cell ... ok
+test engine::tests_m30a::radar_detectors_and_submarine_masts_work_only_at_mast_depth ... ok
+test engine::tests_m30a::the_pings_of_a_dipping_sonar_are_heard_far_away ... ok
+test engine::tests_h5::a_drone_is_launched_from_its_ship_and_recovered ... ok
+test engine::tests_m30a::the_pings_of_an_active_sonar_are_heard_far_away ... ok
+test engine::tests_m30a::a_helicopter_on_the_ground_takes_off_for_its_dip_after_its_turnaround ... ok
+test engine::tests_m31a::a_neutral_is_never_engaged_automatically ... FAILED
+test engine::tests_m31a::an_attack_order_on_a_neutral_fires_and_is_an_overstep ... FAILED
+test engine::tests_m31c::a_dry_stock_keeps_an_aircraft_below_half_tanks_on_the_ground ... ok
+test engine::tests_m31a::both_sides_see_a_neutral_and_a_neutral_never_fires ... ok
+test engine::tests_m31c::an_aircraft_on_the_ground_is_refuelled_from_its_base_stock ... ok
+test engine::tests_m31d::a_moved_point_keeps_the_time_on_target_within_the_aircraft_limits ... ok
+test engine::tests::a_strike_closes_fires_what_it_carries_and_ends ... FAILED
+test engine::tests_m31d::an_escort_has_its_package_route_offset_to_the_right_and_above ... ok
+test engine::tests_m31a::a_world_with_a_neutral_resumes_bit_for_bit ... ok
+test engine::tests_m23b::a_receiver_going_home_refuels_quickly_from_a_tanker_on_a_short_racetrack ... ok
+test engine::tests_m31d::the_tanker_prediction_counts_its_turns ... ok
+test engine::tests_m31e::a_ground_mission_changes_role_in_place ... ok
+test engine::tests_m31e::a_load_crosses_at_the_stores_rate ... ok
+test engine::tests_m22n::a_channel_spares_its_own_side_and_those_who_know_it ... ok
+test engine::tests_m31e::the_player_declares_a_channel_through_its_minefield ... ok
+test engine::tests_m22a::a_networked_submarine_comes_up_for_its_orders_and_gets_them ... ok
+test engine::tests_m31h::behind_a_generated_plan_the_escort_still_flies_with_the_package ... ok
+test engine::tests_m31h::the_side_scan_bottom_follows_the_theatre ... ok
+test engine::tests::a_carrier_launches_and_recovers_its_aircraft_one_at_a_time ... ok
+test engine::tests_v0a::a_base_without_a_declared_stock_rearms_from_three_loads_per_aircraft ... ok
+test engine::tests_m31d::a_chosen_time_on_target_holds_with_a_dogleg ... ok
+test engine::tests_m31h::an_escort_flies_its_derived_plan_behind_a_custom_plan ... ok
+test engine::tests::patrol_bingo_return_refuel_and_resume ... ok
+test engine::tests::pictures_survive_save_and_resume ... ok
+test engine::tests_v0a::an_aircraft_held_by_a_dry_stock_stays_grounded_after_a_load ... ok
+test engine::tests_m31d::an_escort_jams_while_its_package_is_inside_a_known_air_defence ... ok
+test engine::tests_v0a::flares_are_made_up_at_a_stocked_base_too ... ok
+test engine::tests_v0a::a_sead_aircraft_fires_at_the_radar_first ... FAILED
+test engine::tests_v0a::an_early_warning_aircraft_radiates_and_flies_its_racetrack_at_cruise_speed ... ok
+test engine::tests_v0a::a_transit_ordered_on_the_ground_waits_for_the_turnaround_and_a_runway ... ok
+test engine::tests_air_logistics::an_aircraft_short_of_fuel_refuels_from_a_tanker_on_station_then_resumes ... ok
+test engine::tests_v0b_fiber::a_fibre_drone_stops_at_the_end_of_its_fibre ... ok
+test engine::tests_v0a::a_strike_back_without_a_shot_has_failed ... ok
+test engine::tests_m31e::a_frigate_rearms_its_empty_launcher_from_a_supply_ship_alongside ... ok
+test engine::tests_v0d::groups_are_formed_changed_and_dissolved ... ok
+test engine::tests_v0d::removing_an_objective_drops_the_attachments ... ok
+test engine::tests_v0d_events::activate_action_starts_a_held_mission_and_cancel_action_cancels_one ... ok
+test engine::tests_v0d_events::conditions_must_hold_with_the_trigger ... ok
+test engine::tests_v0d_events::end_action_ends_the_scenario ... ok
+test engine::tests::a_ship_lays_a_minefield_that_sinks_or_harms_an_enemy_frigate_and_a_minehunter_clears_mines ... ok
+test engine::tests_v0d_events::message_action_is_journaled ... ok
+test engine::tests_v0d_events::events_are_saved_and_resumed_identically ... ok
+test engine::tests_v0d_events::no_event_leaves_the_fingerprint_unchanged ... ok
+test engine::tests_v0d_events::objective_trigger_fires_when_the_objective_is_decided ... ok
+test engine::tests_v0d::a_mission_attached_to_an_objective_ends_when_it_is_decided_if_told_so ... ok
+test engine::tests_v0d_events::roe_action_sets_the_side_and_drops_its_units_own_rules ... ok
+test engine::tests_v0d_events::side_losses_trigger_counts_a_side ... ok
+test engine::tests_v0b_link::a_drone_without_its_operator_link_holds_returns_and_resumes ... ok
+test engine::tests_m31d::a_refuelling_point_sends_the_aircraft_to_its_tanker_then_on_to_the_target ... ok
+test engine::tests_v0d_events::units_lost_trigger_counts_the_listed_units ... ok
+test engine::tests_v0d_ews::a_save_keeps_an_electronic_support ... ok
+test engine::tests_v0d_events::time_trigger_fires_once_at_its_second ... ok
+test engine::tests_v0d_events::reinforce_action_brings_in_held_units_with_their_orders ... ok
+test engine::tests_v0d_ews::an_electronic_support_is_created_with_its_racetrack_and_flight_plan ... ok
+test engine::tests_v0d_ews::an_electronic_support_flies_its_axis_and_jams_on_station ... ok
+test engine::tests::tank_slows_in_forest_and_stops_at_water ... ok
+test engine::tests_v0d_ews::an_electronic_support_aircraft_goes_home_at_bingo_fuel_and_stops_jamming ... ok
+test engine::tests_v0d_landmis::a_support_mission_serves_the_calls_of_the_mission_it_supports_first ... ok
+test engine::tests_v0d_landmis::an_attack_order_of_the_player_replaced_by_a_priority_call_is_said ... ok
+test engine::tests_v0d_landmis::bad_screens_and_supports_are_refused ... ok
+test engine::tests_v0d_landmis::posts_are_spread_along_the_line_and_distances_measured_to_the_segment ... ok
+test engine::tests_v0b_link::an_unregistered_drone_keeps_its_order_without_a_link ... ok
+test engine::tests_v0d_landmis::the_state_survives_a_save_and_a_format_53_save_reads_without_it ... ok
+test engine::tests_m23b::a_receiver_joins_its_tanker_on_an_intercept_course ... ok
+test engine::tests_v0d_ews::the_jammers_go_on_when_a_linked_mission_is_under_way_and_the_mission_ends_with_it ... ok
+test engine::tests_v0d::a_save_with_a_group_formed_resumes_bit_for_bit ... ok
+test engine::tests_v0d_landmis::without_a_support_mission_nothing_is_ordered_and_weapons_held_stop_the_support ... ok
+test engine::tests_v0d_navmis::a_format_53_save_is_read_without_naval_missions ... ok
+test engine::tests_v0d_ews::the_jammers_go_on_at_the_set_time_and_the_mission_ends_at_its_stop ... ok
+test engine::tests_v0d_landmis::a_screen_takes_its_posts_reports_contacts_and_holds_against_a_weak_enemy ... ok
+test engine::tests_m30a::the_suspected_area_is_the_point_of_the_burst ... ok
+test flight::tests::climb_is_limited_by_excess_power_and_ceiling ... ok
+test flight::tests::helicopter_hovers_and_cruises ... ok
+test flight::tests::isa_reference_points ... ok
+test flight::tests::out_of_fuel_glides_down ... ok
+test engine::tests_v0d_landmis::a_screen_falls_back_when_the_local_balance_turns_bad ... ok
+test flight::tests::steady_flight_reproduces_the_table ... ok
+test flight::tests::turn_rate_and_energy_bleed ... ok
+test engine::tests_v0d_landmis::serving_another_unit_is_said_once_per_change ... ok
+test flight::tests::wind_triangle ... ok
+test ground::tests::cover_and_running_gear ... ok
+test ground::tests::rough_ground_costs_fuel_per_kilometre ... ok
+test ground::tests::slopes ... ok
+test ground::tests::worldcover_codes ... ok
+test missile::tests::a_free_fall_bomb_goes_as_far_as_its_arc ... ok
+test missile::tests::a_calibrated_rocket_meets_its_range_and_burnout_speed_and_loses_range_low_and_slow ... ok
+test missile::tests::a_glide_bomb_trades_height_for_range ... ok
+test missile::tests::atmosphere_reference_points ... ok
+test missile::tests::an_air_breathing_missile_flies_further_high_than_low ... ok
+test missile::tests::atmosphere_table_matches_the_direct_computation ... ok
+test naval::tests::a_battery_only_vehicle_floats_up_when_its_battery_is_flat ... ok
+test naval::tests::fetch_and_shipping_follow_the_theatre ... ok
+test naval::tests::sea_state_from_wind ... ok
+test naval::tests::an_aip_submarine_patrols_on_its_plant_then_on_battery ... ok
+test naval::tests::sea_state_slows_small_hulls ... ok
+test naval::tests::ship_accelerates_turns_and_burns_fuel ... ok
+test rng::tests::uniform_is_pure_and_in_range ... ok
+test naval::tests::submarine_plants_by_depth_and_recharge ... ok
+test roads::tests::broken_bridge_forces_the_other_way ... ok
+test roads::tests::deterministic ... ok
+test roads::tests::nearest_section_for_display ... ok
+test roads::tests::route_follows_roads_when_faster ... ok
+test roads::tests::weak_bridge_keeps_heavy_tanks_off ... ok
+test sgp4::tests::gst_and_jday ... ok
+test engine::tests_v0d_navmis::a_mine_clearance_whose_vessels_are_lost_fails ... ok
+test sgp4::tests::vallado_verification_set ... ok
+test uuv::tests::fit_is_deterministic ... ok
+test uuv::tests::plant_reproduces_published_run ... ok
+test uuv::tests::published_energy_sets_the_hotel_load ... ok
+test uuv::tests::side_scan_draws_are_seeded_and_frequent_as_p ... ok
+test uuv::tests::side_scan_geometry ... ok
+test weather::tests::front_band_lies_behind_the_moving_line ... ok
+test weather::tests::plain_zones_are_unchanged_beside_shaped_ones ... ok
+test weather::tests::soft_edge_fades_across_the_outline ... ok
+test weather::tests::shower_cells_vary_but_keep_the_mean ... ok
+test weather::tests::timeline_interpolates_and_wind_turns_the_short_way ... ok
+test weather::tests::wind_vector_and_profile ... ok
+test weather::tests::zones_and_drifting_front ... ok
+test uuv::tests::naval_engine_keeps_the_endurance_and_stops_on_an_empty_battery ... ok
+test missile::tests::a_slow_loitering_munition_flies_its_range ... ok
+test engine::tests_v0d_events::zone_trigger_fires_when_a_unit_of_the_side_enters_a_circle_or_a_polygon ... ok
+test engine::tests_v0d_navmis::a_convoy_that_loses_more_than_its_threshold_fails ... ok
+test engine::tests::a_recon_aircraft_stays_on_station_until_bingo_or_two_hours ... ok
+test engine::tests_air_logistics::a_continuous_patrol_is_relieved_before_its_bingo ... ok
+test engine::tests_v0a::ground_vehicles_driving_resume_bit_for_bit ... ok
+test engine::tests_v0d_navmis::a_convoy_sails_together_with_its_escort_in_screen_and_arrives ... ok
+test engine::tests::a_scenario_ends_at_its_time_or_at_the_safety_limit ... ok
+test engine::tests_v0d_events::hold_objective_trigger_fires_after_an_hour_held_as_for_the_missions ... ok
+test engine::tests::a_uuv_side_scan_finds_the_mines_in_its_swath_only ... ok
+test engine::tests::continuous_equals_save_resume_equals_replay ... ok
+test engine::tests_m22n::a_layer_drops_nothing_in_its_channel ... ok
+test engine::tests_m31e::a_side_scan_sonar_sees_a_moored_mine_below_it_in_its_swath ... ok
+test engine::tests_v0d_navmis::a_minelaying_mission_short_of_mines_fails ... ok
+test engine::tests_v0d_navmis::a_minelaying_mission_lays_its_field_at_its_spacing_then_stops ... ok
+test engine::tests_v0a::a_patrol_aircraft_told_to_stay_on_the_ground_comes_home_and_stays ... ok
+test engine::tests::aircraft_fly_burn_fuel_and_crash_when_dry ... ok
+test engine::tests_m30a::a_tanker_replenishes_one_ship_on_each_side_the_others_wait_astern ... ok
+test engine::tests_v0a::an_aircraft_without_a_mission_stays_on_the_ground ... ok
+test engine::tests::bingo_brings_any_aircraft_home ... ok
+test engine::tests::compartment_damage_matches_the_sheffield_and_the_moskva_within_15_percent ... ok
+test engine::tests_m23b::a_ship_ahead_of_a_stopped_tanker_joins_it_and_replenishes ... ok
+test engine::tests::orders_travel_the_network_and_wait_for_an_unreachable_unit ... ok
+test engine::tests_v0d_navmis::a_mine_clearance_searches_its_zone_and_neutralises_the_mines_found ... ok
+test engine::tests::replay_key_frames_allow_seeking ... ok
+test engine::tests::rewind_replays_the_run_bit_for_bit_and_seeks ... ok
+test engine::tests_m22a::a_patrol_with_no_reserve_borrows_an_aircraft_of_its_base ... ok
+test engine::tests::compartment_damage_matches_the_six_reference_cases_in_70_percent_of_the_draws ... ok
+test engine::tests::conditions_end_on_objectives_score_losses_or_quiet ... ok
+
+failures:
+
+---- engine::tests::a_remote_track_takes_a_fire_control_link_cec_not_link_16 stdout ----
+
+thread 'engine::tests::a_remote_track_takes_a_fire_control_link_cec_not_link_16' (32204) panicked at crates\storm-core\src\engine\tests.rs:2269:5:
+CEC allows engaging on the remote track
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- engine::tests::an_attack_order_fires_whatever_the_rules_and_a_route_ends_it stdout ----
+
+thread 'engine::tests::an_attack_order_fires_whatever_the_rules_and_a_route_ends_it' (46404) panicked at crates\storm-core\src\engine\tests.rs:1517:5:
+assertion `left == right` failed: []
+  left: 0
+ right: 4
+
+---- engine::tests::an_attacker_out_of_reach_closes_in_then_fires stdout ----
+
+thread 'engine::tests::an_attacker_out_of_reach_closes_in_then_fires' (8232) panicked at crates\storm-core\src\engine\tests.rs:1584:5:
+[]
+
+---- engine::tests::launchers_fire_through_the_battery_radar_and_the_command_post_shares_targets stdout ----
+
+thread 'engine::tests::launchers_fire_through_the_battery_radar_and_the_command_post_shares_targets' (34408) panicked at crates\storm-core\src\engine\tests.rs:2014:5:
+assertion `left == right` failed: [Launch { t: Tick(260), munition: 0, shooter: UnitId(1), weapon: 0, aim: Contact(1) }]
+  left: 1
+ right: 2
+
+---- engine::tests::rules_of_engagement_hold_restrict_and_free_the_fire stdout ----
+
+thread 'engine::tests::rules_of_engagement_hold_restrict_and_free_the_fire' (40916) panicked at crates\storm-core\src\engine\tests.rs:1502:5:
+assertion `left == right` failed: []
+  left: 0
+ right: 4
+
+---- engine::tests::two_attackers_of_one_contact_do_not_double_their_rounds stdout ----
+
+thread 'engine::tests::two_attackers_of_one_contact_do_not_double_their_rounds' (44328) panicked at crates\storm-core\src\engine\tests.rs:1555:5:
+assertion `left == right` failed: one salvo of four between them: []
+  left: 0
+ right: 4
+
+---- engine::tests::weapons_tight_engage_an_identified_contact_with_missiles_too stdout ----
+
+thread 'engine::tests::weapons_tight_engage_an_identified_contact_with_missiles_too' (45348) panicked at crates\storm-core\src\engine\tests.rs:4754:5:
+assertion `left == right` failed: []
+  left: 0
+ right: 4
+
+---- engine::tests_f34::polygon_zone_and_overlaps stdout ----
+
+thread 'engine::tests_f34::polygon_zone_and_overlaps' (45488) panicked at crates\storm-core\src\engine\tests_f34.rs:91:5:
+fired at the contact inside the polygon
+
+---- engine::tests_f34::posture_by_contact stdout ----
+
+thread 'engine::tests_f34::posture_by_contact' (47100) panicked at crates\storm-core\src\engine\tests_f34.rs:127:5:
+assertion failed: launched(&e) > 0
+
+---- engine::tests_f34::zone_comes_after_the_unit_and_before_the_side stdout ----
+
+thread 'engine::tests_f34::zone_comes_after_the_unit_and_before_the_side' (12104) panicked at crates\storm-core\src\engine\tests_f34.rs:60:5:
+assertion failed: launched(&e) > 0
+
+---- engine::tests_m31a::a_neutral_is_never_engaged_automatically stdout ----
+
+thread 'engine::tests_m31a::a_neutral_is_never_engaged_automatically' (12480) panicked at crates\storm-core\src\engine\tests_m31a.rs:47:5:
+assertion failed: launched(&e) > 0
+
+---- engine::tests_m31a::an_attack_order_on_a_neutral_fires_and_is_an_overstep stdout ----
+
+thread 'engine::tests_m31a::an_attack_order_on_a_neutral_fires_and_is_an_overstep' (45872) panicked at crates\storm-core\src\engine\tests_m31a.rs:61:5:
+[]
+
+---- engine::tests::a_strike_closes_fires_what_it_carries_and_ends stdout ----
+
+thread 'engine::tests::a_strike_closes_fires_what_it_carries_and_ends' (41500) panicked at crates\storm-core\src\engine\tests.rs:2650:5:
+assertion `left == right` failed
+  left: 1
+ right: 0
+
+---- engine::tests_v0a::a_sead_aircraft_fires_at_the_radar_first stdout ----
+
+thread 'engine::tests_v0a::a_sead_aircraft_fires_at_the_radar_first' (23388) panicked at crates\storm-core\src\engine\tests_v0a.rs:280:5:
+assertion `left == right` failed: []
+  left: None
+ right: Some(Contact(2))
+
+
+failures:
+    engine::tests::a_remote_track_takes_a_fire_control_link_cec_not_link_16
+    engine::tests::a_strike_closes_fires_what_it_carries_and_ends
+    engine::tests::an_attack_order_fires_whatever_the_rules_and_a_route_ends_it
+    engine::tests::an_attacker_out_of_reach_closes_in_then_fires
+    engine::tests::launchers_fire_through_the_battery_radar_and_the_command_post_shares_targets
+    engine::tests::rules_of_engagement_hold_restrict_and_free_the_fire
+    engine::tests::two_attackers_of_one_contact_do_not_double_their_rounds
+    engine::tests::weapons_tight_engage_an_identified_contact_with_missiles_too
+    engine::tests_f34::polygon_zone_and_overlaps
+    engine::tests_f34::posture_by_contact
+    engine::tests_f34::zone_comes_after_the_unit_and_before_the_side
+    engine::tests_m31a::a_neutral_is_never_engaged_automatically
+    engine::tests_m31a::an_attack_order_on_a_neutral_fires_and_is_an_overstep
+    engine::tests_v0a::a_sead_aircraft_fires_at_the_radar_first
+
+test result: FAILED. 385 passed; 14 failed; 1 ignored; 0 measured; 0 filtered out; finished in 12.56s
+
+error: test failed, to rerun pass `-p storm-core --lib`

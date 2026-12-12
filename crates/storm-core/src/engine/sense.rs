@@ -1130,16 +1130,58 @@ pub fn uuv_noise(length: f64, v: f64) -> Option<[[f64; 4]; 4]> {
     Some(crate::acoustic::BAND_HZ.map(|f| [sl - 20.0 * math::log10(f / 1000.0); 4]))
 }
 
+/// ship-noise-speed-v1 (registry 26.5, designer decision of 12/12/2026): the radiated noise of a
+/// surface ship or surface drone varies with its speed. The base gives the true spectrum level at
+/// 10 kn (noise-ross-v1 of storm-dbs, read with `PASSIVE_SL_OFFSET` added back); the level grows
+/// as 60 log10(v / 10 kn), the speed law of the same model (Ross, "Mechanics of Underwater Noise",
+/// 1976, as storm-dbs cites it). Below `SHIP_NOISE_MIN_KN` the level holds (machinery, generators
+/// and hull, hypothesis H). A craft shorter than `SMALL_CRAFT_M` (surface drones) is silent at rest
+/// (engine stopped or idling, H) and never louder than `SMALL_CRAFT_MAX_DB` broadband over
+/// 100 Hz to 30 kHz, the top of the designer's order of magnitude for a fast drone with a
+/// combustion engine (135 to 165 dB at 1 m; a Magura V5 reaches it at about 33 kn). Same bands,
+/// −20 log f slope and aspects as the signature.
+pub const SHIP_NOISE_REF_KN: f64 = 10.0;
+pub const SHIP_NOISE_MIN_KN: f64 = 3.0;
+pub const SMALL_CRAFT_M: f64 = 12.0;
+pub const SMALL_CRAFT_MAX_DB: f64 = 165.0;
+/// Broadband level over 100 Hz to 30 kHz less the spectrum level at 1 kHz, for a −20 log f
+/// spectrum: 10 log10(10^6 · (1/100 − 1/30 000)) ≈ 39.96 dB.
+pub fn broadband_over_1khz() -> f64 { 10.0 * math::log10(1.0e6 * (1.0 / 100.0 - 1.0 / 30_000.0)) }
+
+/// True spectrum levels by band and aspect of a surface ship whose signature is `noise` (as
+/// loaded, the engine's offset removed), `length` m long, at speed `v` (m/s), ship-noise-speed-v1.
+pub fn surface_noise(noise: &[[f64; 4]; 4], length: f64, v: f64) -> [[f64; 4]; 4] {
+    let small = length < SMALL_CRAFT_M;
+    if small && v < 0.05 { return [[0.0; 4]; 4]; }
+    let kn = (v * 3600.0 / 1852.0).max(SHIP_NOISE_MIN_KN);
+    let gain = 60.0 * math::log10(kn / SHIP_NOISE_REF_KN);
+    let cap_1k = SMALL_CRAFT_MAX_DB - broadband_over_1khz();
+    let mut out = [[0.0; 4]; 4];
+    for (b, band) in noise.iter().enumerate() {
+        let cap = cap_1k - 20.0 * math::log10(crate::acoustic::BAND_HZ[b] / 1000.0);
+        for (a, x) in band.iter().enumerate() {
+            if *x <= 0.0 { continue; }
+            let l = x + PASSIVE_SL_OFFSET + gain;
+            out[b][a] = if small { l.min(cap) } else { l };
+        }
+    }
+    out
+}
+
 /// The radiated noise of `u` from the submarine models when they apply, for a submarine whose
 /// signature gives no radiated noise: manned boats by the plant in use, battery or air-independent
 /// store (sub-battery-noise-v1), diesel engines (sub-noise-v1), nuclear plant by generation with
-/// cavitation (sub-noise-v2); unmanned underwater vehicles (uuv-noise-v1). Surface ships keep their
-/// signature.
+/// cavitation (sub-noise-v2); unmanned underwater vehicles (uuv-noise-v1). Surface ships: their
+/// signature, varied with the speed (ship-noise-speed-v1).
 /// `generations`: the acoustic generation of each sea model (`SubNoise`).
 pub fn sub_noise_of(u: &Unit, sea: &[crate::naval::SeaModel], generations: &[u8], sig: Option<&Signature>) -> Option<[[f64; 4]; 4]> {
     use crate::naval::Store;
     let Motion::Sea(i) = u.motion else { return None };
-    let m = sea.get(i as usize).filter(|m| m.submarine)?;
+    let m = sea.get(i as usize)?;
+    if !m.submarine {
+        let s = sig.filter(|s| s.noise.iter().flatten().any(|x| *x > 0.0))?;
+        return Some(surface_noise(&s.noise, m.length, u.spd));
+    }
     if sig.is_some_and(|s| s.noise.iter().flatten().any(|x| *x > 0.0)) { return None; }
     if m.battery_only() { return uuv_noise(m.length, u.spd); }
     let st = crate::naval::SeaState { v: u.spd, h: u.alt, hdg: u.hdg, fuel: u.fuel, battery: u.battery, aip: u.aip, vs: u.vs };
@@ -1558,7 +1600,8 @@ pub(crate) fn detect(q: Query<&Unit>, clock: Res<Clock>, models: Res<SensorModel
     let emit_idx: Vec<Option<&Vec<Emitter>>> = units.iter().map(|u| emitting.get(&u.id)).collect();
     let sig_idx: Vec<Option<u32>> = units.iter().map(|u| sigs.of.get(&u.id).copied()).collect();
     // Lots M17-M18 (points 1.6, 1.6 bis): radiated noise of the submarines without published
-    // noise, by the plant in use (sub-battery-noise-v1, sub-noise-v1).
+    // noise, by the plant in use (sub-battery-noise-v1, sub-noise-v1); registry 26.5: surface
+    // ships by their speed (ship-noise-speed-v1).
     let battery_noise: Vec<Option<[[f64; 4]; 4]>> = units.iter().zip(&sig_idx)
         .map(|(u, k)| sub_noise_of(u, &sea.0, &sub_noise.0, k.and_then(|k| sigs.models.get(k as usize)))).collect();
     let esm = |m: &SensorModel, s: &Unit, tg: &Unit, j: usize, r: f64| esm_detect(m, s, tg, r, emit_idx[j]?);
