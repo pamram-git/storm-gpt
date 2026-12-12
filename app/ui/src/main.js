@@ -3573,7 +3573,9 @@ async function orderModel(map, point, lngLat, hit) {
       { icon: '⚑', label: t('rad.mission'), disabled: !alive.length, sub: await missionItems(alive, rows) },
       { icon: '■', label: t('rad.stop'), disabled: !alive.length, run: () => each(alive, { kind: 'stop' }) },
       // Registry 27.3: aircraft stay on the ground at their base, or take off (after their turnaround).
+      // Registry 29.1: "Return / land on deck": back to its base or ship, then resumes its mission.
       ...(air.length ? [{ icon: '⇵', label: t('rad.ground_air'), sub: [
+        { label: t('rad.rtb'), run: () => { each(air, { kind: 'rtb' }); notice(t('order.rtb_sent', air.length)); } },
         { label: t('rad.stay_ground'), run: () => { each(air, { kind: 'stay_ground' }); notice(t('order.stay_ground_sent', air.length)); } },
         { label: t('rad.take_off'), run: () => { each(air, { kind: 'take_off' }); notice(t('order.take_off_sent', air.length)); } },
       ] }] : []),

@@ -93,14 +93,20 @@ pub const AIR_THREAT: f64 = 150_000.0;
 /// ESM receivers of an enemy type make a threat within this distance and their horizon (m, H).
 pub const ESM_THREAT: f64 = 300_000.0;
 /// How long a silenced aircraft remembers a threat it no longer sees (s, H), by kind: an air
-/// defence and an ESM receiver move little (15 min), an aircraft a lot (2 min). Its own radar off,
-/// the side may lose the track that silenced it: without this memory it would switch on again.
-pub const EMCON_HOLD: [f64; 3] = [900.0, 120.0, 900.0];
+/// defence and an ESM receiver move little (15 min), an aircraft a lot (10 min; 2 min until
+/// registry 29.2, which made a patrol switch its radars on every two minutes to find again the
+/// fighters it had lost by switching them off). Its own radar off, the side may lose the track
+/// that silenced it: without this memory it would switch on again.
+pub const EMCON_HOLD: [f64; 3] = [900.0, 600.0, 900.0];
 /// A silenced aircraft switches its radars on when a hostile air contact comes within this share
 /// of the reach of its air-to-air weapons (H): a few seconds before the shot, for a firing track.
 pub const FIRE_LEAD: f64 = 1.15;
 /// Margin added to the reach of a known air defence (m, H).
 pub const THREAT_MARGIN: f64 = 20_000.0;
+/// Registry 29.2: a silenced aircraft keeps its radars off until it is this much farther from the
+/// remembered threat than the distance that silenced it (m, H): without this margin a patrol flying
+/// along the edge of a threat switched its radars off and on every few minutes.
+pub const EMCON_EXIT_MARGIN: f64 = 30_000.0;
 /// An aircraft with a radar of this range or more is an early warning aircraft: it radiates (m, H).
 pub const AEW_RANGE: f64 = 250_000.0;
 /// A strike aircraft goes low within this distance of a known bubble's edge (m, H).
@@ -496,6 +502,8 @@ impl Engine {
     fn run_emcon(&mut self, t: Tick, air: &[Unit], threats: &mut BTreeMap<u8, Threats>) {
         const KEYS: [&str; 3] = ["~air.why.air_defence", "~air.why.fighters", "~air.why.esm"];
         let mut types: Option<BTreeMap<u32, (f64, bool)>> = None;
+        // Registry 29.2: one line per side, reason and threat for the aircraft switched together.
+        let mut notes: BTreeMap<(u8, &str, String), Vec<u32>> = BTreeMap::new();
         // Units silenced that are gone or on the ground: forgotten.
         let alive: BTreeSet<UnitId> = air.iter().map(|u| u.id).collect();
         let stale: Vec<UnitId> = self.world.resource::<AirTactics>().silent.keys().copied().filter(|id| !alive.contains(id)).collect();
@@ -513,7 +521,7 @@ impl Engine {
             let now: Option<(u8, u32, f64, f64, f64)> = th.bubbles.iter().find(|b| near(b.lat, b.lon) <= b.r + THREAT_MARGIN).map(|b| (0, b.contact, b.lat, b.lon, b.r + THREAT_MARGIN))
                 .or_else(|| th.air.iter().find(|a| near(a.0, a.1) <= AIR_THREAT).map(|a| (1, a.2, a.0, a.1, AIR_THREAT)))
                 .or_else(|| th.esm.iter().map(|e| (e, ESM_THREAT.min(sense::horizon(u.alt, e.2)))).find(|(e, r)| near(e.0, e.1) <= *r).map(|(e, r)| (2, e.3, e.0, e.1, r)));
-            let kept = state.filter(|s| s.seen.0 > 0 && t.0.saturating_sub(s.seen.0) as f64 * crate::time::TICK_S <= EMCON_HOLD[s.why as usize % 3] && near(s.lat, s.lon) <= s.r)
+            let kept = state.filter(|s| s.seen.0 > 0 && t.0.saturating_sub(s.seen.0) as f64 * crate::time::TICK_S <= EMCON_HOLD[s.why as usize % 3] && near(s.lat, s.lon) <= s.r + EMCON_EXIT_MARGIN)
                 .map(|s| (s.why, s.contact, s.lat, s.lon, s.r));
             let why = now.or(kept);
             let in_threat = enabled && why.is_some() && !self.needs_radar(u);
@@ -534,7 +542,7 @@ impl Engine {
                     let s = remember(Silent { restore, lit: false, why: k, contact: c, lat: la, lon: lo, r, seen: state.map_or(t, |s| s.seen) });
                     self.world.resource_mut::<AirTactics>().silent.insert(u.id, s);
                     self.exec(t, Command::SetEmcon { unit: u.id, level: Emcon::Silent });
-                    self.note_tactic(t, u.side, msg("air.emcon_off", &[&u.id.0, &KEYS[k as usize % 3], &c]));
+                    notes.entry((u.side, "air.emcon_off", format!("{}|{c}", KEYS[k as usize % 3]))).or_default().push(u.id.0);
                 }
                 (true, Some(s)) if fire.is_some() && !radiating => {
                     let level = if matches!(s.restore, Emcon::Silent | Emcon::Navigation) { Emcon::Radars } else { s.restore };
@@ -547,10 +555,14 @@ impl Engine {
                     self.world.resource_mut::<AirTactics>().silent.remove(&u.id);
                     if self.emcon(u.id) != s.restore { self.exec(t, Command::SetEmcon { unit: u.id, level: s.restore }); }
                     let k = if !enabled { "~air.why.switched_off" } else if why.is_some() { "~air.why.radar_needed" } else { "~air.why.threat_left" };
-                    self.note_tactic(t, u.side, msg("air.emcon_restore", &[&u.id.0, &k]));
+                    notes.entry((u.side, "air.emcon_restore", k.to_string())).or_default().push(u.id.0);
                 }
                 _ => {}
             }
+        }
+        for ((side, key, rest), ids) in notes {
+            let who = ids.iter().map(u32::to_string).collect::<Vec<_>>().join(", ");
+            self.note_tactic(t, side, format!("{}|{rest}", msg(key, &[&who])));
         }
     }
 

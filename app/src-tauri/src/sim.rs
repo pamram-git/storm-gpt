@@ -1495,6 +1495,9 @@ pub fn sim_order(sim: tauri::State<'_, Sim>, seq: u32, unit: u32, kind: String, 
         "stop" => Command::Stop { unit: id },
         // Registry 27.3: an aircraft stays on the ground at its base, or takes off (after its turnaround).
         "stay_ground" => Command::StayOnGround { unit: id },
+        // Registry 29.1: an aircraft in flight returns to its base or lands on its ship, then
+        // resumes its mission after its turnaround (unlike "stay_ground", which keeps it there).
+        "rtb" => Command::ReturnToBase { unit: id },
         "take_off" => Command::TakeOff { unit: id },
         // Registry 24.29: an underwater drone carried by a ship is put in the water, or recovered.
         "launch_uuv" => Command::LaunchUuv { unit: id },
