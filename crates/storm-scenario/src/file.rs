@@ -1771,7 +1771,7 @@ fn load_inner(text: &str, base: &Base, opts: LoadOptions, seed: Option<u64>, giv
                         e.set_loadout_catalog(idx as u32, defs);
                         catalogs.insert(idx);
                     }
-                    let barred: Vec<u16> = configs.iter().enumerate().filter(|(_, l)| !base.loadout_allowed(&p.key, &l.key, nation.as_deref())).map(|(i, _)| i as u16).collect();
+                    let barred: Vec<u16> = configs.iter().enumerate().filter(|(_, l)| !base.loadout_usable(&p.key, l, nation.as_deref())).map(|(i, _)| i as u16).collect();
                     e.bar_loadouts(id, barred);
                 }
                 if p.class == "tanker" { e.set_tanker(id, 0.0); }
@@ -2997,6 +2997,12 @@ delay_min = 20
         assert!(!b.store_allowed("dbs:aircraft:1", "dbs:munition:asraam", Some("DE")));
         assert!(b.store_allowed("dbs:aircraft:1", "dbs:munition:asraam", None));
         assert!(b.store_allowed("dbs:aircraft:1", "dbs:munition:meteor", Some("DE")));
+        // Registry 26.11: a configuration open to every nation but holding a store of one nation
+        // only is barred to the others.
+        let cfg = storm_data::LoadoutConfig { key: "a2a".into(), name: "Air".into(), items: vec![("dbs:munition:meteor".into(), 4), ("dbs:munition:asraam".into(), 2)], source: "x".into() };
+        assert!(b.loadout_usable("dbs:aircraft:1", &cfg, Some("GB")));
+        assert!(!b.loadout_usable("dbs:aircraft:1", &cfg, Some("DE")));
+        assert!(b.loadout_usable("dbs:aircraft:1", &cfg, None));
     }
 
     #[test]

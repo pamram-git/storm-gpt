@@ -1010,6 +1010,12 @@ impl Base {
     pub fn loadout_allowed(&self, platform: &str, loadout: &str, nation: Option<&str>) -> bool {
         allowed(self.nation_limits.get(platform).and_then(|l| l.loadouts.get(loadout)), nation)
     }
+    /// Registry 26.11: a published configuration a unit of `nation` may take: the configuration
+    /// itself allowed to that nation and every store in it as well (a configuration without a
+    /// list of nations may still hold a store that only some nations use).
+    pub fn loadout_usable(&self, platform: &str, l: &LoadoutConfig, nation: Option<&str>) -> bool {
+        self.loadout_allowed(platform, &l.key, nation) && l.items.iter().all(|(w, _)| self.store_allowed(platform, w, nation))
+    }
 }
 
 fn allowed(list: Option<&Vec<String>>, nation: Option<&str>) -> bool {

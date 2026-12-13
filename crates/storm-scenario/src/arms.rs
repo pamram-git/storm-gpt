@@ -248,7 +248,7 @@ pub fn fit_weapons(e: &mut Engine, base: &Base, cache: &mut BTreeMap<String, Opt
     // Lot P10.107: a published configuration named by its key or part of its name.
     let from_loadout: Option<Vec<crate::file::StoreSpec>> = match (stores, loadout) {
         (None, Some(n)) => {
-            let all: Vec<&storm_data::LoadoutConfig> = ph.map(|ph| ph.loadouts.iter().filter(|l| base.loadout_allowed(&p.key, &l.key, nation)).collect()).unwrap_or_default();
+            let all: Vec<&storm_data::LoadoutConfig> = ph.map(|ph| ph.loadouts.iter().filter(|l| base.loadout_usable(&p.key, l, nation)).collect()).unwrap_or_default();
             let low = n.to_lowercase();
             let l = all.iter().find(|l| l.key == n).or_else(|| all.iter().find(|l| l.name.to_lowercase().contains(&low)))
                 .ok_or_else(|| format!("{}: no published configuration matching {n:?} ({})", p.name,
