@@ -1746,6 +1746,58 @@ function edGroups(d, change, sel) {
       : html`<div class="empty">${t('ed.no_group')}</div>`}`;
 }
 
+/** Registry 26.41 (first step): air-defence batteries ([[battery]] name, command post, members)
+ *  and planned targets ([[planned_target]] side, units) as forms, instead of TOML text only.
+ *  Members and targets are ticked among the units the scenario names ("Sokol 1"… when count > 1). */
+function edLabelsWhere(d, side, keep) {
+  const out = [];
+  for (const u of d.unit || []) {
+    if (sideOf(u.side) !== side || !keep(u)) continue;
+    const n = u.count || 1;
+    if (n > 1) for (let k = 1; k <= n; k++) out.push(`${u.name} ${k}`); else out.push(u.name);
+  }
+  return out;
+}
+function EdBattery({ d, b, i, change, sel }) {
+  const all = [0, 1].map((s) => unitLabels(d, s));
+  const guess = (b.members || []).length && all[1].includes(b.members[0]) ? 1 : 0;
+  const [side, setSide] = useState(guess);
+  // Ground units only (the launchers, radars and command posts of a battery), plus any member
+  // already listed that is not one (kept visible so that it can be unticked).
+  const cands = [...new Set([...edLabelsWhere(d, side, (u) => String(u.platform || '').startsWith('dbs:ground:')), ...(b.members || []).filter((n) => all[side].includes(n))])];
+  const setB = (f) => change((x) => { f(x.battery[i]); });
+  return html`<div class="grid edgroup">
+    <label class="f"><span>${t('ed.battery_name')}</span><input value=${b.name || ''} onChange=${(e) => setB((y) => { y.name = e.target.value.trim(); })} /></label>
+    ${sel('ed.side', side ? 'red' : 'blue', [['blue', t('side.blue')], ['red', t('side.red')]], (v) => setSide(sideOf(v)))}
+    ${sel('ed.battery_cp', b.cp || '', [['', t('ed.battery_cp_none')], ...(b.cp && !cands.includes(b.cp) ? [[b.cp, `${b.cp} ?`]] : []), ...cands.map((n) => [n, n])], (v) => setB((y) => { if (v) y.cp = v; else delete y.cp; }))}
+    <button class="mini del" title=${t('ed.delete')} onClick=${() => change((x) => { x.battery.splice(i, 1); if (!x.battery.length) delete x.battery; })}>✕</button>
+    <span class="f wide"><span>${t('ed.battery_members')}</span><span class="row wrap">${cands.length ? cands.map((n) => html`<label class="ck"><input type="checkbox" checked=${(b.members || []).includes(n)} onChange=${(e) => setB((y) => { const l = new Set(y.members || []); if (e.target.checked) l.add(n); else l.delete(n); y.members = [...l]; })} />${n}</label>`) : html`<small>${t('ed.battery_no_unit')}</small>`}</span></span>
+    ${(b.members || []).filter((n) => !all[0].includes(n) && !all[1].includes(n)).length ? html`<p class="bad wide">${t('ed.battery_unknown', (b.members || []).filter((n) => !all[0].includes(n) && !all[1].includes(n)).join(', '))}</p>` : null}
+  </div>`;
+}
+function edBatteries(d, change, sel) {
+  const list = d.battery || [];
+  return html`<div class="lab sect">${t('ed.batteries')}<button class="mini" onClick=${() => change((x) => { (x.battery ||= []).push({ name: `Batterie ${(x.battery || []).length + 1}`, members: [] }); })}>${t('ed.add')}</button></div>
+    <p class="hint edg-hint">${t('ed.battery_hint')}</p>
+    ${list.length ? list.map((b, i) => html`<${EdBattery} key=${`edb${i}`} d=${d} b=${b} i=${i} change=${change} sel=${sel} />`) : html`<div class="empty">${t('ed.no_battery')}</div>`}`;
+}
+function edPlanned(d, change, sel) {
+  const list = d.planned_target || [];
+  const setP = (i, f) => change((x) => { f(x.planned_target[i]); });
+  return html`<div class="lab sect">${t('ed.planned')}<button class="mini" onClick=${() => change((x) => { (x.planned_target ||= []).push({ side: 'blue', units: [] }); })}>${t('ed.add')}</button></div>
+    <p class="hint edg-hint">${t('ed.planned_hint')}</p>
+    ${list.length ? list.map((p, i) => {
+      const side = sideOf(p.side);
+      // The targets are units of the other side.
+      const cands = [...new Set([...unitLabels(d, 1 - side), ...(p.units || [])])];
+      return html`<div class="grid edgroup">
+        ${sel('ed.side', side ? 'red' : 'blue', [['blue', t('side.blue')], ['red', t('side.red')]], (v) => setP(i, (y) => { y.side = v; }))}
+        <button class="mini del" title=${t('ed.delete')} onClick=${() => change((x) => { x.planned_target.splice(i, 1); if (!x.planned_target.length) delete x.planned_target; })}>✕</button>
+        <span class="f wide"><span>${t('ed.planned_units')}</span><span class="row wrap">${cands.map((n) => html`<label class="ck"><input type="checkbox" checked=${(p.units || []).includes(n)} onChange=${(e) => setP(i, (y) => { const l = new Set(y.units || []); if (e.target.checked) l.add(n); else l.delete(n); y.units = [...l]; })} />${n}</label>`)}</span></span>
+      </div>`;
+    }) : html`<div class="empty">${t('ed.no_planned')}</div>`}`;
+}
+
 /** Point 27.48: waypoints of an air mission's flight plan ([[mission.waypoints]]), drawn on the
  *  map as a line, then each given its kind, altitude and speed (empty: the engine's). */
 const ED_WP_KINDS = ['transit', 'ip', 'station', 'egress'];
@@ -2799,7 +2851,9 @@ function Editor() {
     });
     body = html`<div class="lab sect">${t('ed.missions')}<button class="mini" onClick=${() => change((x) => { (x.mission ||= []).push({ side: 'blue', name: `M-${(x.mission || []).length + 1}`, kind: 'patrouille-aerienne', zone: null, units: [], domains: [] }); setOpen(`mission:${x.mission.length - 1}`); })}>${t('ed.add')}</button></div>
       ${rows.length ? rows : html`<div class="empty">${t('ed.no_mission')}</div>`}
-      ${edGroups(d, change, sel)}`;
+      ${edGroups(d, change, sel)}
+      ${edPlanned(d, change, sel)}
+      ${edBatteries(d, change, sel)}`;
   } else if (tab === 'command') {
     const aiOf = (side) => (d.ai || []).find((a) => sideOf(a.side) === side);
     const setAi = (side, f) => change((x) => {

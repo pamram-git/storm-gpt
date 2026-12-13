@@ -867,6 +867,16 @@ impl Engine {
 
     /// Rounds left on a unit for weapons that reach a target domain (bit), bombs included.
     pub fn rounds_for(&self, unit: UnitId, domains: u8) -> u32 {
+        // Registry 26.28 (b): an attack helicopter fights land targets through its ground kit
+        // (lot P10.107), not through launchers; its rounds count too (a Ka-52 sent on a strike
+        // went home at once, "spent", and never fought).
+        let kit = if domains & LAND != 0 && self.unit(unit).is_some_and(|u| matches!(u.motion, Motion::Air(_))) {
+            self.vehicle(unit).map_or(0, |v| v.guns.iter().map(|g| g.rounds()).sum::<u32>())
+        } else { 0 };
+        kit + self.launcher_rounds_for(unit, domains)
+    }
+
+    fn launcher_rounds_for(&self, unit: UnitId, domains: u8) -> u32 {
         let models = &self.world.resource::<super::weapons::WeaponModels>().0;
         let Some(a) = self.world.resource::<super::weapons::Arsenals>().0.get(&unit) else { return 0 };
         let mut weapons: Vec<u32> = a.launchers.iter().map(|l| l.weapon).chain(a.stores.iter().map(|s| s.weapon)).collect();

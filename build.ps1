@@ -190,6 +190,9 @@ $Versions = "$DevProject\versions"  # string, not Join-Path: no error when P: is
 # Bench, intel unchanged; space crepuscule and tempete changed (build.cmd -Check of P).
 # 13/12/2026 (registry 26.37): an attack called off is resumed above the hold threshold
 # (times 1.1): no fingerprint changes.
+# 13/12/2026 (registry 26.28 b): attack helicopters reckoned by their ground kit (reach and rounds):
+# changed test-ia-contre-ia, tempete-baltique; bench, demo, geodemo unchanged; space to be read on
+# build.cmd -Check.
 $BenchHash = '212722c3450212c3'
 # 07/12/2026 (lot V0a): demo fingerprint confirmed by build.cmd -Check on P's PC (state of M31 with
 # the base recompiled from storm-dbs puma-6x6): a88612e858929e9f, continuous = resume = replay.
@@ -217,10 +220,10 @@ $ScenarioHashes = [ordered]@{
   'crepuscule-baltique' = 'b7f13302b81974ce'; 'espace-baltique' = '38a5897fff35db7c'; 'frappe-antinavire' = '6a33437af247783a'; 'frappe-mixte' = 'a15ba8f50a8ed2b2'
   'groupe-aeronaval' = 'd050f4272c6775c3'; 'ia-kaliningrad' = '3b75605c25abb04f'; 'raid-baltique' = '2294db6f478870fc'
   'raid-sebastopol' = 'a93fb93da4131fe2'; 'reseaux-baltique' = 'c1912d592079350c'; 'suwalki-bataillon' = '3b2497fa260432a4'
-  'test-ia-contre-ia' = 'fa48ff5733133f75'; 'tempete-baltique' = '173107cbfd1a5309'; 'crise-baltique' = '12ee8bd6b4c4345e'
+  'test-ia-contre-ia' = '60d397036b6b2ab5'; 'tempete-baltique' = '69a4e2d0111bf5e8'; 'crise-baltique' = '12ee8bd6b4c4345e'
 }
 # Same check with space switched on (lot P11.2, STORM_SPACE=1).
-$SpaceHashes = [ordered]@{ 'crepuscule-baltique' = '3918486751354c9a'; 'espace-baltique' = '85933564e92c0dcf'; 'tempete-baltique' = '0c80efc12f8032ec'; 'raid-sebastopol' = '9578b61929bb97dd' }
+$SpaceHashes = [ordered]@{ 'crepuscule-baltique' = '3918486751354c9a'; 'espace-baltique' = '85933564e92c0dcf'; 'tempete-baltique' = '9cd1593c52de181f'; 'raid-sebastopol' = '9578b61929bb97dd' }
 # Space intelligence (lot P11.4): a request of each side, 12 h of Suwałki (storm intel).
 $IntelHash = 'a25ac3c52d965d66'
 # GNSS jamming (lot P11.5.j): GBU-31 and GMLRS in and out of the Kaliningrad jamming, 8 seeds (storm gnss-demo).

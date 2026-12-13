@@ -285,6 +285,16 @@ impl<'a> SideView<'a> {
                 if let Some(m) = models.get(w as usize) && m.decoy.is_none() { for (x, y) in r.iter_mut().zip(m.range_max) { *x = x.max(y); } }
             }
         }
+        // Registry 26.28 (b): an attack helicopter fights through its ground kit (lot P10.107:
+        // Ataka, S-8 rockets, gun), not through launchers; its reach against land targets is the
+        // longest of its kit's weapons with rounds (the Ka-52 and Mi-28N were never given a strike).
+        let direct = &self.e.world.resource::<super::combat::DirectModels>().0;
+        let vehicles = &self.e.world.resource::<super::combat::Vehicles>().0;
+        for u in self.e.index.values().filter_map(|&e| self.e.world.get::<Unit>(e)).filter(|u| u.platform == platform && matches!(u.motion, Motion::Air(_))) {
+            let Some(v) = vehicles.get(&u.id) else { continue };
+            let kit = v.guns.iter().filter(|g| g.rounds() > 0).filter_map(|g| direct.get(g.model as usize)).map(|m| m.range).fold(0.0, f64::max);
+            r[2] = r[2].max(kit);
+        }
         r
     }
     /// Series 1 (point 7.15): longest reach (m) of an own unit's long-range weapons with rounds left
