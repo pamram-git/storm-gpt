@@ -157,6 +157,8 @@ alt = 8000
 
 Une **frappe** vole vers le centre de sa zone et tire sur les cibles des milieux visés que connaît l'image tactique de son camp ; une **suppression des défenses** fait de même contre les radars et les défenses sol-air ; une **escorte** accompagne la mission désignée par `lead`. Les cibles planifiées (5.9) sont connues dès le départ : une frappe peut les viser dès la première minute.
 
+Une escorte peut aussi faire du **brouillage d'accompagnement** avec la clé `escort_jam = true` (alias `brouillage`) : chaque avion de l'escorte qui porte un brouilleur radar l'allume dès qu'un avion en vol de la mission escortée entre dans une défense aérienne connue de l'image tactique du camp (portée du type identifié, ou portée supposée, plus 20 km), et l'éteint quand aucun n'y est plus. Sans brouilleur radar, la clé est sans effet pour cet avion. Un brouilleur allumé signale l'avion aux détecteurs de radar ennemis (volume 2, 2.4.6). La clé vaut `false` par défaut ; sur une mission qui n'est pas une escorte, elle fait échouer le chargement (6.9).
+
 ```toml
 # (extrait)
 [[mission]]
@@ -174,6 +176,7 @@ side = "blue"
 name = "Escorte frappe"
 kind = "escorte"
 lead = "Frappe PC"
+escort_jam = true
 units = ["Fulcrum 1", "Fulcrum 2"]
 delay_min = 30
 ```

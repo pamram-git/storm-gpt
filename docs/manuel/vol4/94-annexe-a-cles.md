@@ -161,7 +161,7 @@ Les clés sont rangées par ordre alphabétique ; une même clé qui existe dans
 | `end` | `[[geopolitics.event]]` | chaîne | — | — | effet : fin (`blue`, `red`, `draw`) | 9.1 |
 | `end_min` | `[[mission]]` | nombre | min → s | — | soutien électronique : fin de la mission, après le début | 6.3.4 |
 | `error_km` | `[[ai.intel]]` | nombre | km → m | 10 | incertitude | 8.2 |
-| `escort_jam` (alias `brouillage`) | `[[mission]]` | booléen | — | `false` | escorte : brouillage d'accompagnement de ses avions (volume 2, 2.4.6) | 6.2.1 |
+| `escort_jam` (alias `brouillage`) | `[[mission]]` | booléen | — | `false` | escorte : brouillage d'accompagnement de ses avions (volume 2, 2.4.6) | 6.3.2 |
 | `escorts` | `[[mission]]` | liste de noms | — | navires armés sans cargaison | convoi : escorteurs, à citer aussi dans `units` | 6.6.3 |
 | `event` | `[geopolitics]` | tableau | — | — | événements (9.1) | 11.4 |
 

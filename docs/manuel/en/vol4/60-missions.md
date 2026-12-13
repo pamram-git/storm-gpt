@@ -157,6 +157,8 @@ alt = 8000
 
 A **strike** flies to the centre of its zone and fires at the targets of the targeted domains known to its side's tactical picture; a **suppression of enemy air defences** does the same against radars and surface-to-air defences; an **escort** accompanies the mission designated by `lead`. Planned targets (5.9) are known from the start: a strike can target them from the very first minute.
 
+An escort can also provide **escort jamming** with the key `escort_jam = true` (alias `brouillage`): each aircraft of the escort carrying a radar jammer switches it on as soon as an airborne aircraft of the escorted mission enters an air defence known to the side's tactical picture (range of the identified type, or assumed range, plus 20 km), and switches it off when none is inside any more. For an aircraft without a radar jammer, the key has no effect. A jammer that is on reveals the aircraft to enemy radar warning receivers (volume 2, 2.4.6). The key defaults to `false`; on a mission that is not an escort, it makes the loading fail (6.9).
+
 ```toml
 # (extract)
 [[mission]]
@@ -174,6 +176,7 @@ side = "blue"
 name = "Escorte frappe"
 kind = "escorte"
 lead = "Frappe PC"
+escort_jam = true
 units = ["Fulcrum 1", "Fulcrum 2"]
 delay_min = 30
 ```
