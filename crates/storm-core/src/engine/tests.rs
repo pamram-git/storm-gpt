@@ -4050,20 +4050,21 @@ fn a_chained_mission_waits_holds_its_units_then_starts_and_takes_the_units_of_th
 
 /// One aircraft of the test world on a recon over its own base (in the zone at once): seconds
 /// spent in the zone until its leg ends, whether it went home then, and its fuel and bingo fuel
-/// at that moment.
-fn recon_station(alt: f64, fuel: f64) -> (f64, bool, f64, f64) {
+/// at that moment. `drone`: marked as an uncrewed aircraft (registry 26.71).
+fn recon_station(alt: f64, fuel: f64, drone: bool) -> (f64, bool, f64, f64) {
     use super::missions::RECON_LOOK_S;
     let mut e = world(4, 9);
     let id = UnitId(1003);
     let ent = e.index[&id];
     e.world.get_mut::<Unit>(ent).unwrap().fuel = fuel;
+    if drone { e.set_gnss_drone(id); }
     e.submit(Command::SetAltitude { unit: id, alt });
     let at = e.unit(id).unwrap();
     let m = 1 << 24 | 1;
     e.define_mission(m, 1, "RECCE", MissionKind::Recon { zone: Zone { lat: at.lat, lon: at.lon, radius: 20_000.0 } }).unwrap();
     e.submit(Command::AssignMission { unit: id, mission: m });
     let mut entered: Option<Tick> = None;
-    for _ in 0..(3 * 3600) {
+    for _ in 0..(12 * 3600) {
         e.run_until(Tick(e.tick().0 + 100));
         // (Its only leg ended, the mission is done and its legs are cleared.)
         if e.missions()[&m].state == MissionState::Done {
@@ -4090,13 +4091,23 @@ fn recon_station(alt: f64, fuel: f64) -> (f64, bool, f64, f64) {
 fn a_recon_aircraft_stays_on_station_until_bingo_or_two_hours() {
     use super::missions::{RECON_LOOK_S, RECON_STATION_S};
     // Short endurance (half its fuel, low): home at its bingo fuel, well after 10 min.
-    let (s, home, fuel, bingo) = recon_station(3000.0, 1500.0);
+    let (s, home, fuel, bingo) = recon_station(3000.0, 1500.0, false);
     assert!(home && s > 2.0 * RECON_LOOK_S && s < RECON_STATION_S, "{s} {fuel} {bingo}");
     assert!(fuel <= bingo * 1.05 + 1.0, "{s} {fuel} {bingo}");
     // Long endurance (full, high): the 2-h cap ends the station, with fuel to spare.
-    let (s, home, fuel, bingo) = recon_station(12_000.0, 3200.0);
+    let (s, home, fuel, bingo) = recon_station(12_000.0, 3200.0, false);
     assert!(home && (s - RECON_STATION_S).abs() <= 2.0, "{s} {fuel} {bingo}");
     assert!(fuel > bingo * 1.05, "{s} {fuel} {bingo}");
+}
+
+/// Registry 26.71 (decision of P of 13/12/2026): a drone on a recon has no 2-h cap; it stays over
+/// the zone until its fuel to go home, where the same aircraft manned leaves at 2 h.
+#[test]
+fn a_recon_drone_stays_on_station_beyond_two_hours_until_bingo() {
+    use super::missions::RECON_STATION_S;
+    let (s, home, fuel, bingo) = recon_station(12_000.0, 3200.0, true);
+    assert!(home && s > RECON_STATION_S + 60.0, "{s} {fuel} {bingo}");
+    assert!(fuel <= bingo * 1.05 + 1.0, "{s} {fuel} {bingo}");
 }
 
 #[test]

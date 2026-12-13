@@ -95,8 +95,8 @@ Pour une **frappe**, le bouton 6 000 m proposé par défaut crée en réalité u
 
 :::fiche Reconnaissance
 **Déclenchement** : unités affectées à une mission « reconnaissance ».
-**Ce que fait l'unité** : il gagne la zone à 250 m/s, la parcourt pendant 10 min à la moitié de sa vitesse maximale, puis rentre. Ses capteurs alimentent l'image du camp ; il garde son radar même sous menace (2.5.6).
-**Valeurs** : 10 min sur zone (hypothèse STORM).
+**Ce que fait l'unité** : un aéronef gagne la zone à 250 m/s et la parcourt à la moitié de sa vitesse maximale. Un avion piloté y reste jusqu'à son niveau de retour (bingo), 2 h au plus ; un drone y reste jusqu'à son niveau de retour, sans limite de durée (2.1.4). Il rentre ensuite à sa base. Un navire ou une unité terrestre gagne la zone à 80 % de sa vitesse maximale, la parcourt 10 min, puis s'arrête. Ses capteurs alimentent l'image du camp ; il garde son radar même sous menace (2.5.6).
+**Valeurs** : avion piloté, 2 h sur zone au plus ; drone, jusqu'au bingo ; navire ou unité terrestre, 10 min (hypothèses STORM).
 **Réglage** : fenêtre Missions ; clé `kind = "reconnaissance"`.
 **IA** : un avion de reconnaissance par secteur terrestre, renouvelé en continu.
 **Journal** : aucun propre.

@@ -147,6 +147,23 @@ Exemple chiffré (valeurs d'illustration) : un chasseur emportant 4 700 kg de ca
 **Limites** : aucune.
 :::
 
+:::fiche Distance franchissable des drones à réaction et des avions de reconnaissance
+**Déclenchement** : à la préparation de la base de matériels, pour chaque avion à réaction dont les tables de performance sont reconstituées.
+**Ce que fait l'unité** : les débits de carburant de l'avion sont corrigés d'un même facteur, pour que sa distance franchissable sur carburant interne, à son altitude de meilleure distance, égale la distance publiée. Faute de distance publiée sur carburant interne, l'avion prend le facteur moyen de son groupe : avions de combat d'un côté, grands porteurs dérivés d'avions de ligne ou d'affaires de l'autre (guet aérien, guerre électronique, transport, ravitaillement, patrouille maritime). Les drones à réaction et les avions de reconnaissance dérivés d'avions de ligne ou d'affaires n'emportent pas de réservoirs externes. Leur distance de convoyage publiée est donc leur distance sur carburant interne : leurs débits sont corrigés sur elle. Ils n'entrent pas dans les moyennes des groupes.
+**Valeurs** :
+
+| Appareil | Distance publiée | Distance dans STORM |
+|---|---|---|
+| RQ-4B Global Hawk (drone) | 22 780 km | environ 23 500 km |
+| MQ-4C Triton (drone) | 13 705 km | environ 14 000 km |
+
+Un avion de reconnaissance est rangé avec les grands porteurs si la base ne lui donne aucun facteur de charge maximal ou un facteur de 5 g au plus (Gulfstream, RC-135 : 2,5 à 3 g) ; au-delà (chasseurs de reconnaissance, 7 g ou plus), il est rangé avec les avions de combat et peut emporter des réservoirs externes.
+**Réglage** : automatique.
+**IA** : identique.
+**Journal** : aucun.
+**Limites** : la distance obtenue en vol diffère un peu de la distance publiée : vent, montée, virages et altitude réelle du vol. Pour un avion sans distance publiée sur carburant interne, le facteur moyen du groupe ne peut donner plus que sa distance de convoyage publiée.
+:::
+
 ### 2.1.3 Hélicoptères
 
 Les voilures tournantes ont un modèle plus simple, fondé sur les vitesses et les débits de la base.
@@ -173,7 +190,7 @@ Les voilures tournantes ont un modèle plus simple, fondé sur les vitesses et l
 
 ### 2.1.4 Drones
 
-Les drones volent avec le même modèle que les avions et hélicoptères de leur catégorie. Deux particularités les distinguent.
+Les drones volent avec le même modèle que les avions et hélicoptères de leur catégorie. Trois particularités les distinguent.
 
 :::fiche Drones à batterie
 **Déclenchement** : drone dont la base ne donne qu'une propulsion électrique.
@@ -201,4 +218,14 @@ Les drones volent avec le même modèle que les avions et hélicoptères de leur
 **IA** : l'IA n'engage pas un drone dont la liaison satellite est coupée, écarte ses drones d'une zone où le brouillage du positionnement par satellite est connu, et éteint ses propres brouilleurs quand ses drones opèrent à proximité sans menace aérienne.
 **Journal** : fiche d'unité, rubrique Réseau ; Raisonnement de l'unité pour les ordres en attente.
 **Limites** : un drone qui perd sa liaison ne suit aucune procédure de perte de liaison (retour automatique, attente) : il poursuit sa tâche jusqu'à son bingo. Un drone à fibre n'est pas physiquement retenu par sa bobine : au-delà, il perd seulement la liaison.
+:::
+
+:::fiche Drone en reconnaissance
+**Déclenchement** : drone affecté à une mission « reconnaissance ».
+**Ce que fait l'unité** : il reste au-dessus de la zone sans limite de durée, jusqu'à son niveau de retour (bingo), puis rentre à sa base. Un avion piloté quitte la zone au bout de 2 h au plus, plus tôt si son carburant atteint son niveau de retour.
+**Valeurs** : est un drone tout aéronef auquel la base de matériels ne donne aucun équipage. Avion piloté : 2 h sur zone au plus (hypothèse STORM).
+**Réglage** : automatique.
+**IA** : identique.
+**Journal** : aucun propre ; la tâche affichée passe à « retour à la base ».
+**Limites** : un drone sans base de rattachement n'a pas de niveau de retour : il quitte la zone au bout de 2 h, comme un avion piloté.
 :::

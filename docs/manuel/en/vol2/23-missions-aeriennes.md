@@ -95,8 +95,8 @@ For a **strike**, the 6,000 m button offered by default actually creates a strik
 
 :::fiche Reconnaissance
 **Trigger**: units assigned to a “reconnaissance” mission.
-**What the unit does**: it reaches the zone at 250 m/s, covers it for 10 min at half its maximum speed, then goes home. Its sensors feed the side's picture; it keeps its radar on even under threat (2.5.6).
-**Values**: 10 min in the zone (STORM assumption).
+**What the unit does**: an aircraft reaches the zone at 250 m/s and covers it at half its maximum speed. A manned aircraft stays there until its return fuel level (bingo), 2 h at most; a drone stays there until its return fuel level, with no time limit (2.1.4). It then goes home to its base. A ship or a ground unit reaches the zone at 80 % of its maximum speed, covers it for 10 min, then stops. Its sensors feed the side's picture; it keeps its radar on even under threat (2.5.6).
+**Values**: manned aircraft, 2 h in the zone at most; drone, until bingo; ship or ground unit, 10 min (STORM assumptions).
 **Setting**: Missions window; key `kind = "reconnaissance"`.
 **AI**: one reconnaissance aircraft per land sector, renewed continuously.
 **Log**: none of its own.

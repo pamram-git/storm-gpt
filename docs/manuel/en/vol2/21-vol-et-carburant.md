@@ -147,6 +147,23 @@ Worked example (illustrative values): a fighter carrying 4,700 kg of internal fu
 **Limits**: none.
 :::
 
+:::fiche Range of jet drones and reconnaissance aircraft
+**Trigger**: when the equipment database is prepared, for each jet aircraft whose performance tables are reconstructed.
+**What the unit does**: the aircraft's fuel flows are corrected by a single factor, so that its range on internal fuel, at its best-range altitude, equals the published range. Without a published range on internal fuel, the aircraft takes the mean factor of its group: combat aircraft on one side, large airframes derived from airliners or business jets on the other (early warning, electronic warfare, transport, tanker, maritime patrol). Jet drones and reconnaissance aircraft derived from airliners or business jets carry no external tanks. Their published ferry range is therefore their range on internal fuel: their fuel flows are corrected on it. They do not enter the group means.
+**Values**:
+
+| Aircraft | Published range | Range in STORM |
+|---|---|---|
+| RQ-4B Global Hawk (drone) | 22,780 km | about 23,500 km |
+| MQ-4C Triton (drone) | 13,705 km | about 14,000 km |
+
+A reconnaissance aircraft is grouped with the large airframes if the database gives it no maximum load factor or one of 5 g at most (Gulfstream, RC-135: 2.5 to 3 g); above that (reconnaissance fighters, 7 g or more), it is grouped with the combat aircraft and may carry external tanks.
+**Setting**: automatic.
+**AI**: identical.
+**Log**: none.
+**Limits**: the range obtained in flight differs slightly from the published range: wind, climb, turns and the actual flight altitude. For an aircraft without a published range on internal fuel, the group's mean factor cannot give more than its published ferry range.
+:::
+
 ### 2.1.3 Helicopters
 
 Rotary-wing aircraft have a simpler model, based on the speeds and fuel flows of the database.
@@ -173,7 +190,7 @@ Rotary-wing aircraft have a simpler model, based on the speeds and fuel flows of
 
 ### 2.1.4 Drones
 
-Drones fly with the same model as the aircraft and helicopters of their category. Two particular features distinguish them.
+Drones fly with the same model as the aircraft and helicopters of their category. Three particular features distinguish them.
 
 :::fiche Battery-powered drones
 **Trigger**: drone for which the database gives only electric propulsion.
@@ -201,4 +218,14 @@ Drones fly with the same model as the aircraft and helicopters of their category
 **AI**: the AI does not commit a drone whose satellite link is cut, keeps its drones away from a zone where satellite positioning jamming is known, and switches off its own jammers when its drones operate nearby with no air threat.
 **Log**: unit card, Network section; Unit reasoning for waiting orders.
 **Limits**: a drone that loses its link follows no lost-link procedure (automatic return, loiter): it continues its task until its bingo. A fibre-optic drone is not physically held back by its spool: beyond it, it only loses the link.
+:::
+
+:::fiche Drone on reconnaissance
+**Trigger**: drone assigned to a “reconnaissance” mission.
+**What the unit does**: it stays over the zone with no time limit, until its return fuel level (bingo), then goes home to its base. A manned aircraft leaves the zone after 2 h at most, sooner if its fuel reaches its return level.
+**Values**: a drone is any aircraft to which the equipment database gives no crew. Manned aircraft: 2 h in the zone at most (STORM assumption).
+**Setting**: automatic.
+**AI**: identical.
+**Log**: none of its own; the displayed task changes to “return to base”.
+**Limits**: a drone without a home base has no return fuel level: it leaves the zone after 2 h, like a manned aircraft.
 :::

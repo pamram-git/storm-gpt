@@ -216,6 +216,11 @@ $DemoHash = '4c4fab63ae636c43'
 # frappe-antinavire, frappe-mixte, raid-baltique, raid-sebastopol, reseaux-baltique, test-ia-contre-ia,
 # tempete-baltique (container). Bench, demo and geo-demo unchanged; space tempete-baltique and
 # raid-sebastopol to be read by build.cmd -Check (no orbit file in the container).
+# 13/12/2026 (registry 26.71, decision of P): a drone on a reconnaissance stays over the zone until
+# its bingo fuel, without the 2-h cap of a manned aircraft. Changed: geo-demo 3deaf97c6e935449 ->
+# e46382f17c0bba36 (container). Bench and the 13 scenarios unchanged; GNSS, satcom, warning and
+# counter-space demos the same before and after in the container; demo, space and intel to be read
+# by build.cmd -Check.
 $ScenarioHashes = [ordered]@{
   'crepuscule-baltique' = 'b7f13302b81974ce'; 'espace-baltique' = '38a5897fff35db7c'; 'frappe-antinavire' = '6a33437af247783a'; 'frappe-mixte' = 'a15ba8f50a8ed2b2'
   'groupe-aeronaval' = 'd050f4272c6775c3'; 'ia-kaliningrad' = '3b75605c25abb04f'; 'raid-baltique' = '2294db6f478870fc'
@@ -239,7 +244,7 @@ $SpaceDemoHash = 'c4820975a42f9c4a'
 # End-of-lot demonstration of P12 (lot P12.8): scenario crise-baltique, 8 h, scripted blue against the AI (storm geo-demo).
 # 07/12/2026 (lot V0a, merge of v0a-tests and v0a-behaviour): escalation judged on the aimed unit
 # (Event::Aimed) together with the aircraft that stay on the ground and the other behaviour fixes.
-$GeoDemoHash = '3deaf97c6e935449'
+$GeoDemoHash = 'e46382f17c0bba36'
 
 function Step($text) { Write-Host ''; Write-Host "=== $text" -ForegroundColor Cyan }
 # Lot D2: adds to %USERPROFILE%\.storm\paths.toml each developer's folder that exists and is not there yet

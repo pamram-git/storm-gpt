@@ -138,7 +138,7 @@ pub enum MissionKind {
     /// Delaying action: hold the zone, fall back to `fallback` when the enemy comes within 3 km.
     GroundDelay { zone: Zone, fallback: (f64, f64) },
     /// Reconnaissance of the zone: go and look (an aircraft until its fuel to go home,
-    /// `RECON_STATION_S` at most; others `RECON_LOOK_S`), then come back.
+    /// `RECON_STATION_S` at most for a manned one; others `RECON_LOOK_S`), then come back.
     Recon { zone: Zone },
     /// Resupply by transport aircraft (lot P10.98): from the base at `from` to the base at `to`
     /// (rad), the manifest in `logistics::Logistics`; `repeat`: rotations until cancelled.
@@ -1301,7 +1301,11 @@ impl Engine {
                 // Point 26.29 (decision of P, 05/12/2026): an aircraft stays over the zone until its
                 // fuel to go home (the bingo above ends the leg), `RECON_STATION_S` at most; a ship
                 // or a ground unit looks `RECON_LOOK_S`.
-                let look = if air { RECON_STATION_S } else { RECON_LOOK_S };
+                // Registry 26.71 (decision of P of 13/12/2026): an uncrewed aircraft (crew 0, the
+                // drones of `gnss::GnssJam`) has no time cap: it stays until its fuel to go home. One
+                // without a home base (no bingo check) keeps the cap of a manned aircraft.
+                let drone = air && u.home.is_some() && self.world.resource::<super::gnss::GnssJam>().drones.contains(&u.id);
+                let look = if drone { f64::INFINITY } else if air { RECON_STATION_S } else { RECON_LOOK_S };
                 if leg.wp == 1 && t.0.saturating_sub(leg.since.0) as f64 * crate::time::TICK_S >= look {
                     if air && u.home.is_some() { out.push(Command::ReturnToBase { unit: u.id }); } else { out.push(Command::Stop { unit: u.id }); }
                     leg.stage = 2;
