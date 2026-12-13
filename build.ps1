@@ -193,6 +193,10 @@ $Versions = "$DevProject\versions"  # string, not Join-Path: no error when P: is
 # 13/12/2026 (registry 26.28 b): attack helicopters reckoned by their ground kit (reach and rounds):
 # changed test-ia-contre-ia, tempete-baltique; bench, demo, geodemo unchanged; space to be read on
 # build.cmd -Check.
+# 13/12/2026 (registry 14.20 to 14.23, 24.34; base from storm-dbs c-data): ship lists of eight
+# classes (status 2026, commissioning years, Orkan class in refit, Jaskolka on trials), MQ-4C empty
+# mass published: bench, the 13 scenarios and geo-demo unchanged (container); demo, space and intel
+# to be read by build.cmd -Check.
 $BenchHash = '212722c3450212c3'
 # 07/12/2026 (lot V0a): demo fingerprint confirmed by build.cmd -Check on P's PC (state of M31 with
 # the base recompiled from storm-dbs puma-6x6): a88612e858929e9f, continuous = resume = replay.
