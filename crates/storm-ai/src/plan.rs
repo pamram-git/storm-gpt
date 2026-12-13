@@ -388,7 +388,12 @@ impl Staff {
         if let Some(m) = main.filter(|m| m.domains & LAND != 0) {
             let n = loose.len();
             let reserve = if n >= 2 { ((n as f64) * tu.reserve).round().max(if tu.reserve >= 0.2 { 1.0 } else { 0.0 }) as usize } else { 0 };
-            let (ours_m, theirs_m) = sit.forces(&around(&m.zone));
+            // Registry 26.37 (decision of P of 12/12/2026, option 2): the enemy weighed against the
+            // attack is the one in the zone of the objective (its radius, plus the uncertainty of
+            // each estimate), no longer everything within 20 km more (aircraft and long-range
+            // weapons around it made the attack stop on its way). Our side keeps the wider count.
+            let ours_m = sit.forces(&around(&m.zone)).0;
+            let theirs_m = sit.forces(&m.zone).1;
             let commit_power: f64 = loose.iter().take(n - reserve).flat_map(|(_, _, us)| us.iter()).filter_map(|i| friends.get(i)).map(|f| f.power).fold(0.0, |a, b| a + b);
             // Lot M25 (point 7.9): an attack under way is kept while the ratio stays above the
             // doctrine's share of the ratio required to launch it (`attack_hold_share`, H); before,

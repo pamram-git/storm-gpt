@@ -36,7 +36,9 @@ fn run(foes: u32) -> Engine {
     };
     let ours: Vec<UnitId> = (0..3).map(|k| spawn(&mut e, 20 + k, 1, 55.20, 20.0 + 0.01 * f64::from(k))).collect();
     e.add_formation("Assaut", ours);
-    for k in 0..foes { spawn(&mut e, 50 + k, 0, 55.30, 20.0 + 0.01 * f64::from(k)); }
+    // Registry 26.37: the enemy counted is the one in the 3 km zone of the objective, so the
+    // enemy tanks stand inside it (250 m apart, 2.8 km for twelve).
+    for k in 0..foes { spawn(&mut e, 50 + k, 0, 55.30, 20.0 + 0.004 * f64::from(k)); }
     e.add_objective(Objective { id: 1, side: 1, name: "Prendre la crete".into(), kind: ObjectiveKind::Take { zone: Zone { lat: 55.30 * DEG, lon: 20.0 * DEG, radius: 3_000.0 } }, value: 10.0, phase: 1 }).unwrap();
     e.spawn(UnitSpec { id: UnitId(1), side: 1, platform: 60, lat: 55.25 * DEG, lon: 20.3 * DEG, alt: 8000.0, hdg: 0.0, max_speed: 1.0, motion: Motion::Kinematic, spd: 0.0, fuel: 0.0, home: None }).unwrap();
     attach(&mut e, 1, Config { doctrine: Doctrine::Russia, profile: Profile::Aggressive, difficulty: Difficulty::Expert });

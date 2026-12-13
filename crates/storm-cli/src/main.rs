@@ -1059,6 +1059,13 @@ fn scenario_run(args: &[String]) -> Result<(), String> {
     let secs = wall.elapsed().as_secs_f64();
     let minutes = e.tick().0 as f64 * TICK_S / 60.0;
     println!("simulated {minutes:.0} min in {secs:.1} s: {:.1}x real time (fingerprint {:016x})", minutes * 60.0 / secs.max(1e-9), e.fingerprint());
+    // Registry 26.37: STORM_DECISIONS=<text> lists the AI decisions containing that text
+    // (STORM_DECISIONS=ai.attack for the attacks launched, deferred or aborted), for the campaigns.
+    if let Ok(f) = std::env::var("STORM_DECISIONS") {
+        for d in e.decisions().iter().filter(|d| d.text.contains(&f)) {
+            println!("decision T+{:>4.0} min side {} {}", d.tick.0 as f64 * TICK_S / 60.0, d.side, d.text);
+        }
+    }
     if let Some(r) = e.ended() {
         let v = e.verdict();
         let side = |s: u8| if s == 0 { "blue" } else { "red" };
