@@ -1382,6 +1382,11 @@ fn aip_reserve(t: &Table) -> Option<Computed> {
 /// snorkel-range-v1.
 fn snorkel_range(t: &Table, ctx: &Context) -> Vec<Computed> {
     let mut out = Vec::new();
+    // Registry 30.2: a nuclear submarine (category ssn or ssbn, or propulsion "nuclear") has one
+    // reactor plant in the engine; a snorkel range would never be read.
+    let nuclear = matches!(t.get("category").and_then(Value::as_str), Some("ssn" | "ssbn"))
+        || t.get("propulsion").and_then(|q| q.get("value")).and_then(Value::as_str) == Some("nuclear");
+    if nuclear { return out; }
     if open_field(t, "range_snorkel") && let Some(d) = pub_val(t, "displacement_submerged") {
         let refs = other_subs(t, ctx, &["range_snorkel", "displacement_submerged"]);
         let per: Vec<f64> = refs.iter().filter_map(|o| Some(pub_val(o, "range_snorkel")? / pub_val(o, "displacement_submerged")?)).collect();
