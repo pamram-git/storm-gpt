@@ -139,3 +139,49 @@ fn doctrines_plan_their_tankers_and_a_file_may_switch_it_off() {
     let (burn, tanks) = storm_ai::tanker::mission_fuel(&view, &u, &MissionKind::AirPatrol { zone: Zone { lat: 55.5 * DEG, lon: 20.0 * DEG, radius: 30_000.0 }, alt: 9_000.0 }).unwrap();
     assert!(burn > tanks && tanks == 3_200.0, "{burn} {tanks}");
 }
+
+#[test]
+fn a_running_tanker_mission_replaces_a_lost_tanker() {
+    // Registry 7.13: the patrol's racetrack has its tanker and its relief; one is lost, a free
+    // tanker takes its place.
+    let mut e = world(55.5, false, 2, 0, 3);
+    attach_with(&mut e, 1, nato(), &[]);
+    e.run_until(Tick(100 * 120));
+    let t = tanker_missions(&e);
+    assert_eq!(t.len(), 1, "{}", log(&e));
+    assert_eq!(t[0].legs.len(), 2, "{}", log(&e));
+    let lost = *t[0].legs.keys().next().unwrap();
+    assert!(e.write_off(lost));
+    e.run_until(Tick(100 * 600));
+    let t2 = tanker_missions(&e);
+    assert_eq!(t2.len(), 1, "same mission, not a new one: {}", log(&e));
+    assert_eq!(t2[0].id, t[0].id);
+    let alive: Vec<UnitId> = t2[0].legs.keys().copied().filter(|u| e.unit(*u).is_some_and(|x| x.alive)).collect();
+    assert_eq!(alive.len(), 2, "{}", log(&e));
+    assert!(!alive.contains(&lost));
+    assert!(line(&e, "@ai.aar_resize_up|AAR-").is_some(), "{}", log(&e));
+}
+
+#[test]
+fn a_running_tanker_mission_releases_tankers_when_receivers_are_gone() {
+    // Registry 7.13: the patrol and the strike share a racetrack sized for both; the strike
+    // aircraft are lost, the racetrack keeps only what the patrol needs.
+    let mut e = world(56.0, true, 2, 6, 8);
+    let intel = [Intel { lat: 56.0 * DEG, lon: 20.0 * DEG, domain: LAND, count: 2, error: 1_000.0 }];
+    attach_with(&mut e, 1, nato(), &intel);
+    e.run_until(Tick(100 * 120));
+    let t = tanker_missions(&e);
+    assert_eq!(t.len(), 1, "{}", log(&e));
+    let before = t[0].legs.len();
+    assert_eq!(before, 8, "{}", log(&e));
+    for id in 302..308 { assert!(e.write_off(UnitId(id))); }
+    e.run_until(Tick(100 * 600));
+    let t2 = tanker_missions(&e);
+    assert_eq!(t2.len(), 1, "{}", log(&e));
+    assert_eq!(t2[0].id, t[0].id, "{}", log(&e));
+    // What the patrol alone needs, with the relief; the others have left.
+    let after = t2[0].legs.len();
+    assert!(after < before && after >= 2 && after.is_multiple_of(2), "{after}\n{}", log(&e));
+    let text = line(&e, "@ai.aar_resize_down|AAR-").unwrap_or_else(|| panic!("{}", log(&e)));
+    assert!(text.ends_with(&format!("|8|{after}")), "{text}");
+}

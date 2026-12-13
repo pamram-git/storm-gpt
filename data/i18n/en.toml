@@ -2874,6 +2874,8 @@
 "ai.aar_why" = "Mission {0}: a patrol {1} km from the bases (beyond {2} km) gets a tanker racetrack {3} km from the bases."
 "ai.aar_need" = "Mission {0}: the {1} mission(s) of {2} lack {3} kg of fuel over their mission ({4} aircraft; up to {5} kg burnt each for {6} kg of tanks); {7} tanker(s) on station ({8} kg to give each), {9} with the relief; racetrack {10} km from the bases."
 "ai.aar_short" = "Mission {0}: {1} tanker(s) wanted, {2} free."
+"ai.aar_resize_up" = "Mission {0} resized: {1} tanker(s) left for {3} wanted, {2} now (tanker lost or need grown)."
+"ai.aar_resize_down" = "Mission {0} resized: {1} tanker(s) for {2} wanted (need reduced); the others leave it."
 "ai.aar_pulled" = "Mission {0}: racetrack moved {1} km back towards the bases, out of reach of a known air defence ({2} km)."
 "ai.aar_covered" = "Mission {0}: enemy aircraft {1} km from the racetrack; covered by the patrol of {2}."
 "ai.aar_protect" = "Mission {0}: enemy aircraft {1} km from the racetrack and no patrol covering it; a patrol is asked over it."

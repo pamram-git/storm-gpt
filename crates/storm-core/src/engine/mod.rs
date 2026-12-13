@@ -994,6 +994,17 @@ impl Engine {
     }
     /// Flight endurance of a loitering munition (s), `None` for any other weapon.
     pub fn loiter_endurance(&self, weapon: u32) -> Option<f64> { self.world.resource::<weapons::Loiterers>().0.get(&weapon).copied() }
+    /// Registry 7.13: a unit written off outside combat (tests of the commanders' reactions to a
+    /// loss): it is dead, still and idle, as after a ram; nothing is journaled.
+    #[doc(hidden)]
+    pub fn write_off(&mut self, unit: UnitId) -> bool {
+        let Some(&e) = self.index.get(&unit) else { return false };
+        let Some(mut x) = self.world.get_mut::<Unit>(e) else { return false };
+        x.alive = false;
+        x.spd = 0.0;
+        x.task = Task::Idle;
+        true
+    }
     /// Give a unit its weapons (replaces any previous arsenal).
     /// Damage points of a unit (imported scale), lot P5.8.
     pub fn set_damage_points(&mut self, unit: UnitId, dp: f64) -> Result<(), String> {

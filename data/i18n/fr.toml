@@ -2874,6 +2874,8 @@
 "ai.aar_why" = "Mission {0} : une patrouille à {1} km des bases (au-delà de {2} km) reçoit un hippodrome de ravitaillement à {3} km des bases."
 "ai.aar_need" = "Mission {0} : il manque {3} kg de carburant aux {1} mission(s) de {2} sur toute leur durée ({4} avions ; jusqu'à {5} kg consommés chacun pour {6} kg de réservoirs) ; {7} ravitailleur(s) en station ({8} kg à donner chacun), {9} avec la relève ; hippodrome à {10} km des bases."
 "ai.aar_short" = "Mission {0} : {1} ravitailleur(s) voulu(s), {2} libre(s)."
+"ai.aar_resize_up" = "Mission {0} redimensionnée : {1} ravitailleur(s) restant(s) pour {3} voulu(s), {2} désormais (ravitailleur perdu ou besoin accru)."
+"ai.aar_resize_down" = "Mission {0} redimensionnée : {1} ravitailleur(s) pour {2} voulu(s) (besoin réduit) ; les autres la quittent."
 "ai.aar_pulled" = "Mission {0} : hippodrome reculé de {1} km vers les bases, hors de portée d'une défense aérienne connue ({2} km)."
 "ai.aar_covered" = "Mission {0} : avion ennemi à {1} km de l'hippodrome ; couvert par la patrouille de {2}."
 "ai.aar_protect" = "Mission {0} : avion ennemi à {1} km de l'hippodrome et aucune patrouille ne le couvre ; une patrouille est demandée au-dessus."

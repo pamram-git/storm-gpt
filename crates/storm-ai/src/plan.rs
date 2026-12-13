@@ -652,6 +652,34 @@ impl Staff {
                 }
                 if key.starts_with("strk:") { strike_id.insert(sector_of(&key).unwrap_or(0), id); }
                 if key.starts_with("sead:") { sead_id.insert(sector_of(&key).unwrap_or(0), id); }
+                // Registry 7.13: a tanker mission under way follows its need, as when it was made:
+                // free tankers join it when it lacks some (tanker lost, need grown), and those it has
+                // beyond its need leave it (receivers gone), the ones on the ground first, then the
+                // farthest from the racetrack.
+                if let (true, MissionKind::Tanker { zone, .. }, Some(m)) = (key.starts_with("aar:"), kind, current.filter(|m| m.state == MissionState::Active)) {
+                    let mut have: Vec<UnitId> = m.legs.keys().copied().filter(|u| own.contains_key(u) && view.is_tanker(*u)).collect();
+                    if have.len() < size {
+                        let add = pick(&free, Role::Tanker, &zone, size - have.len(), &taken, false);
+                        if !add.is_empty() {
+                            th.decisions.push((Level::Operational, msg("ai.aar_resize_up", &[&m.name, &have.len(), &(have.len() + add.len()), &size])));
+                            for u in add {
+                                th.orders.push(Command::AssignMission { unit: u, mission: id });
+                                taken.insert(u);
+                                free.remove(&u);
+                            }
+                        }
+                    } else if have.len() > size {
+                        let grounded = |u: &UnitId| matches!(own[u].task, Task::Grounded { .. });
+                        have.sort_by(|a, b| grounded(b).cmp(&grounded(a)).then(zone.dist(own[b].lat, own[b].lon).total_cmp(&zone.dist(own[a].lat, own[a].lon))).then(a.cmp(b)));
+                        let n = have.len();
+                        th.decisions.push((Level::Operational, msg("ai.aar_resize_down", &[&m.name, &n, &size])));
+                        for u in have.into_iter().take(n - size) {
+                            th.orders.push(Command::LeaveMission { unit: u });
+                            busy.remove(&u);
+                            free.insert(u);
+                        }
+                    }
+                }
                 continue;
             }
             let routine = key.starts_with("rec:");
