@@ -31,7 +31,7 @@ fn ground_vehicles_driving_resume_bit_for_bit() {
     };
     let mut a = start();
     assert!(a.unit(UnitId(1)).is_some());
-    for at in [6_037u64, 60_050, 150_099, 200_001] {
+    for at in [6_000u64, 6_037, 6_099, 6_100, 60_050, 150_099, 200_001] {
         a.run_until(Tick(at));
         let mut r = resume(&a, true);
         let mut c = start();
