@@ -356,6 +356,63 @@ fn an_attack_that_lasts_too_long_pauses_then_resumes() {
     assert!(w.has("@ai.phase_resume|Prendre le village|5"), "{}", w.log());
 }
 
+/// The phase world with an enemy tank (unarmed, never destroyed) holding the first objective.
+fn held_world(tune: fn(&mut Tuning)) -> World {
+    let mut w = World::new();
+    w.formation("Avant", 20, 2, 55.20, 20.0);
+    w.formation("Arriere", 30, 2, 55.19, 20.0);
+    w.objective(1, "Prendre le village", true, 55.28, 20.0, 2.0, 10.0);
+    w.objective(2, "Prendre la gare", true, 55.38, 20.0, 2.0, 5.0);
+    w.tank(70, 0, 55.28, 20.0);
+    w.radar(55.25, 20.3, 150.0);
+    w.run_min(2);
+    w.ai(Doctrine::Russia, Some(tune));
+    w
+}
+
+/// Registry 26.35 (f): pauses are counted; after the doctrine's limit the attack culminates and
+/// holds instead of starting again. Without a limit (0), the cycle of lot M27 goes on.
+#[test]
+fn an_attack_paused_too_often_culminates_and_holds() {
+    let mut w = held_world(|t| { t.d.maneuver_phase_min = 5.0; t.d.maneuver_pauses_max = 2; });
+    w.run_min(40);
+    let resumes = w.e.decisions().iter().filter(|d| d.text.starts_with("@ai.phase_resume|Prendre le village|")).count();
+    assert_eq!(resumes, 1, "{}", w.log());
+    assert!(w.has("@ai.phase_culminated|Prendre le village|2"), "{}", w.log());
+    // Culminated: the formations hold where they stood, short of the objective.
+    let at = w.centre(20, 2);
+    w.run_min(20);
+    assert!(km_between(at, w.centre(20, 2)) < 2.0, "{:?} {:?}\n{}", at, w.centre(20, 2), w.log());
+    assert_eq!(w.e.decisions().iter().filter(|d| d.text.starts_with("@ai.phase_resume|")).count(), 1, "{}", w.log());
+    // Saved and restored in the culminated state: same run bit for bit.
+    let snap = storm_core::engine::save::Snapshot::from_bytes(&w.e.snapshot().to_bytes()).unwrap();
+    let mut b = Engine::from_snapshot(&snap).unwrap();
+    b.set_land(std::sync::Arc::new(Flat));
+    w.run_min(10);
+    b.run_until(w.e.tick());
+    assert_eq!(w.e.fingerprint(), b.fingerprint());
+    // No limit: it keeps pausing and resuming.
+    let mut free = held_world(|t| { t.d.maneuver_phase_min = 5.0; t.d.maneuver_pauses_max = 0; });
+    free.run_min(40);
+    assert!(!free.has("@ai.phase_culminated"), "{}", free.log());
+    assert!(free.e.decisions().iter().filter(|d| d.text.starts_with("@ai.phase_resume|")).count() >= 2, "{}", free.log());
+}
+
+/// Registry 26.35 (f): a manoeuvre state written before the pause count (its extension ends after
+/// the plugs) is still read, with no pause counted.
+#[test]
+fn a_manoeuvre_state_without_the_pause_count_is_read() {
+    use storm_ai::maneuver::{ManeuverAi, ManeuverExt};
+    let mut m = ManeuverAi { ext: ManeuverExt { standby_on: true, standby: vec![3, 4], ..ManeuverExt::default() }, ..ManeuverAi::default() };
+    let old = bincode::serialize(&m).unwrap();
+    let back: ManeuverAi = bincode::deserialize(&old).unwrap();
+    assert_eq!(back, m);
+    m.ext.pauses = 2;
+    let new = bincode::serialize(&m).unwrap();
+    assert_eq!(new.len(), old.len() + 4);
+    assert_eq!(bincode::deserialize::<ManeuverAi>(&new).unwrap(), m);
+}
+
 // ---- 4. Withdrawal ----
 
 /// Three tanks of side 1 with nine enemy tanks 2.2 km north, seen; no objective.

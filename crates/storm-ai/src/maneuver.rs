@@ -31,7 +31,9 @@
 //!   effort and the reserve go on to the next offensive objective of the scenario's phase (the
 //!   nearest), or consolidate when there is none; → 3 operational pause when the attack has lost
 //!   `maneuver_phase_losses` of its combat power or lasted `maneuver_phase_min`: each formation
-//!   holds where it stands, and the operation starts again (new split) after the same time. A
+//!   holds where it stands, and the operation starts again (new split) after the same time; after
+//!   `maneuver_pauses_max` pauses on the objective (registry 26.35 (f), 0: no limit) the attack has
+//!   culminated and its formations go on holding until the operation ends. A
 //!   change of the scenario's phase (`Objective.phase`, `SideView::phase`) or of the main effort
 //!   ends the operation and starts the next one.
 //! - **withdrawal** (`maneuver_withdraw_ratio`, 0: off): a formation whose local force ratio (own
@@ -94,6 +96,9 @@ pub const STEP_RADIUS: f64 = 1_500.0;
 pub const ASSAULT: u8 = 1;
 pub const EXPLOIT: u8 = 2;
 pub const PAUSE: u8 = 3;
+/// Registry 26.35 (f): the attack has culminated (`maneuver_pauses_max` pauses without taking the
+/// objective): its formations hold where they stand until the operation ends.
+pub const CULMINATED: u8 = 4;
 /// Commitments of the reserve.
 pub const HELD: u8 = 0;
 pub const COMMIT_EXPLOIT: u8 = 1;
@@ -187,8 +192,8 @@ impl Serialize for ManeuverAi {
     }
 }
 
-/// Registry 26.35 (b, c): what the manoeuvre of lot M27 did not keep.
-#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+/// Registry 26.35 (b, c, f): what the manoeuvre of lot M27 did not keep.
+#[derive(Clone, Debug, Default, PartialEq)]
 pub struct ManeuverExt {
     /// Reserves of the operation committed before its present one: (formations, commitment, sector).
     pub spent: Vec<(Vec<u32>, u8, u32)>,
@@ -199,10 +204,51 @@ pub struct ManeuverExt {
     pub standby: Vec<u32>,
     /// Formations sent to plug a breach outside an operation, and the sector they hold (they stay).
     pub plugs: BTreeMap<u32, u32>,
+    /// Registry 26.35 (f): operational pauses of the operation on its objective (counted only when
+    /// the doctrine limits them). The last bytes of the commander's state: written only when not
+    /// zero, read as zero when absent (states written before).
+    pub pauses: u32,
+}
+
+impl Serialize for ManeuverExt {
+    fn serialize<S: serde::Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
+        use serde::ser::SerializeStruct;
+        let p = self.pauses != 0;
+        let mut st = s.serialize_struct("ManeuverExt", 5 + usize::from(p))?;
+        st.serialize_field("spent", &self.spent)?;
+        st.serialize_field("rebuild_none", &self.rebuild_none)?;
+        st.serialize_field("standby_on", &self.standby_on)?;
+        st.serialize_field("standby", &self.standby)?;
+        st.serialize_field("plugs", &self.plugs)?;
+        if p { st.serialize_field("pauses", &self.pauses)?; } else { st.skip_field("pauses")?; }
+        st.end()
+    }
+}
+
+impl<'de> Deserialize<'de> for ManeuverExt {
+    fn deserialize<D: serde::Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
+        struct V;
+        impl<'de> serde::de::Visitor<'de> for V {
+            type Value = ManeuverExt;
+            fn expecting(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result { f.write_str("the manoeuvre's extension") }
+            fn visit_seq<A: serde::de::SeqAccess<'de>>(self, mut a: A) -> Result<ManeuverExt, A::Error> {
+                let missing = |i| serde::de::Error::invalid_length(i, &"5 or 6 fields");
+                let spent = a.next_element()?.ok_or_else(|| missing(0))?;
+                let rebuild_none = a.next_element()?.ok_or_else(|| missing(1))?;
+                let standby_on = a.next_element()?.ok_or_else(|| missing(2))?;
+                let standby = a.next_element()?.ok_or_else(|| missing(3))?;
+                let plugs = a.next_element()?.ok_or_else(|| missing(4))?;
+                // Absent from the states written before registry 26.35 (f): they end here.
+                let pauses = a.next_element().ok().flatten().unwrap_or(0);
+                Ok(ManeuverExt { spent, rebuild_none, standby_on, standby, plugs, pauses })
+            }
+        }
+        d.deserialize_struct("ManeuverExt", &["spent", "rebuild_none", "standby_on", "standby", "plugs", "pauses"], V)
+    }
 }
 
 impl ManeuverExt {
-    pub fn is_empty(&self) -> bool { self.spent.is_empty() && !self.rebuild_none && !self.standby_on && self.standby.is_empty() && self.plugs.is_empty() }
+    pub fn is_empty(&self) -> bool { self.spent.is_empty() && !self.rebuild_none && !self.standby_on && self.standby.is_empty() && self.plugs.is_empty() && self.pauses == 0 }
 }
 
 impl ManeuverAi {
@@ -327,7 +373,7 @@ impl ManeuverAi {
     }
 
     /// The operation ends (attack called off, no ground main effort).
-    pub fn end(&mut self) { self.op = None; }
+    pub fn end(&mut self) { self.op = None; self.ext.pauses = 0; }
 
     /// Ground missions for the main effort `m` (behaviours 1 to 3): `loose` the formations free for
     /// it, nearest first, `reserve` how many of them the doctrine keeps back.
@@ -338,11 +384,20 @@ impl ManeuverAi {
             None => true,
             Some(op) => op.objective != m.objective || op.scenario_phase != c.view.phase() || (op.phase == PAUSE && secs(t, op.phase_since) >= d.maneuver_phase_min * 60.0),
         };
-        if restart {
+        let resuming = self.op.as_ref().is_some_and(|op| op.phase == PAUSE && op.objective == m.objective && op.scenario_phase == c.view.phase());
+        // Registry 26.35 (f): after `maneuver_pauses_max` pauses without taking the objective the
+        // attack has culminated: no new assault, the formations go on holding where they stand.
+        let culminate = restart && resuming && d.maneuver_pauses_max > 0 && self.ext.pauses >= d.maneuver_pauses_max;
+        if culminate && let Some(op) = self.op.as_mut() {
+            op.phase = CULMINATED;
+            op.phase_since = t;
+            th.decisions.push((Level::Operational, msg("ai.phase_culminated", &[&m.name, &self.ext.pauses])));
+        } else if restart {
             if let Some(op) = &self.op {
                 if op.scenario_phase != c.view.phase() { th.decisions.push((Level::Operational, msg("ai.phase_scenario", &[&c.view.phase(), &m.name]))); }
-                else if op.phase == PAUSE && op.objective == m.objective { th.decisions.push((Level::Operational, msg("ai.phase_resume", &[&m.name, &format!("{:.0}", d.maneuver_phase_min)]))); }
+                else if resuming { th.decisions.push((Level::Operational, msg("ai.phase_resume", &[&m.name, &format!("{:.0}", d.maneuver_phase_min)]))); }
             }
+            if !resuming { self.ext.pauses = 0; }
             let op = self.start(c, m, loose, reserve, th);
             self.op = Some(op);
             self.ext.spent.clear();
@@ -446,6 +501,14 @@ impl ManeuverAi {
             }
             if op.phase == PAUSE {
                 op.hold = op.fix.iter().chain(op.flank.iter()).filter_map(|f| g(f).map(|x| (*f, (x.lat, x.lon)))).collect();
+                if d.maneuver_pauses_max > 0 { ext.pauses += 1; }
+            }
+        }
+
+        // Registry 26.35 (f): formations joining a culminated attack hold where they stand too.
+        if op.phase == CULMINATED {
+            for f in op.fix.iter().chain(op.flank.iter()) {
+                if let Some(x) = g(f) { op.hold.entry(*f).or_insert((x.lat, x.lon)); }
             }
         }
 
@@ -469,7 +532,7 @@ impl ManeuverAi {
         let sector = |o: u32| c.sectors.iter().find(|s| s.objective == o).unwrap_or(m);
         for f in &op.fix {
             let Some(gr) = g(f) else { continue };
-            let kind = if op.phase == PAUSE { op.hold.get(f).map(|p| MissionKind::GroundDefend { zone: Zone { lat: p.0, lon: p.1, radius: STEP_RADIUS } }) } else { None };
+            let kind = if op.phase == PAUSE || op.phase == CULMINATED { op.hold.get(f).map(|p| MissionKind::GroundDefend { zone: Zone { lat: p.0, lon: p.1, radius: STEP_RADIUS } }) } else { None };
             match kind {
                 Some(k) => out.push((format!("hold:{obj}:{f}"), k, gr.units.clone())),
                 None => out.push((format!("eff:{obj}:{f}"), toward(m, gr), gr.units.clone())),
@@ -478,7 +541,7 @@ impl ManeuverAi {
         for f in &op.flank {
             let Some(gr) = g(f) else { continue };
             match op.phase {
-                PAUSE => {
+                PAUSE | CULMINATED => {
                     let p = op.hold.get(f).copied().unwrap_or((gr.lat, gr.lon));
                     out.push((format!("hold:{obj}:{f}"), MissionKind::GroundDefend { zone: Zone { lat: p.0, lon: p.1, radius: STEP_RADIUS } }, gr.units.clone()));
                 }
@@ -522,6 +585,7 @@ impl ManeuverAi {
     /// of a defended zone; the formations sent stay there. Returns their missions.
     pub fn standby(&mut self, c: &Ctx, loose: &[u32], reserve: usize, why: &str, th: &mut Thought) -> Vec<(String, MissionKind, Vec<UnitId>)> {
         self.op = None;
+        self.ext.pauses = 0;
         let d = &c.tu.d;
         if !(d.maneuver_reserve && d.maneuver_reserve_standby) {
             self.ext.standby_on = false;

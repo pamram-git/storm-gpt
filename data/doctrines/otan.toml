@@ -146,3 +146,6 @@ maneuver_flank_axis = true
 # Registry 26.35 (H to be validated by P): the flank waypoint is put on the nearest road within 2 km,
 # and the going of each flank counts the roads within 500 m of its way.
 maneuver_flank_roads = true
+# Registry 26.35 (f) (H to be validated by P): after 2 operational pauses on the same objective without
+# taking it, the attack has culminated and holds where it stands (NATO preserves its forces).
+maneuver_pauses_max = 2

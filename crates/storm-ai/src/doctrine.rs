@@ -220,6 +220,11 @@ pub struct DoctrineParams {
     /// `maneuver::ROAD_SNAP`, and the going of a flank counts the roads along its way.
     #[serde(default)]
     pub maneuver_flank_roads: bool,
+    /// Registry 26.35 (f): an attack that has paused this many times on its objective without
+    /// taking it has culminated: its formations hold where they stand until the operation ends
+    /// (main effort or scenario phase changed, attack called off). 0: no limit (lot M27).
+    #[serde(default)]
+    pub maneuver_pauses_max: u32,
 }
 
 fn flank_km() -> f64 { 5.0 }
