@@ -1839,6 +1839,49 @@ function edDoctrines(d, change, sel, nbr) {
       sel('ed.sr_depth', x.depth ? 'on' : 'off', [['on', t('ed.doc_on')], ['off', t('ed.doc_off')]], (v) => setL((y) => { y.depth = v === 'on'; })))) : html`<div class="empty">${t('ed.no_sr')}</div>`}`;
 }
 
+/** Registry 26.41 (third step): geopolitics ([geopolitics]) as a form: the section on or off,
+ *  political delay, legitimacy threshold, cyber teams, and for each side its starting level,
+ *  gauges and countries added or removed. Territories drawn as polygons, the box and the events
+ *  stay in the section text (File › Advanced sections). */
+const ED_GEO_LEVELS = [[1, 'geo.crisis'], [2, 'geo.limited'], [3, 'geo.open'], [4, 'geo.deep']];
+const ED_GEO_NAMES = { 'crise': 1, 'crisis': 1, 'conflit limité': 2, 'conflit limite': 2, 'limited': 2, 'limited conflict': 2, 'conflit ouvert': 3, 'open': 3, 'open conflict': 3, 'frappes en profondeur': 4, 'deep': 4, 'deep strikes': 4 };
+const edGeoLevel = (l) => (typeof l === 'number' ? l : l == null ? null : ED_GEO_NAMES[String(l).toLowerCase()] ?? (Number(l) || null));
+function edGeopolitics(d, change, sel, nbr) {
+  const g = d.geopolitics;
+  const setG = (f) => change((x) => { const c = (x.geopolitics ||= {}); f(c); });
+  const opt = (o, k, v) => { if (v == null || v === '' || Number.isNaN(v)) delete o[k]; else o[k] = v; };
+  const head = html`<div class="lab sect">${t('ed.geo')}</div>
+    <label class="ck"><input type="checkbox" checked=${!!g && g.enabled !== false} onChange=${(e) => change((x) => { if (e.target.checked) { x.geopolitics ||= {}; delete x.geopolitics.enabled; } else if (x.geopolitics && Object.keys(x.geopolitics).some((k) => k !== 'enabled')) x.geopolitics.enabled = false; else delete x.geopolitics; })} />${t('ed.geo_on')}</label>
+    <p class="hint edg-hint">${t('ed.geo_hint')}</p>`;
+  if (!g || g.enabled === false) return head;
+  const sides = g.side || [];
+  const sideRow = (sd) => {
+    const k = sides.findIndex((y) => sideOf(y.side) === sd);
+    const y = k >= 0 ? sides[k] : { side: sd ? 'red' : 'blue' };
+    const setS = (f) => setG((c) => { const l = (c.side ||= []); let j = l.findIndex((z) => sideOf(z.side) === sd); if (j < 0) { l.push({ side: sd ? 'red' : 'blue' }); j = l.length - 1; } f(l[j]); if (Object.keys(l[j]).length === 1) l.splice(j, 1); if (!l.length) delete c.side; });
+    const list = (v) => v.split(/[\s,;]+/).map((z) => z.trim().toUpperCase()).filter(Boolean);
+    const lvl = edGeoLevel(y.level);
+    return html`<div class="grid edgroup">
+      <span class="f"><span>${t('ed.side')}</span><b>${t(sd ? 'side.red' : 'side.blue')}</b></span>
+      ${sel('ed.geo_level', lvl ?? '', [['', t('ed.doc_default')], ...ED_GEO_LEVELS.map(([n, l]) => [String(n), t(l)])], (v) => setS((z) => { if (v) z.level = Number(v); else delete z.level; }))}
+      ${nbr('ed.geo_legitimacy', y.legitimacy ?? null, (v) => setS((z) => opt(z, 'legitimacy', v == null ? null : Math.max(0, Math.min(100, v)))))}
+      ${nbr('ed.geo_opinion', y.opinion ?? null, (v) => setS((z) => opt(z, 'opinion', v == null ? null : Math.max(0, Math.min(100, v)))))}
+      ${nbr('ed.geo_cohesion', y.cohesion ?? null, (v) => setS((z) => opt(z, 'cohesion', v == null ? null : Math.max(0, Math.min(100, v)))))}
+      ${nbr('ed.geo_cyber', (g.cyber || {})[sd ? 'red' : 'blue'] ?? null, (v) => setG((c) => { const cy = (c.cyber ||= {}); const key = sd ? 'red' : 'blue'; for (const o of Object.keys(cy)) if (sideOf(o) === sd) delete cy[o]; if (v != null && !Number.isNaN(v)) cy[key] = Math.max(0, Math.min(10, Math.round(v))); if (!Object.keys(cy).length) delete c.cyber; }))}
+      <label class="f" title=${t('ed.geo_iso_hint')}><span>${t('ed.geo_add')}</span><input value=${(y.add || []).join(', ')} onChange=${(e) => setS((z) => { const l = list(e.target.value); if (l.length) z.add = l; else delete z.add; })} /></label>
+      <label class="f" title=${t('ed.geo_iso_hint')}><span>${t('ed.geo_remove')}</span><input value=${(y.remove || []).join(', ')} onChange=${(e) => setS((z) => { const l = list(e.target.value); if (l.length) z.remove = l; else delete z.remove; })} /></label>
+      ${(y.territory || []).length || (y.polygon || []).length ? html`<small class="wide">${t('ed.geo_polygons', (y.territory || []).length + (y.polygon || []).length)}</small>` : null}
+    </div>`;
+  };
+  return html`${head}
+    <div class="grid">
+      ${nbr('ed.geo_delay', g.delay_h ?? null, (v) => setG((c) => opt(c, 'delay_h', v == null ? null : Math.max(0, v))), 0.5)}
+      ${nbr('ed.geo_legit_min', g.legitimacy_min ?? null, (v) => setG((c) => opt(c, 'legitimacy_min', v == null ? null : Math.max(0, Math.min(100, v)))))}
+    </div>
+    ${sideRow(0)}${sideRow(1)}
+    <p class="note">${t('ed.geo_note', (g.event || []).length)}</p>`;
+}
+
 /** Point 27.48: waypoints of an air mission's flight plan ([[mission.waypoints]]), drawn on the
  *  map as a line, then each given its kind, altitude and speed (empty: the engine's). */
 const ED_WP_KINDS = ['transit', 'ip', 'station', 'egress'];
@@ -2976,7 +3019,8 @@ function Editor() {
         ${sel('opt.delays', delays, [['none', t('opt.delays_none')], ['simplified', t('opt.delays_simplified')], ['realistic', t('opt.delays_realistic')]], setDelays)}
       </div><p class="note">${t('ed.command_note')}</p>
       ${edSideAirLog(d, change)}
-      ${edDoctrines(d, change, sel, nbr)}`;
+      ${edDoctrines(d, change, sel, nbr)}
+      ${edGeopolitics(d, change, sel, nbr)}`;
   } else {
     const files = scen ? scen.entries.filter((e) => !e.builtin && e.summary) : [];
     body = html`<div class="grid">${txt('ed.file', doc.file, (v) => setDoc((x) => ({ ...x, file: v })), true)}</div>
