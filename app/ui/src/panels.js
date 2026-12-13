@@ -1798,6 +1798,47 @@ function edPlanned(d, change, sel) {
     }) : html`<div class="empty">${t('ed.no_planned')}</div>`}`;
 }
 
+/** Registry 26.41 (second step): weapon employment doctrine ([[weapon_doctrine]]), air tactics
+ *  ([[air_tactics]]) and the submarines' dive reflex ([[sub_reflex]]) as forms: one line per side,
+ *  or per unit of it; an empty field keeps the side's value or the engine's default. */
+const ED_WD_DOMS = ['air', 'surface', 'land', 'subsurface'];
+const ED_AT_KEYS = ['crank', 'notch', 'emcon', 'profile'];
+function edDoctrineLine(d, change, sel, key, x, i, body) {
+  const side = sideOf(x.side);
+  const units = unitLabels(d, side);
+  const setL = (f) => change((c) => { f(c[key][i]); });
+  return html`<div class="grid edgroup">
+    ${sel('ed.side', side ? 'red' : 'blue', [['blue', t('side.blue')], ['red', t('side.red')]], (v) => setL((y) => { y.side = v; if (y.unit && !unitLabels(d, sideOf(v)).includes(y.unit)) delete y.unit; }))}
+    ${sel('ed.doc_unit', x.unit || '', [['', t('ed.doc_whole_side')], ...(x.unit && !units.includes(x.unit) ? [[x.unit, `${x.unit} ?`]] : []), ...units.map((n) => [n, n])], (v) => setL((y) => { if (v) y.unit = v; else delete y.unit; }))}
+    ${body(setL)}
+    <button class="mini del" title=${t('ed.delete')} onClick=${() => change((c) => { c[key].splice(i, 1); if (!c[key].length) delete c[key]; })}>✕</button>
+  </div>`;
+}
+function edTri(sel, label, v, set) {
+  return sel(label, v == null ? '' : v ? 'on' : 'off', [['', t('ed.doc_default')], ['on', t('ed.doc_on')], ['off', t('ed.doc_off')]], (x) => set(x == null ? null : x === 'on'));
+}
+function edDoctrines(d, change, sel, nbr) {
+  const wd = d.weapon_doctrine || [], at = d.air_tactics || [], sr = d.sub_reflex || [];
+  const opt = (y, k, v) => { if (v == null || v === '' || Number.isNaN(v)) delete y[k]; else y[k] = v; };
+  return html`<div class="lab sect">${t('ed.wd')}<button class="mini" onClick=${() => change((c) => { (c.weapon_doctrine ||= []).push({ side: 'blue', domain: 'air' }); })}>${t('ed.add')}</button></div>
+    <p class="hint edg-hint">${t('ed.wd_hint')}</p>
+    ${wd.length ? wd.map((x, i) => edDoctrineLine(d, change, sel, 'weapon_doctrine', x, i, (setL) => html`
+      ${sel('ed.wd_domain', x.domain || 'air', ED_WD_DOMS.map((k) => [k, t(`ed.wd_dom_${k}`)]), (v) => setL((y) => { y.domain = v || 'air'; }))}
+      ${nbr('ed.wd_rounds', x.rounds ?? null, (v) => setL((y) => opt(y, 'rounds', v == null ? null : Math.max(1, Math.min(8, Math.round(v))))))}
+      ${nbr('ed.wd_range', x.range_pct ?? null, (v) => setL((y) => opt(y, 'range_pct', v == null ? null : Math.max(30, Math.min(100, Math.round(v))))))}`)) : html`<div class="empty">${t('ed.no_wd')}</div>`}
+    <div class="lab sect">${t('ed.at')}<button class="mini" onClick=${() => change((c) => { (c.air_tactics ||= []).push({ side: 'blue' }); })}>${t('ed.add')}</button></div>
+    <p class="hint edg-hint">${t('ed.at_hint')}</p>
+    ${at.length ? at.map((x, i) => edDoctrineLine(d, change, sel, 'air_tactics', x, i, (setL) => ED_AT_KEYS.map((k) => {
+      // Point 27.25: the doctrines' names are read too; the form writes the short one.
+      const v = x[k] ?? (k === 'emcon' ? x.emcon_threat : k === 'profile' ? x.attack_profile : undefined);
+      return edTri(sel, `ed.at_${k}`, v, (b) => setL((y) => { delete y.emcon_threat; delete y.attack_profile; opt(y, k, b); }));
+    }))) : html`<div class="empty">${t('ed.no_at')}</div>`}
+    <div class="lab sect">${t('ed.sr')}<button class="mini" onClick=${() => change((c) => { (c.sub_reflex ||= []).push({ side: 'blue', depth: false }); })}>${t('ed.add')}</button></div>
+    <p class="hint edg-hint">${t('ed.sr_hint')}</p>
+    ${sr.length ? sr.map((x, i) => edDoctrineLine(d, change, sel, 'sub_reflex', x, i, (setL) =>
+      sel('ed.sr_depth', x.depth ? 'on' : 'off', [['on', t('ed.doc_on')], ['off', t('ed.doc_off')]], (v) => setL((y) => { y.depth = v === 'on'; })))) : html`<div class="empty">${t('ed.no_sr')}</div>`}`;
+}
+
 /** Point 27.48: waypoints of an air mission's flight plan ([[mission.waypoints]]), drawn on the
  *  map as a line, then each given its kind, altitude and speed (empty: the engine's). */
 const ED_WP_KINDS = ['transit', 'ip', 'station', 'egress'];
@@ -2064,6 +2105,8 @@ function editorOverlay(d, sel) {
   // Lot ED3: routes, minefields and jamming zones drawn in the editor.
   for (const r of d.route || []) if ((r.points || []).length >= 2) f.push({ type: 'Feature', properties: { k: 'path', t: r.name, s: 3 }, geometry: { type: 'LineString', coordinates: r.points.map(([la, lo]) => [lo, la]) } });
   for (const m of d.minefield || []) if (m.lat != null && m.radius_km > 0) zone(m, { k: 'mine', t: `⚠ ${t('ed.minefield')} (${m.count || 0})`, s: sideOf(m.side) });
+  // Registry 26.41: the channels through the mines, as lines.
+  for (const m of d.mine_channel || []) if ((m.points || []).length >= 2) f.push({ type: 'Feature', properties: { k: 'path', t: `${t('ed.channel')} · ${fmtNum(m.width_m || 0, 0)} m`, s: sideOf(m.side) }, geometry: { type: 'LineString', coordinates: m.points.map(([la, lo]) => [lo, la]) } });
   const sp = d.space || {};
   for (const z of sp.gnss_zone || []) if (z.center) zone({ lat: z.center[0], lon: z.center[1], radius_km: z.radius_ground_km || 1 }, { k: 'jam', t: `GNSS · ${z.name}`, s: 2 });
   for (const z of sp.satcom_zone || []) if (z.center) zone({ lat: z.center[0], lon: z.center[1], radius_km: z.radius_km || 1 }, { k: 'jam', t: `SATCOM · ${z.name}`, s: 2 });
@@ -2750,6 +2793,21 @@ function Editor() {
           <p class="note wide">${t('ed.mine_note')}</p>
         </div>` : null}`;
     });
+    // Registry 26.41 (second step): channels through the mines ([[mine_channel]]): a side's
+    // line of at least two points, its width, the other sides that know it.
+    const chans = (d.mine_channel || []).map((m, i) => {
+      const key = `mine_channel:${i}`;
+      const setC = (fn) => change((x) => { fn(x.mine_channel[i]); });
+      const other = sideOf(m.side) ? 'blue' : 'red';
+      return html`${head(key, `${t('ed.channel')} ${i + 1}`, `${t(sideOf(m.side) ? 'side.red' : 'side.blue')} · ${ptsOf((m.points || []).length)} · ${fmtNum(m.width_m || 0, 0)} m`, () => change((x) => { x.mine_channel.splice(i, 1); if (!x.mine_channel.length) delete x.mine_channel; }))}
+        ${open === key ? html`<div class="grid body">
+          ${sideSel(m.side, (v) => setC((q) => { q.side = v; q.known_by = (q.known_by || []).filter((k) => sideOf(k) !== sideOf(v)); if (!q.known_by.length) delete q.known_by; }))}
+          <span class="f pos"><span>${t('ed.channel_line')}</span><button onClick=${() => pick(`mine_channel:${i}:points`, 'line')}>${t('ed.pick')}</button><small>${ptsOf((m.points || []).length)}</small></span>
+          ${nbr('ed.channel_width', m.width_m, (v) => setC((q) => { q.width_m = Math.min(5000, Math.max(50, v || 50)); }), 50)}
+          <label class="ck" title=${t('ed.channel_known_hint')}><input type="checkbox" checked=${(m.known_by || []).some((k) => sideOf(k) === sideOf(other))} onChange=${(e) => setC((q) => { if (e.target.checked) q.known_by = [other]; else delete q.known_by; })} />${t('ed.channel_known')}</label>
+          <p class="note wide">${t('ed.channel_note')}</p>
+        </div>` : null}`;
+    });
     const jams = (arr, list, gnss) => list.map((z, i) => {
       const key = `space.${arr}:${i}`, r = gnss ? z.radius_ground_km : z.radius_km;
       const setJ = (fn) => change((x) => { fn(x.space[arr][i]); });
@@ -2768,6 +2826,8 @@ function Editor() {
       ${routes.length ? routes : html`<div class="empty">${t('ed.no_route')}</div>`}
       <div class="lab sect">${t('ed.minefields')}<button class="mini" onClick=${() => addTo((x) => { (x.minefield ||= []).push({ side: placeSide, weapon: '', lat: null, lon: null, radius_km: 3, count: 20 }); return x.minefield.length - 1; }, 'minefield')}>${t('ed.add')}</button></div>
       ${mines.length ? mines : html`<div class="empty">${t('ed.no_minefield')}</div>`}
+      <div class="lab sect">${t('ed.channels')}<button class="mini" onClick=${() => addTo((x) => { (x.mine_channel ||= []).push({ side: placeSide, points: [], width_m: 500 }); return x.mine_channel.length - 1; }, 'mine_channel')}>${t('ed.add')}</button></div>
+      ${chans.length ? chans : html`<div class="empty">${t('ed.no_channel')}</div>`}
       <div class="lab sect">${t('ed.gnss_zones')}<button class="mini" onClick=${() => addTo((x) => { const q = ((x.space ||= {}).gnss_zone ||= []); q.push({ name: `GNSS ${q.length + 1}`, center: null, radius_ground_km: 50 }); return q.length - 1; }, 'space.gnss_zone')}>${t('ed.add')}</button></div>
       ${jams('gnss_zone', sp.gnss_zone || [], true)}
       <div class="lab sect">${t('ed.satcom_zones')}<button class="mini" onClick=${() => addTo((x) => { const q = ((x.space ||= {}).satcom_zone ||= []); q.push({ name: `SATCOM ${q.length + 1}`, center: null, radius_km: 50 }); return q.length - 1; }, 'space.satcom_zone')}>${t('ed.add')}</button></div>
@@ -2915,7 +2975,8 @@ function Editor() {
       <div class="lab sect">${t('ed.orders')}</div><div class="grid">
         ${sel('opt.delays', delays, [['none', t('opt.delays_none')], ['simplified', t('opt.delays_simplified')], ['realistic', t('opt.delays_realistic')]], setDelays)}
       </div><p class="note">${t('ed.command_note')}</p>
-      ${edSideAirLog(d, change)}`;
+      ${edSideAirLog(d, change)}
+      ${edDoctrines(d, change, sel, nbr)}`;
   } else {
     const files = scen ? scen.entries.filter((e) => !e.builtin && e.summary) : [];
     body = html`<div class="grid">${txt('ed.file', doc.file, (v) => setDoc((x) => ({ ...x, file: v })), true)}</div>
