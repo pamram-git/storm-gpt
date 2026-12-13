@@ -1839,14 +1839,14 @@ function edDoctrines(d, change, sel, nbr) {
       sel('ed.sr_depth', x.depth ? 'on' : 'off', [['on', t('ed.doc_on')], ['off', t('ed.doc_off')]], (v) => setL((y) => { y.depth = v === 'on'; })))) : html`<div class="empty">${t('ed.no_sr')}</div>`}`;
 }
 
-/** Registry 26.41 (third step): geopolitics ([geopolitics]) as a form: the section on or off,
- *  political delay, legitimacy threshold, cyber teams, and for each side its starting level,
- *  gauges and countries added or removed. Territories drawn as polygons, the box and the events
- *  stay in the section text (File › Advanced sections). */
+/** Registry 26.41: geopolitics ([geopolitics]) as a form: the section on or off, political
+ *  delay, legitimacy threshold, the territories' box, and for each side its starting level,
+ *  gauges, cyber teams, countries added or removed and areas drawn on the map; then the
+ *  geopolitical events (triggers and effects). */
 const ED_GEO_LEVELS = [[1, 'geo.crisis'], [2, 'geo.limited'], [3, 'geo.open'], [4, 'geo.deep']];
 const ED_GEO_NAMES = { 'crise': 1, 'crisis': 1, 'conflit limité': 2, 'conflit limite': 2, 'limited': 2, 'limited conflict': 2, 'conflit ouvert': 3, 'open': 3, 'open conflict': 3, 'frappes en profondeur': 4, 'deep': 4, 'deep strikes': 4 };
 const edGeoLevel = (l) => (typeof l === 'number' ? l : l == null ? null : ED_GEO_NAMES[String(l).toLowerCase()] ?? (Number(l) || null));
-function edGeopolitics(d, change, sel, nbr) {
+function edGeopolitics(d, change, sel, nbr, txt, pick) {
   const g = d.geopolitics;
   const setG = (f) => change((x) => { const c = (x.geopolitics ||= {}); f(c); });
   const opt = (o, k, v) => { if (v == null || v === '' || Number.isNaN(v)) delete o[k]; else o[k] = v; };
@@ -1870,16 +1870,144 @@ function edGeopolitics(d, change, sel, nbr) {
       ${nbr('ed.geo_cyber', (g.cyber || {})[sd ? 'red' : 'blue'] ?? null, (v) => setG((c) => { const cy = (c.cyber ||= {}); const key = sd ? 'red' : 'blue'; for (const o of Object.keys(cy)) if (sideOf(o) === sd) delete cy[o]; if (v != null && !Number.isNaN(v)) cy[key] = Math.max(0, Math.min(10, Math.round(v))); if (!Object.keys(cy).length) delete c.cyber; }))}
       <label class="f" title=${t('ed.geo_iso_hint')}><span>${t('ed.geo_add')}</span><input value=${(y.add || []).join(', ')} onChange=${(e) => setS((z) => { const l = list(e.target.value); if (l.length) z.add = l; else delete z.add; })} /></label>
       <label class="f" title=${t('ed.geo_iso_hint')}><span>${t('ed.geo_remove')}</span><input value=${(y.remove || []).join(', ')} onChange=${(e) => setS((z) => { const l = list(e.target.value); if (l.length) z.remove = l; else delete z.remove; })} /></label>
-      ${(y.territory || []).length || (y.polygon || []).length ? html`<small class="wide">${t('ed.geo_polygons', (y.territory || []).length + (y.polygon || []).length)}</small>` : null}
+      <span class="f wide"><span>${t('ed.geo_areas')}</span><span class="row"><button onClick=${() => pick(`geoter:${sd}:zpoly`, 'polygon')}>${t('ed.geo_area_add')}</button>
+        <small>${t('ed.geo_area_n', (y.territory || []).length + (y.polygon || []).length)}</small>
+        ${(y.territory || []).length || (y.polygon || []).length ? html`<button class="mini del" title=${t('ed.geo_area_clear')} onClick=${() => setS((z) => { delete z.territory; delete z.polygon; })}>✕</button>` : null}</span></span>
     </div>`;
   };
+  // Registry 26.41: the box the territories are clipped to (south, west, north, east), and the
+  // geopolitical events (lot P12.3).
+  const bx = g.bounds || (g.area ? { west: g.area[0], south: g.area[1], east: g.area[2], north: g.area[3] } : {});
+  const setBox = (k, v) => setG((c) => { const b = c.bounds ? { ...c.bounds } : (c.area ? { west: c.area[0], south: c.area[1], east: c.area[2], north: c.area[3] } : {}); delete c.area; if (v == null || Number.isNaN(v)) delete b[k]; else b[k] = v; if (['south', 'west', 'north', 'east'].every((q) => b[q] != null)) c.bounds = b; else if (Object.keys(b).length) c.bounds = b; else delete c.bounds; });
+  const gauges = [['legitimite', 'ed.geo_g_legitimite'], ['opinion', 'ed.geo_g_opinion'], ['cohesion', 'ed.geo_g_cohesion']];
+  const gnorm = (k) => ({ 'légitimité': 'legitimite', legitimacy: 'legitimite', 'cohésion': 'cohesion' })[k] || k;
+  const lvls = [['', t('ed.doc_default')], ...ED_GEO_LEVELS.map(([n, l]) => [String(n), t(l)])];
+  const evs = (g.event || []).map((ev, i) => {
+    const setV = (f) => setG((c) => { f(c.event[i]); });
+    const mode = ev.below != null ? 'below' : 'above';
+    return html`<div class="grid edgroup">
+      ${txt('ed.name', ev.name, (v) => setV((z) => { z.name = v; }))}
+      ${sel('ed.side', ev.side ? (sideOf(ev.side) ? 'red' : 'blue') : '', [['', '—'], ['blue', t('side.blue')], ['red', t('side.red')]], (v) => setV((z) => opt(z, 'side', v)))}
+      <button class="mini del" title=${t('ed.delete')} onClick=${() => setG((c) => { c.event.splice(i, 1); if (!c.event.length) delete c.event; })}>✕</button>
+      ${nbr('ed.geo_ev_at', ev.at_h ?? null, (v) => setV((z) => opt(z, 'at_h', v == null ? null : Math.max(0, v))), 0.5)}
+      ${sel('ed.geo_ev_gauge', ev.gauge ? gnorm(ev.gauge) : '', [['', '—'], ...gauges.map(([k, l]) => [k, t(l)])], (v) => setV((z) => { if (v) { z.gauge = v; if (z.below == null && z.above == null) z.below = 40; } else { delete z.gauge; delete z.below; delete z.above; } }))}
+      ${ev.gauge ? html`${sel('ed.geo_ev_when', mode, [['below', t('ed.geo_ev_below')], ['above', t('ed.geo_ev_above')]], (v) => setV((z) => { const x = z.below ?? z.above ?? 40; delete z.below; delete z.above; z[v || 'below'] = x; }))}
+        ${nbr('ed.geo_ev_value', ev.below ?? ev.above ?? null, (v) => setV((z) => { z[mode] = Math.max(0, Math.min(100, v ?? 0)); }))}` : null}
+      ${sel('ed.geo_ev_level_at_least', String(edGeoLevel(ev.level_at_least) ?? ''), lvls, (v) => setV((z) => { if (v) z.level_at_least = Number(v); else delete z.level_at_least; }))}
+      <label class="f wide"><span>${t('ed.geo_ev_message')}</span><input value=${ev.message || ''} onChange=${(e) => setV((z) => opt(z, 'message', e.target.value.trim()))} /></label>
+      ${gauges.map(([k, l]) => nbr(`ed.geo_ev_change_${k}`, (ev.change || {})[k] ?? (ev.change || {})[{ legitimite: 'légitimité', cohesion: 'cohésion' }[k]] ?? null, (v) => setV((z) => { const c2 = (z.change ||= {}); for (const q of Object.keys(c2)) if (gnorm(q) === k) delete c2[q]; if (v != null && !Number.isNaN(v) && v !== 0) c2[k] = v; if (!Object.keys(c2).length) delete z.change; })))}
+      ${sel('ed.geo_ev_set_level', String(edGeoLevel(ev.set_level) ?? ''), lvls, (v) => setV((z) => { if (v) z.set_level = Number(v); else delete z.set_level; }))}
+      <label class="f" title=${t('ed.geo_iso_hint')}><span>${t('ed.geo_ev_join')}</span><input value=${ev.join || ''} onChange=${(e) => setV((z) => opt(z, 'join', e.target.value.trim().toUpperCase()))} /></label>
+      <label class="f wide"><span>${t('ed.geo_ev_reinforce')}</span><input value=${(ev.reinforce || []).join(', ')} onChange=${(e) => setV((z) => { const l = e.target.value.split(',').map((q) => q.trim()).filter(Boolean); if (l.length) z.reinforce = l; else delete z.reinforce; })} /></label>
+      ${sel('ed.ev_end', ev.end ? ({ bleu: 'blue', rouge: 'red', nul: 'draw' })[ev.end] || ev.end : '', [['', t('ed.ev_end_none')], ['blue', t('ed.ev_end_blue')], ['red', t('ed.ev_end_red')], ['draw', t('ed.ev_end_draw')]], (v) => setV((z) => opt(z, 'end', v)))}
+    </div>`;
+  });
   return html`${head}
     <div class="grid">
       ${nbr('ed.geo_delay', g.delay_h ?? null, (v) => setG((c) => opt(c, 'delay_h', v == null ? null : Math.max(0, v))), 0.5)}
       ${nbr('ed.geo_legit_min', g.legitimacy_min ?? null, (v) => setG((c) => opt(c, 'legitimacy_min', v == null ? null : Math.max(0, Math.min(100, v)))))}
     </div>
     ${sideRow(0)}${sideRow(1)}
-    <p class="note">${t('ed.geo_note', (g.event || []).length)}</p>`;
+    <div class="grid">
+      ${['south', 'west', 'north', 'east'].map((k) => nbr(`ed.geo_box_${k}`, bx[k] ?? null, (v) => setBox(k, v), 0.5))}
+    </div>
+    <p class="hint edg-hint">${t('ed.geo_box_hint')}</p>
+    <div class="lab sect">${t('ed.geo_events')}<button class="mini" onClick=${() => setG((c) => { const l = (c.event ||= []); l.push({ name: `${t('ed.ev_new')} ${l.length + 1}`, at_h: 1 }); })}>${t('ed.add')}</button></div>
+    <p class="hint edg-hint">${t('ed.geo_events_hint')}</p>
+    ${evs.length ? evs : html`<div class="empty">${t('ed.no_event')}</div>`}`;
+}
+
+/** Registry 26.41 (fourth step): the rest of [space] as fields: reference point of the passes,
+ *  and for each side its rule for space weapons and the satellite systems added or removed. */
+function edSpaceMore(d, change, sel, nbr) {
+  const sp = d.space || {};
+  const setSp = (f) => change((x) => { f((x.space ||= {})); });
+  const area = sp.area || [null, null];
+  const setArea = (k, v) => setSp((c) => { const a = c.area ? [...c.area] : [null, null]; a[k] = v; if (a[0] == null && a[1] == null) delete c.area; else c.area = [a[0] ?? 0, a[1] ?? 0]; });
+  const list = (v) => v.split(/[\s,;]+/).map((z) => z.trim()).filter(Boolean);
+  const row = (sd) => {
+    const key = sd ? 'red' : 'blue';
+    const roeKey = Object.keys(sp.roe || {}).find((k) => sideOf(k) === sd);
+    const roe = roeKey ? sp.roe[roeKey] : '';
+    const ss = (sp.side || []).find((y) => sideOf(y.side) === sd) || {};
+    const setS = (f) => setSp((c) => { const l = (c.side ||= []); let j = l.findIndex((z) => sideOf(z.side) === sd); if (j < 0) { l.push({ side: key }); j = l.length - 1; } f(l[j]); if (!(l[j].add || []).length && !(l[j].remove || []).length) l.splice(j, 1); if (!l.length) delete c.side; });
+    return html`<div class="grid edgroup">
+      <span class="f"><span>${t('ed.side')}</span><b>${t(sd ? 'side.red' : 'side.blue')}</b></span>
+      ${sel('ed.space_roe', roe === 'réversibles' || roe === 'reversible' ? 'reversibles' : roe === 'forbidden' ? 'interdites' : roe === 'all' ? 'tout' : roe, [['', t('ed.doc_default')], ['interdites', t('cs.roe0')], ['reversibles', t('cs.roe1')], ['tout', t('cs.roe2')]], (v) => setSp((c) => { const r = (c.roe ||= {}); for (const k of Object.keys(r)) if (sideOf(k) === sd) delete r[k]; if (v) r[key] = v; if (!Object.keys(r).length) delete c.roe; }))}
+      <label class="f wide" title=${t('ed.space_sys_hint')}><span>${t('ed.space_add')}</span><input value=${(ss.add || []).join(', ')} onChange=${(e) => setS((z) => { const l = list(e.target.value); if (l.length) z.add = l; else delete z.add; })} /></label>
+      <label class="f wide" title=${t('ed.space_sys_hint')}><span>${t('ed.space_remove')}</span><input value=${(ss.remove || []).join(', ')} onChange=${(e) => setS((z) => { const l = list(e.target.value); if (l.length) z.remove = l; else delete z.remove; })} /></label>
+    </div>`;
+  };
+  return html`<div class="grid">
+      ${nbr('ed.space_area_lat', area[0], (v) => setArea(0, v), 0.1)}
+      ${nbr('ed.space_area_lon', area[1], (v) => setArea(1, v), 0.1)}
+    </div>
+    <p class="hint edg-hint">${t('ed.space_area_hint')}</p>
+    ${row(0)}${row(1)}`;
+}
+
+/** Registry 26.41 (last step): scenario events ([[event]], requirement F-132) as forms: a
+ *  trigger and conditions (time, units lost, side losses, zone entered, objective), then the
+ *  actions (message, missions cancelled or activated, reinforcements, rules of engagement, end). */
+const ED_EV_KINDS = ['time', 'units_lost', 'side_losses', 'zone_entered', 'objective'];
+const ED_EV_KIND_OF = { heure: 'time', unit_lost: 'units_lost', unites_perdues: 'units_lost', 'unités_perdues': 'units_lost', unite_perdue: 'units_lost', pertes: 'side_losses', zone: 'zone_entered', objectif: 'objective' };
+function edEvents(d, change, ctx) {
+  const { sel, nbr, txt, zoneBtns, head, open } = ctx;
+  const list = d.event || [];
+  const sides = [['blue', t('side.blue')], ['red', t('side.red')]];
+  const names = [...new Set([...(d.unit || []).map((u) => u.name), ...(d.formation || []).map((f) => f.name), ...unitLabels(d, null)])];
+  const missions = (d.mission || []).map((m) => m.name);
+  const checks = (all, cur, set) => html`<span class="row wrap">${[...new Set([...all, ...(cur || [])])].map((n) => html`<label class="ck"><input type="checkbox" checked=${(cur || []).includes(n)} onChange=${(e) => set((l) => { const s2 = new Set(l || []); if (e.target.checked) s2.add(n); else s2.delete(n); return [...s2]; })} />${all.includes(n) ? n : `${n} ?`}</label>`)}</span>`;
+  const setE = (i, f) => change((x) => { f(x.event[i]); });
+  const cond = (i, k, c) => {
+    const kind = ED_EV_KIND_OF[c.type] || c.type || 'time';
+    const setC = (f) => setE(i, (ev) => { f(k < 0 ? ev.trigger : ev.condition[k]); });
+    const opt = (o, key, v) => { if (v == null || v === '' || Number.isNaN(v)) delete o[key]; else o[key] = v; };
+    const doms = (c.domains || []);
+    const domRow = html`<span class="f wide"><span>${t('ed.ev_domains')}</span><span class="row">${DOMS.map((x) => html`<label class="ck"><input type="checkbox" checked=${doms.includes(x)} onChange=${(e) => setC((o) => { const l = new Set(o.domains || []); if (e.target.checked) l.add(x); else l.delete(x); o.domains = DOMS.filter((z) => l.has(z)); if (!o.domains.length) delete o.domains; })} />${t(`ed.dom_${x}`)}</label>`)}</span></span>`;
+    return html`<div class="grid edgroup">
+      ${sel(k < 0 ? 'ed.ev_trigger' : 'ed.ev_condition', kind, ED_EV_KINDS.map((x) => [x, t(`ed.ev_k_${x}`)]), (v) => setC((o) => { for (const key of Object.keys(o)) delete o[key]; o.type = v || 'time'; if (v === 'time') o.after_min = 60; if (v === 'side_losses' || v === 'zone_entered') o.side = 'blue'; }))}
+      ${k >= 0 ? html`<button class="mini del" title=${t('ed.delete')} onClick=${() => setE(i, (ev) => { ev.condition.splice(k, 1); if (!ev.condition.length) delete ev.condition; })}>✕</button>` : null}
+      ${kind === 'time' ? html`${c.at ? txt('ed.ev_at', c.at, (v) => setC((o) => { if (v) o.at = v; else { delete o.at; o.after_min = 0; } })) : nbr('ed.ev_after', c.after_min ?? null, (v) => setC((o) => { o.after_min = Math.max(0, v || 0); }))}` : null}
+      ${kind === 'units_lost' ? html`${nbr('ed.ev_count', c.count ?? null, (v) => setC((o) => opt(o, 'count', v == null ? null : Math.max(1, Math.round(v)))))}
+        <span class="f wide"><span>${t('ed.ev_units')}</span>${checks(names, c.units, (fn) => setC((o) => { o.units = fn(o.units); }))}</span>` : null}
+      ${kind === 'side_losses' || kind === 'zone_entered' ? html`${sel('ed.side', sideOf(c.side) ? 'red' : 'blue', sides, (v) => setC((o) => { o.side = v; }))}
+        ${nbr('ed.ev_count', c.count ?? null, (v) => setC((o) => opt(o, 'count', v == null ? null : Math.max(1, Math.round(v)))))}
+        ${kind === 'zone_entered' ? zoneBtns(`evz:${i}_${k}:zone`, c.zone) : null}
+        ${domRow}` : null}
+      ${kind === 'objective' ? html`${sel('ed.ev_objective', c.objective || '', [['', '—'], ...[...new Set((d.objective || []).map((o) => o.name))].map((n) => [n, n])], (v) => setC((o) => opt(o, 'objective', v)))}
+        ${sel('ed.ev_obj_side', c.side ? (sideOf(c.side) ? 'red' : 'blue') : '', [['', t('ed.ev_any_side')], ...sides], (v) => setC((o) => opt(o, 'side', v)))}
+        ${sel('ed.ev_outcome', ({ atteint: 'achieved', reussi: 'achieved', 'réussi': 'achieved', echoue: 'failed', 'échoué': 'failed' })[c.outcome] || (c.outcome === 'achieved' || c.outcome === 'failed' ? c.outcome : ''), [['', t('ed.ev_decided')], ['achieved', t('ed.ev_achieved')], ['failed', t('ed.ev_failed')]], (v) => setC((o) => opt(o, 'outcome', v)))}` : null}
+    </div>`;
+  };
+  const rows = list.map((ev, i) => {
+    const key = `event:${i}`;
+    const tr = ev.trigger || { type: 'time', after_min: 60 };
+    const kind = ED_EV_KIND_OF[tr.type] || tr.type;
+    const msg = ev.message || {};
+    const setMsg = (lang, v) => setE(i, (e2) => { const m = (e2.message ||= {}); if (v) m[lang] = v; else delete m[lang]; if (!m.fr && !m.en) delete e2.message; });
+    return html`${head(key, ev.name, `${t(`ed.ev_k_${kind}`)}${kind === 'time' && tr.after_min != null ? ` T+${fmtNum(tr.after_min, 0)} min` : ''}`, () => change((x) => { x.event.splice(i, 1); if (!x.event.length) delete x.event; }))}
+      ${open === key ? html`<div class="body">
+        <div class="grid">${txt('ed.name', ev.name, (v) => setE(i, (e2) => { e2.name = v; }))}</div>
+        ${cond(i, -1, tr)}
+        ${(ev.condition || []).map((c, k) => cond(i, k, c))}
+        <div class="tools"><button onClick=${() => setE(i, (e2) => { (e2.condition ||= []).push({ type: 'time', after_min: 60 }); })}>${t('ed.ev_add_cond')}</button></div>
+        <div class="lab sect">${t('ed.ev_actions')}</div>
+        <div class="grid">
+          <label class="f wide"><span>${t('ed.ev_msg_fr')}</span><input value=${msg.fr || ''} onChange=${(e) => setMsg('fr', e.target.value.trim())} /></label>
+          <label class="f wide"><span>${t('ed.ev_msg_en')}</span><input value=${msg.en || ''} onChange=${(e) => setMsg('en', e.target.value.trim())} /></label>
+          <span class="f wide"><span>${t('ed.ev_activate')}</span>${missions.length || (ev.activate || []).length ? checks(missions, ev.activate, (fn) => setE(i, (e2) => { e2.activate = fn(e2.activate); if (!e2.activate.length) delete e2.activate; })) : html`<small>${t('ed.no_mission')}</small>`}</span>
+          <span class="f wide"><span>${t('ed.ev_cancel')}</span>${missions.length || (ev.cancel || []).length ? checks(missions, ev.cancel, (fn) => setE(i, (e2) => { e2.cancel = fn(e2.cancel); if (!e2.cancel.length) delete e2.cancel; })) : html`<small>${t('ed.no_mission')}</small>`}</span>
+          <span class="f wide"><span>${t('ed.ev_reinforce')}</span>${checks((d.unit || []).map((u) => u.name).concat((d.formation || []).map((f) => f.name)), ev.reinforce, (fn) => setE(i, (e2) => { e2.reinforce = fn(e2.reinforce); if (!e2.reinforce.length) delete e2.reinforce; }))}</span>
+          ${sel('ed.ev_roe_side', ev.roe ? (sideOf(ev.roe.side) ? 'red' : 'blue') : '', [['', t('ed.ev_roe_none')], ...sides], (v) => setE(i, (e2) => { if (v) e2.roe = { side: v, level: (e2.roe && e2.roe.level) || 'libres' }; else delete e2.roe; }))}
+          ${ev.roe ? sel('ed.ev_roe_level', ev.roe.level, [['libres', t('ed.ev_roe_free')], ['restreintes', t('ed.ev_roe_tight')], ['tenues', t('ed.ev_roe_hold')]], (v) => setE(i, (e2) => { e2.roe.level = v || 'libres'; })) : null}
+          ${sel('ed.ev_end', ev.end ? ({ bleu: 'blue', rouge: 'red', nul: 'draw' })[ev.end] || ev.end : '', [['', t('ed.ev_end_none')], ['blue', t('ed.ev_end_blue')], ['red', t('ed.ev_end_red')], ['draw', t('ed.ev_end_draw')]], (v) => setE(i, (e2) => { if (v) e2.end = v; else delete e2.end; }))}
+        </div>
+        <p class="note">${t('ed.ev_note')}</p>
+      </div>` : null}`;
+  });
+  return html`<div class="lab sect">${t('ed.events')}<button class="mini" onClick=${() => change((x) => { const l = (x.event ||= []); let n = l.length + 1; while (l.some((e2) => e2.name === `${t('ed.ev_new')} ${n}`)) n += 1; l.push({ name: `${t('ed.ev_new')} ${n}`, trigger: { type: 'time', after_min: 60 } }); })}>${t('ed.add')}</button></div>
+    ${rows.length ? rows : html`<div class="empty">${t('ed.no_event')}</div>`}`;
 }
 
 /** Point 27.48: waypoints of an air mission's flight plan ([[mission.waypoints]]), drawn on the
@@ -2071,9 +2199,20 @@ function weatherFields(d, ctx) {
   const w = d.weather || {};
   const kinds = ['cold', 'warm', 'occluded', 'stationary'];
   const setZ = (arr, i, fn) => change((x) => { fn(x.weather[arr][i]); });
-  const setC = (arr, i, k, v) => change((x) => { const z = x.weather[arr][i]; z.step = z.step && z.step.length ? z.step : [{ at_min: 0 }]; z.step[0][k] = v; });
-  const conds = (arr, i, z) => {
-    const c = (z.step && z.step[0]) || {};
+  // Registry 26.41: every step of the zone or front (`at_min` after the start), not only the first.
+  const setCj = (arr, i, k, v, j = 0) => change((x) => { const z = x.weather[arr][i]; z.step = z.step && z.step.length ? z.step : [{ at_min: 0 }]; z.step[j][k] = v; });
+  const steps = (arr, i, z) => {
+    const list = z.step && z.step.length ? z.step : [{ at_min: 0 }];
+    const setS = (fn) => change((x) => { const q = x.weather[arr][i]; q.step = q.step && q.step.length ? q.step : [{ at_min: 0 }]; fn(q.step); });
+    return html`${list.map((_, j) => html`${j ? html`<div class="lab sect wide">${t('ed.wx_step', j + 1)}
+        <button class="mini del" title=${t('ed.delete')} onClick=${() => setS((l) => { l.splice(j, 1); })}>✕</button></div>
+      ${nbr('ed.wx_step_at', list[j].at_min, (v) => setS((l) => { l[j].at_min = Math.max(1, Math.round(v || 1)); l.sort((a, b) => (a.at_min || 0) - (b.at_min || 0)); }))}` : null}
+      ${conds(arr, i, z, j)}`)}
+      <span class="f wide"><button onClick=${() => setS((l) => { const last = l[l.length - 1]; l.push({ ...last, at_min: (last.at_min || 0) + 60 }); })}>${t('ed.wx_step_add')}</button><small>${t('ed.wx_step_hint')}</small></span>`;
+  };
+  const conds = (arr, i, z, j = 0) => {
+    const c = (z.step && z.step[j]) || {};
+    const setC = (a, b, k, v) => setCj(a, b, k, v, j);
     return html`
       ${sel('ed.precip', c.precip || '', [['', t('ed.precip_none')], ['rain', t('ed.precip_rain')], ['snow', t('ed.precip_snow')]], (v) => setC(arr, i, 'precip', v || 'none'))}
       ${nbr('ed.wx_rate', c.precip_mm_h, (v) => setC(arr, i, 'precip_mm_h', v), 0.5)}
@@ -2083,12 +2222,20 @@ function weatherFields(d, ctx) {
       ${nbr('ed.cloud_top', c.cloud_top_m, (v) => setC(arr, i, 'cloud_top_m', v), 100)}
       ${nbr('ed.wind_from', c.wind_from, (v) => setC(arr, i, 'wind_from', v))}
       ${nbr('ed.wind_kt', c.wind_kt, (v) => setC(arr, i, 'wind_kt', v))}
-      ${nbr('ed.temperature', c.temperature_c, (v) => setC(arr, i, 'temperature_c', v))}
-      ${(z.step || []).length > 1 ? html`<p class="note wide">${t('ed.wx_more_steps', z.step.length - 1)}</p>` : null}`;
+      ${nbr('ed.temperature', c.temperature_c, (v) => setC(arr, i, 'temperature_c', v))}`;
   };
   const shape = (arr, i, z) => html`
-    ${nbr('ed.wx_drift_to', z.drift_to, (v) => setZ(arr, i, (q) => { q.drift_to = v; }))}
-    ${nbr('ed.wx_drift_kt', z.drift_kt, (v) => setZ(arr, i, (q) => { q.drift_kt = v; }))}
+    ${nbr('ed.wx_drift_to', z.drift_to, (v) => setZ(arr, i, (q) => {
+      // Registry 26.41: direction and speed go together (the engine refuses one alone): a
+      // direction without a speed gets 10 kt, a cleared direction clears the speed.
+      if (v == null || Number.isNaN(v)) { delete q.drift_to; delete q.drift_kt; return; }
+      q.drift_to = ((v % 360) + 360) % 360; if (q.drift_kt == null) q.drift_kt = 10;
+    }))}
+    ${nbr('ed.wx_drift_kt', z.drift_kt, (v) => setZ(arr, i, (q) => {
+      // A speed without a direction moves east (90°); no speed (or 0) leaves the area in place.
+      if (v == null || Number.isNaN(v) || v <= 0) { delete q.drift_to; delete q.drift_kt; return; }
+      q.drift_kt = v; if (q.drift_to == null) q.drift_to = 90;
+    }))}
     ${nbr('ed.wx_edge', z.edge_km, (v) => setZ(arr, i, (q) => { q.edge_km = v; }), 5)}
     ${nbr('ed.wx_showers', z.showers, (v) => setZ(arr, i, (q) => { q.showers = v == null ? null : Math.min(1, Math.max(0, v)); }), 0.1)}
     ${z.showers > 0 || z.cell_km != null ? nbr('ed.wx_cell', z.cell_km, (v) => setZ(arr, i, (q) => { if (v == null || v <= 0) delete q.cell_km; else q.cell_km = v; }), 5) : null}`;
@@ -2103,7 +2250,7 @@ function weatherFields(d, ctx) {
         ${nbr('ed.wx_behind', z.behind_km, (v) => setZ('front', i, (q) => { q.behind_km = v; }), 10)}
         ${nbr('ed.wx_ahead', z.ahead_km, (v) => setZ('front', i, (q) => { q.ahead_km = v; }), 10)}
         ${shape('front', i, z)}
-        ${conds('front', i, z)}
+        ${steps('front', i, z)}
       </div>` : null}`;
   });
   const zones = (w.zone || []).map((z, i) => {
@@ -2114,7 +2261,7 @@ function weatherFields(d, ctx) {
         ${sel('ed.wx_preset', '', [['', t('ed.wx_preset_keep')], ...Object.keys(WX_ZONE_PRESETS).map((k) => [k, t(`ed.wx_zone_${k}`)])], (v) => { if (v) setZ('zone', i, (q) => applyWxPreset(q, WX_ZONE_PRESETS[v])); })}
         <span class="f pos"><span>${t('ed.wx_polygon')}</span><button onClick=${() => pick(`weather.zone:${i}:polygon`, 'polygon')}>${t('ed.pick')}</button><small>${n ? t('ed.wx_points', n) : t('ed.none')}</small></span>
         ${shape('zone', i, z)}
-        ${conds('zone', i, z)}
+        ${steps('zone', i, z)}
       </div>` : null}`;
   });
   const addFront = () => change((x) => { const q = { name: t('ed.wx_new_front'), kind: 'cold', line: [] }; applyWxPreset(q, WX_FRONT_PRESETS.cold); ((x.weather ||= {}).front ||= []).push(q); setOpen(`front:${x.weather.front.length - 1}`); });
@@ -2373,6 +2520,46 @@ function Editor() {
         setDirty(true); setCheck(null); histTick((n) => n + 1);
         return;
       }
+      // Registry 26.41: an area drawn on the map added to a side's territory ('geoter:<side>:zpoly').
+      if (arr === 'geoter') {
+        if (!p.points || p.points.length < 3) return;
+        const sd = Number(i);
+        setDoc((x) => {
+          edHistPush(x.data);
+          const c = structuredClone(x);
+          const g = (c.data.geopolitics ||= {});
+          const l = (g.side ||= []);
+          let y = l.find((z) => sideOf(z.side) === sd);
+          if (!y) { y = { side: sd ? 'red' : 'blue' }; l.push(y); }
+          (y.territory ||= []).push(p.points.map(([la, lo]) => [r4(la), r4(lo)]));
+          return c;
+        });
+        setDirty(true); histTick((n) => n + 1);
+        return;
+      }
+      // Registry 26.41: zone of an event's trigger or condition ('evz:<event>_<k>:zone' or ':zpoly',
+      // k = -1 for the trigger).
+      if (arr === 'evz') {
+        const [ei, k] = i.split('_').map(Number);
+        setDoc((x) => {
+          const ev = (x.data.event || [])[ei];
+          if (!ev) return x;
+          edHistPush(x.data);
+          const c = structuredClone(x);
+          const e2 = c.data.event[ei];
+          const cnd = k < 0 ? e2.trigger : (e2.condition || [])[k];
+          if (!cnd) return x;
+          if (p.points && field === 'zpoly') {
+            const pts = p.points.map(([la, lo]) => [r4(la), r4(lo)]);
+            if (pts.length < 3) return x;
+            const la = pts.reduce((a, q) => a + q[0], 0) / pts.length, lo = pts.reduce((a, q) => a + q[1], 0) / pts.length;
+            cnd.zone = { lat: r4(la), lon: r4(lo), radius_km: Math.round(Math.max(...pts.map((q) => distKm(la, lo, q[0], q[1]))) * 10) / 10, polygon: pts };
+          } else cnd.zone = { lat: r4(p.lat), lon: r4(p.lon), radius_km: Math.round((p.radius_km || 20) * 10) / 10 };
+          return c;
+        });
+        setDirty(true); histTick((n) => n + 1);
+        return;
+      }
       // Point 27.48: position of an estimated enemy group of an AI side ('intel:<side>_<k>:pos').
       if (arr === 'intel') {
         const [sd, k] = i.split('_').map(Number);
@@ -2541,7 +2728,8 @@ function Editor() {
   if (wizard) {
     body = html`<${EdWizard} onDone=${wizDone} onCancel=${() => setWizard(false)} onModel=${(id) => { setWizard(false); load(id); }} models=${models} />`;
   } else if (tab === 'timeline') {
-    body = html`<${EdTimeline} d=${d} change=${change} go=${(tb, key) => { setTab(tb); setOpen(key); }} />`;
+    body = html`<${EdTimeline} d=${d} change=${change} go=${(tb, key) => { setTab(tb); setOpen(key); }} />
+      ${edEvents(d, change, { sel, nbr, txt, zoneBtns, head, open })}`;
   } else if (tab === 'general') {
     const sc = d.scenario, [day, time] = (sc.start || '2027-06-15T06:00:00Z').replace('Z', '').split('T');
     const w = d.weather || (d.weather = {});
@@ -2574,6 +2762,7 @@ function Editor() {
       ${sel('ed.starlink', sp.starlink ? 'on' : '', [['', t('ed.starlink_off')], ['on', t('ed.starlink_on')]],
         (v) => change((x) => { (x.space ||= {}).starlink = v === 'on' ? true : null; }))}
     </div>
+    ${edSpaceMore(d, change, sel, nbr)}
     <p class="note">${t('ed.space_note', (sp.gnss_zone || []).length)}</p>
     ${endFields(d, change, nbr, sel)}`;
   } else if (tab === 'forces') {
@@ -3013,6 +3202,15 @@ function Editor() {
         ${sel('ed.post', c.post || '', [['', t('ed.post_none')], ...(c.post && !unitLabels(d, side).includes(c.post) ? [[c.post, `${c.post} ?`]] : []), ...unitLabels(d, side).map((n) => [n, n])], (v) => setCmd(side, 'post', v))}
         <label class="f" title=${t('ed.reflexes_hint')}><span>${t('ed.reflexes')}</span><select value=${triVal(c.reflexes)} onChange=${(e) => setCmd(side, 'reflexes', e.target.value === '' ? null : e.target.value === 'true')}>
           <option value="">${t('tac.default_on')}</option><option value="true">${t('tac.on')}</option><option value="false">${t('tac.off')}</option></select></label>
+        ${a ? html`<span class="f wide" title=${t('ed.ai_domains_hint')}><span>${t('ed.ai_domains')}</span><span class="row">${['air', 'mer', 'terre'].map((k) => html`<label class="ck"><input type="checkbox" checked=${!(a.domains || []).length || (a.domains || []).some((x) => (x === 'sea' ? 'mer' : x === 'land' ? 'terre' : x) === k)} onChange=${(e) => setAi(side, (y) => {
+          // Registry 26.41: the components the AI commands (all when none is listed).
+          const norm = (x) => (x === 'sea' ? 'mer' : x === 'land' ? 'terre' : x);
+          const cur = new Set((y.domains || []).length ? y.domains.map(norm) : ['air', 'mer', 'terre']);
+          if (e.target.checked) cur.add(k); else cur.delete(k);
+          const l = ['air', 'mer', 'terre'].filter((z) => cur.has(z));
+          if (l.length === 3 || !l.length) delete y.domains; else y.domains = l;
+        })} />${t(`ed.ai_dom_${k}`)}</label>`)}</span></span>
+        <label class="f" title=${t('ed.ai_nations_hint')}><span>${t('ed.ai_nations')}</span><input value=${(a.nations || []).join(', ')} onChange=${(e) => setAi(side, (y) => { const l = e.target.value.split(/[\s,;]+/).map((z) => z.trim().toUpperCase()).filter(Boolean); if (l.length) y.nations = l; else delete y.nations; })} /></label>` : null}
         ${a ? intelRows(side, a) : null}
       </div>`; })}
       <div class="lab sect">${t('ed.orders')}</div><div class="grid">
@@ -3020,7 +3218,7 @@ function Editor() {
       </div><p class="note">${t('ed.command_note')}</p>
       ${edSideAirLog(d, change)}
       ${edDoctrines(d, change, sel, nbr)}
-      ${edGeopolitics(d, change, sel, nbr)}`;
+      ${edGeopolitics(d, change, sel, nbr, txt, pick)}`;
   } else {
     const files = scen ? scen.entries.filter((e) => !e.builtin && e.summary) : [];
     body = html`<div class="grid">${txt('ed.file', doc.file, (v) => setDoc((x) => ({ ...x, file: v })), true)}</div>

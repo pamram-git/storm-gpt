@@ -268,3 +268,13 @@ fn shipped_scenarios_load_and_blue_has_objectives() {
         assert!(s.objectives.iter().filter(|o| o.0 == 1).count() >= 2, "{n}: red");
     }
 }
+
+/// Registry 26.41: a scenario without any unit (a new one in the editor) loads with space on in
+/// the options, without satellites, instead of being refused ("space: no unit and no [space] area").
+#[test]
+fn a_scenario_without_units_loads_with_space_on() {
+    let b = storm_data::Base::load(std::path::Path::new(concat!(env!("CARGO_MANIFEST_DIR"), "/../../data/base/storm-base-osint.bin"))).unwrap();
+    let text = "[scenario]\nname = \"vide\"\nstart = \"2027-06-15T06:00:00Z\"\n";
+    let l = storm_scenario::file::load_with(text, &b, storm_scenario::file::LoadOptions { space: true, geopolitics: true });
+    assert!(l.is_ok(), "{:?}", l.err());
+}

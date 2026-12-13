@@ -2340,7 +2340,10 @@ fn load_inner(text: &str, base: &Base, opts: LoadOptions, seed: Option<u64>, giv
         }
     }
     // Space (lot P11.2): on in Options and not switched off by the scenario.
-    if opts.space && f.space.as_ref().and_then(|s| s.enabled) != Some(false) && !base.satellites.is_empty() {
+    // Registry 26.41: a scenario without units nor a reference point (a new one in the editor) has
+    // no place for the satellite passes: it loads without space instead of being refused.
+    let space_place = f.space.as_ref().is_some_and(|s| s.area.is_some()) || !e.units().is_empty();
+    if opts.space && space_place && f.space.as_ref().and_then(|s| s.enabled) != Some(false) && !base.satellites.is_empty() {
         // Orbit file (lot diffusion 2): none, or unreadable, and every satellite flies its
         // reference orbit.
         let mut notes = Vec::new();
