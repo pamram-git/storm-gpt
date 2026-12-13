@@ -118,6 +118,7 @@ On land, the AI plans by **formations**. An isolated land unit, attached to no f
 | Aircraft per suppression `sead_size` | Size of the suppression mission | 2 | 2 (never used) |
 | Patrol altitude `cap_alt` | Altitude of fighter patrols, including the one protecting a refuelling racetrack | 9,000 | 8,000 |
 | Strike altitude `strike_alt` | Altitude of strikes, suppressions, strikes of opportunity and launcher missions | 6,000 | 5,000 |
+| Mutual support `mutual_support`, `mutual_support_km` | A patrol under way outnumbered by the enemy aircraft seen over its zone (and 50 km around) gets, at each operational cycle, one airborne aircraft from the nearest patrol within 150 km that is not threatened and keeps at least one; the log says so | no | no |
 
 ### 6.4.1 Common values, not settable by the doctrine
 
@@ -192,7 +193,7 @@ Both doctrines switch on continuous patrols and relief from the base. An initial
 | Early warning altitude `aew_alt` | Altitude of the early warning racetrack | 9,000 | 9,000 |
 | Simple refuelling threshold `aar_far_km` | Former tanker placement rule: one racetrack for each patrol further than this distance from the bases. Used only if tanker planning is switched off, which no shipped doctrine does | 300 (no effect) | 300 (no effect) |
 | Tanker altitude `tanker_alt` | Altitude of refuelling racetracks | 8,000 | 8,000 |
-| Tanker planning `tanker_planning` | The AI calculates the fuel its patrols, strikes, suppressions and escorts lack over their whole mission, groups nearby refuelling points (150 km), sizes each racetrack (tankers on station and relief) and pulls it back out of range of known surface-to-air defences | yes | yes |
+| Tanker planning `tanker_planning` | The AI calculates the fuel its patrols, strikes, suppressions and escorts lack over their whole mission, groups nearby refuelling points (150 km), sizes each racetrack (tankers on station and relief) and pulls it back out of range of known surface-to-air defences. A tanker mission under way follows its need: free tankers join it when it lacks some (tanker lost, need grown), those beyond its need leave it (receivers gone), those on the ground first | yes | yes |
 | Tanker protection `tanker_protect` | A threatened racetrack (enemy aircraft known within 250 km) is covered by an existing patrol whose zone passes within 100 km of it; failing that, a patrol is requested over it | yes | yes |
 | Protection size `tanker_escort_size` | Aircraft of the patrol requested over a threatened racetrack (30 km zone, patrol altitude) | 2 | 2 |
 

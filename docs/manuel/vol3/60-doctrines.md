@@ -118,6 +118,7 @@ L'IA planifie au sol par **formations**. Une unité terrestre isolée, rattaché
 | Avions par suppression `sead_size` | Taille de la mission de suppression | 2 | 2 (jamais employé) |
 | Altitude des patrouilles `cap_alt` | Altitude des patrouilles de chasse, y compris celle qui protège un hippodrome de ravitaillement | 9 000 | 8 000 |
 | Altitude des frappes `strike_alt` | Altitude des frappes, des suppressions, des frappes d'opportunité et des missions de lanceurs | 6 000 | 5 000 |
+| Appui mutuel `mutual_support`, `mutual_support_km` | Une patrouille en cours, en infériorité face aux avions ennemis vus sur sa zone (et 50 km autour), reçoit à chaque cycle opérationnel un avion en vol de la patrouille la plus proche à moins de 150 km qui n'est pas menacée et en garde au moins un ; le journal le dit | non | non |
 
 ### 6.4.1 Valeurs communes, non réglables par la doctrine
 
@@ -192,7 +193,7 @@ Les deux doctrines activent les patrouilles continues et la relève par la base.
 | Altitude du guet aérien `aew_alt` | Altitude de l'hippodrome de guet | 9 000 | 9 000 |
 | Seuil de ravitaillement simple `aar_far_km` | Ancienne règle de placement des ravitailleurs : un hippodrome pour chaque patrouille à plus de cette distance des bases. Ne sert que si la planification des ravitailleurs est désactivée, ce qu'aucune doctrine livrée ne fait | 300 (sans effet) | 300 (sans effet) |
 | Altitude des ravitailleurs `tanker_alt` | Altitude des hippodromes de ravitaillement | 8 000 | 8 000 |
-| Planification des ravitailleurs `tanker_planning` | L'IA calcule le carburant qui manque à ses patrouilles, frappes, suppressions et escortes sur toute leur mission, regroupe les points de ravitaillement proches (150 km), dimensionne chaque hippodrome (ravitailleurs en station et relève) et le recule hors de portée des défenses sol-air connues | oui | oui |
+| Planification des ravitailleurs `tanker_planning` | L'IA calcule le carburant qui manque à ses patrouilles, frappes, suppressions et escortes sur toute leur mission, regroupe les points de ravitaillement proches (150 km), dimensionne chaque hippodrome (ravitailleurs en station et relève) et le recule hors de portée des défenses sol-air connues. Une mission de ravitailleurs en cours suit son besoin : des ravitailleurs libres la rejoignent quand elle en manque (ravitailleur perdu, besoin accru), ceux qui dépassent son besoin la quittent (receveurs partis), ceux au sol d'abord | oui | oui |
 | Protection des ravitailleurs `tanker_protect` | Un hippodrome menacé (avion ennemi connu à moins de 250 km) est couvert par une patrouille existante dont la zone passe à moins de 100 km de lui ; à défaut, une patrouille est demandée au-dessus | oui | oui |
 | Taille de la protection `tanker_escort_size` | Avions de la patrouille demandée au-dessus d'un hippodrome menacé (zone de 30 km, altitude des patrouilles) | 2 | 2 |
 
