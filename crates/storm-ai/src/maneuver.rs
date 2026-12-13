@@ -588,6 +588,9 @@ impl ManeuverAi {
             match point {
                 None if pincer => {}
                 Some(((wla, wlo), side, el, er, why)) => {
+                    // Registry 26.35: onto the nearest road (doctrine `maneuver_flank_roads`).
+                    let road = if d.maneuver_flank_roads { on_road(c.view, (wla, wlo)) } else { None };
+                    let (wla, wlo) = road.map_or((wla, wlo), |x| x.0);
                     let (_, b) = distance_bearing(sla, slo, m.zone.lat, m.zone.lon);
                     let lateral = |f: &u32| { let x = &c.groups[f]; let (dc, bc) = distance_bearing(sla, slo, x.lat, x.lon); dc * sin(bc - b) };
                     let mut order: Vec<(f64, u32)> = axis.iter().map(|f| (f64::from(side) * lateral(f), *f)).collect();
@@ -602,6 +605,7 @@ impl ManeuverAi {
                     op.side = side;
                     th.decisions.push((Level::Operational, msg("ai.flank", &[&m.name, &if side < 0 { "~ai.side.left" } else { "~ai.side.right" }, &km(m.zone.dist(wla, wlo)),
                         &f1(el), &f1(er), &names(c.groups, &op.flank), &names(c.groups, &op.fix)])));
+                    if let Some((_, moved)) = road { th.decisions.push((Level::Operational, msg("ai.flank_road", &[&m.name, &format!("{moved:.0}")]))); }
                     // Registry 26.35 (e): why this flank when the picture shows both alike.
                     match why {
                         FlankWhy::Going(gl, gr) => th.decisions.push((Level::Operational, msg("ai.flank_going", &[&m.name, &if side < 0 { "~ai.side.left" } else { "~ai.side.right" }, &f2(gl), &f2(gr)]))),
@@ -696,17 +700,37 @@ enum FlankWhy { Enemy, Going(f64, f64), Default }
 /// Samples of the land cover along each leg of a flank's way (registry 26.35 (e), H).
 const GOING_SAMPLES: usize = 8;
 
-/// Mean share of the road speed kept off road (tracked) along s → w → objective, from the land
-/// cover (1 where unknown). Roads are not looked at (H).
-fn going(view: &SideView, s: (f64, f64), w: (f64, f64), o: (f64, f64)) -> f64 {
+/// Registry 26.35: a sample of a flank's way within this distance of a road goes at the road's
+/// speed (m, H); a flank waypoint within `ROAD_SNAP` of a road is moved onto it (m, H).
+pub const ROAD_NEAR: f64 = 500.0;
+pub const ROAD_SNAP: f64 = 2_000.0;
+
+/// Mean share of the road speed kept (tracked) along s → w → objective, from the land cover (1
+/// where unknown); with `roads` (doctrine `maneuver_flank_roads`), a sample near a road of the map
+/// keeps the road's share when it is better (H).
+fn going(view: &SideView, s: (f64, f64), w: (f64, f64), o: (f64, f64), roads: bool) -> f64 {
+    let net = if roads { view.roads().filter(|n| !n.is_empty()) } else { None };
     let mut sum = 0.0;
     for (a, b) in [(s, w), (w, o)] {
         for k in 0..GOING_SAMPLES {
             let f = (k as f64 + 0.5) / GOING_SAMPLES as f64;
-            sum += view.cover(a.0 + f * (b.0 - a.0), a.1 + f * (b.1 - a.1)).factor(true);
+            let p = (a.0 + f * (b.0 - a.0), a.1 + f * (b.1 - a.1));
+            let mut x = view.cover(p.0, p.1).factor(true);
+            if let Some(n) = &net && let Some((sec, _)) = n.nearest_section(p.0, p.1, ROAD_NEAR) {
+                x = x.max(n.data.sections[sec as usize].class.factor(true));
+            }
+            sum += x;
         }
     }
     sum / (2 * GOING_SAMPLES) as f64
+}
+
+/// Registry 26.35: the flank waypoint moved onto the nearest road of the map within `ROAD_SNAP`
+/// (the formation reaches it on the road network), with the distance moved; unchanged otherwise.
+fn on_road(view: &SideView, w: (f64, f64)) -> Option<((f64, f64), f64)> {
+    let net = view.roads().filter(|n| !n.is_empty())?;
+    let (sec, d) = net.nearest_section(w.0, w.1, ROAD_SNAP)?;
+    Some((net.nearest_point(sec, w.0, w.1), d))
 }
 
 /// The flank waypoint for an attack on `m` from `s`: (point, side, enemy on the left, enemy on the
@@ -733,8 +757,9 @@ fn flank_point(c: &Ctx, m: &Sector, s: (f64, f64)) -> Option<((f64, f64), i8, f6
     let tie = opts.len() == 2 && opts[0].0 == opts[1].0;
     if tie && c.tu.d.maneuver_flank_terrain {
         let o = (m.zone.lat, m.zone.lon);
-        let gl = going(c.view, s, opts.iter().find(|x| x.1 < 0).expect("two sides").2, o);
-        let gr = going(c.view, s, opts.iter().find(|x| x.1 > 0).expect("two sides").2, o);
+        let roads = c.tu.d.maneuver_flank_roads;
+        let gl = going(c.view, s, opts.iter().find(|x| x.1 < 0).expect("two sides").2, o, roads);
+        let gr = going(c.view, s, opts.iter().find(|x| x.1 > 0).expect("two sides").2, o, roads);
         // Alike within 5 % (H): right, by default.
         if (gl - gr).abs() > 0.05 * gl.max(gr) {
             let side: i8 = if gl > gr { -1 } else { 1 };

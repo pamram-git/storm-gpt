@@ -2904,6 +2904,7 @@
 "ai.side.right" = "droite"
 "ai.flank_none" = "Pas de débordement de {0} : force déjà sur l'objectif ou flancs en mer."
 "ai.flank_axis" = "Les formations qui attaquent {0} arrivent de directions écartées jusqu'à {1}° : l'axe principal ({2}) déborde quand même, les autres fixent depuis leur direction."
+"ai.flank_road" = "Point de débordement de {0} déplacé de {1} m sur la route la plus proche."
 "ai.flank_pincer" = "Pas de débordement de {0} : les formations convergent déjà de directions écartées de {1}° (tenaille)."
 "ai.op_support" = "Formations d'appui tenues hors de la manœuvre, en position (tir ou défense aérienne) : {0}."
 "ai.flank_turn" = "{0} rabat sur {1} ({2})."

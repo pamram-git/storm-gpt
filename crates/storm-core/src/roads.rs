@@ -367,6 +367,25 @@ impl RoadNet {
         best
     }
 
+    /// Registry 26.35: the point of section `s` nearest to (lat, lon), in radians.
+    pub fn nearest_point(&self, s: u32, lat: f64, lon: f64) -> (f64, f64) {
+        let k = math::cos(lat);
+        let pts = self.section_points(s);
+        if pts.len() == 1 { return pts[0]; }
+        let mut best = (f64::INFINITY, (lat, lon));
+        for w in pts.windows(2) {
+            let (ax, ay) = ((w[0].1 - lon) * k, w[0].0 - lat);
+            let (bx, by) = ((w[1].1 - lon) * k, w[1].0 - lat);
+            let (vx, vy) = (bx - ax, by - ay);
+            let l2 = vx * vx + vy * vy;
+            let t = if l2 > 0.0 { (-(ax * vx + ay * vy) / l2).clamp(0.0, 1.0) } else { 0.0 };
+            let (px, py) = (ax + t * vx, ay + t * vy);
+            let d = px * px + py * py;
+            if d < best.0 { best = (d, (lat + py, lon + px / k)); }
+        }
+        best.1
+    }
+
     /// Bridge sections within `radius` metres of (lat, lon) in radians, nearest first.
     pub fn bridges_near(&self, lat: f64, lon: f64, radius: f64) -> Vec<(u32, f64)> {
         let (cy, cx) = (((lat * 180.0 / PI) / CELL).floor() as i32, ((lon * 180.0 / PI) / CELL).floor() as i32);

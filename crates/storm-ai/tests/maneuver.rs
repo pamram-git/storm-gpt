@@ -180,6 +180,30 @@ fn in_a_pincer_the_main_axis_still_outflanks() {
     assert!(off.has("@ai.op_start|Prendre la crete|3|0|1"), "{}", off.log());
 }
 
+/// Registry 26.35: with a road 0.7 km east of the left flank waypoint, the waypoint is put on it.
+#[test]
+fn the_flank_waypoint_is_put_on_the_nearest_road() {
+    use storm_core::roads::{RoadClass, RoadData, RoadNet, Section};
+    let road = || RoadNet::new(RoadData { nodes: vec![(55_200_000, 19_855_000), (55_300_000, 19_855_000)], points: vec![(55_250_000, 19_855_000)],
+        sections: vec![Section { a: 0, b: 1, class: RoadClass::Secondary, bridge: false, pts: (0, 1) }] });
+    let mut w = flank_world(true, false, None);
+    w.e.set_roads(std::sync::Arc::new(road()));
+    w.run_min(1);
+    assert!(w.has("@ai.flank|Prendre la crete|~ai.side.left|"), "{}", w.log());
+    let line = w.e.decisions().iter().map(|d| d.text.clone()).find(|t| t.starts_with("@ai.flank_road|Prendre la crete|")).unwrap_or_else(|| panic!("{}", w.log()));
+    let moved: f64 = line.rsplit('|').next().unwrap().parse().unwrap();
+    assert!(moved > 300.0 && moved < 1_500.0, "{line}");
+    // The flank formation drives to the road.
+    let mut west = f64::INFINITY;
+    for _ in 0..20 { w.run_min(1); west = west.min(w.centre(20, 3).1); }
+    assert!(west > 19.835 && west < 19.90, "{west}\n{}", w.log());
+    // Switched off: the geometric waypoint, nothing logged.
+    let mut off = flank_world(true, false, Some(|t| t.d.maneuver_flank_roads = false));
+    off.e.set_roads(std::sync::Arc::new(road()));
+    off.run_min(1);
+    assert!(off.has("@ai.flank|Prendre la crete|~ai.side.left|") && !off.has("@ai.flank_road"), "{}", off.log());
+}
+
 // ---- Honesty ----
 
 /// An enemy group never seen by the side, on the flank the AI goes by, changes no decision and no

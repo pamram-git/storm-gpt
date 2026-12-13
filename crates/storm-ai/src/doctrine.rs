@@ -216,6 +216,10 @@ pub struct DoctrineParams {
     /// `maneuver::AXIS_SPREAD`), the others fixing from where they come.
     #[serde(default)]
     pub maneuver_flank_axis: bool,
+    /// Registry 26.35: the flank waypoint is moved onto the nearest road of the map within
+    /// `maneuver::ROAD_SNAP`, and the going of a flank counts the roads along its way.
+    #[serde(default)]
+    pub maneuver_flank_roads: bool,
 }
 
 fn flank_km() -> f64 { 5.0 }

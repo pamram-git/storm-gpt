@@ -650,6 +650,8 @@ impl<'a> SideView<'a> {
     }
     /// Lot M27: land cover of the map at a point (the terrain is known to every side).
     pub fn cover(&self, lat: f64, lon: f64) -> crate::ground::Cover { self.e.land().cover(lat, lon) }
+    /// Registry 26.35: the road network of the map (known to every side), if the scenario has one.
+    pub fn roads(&self) -> Option<std::sync::Arc<crate::roads::RoadNet>> { self.e.roads() }
     /// Level of the escalation ladder an act of the side at a point needs (lot P12.2).
     pub fn geo_need_at(&self, lat: f64, lon: f64) -> u8 { self.e.geo_need(self.side, None, lat, lon) }
     /// Longest reach of an own unit's weapons by domain (air, surface, land, subsurface), m;
