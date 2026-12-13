@@ -211,6 +211,11 @@ pub struct DoctrineParams {
     /// (land cover along the way) is taken; right when alike too (logged).
     #[serde(default)]
     pub maneuver_flank_terrain: bool,
+    /// Registry 26.35 (a): formations already converging from directions more than 90° apart
+    /// (pincer) still outflank on their main axis of approach (the most formations within
+    /// `maneuver::AXIS_SPREAD`), the others fixing from where they come.
+    #[serde(default)]
+    pub maneuver_flank_axis: bool,
 }
 
 fn flank_km() -> f64 { 5.0 }

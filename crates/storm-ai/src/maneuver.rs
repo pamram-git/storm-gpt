@@ -12,7 +12,9 @@
 //!   one when both are alike; a waypoint at sea is not used. The fixing attack starts first (its
 //!   way is the shorter one); the main effort turns in at the waypoint, or when it is late (twice
 //!   its transit at its slowest unit's speed, plus 10 min). Formations coming from directions more
-//!   than 90° apart (seen from the objective) already converge: no outflanking then.
+//!   than 90° apart (seen from the objective) already converge: no outflanking then, unless the
+//!   doctrine asks for it by axis (`maneuver_flank_axis`, registry 26.35 (a)): the main axis of
+//!   approach (the most formations within `AXIS_SPREAD`) outflanks alone, the others fix.
 //! - **reserve** (`maneuver_reserve`): the doctrine's share of the free formations (`reserve`,
 //!   adjusted by the profile, as before) is kept out of the first attack and held behind, on the
 //!   line from the objective to the reserve, `maneuver_reserve_km` beyond the zone's edge (never
@@ -571,17 +573,27 @@ impl ManeuverAi {
         // Formations coming from directions more than 90° apart already converge (pincer).
         let brgs: Vec<f64> = gs(&committed).iter().map(|x| distance_bearing(m.zone.lat, m.zone.lon, x.lat, x.lon).1).collect();
         let pincer = brgs.iter().any(|a| brgs.iter().any(|b| angle(*a, *b) > 0.5 * PI));
-        if m.offensive && d.maneuver_outflank && committed.len() >= 2 && pincer {
-            th.decisions.push((Level::Operational, msg("ai.flank_pincer", &[&m.name, &format!("{:.0}", brgs.iter().flat_map(|a| brgs.iter().map(move |b| angle(*a, *b))).fold(0.0, f64::max) / PI * 180.0)])));
-        } else if m.offensive && d.maneuver_outflank && committed.len() >= 2 && let Some((sla, slo)) = centre(&gs(&committed)) {
-            match flank_point(c, m, (sla, slo)) {
+        let spread = || format!("{:.0}", brgs.iter().flat_map(|a| brgs.iter().map(move |b| angle(*a, *b))).fold(0.0, f64::max) / PI * 180.0);
+        // Registry 26.35 (a): in a pincer, the axis with the most formations still outflanks on its
+        // own (doctrine `maneuver_flank_axis`); the formations of the other axes fix from where they
+        // come. Without it, or with one formation on each axis, nobody outflanks (lot M27).
+        let axis: Vec<u32> = if !pincer { committed.clone() } else if d.maneuver_flank_axis { main_axis(&committed.iter().copied().filter(|f| c.groups.contains_key(f)).collect::<Vec<_>>(), &brgs) } else { Vec::new() };
+        if m.offensive && d.maneuver_outflank && committed.len() >= 2 && pincer && axis.len() < 2 {
+            th.decisions.push((Level::Operational, msg("ai.flank_pincer", &[&m.name, &spread()])));
+        } else if m.offensive && d.maneuver_outflank && axis.len() >= 2 && let Some((sla, slo)) = centre(&gs(&axis)) {
+            let point = flank_point(c, m, (sla, slo));
+            // A main axis already at the objective converges like the others: the pincer of lot M27.
+            if pincer && point.is_none() { th.decisions.push((Level::Operational, msg("ai.flank_pincer", &[&m.name, &spread()]))); }
+            else if pincer { th.decisions.push((Level::Operational, msg("ai.flank_axis", &[&m.name, &spread(), &names(c.groups, &axis)]))); }
+            match point {
+                None if pincer => {}
                 Some(((wla, wlo), side, el, er, why)) => {
                     let (_, b) = distance_bearing(sla, slo, m.zone.lat, m.zone.lon);
                     let lateral = |f: &u32| { let x = &c.groups[f]; let (dc, bc) = distance_bearing(sla, slo, x.lat, x.lon); dc * sin(bc - b) };
-                    let mut order: Vec<(f64, u32)> = committed.iter().map(|f| (f64::from(side) * lateral(f), *f)).collect();
+                    let mut order: Vec<(f64, u32)> = axis.iter().map(|f| (f64::from(side) * lateral(f), *f)).collect();
                     order.sort_by(|a, b| b.0.total_cmp(&a.0).then(a.1.cmp(&b.1)));
-                    let fix_n = (committed.len() / 2).max(1);
-                    let flank: Vec<u32> = order.iter().take(committed.len() - fix_n).map(|x| x.1).collect();
+                    let fix_n = (axis.len() / 2).max(1);
+                    let flank: Vec<u32> = order.iter().take(axis.len() - fix_n).map(|x| x.1).collect();
                     op.fix = committed.iter().copied().filter(|f| !flank.contains(f)).collect();
                     let late = flank.iter().filter_map(|f| c.groups.get(f)).map(|x| dist(x.lat, x.lon, wla, wlo) / x.speed.max(1.0)).fold(0.0, f64::max);
                     op.deadline = Tick(t.0 + ((2.0 * late + 600.0) / TICK_S).round() as u64);
@@ -651,6 +663,22 @@ fn plug_missions(c: &Ctx, plugs: &BTreeMap<u32, u32>) -> Vec<(String, MissionKin
         let s = c.sectors.iter().find(|s| s.objective == *o)?;
         Some((format!("plug:{o}:{f}"), MissionKind::GroundDefend { zone: Zone { radius: s.zone.radius.min(3_000.0), ..s.zone } }, g.units.clone()))
     }).collect()
+}
+
+/// Registry 26.35 (a): two formations within this angle of each other, seen from the objective,
+/// come by the same axis (rad, H: 45°).
+pub const AXIS_SPREAD: f64 = 0.25 * PI;
+
+/// The formations of the main axis of approach among `ids` (bearings `brgs` from the objective):
+/// those within `AXIS_SPREAD` of the formation that has the most of them (the first in `ids`, the
+/// nearest to the objective, on a tie).
+fn main_axis(ids: &[u32], brgs: &[f64]) -> Vec<u32> {
+    let mut best: Vec<u32> = Vec::new();
+    for a in brgs {
+        let v: Vec<u32> = ids.iter().zip(brgs).filter(|(_, b)| angle(*a, **b) <= AXIS_SPREAD).map(|(f, _)| *f).collect();
+        if v.len() > best.len() { best = v; }
+    }
+    best
 }
 
 /// Whether a point is at sea or on a lake: water on the land cover map, or no cover known and a

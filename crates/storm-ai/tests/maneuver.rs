@@ -148,6 +148,38 @@ fn a_force_already_converging_does_not_outflank() {
     assert!(w.has("@ai.op_start|Prendre la crete|2|0|1"), "{}", w.log());
 }
 
+/// Registry 26.35 (a): in a pincer, the main axis (two formations from the south) still outflanks;
+/// the formation coming from the west fixes from there.
+#[test]
+fn in_a_pincer_the_main_axis_still_outflanks() {
+    let build = |tune: Option<fn(&mut Tuning)>| {
+        let mut w = World::new();
+        w.formation("Sud", 20, 3, 55.20, 20.0);
+        w.formation("Sud-Est", 30, 3, 55.20, 20.03);
+        w.formation("Ouest", 50, 3, 55.32, 19.83);
+        w.formation("Arriere", 40, 3, 55.17, 20.0);
+        w.objective(1, "Prendre la crete", true, 55.30, 20.0, 2.0, 10.0);
+        w.tank(60, 0, 55.30, 20.0);
+        w.radar(55.25, 20.0, 10.5);
+        w.run_min(2);
+        w.ai(Doctrine::Russia, tune);
+        w.run_min(1);
+        w
+    };
+    let w = build(None);
+    assert!(w.has("@ai.flank_axis|Prendre la crete|"), "{}", w.log());
+    assert!(!w.has("@ai.flank_pincer|"), "{}", w.log());
+    assert!(w.has("@ai.op_start|Prendre la crete|2|1|1"), "{}", w.log());
+    // The western formation is in the fixing group, never sent round the flank.
+    let flank = w.e.decisions().iter().map(|d| d.text.clone()).find(|t| t.starts_with("@ai.flank|")).unwrap_or_else(|| panic!("{}", w.log()));
+    let f: Vec<&str> = flank.split('|').collect();
+    assert!(f[f.len() - 1].contains("Ouest") && !f[f.len() - 2].contains("Ouest"), "{flank}");
+    // Switched off: the pincer of lot M27.
+    let off = build(Some(|t| t.d.maneuver_flank_axis = false));
+    assert!(off.has("@ai.flank_pincer|Prendre la crete|"), "{}", off.log());
+    assert!(off.has("@ai.op_start|Prendre la crete|3|0|1"), "{}", off.log());
+}
+
 // ---- Honesty ----
 
 /// An enemy group never seen by the side, on the flank the AI goes by, changes no decision and no

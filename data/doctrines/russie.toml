@@ -129,3 +129,7 @@ maneuver_reserve_standby = true
 maneuver_withdraw_profile = true
 maneuver_withdraw_defender = 0.7
 maneuver_flank_terrain = true
+# Registry 26.35 (a) (H to be validated by P): formations already arriving from directions more than
+# 90 degrees apart still outflank on their main axis of approach (formations within 45 degrees of one
+# another); the others fix the objective from where they come.
+maneuver_flank_axis = true

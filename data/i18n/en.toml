@@ -2903,6 +2903,7 @@
 "ai.side.left" = "left"
 "ai.side.right" = "right"
 "ai.flank_none" = "No outflanking of {0}: the force is already at the objective or the flanks are at sea."
+"ai.flank_axis" = "Formations attacking {0} come from directions up to {1}° apart: the main axis ({2}) still outflanks, the others fix from where they come."
 "ai.flank_pincer" = "No outflanking of {0}: the formations already converge from directions {1}° apart (pincer)."
 "ai.op_support" = "Support formations kept out of the manoeuvre, in position (fires or air defence): {0}."
 "ai.flank_turn" = "{0} turns in on {1} ({2})."
