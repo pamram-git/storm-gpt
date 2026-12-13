@@ -75,3 +75,18 @@ fn a_formation_in_the_zone_of_its_attack_holds_it() {
     assert_eq!(attacks, 1, "{}", log(&e));
     assert!(e.decisions().iter().any(|d| d.text.starts_with("@ai.mission_new_for|DEF")), "{}", log(&e));
 }
+
+/// Registry 26.37 (decision of P of 13/12/2026): an attack called off is resumed when the force
+/// ratio comes back above the hold threshold (with its margin), without waiting for the ratio
+/// required to launch a new one.
+#[test]
+fn an_attack_called_off_resumes_when_the_ratio_rises_again() {
+    let mut e = run(12);
+    assert!(has(&e, "@ai.attack_aborted|"), "{}", log(&e));
+    assert!(!has(&e, "@ai.attack_resumed|"), "{}", log(&e));
+    // Ten of the twelve enemy tanks leave the zone (40 km south-east, beyond the airborne radar
+    // and the memory of the commander): 3 against 2.
+    for k in 0..10 { e.submit(storm_core::engine::Command::Goto { unit: UnitId(50 + k), lat: 54.95 * DEG, lon: 20.6 * DEG, speed: 15.0 }); }
+    e.run_until(Tick(4 * 3600 * 100));
+    assert!(has(&e, "@ai.attack_resumed|Prendre la crete|"), "{}", log(&e));
+}

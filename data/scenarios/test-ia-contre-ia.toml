@@ -369,6 +369,8 @@ side = "red"
 count = 8
 base = "Chkalovsk"
 alt_m = 9000
+# Registry 26.28 (b): stores chosen for the scenario (the base publishes no configuration).
+stores = [{ weapon = "dbs:munition:r-77-1", count = 6 }, { weapon = "dbs:munition:r-73", count = 2 }]
 
 [[unit]]
 name = "Flanker"
@@ -377,6 +379,8 @@ side = "red"
 count = 6
 base = "Tcherniakhovsk"
 alt_m = 8000
+# Registry 26.28 (b): stores chosen for the scenario (the base publishes no configuration).
+stores = [{ weapon = "dbs:munition:r-77-1", count = 4 }, { weapon = "dbs:munition:r-73", count = 2 }]
 
 [[unit]]
 name = "Utka"
@@ -385,6 +389,8 @@ side = "red"
 count = 6
 base = "Lida"
 alt_m = 6000
+# Registry 26.28 (b): stores chosen for the scenario (the base publishes no configuration).
+stores = [{ weapon = "dbs:munition:kab-500s-e", count = 4 }, { weapon = "dbs:munition:fab-500-umpk", count = 2 }]
 
 [[unit]]
 name = "Grach"
@@ -393,6 +399,8 @@ side = "red"
 count = 4
 base = "Lida"
 alt_m = 3000
+# Registry 26.28 (b): stores chosen for the scenario (the base publishes no configuration).
+stores = [{ weapon = "dbs:munition:kh-29l", count = 2 }]
 
 [[unit]]
 name = "Orlan"
@@ -409,6 +417,8 @@ side = "red"
 count = 4
 base = "Tcherniakhovsk"
 alt_m = 150
+# Registry 26.28 (b): stores chosen for the scenario (the base publishes no configuration).
+stores = [{ weapon = "dbs:munition:9m120-ataka", count = 8 }, { weapon = "dbs:munition:s-8kom", count = 40 }]
 
 [[unit]]
 name = "Havoc"
@@ -417,6 +427,8 @@ side = "red"
 count = 2
 base = "Lida"
 alt_m = 150
+# Registry 26.28 (b): stores chosen for the scenario (the base publishes no configuration).
+stores = [{ weapon = "dbs:munition:9m120-ataka", count = 8 }, { weapon = "dbs:munition:s-8kom", count = 40 }]
 
 [[unit]]
 name = "Steregushchiy"
@@ -516,19 +528,21 @@ lon = 23.100
 heading = 0
 
 [[formation]]
+# Registry 26.37: in reserve at Marijampolė (second line), so that the Russian offensive holds.
 name = "A Co M1A2"
 formation = "dbs:formation:us-m1a2-sepv3-company"
 side = "blue"
-lat = 54.250
-lon = 23.200
+lat = 54.520
+lon = 23.280
 heading = 0
 
 [[formation]]
+# Registry 26.37: in reserve at Marijampolė (second line), so that the Russian offensive holds.
 name = "B Co M1A2"
 formation = "dbs:formation:us-m1a2-sepv3-company"
 side = "blue"
-lat = 54.180
-lon = 23.300
+lat = 54.590
+lon = 23.420
 heading = 0
 
 [[formation]]

@@ -42,6 +42,14 @@ pub struct Plan {
     pub enemy: BTreeMap<u32, f64>,
 }
 
+/// Registry 26.37: marks, in `Staff::deferred`, an attack called off for wear (objective id with
+/// this bit), to be resumed above the hold threshold (no new field: the save format is unchanged).
+const ABORTED: u32 = 1 << 31;
+/// Registry 26.37: an attack called off is resumed when the force ratio is back above the hold
+/// threshold times this margin (H, decision of P of 13/12/2026: the offensive goes on, resuming as
+/// the ratio rises again).
+const RESUME_MARGIN: f64 = 1.1;
+
 /// The planner's own state (saved with the commander).
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct Staff {
@@ -51,7 +59,8 @@ pub struct Staff {
     /// Mission of each task key.
     pub tasks: BTreeMap<String, u32>,
     pub next_id: u32,
-    /// Attacks put off for want of a force ratio (objective ids), logged once.
+    /// Attacks put off for want of a force ratio (objective ids), logged once; an attack called
+    /// off is also listed with the `ABORTED` bit (registry 26.37).
     pub deferred: BTreeSet<u32>,
     /// Garrisons: formations that stood in a defended zone when the commander took over, by
     /// formation, with the objective they hold. The other formations manoeuvre.
@@ -132,7 +141,9 @@ enum Role { Fighter, Striker, Recon, Ship, Ground, Other, Tanker, Aew }
 /// Lot M22: ships carrying fuel cargo (replenishment) and unarmed ships (transports) are kept out
 /// of the sea patrols, for the naval tasks.
 fn role_v(view: &SideView, f: &crate::situation::Friend, motion: Motion) -> Role {
-    if view.is_tanker(f.id) { Role::Tanker } else if view.is_aew(f.id) { Role::Aew }
+    // Registry 26.28 (b): a fighter whose radar reaches as far as an early warning one (Su-35S)
+    // stays a fighter when it carries weapons (the A-50 carries none).
+    if view.is_tanker(f.id) { Role::Tanker } else if view.is_aew(f.id) && f.reach == [0.0; 4] { Role::Aew }
     else if matches!(motion, Motion::Sea(_)) && (view.ras_cargo(f.id).is_some() || f.reach == [0.0; 4]) { Role::Other }
     else { role(f, motion, view.sees_ground(f.id)) }
 }
@@ -402,8 +413,18 @@ impl Staff {
             let ratio = (ours_m + commit_power) / theirs_m.max(0.5);
             // Lot M27: the flank, pause and exploitation missions of an operation are part of the attack.
             let engaged = m.offensive && self.tasks.keys().any(|k| ["eff:", "flk:", "hold:"].iter().any(|p| k.starts_with(&format!("{p}{}:", m.objective))));
-            let need = if engaged { tu.attack_ratio * tu.d.attack_hold_share } else { tu.attack_ratio };
+            // Registry 26.37 (decision of P of 13/12/2026): an attack called off for wear is
+            // resumed as soon as the ratio is back above the hold threshold by `RESUME_MARGIN` (H),
+            // not only when it reaches the ratio required to launch a new one (the offensive stopped
+            // for good at 0.62 for 0.63). The margin keeps it from stopping again at the next cycle.
+            let aborted = self.deferred.contains(&(m.objective | ABORTED));
+            let hold = tu.attack_ratio * tu.d.attack_hold_share;
+            let need = if engaged { hold } else if aborted { (hold * RESUME_MARGIN).min(tu.attack_ratio) } else { tu.attack_ratio };
             let go = !m.offensive || ratio >= need;
+            if go && aborted {
+                self.deferred.remove(&(m.objective | ABORTED));
+                th.decisions.push((Level::Operational, msg("ai.attack_resumed", &[&m.name, &format!("{ratio:.2}"), &format!("{need:.2}")])));
+            }
             if go && maneuver {
                 self.deferred.remove(&m.objective);
                 // Support formations stay where they are, out of the manoeuvre (and of its reserve).
@@ -422,6 +443,7 @@ impl Staff {
             } else if engaged {
                 man.end();
                 self.deferred.insert(m.objective);
+                self.deferred.insert(m.objective | ABORTED);
                 th.decisions.push((Level::Operational, msg("ai.attack_aborted", &[&m.name, &format!("{ratio:.2}"), &format!("{need:.2}")])));
                 standby = Some("~ai.standby.deferred");
             } else {
@@ -479,6 +501,17 @@ impl Staff {
                 }
                 if tu.d.escort_strikes && enemy_air { want.push((format!("esc:{}", m.objective), MissionKind::Escort { lead: 0 }, Vec::new(), tu.d.escort_size)); }
             }
+        }
+        // ---- Registry 26.28 (b), decision of P of 13/12/2026: close air support. Attack aircraft and
+        // helicopters stayed on the ground for the whole scenario (the strike of the main effort
+        // waits for an escort, and only it existed): each land sector with enemy ground forces
+        // located in it and around it gets a strike of its own, without an escort (low and near
+        // the own lines), unless the sector already has its strike.
+        for s in sectors.iter().filter(|s| s.domains & LAND != 0) {
+            if want.iter().any(|w| w.0 == format!("strk:{}", s.objective)) { continue; }
+            let z = around(&s.zone);
+            if sit.enemies_in(&z, LAND).is_empty() { continue; }
+            want.push((format!("cas:{}", s.objective), MissionKind::Strike { zone: z, domains: LAND, alt: tu.d.strike_alt }, Vec::new(), tu.d.strike_size));
         }
         if tu.d.cap_defended {
             for s in sectors.iter().filter(|s| !s.offensive && Some(s.objective) != self.plan.main) {

@@ -24,6 +24,7 @@
 "ai.effort_kept_despite" = "Main effort kept on {0} despite {1} (score {2} against {3}, profile inertia)."
 "ai.attack_deferred" = "Attack on {0} deferred: estimated force ratio {1} against {2} required."
 "ai.attack_aborted" = "Attack on {0} called off: estimated force ratio {1}, below the hold threshold {2}."
+"ai.attack_resumed" = "Attack on {0} resumed: estimated force ratio {1}, back above {2}."
 "ai.mission_cancelled" = "Mission {0} cancelled: it no longer serves the plan."
 "ai.mission_retasked" = "Mission {0} changed in place to {1}: the formation changes role without a new mission."
 "ai.mission_failed" = "Mission {0} failed."

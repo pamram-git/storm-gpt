@@ -182,6 +182,14 @@ $Versions = "$DevProject\versions"  # string, not Join-Path: no error when P: is
 # covered objects. Changed: frappe-antinavire, frappe-mixte, groupe-aeronaval, raid-baltique,
 # raid-sebastopol, reseaux-baltique, test-ia-contre-ia, tempete-baltique, space tempete-baltique,
 # space raid-sebastopol, intel, spacedemo, geodemo. Bench, gnss, satcom, warning, counter unchanged.
+# 13/12/2026 (registry 26.53, 26.28, 26.37): land-only force ratio of the attack, AI speed-ups,
+# aircraft at bingo fuel not tasked, close air support, armed fighters not taken for AEW, a lone
+# bearing no longer refreshes a located track, red stores and M1A2 reserve in test-ia-contre-ia.
+# Changed: crepuscule-baltique, groupe-aeronaval, ia-kaliningrad, test-ia-contre-ia,
+# tempete-baltique, crise-baltique, geodemo, demo (continuous = resume = replay, container).
+# Bench, intel unchanged; space crepuscule and tempete changed (build.cmd -Check of P).
+# 13/12/2026 (registry 26.37): an attack called off is resumed above the hold threshold
+# (times 1.1): no fingerprint changes.
 $BenchHash = '212722c3450212c3'
 # 07/12/2026 (lot V0a): demo fingerprint confirmed by build.cmd -Check on P's PC (state of M31 with
 # the base recompiled from storm-dbs puma-6x6): a88612e858929e9f, continuous = resume = replay.
@@ -196,7 +204,7 @@ $BenchHash = '212722c3450212c3'
 # build.cmd -Check.
 # 10/12/2026 (night integration, branch nuit, save format 55, base format 27): 466df52e7b1978d4 ->
 # 7531791c07d76b5b (continuous = resume = replay, container, with orbits-dev.tle).
-$DemoHash = 'f68c7838277c22ff'
+$DemoHash = '4c4fab63ae636c43'
 # Built-in scenarios at 5 min of simulated time (storm scenario <base> <file> 5).
 # 12/12/2026 (point 25.9, decision of P): an aircraft held on the ground and assigned to a mission
 # scrambles within 10 min (SCRAMBLE_S, was 15). Changed: tempete-baltique, crise-baltique, geo-demo
@@ -206,13 +214,13 @@ $DemoHash = 'f68c7838277c22ff'
 # tempete-baltique (container). Bench, demo and geo-demo unchanged; space tempete-baltique and
 # raid-sebastopol to be read by build.cmd -Check (no orbit file in the container).
 $ScenarioHashes = [ordered]@{
-  'crepuscule-baltique' = 'b979fc2b2b76e825'; 'espace-baltique' = '38a5897fff35db7c'; 'frappe-antinavire' = '6a33437af247783a'; 'frappe-mixte' = 'a15ba8f50a8ed2b2'
-  'groupe-aeronaval' = 'af5f21edee903b29'; 'ia-kaliningrad' = '325d509f5bc6c5a2'; 'raid-baltique' = '2294db6f478870fc'
+  'crepuscule-baltique' = 'b7f13302b81974ce'; 'espace-baltique' = '38a5897fff35db7c'; 'frappe-antinavire' = '6a33437af247783a'; 'frappe-mixte' = 'a15ba8f50a8ed2b2'
+  'groupe-aeronaval' = 'd050f4272c6775c3'; 'ia-kaliningrad' = '3b75605c25abb04f'; 'raid-baltique' = '2294db6f478870fc'
   'raid-sebastopol' = 'a93fb93da4131fe2'; 'reseaux-baltique' = 'c1912d592079350c'; 'suwalki-bataillon' = '3b2497fa260432a4'
-  'test-ia-contre-ia' = '0c918211330680b8'; 'tempete-baltique' = '42a7c941592ec5cc'; 'crise-baltique' = '0cb351275211c5c0'
+  'test-ia-contre-ia' = 'fa48ff5733133f75'; 'tempete-baltique' = '173107cbfd1a5309'; 'crise-baltique' = '12ee8bd6b4c4345e'
 }
 # Same check with space switched on (lot P11.2, STORM_SPACE=1).
-$SpaceHashes = [ordered]@{ 'crepuscule-baltique' = '793e688c635d95ef'; 'espace-baltique' = '85933564e92c0dcf'; 'tempete-baltique' = 'c3f768fcad7d9d87'; 'raid-sebastopol' = '9578b61929bb97dd' }
+$SpaceHashes = [ordered]@{ 'crepuscule-baltique' = '3918486751354c9a'; 'espace-baltique' = '85933564e92c0dcf'; 'tempete-baltique' = '0c80efc12f8032ec'; 'raid-sebastopol' = '9578b61929bb97dd' }
 # Space intelligence (lot P11.4): a request of each side, 12 h of Suwałki (storm intel).
 $IntelHash = 'a25ac3c52d965d66'
 # GNSS jamming (lot P11.5.j): GBU-31 and GMLRS in and out of the Kaliningrad jamming, 8 seeds (storm gnss-demo).
@@ -228,7 +236,7 @@ $SpaceDemoHash = 'c4820975a42f9c4a'
 # End-of-lot demonstration of P12 (lot P12.8): scenario crise-baltique, 8 h, scripted blue against the AI (storm geo-demo).
 # 07/12/2026 (lot V0a, merge of v0a-tests and v0a-behaviour): escalation judged on the aimed unit
 # (Event::Aimed) together with the aircraft that stay on the ground and the other behaviour fixes.
-$GeoDemoHash = 'e7e2593114dfb57e'
+$GeoDemoHash = '3deaf97c6e935449'
 
 function Step($text) { Write-Host ''; Write-Host "=== $text" -ForegroundColor Cyan }
 # Lot D2: adds to %USERPROFILE%\.storm\paths.toml each developer's folder that exists and is not there yet

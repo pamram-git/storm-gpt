@@ -24,6 +24,7 @@
 "ai.effort_kept_despite" = "Effort maintenu sur {0} malgré {1} (note {2} contre {3}, inertie du profil)."
 "ai.attack_deferred" = "Attaque de {0} différée : rapport de forces estimé {1} contre {2} exigé."
 "ai.attack_aborted" = "Attaque de {0} arrêtée : rapport de forces estimé {1}, sous le seuil de maintien {2}."
+"ai.attack_resumed" = "Attaque de {0} reprise : rapport de forces estimé {1}, revenu au-dessus de {2}."
 "ai.mission_cancelled" = "Mission {0} annulée : elle ne sert plus le plan."
 "ai.mission_retasked" = "Mission {0} changée sur place en {1} : la formation change de rôle sans nouvelle mission."
 "ai.mission_failed" = "Mission {0} échouée."

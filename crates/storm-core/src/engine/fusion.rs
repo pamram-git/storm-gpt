@@ -521,6 +521,8 @@ fn new_track(c: u32, g: &Group, t: Tick) -> Track {
 
 fn apply(tr: &mut Track, g: &Group, t: Tick) {
     let fresh = tr.hits == 0;
+    // Registry 26.28 (c): what a lone bearing must not change on a located contact (below).
+    let before = (tr.last, tr.src, tr.class, tr.domain, tr.covered.clone());
     tr.src = g.src;
     cover(tr, g.src);
     tr.last = t;
@@ -602,6 +604,12 @@ fn apply(tr: &mut Track, g: &Group, t: Tick) {
             }
         } else if !pushed && tr.solved {
             // Nothing new for the motion analysis: the solution runs on (prediction).
+            // Registry 26.28 (c): such a bearing says nothing of where the object is, and may come
+            // from another emitter on the same line far beyond (a bearing of an S-400 radar kept a
+            // contact of a BMP-3 fresh for three hours, 155 km from the radar, under the radar's
+            // name). It neither refreshes the contact nor changes its object or type: an old
+            // position ages and is dropped as when nothing is seen.
+            (tr.last, tr.src, tr.class, tr.domain, tr.covered) = before;
         } else if let Some((lat, lon, vn, ve, err)) = if pushed { tma(&tr.bearings, t, (tr.lat, tr.lon), g.reach) } else { None } {
             tr.lat = lat;
             tr.lon = lon;
