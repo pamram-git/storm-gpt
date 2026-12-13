@@ -580,6 +580,15 @@ impl<'a> SideView<'a> {
         };
         (max > 0.0).then(|| (u.fuel / max).clamp(0.0, 1.0))
     }
+    /// Registry 26.28: an own aircraft in the air whose mission would send it home at once (the
+    /// bingo test of `missions::steer`, 5 % margin): giving it a mission ends that mission at the
+    /// next step.
+    pub fn at_bingo(&self, id: UnitId) -> bool {
+        let Some(u) = self.unit(id) else { return false };
+        let Motion::Air(i) = u.motion else { return false };
+        if u.home.is_none() || matches!(u.task, super::Task::Grounded { .. }) { return false; }
+        self.e.world.resource::<super::AirModels>().0.get(i as usize).is_some_and(|am| u.fuel <= super::motion::bingo_fuel(am, &u) * 1.05)
+    }
     /// Point 7.13: fuel of an own aircraft's model at `alt` (m): tanks (kg), fuel per metre at
     /// cruise with 15 % for wind and manoeuvres (kg/m, as `motion::bingo_fuel`), loiter flow
     /// (kg/s), all with full tanks (planning of the refuelling).

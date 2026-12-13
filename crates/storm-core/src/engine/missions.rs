@@ -1308,7 +1308,10 @@ impl Engine {
     /// The ground units of a mission: as their formation when they are all of one, else one by one.
     fn steer_ground(&self, m: &MissionRec, units: &[Unit], legs: &mut BTreeMap<UnitId, Leg>, t: Tick, out: &mut Vec<Command>) {
         let ids: Vec<UnitId> = units.iter().map(|u| u.id).collect();
+        // Registry 26.53: a formation without the mission's first unit cannot be it; the others are
+        // not looked at unit by unit (the same formation is found, much faster).
         let formation = self.world.resource::<super::Formations>().0.iter().position(|f| {
+            if !f.units.contains(&ids[0]) { return false; }
             let alive: Vec<UnitId> = f.units.iter().copied().filter(|i| self.unit(*i).is_some_and(|u| u.alive)).collect();
             !alive.is_empty() && alive.iter().all(|i| ids.contains(i)) && ids.iter().all(|i| alive.contains(i))
         }).map(|i| i as u32);

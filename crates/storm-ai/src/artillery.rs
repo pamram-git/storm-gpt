@@ -83,7 +83,7 @@ pub fn think(view: &SideView, sit: &Situation, tu: &Tuning, ours: &BTreeSet<u32>
     // Live enemy land contacts, well located, not danger close; `need`: escalation level their fire needs.
     let targets: Vec<Target> = sit.enemies.iter().map(|x| &x.0)
         .filter(|e| e.live && e.contact < INTEL_CONTACTS && e.domain == LAND && e.error <= MAX_ERROR && !taken.contains(&e.contact))
-        .filter(|e| !sit.friends.iter().any(|f| dist(f.lat, f.lon, e.lat, e.lon) < DANGER_CLOSE))
+        .filter(|e| !sit.friends.iter().any(|f| may_be_within(f.lat, e.lat, DANGER_CLOSE) && dist(f.lat, f.lon, e.lat, e.lon) < DANGER_CLOSE))
         .map(|e| Target { contact: e.contact, lat: e.lat, lon: e.lon, need: if view.geo_on() { view.geo_need_at(e.lat, e.lon) } else { 0 }, platform: e.platform }).collect();
     if targets.is_empty() { return; }
     let allowed = if view.geo_on() { view.geo_allowed() } else { u8::MAX };
@@ -93,6 +93,12 @@ pub fn think(view: &SideView, sit: &Situation, tu: &Tuning, ours: &BTreeSet<u32>
     if d.artillery_counter_battery { counter_battery(view, &free, &mut guns, &mut done, th); }
     if d.artillery_preparation { preparation(view, tu, &targets, allowed, ours, ops, &mut guns, &mut done, th); }
 }
+
+/// Registry 26.53: false when two points are surely farther apart than `limit` (m) from their
+/// latitudes alone (the great-circle distance is at least the difference of latitudes times the
+/// Earth's radius), so that the full distance is only worked out for the near ones; a metre of
+/// margin keeps the answer the same as the full test.
+fn may_be_within(lat1: f64, lat2: f64, limit: f64) -> bool { (lat1 - lat2).abs() * storm_core::math::R_EARTH <= limit + 1.0 }
 
 /// Nearest ready battery within reach of a point, taken out of the list.
 fn take_gun(guns: &mut Vec<storm_core::engine::ai::FireUnit>, lat: f64, lon: f64) -> Option<(storm_core::engine::ai::FireUnit, f64)> {
@@ -107,9 +113,12 @@ fn take_gun(guns: &mut Vec<storm_core::engine::ai::FireUnit>, lat: f64, lon: f64
 fn support(view: &SideView, sit: &Situation, tu: &Tuning, targets: &[Target], guns: &mut Vec<storm_core::engine::ai::FireUnit>, done: &mut BTreeSet<u32>, th: &mut Thought) {
     let limit = tu.d.artillery_support_km * 1000.0;
     // (distance to the nearest friendly ground unit, contact, friend).
+    // Registry 26.53: the friendly ground units are listed once, not looked up again for every
+    // target (same units, same order: same result).
+    let ground: Vec<(f64, f64, UnitId)> = sit.friends.iter().filter(|f| f.domain == LAND && view.unit(f.id).is_some_and(|u| view.is_ground(&u))).map(|f| (f.lat, f.lon, f.id)).collect();
     let mut engaged: Vec<(f64, &Target, UnitId)> = targets.iter().filter_map(|t| {
-        sit.friends.iter().filter(|f| f.domain == LAND && view.unit(f.id).is_some_and(|u| view.is_ground(&u)))
-            .map(|f| (dist(f.lat, f.lon, t.lat, t.lon), f.id))
+        ground.iter().filter(|g| may_be_within(g.0, t.lat, limit))
+            .map(|&(la, lo, id)| (dist(la, lo, t.lat, t.lon), id))
             .filter(|(r, _)| *r <= limit)
             .min_by(|a, b| a.0.total_cmp(&b.0).then(a.1.cmp(&b.1)))
             .map(|(r, f)| (r, t, f))

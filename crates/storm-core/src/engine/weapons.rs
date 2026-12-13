@@ -2319,9 +2319,16 @@ pub(crate) fn auto_engage(q: Query<&Unit>, clock: Res<Clock>, models: Res<Weapon
         // munitions striking surface or land targets (anti-air missiles are left to the
         // aircraft's own countermeasures; interceptors and gun shells are never engaged).
         let defends = matches!(sense::domain_of(u), SURFACE | LAND);
-        if defends && let Some(seen) = threats.0.get(&u.side) {
+        // Registry 26.53: the longest air reach of the unit's defensive weapons (missiles and guns,
+        // the only ones `pick` takes in defence, never beyond their published range): a munition
+        // surely farther, from the latitudes alone, could not be engaged and is not measured; a
+        // unit without such a weapon skips the list. Same shots as before.
+        let air_reach = a.launchers.iter().filter_map(|l| models.0.get(l.weapon as usize))
+            .filter(|m| matches!(m.kind, WeaponKind::Missile | WeaponKind::Gun)).map(|m| m.range_max[0]).fold(0.0, f64::max);
+        if defends && air_reach > 0.0 && let Some(seen) = threats.0.get(&u.side) {
             let mut list: Vec<(f64, u32, f64)> = seen.keys().filter(|&&mid| threats.seen(u.side, mid, t)).filter_map(|&mid| {
                 let m = mun.live.get(&mid)?;
+                if (m.lat - u.lat).abs() * math::R_EARTH > air_reach + 1.0 { return None; }
                 // Gun shells are not engaged: too many, too short a flight (lot P10.43).
                 // Nor unguided indirect fire (no counter-rocket, artillery and mortar defence, lot P10.64).
                 let shell = models.0.get(m.weapon as usize).is_some_and(|w| w.kind == WeaponKind::Gun || (w.kind == WeaponKind::Indirect && w.cep[1] > 0.0));

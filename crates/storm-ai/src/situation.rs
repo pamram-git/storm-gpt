@@ -180,6 +180,12 @@ impl Situation {
         (ours, theirs)
     }
 
+    /// Registry 26.37 (decision of P of 13/12/2026): the enemy land forces in a zone (radius plus
+    /// the uncertainty of each estimate, as `forces`), without aircraft, ships or weapons.
+    pub fn land_forces(&self, z: &Zone) -> f64 {
+        self.enemies.iter().filter(|(e, _, _)| { let lim = z.radius + self.spread(e).min(20_000.0); e.domain & LAND != 0 && !z.surely_beyond(e.lat, lim) && z.dist(e.lat, e.lon) <= lim }).map(|x| x.2).fold(0.0, |a, b| a + b)
+    }
+
     /// Whether a point is within the side's sensor cover now.
     pub fn covered(&self, lat: f64, lon: f64) -> bool { self.cover.iter().any(|&(a, b, r)| r > 0.0 && dist(a, b, lat, lon) <= r) }
 

@@ -388,12 +388,13 @@ impl Staff {
         if let Some(m) = main.filter(|m| m.domains & LAND != 0) {
             let n = loose.len();
             let reserve = if n >= 2 { ((n as f64) * tu.reserve).round().max(if tu.reserve >= 0.2 { 1.0 } else { 0.0 }) as usize } else { 0 };
-            // Registry 26.37 (decision of P of 12/12/2026, option 2): the enemy weighed against the
-            // attack is the one in the zone of the objective (its radius, plus the uncertainty of
-            // each estimate), no longer everything within 20 km more (aircraft and long-range
-            // weapons around it made the attack stop on its way). Our side keeps the wider count.
+            // Registry 26.37 (decisions of P of 12 and 13/12/2026, option 2): the enemy weighed
+            // against the attack is its land forces in the zone of the objective (its radius, plus
+            // the uncertainty of each estimate), no longer everything within 20 km more (aircraft
+            // and long-range weapons around it made the attack stop on its way). Our side keeps the
+            // wider count.
             let ours_m = sit.forces(&around(&m.zone)).0;
-            let theirs_m = sit.forces(&m.zone).1;
+            let theirs_m = sit.land_forces(&m.zone);
             let commit_power: f64 = loose.iter().take(n - reserve).flat_map(|(_, _, us)| us.iter()).filter_map(|i| friends.get(i)).map(|f| f.power).fold(0.0, |a, b| a + b);
             // Lot M25 (point 7.9): an attack under way is kept while the ratio stays above the
             // doctrine's share of the ratio required to launch it (`attack_hold_share`, H); before,
@@ -441,8 +442,10 @@ impl Staff {
         // ---- Air.
         // A drone that would lose its satellites over the zone is kept out of the mission (lot P11.5, end).
         let pick = |pool: &BTreeSet<UnitId>, r: Role, z: &Zone, n: usize, taken: &BTreeSet<UnitId>, no_drones: bool| -> Vec<UnitId> {
-            // Lot P11.6.h: a drone whose satellite link is cut gets no mission.
-            let mut c: Vec<(f64, UnitId)> = pool.iter().filter(|id| !taken.contains(id) && !(no_drones && view.gnss_drone(**id)) && !view.sat_cut(**id)).filter_map(|id| {
+            // Lot P11.6.h: a drone whose satellite link is cut gets no mission. Registry 26.28: nor an
+            // aircraft at its bingo fuel (the mission ended at once and was given again, ten
+            // reconnaissance missions in 20 min to the same Orlan-10).
+            let mut c: Vec<(f64, UnitId)> = pool.iter().filter(|id| !taken.contains(id) && !(no_drones && view.gnss_drone(**id)) && !view.sat_cut(**id) && !view.at_bingo(**id)).filter_map(|id| {
                 let f = friends.get(id)?;
                 (role_v(view, f, own[id].motion) == r && !matches!(own[id].task, Task::ReturnToBase)).then(|| (z.dist(f.lat, f.lon), *id))
             }).collect();

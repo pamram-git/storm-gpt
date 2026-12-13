@@ -199,7 +199,11 @@ impl Engine {
             let Some(m) = models.get(i as usize).filter(|m| m.road_speed > 0.0) else { continue };
             let tracks = pictures.entry(u.side).or_insert_with(|| self.picture(u.side).tracks.values()
                 .filter(|t| t.solved && t.domain == super::sense::LAND && !self.neutral_track(t)).map(|t| (t.lat, t.lon)).collect());
-            let near = tracks.iter().map(|&(la, lo)| super::motion::distance_bearing(u.lat, u.lon, la, lo))
+            // Registry 26.53: tracks surely beyond FACE_RANGE from their latitude alone (the
+            // distance is at least the difference of latitudes times the Earth's radius) are not
+            // measured; the nearest one found is the same.
+            let near = tracks.iter().filter(|&&(la, _)| (la - u.lat).abs() * math::R_EARTH <= FACE_RANGE + 1.0)
+                .map(|&(la, lo)| super::motion::distance_bearing(u.lat, u.lon, la, lo))
                 .filter(|(d, _)| *d <= FACE_RANGE).min_by(|a, b| a.0.total_cmp(&b.0));
             let Some((_, brg)) = near else { continue };
             let off_by = ang(brg - u.hdg);
