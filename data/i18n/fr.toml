@@ -2876,6 +2876,7 @@
 "ai.aar_short" = "Mission {0} : {1} ravitailleur(s) voulu(s), {2} libre(s)."
 "ai.aar_resize_up" = "Mission {0} redimensionnée : {1} ravitailleur(s) restant(s) pour {3} voulu(s), {2} désormais (ravitailleur perdu ou besoin accru)."
 "ai.aar_resize_down" = "Mission {0} redimensionnée : {1} ravitailleur(s) pour {2} voulu(s) (besoin réduit) ; les autres la quittent."
+"ai.mutual_support" = "Appui mutuel : la patrouille {0}, en infériorité ({1} avions ennemis pour {2}), reçoit un avion de la patrouille {3}, à {4} km."
 "ai.aar_pulled" = "Mission {0} : hippodrome reculé de {1} km vers les bases, hors de portée d'une défense aérienne connue ({2} km)."
 "ai.aar_covered" = "Mission {0} : avion ennemi à {1} km de l'hippodrome ; couvert par la patrouille de {2}."
 "ai.aar_protect" = "Mission {0} : avion ennemi à {1} km de l'hippodrome et aucune patrouille ne le couvre ; une patrouille est demandée au-dessus."

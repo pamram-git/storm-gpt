@@ -129,6 +129,8 @@ pub const LONE_GROUP: u32 = 1 << 31;
 /// Point 27.25: a defended zone gets its air patrol when an enemy aircraft or a ship able to
 /// strike is known within this distance of it (m).
 pub const CAP_THREAT_RADIUS: f64 = 300_000.0;
+/// Registry 7.3: enemy aircraft within this distance of a patrol's zone threaten it (m, H).
+pub const SUPPORT_THREAT: f64 = 50_000.0;
 
 /// Most long-range launchers the AI puts in one strike (series 1, point 7.15).
 const LAUNCHERS_MAX: usize = 4;
@@ -236,6 +238,37 @@ impl Staff {
             want.push((key, MissionKind::Tanker { zone: z, alt: tu.d.tanker_alt }, Vec::new(), size));
         }
         want.extend(extra);
+    }
+
+    /// Registry 7.3: a patrol of the side under way outnumbered by the enemy aircraft seen over it
+    /// gets one aircraft (airborne, the nearest to it) from the nearest other patrol within
+    /// `mutual_support_km` that is not threatened and keeps at least one; once per patrol and
+    /// cycle, in the order of the commander's tasks; `taken`: aircraft given a mission this cycle.
+    fn mutual_support(&self, sit: &Situation, tu: &Tuning, own: &BTreeMap<UnitId, storm_core::engine::Unit>,
+                      missions: &BTreeMap<u32, &MissionRec>, taken: &mut BTreeSet<UnitId>, th: &mut Thought) {
+        let pats: Vec<(&MissionRec, Zone)> = self.tasks.iter().filter(|(k, _)| k.starts_with("cap:") || k.starts_with("aarcap:"))
+            .filter_map(|(_, id)| missions.get(id).copied()).filter(|m| m.state == MissionState::Active && !th.cancel.contains(&m.id))
+            .filter_map(|m| match m.kind { MissionKind::AirPatrol { zone, .. } => Some((m, zone)), _ => None }).collect();
+        let threat = |z: &Zone| sit.enemies.iter().filter(|(e, _, _)| e.domain == AIR && e.live && z.dist(e.lat, e.lon) <= z.radius + SUPPORT_THREAT).count();
+        // Aircraft received this cycle by each patrol (those given are in `taken`).
+        let mut got: BTreeMap<u32, usize> = BTreeMap::new();
+        let flying = |u: &UnitId| own.get(u).is_some_and(|x| matches!(x.motion, Motion::Air(_)) && !matches!(x.task, Task::Grounded { .. } | Task::ReturnToBase));
+        let count = |m: &MissionRec, got: &BTreeMap<u32, usize>, taken: &BTreeSet<UnitId>| m.legs.keys().filter(|u| own.contains_key(u) && !taken.contains(u)).count() + got.get(&m.id).copied().unwrap_or(0);
+        for (m, z) in &pats {
+            let n = threat(z);
+            let mine = count(m, &got, taken);
+            if n == 0 || mine >= n { continue; }
+            let helper = pats.iter().filter(|(h, hz)| h.id != m.id && threat(hz) == 0 && z.dist(hz.lat, hz.lon) <= tu.d.mutual_support_km * 1000.0 && count(h, &got, taken) >= 2)
+                .min_by(|a, b| z.dist(a.1.lat, a.1.lon).total_cmp(&z.dist(b.1.lat, b.1.lon)).then(a.0.id.cmp(&b.0.id)));
+            let Some((h, hz)) = helper else { continue };
+            let pick = h.legs.keys().copied().filter(|u| flying(u) && !taken.contains(u))
+                .min_by(|a, b| z.dist(own[a].lat, own[a].lon).total_cmp(&z.dist(own[b].lat, own[b].lon)).then(a.cmp(b)));
+            let Some(u) = pick else { continue };
+            th.orders.push(Command::AssignMission { unit: u, mission: m.id });
+            taken.insert(u);
+            *got.entry(m.id).or_default() += 1;
+            th.decisions.push((Level::Operational, msg("ai.mutual_support", &[&m.name, &n, &mine, &h.name, &format!("{:.0}", z.dist(hz.lat, hz.lon) / 1000.0)])));
+        }
     }
 
     /// One call of the commander: theatre when due, then operational when due.
@@ -863,6 +896,8 @@ impl Staff {
                 }
             }
         }
+        // ---- Registry 7.3: mutual support between the side's air patrols under way.
+        if tu.d.mutual_support { self.mutual_support(sit, tu, &own, &missions, &mut taken, th); }
         // ---- Aircraft with nothing to do wait at their base (they would fly until dry).
         for id in free.iter() {
             let u = &own[id];

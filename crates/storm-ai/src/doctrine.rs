@@ -225,9 +225,18 @@ pub struct DoctrineParams {
     /// (main effort or scenario phase changed, attack called off). 0: no limit (lot M27).
     #[serde(default)]
     pub maneuver_pauses_max: u32,
+    /// Registry 7.3: mutual support between the side's air patrols. A patrol outnumbered by the
+    /// enemy aircraft seen over its zone (`plan::SUPPORT_THREAT` around it) gets, at each
+    /// operational cycle, one aircraft from the nearest patrol within `mutual_support_km` that is
+    /// not threatened and keeps at least one. Off unless a doctrine file asks for it.
+    #[serde(default)]
+    pub mutual_support: bool,
+    #[serde(default = "mutual_km")]
+    pub mutual_support_km: f64,
 }
 
 fn flank_km() -> f64 { 5.0 }
+fn mutual_km() -> f64 { 150.0 }
 fn reserve_km() -> f64 { 5.0 }
 fn exploit_share() -> f64 { 0.5 }
 fn phase_min() -> f64 { 120.0 }
