@@ -697,6 +697,7 @@ function App() {
   const [step, setStep] = useState('forces');
   const [left, setLeft] = useState('cat');
   const [legend, setLegend] = useState(false);       // the map legend (P, 14/12/2026)
+  const [help, setHelp] = useState(false);           // the help window (lot P18.7)
   const [sel, setSel] = useState(null);
   const [live, setLive] = useState(null);
   const [msg, setMsg] = useState('');
@@ -1011,6 +1012,8 @@ function App() {
   useEffect(() => {
     const k = (e) => {
       const typing = /^(INPUT|TEXTAREA|SELECT)$/.test((e.target && e.target.tagName) || '');
+      if (e.key === 'F1') { e.preventDefault(); setHelp((h) => !h); return; }
+      if (help && e.key === 'Escape') { setHelp(false); return; }
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); save(); return; }
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'f') { e.preventDefault(); MAPSEARCH.focus(); return; }
       if (typing) return;
@@ -1077,6 +1080,7 @@ function App() {
       <button class="btn" disabled=${!EDHIST.past.length} onClick=${undo} title="Ctrl+Z">↶ Undo</button>
       <button class="btn" disabled=${!EDHIST.future.length} onClick=${redo} title="Ctrl+Y">↷ Redo</button>
       <button class=${`btn pill ${pill[0]}`} onClick=${() => { setSel(null); goIssue(issues[0]); }}><i></i>${pill[1]}</button>
+      <button class="btn" onClick=${() => setHelp(true)} title="F1">? Help</button>
       <button class="btn play" disabled=${!!playing || !status.ready} onClick=${play}>▶ Play in STORM</button>
     </header>
     <div class="xe-frame">
@@ -1101,6 +1105,7 @@ function App() {
         <div class="xe-map" ref=${mapEl}></div>
         <${MapLegend} open=${legend} toggle=${() => setLegend(!legend)} />
         ${placing ? html`<div class="xe-hintbar">Click the map to place ${placing.name}${series ? html` · or drag a line to lay <input class="xe-n" type="number" min="2" max="50" value=${seriesN} onChange=${(e) => setSeriesN(Math.max(2, Math.min(50, Number(e.target.value) || 4)))} /> in a row` : ''} · Esc to stop</div>` : null}
+        ${help ? html`<${HelpWindow} close=${() => setHelp(false)} />` : null}
         ${msg ? html`<div class="xe-msg" onClick=${() => setMsg('')}>${msg}</div>` : null}
         ${wizard ? html`<div class="xe-modal"><div class="xe-dialog">
           <${EdWizard} models=${[]} onCancel=${() => setWizard(false)} onModel=${() => {}} onDone=${(r) => { if (guard()) { fresh({ id: '', file: 'new-scenario.toml', data: r.data }, null, {}); if (EDMAP.map) EDMAP.map.flyTo({ center: [r.view.lon, r.view.lat], zoom: r.view.zoom }); } setWizard(false); }} />

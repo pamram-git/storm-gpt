@@ -2,6 +2,8 @@
 
 A STORM scenario is a text file (TOML) that describes the theatre at the moment the simulation begins: the date, the weather, the forces of both sides, what each must achieve and who commands the opposing side. You prepare it in the **scenario editor** (Editors menu), or by hand in a text editor.
 
+**STORM Editor**, installed with STORM (Start menu shortcut « STORM Editor »), builds the same file around the map: forces dragged from the catalogue, missions laid with their shape and handles, routes drawn point by point, events. Its own help opens with F1; volume 4 of the manual, chapter 13, describes it.
+
 ## In five minutes
 
 1. **Editors → Scenario editor.** The window opens on a blank scenario. To start from an example: *File* tab → "Start from a scenario…" → a copy of a built-in scenario.

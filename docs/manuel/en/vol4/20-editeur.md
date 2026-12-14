@@ -4,6 +4,8 @@ The scenario editor is a STORM window dedicated to building scenarios. You do no
 
 The screenshots in this chapter show the interface in English, and the labels quoted in the text are those of the English interface.
 
+STORM also comes with **STORM Editor**, a separate application built around the map, which writes the same file; chapter 13 describes it, and 13.12 helps choose between the two.
+
 ## 2.1 Opening the editor
 
 Four paths lead to the editor:

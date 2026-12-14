@@ -1,6 +1,6 @@
 # 1. Designing a scenario
 
-This volume is for those who write scenarios: for themselves, to prepare a study, or to let others play out a situation they have imagined. It describes the scenario editor built into STORM, then the file it produces, table by table and key by key. The previous volumes explain what the units do (volume 2) and how the opposing AI thinks (volume 3); this one explains how to stage all of that.
+This volume is for those who write scenarios: for themselves, to prepare a study, or to let others play out a situation they have imagined. It describes the scenario editor built into STORM and STORM Editor, the dedicated editor installed with it (chapter 13), then the file they produce, table by table and key by key. The previous volumes explain what the units do (volume 2) and how the opposing AI thinks (volume 3); this one explains how to stage all of that.
 
 The volume can be read in two ways. The designer in a hurry opens the editor, follows the tutorial in chapter 3 and comes back to chapter 2 when a tab proves stubborn. The methodical designer reads this chapter, then chapter 4 and the following ones, which describe the file itself: everything the editor can do is found there, and many settings exist only there.
 
@@ -18,6 +18,7 @@ The volume can be read in two ways. The designer in a hurry opens the editor, fo
 | 10. Objectives, victory and score | what decides the outcome |
 | 11. Environment | weather, space, GNSS, geopolitics and cyber |
 | 12. Checks and error messages | what the loader says, good practice |
+| 13. STORM Editor | the dedicated editor: frame, forces, missions and routes, events, with the mouse |
 | Appendices | alphabetical key reference, complete annotated scenario, recipes |
 
 ## 1.1 What a STORM scenario is

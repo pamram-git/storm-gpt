@@ -4,6 +4,8 @@ L'éditeur de scénario est une fenêtre de STORM dédiée à la construction de
 
 Les captures de ce chapitre montrent l'interface en anglais ; les libellés cités dans le texte sont ceux de l'interface française.
 
+STORM est aussi livré avec **STORM Editor**, une application à part organisée autour de la carte, qui écrit le même fichier ; le chapitre 13 la décrit, et 13.12 aide à choisir entre les deux.
+
 ## 2.1 Ouvrir l'éditeur
 
 Quatre chemins mènent à l'éditeur :

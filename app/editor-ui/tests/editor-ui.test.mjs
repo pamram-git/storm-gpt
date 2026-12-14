@@ -35,7 +35,7 @@ function page(seeds = []) {
   const load = (f) => vm.runInContext(readFileSync(f, 'utf8'), ctx, { filename: f });
   for (const f of ['i18n.js', 'photos.js', 'components.js', 'edcat.js', 'edoob.js', 'edcheck.js', 'edwizard.js']) load(UI + f);
   load(UI + 'mapsearch.js');
-  for (const f of ['edlogic.js', 'edmission.js', 'edframe.js', 'edevents.js', 'edroute.js', 'edactions.js', 'edmenu.js', 'edmap.js', 'editor.js']) load(`${here}src/${f}`);
+  for (const f of ['edlogic.js', 'edmission.js', 'edframe.js', 'edevents.js', 'edroute.js', 'edactions.js', 'edmenu.js', 'edmap.js', 'edhelp.js', 'editor.js']) load(`${here}src/${f}`);
   return ctx;
 }
 
@@ -543,4 +543,18 @@ test('routes drawn on the map: cleaned, reshaped by handles, renamed, reversed a
   let from = null;
   c.xeMapActions(d, 55, 18, { ...ops, side: 'blue', drawFrom: (a, b) => { from = [a, b]; } }).find((x) => x.label === 'Draw route from here').run();
   assert.deepEqual(JSON.parse(JSON.stringify(from)), [55, 18]);
+});
+
+test('P18.7 help: both guides render, their contents list every section, the window expands', () => {
+  const c = page();
+  for (const lang of ['en', 'fr']) {
+    const md = readFileSync(`${here}src/help-${lang}.md`, 'utf8');
+    const h = c.xeMdToHtml(md);
+    assert.ok(h.includes('<table>') && h.includes('<h2 id="xh-'), lang);
+    const toc = c.xeHelpToc(md);
+    assert.ok(toc.length >= 9, `${lang}: ${toc.length}`);
+    for (const [id] of toc) assert.ok(h.includes(`id="${id}"`), `${lang}: ${id}`);
+  }
+  c.XE_HELP.text.en = readFileSync(`${here}src/help-en.md`, 'utf8');
+  assert.ok(expand(c.htmPreact.html`<${c.HelpWindow} close=${() => {}} />`) > 5);
 });

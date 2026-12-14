@@ -138,3 +138,20 @@ body.ed-app{overflow:hidden}
 .xe-stock.xe-ruser{grid-template-columns:1fr 112px 24px}
 .xe-stock.xe-ruser span{white-space:normal;cursor:pointer}
 .xe-stock.xe-rpt{grid-template-columns:1fr 24px}
+/* Help window (lot P18.7) */
+.xe-dialog.xe-help{width:min(1040px,94%);height:86%;max-height:86%;display:flex;flex-direction:column;padding:0;overflow:hidden}
+.xe-help-bar{display:flex;align-items:center;gap:10px;padding:8px 12px;border-bottom:1px solid var(--edge)}
+.xe-help-body{flex:1;display:flex;min-height:0}
+.xe-help-toc{width:190px;flex:none;overflow-y:auto;padding:10px 8px;border-right:1px solid var(--edge);display:flex;flex-direction:column;gap:2px}
+.xe-help-toc a{color:var(--t1,#c9d1d9);text-decoration:none;padding:3px 6px;border-radius:3px;font-size:13px}
+.xe-help-toc a:hover{background:rgba(127,179,255,.12)}
+.xe-help-text{flex:1;overflow-y:auto;padding:6px 26px 30px;font-size:14px;line-height:1.55;max-width:none}
+.xe-help-text h1{font-size:22px;margin:12px 0 8px}
+.xe-help-text h2{font-size:17px;margin:22px 0 8px;padding-top:8px;border-top:1px solid var(--edge)}
+.xe-help-text p{margin:6px 0}
+.xe-help-text ul,.xe-help-text ol{margin:6px 0;padding-left:22px}
+.xe-help-text li{margin:3px 0}
+.xe-help-text table{border-collapse:collapse;margin:8px 0}
+.xe-help-text th,.xe-help-text td{border:1px solid var(--edge);padding:4px 8px;text-align:left;vertical-align:top}
+.xe-help-text code{font-size:12.5px;background:rgba(255,255,255,.06);padding:0 4px}
+.xe-modal.xe-modal-full{position:fixed;z-index:60}

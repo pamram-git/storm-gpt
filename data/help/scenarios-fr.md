@@ -2,6 +2,8 @@
 
 Un scénario STORM est un fichier texte (TOML) qui décrit le théâtre au moment où la simulation commence : la date, la météo, les forces des deux camps, ce que chacun doit obtenir et qui commande le camp adverse. On le prépare dans l'**éditeur de scénario** (menu Éditeurs), ou à la main dans un éditeur de texte.
 
+**STORM Editor**, installé avec STORM (raccourci « STORM Editor » du menu Démarrer), construit le même fichier autour de la carte : forces glissées depuis le catalogue, missions posées avec leur forme et leurs poignées, routes tracées point par point, événements. Son aide s'ouvre avec F1 ; le manuel, volume 4, chapitre 13, le décrit.
+
 ## En cinq minutes
 
 1. **Éditeurs → Éditeur de scénario.** La fenêtre s'ouvre sur un scénario vierge. Pour partir d'un exemple, onglet *Fichier* → « Partir d'un scénario… » → une copie d'un scénario intégré.

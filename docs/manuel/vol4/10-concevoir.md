@@ -1,6 +1,6 @@
 # 1. Concevoir un scénario
 
-Ce volume s'adresse à celui qui écrit des scénarios : pour lui-même, pour préparer une étude, ou pour faire jouer à d'autres une situation qu'il a imaginée. Il décrit l'éditeur de scénario intégré à STORM, puis le fichier qu'il produit, table par table et clé par clé. Les volumes précédents expliquent ce que font les unités (volume 2) et comment pense l'IA adverse (volume 3) ; celui-ci explique comment mettre tout cela en scène.
+Ce volume s'adresse à celui qui écrit des scénarios : pour lui-même, pour préparer une étude, ou pour faire jouer à d'autres une situation qu'il a imaginée. Il décrit l'éditeur de scénario intégré à STORM et STORM Editor, l'éditeur dédié installé avec lui (chapitre 13), puis le fichier qu'ils produisent, table par table et clé par clé. Les volumes précédents expliquent ce que font les unités (volume 2) et comment pense l'IA adverse (volume 3) ; celui-ci explique comment mettre tout cela en scène.
 
 Le volume se lit de deux façons. Le concepteur pressé ouvre l'éditeur, suit le tutoriel du chapitre 3 et revient au chapitre 2 quand un onglet lui résiste. Le concepteur méthodique lit ce chapitre, puis le chapitre 4 et les suivants, qui décrivent le fichier lui-même : tout ce que l'éditeur sait faire s'y retrouve, et beaucoup de réglages n'existent que là.
 
@@ -18,6 +18,7 @@ Le volume se lit de deux façons. Le concepteur pressé ouvre l'éditeur, suit l
 | 10. Objectifs, victoire et score | ce qui décide de l'issue |
 | 11. Environnement | météo, espace, GNSS, géopolitique et cyber |
 | 12. Contrôles et messages d'erreur | ce que dit le chargeur, bonnes pratiques |
+| 13. STORM Editor | l'éditeur dédié : cadre, forces, missions et routes, événements, à la souris |
 | Annexes | référence alphabétique des clés, scénario complet commenté, recettes |
 
 ## 1.1 Ce qu'est un scénario STORM
