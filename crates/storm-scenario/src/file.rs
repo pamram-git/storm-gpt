@@ -2611,7 +2611,7 @@ fn unit_nation(p: &storm_data::Platform, u: &UnitFileSpec, side: u8, weights: &[
 
 /// Countries of each side by default (lot P12.1): the nations of its units that are in its
 /// alliance, or with no alliance, flown mostly by this side. "UK" is read as "GB".
-fn side_countries(base: &Base, e: &Engine) -> [BTreeSet<String>; 2] {
+pub fn side_countries(base: &Base, e: &Engine) -> [BTreeSet<String>; 2] {
     let norm = |n: &str| if n == "UK" { "GB".to_string() } else { n.to_string() };
     let mut weight: [BTreeMap<String, f64>; 2] = [BTreeMap::new(), BTreeMap::new()];
     let mut votes = [[0.0f64; 2]; 2];

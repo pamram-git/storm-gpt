@@ -116,6 +116,25 @@ pub fn mission_need(base: &storm_data::Base, data: serde_json::Value, name: &str
     out
 }
 
+/// The point under the Sun at `start` (UTC, as in `[scenario]`), degrees: STORM's night shading.
+pub fn subsolar(start: &str) -> Result<[f64; 2], String> {
+    let t = storm_scenario::file::parse_utc(start)?;
+    let (la, lo) = storm_core::astro::subsolar(t);
+    Ok([la / DEG, lo / DEG])
+}
+
+/// Lot P18.4: the countries of each side by default (blue, red), as the loader gives them to the
+/// geopolitics (`file::side_countries`: nations of the side's units in its alliance), before the
+/// `add` and `remove` of the scenario.
+pub fn side_countries(base: &storm_data::Base, data: serde_json::Value) -> Result<[Vec<String>; 2], String> {
+    let mut file: storm_scenario::file::ScenarioFile = serde_json::from_value(data).map_err(|e| format!("scenario: {e}"))?;
+    file.geopolitics = None;
+    let text = storm_scenario::file::to_toml(&file)?;
+    let l = storm_scenario::file::load_with(&text, base, storm_scenario::file::LoadOptions { space: false, geopolitics: false })?;
+    let [b, r] = storm_scenario::file::side_countries(base, &l.engine);
+    Ok([b.into_iter().collect(), r.into_iter().collect()])
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -127,6 +146,14 @@ mod tests {
         assert_eq!(aircraft_for(3, true), 6);
         assert_eq!(airlog::station_size(aircraft_for(3, true) as usize), 3);
         assert_eq!(aircraft_for(0, true), 0);
+    }
+
+    #[test]
+    fn subsolar_point_at_the_june_solstice_noon() {
+        let p = subsolar("2027-06-21T12:00:00Z").unwrap();
+        assert!((p[0] - 23.4).abs() < 0.3, "{p:?}");
+        assert!(p[1].abs() < 3.0, "{p:?}");
+        assert!(subsolar("bad").is_err());
     }
 
     /// A patrol far from its base: the AI's rules give a fuel lack, a refuelling point between the
@@ -151,6 +178,11 @@ mod tests {
         assert!(n.tankers_station >= 1 && n.tankers_total == 2 * n.tankers_station, "{n:?}");
         let p = n.track_point.unwrap();
         assert!(p[0] > 43.91 && p[0] < 55.0, "{p:?}");
+        let sc = side_countries(&base, serde_json::json!({ "scenario": { "name": "t", "start": "2027-06-15T06:00:00Z" },
+            "unit": [{ "name": "R", "platform": "dbs:aircraft:rafale-c", "side": "blue", "lat": 55.0, "lon": 18.0 }] })).unwrap();
+        // The nations of the Rafale's platform (its users), all in the blue bloc.
+        assert!(sc[0].contains(&"FR".to_string()), "{sc:?}");
+        assert!(sc[1].is_empty());
         let none = mission_need(&base, serde_json::json!({ "scenario": { "name": "t", "start": "2027-06-15T06:00:00Z" } }), "CAP", 0, None);
         assert!(!none.found);
     }

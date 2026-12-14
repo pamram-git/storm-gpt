@@ -51,6 +51,26 @@ function edTheatreWeather(th, date) {
   return { wind_from: c.d[m], wind_kt: c.w[m], cloud_cover: c.c[m], visibility_km: th.vis, temperature_c: c.t[m] };
 }
 
+/** Weather presets of the editors (lot P15.3b, P 30/11/2026; shared with STORM Editor since lot P18.4): values proposed by kind, then
+ *  touched up. Conditions are those of the first step; later steps stay in the file. */
+const WX_FRONT_PRESETS = {
+  cold: { drift_to: 75, drift_kt: 20, edge_km: 40, showers: 0.6, c: { precip: 'rain', precip_mm_h: 5, wind_from: 250, wind_kt: 25, cloud_cover: 1, cloud_base_m: 500, cloud_top_m: 7000, visibility_km: 4 } },
+  warm: { drift_to: 60, drift_kt: 15, edge_km: 60, showers: 0.2, c: { precip: 'rain', precip_mm_h: 2, wind_from: 200, wind_kt: 18, cloud_cover: 1, cloud_base_m: 300, cloud_top_m: 5000, visibility_km: 5 } },
+  occluded: { drift_to: 70, drift_kt: 15, edge_km: 50, showers: 0.4, c: { precip: 'rain', precip_mm_h: 3, wind_from: 230, wind_kt: 22, cloud_cover: 1, cloud_base_m: 400, cloud_top_m: 6000, visibility_km: 4 } },
+  stationary: { drift_to: null, drift_kt: null, edge_km: 50, showers: 0.3, c: { precip: 'rain', precip_mm_h: 1.5, wind_from: 220, wind_kt: 12, cloud_cover: 0.875, cloud_base_m: 600, cloud_top_m: 4500, visibility_km: 6 } },
+};
+const WX_ZONE_PRESETS = {
+  showers: { edge_km: 30, showers: 0.8, c: { precip: 'rain', precip_mm_h: 4, cloud_cover: 0.75, cloud_base_m: 800, cloud_top_m: 8000, visibility_km: 6, wind_kt: 18 } },
+  snow: { edge_km: 40, showers: 0.4, c: { precip: 'snow', precip_mm_h: 2, cloud_cover: 1, cloud_base_m: 400, cloud_top_m: 5000, visibility_km: 2, temperature_c: -2 } },
+  fog: { edge_km: 20, showers: 0, c: { precip: 'none', precip_mm_h: 0, cloud_cover: 1, cloud_base_m: 100, cloud_top_m: 400, visibility_km: 0.4, wind_kt: 3 } },
+  overcast: { edge_km: 40, showers: 0, c: { precip: 'none', precip_mm_h: 0, cloud_cover: 1, cloud_base_m: 600, cloud_top_m: 3000, visibility_km: 12 } },
+};
+function applyWxPreset(z, p) {
+  for (const k of ['drift_to', 'drift_kt', 'edge_km', 'showers']) if (k in p) z[k] = p[k];
+  const rest = (z.step || []).slice(1);
+  z.step = [{ at_min: 0, ...p.c }, ...rest];
+}
+
 /** Objectives the assistant proposes, around the centre of the theatre. */
 const ED_OBJ_PRESETS = ['hold_blue', 'take_red', 'deny_air', 'destroy_sea', 'endure_blue'];
 

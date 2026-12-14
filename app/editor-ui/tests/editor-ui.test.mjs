@@ -35,7 +35,7 @@ function page(seeds = []) {
   const load = (f) => vm.runInContext(readFileSync(f, 'utf8'), ctx, { filename: f });
   for (const f of ['i18n.js', 'photos.js', 'components.js', 'edcat.js', 'edoob.js', 'edcheck.js', 'edwizard.js']) load(UI + f);
   load(UI + 'mapsearch.js');
-  for (const f of ['edlogic.js', 'edmission.js', 'edactions.js', 'edmenu.js', 'edmap.js', 'editor.js']) load(`${here}src/${f}`);
+  for (const f of ['edlogic.js', 'edmission.js', 'edframe.js', 'edactions.js', 'edmenu.js', 'edmap.js', 'editor.js']) load(`${here}src/${f}`);
   return ctx;
 }
 
@@ -389,5 +389,57 @@ test('P18.3 missions: units dropped on a mission take a role (assign, escort, ta
   assert.equal(x.mission[e].lead, 'Hammer');
   const panel = c.htmPreact.html`<${c.MissionInspector} d=${x} i=${strike} change=${() => {}} side=${{}} setSide=${() => {}} select=${() => {}} />`;
   assert.ok(expand(panel) > 20);
+});
+
+test('P18.4 frame: seasons, daylight, countries of the sides, objectives, fronts', () => {
+  const c = page();
+  const J = (x) => JSON.parse(JSON.stringify(x));
+  const th = { k: 'baltic', lat: 55.5, lon: 19.5, zoom: 6, vis: 20 };
+  const w = c.xeSeasonWeather(th, 'summer', 2027);
+  assert.equal(w.temperature_c, 17.2, 'July at Klaipėda');
+  assert.equal(c.xeSeasonWeather(th, 'winter', 2027).temperature_c, -1.7);
+  assert.equal(c.xeSeasonOf('2027-12-03T06:00:00Z'), 'winter');
+  assert.equal(c.xeSeasonOf('2027-06-03T06:00:00Z'), 'summer');
+  // Sun overhead at (0°, 0°): 90° there, under the horizon on the other side of the earth.
+  assert.ok(Math.abs(c.xeSunAlt([0, 0], 0, 0) - 90) < 1e-9);
+  assert.equal(c.xeDayPhase(c.xeSunAlt([0, 0], 0, 180)), 'night');
+  assert.equal(c.xeDayPhase(-3), 'civil twilight');
+  // Countries: defaults from the loader, a neutral one, moves written as add / remove.
+  const d = { scenario: { name: 't', start: '2027-06-15T06:00:00Z' }, unit: [] };
+  const own = { blue: new Set(['PL', 'SE']), red: new Set(['RU']) };
+  assert.deepEqual(J(c.xeCountrySides(d, own, ['FI'])), { blue: ['PL', 'SE'], red: ['RU'], neutral: ['FI'] });
+  c.xeSetCountrySide(d, 'FI', 'blue', own);
+  c.xeSetCountrySide(d, 'SE', 'neutral', own);
+  assert.deepEqual(J(d.geopolitics), { side: [{ side: 'blue', add: ['FI'], remove: ['SE'] }] });
+  assert.deepEqual(J(c.xeCountrySides(d, own, [])), { blue: ['FI', 'PL'], red: ['RU'], neutral: ['SE'] });
+  c.xeSetCountrySide(d, 'SE', 'red', own);
+  assert.deepEqual(J(c.xeCountrySides(d, own, [])), { blue: ['FI', 'PL'], red: ['RU', 'SE'], neutral: [] });
+  c.xeSetCountrySide(d, 'SE', 'blue', own);
+  c.xeSetCountrySide(d, 'FI', 'neutral', own);
+  assert.equal(d.geopolitics, undefined, 'back to the defaults: nothing written');
+  // Objectives and their end.
+  const o = c.xeNewObjective(d, 'prendre', 'red', 54.6, 20.1);
+  assert.deepEqual(J(o), { side: 'red', name: 'Take (red)', kind: 'prendre', value: 1, phase: 1, zone: { lat: 54.6, lon: 20.1, radius_km: 25 } });
+  assert.equal(c.xeNewObjective(d, 'durer', 'blue', 0, 0, 600).until_min, 600);
+  assert.deepEqual(J(c.xeNewObjective(d, 'interdire', 'blue', 0, 0).domains), ['air']);
+  c.xeSetEndObjectives(d, 'any');
+  assert.equal(d.end.objectives, 'any');
+  c.xeSetEndObjectives(d, '');
+  assert.equal(d.end, undefined);
+  const h = c.xeHandles(o);
+  assert.deepEqual(J(h.map((x) => x.h)), ['c', 'r']);
+  // A front: preset of its kind, line across its drift, handles.
+  const f = c.xeNewFront({ weather: {} }, 'cold', 55, 19);
+  assert.equal(f.kind, 'cold');
+  assert.equal(f.line.length, 3);
+  assert.equal(f.step[0].precip, 'rain');
+  assert.equal(f.drift_to, 75);
+  c.xeDragFront(f, 'c', { lat: 55, lon: 19 }, { lat: 56, lon: 19 });
+  assert.equal(f.line[1][0], 56);
+  c.xeDragFront(f, 'p0', null, { lat: 57, lon: 17 });
+  assert.deepEqual(J(f.line[0]), [57, 17]);
+  const panel = c.htmPreact.html`<${c.FramePanel} d=${{ ...scenario(), objective: [o], weather: { front: [f] } }} change=${() => {}} side=${{ theatre: 'baltic' }} setSide=${() => {}} wizard=${() => {}}
+    own=${own} sun=${[23, 0]} sel=${{ kind: 'objective', i: 0 }} select=${() => {}} centre=${() => {}} />`;
+  assert.ok(expand(panel) > 40);
 });
 

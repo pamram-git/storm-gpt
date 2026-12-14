@@ -208,6 +208,12 @@ fn editor_platform_info(st: St<'_>, platform: String) -> Result<ed::PlatformInfo
 fn editor_mission_need(st: St<'_>, data: serde_json::Value, name: String, side: u8, wanted: Option<u32>) -> Result<storm_app_common::missions::MissionNeed, String> {
     Ok(storm_app_common::missions::mission_need(&st.get()?.0, data, &name, side, wanted))
 }
+/// Lot P18.4: the point under the Sun at a start time (night shading of the map).
+#[tauri::command]
+fn editor_sun(start: String) -> Result<[f64; 2], String> { storm_app_common::missions::subsolar(&start) }
+/// Lot P18.4: the countries of each side by default (geopolitics territories).
+#[tauri::command(async)]
+fn editor_side_countries(st: St<'_>, data: serde_json::Value) -> Result<[Vec<String>; 2], String> { storm_app_common::missions::side_countries(&st.get()?.0, data) }
 #[tauri::command(async)]
 fn editor_unit_nations(st: St<'_>, data: serde_json::Value) -> Result<std::collections::BTreeMap<String, String>, String> { ed::unit_nations(&st.get()?.0, data) }
 #[tauri::command(async)]
@@ -283,7 +289,7 @@ fn main() {
         })
         .invoke_handler(tauri::generate_handler![editor_status, ui_dict, ui_log, geo_info, map_search, map_nearest, platform_image, open_source,
             editor_new, editor_builtins, editor_open_builtin, editor_open_path, editor_open_file, editor_save_path, editor_save_as,
-            editor_search, editor_nations, editor_hulls, editor_stores, editor_loadouts, editor_platform_nations, editor_platform_info, editor_mission_need,
+            editor_search, editor_nations, editor_hulls, editor_stores, editor_loadouts, editor_platform_nations, editor_platform_info, editor_mission_need, editor_sun, editor_side_countries,
             editor_unit_nations, editor_formation_tree, editor_check, editor_ranges, editor_section_toml, editor_section_parse,
             editor_templates, editor_templates_save, editor_trial, play::editor_play, play::editor_play_state,
             loadout_templates, loadout_templates_save, loadout_templates_remove])

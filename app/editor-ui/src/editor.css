@@ -120,3 +120,12 @@ body.ed-app{overflow:hidden}
 .xe-need b{color:var(--t0)}
 .xe-need .bad{color:#ff8a7f}
 .xe-link{color:#7fb3ff;cursor:pointer;text-decoration:underline}
+/* Lot P18.4: frame */
+.xe-theatres{display:flex;flex-wrap:wrap;gap:5px}
+.xe-cols{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+.xe-col{min-height:70px;border:1px dashed var(--edge);padding:5px;display:flex;flex-wrap:wrap;gap:4px;align-content:flex-start}
+.xe-col b{width:100%;font-size:11px;letter-spacing:.04em}
+.xe-col.over{outline:2px solid #4c9aff}
+.xe-pane input[type=date]{height:28px;background:var(--bg);color:var(--t0);border:1px solid var(--line2);padding:0 6px}
+.xe-pane select{height:26px;background:var(--bg);color:var(--t0);border:1px solid var(--line2)}
+.xe-frame .ck{display:inline-flex;align-items:center;gap:4px;color:var(--t2)}

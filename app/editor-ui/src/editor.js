@@ -29,6 +29,8 @@ const clone = (x) => structuredClone(x);
 const item0Air = (it) => String((it && it.platform) || '').split(':')[1] === 'aircraft';
 /** A unit copied from the map's menu, pasted with a right click on an empty point. */
 const XE_CLIP = { unit: null };
+/** Countries of the base with their platform counts (Frame step), asked once. */
+const XE_NATIONS = { list: null };
 
 function report(what, e) { console.error(what, e); diagLog('error', `${what}: ${(e && (e.stack || e.message)) || e}`); }
 window.addEventListener('unhandledrejection', (e) => report('promise', e.reason));
@@ -287,29 +289,110 @@ function MissionInspector({ d, i, change, side, setSide, select }) {
 
 // ---- Left panel by step ---------------------------------------------------------------------------
 
-function FramePanel({ d, change, side, setSide, wizard }) {
+/** Lot P18.4: the frame of the scenario — theatre, start and daylight, weather by season then
+ *  touched up (fronts laid on the map), sides and the countries of each (allied, neutral,
+ *  hostile: dragged from one column to another), briefing, objectives and how they end the
+ *  scenario, duration. Every change is one undo step; the theatre and the design notes are the
+ *  editor's own data. */
+function FramePanel({ d, change, side, setSide, wizard, own, sun, sel, select, centre }) {
   const s = d.scenario || {};
   const set = (k, v) => change((x) => { x.scenario[k] = v; });
-  const ai = (sideName) => (d.ai || []).find((a) => a.side === sideName);
-  const setAi = (sideName, on) => change((x) => {
-    x.ai = (x.ai || []).filter((a) => a.side !== sideName);
-    if (on) x.ai.push({ side: sideName, doctrine: sideName === 'red' ? 'russie' : 'otan', profile: 'prudent', difficulty: 'veteran', intel: [] });
+  const ai = (sideName) => (d.ai || []).find((a) => xeSideNo(a.side) === xeSideNo(sideName));
+  const setAi = (sideName, patch) => change((x) => {
+    const cur = (x.ai || []).find((a) => xeSideNo(a.side) === xeSideNo(sideName));
+    x.ai = (x.ai || []).filter((a) => a !== cur);
+    if (patch) x.ai.push({ ...(cur || { side: sideName, doctrine: sideName === 'red' ? 'russie' : 'otan', profile: 'prudent', difficulty: 'veteran', intel: [] }), ...patch });
     if (!x.ai.length) delete x.ai;
   });
   const end = d.end || {};
+  const th = ED_THEATRES.find((x) => x.k === side.theatre) || null;
+  const start = String(s.start || '');
+  const year = Number(start.slice(0, 4)) || 2027;
+  const wx = d.weather || {};
+  const setWx = (k, v) => change((x) => { x.weather = { ...(x.weather || {}) }; if (v == null || Number.isNaN(v) || v === '') delete x.weather[k]; else x.weather[k] = v; });
+  const minutes = Number(start.slice(11, 13)) * 60 + Number(start.slice(14, 16)) || 0;
+  const setTime = (m) => change((x) => { x.scenario.start = `${start.slice(0, 10)}T${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}:00Z`; });
+  const here = th || (EDMAP.map ? { lat: EDMAP.map.getCenter().lat, lon: EDMAP.map.getCenter().lng } : { lat: 55.5, lon: 19.5 });
+  const alt = sun ? xeSunAlt(sun, here.lat, here.lon) : null;
+  const [drag, setDrag] = useState('');
+  const extra = [...new Set([...xeCountries(d, (k) => XE_PNAT.get(k) || null), ...(side.countries || [])])];
+  const cs = xeCountrySides(d, own || { blue: new Set(), red: new Set() }, extra);
+  const geoOn = !!(d.geopolitics && d.geopolitics.enabled !== false && Object.keys(d.geopolitics).length);
+  const col = (k, label) => html`<div class=${`xe-col side-${k} ${drag === k ? 'over' : ''}`}
+      onDragEnter=${(e) => { if ([...e.dataTransfer.types].includes('application/x-storm-country')) { e.preventDefault(); setDrag(k); } }}
+      onDragOver=${(e) => { if ([...e.dataTransfer.types].includes('application/x-storm-country')) { e.preventDefault(); e.dataTransfer.dropEffect = 'move'; } }}
+      onDragLeave=${() => setDrag('')}
+      onDrop=${(e) => { e.preventDefault(); setDrag(''); const c = e.dataTransfer.getData('application/x-storm-country'); if (c) change((x) => xeSetCountrySide(x, c, k, own || { blue: new Set(), red: new Set() })); }}>
+      <b>${label}</b>${cs[k].map((c) => html`<span class="chip drag" draggable="true" title="Drag to another column" onDragStart=${(e) => { e.dataTransfer.setData('application/x-storm-country', c); e.dataTransfer.setData('text/plain', c); e.dataTransfer.effectAllowed = 'move'; }}>${c}</span>`)}</div>`;
+  const objs = (d.objective || []).map((o, i) => [o, i]);
+  const fronts = ((d.weather || {}).front || []).map((f, i) => [f, i]);
+  const at = () => (EDMAP.map ? EDMAP.map.getCenter() : { lat: here.lat, lng: here.lon });
   return html`<div class="xe-pane">
     <button class="btn wide" onClick=${wizard}>New scenario with the assistant…</button>
     <${Field} label="Name"><input value=${s.name || ''} onChange=${(e) => set('name', e.target.value)} /><//>
-    <${Field} label="Briefing"><textarea rows="6" value=${s.description || ''} onChange=${(e) => set('description', e.target.value)}></textarea><//>
+    <div class="lbl">Theatre</div>
+    <div class="xe-theatres">${ED_THEATRES.map((x) => html`<button class=${`chip ${side.theatre === x.k ? 'on' : ''}`} onClick=${() => { setSide({ ...side, theatre: x.k }); centre(x.lat, x.lon, x.zoom); }}>${t(`wiz.th_${x.k}`)}</button>`)}</div>
+    <div class="lbl">Start (UTC)</div>
+    <div class="xe-row"><input type="date" value=${start.slice(0, 10)} onChange=${(e) => e.target.value && change((x) => { x.scenario.start = `${e.target.value}${start.slice(10) || 'T06:00:00Z'}`; })} />
+      <b>${start.slice(11, 16)}</b></div>
+    <input class="xe-range" type="range" min="0" max="1425" step="15" value=${minutes} onChange=${(e) => setTime(Number(e.target.value))} aria-label="Start time" />
+    <div class="xe-note">${alt == null ? '…' : html`${th ? t(`wiz.th_${th.k}`) : 'Map centre'}: <b>${xeDayPhase(alt)}</b>, Sun ${Math.round(alt)}° · night shaded on the map`}</div>
+    <div class="lbl">Weather</div>
+    <div class="xe-chips">${XE_SEASONS.map(([k, l]) => html`<button class=${`chip ${xeSeasonOf(start) === k ? 'tpl' : ''}`} disabled=${!th} title=${th ? `Normals of ${t(`wiz.th_${th.k}`)}` : 'Choose the theatre first'} onClick=${() => change((x) => { x.weather = { ...(x.weather || {}), ...xeSeasonWeather(th, k, year) }; })}>${l}</button>`)}</div>
     <div class="xe-grid">
-      <${Field} label="Seed"><input type="number" value=${s.seed ?? 1} onChange=${(e) => set('seed', Math.max(0, Number(e.target.value) || 0))} /><//>
-      <${Field} label="Ends after (h)"><input type="number" min="0" step="1" value=${end.hours ?? ''} placeholder="none" onChange=${(e) => change((x) => { const h = Number(e.target.value); if (h > 0) { x.end = { ...(x.end || {}), hours: h }; delete x.end.at; } else if (x.end) delete x.end.hours; })} /><//>
+      <${Field} label="Wind from (°)"><input type="number" min="0" max="359" step="10" value=${wx.wind_from ?? ''} placeholder="default" onChange=${(e) => setWx('wind_from', num(e.target.value))} /><//>
+      <${Field} label="Wind (kt)"><input type="number" min="0" step="1" value=${wx.wind_kt ?? ''} placeholder="default" onChange=${(e) => setWx('wind_kt', num(e.target.value))} /><//>
+      <${Field} label="Temperature (°C)"><input type="number" step="1" value=${wx.temperature_c ?? ''} placeholder="default" onChange=${(e) => setWx('temperature_c', num(e.target.value))} /><//>
+      <${Field} label="Visibility (km)"><input type="number" min="0" step="1" value=${wx.visibility_km ?? ''} placeholder="default" onChange=${(e) => setWx('visibility_km', num(e.target.value))} /><//>
+      <${Field} label="Cloud (oktas)"><input type="number" min="0" max="8" step="1" value=${wx.cloud_cover != null ? Math.round(wx.cloud_cover * 8) : ''} placeholder="default" onChange=${(e) => { const v = num(e.target.value); setWx('cloud_cover', v == null ? null : Math.min(8, Math.max(0, v)) / 8); }} /><//>
+      <${Field} label="Cloud base (m)"><input type="number" min="0" step="100" value=${wx.cloud_base_m ?? ''} placeholder="default" onChange=${(e) => setWx('cloud_base_m', num(e.target.value))} /><//>
+      <${Field} label="Precipitation"><select value=${wx.precip || ''} onChange=${(e) => setWx('precip', e.target.value || null)}><option value="">default</option><option value="none">none</option><option value="rain">rain</option><option value="snow">snow</option></select><//>
+      <${Field} label="Rate (mm/h)"><input type="number" min="0" step="0.5" value=${wx.precip_mm_h ?? ''} placeholder="default" onChange=${(e) => setWx('precip_mm_h', num(e.target.value))} /><//>
     </div>
+    <div class="xe-row"><span class="xe-hint">Fronts:</span>${Object.keys(WX_FRONT_PRESETS).map((k) => html`<button class="chip" onClick=${() => { const c = at(); let i = -1; change((x) => { ((x.weather ||= {}).front ||= []).push(xeNewFront(x, k, c.lat, c.lng)); i = x.weather.front.length - 1; }); setTimeout(() => select('front', i), 0); }}>+ ${k}</button>`)}</div>
+    ${fronts.map(([f, i]) => html`<div class=${`xe-oob ${sel && sel.kind === 'front' && sel.i === i ? 'on' : ''}`} onClick=${() => select('front', i)}>
+      <b class="g">≈</b><span>${f.name}</span><small>${f.kind}${f.drift_to != null ? ` → ${f.drift_to}° ${f.drift_kt} kt` : ''}</small>
+      <button class="mini" title="Remove" onClick=${(e) => { e.stopPropagation(); change((x) => { x.weather.front.splice(i, 1); if (!x.weather.front.length) delete x.weather.front; }); select(null, null); }}>✕</button></div>`)}
     <div class="lbl">Sides</div>
-    <label class="ck"><input type="checkbox" checked=${!!ai('blue')} onChange=${(e) => setAi('blue', e.target.checked)} />Blue played by the AI</label>
-    <label class="ck"><input type="checkbox" checked=${!!ai('red')} onChange=${(e) => setAi('red', e.target.checked)} />Red played by the AI</label>
+    ${[['blue', 'Blue'], ['red', 'Red']].map(([k, l]) => { const a = ai(k); return html`<div class="xe-row">
+      <b class=${`side-${k}`} style="width:40px">${l}</b>
+      <${Chips} value=${a ? 'ai' : 'player'} options=${[['player', k === 'blue' ? 'Player' : 'Scripted'], ['ai', 'AI']]} onPick=${(v) => setAi(k, v === 'ai' ? {} : null)} />
+      ${a ? html`<select value=${a.profile || 'prudent'} onChange=${(e) => setAi(k, { profile: e.target.value })}>${['prudent', 'agressif', 'methodique', 'opportuniste'].map((p) => html`<option value=${p}>${p}</option>`)}</select>
+        <select value=${a.difficulty || 'veteran'} onChange=${(e) => setAi(k, { difficulty: e.target.value })}>${['recrue', 'veteran', 'expert'].map((p) => html`<option value=${p}>${p}</option>`)}</select>` : null}</div>`; })}
+    <label class="ck"><input type="checkbox" checked=${geoOn} onChange=${(e) => change((x) => { if (e.target.checked) x.geopolitics = { ...(x.geopolitics || {}), enabled: true }; else if (x.geopolitics) x.geopolitics.enabled = false; })} />Geopolitics in this scenario (territories, escalation; when on in STORM's options)</label>
+    <div class="xe-cols">${col('blue', 'Blue · allied')}${col('neutral', 'Neutral')}${col('red', 'Red · hostile')}</div>
+    <div class="xe-row"><select value="" onChange=${(e) => { const c = e.target.value; if (c) setSide({ ...side, countries: [...new Set([...(side.countries || []), c])] }); }}>
+      <option value="">Add a country…</option>${(XE_NATIONS.list || []).map(([c, n]) => html`<option value=${c}>${c} (${n})</option>`)}</select>
+      <small class="xe-hint">A side's countries are its units' by default; drag a country to change it (written as add / remove of the geopolitics).</small></div>
+    <div class="lbl">Briefing</div>
+    <textarea rows="5" value=${s.description || ''} onChange=${(e) => set('description', e.target.value)}></textarea>
+    <p class="xe-hint">One briefing for both sides: the scenario format has no briefing per side or per language yet.</p>
+    <div class="lbl">Objectives and victory</div>
+    <div class="xe-chips">${XE_OBJ_KINDS.map(([k, l]) => html`<button class="chip" onClick=${() => { const c = at(); let i = -1; change((x) => { (x.objective ||= []).push(xeNewObjective(x, k, side.objSide || 'blue', c.lat, c.lng, (edEndMin(x) || 720))); i = x.objective.length - 1; }); setTimeout(() => select('objective', i), 0); }}>+ ${l}</button>`)}
+      <${Chips} value=${side.objSide || 'blue'} options=${[['blue', 'Blue'], ['red', 'Red']]} onPick=${(v) => setSide({ ...side, objSide: v })} /></div>
+    ${objs.map(([o, i]) => html`<div class=${`xe-oob ${sel && sel.kind === 'objective' && sel.i === i ? 'on' : ''}`} onClick=${() => select('objective', i)}>
+      <b class=${`g side-${xeSideNo(o.side) === 1 ? 'red' : 'blue'}`}>O</b><span>${o.name}</span><small>${(XE_OBJ_KINDS.find((k) => k[0] === o.kind) || [0, o.kind])[1]} · ${o.value ?? 1} pt · ph. ${o.phase ?? 1}</small>
+      <button class="mini" title="Remove" onClick=${(e) => { e.stopPropagation(); change((x) => { x.objective.splice(i, 1); if (!x.objective.length) delete x.objective; }); select(null, null); }}>✕</button></div>`)}
+    ${sel && sel.kind === 'objective' && d.objective && d.objective[sel.i] ? (() => { const o = d.objective[sel.i], i = sel.i; const setO = (k, v) => change((x) => { if (v == null || v === '') delete x.objective[i][k]; else x.objective[i][k] = v; }); return html`<div class="xe-st">
+      <input class="xe-title" value=${o.name} onChange=${(e) => e.target.value.trim() && setO('name', e.target.value.trim())} />
+      <div class="xe-chips">${XE_OBJ_KINDS.map(([k, l]) => html`<button class=${`chip ${o.kind === k ? 'on' : ''}`} onClick=${() => change((x) => { const q = x.objective[i]; q.kind = k; if (k === 'durer') { delete q.zone; q.until_min = q.until_min || edEndMin(x) || 720; } else { delete q.until_min; if (!q.zone) { const c = at(); q.zone = { lat: xeR4(c.lat), lon: xeR4(c.lng), radius_km: 25 }; } } })}>${l}</button>`)}</div>
+      <div class="xe-grid">
+        <${Field} label="Side"><select value=${xeSideNo(o.side) === 1 ? 'red' : 'blue'} onChange=${(e) => setO('side', e.target.value)}><option value="blue">Blue</option><option value="red">Red</option></select><//>
+        <${Field} label="Value (points)"><input type="number" min="0" step="1" value=${o.value ?? 1} onChange=${(e) => setO('value', Math.max(0, num(e.target.value) ?? 1))} /><//>
+        <${Field} label="Phase"><input type="number" min="1" step="1" value=${o.phase ?? 1} onChange=${(e) => setO('phase', Math.max(1, Math.round(num(e.target.value) ?? 1)))} /><//>
+        ${o.zone ? html`<${Field} label="Radius (km)"><input type="number" min="1" step="1" value=${o.zone.radius_km || 25} onChange=${(e) => change((x) => { x.objective[i].zone.radius_km = Math.max(1, num(e.target.value) || 25); })} /><//>` : html`<${Field} label="Until (min)"><input type="number" min="5" step="5" value=${o.until_min ?? ''} onChange=${(e) => setO('until_min', num(e.target.value))} /><//>`}
+      </div>
+      ${o.kind === 'interdire' ? html`<div class="xe-chips">${[['air', 'Air'], ['surface', 'Surface'], ['sous-marin', 'Subsurface'], ['terre', 'Land']].map(([k, l]) => html`<button class=${`chip ${(o.domains || []).includes(k) ? 'on' : ''}`} onClick=${() => change((x) => { const s0 = new Set(x.objective[i].domains || []); if (s0.has(k)) s0.delete(k); else s0.add(k); x.objective[i].domains = [...s0]; })}>${l}</button>`)}</div>` : null}
+      <span class="xe-hint">Drag the centre or the edge handle of its zone on the map.</span></div>`; })() : null}
+    <div class="xe-grid">
+      <${Field} label="Duration (h)"><input type="number" min="0" step="1" value=${end.hours ?? ''} placeholder="none" onChange=${(e) => change((x) => { const h = Number(e.target.value); if (h > 0) { x.end = { ...(x.end || {}), hours: h }; delete x.end.at; } else if (x.end) delete x.end.hours; })} /><//>
+      <${Field} label="Objectives end it"><select value=${end.objectives || ''} onChange=${(e) => change((x) => xeSetEndObjectives(x, e.target.value))}>
+        <option value="">no</option><option value="any">either side's</option><option value="blue">Blue's</option><option value="red">Red's</option><option value="both">both sides'</option></select><//>
+      <${Field} label="Score margin"><input type="number" min="0" step="1" value=${end.score_margin ?? ''} placeholder="none" onChange=${(e) => change((x) => { const v = num(e.target.value); x.end = { ...(x.end || {}) }; if (v > 0) x.end.score_margin = v; else delete x.end.score_margin; })} /><//>
+      <${Field} label="Seed"><input type="number" value=${s.seed ?? 1} onChange=${(e) => set('seed', Math.max(0, Number(e.target.value) || 0))} /><//>
+    </div>
     <div class="lbl">Design notes (kept beside the scenario, not read by STORM)</div>
-    <textarea rows="5" value=${side.notes || ''} onChange=${(e) => setSide({ ...side, notes: e.target.value })}></textarea>
+    <textarea rows="4" value=${side.notes || ''} onChange=${(e) => setSide({ ...side, notes: e.target.value })}></textarea>
   </div>`;
 }
 
@@ -553,10 +636,21 @@ function App() {
     return () => clearTimeout(h);
   }, [d, status.ready]);
 
+  // Lot P18.4: the default countries of the sides (the loader's rule), the Sun at the start.
+  useEffect(() => {
+    if (!d || !status.ready) return undefined;
+    const h = setTimeout(() => invoke('editor_side_countries', { data: { ...d, geopolitics: undefined } }).then((r) => setOwn({ blue: new Set(r[0]), red: new Set(r[1]) })).catch(() => {}), 700);
+    return () => clearTimeout(h);
+  }, [d && d.unit, status.ready]);
+  useEffect(() => { if (d && d.scenario.start) invoke('editor_sun', { start: d.scenario.start }).then(setSun).catch(() => setSun(null)); }, [d && d.scenario.start]);
+  useEffect(() => { edMapNight(sun, night); }, [sun, night, !!EDMAP.map]);
+  useEffect(() => { if (!XE_NATIONS.list) invoke('editor_nations').then((l) => { XE_NATIONS.list = l; }).catch(() => {}); }, []);
   const issues = d ? edLint(d) : [];
   const state = xeCheckState(issues, live);
   // Range circles of the selected unit (edcheck.js).
-  const extra = d && sel && sel.kind === 'unit' ? edRangeFeatures(d, [sel.i], invoke, () => tick((n) => n + 1)) : [];
+  const extra = [...(d && sel && sel.kind === 'unit' ? edRangeFeatures(d, [sel.i], invoke, () => tick((n) => n + 1)) : [])];
+  // Lot P18.4: the theatres on the map in the Frame step (a click picks one).
+  if (d && step === 'frame') for (const x of ED_THEATRES) extra.push({ type: 'Feature', properties: { k: 'theatre', th: x.k, sel: side.theatre === x.k ? 1 : 0, s: 0, t: t(`wiz.th_${x.k}`) }, geometry: { type: 'Point', coordinates: [x.lon, x.lat] } });
   useEffect(() => { if (d) edMapRender(d, sel, extra); });
 
   /** Units selected (several after a lasso, Ctrl+click or Shift+click). */
@@ -761,7 +855,8 @@ function App() {
   const wx = d.weather || {};
   const aiSides = (d.ai || []).map((a) => a.side);
   const pill = { ok: ['ok', 'Checks pass'], warn: ['warn', `${issues.length + ((live && live.warnings) || []).length} to review`], err: ['err', live && !live.ok ? 'Engine refuses' : `${issues.filter((x) => x.sev === 'err').length} errors`] }[state];
-  const leftBody = step === 'frame' ? html`<${FramePanel} d=${d} change=${change} side=${side} setSide=${(s) => { setSide(s); setDirty(true); }} wizard=${() => setWizard(true)} />`
+  const leftBody = step === 'frame' ? html`<${FramePanel} d=${d} change=${change} side=${side} setSide=${(s) => { setSide(s); setDirty(true); }} wizard=${() => setWizard(true)}
+      own=${own} sun=${sun} sel=${sel} select=${select} centre=${(lat, lon, zoom) => { if (EDMAP.map) EDMAP.map.flyTo({ center: [lon, lat], zoom }); }} />`
     : step === 'missions' ? html`<${MissionsPanel} d=${d} sel=${sel} select=${select} lay=${lay} newSide=${newSide} setNewSide=${setNewSide} />`
     : step === 'events' ? html`<${EventsPanel} d=${d} change=${change} />`
     : html`<div class="xe-tabs"><button class=${left === 'cat' ? 'on' : ''} onClick=${() => setLeft('cat')}>Catalogue</button><button class=${left === 'oob' ? 'on' : ''} onClick=${() => setLeft('oob')}>Order of battle</button></div>
@@ -809,6 +904,7 @@ function App() {
         <option value="">—</option>${ED_THEATRES.map((x) => html`<option value=${x.k}>${t(`wiz.th_${x.k}`)}</option>`)}</select>
       <span class="lbl">Start (UTC)</span>
       <input type="datetime-local" value=${start} onChange=${(e) => e.target.value && change((x) => { x.scenario.start = `${e.target.value}:00Z`; })} />
+      <label class="ck" title="Night at the start, shaded on the map"><input type="checkbox" checked=${night} onChange=${(e) => setNight(e.target.checked)} />Night</label>
       <span class="lbl">Weather</span>
       <span class="xe-wx">${wx.wind_kt != null ? `${wx.wind_from ?? '—'}° ${wx.wind_kt} kt · ${wx.temperature_c ?? '—'} °C · ${Math.round((wx.cloud_cover ?? 0) * 100)} % cloud · ${wx.visibility_km ?? '—'} km` : 'default'}</span>
       <button class="chip" disabled=${!th} title=${th ? '' : 'Choose the theatre first'} onClick=${() => change((x) => { x.weather = { ...(x.weather || {}), ...edTheatreWeather(th, start.slice(0, 10)) }; })}>Season preset</button>
