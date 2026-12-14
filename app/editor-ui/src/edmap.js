@@ -102,7 +102,14 @@ function xeFeatures(d, sel, extra) {
   });
   (d.route || []).forEach((r, i) => {
     const on = sel && sel.kind === 'route' && sel.i === i ? 1 : 0;
-    if ((r.points || []).length > 1) f.push({ type: 'Feature', properties: { k: 'route', s: 2, i, sel: on, t: r.name }, geometry: { type: 'LineString', coordinates: r.points.map(([la, lo]) => [lo, la]) } });
+    if ((r.points || []).length > 1) {
+      f.push({ type: 'Feature', properties: { k: 'route', s: 2, i, sel: on, t: r.name }, geometry: { type: 'LineString', coordinates: r.points.map(([la, lo]) => [lo, la]) } });
+      // The name goes along the longest leg: a label centred on a bend (most patrol routes) is
+      // dropped by the map (P, 14/12/2026).
+      let best = 0;
+      for (let k = 1; k < r.points.length; k++) if (xeDistKm(...r.points[k - 1], ...r.points[k]) > xeDistKm(...r.points[best], ...r.points[best + 1])) best = k - 1;
+      f.push({ type: 'Feature', properties: { k: 'route_lbl', i, t: r.name }, geometry: { type: 'LineString', coordinates: [r.points[best], r.points[best + 1]].map(([la, lo]) => [lo, la]) } });
+    }
     // Route drawing (P, 14/12/2026): the points of the selected route, and the rings that insert one.
     if (on) for (const h of xeRouteHandles(r)) pt(h.lon, h.lat, { k: 'handle', o: 'route', h: h.h, i, s: 2, mid: h.mid ? 1 : 0 });
   });
@@ -162,8 +169,8 @@ function xeLayers(map) {
     layout: { 'text-field': ['get', 't'], 'text-font': font, 'text-size': 11, 'text-offset': [0, 1.3], 'text-anchor': 'top', 'text-optional': true },
     paint: { 'text-color': ['case', is('base'), '#d9c27a', side], 'text-halo-color': '#0d1117', 'text-halo-width': 1.2 } });
   // Route names along their line (P, 14/12/2026: the yellow lines were unexplained).
-  map.addLayer({ id: 'xe-route-lbl', type: 'symbol', source: 'xe', filter: is('route'),
-    layout: { 'text-field': ['get', 't'], 'text-font': font, 'text-size': 10, 'symbol-placement': 'line-center', 'text-offset': [0, -0.8], 'text-optional': true },
+  map.addLayer({ id: 'xe-route-lbl', type: 'symbol', source: 'xe', filter: is('route_lbl'),
+    layout: { 'text-field': ['get', 't'], 'text-font': font, 'text-size': 11, 'symbol-placement': 'line-center', 'text-offset': [0, -0.8], 'text-keep-upright': true },
     paint: { 'text-color': '#d9c27a', 'text-halo-color': '#0d1117', 'text-halo-width': 1.2 } });
 }
 
@@ -252,7 +259,7 @@ async function edMapStart(el, cb) {
     if (!g) return;
     EDMAP.hdrag = null;
     map.getCanvas().style.cursor = '';
-    if (g.moved) { EDMAP.noClick = true; EDMAP.cb.handle(g.o, g.i, g.h, g.from, g.at); }
+    if (g.moved) { EDMAP.noClick = Date.now(); EDMAP.cb.handle(g.o, g.i, g.h, g.from, g.at); }
   });
   map.on('mousedown', 'xe-base', grab);
   // Right click (P, 14/12/2026): the menu of what is under the pointer, else of the point.
@@ -324,7 +331,11 @@ async function edMapStart(el, cb) {
   window.addEventListener('keyup', (ev) => { if (ev.key === 'Control' || ev.key === 'Meta') EDMAP.ctrl = false; });
   window.addEventListener('blur', () => { EDMAP.ctrl = false; });
   map.on('click', (e) => {
-    if (EDMAP.noClick) { EDMAP.noClick = false; return; }
+    // A click that ends a drag (handle, lasso, series) is not a click on the map; a later click
+    // is (a drag that ends without a click event must not swallow the next one).
+    const late = EDMAP.noClick && Date.now() - EDMAP.noClick < 400;
+    EDMAP.noClick = 0;
+    if (late) return;
     if (EDMAP.draw) { EDMAP.draw.pts.push([e.lngLat.lat, e.lngLat.lng]); xeDrawShow(); return; }
     const th = map.getLayer('xe-theatre') ? map.queryRenderedFeatures(e.point, { layers: ['xe-theatre'] }) : [];
     if (th.length && EDMAP.cb.theatre) { EDMAP.cb.theatre(th[0].properties.th); return; }
@@ -421,13 +432,13 @@ function xeGestures(map, el) {
       const last = pts[pts.length - 1];
       const far = Math.hypot(last[0] - p0[0], last[1] - p0[1]) > 8;
       if (series) {
-        EDMAP.noClick = true;
+        EDMAP.noClick = Date.now();
         const a = map.unproject(p0), b = map.unproject(last);
         if (far) EDMAP.cb.placeLine(a, b); else EDMAP.cb.place(a);
         return;
       }
       if (pts.length < 3) return;
-      EDMAP.noClick = true;
+      EDMAP.noClick = Date.now();
       const d = EDMAP.last && EDMAP.last.d;
       if (!d) return;
       const hits = [];

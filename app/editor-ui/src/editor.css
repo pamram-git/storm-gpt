@@ -27,9 +27,28 @@ body.ed-app{overflow:hidden}
 .xe-file{color:var(--t3);max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .xe-file .dirty{color:#f2b84b}
 .xe-file .clean{color:#6fd39a}
-.xe-steps{display:flex;gap:3px;margin-left:8px}
-.xe-steps button{height:30px;padding:0 12px;background:none;border:1px solid transparent;border-radius:4px;color:var(--t3);cursor:pointer}
-.xe-steps button.on{background:var(--frBg);border-color:var(--fr);color:var(--t0)}
+/* The four steps as phases of an operation (P, 14/12/2026: military, not a plain ribbon):
+   chamfered tabs with a phase number in stencil type, joined by rank chevrons that light up as
+   the work moves on. Done phases olive, the current one amber, the next ones dim. */
+.xe-steps{display:flex;align-items:center;margin-left:8px}
+.xe-steps button{--c:7px;position:relative;isolation:isolate;height:38px;padding:0 13px 0 11px;border:0;cursor:pointer;
+  background:var(--line2);color:var(--t3);display:inline-flex;flex-direction:column;justify-content:center;align-items:flex-start;line-height:1;
+  clip-path:polygon(var(--c) 0,calc(100% - var(--c)) 0,100% var(--c),100% calc(100% - var(--c)),calc(100% - var(--c)) 100%,var(--c) 100%,0 calc(100% - var(--c)),0 var(--c));
+  font-family:inherit;text-transform:uppercase}
+.xe-steps button::before{content:'';position:absolute;inset:1px;background:var(--panel);z-index:-1;clip-path:inherit}
+.xe-steps button::after{content:'';position:absolute;left:var(--c);right:var(--c);bottom:1px;height:2px}
+.xe-steps .ph{font:9px/1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.22em;opacity:.85;margin-bottom:4px}
+.xe-steps .lb{font-size:13px;font-weight:600;letter-spacing:.14em}
+.xe-steps button:hover{color:var(--t1)}
+.xe-steps button.done{background:#5c6b3c;color:#b9c58f}
+.xe-steps button.done::after{background:repeating-linear-gradient(90deg,#8fa35a 0 6px,transparent 6px 9px)}
+.xe-steps button.on{background:#d9a441;color:#f6e7c4}
+.xe-steps button.on::before{background:linear-gradient(180deg,rgba(217,164,65,.18),rgba(217,164,65,.06)),var(--panel)}
+.xe-steps button.on::after{background:#d9a441}
+.xe-steps button.on .ph{color:#d9a441;opacity:1}
+.xe-steps .sep{width:20px;height:20px;margin:0 3px;color:#3a4350;flex:none}
+.xe-steps .sep.done{color:#8fa35a}
+.xe-steps .sep.next{color:#d9a441}
 .xe-fill{flex:1}
 .xe-frame{display:flex;align-items:center;flex-wrap:wrap;gap:8px 10px;padding:6px 14px;border-bottom:1px solid var(--line2);background:var(--bg);flex:none;font-size:13px}
 .xe-frame .lbl{margin:0 0 0 8px}

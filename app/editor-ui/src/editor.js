@@ -696,7 +696,9 @@ function App() {
   const [dirty, setDirty] = useState(false);
   const [step, setStep] = useState('forces');
   const [left, setLeft] = useState('cat');
-  const [legend, setLegend] = useState(false);       // the map legend (P, 14/12/2026)
+  // The map legend (P, 14/12/2026): open until it is closed, and as it was left afterwards.
+  const [legend, setLegendState] = useState(() => { try { return localStorage.getItem('storm.editor.legend') !== '0'; } catch { return true; } });
+  const setLegend = (v) => { setLegendState(v); try { localStorage.setItem('storm.editor.legend', v ? '1' : '0'); } catch { /* none */ } };
   const [help, setHelp] = useState(false);           // the help window (lot P18.7)
   const [sel, setSel] = useState(null);
   const [live, setLive] = useState(null);
@@ -1071,7 +1073,7 @@ function App() {
     <header class="xe-top">
       <div class="xe-brand">STORM <span>EDITOR</span></div>
       <div class="xe-file" title=${path || ''}>${doc.file}<span class=${dirty ? 'dirty' : 'clean'}>${dirty ? ' · unsaved' : path ? ' · saved' : ''}</span></div>
-      <nav class="xe-steps">${XE_STEPS.map(([k, l], n) => html`<button class=${step === k ? 'on' : ''} onClick=${() => setStep(k)}>${n + 1} · ${l}</button>`)}</nav>
+      <nav class="xe-steps" aria-label="Phases">${XE_STEPS.map(([k, l], n) => { const at = XE_STEPS.findIndex(([k2]) => k2 === step); return html`${n ? html`<svg class=${`sep ${n <= at ? 'done' : n === at + 1 ? 'next' : ''}`} viewBox="0 0 20 20" aria-hidden="true"><path d="M1 2h5l7 8-7 8H1l7-8zM8 2h5l7 8-7 8H8l7-8z" fill="currentColor" /></svg>` : null}<button class=${n === at ? 'on' : n < at ? 'done' : ''} aria-current=${n === at ? 'step' : null} title=${`Phase ${n + 1}: ${l}`} onClick=${() => setStep(k)}><span class="ph">Phase ${String(n + 1).padStart(2, '0')}</span><span class="lb">${l}</span></button>`; })}</nav>
       <div class="xe-fill"></div>
       <button class="btn" onClick=${newBlank}>New</button>
       <button class="btn" onClick=${openFile}>Open…</button>
