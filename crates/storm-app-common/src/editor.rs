@@ -343,13 +343,15 @@ pub fn template_open(id: &str) -> Result<EditorDoc, String> {
 /// nations, top speed and the most stores it carries (for the loadout's mass check).
 #[derive(serde::Serialize, Debug)]
 pub struct PlatformInfo { pub key: String, pub name: String, pub domain: String, pub nations: Vec<String>,
-    pub max_speed_ms: Option<f64>, pub payload_max_kg: Option<f64> }
+    pub max_speed_ms: Option<f64>, pub payload_max_kg: Option<f64>,
+    /// Class of the platform in the base (lot P18.3: a tanker dropped on a mission is offered that role).
+    pub class: String }
 
 pub fn platform_info(base: &Base, platform: &str) -> Result<PlatformInfo, String> {
     let p = base.platforms.iter().find(|p| p.key == platform).ok_or_else(|| format!("{platform}: not in the base"))?;
     Ok(PlatformInfo { key: p.key.clone(), name: p.name.clone(), domain: domain_name(p), nations: p.nations.clone(),
         max_speed_ms: p.max_speed.as_ref().map(|x| x.value),
-        payload_max_kg: base.physics.get(&p.key).and_then(|ph| ph.payload_max.as_ref()).map(|x| x.value) })
+        payload_max_kg: base.physics.get(&p.key).and_then(|ph| ph.payload_max.as_ref()).map(|x| x.value), class: p.class.clone() })
 }
 
 /// Lot P18.1: the file where STORM Editor keeps its own data beside a scenario (view, step,

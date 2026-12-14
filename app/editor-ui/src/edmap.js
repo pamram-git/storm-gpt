@@ -67,6 +67,10 @@ function xeFeatures(d, sel, extra) {
     const ring = z.polygon && z.polygon.length > 2 ? [...z.polygon.map(([la, lo]) => [lo, la]), [z.polygon[0][1], z.polygon[0][0]]] : edRing(z.lat, z.lon, z.radius_km || 20);
     f.push({ type: 'Feature', properties: { k: 'zone', s: xeSideNo(m.side), i, sel: on, t: m.name }, geometry: { type: 'Polygon', coordinates: [ring] } });
     pt(z.lon, z.lat, { k: 'zone_lbl', s: xeSideNo(m.side), i, sel: on, t: `${m.name} · ${m.kind}` });
+    // Lot P18.3: the racetrack of a mission, and the handles of the selected one.
+    const tr = xeTrackOutline(m);
+    if (tr) f.push({ type: 'Feature', properties: { k: 'track', s: xeSideNo(m.side), i, sel: on }, geometry: { type: 'LineString', coordinates: tr } });
+    if (on) for (const h of xeHandles(m)) pt(h.lon, h.lat, { k: 'handle', o: 'mission', h: h.h, i, s: xeSideNo(m.side) });
   });
   (d.objective || []).forEach((o, i) => {
     const z = o.zone;
@@ -100,6 +104,7 @@ function xeLayers(map) {
   const is = (k) => ['==', ['get', 'k'], k];
   map.addLayer({ id: 'xe-zone', type: 'fill', source: 'xe', filter: is('zone'), paint: { 'fill-color': side, 'fill-opacity': ['case', ['==', ['get', 'sel'], 1], 0.22, 0.08] } });
   map.addLayer({ id: 'xe-zone-line', type: 'line', source: 'xe', filter: is('zone'), paint: { 'line-color': side, 'line-width': ['case', ['==', ['get', 'sel'], 1], 2.5, 1.2], 'line-dasharray': [3, 2] } });
+  map.addLayer({ id: 'xe-track', type: 'line', source: 'xe', filter: is('track'), paint: { 'line-color': side, 'line-width': ['case', ['==', ['get', 'sel'], 1], 3, 2] } });
   map.addLayer({ id: 'xe-obj', type: 'line', source: 'xe', filter: is('obj'), paint: { 'line-color': side, 'line-width': 1.4, 'line-dasharray': [1, 2] } });
   map.addLayer({ id: 'xe-route', type: 'line', source: 'xe', filter: is('route'), paint: { 'line-color': '#d9c27a', 'line-width': 1.6 } });
   map.addLayer({ id: 'xe-range', type: 'line', source: 'xe', filter: ['==', ['get', 'k'], 'range'], paint: { 'line-color': side, 'line-width': 1, 'line-opacity': 0.7, 'line-dasharray': ['case', ['==', ['get', 'r'], 'weapon'], ['literal', [4, 3]], ['literal', [1, 0]]] } });
@@ -109,7 +114,9 @@ function xeLayers(map) {
     paint: { 'circle-radius': ['case', ['==', ['get', 'sel'], 1], 10, 8], 'circle-color': '#0d1117', 'circle-stroke-color': side, 'circle-stroke-width': ['case', ['==', ['get', 'sel'], 1], 3.5, 2] } });
   const font = ['Noto Sans Medium'];
   map.addLayer({ id: 'xe-glyph', type: 'symbol', source: 'xe', filter: is('unit'), layout: { 'text-field': ['get', 'g'], 'text-font': font, 'text-size': 10, 'text-allow-overlap': true, 'text-ignore-placement': true }, paint: { 'text-color': side } });
-  map.addLayer({ id: 'xe-labels', type: 'symbol', source: 'xe', filter: ['any', is('unit'), is('base'), is('zone_lbl')],
+  map.addLayer({ id: 'xe-handle', type: 'circle', source: 'xe', filter: is('handle'),
+    paint: { 'circle-radius': ['match', ['get', 'h'], 'c', 7, 'rot', 6, 5], 'circle-color': ['match', ['get', 'h'], 'rot', '#f2b84b', '#ffffff'], 'circle-stroke-color': side, 'circle-stroke-width': 2 } });
+  map.addLayer({ id: 'xe-labels', type: 'symbol', source: 'xe', filter: ['any', is('unit'), is('base'), is('zone_lbl'), is('theatre')],
     layout: { 'text-field': ['get', 't'], 'text-font': font, 'text-size': 11, 'text-offset': [0, 1.3], 'text-anchor': 'top', 'text-optional': true },
     paint: { 'text-color': ['case', is('base'), '#d9c27a', side], 'text-halo-color': '#0d1117', 'text-halo-width': 1.2 } });
 }
@@ -180,6 +187,27 @@ async function edMapStart(el, cb) {
     map.getCanvas().style.cursor = 'grabbing';
   };
   map.on('mousedown', 'xe-units', grab);
+  // Lot P18.3: a handle of the selected mission dragged to move, stretch, reshape or turn it.
+  map.on('mousedown', 'xe-handle', (e) => {
+    if (e.originalEvent.button !== 0 || EDMAP.drag) return;
+    e.preventDefault();
+    const p = e.features[0].properties;
+    EDMAP.hdrag = { o: p.o || 'mission', i: p.i, h: p.h, from: e.lngLat, at: e.lngLat, moved: false };
+    map.getCanvas().style.cursor = 'grabbing';
+  });
+  map.on('mousemove', (e) => {
+    const g = EDMAP.hdrag, L = EDMAP.last;
+    if (!g || !L) return;
+    g.moved = true; g.at = e.lngLat;
+    map.getSource('xe').setData(xeFeatures(xeHandleMoved(L.d, g.o, g.i, g.h, { lat: g.from.lat, lon: g.from.lng }, { lat: e.lngLat.lat, lon: e.lngLat.lng }), L.sel, L.extra));
+  });
+  map.on('mouseup', () => {
+    const g = EDMAP.hdrag;
+    if (!g) return;
+    EDMAP.hdrag = null;
+    map.getCanvas().style.cursor = '';
+    if (g.moved) { EDMAP.noClick = true; EDMAP.cb.handle(g.o, g.i, g.h, g.from, g.at); }
+  });
   map.on('mousedown', 'xe-base', grab);
   // Right click (P, 14/12/2026): the menu of what is under the pointer, else of the point.
   map.on('contextmenu', (e) => {
@@ -218,7 +246,7 @@ async function edMapStart(el, cb) {
     if (g.moved) EDMAP.cb.move(g.i, g.at.lat, g.at.lng, g.kind, { group: g.group, ctrl: g.ctrl, dlat: g.at.lat - g.from.lat, dlon: g.at.lng - g.from.lng });
     else EDMAP.cb.select(g.kind, g.i);
   });
-  for (const l of ['xe-units', 'xe-base']) {
+  for (const l of ['xe-units', 'xe-base', 'xe-handle']) {
     map.on('mouseenter', l, () => { if (!EDMAP.drag) map.getCanvas().style.cursor = 'pointer'; });
     map.on('mouseleave', l, () => { if (!EDMAP.drag) map.getCanvas().style.cursor = ''; });
   }

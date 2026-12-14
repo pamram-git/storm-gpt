@@ -157,10 +157,17 @@ pub fn tracks(needs: Vec<Need>, sit: &Situation, home: (f64, f64), capacity: f64
         let first = reach(t.centre);
         while back < to_home && reach(toward(&z, home, back)) > 0.0 { back += PULL_STEP; }
         if back > 0.0 { t.centre = toward(&z, home, back); t.pulled = back.min(to_home); t.sam = first; }
-        t.station = ((t.kg / capacity.max(1.0)).ceil() as usize).max(1);
-        t.size = if continuous && t.needs.iter().any(|n| n.standing) { 2 * t.station } else { t.station };
+        (t.station, t.size) = tankers_for(t.kg, capacity, continuous && t.needs.iter().any(|n| n.standing));
     }
     out
+}
+
+/// Tankers for a need of `kg` (on station, and in all): on station, the need over what one tanker
+/// gives (`capacity`), rounded up, at least one; a racetrack serving a continuous patrol has as
+/// many again on the ground to relieve them (shared with STORM Editor's mission panel, lot P18.3).
+pub fn tankers_for(kg: f64, capacity: f64, continuous_patrol: bool) -> (usize, usize) {
+    let station = ((kg / capacity.max(1.0)).ceil() as usize).max(1);
+    (station, if continuous_patrol { 2 * station } else { station })
 }
 
 /// Distance (m) from a racetrack to the nearest known enemy aircraft within `THREAT_AIR`.

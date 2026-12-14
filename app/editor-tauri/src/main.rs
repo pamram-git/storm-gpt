@@ -203,6 +203,11 @@ fn editor_loadouts(st: St<'_>, platform: String) -> Result<Vec<LoadoutChoice>, S
 fn editor_platform_nations(st: St<'_>, platform: String) -> Result<Vec<String>, String> { Ok(ed::platform_nations(&st.get()?.0, &platform)) }
 #[tauri::command(async)]
 fn editor_platform_info(st: St<'_>, platform: String) -> Result<ed::PlatformInfo, String> { ed::platform_info(&st.get()?.0, &platform) }
+/// Lot P18.3: what a mission takes, by the engine's and the AI's rules.
+#[tauri::command(async)]
+fn editor_mission_need(st: St<'_>, data: serde_json::Value, name: String, side: u8, wanted: Option<u32>) -> Result<storm_app_common::missions::MissionNeed, String> {
+    Ok(storm_app_common::missions::mission_need(&st.get()?.0, data, &name, side, wanted))
+}
 #[tauri::command(async)]
 fn editor_unit_nations(st: St<'_>, data: serde_json::Value) -> Result<std::collections::BTreeMap<String, String>, String> { ed::unit_nations(&st.get()?.0, data) }
 #[tauri::command(async)]
@@ -278,7 +283,7 @@ fn main() {
         })
         .invoke_handler(tauri::generate_handler![editor_status, ui_dict, ui_log, geo_info, map_search, map_nearest, platform_image, open_source,
             editor_new, editor_builtins, editor_open_builtin, editor_open_path, editor_open_file, editor_save_path, editor_save_as,
-            editor_search, editor_nations, editor_hulls, editor_stores, editor_loadouts, editor_platform_nations, editor_platform_info,
+            editor_search, editor_nations, editor_hulls, editor_stores, editor_loadouts, editor_platform_nations, editor_platform_info, editor_mission_need,
             editor_unit_nations, editor_formation_tree, editor_check, editor_ranges, editor_section_toml, editor_section_parse,
             editor_templates, editor_templates_save, editor_trial, play::editor_play, play::editor_play_state,
             loadout_templates, loadout_templates_save, loadout_templates_remove])

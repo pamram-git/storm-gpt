@@ -35,7 +35,7 @@ function page(seeds = []) {
   const load = (f) => vm.runInContext(readFileSync(f, 'utf8'), ctx, { filename: f });
   for (const f of ['i18n.js', 'photos.js', 'components.js', 'edcat.js', 'edoob.js', 'edcheck.js', 'edwizard.js']) load(UI + f);
   load(UI + 'mapsearch.js');
-  for (const f of ['edlogic.js', 'edactions.js', 'edmenu.js', 'edmap.js', 'editor.js']) load(`${here}src/${f}`);
+  for (const f of ['edlogic.js', 'edmission.js', 'edactions.js', 'edmenu.js', 'edmap.js', 'editor.js']) load(`${here}src/${f}`);
   return ctx;
 }
 
@@ -128,10 +128,10 @@ test('every panel of the window renders its templates', () => {
   const parts = [
     c.htmPreact.html`<${c.FramePanel} d=${d} change=${change} side=${{ notes: 'n' }} setSide=${() => {}} wizard=${() => {}} />`,
     c.htmPreact.html`<${c.OobPanel} d=${d} sel=${{ kind: 'unit', i: 0 }} select=${() => {}} change=${change} />`,
-    c.htmPreact.html`<${c.MissionsPanel} d=${d} sel=${null} select=${() => {}} />`,
+    c.htmPreact.html`<${c.MissionsPanel} d=${d} sel=${null} select=${() => {}} lay=${() => {}} newSide="blue" setNewSide=${() => {}} />`,
     c.htmPreact.html`<${c.EventsPanel} d=${d} change=${change} />`,
     c.htmPreact.html`<${c.UnitInspector} d=${d} i=${1} change=${change} remove=${() => {}} tpl=${tpl} />`,
-    c.htmPreact.html`<${c.MissionInspector} d=${d} i=${0} change=${change} />`,
+    c.htmPreact.html`<${c.MissionInspector} d=${d} i=${0} change=${change} side=${{}} setSide=${() => {}} select=${() => {}} />`,
     c.htmPreact.html`<${c.FormationInspector} d=${d} i=${0} change=${change} remove=${() => {}} />`,
     c.htmPreact.html`<${c.BaseInspector} d=${{ ...d, base: [{ ...d.base[0], stock: [{ weapon: 'dbs:munition:aim-120c', count: 12 }], fuel_kg: 50000 }] }} i=${0} change=${change} remove=${() => {}} />`,
     c.htmPreact.html`<${c.BaseCatalogue} placing=${null} onPlace=${() => {}} />`,
@@ -306,5 +306,88 @@ test('P18.2 multi-selection: common fields on all at once, duplicates, series, l
   assert.equal(c.xeInLasso(sq, 15, 5), false);
   const many = c.htmPreact.html`<${c.ManyInspector} d=${x} idx=${[0, 1, 2]} change=${() => {}} tpl=${{ list: [{ name: 'AA', platform: 'dbs:aircraft:gripen-c', stores: [] }] }} remove=${() => {}} select=${() => {}} />`;
   assert.ok(expand(many) > 10);
+});
+
+test('P18.3 missions: tools lay their shapes, handles move, stretch, reshape and turn them', () => {
+  const c = page();
+  const d = scenario();
+  const J = (x) => JSON.parse(JSON.stringify(x));
+  const cap = c.xeNewMission(d, vm.runInContext("XE_MISSION_TOOLS", c)[0], 55, 19, 'blue');
+  assert.equal(cap.kind, 'patrouille-aerienne');
+  assert.equal(cap.alt, 9000);
+  assert.equal(cap.continuous, true);
+  assert.equal(c.xeShapeOf(cap), 'track');
+  assert.deepEqual(J(c.xeTrackInfo(cap)), { leg: 60, axis: 45 });
+  assert.equal(cap.zone.radius_km, 45);
+  assert.ok(Math.abs(cap.zone.lat - 55) < 0.01 && Math.abs(cap.zone.lon - 19) < 0.01);
+  // Ends of the racetrack: stretched and turned; the zone follows.
+  const h = J(c.xeHandles(cap)).map((x) => x.h);
+  assert.deepEqual(h, ['a', 'b', 'c']);
+  const b = cap.waypoints[1];
+  const [la, lo] = c.xeDest(cap.zone.lat, cap.zone.lon, 90, 50);
+  c.xeDragHandle(cap, 'b', { lat: b.lat, lon: b.lon }, { lat: la, lon: lo });
+  assert.ok(c.xeTrackInfo(cap).leg > 60, J(c.xeTrackInfo(cap)));
+  c.xeDragHandle(cap, 'c', { lat: 55, lon: 19 }, { lat: 56, lon: 19 });
+  assert.ok(cap.waypoints.every((w) => w.lat > 55.3), J(cap.waypoints));
+  // A strike box: corner, rotation.
+  const st = c.xeNewMission({ mission: [cap] }, vm.runInContext("XE_MISSION_TOOLS", c)[1], 54.5, 20, 'red');
+  assert.equal(st.name, 'Strike 2');
+  assert.equal(c.xeShapeOf(st), 'poly');
+  assert.equal(st.zone.polygon.length, 4);
+  assert.deepEqual(J(st.domains), ['surface', 'terre']);
+  const before = J(st.zone.polygon);
+  const rot = c.xeHandles(st).find((x) => x.h === 'rot');
+  const [r2a, r2b] = c.xeDest(54.5, 20, 90, 30);
+  c.xeDragHandle(st, 'rot', { lat: rot.lat, lon: rot.lon }, { lat: r2a, lon: r2b });
+  assert.notDeepEqual(J(st.zone.polygon), before);
+  assert.ok(Math.abs(st.zone.lat - 54.5) < 0.02, 'turned around its centre');
+  c.xeDragHandle(st, 'v0', { lat: 0, lon: 0 }, { lat: 54.9, lon: 19.5 });
+  assert.deepEqual(J(st.zone.polygon[0]), [54.9, 19.5]);
+  // A recon circle: radius handle.
+  const rc = c.xeNewMission(d, vm.runInContext("XE_MISSION_TOOLS", c)[2], 55, 18, 'blue');
+  const r = c.xeHandles(rc).find((x) => x.h === 'r');
+  const [ra, rb] = c.xeDest(55, 18, 90, 40);
+  c.xeDragHandle(rc, 'r', r, { lat: ra, lon: rb });
+  assert.equal(rc.zone.radius_km, 40);
+  // Kind: a racetrack kind keeps it, a strike drops it and gets targets; a naval patrol has no altitude.
+  c.xeSetKind(cap, 'ravitailleur');
+  assert.equal(c.xeShapeOf(cap), 'track');
+  c.xeSetKind(cap, 'frappe');
+  assert.equal(c.xeShapeOf(cap), 'circle');
+  assert.deepEqual(J(cap.domains), ['surface', 'terre']);
+  assert.equal(cap.continuous, undefined);
+  c.xeSetKind(cap, 'patrouille-navale');
+  assert.equal(cap.alt, undefined);
+  assert.ok(c.xeTrackOutline(c.xeNewMission(d, vm.runInContext("XE_MISSION_TOOLS", c)[4], 55, 19, 'blue')).length > 20);
+});
+
+test('P18.3 missions: units dropped on a mission take a role (assign, escort, tanker); renames follow', () => {
+  const c = page();
+  const d = scenario();
+  d.unit.push({ name: 'Rafale', platform: 'dbs:aircraft:rafale-c', side: 'red', count: 2, lat: 54.9, lon: 20.6 },
+    { name: 'Il-78', platform: 'dbs:aircraft:il-78', side: 'red', count: 1, lat: 54.9, lon: 20.6 });
+  d.mission.push(c.xeNewMission(d, vm.runInContext("XE_MISSION_TOOLS", c)[1], 55.5, 18, 'red'));
+  const strike = d.mission.length - 1;
+  assert.deepEqual([...c.xeDropRoles(d.mission[strike], d.unit[2], false)], ['assign', 'escort']);
+  assert.deepEqual([...c.xeDropRoles(d.mission[strike], d.unit[3], true)], ['assign', 'escort', 'tanker']);
+  assert.deepEqual([...c.xeDropRoles(d.mission[strike], d.unit[0], false)], [], 'a ship takes no strike');
+  const x = structuredClone(d);
+  assert.equal(c.xeGiveRole(x, 2, strike, 'assign'), strike);
+  assert.deepEqual([...x.mission[strike].units], ['Rafale 1', 'Rafale 2']);
+  const e = c.xeGiveRole(x, 1, strike, 'escort');
+  assert.equal(x.mission[e].kind, 'escorte');
+  assert.equal(x.mission[e].lead, x.mission[strike].name);
+  assert.equal(c.xeGiveRole(x, 1, strike, 'escort'), e, 'the same escort mission');
+  const t = c.xeGiveRole(x, 3, strike, 'tanker', [55.2, 19.5]);
+  assert.equal(x.mission[t].kind, 'ravitailleur');
+  assert.equal(c.xeShapeOf(x.mission[t]), 'track');
+  assert.ok(Math.abs(x.mission[t].zone.lat - 55.2) < 0.01);
+  assert.equal(x.mission[strike].refuel, true);
+  const fr = c.xeMissionFriends(x, strike);
+  assert.deepEqual([[...fr.escorts], [...fr.tankers]], [[e], [t]]);
+  c.xeRenameMission(x, strike, 'Hammer');
+  assert.equal(x.mission[e].lead, 'Hammer');
+  const panel = c.htmPreact.html`<${c.MissionInspector} d=${x} i=${strike} change=${() => {}} side=${{}} setSide=${() => {}} select=${() => {}} />`;
+  assert.ok(expand(panel) > 20);
 });
 

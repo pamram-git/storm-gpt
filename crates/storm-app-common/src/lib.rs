@@ -10,6 +10,7 @@ pub mod images;
 pub mod launch;
 pub mod loadouts;
 pub mod mapsearch;
+pub mod missions;
 pub mod names;
 pub mod paths;
 pub mod places;
