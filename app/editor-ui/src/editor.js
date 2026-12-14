@@ -670,7 +670,7 @@ function LegendSwatch({ k, c }) {
   if (k === 'dash') return line(1.5, '4.5 3');
   if (k === 'dot2') return line(1.5, '1.5 3');
   if (k === 'solid') return line(1);
-  if (k === 'solid2') return line(2);
+  if (k === 'solid2') return line(1.5);
   if (k === 'thick') return line(3.5);
   if (k === 'ring') return html`<svg width="28" height="12" aria-hidden="true"><circle cx="14" cy="6" r="5" fill="none" stroke=${c} stroke-width="1" /></svg>`;
   if (k === 'base') return html`<svg width="28" height="12" aria-hidden="true"><circle cx="14" cy="6" r="4.5" fill="#0d1117" stroke=${c} stroke-width="2" /></svg>`;

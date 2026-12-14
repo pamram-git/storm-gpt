@@ -137,7 +137,7 @@ function xeLayers(map) {
   const is = (k) => ['==', ['get', 'k'], k];
   map.addLayer({ id: 'xe-zone', type: 'fill', source: 'xe', filter: is('zone'), paint: { 'fill-color': side, 'fill-opacity': ['case', ['==', ['get', 'sel'], 1], 0.22, 0.08] } });
   map.addLayer({ id: 'xe-zone-line', type: 'line', source: 'xe', filter: is('zone'), paint: { 'line-color': side, 'line-width': ['case', ['==', ['get', 'sel'], 1], 1.5, 1], 'line-dasharray': [3, 2] } });
-  map.addLayer({ id: 'xe-track', type: 'line', source: 'xe', filter: is('track'), paint: { 'line-color': side, 'line-width': ['case', ['==', ['get', 'sel'], 1], 3, 2] } });
+  map.addLayer({ id: 'xe-track', type: 'line', source: 'xe', filter: is('track'), paint: { 'line-color': side, 'line-width': ['case', ['==', ['get', 'sel'], 1], 2, 1.5] } });
   map.addLayer({ id: 'xe-obj', type: 'line', source: 'xe', filter: is('obj'), paint: { 'line-color': side, 'line-width': 1, 'line-dasharray': [1, 2] } });
   map.addLayer({ id: 'xe-front', type: 'line', source: 'xe', filter: is('front'), paint: { 'line-color': ['match', ['get', 'fk'], 'cold', '#4c9aff', 'warm', '#ff6b5e', 'occluded', '#c39bff', '#f2b84b'], 'line-width': ['case', ['==', ['get', 'sel'], 1], 5, 3.5] } });
   map.addLayer({ id: 'xe-theatre', type: 'circle', source: 'xe', filter: is('theatre'), paint: { 'circle-radius': ['case', ['==', ['get', 'sel'], 1], 11, 8], 'circle-color': 'rgba(76,154,255,0.25)', 'circle-stroke-color': '#4c9aff', 'circle-stroke-width': 2 } });
