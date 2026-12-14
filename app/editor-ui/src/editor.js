@@ -517,18 +517,94 @@ function MissionsPanel({ d, sel, select, lay, newSide, setNewSide }) {
   </div>`;
 }
 
-/** The scenario's events ([[event]]) as TOML text, as the « Advanced sections » of STORM's editor. */
-function EventsPanel({ d, change }) {
+/** Lot P18.5: the events of the scenario ([[event]]): one row each (what triggers it and what
+ *  it does), a builder for the selected one (trigger, conditions, actions), zone triggers drawn
+ *  on the map; units of the order of battle dropped on an event become its reinforcements. The
+ *  TOML of the section stays at hand for what the builder does not show. */
+function EventsPanel({ d, change, sel, select, at }) {
   const [text, setText] = useState('');
   const [err, setErr] = useState('');
   const [touched, setTouched] = useState(false);
-  useEffect(() => { if (!touched) invoke('editor_section_toml', { key: 'event', value: d.event ?? null }).then(setText).catch((e) => setErr(String(e))); }, [d.event]);
+  const [raw, setRaw] = useState(false);
+  const [over, setOver] = useState(-1);
+  useEffect(() => { if (raw && !touched) invoke('editor_section_toml', { key: 'event', value: d.event ?? null }).then(setText).catch((e) => setErr(String(e))); }, [d.event, raw]);
   const apply = () => invoke('editor_section_parse', { key: 'event', text }).then((v) => { change((x) => { if (v == null) delete x.event; else x.event = v; }); setTouched(false); setErr(''); }).catch((e) => setErr(String(e)));
+  const list = (d.event || []).map((ev, i) => [ev, i]);
+  const add = (kind) => { const c = at(); let i = -1; change((x) => { (x.event ||= []).push(xeNewEvent(x, kind, c.lat, c.lng)); i = x.event.length - 1; }); setTimeout(() => select('event', i), 0); };
+  const cur = sel && sel.kind === 'event' && d.event && d.event[sel.i] ? sel.i : -1;
   return html`<div class="xe-pane">
-    <div class="lbl">Events ([[event]], TOML)</div>
-    <textarea class="xe-code" rows="18" spellcheck="false" value=${text} onInput=${(e) => { setText(e.target.value); setTouched(true); }}></textarea>
-    <div class="xe-row"><button class="btn" disabled=${!touched} onClick=${apply}>Apply</button>${err ? html`<small class="bad">${err}</small>` : null}</div>
-    <p class="xe-hint">Reinforcements: drop a platform or a unit on the timeline below. Messages, zone triggers and weather steps get their own tools with lot P18.5.</p>
+    <div class="lbl">New event, triggered by</div>
+    <div class="xe-chips">${XE_EV_KINDS.map(([k, l]) => html`<button class="chip" onClick=${() => add(k)}>+ ${l}</button>`)}</div>
+    ${list.map(([ev, i]) => html`<div class=${`xe-oob ${cur === i ? 'on' : ''} ${over === i ? 'over' : ''}`} onClick=${() => select('event', i)}
+      onDragEnter=${(e) => { if ([...e.dataTransfer.types].includes(XE_UNIT_MIME)) { e.preventDefault(); setOver(i); } }}
+      onDragOver=${(e) => { if ([...e.dataTransfer.types].includes(XE_UNIT_MIME)) { e.preventDefault(); e.dataTransfer.dropEffect = 'move'; } }}
+      onDragLeave=${() => setOver(-1)}
+      onDrop=${(e) => { e.preventDefault(); e.stopPropagation(); setOver(-1); const u = Number(e.dataTransfer.getData(XE_UNIT_MIME)); if (!Number.isNaN(u)) change((x) => xeReinforceBy(x, i, u)); }}
+      title="Drop a unit here: it comes in when the event fires">
+      <b class="g">E</b><span>${ev.name}<br /><small>${xeEventSummary(d, ev)}</small></span>
+      <button class="mini" title="Remove" onClick=${(e) => { e.stopPropagation(); change((x) => { x.event.splice(i, 1); if (!x.event.length) delete x.event; }); select(null, null); }}>✕</button></div>`)}
+    ${list.length ? null : html`<p class="xe-hint">No event yet.</p>`}
+    ${cur >= 0 ? html`<${EventEditor} d=${d} i=${cur} change=${change} />` : null}
+    <div class="lbl">Units</div>
+    <${UnitDragList} d=${d} only=${(u) => xeDomain(u) !== 'facility'} empty="No unit." />
+    <p class="xe-hint">Reinforcements: drop a unit on an event (it comes when the event fires) or on the timeline (it comes at that time). Time events are markers on the timeline; zone triggers are drawn on the map, moved and resized by their handles.</p>
+    <label class="ck"><input type="checkbox" checked=${raw} onChange=${(e) => setRaw(e.target.checked)} />Show the TOML of the section</label>
+    ${raw ? html`<textarea class="xe-code" rows="14" spellcheck="false" value=${text} onInput=${(e) => { setText(e.target.value); setTouched(true); }}></textarea>
+      <div class="xe-row"><button class="btn" disabled=${!touched} onClick=${apply}>Apply</button>${err ? html`<small class="bad">${err}</small>` : null}</div>` : null}
+  </div>`;
+}
+
+/** The builder of event i: trigger, conditions and actions, each change one undo step. */
+function EventEditor({ d, i, change }) {
+  const ev = d.event[i];
+  const setE = (fn) => change((x) => fn(x.event[i]));
+  const lines = [...(d.unit || []).map((u) => u.name), ...(d.formation || []).map((f) => f.name)];
+  const labels = [...new Set([...(d.unit || []).flatMap((u) => edLabelsOf(u)), ...(d.formation || []).map((f) => f.name)])];
+  const missions = (d.mission || []).map((m) => m.name);
+  const checks = (all, cur, key) => html`<div class="xe-chips">${[...new Set([...all, ...(cur || [])])].map((n) => html`<button class=${`chip ${(cur || []).includes(n) ? 'on' : ''}`} onClick=${() => change((x) => xeEventToggle(x, i, key, n))}>${all.includes(n) ? n : `${n} ?`}</button>`)}</div>`;
+  const cond = (c, k) => {
+    const kind = xeEvKind(c);
+    const setC = (fn) => setE((e2) => fn(k < 0 ? e2.trigger : e2.condition[k]));
+    const opt = (o, key, v) => { if (v == null || v === '' || Number.isNaN(v)) delete o[key]; else o[key] = v; };
+    return html`<div class="xe-st">
+      <div class="xe-row"><b>${k < 0 ? 'Trigger' : `Condition ${k + 1}`}</b>${k >= 0 ? html`<button class="mini" onClick=${() => setE((e2) => { e2.condition.splice(k, 1); if (!e2.condition.length) delete e2.condition; })}>✕</button>` : null}</div>
+      <div class="xe-chips">${XE_EV_KINDS.map(([x, l]) => html`<button class=${`chip ${kind === x ? 'on' : ''}`} onClick=${() => { const c0 = (c.zone) || (EDMAP.map ? { lat: EDMAP.map.getCenter().lat, lon: EDMAP.map.getCenter().lng } : { lat: 55, lon: 19 }); setC((o) => { for (const key of Object.keys(o)) delete o[key]; Object.assign(o, xeEvCond(x, c0.lat, c0.lon)); }); }}>${l}</button>`)}</div>
+      ${kind === 'time' ? html`<${Field} label=${c.at ? `At (UTC): ${c.at}` : 'After (min)'}><input type="number" min="0" step="5" value=${xeEventMinute(d, { trigger: c }) ?? 0} onChange=${(e) => setC((o) => { delete o.at; o.after_min = Math.max(0, num(e.target.value) || 0); })} /><//>` : null}
+      ${kind === 'zone_entered' || kind === 'side_losses' ? html`<div class="xe-grid">
+        <${Field} label="Side"><select value=${xeSideNo(c.side) === 1 ? 'red' : 'blue'} onChange=${(e) => setC((o) => { o.side = e.target.value; })}><option value="blue">Blue</option><option value="red">Red</option></select><//>
+        <${Field} label=${kind === 'zone_entered' ? 'Units inside' : 'Units lost'}><input type="number" min="1" step="1" value=${c.count ?? 1} onChange=${(e) => setC((o) => opt(o, 'count', Math.max(1, Math.round(num(e.target.value) || 1))))} /><//>
+        ${kind === 'zone_entered' && c.zone ? html`<${Field} label="Radius (km)"><input type="number" min="1" step="1" value=${c.zone.radius_km || 30} onChange=${(e) => setC((o) => { o.zone.radius_km = Math.max(1, num(e.target.value) || 30); })} /><//>` : null}
+      </div>
+      <div class="xe-chips">${[['air', 'Air'], ['surface', 'Surface'], ['sous-marin', 'Subsurface'], ['terre', 'Land']].map(([x, l]) => html`<button class=${`chip ${(c.domains || []).includes(x) ? 'on' : ''}`} title="Domains counted (all when none)" onClick=${() => setC((o) => { const s0 = new Set(o.domains || []); if (s0.has(x)) s0.delete(x); else s0.add(x); o.domains = [...s0]; if (!o.domains.length) delete o.domains; })}>${l}</button>`)}</div>` : null}
+      ${kind === 'units_lost' ? html`<${Field} label="Lost among them (all when empty)"><input type="number" min="1" step="1" value=${c.count ?? ''} placeholder="all" onChange=${(e) => setC((o) => opt(o, 'count', num(e.target.value) == null ? null : Math.max(1, Math.round(num(e.target.value)))))} /><//>
+        <div class="xe-chips">${labels.map((n) => html`<button class=${`chip ${(c.units || []).includes(n) ? 'on' : ''}`} onClick=${() => setC((o) => { const s0 = new Set(o.units || []); if (s0.has(n)) s0.delete(n); else s0.add(n); o.units = [...s0]; })}>${n}</button>`)}</div>` : null}
+      ${kind === 'objective' ? html`<div class="xe-grid">
+        <${Field} label="Objective"><select value=${c.objective || ''} onChange=${(e) => setC((o) => opt(o, 'objective', e.target.value))}><option value="">—</option>${[...new Set((d.objective || []).map((o) => o.name))].map((n) => html`<option value=${n}>${n}</option>`)}</select><//>
+        <${Field} label="When"><select value=${c.outcome || ''} onChange=${(e) => setC((o) => opt(o, 'outcome', e.target.value))}><option value="">decided</option><option value="achieved">achieved</option><option value="failed">failed</option></select><//>
+      </div>` : null}
+      ${kind === 'zone_entered' && k < 0 ? html`<span class="xe-hint">The zone is drawn on the map: drag its centre or its edge.</span>` : null}
+    </div>`;
+  };
+  const msg = ev.message || {};
+  const setMsg = (lang, v) => setE((e2) => { const m = (e2.message ||= {}); if (v) m[lang] = v; else delete m[lang]; if (!m.fr && !m.en) delete e2.message; });
+  return html`<div class="xe-evedit">
+    <input class="xe-title" value=${ev.name} onChange=${(e) => { const v = e.target.value.trim(); if (v) change((x) => xeRenameEvent(x, i, v)); }} />
+    ${cond(ev.trigger || { type: 'time', after_min: 60 }, -1)}
+    ${(ev.condition || []).map((c, k) => cond(c, k))}
+    <button class="chip" onClick=${() => setE((e2) => { (e2.condition ||= []).push({ type: 'time', after_min: 60 }); })}>+ Condition (all must hold)</button>
+    <div class="lbl">Then</div>
+    <${Field} label="Message (English)"><input value=${msg.en || ''} onChange=${(e) => setMsg('en', e.target.value.trim())} /><//>
+    <${Field} label="Message (French)"><input value=${msg.fr || ''} onChange=${(e) => setMsg('fr', e.target.value.trim())} /><//>
+    <div class="xe-hint">Reinforcements (held out of the world until the event)</div>${checks(lines, ev.reinforce, 'reinforce')}
+    <div class="xe-hint">Missions started (held waiting until then)</div>${missions.length ? checks(missions, ev.activate, 'activate') : html`<small class="xe-hint">No mission.</small>`}
+    <div class="xe-hint">Missions cancelled</div>${missions.length ? checks(missions, ev.cancel, 'cancel') : html`<small class="xe-hint">No mission.</small>`}
+    <div class="xe-grid">
+      <${Field} label="Rules of engagement of"><select value=${ev.roe ? (xeSideNo(ev.roe.side) === 1 ? 'red' : 'blue') : ''} onChange=${(e) => setE((e2) => { const v = e.target.value; if (v) e2.roe = { side: v, level: (e2.roe && e2.roe.level) || 'libres' }; else delete e2.roe; })}>
+        <option value="">no change</option><option value="blue">Blue</option><option value="red">Red</option></select><//>
+      ${ev.roe ? html`<${Field} label="Become"><select value=${ev.roe.level} onChange=${(e) => setE((e2) => { e2.roe.level = e.target.value; })}>${XE_ROE.map(([v, l]) => html`<option value=${v}>${l}</option>`)}</select><//>` : null}
+      <${Field} label="End of the scenario"><select value=${ev.end ? ({ bleu: 'blue', rouge: 'red', nul: 'draw' })[ev.end] || ev.end : ''} onChange=${(e) => setE((e2) => { if (e.target.value) e2.end = e.target.value; else delete e2.end; })}>
+        <option value="">no</option><option value="blue">Blue wins</option><option value="red">Red wins</option><option value="draw">draw</option></select><//>
+    </div>
   </div>`;
 }
 
@@ -823,8 +899,8 @@ function App() {
     invoke('editor_play', { path: p }).then(() => { setPlaying(p); setMsg('STORM is running on this scenario; the editor comes back when it closes.'); }).catch((e) => setMsg(`Error: ${e}`));
   };
   const goIssue = (it) => {
-    const m = /^(unit|mission|formation):(\d+)$/.exec((it && it.key) || '');
-    if (m) select(m[1], Number(m[2]));
+    const m = /^(unit|mission|formation|event|objective):(\d+)$/.exec((it && it.key) || '');
+    if (m) { select(m[1], Number(m[2])); if (m[1] === 'event') setStep('events'); if (m[1] === 'objective') setStep('frame'); }
   };
   const loadoutTpl = { ...tpl, save: (x) => invoke('loadout_templates_save', { template: x }).then((r) => { setTpl(r); setMsg(`Template « ${x.name} » saved in ${r.path}`); }).catch((e) => setMsg(`Error: ${e}`)) };
 
@@ -847,7 +923,7 @@ function App() {
     return () => window.removeEventListener('keydown', k);
   });
 
-  const tlOver = (e) => { const ty = [...e.dataTransfer.types]; if (ty.includes(EDCAT_MIME) || ty.includes(XE_UNIT_MIME)) e.preventDefault(); };
+  const tlOver = (e) => { const ty = [...e.dataTransfer.types]; if (ty.includes(EDCAT_MIME) || ty.includes(XE_UNIT_MIME)) { e.preventDefault(); e.dataTransfer.dropEffect = ty.includes(XE_UNIT_MIME) ? 'move' : 'copy'; } };
   if (!doc) return html`<div class="xe-loading">STORM Editor · ${status.error || 'loading…'}</div>`;
   const countries = xeCountries(d, pnat);
   const th = ED_THEATRES.find((x) => x.k === side.theatre) || null;
@@ -858,7 +934,7 @@ function App() {
   const leftBody = step === 'frame' ? html`<${FramePanel} d=${d} change=${change} side=${side} setSide=${(s) => { setSide(s); setDirty(true); }} wizard=${() => setWizard(true)}
       own=${own} sun=${sun} sel=${sel} select=${select} centre=${(lat, lon, zoom) => { if (EDMAP.map) EDMAP.map.flyTo({ center: [lon, lat], zoom }); }} />`
     : step === 'missions' ? html`<${MissionsPanel} d=${d} sel=${sel} select=${select} lay=${lay} newSide=${newSide} setNewSide=${setNewSide} />`
-    : step === 'events' ? html`<${EventsPanel} d=${d} change=${change} />`
+    : step === 'events' ? html`<${EventsPanel} d=${d} change=${change} sel=${sel} select=${select} at=${() => (EDMAP.map ? EDMAP.map.getCenter() : { lat: 55.5, lng: 19.5 })} />`
     : html`<div class="xe-tabs"><button class=${left === 'cat' ? 'on' : ''} onClick=${() => setLeft('cat')}>Catalogue</button><button class=${left === 'oob' ? 'on' : ''} onClick=${() => setLeft('oob')}>Order of battle</button></div>
       ${left === 'cat' ? html`<${BaseCatalogue} placing=${placing} onPlace=${(it) => setPlacing(placing && placing.base ? null : it)} />
         <${EdCatalogue} onPlace=${(it) => { const at = ref.current.pendingAt; if (at) { ref.current.pendingAt = null; addUnit(it, at.lat, at.lon, 0); setMsg(''); return; } setPlacing(placing && placing.platform === it.platform && placing.name === it.name ? null : it); }} placeSide=${placeSide} setPlaceSide=${setPlaceSide}

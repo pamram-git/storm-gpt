@@ -35,7 +35,7 @@ function page(seeds = []) {
   const load = (f) => vm.runInContext(readFileSync(f, 'utf8'), ctx, { filename: f });
   for (const f of ['i18n.js', 'photos.js', 'components.js', 'edcat.js', 'edoob.js', 'edcheck.js', 'edwizard.js']) load(UI + f);
   load(UI + 'mapsearch.js');
-  for (const f of ['edlogic.js', 'edmission.js', 'edframe.js', 'edactions.js', 'edmenu.js', 'edmap.js', 'editor.js']) load(`${here}src/${f}`);
+  for (const f of ['edlogic.js', 'edmission.js', 'edframe.js', 'edevents.js', 'edactions.js', 'edmenu.js', 'edmap.js', 'editor.js']) load(`${here}src/${f}`);
   return ctx;
 }
 
@@ -129,7 +129,7 @@ test('every panel of the window renders its templates', () => {
     c.htmPreact.html`<${c.FramePanel} d=${d} change=${change} side=${{ notes: 'n' }} setSide=${() => {}} wizard=${() => {}} />`,
     c.htmPreact.html`<${c.OobPanel} d=${d} sel=${{ kind: 'unit', i: 0 }} select=${() => {}} change=${change} />`,
     c.htmPreact.html`<${c.MissionsPanel} d=${d} sel=${null} select=${() => {}} lay=${() => {}} newSide="blue" setNewSide=${() => {}} />`,
-    c.htmPreact.html`<${c.EventsPanel} d=${d} change=${change} />`,
+    c.htmPreact.html`<${c.EventsPanel} d=${{ ...d, event: [{ name: 'E', trigger: { type: 'zone_entered', side: 'red', zone: { lat: 55, lon: 19, radius_km: 30 } }, reinforce: ['Visby'] }] }} change=${change} sel=${{ kind: 'event', i: 0 }} select=${() => {}} at=${() => ({ lat: 55, lng: 19 })} />`,
     c.htmPreact.html`<${c.UnitInspector} d=${d} i=${1} change=${change} remove=${() => {}} tpl=${tpl} />`,
     c.htmPreact.html`<${c.MissionInspector} d=${d} i=${0} change=${change} side=${{}} setSide=${() => {}} select=${() => {}} />`,
     c.htmPreact.html`<${c.FormationInspector} d=${d} i=${0} change=${change} remove=${() => {}} />`,
@@ -443,3 +443,37 @@ test('P18.4 frame: seasons, daylight, countries of the sides, objectives, fronts
   assert.ok(expand(panel) > 40);
 });
 
+test('P18.5 events: builder, reinforcements dropped, time events on the timeline, zone handles', () => {
+  const c = page();
+  const J = (x) => JSON.parse(JSON.stringify(x));
+  const d = scenario();
+  const ev = c.xeNewEvent(d, 'zone_entered', 55, 19);
+  assert.deepEqual(J(ev), { name: 'Zone entered event', trigger: { type: 'zone_entered', side: 'red', count: 1, zone: { lat: 55, lon: 19, radius_km: 30 } }, message: { en: 'Zone entered event' } });
+  d.event = [ev, c.xeNewEvent(d, 'time', 0, 0)];
+  assert.equal(d.event[1].trigger.after_min, 60);
+  assert.equal(c.xeEventMinute(d, d.event[1]), 60);
+  assert.equal(c.xeEventMinute(d, { trigger: { type: 'heure', at: '2027-06-15T08:00:00Z' } }), 120);
+  assert.equal(c.xeEventMinute(d, ev), null);
+  // A unit dropped on the event: it comes in when the event fires; toggles.
+  assert.deepEqual([...c.xeReinforceBy(d, 0, 0)], ['Visby']);
+  assert.equal(c.xeEventToggle(d, 0, 'activate', 'CAP-1'), true);
+  assert.equal(c.xeEventToggle(d, 0, 'activate', 'CAP-1'), false);
+  assert.equal(d.event[0].activate, undefined);
+  assert.equal(c.xeEventSummary(d, d.event[0]), 'red enters a zone → message, 1 reinforcements');
+  // The time event is a marker of the shared timeline, dragged like the others.
+  const rows = c.edTimelineRows(d).filter((r) => r.g === 'events');
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].min, 60);
+  rows[0].set(d, 95);
+  assert.equal(d.event[1].trigger.after_min, 95);
+  // Zone of the trigger: handles of a circle.
+  const h = c.xeHandles(d.event[0].trigger);
+  assert.deepEqual(J(h.map((x) => x.h)), ['c', 'r']);
+  c.xeDragHandle(d.event[0].trigger, 'c', { lat: 55, lon: 19 }, { lat: 55.5, lon: 19 });
+  assert.equal(d.event[0].trigger.zone.lat, 55.5);
+  const fc = c.xeFeatures(d, { kind: 'event', i: 0 }, []);
+  assert.equal(fc.features.filter((f) => f.properties.k === 'evzone').length, 1);
+  assert.equal(fc.features.filter((f) => f.properties.k === 'handle' && f.properties.o === 'event').length, 2);
+  c.xeRenameEvent(d, 1, 'Zone entered event');
+  assert.equal(d.event[1].name, 'Time event', 'a name already taken is refused');
+});

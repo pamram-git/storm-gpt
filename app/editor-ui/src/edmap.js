@@ -81,6 +81,18 @@ function xeFeatures(d, sel, extra) {
     // Lot P18.4: the zone of the selected objective, moved and resized by its handles.
     if (on) for (const h of xeHandles(o)) pt(h.lon, h.lat, { k: 'handle', o: 'objective', h: h.h, i, s: xeSideNo(o.side) });
   });
+  // Lot P18.5: zones of the events' triggers and conditions; the selected event's trigger with handles.
+  (d.event || []).forEach((ev, i) => {
+    const on = sel && sel.kind === 'event' && sel.i === i ? 1 : 0;
+    [ev.trigger, ...(ev.condition || [])].forEach((c, k) => {
+      const z = c && c.zone;
+      if (!z || z.lat == null) return;
+      const ring = z.polygon && z.polygon.length > 2 ? [...z.polygon.map(([la, lo]) => [lo, la]), [z.polygon[0][1], z.polygon[0][0]]] : edRing(z.lat, z.lon, z.radius_km || 20);
+      f.push({ type: 'Feature', properties: { k: 'evzone', s: xeSideNo(c.side), i, sel: on, t: ev.name }, geometry: { type: 'LineString', coordinates: ring } });
+      pt(z.lon, z.lat, { k: 'zone_lbl', s: xeSideNo(c.side), i, sel: on, t: `⚑ ${ev.name}` });
+      if (on && k === 0) for (const h of xeHandles(c)) pt(h.lon, h.lat, { k: 'handle', o: 'event', h: h.h, i, s: xeSideNo(c.side) });
+    });
+  });
   // Lot P18.4: weather fronts, the selected one with its handles.
   ((d.weather || {}).front || []).forEach((fr, i) => {
     if ((fr.line || []).length < 2) return;
@@ -119,6 +131,7 @@ function xeLayers(map) {
   map.addLayer({ id: 'xe-obj', type: 'line', source: 'xe', filter: is('obj'), paint: { 'line-color': side, 'line-width': 1.4, 'line-dasharray': [1, 2] } });
   map.addLayer({ id: 'xe-front', type: 'line', source: 'xe', filter: is('front'), paint: { 'line-color': ['match', ['get', 'fk'], 'cold', '#4c9aff', 'warm', '#ff6b5e', 'occluded', '#c39bff', '#f2b84b'], 'line-width': ['case', ['==', ['get', 'sel'], 1], 5, 3.5] } });
   map.addLayer({ id: 'xe-theatre', type: 'circle', source: 'xe', filter: is('theatre'), paint: { 'circle-radius': ['case', ['==', ['get', 'sel'], 1], 11, 8], 'circle-color': 'rgba(76,154,255,0.25)', 'circle-stroke-color': '#4c9aff', 'circle-stroke-width': 2 } });
+  map.addLayer({ id: 'xe-evzone', type: 'line', source: 'xe', filter: is('evzone'), paint: { 'line-color': '#c39bff', 'line-width': ['case', ['==', ['get', 'sel'], 1], 2.5, 1.4], 'line-dasharray': [2, 2] } });
   map.addLayer({ id: 'xe-route', type: 'line', source: 'xe', filter: is('route'), paint: { 'line-color': '#d9c27a', 'line-width': 1.6 } });
   map.addLayer({ id: 'xe-range', type: 'line', source: 'xe', filter: ['==', ['get', 'k'], 'range'], paint: { 'line-color': side, 'line-width': 1, 'line-opacity': 0.7, 'line-dasharray': ['case', ['==', ['get', 'r'], 'weapon'], ['literal', [4, 3]], ['literal', [1, 0]]] } });
   map.addLayer({ id: 'xe-trial', type: 'line', source: 'xe', filter: is('trial'), paint: { 'line-color': side, 'line-width': 1.5, 'line-opacity': 0.8 } });

@@ -182,6 +182,15 @@ function edTimelineRows(d) {
   for (const [arr, list] of [['front', wx.front || []], ['zone', wx.zone || []]]) {
     list.forEach((z, i) => (z.step || []).forEach((s, j) => { if (j > 0 || (s.at_min || 0) > 0) rows.push({ g: 'weather', key: `${arr === 'front' ? 'front' : 'wzone'}:${i}`, tab: 'general', label: `${z.name} · ${j + 1}`, min: s.at_min || 0, set: (x, v) => { x.weather[arr][i].step[j].at_min = v; } }); }));
   }
+  // Lot P18.5: events triggered at a time ([[event]] with a "time" trigger after the start).
+  const t0 = Date.parse((d.scenario && d.scenario.start) || '');
+  (d.event || []).forEach((ev, i) => {
+    const tr = ev.trigger || {};
+    if (tr.type !== 'time' && tr.type !== 'heure') return;
+    const min = tr.at ? Math.round((Date.parse(tr.at) - t0) / 60000) : (tr.after_min || 0);
+    if (!Number.isFinite(min)) return;
+    rows.push({ g: 'events', key: `event:${i}`, tab: 'timeline', label: ev.name, min, set: (x, v) => { const q = x.event[i].trigger; delete q.at; q.after_min = v; } });
+  });
   return rows;
 }
 
@@ -223,7 +232,7 @@ function EdTimeline({ d, change, go }) {
     window.addEventListener('mousemove', mv); window.addEventListener('mouseup', up);
   };
   const at = (idx, m) => (drag && drag.idx === idx ? drag.min : m);
-  const groupCls = { units: 'u', missions: 'm', objectives: 'o', weather: 'w' };
+  const groupCls = { units: 'u', missions: 'm', objectives: 'o', weather: 'w', events: 'e' };
   return html`<div class="tl">
     <p class="note">${t('tl.note', units0)}</p>
     <svg viewBox=${`0 0 ${W} ${H}`} class="tl-svg">

@@ -695,6 +695,7 @@ body.panel[data-compact="1"] #options .orow{padding:2px 12px}
 #editor .tl-row.m .tl-mk{fill:#c7a458}
 #editor .tl-row.o .tl-mk{fill:#6fbf73}
 #editor .tl-row.w .tl-mk{fill:#a6b4c4}
+#editor .tl-row.e .tl-mk{fill:#c39bff}
 #editor .tl-end line{stroke:#e0705f;stroke-width:1.5;stroke-dasharray:4 3}
 #editor .tl-end rect{fill:#e0705f;cursor:ew-resize}
 #editor .tl-end text{fill:#e0705f;font-size:10px}
