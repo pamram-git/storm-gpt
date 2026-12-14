@@ -39,7 +39,7 @@ fn by_category(d: Domain, c: &str) -> Option<&'static str> {
         (Domain::Air, "tanker") => "MFK---",
         (Domain::Air, "trainer") => "MFT---",
         (Domain::Air, "reconnaissance") => "MFR---",
-        (Domain::Air, "tactical-drone" | "male-drone" | "interceptor-drone" | "fpv-drone" | "decoy-drone" | "multirotor-bomber") => "MFQ---",
+        (Domain::Air, "tactical-drone" | "male-drone" | "interceptor-drone" | "fpv-drone" | "decoy-drone" | "multirotor-bomber" | "multirotor-interceptor-drone") => "MFQ---",
         (Domain::Air, "attack-helicopter") => "MHA---",
         (Domain::Air, "naval-helicopter") => "MHS---",
         (Domain::Air, "utility-helicopter") => "MHU---",

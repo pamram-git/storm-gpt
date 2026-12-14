@@ -517,7 +517,7 @@ fn ir_signatures(platforms: &mut [Platform], other_engines: &BTreeSet<String>, t
 /// Version 1: cruise power only (no throttle effect), no solar heating, no plume shape.
 pub const IR_PROP_MODEL: &str = "ir-propeller-v1";
 /// Drone categories of ir-propeller-v1.
-const IR_DRONE_CATEGORIES: [&str; 6] = ["male-drone", "tactical-drone", "interceptor-drone", "decoy-drone", "multirotor-bomber", "fpv-drone"];
+const IR_DRONE_CATEGORIES: [&str; 7] = ["male-drone", "tactical-drone", "interceptor-drone", "multirotor-interceptor-drone", "decoy-drone", "multirotor-bomber", "fpv-drone"];
 /// Lower heating value of aviation fuels (J/kg), share of the fuel power in a piston exhaust,
 /// share of the electrical power lost as heat, Planck band ratio F(330 K) / F(900 K) over 3-5 um.
 const FUEL_LHV: f64 = 43.0e6;

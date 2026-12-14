@@ -626,7 +626,7 @@ pub fn comm_model(c: &storm_data::Comm) -> storm_core::engine::comms::CommModel 
 
 /// Classes of the remotely piloted platforms (taxonomy of storm-dbs) that get an operator link
 /// when the base gives them no means (lot P10.104).
-pub const DRONE_CLASSES: [&str; 8] = ["male-drone", "tactical-drone", "interceptor-drone", "decoy-drone", "multirotor-bomber", "fpv-drone", "unmanned-surface-vessel", "unmanned-underwater-vehicle"];
+pub const DRONE_CLASSES: [&str; 9] = ["male-drone", "tactical-drone", "interceptor-drone", "multirotor-interceptor-drone", "decoy-drone", "multirotor-bomber", "fpv-drone", "unmanned-surface-vessel", "unmanned-underwater-vehicle"];
 
 /// Classes among `DRONE_CLASSES` that search on their own, without their operator (registry
 /// 27.7a): they keep their behaviour when the operator link drops. An underwater vehicle runs its

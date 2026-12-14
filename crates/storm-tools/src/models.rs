@@ -1244,7 +1244,7 @@ pub const UUV_CATEGORY: &str = "unmanned-underwater-vehicle";
 fn is_uuv(t: &Table) -> bool { t.get("category").and_then(Value::as_str) == Some(UUV_CATEGORY) }
 
 /// Multirotor categories of rcs-small-uav-v1 (`length` is the motor-to-motor diagonal).
-pub const MULTIROTOR_CATEGORIES: [&str; 2] = ["fpv-drone", "multirotor-bomber"];
+pub const MULTIROTOR_CATEGORIES: [&str; 3] = ["fpv-drone", "multirotor-bomber", "multirotor-interceptor-drone"];
 /// Fixed-wing categories of rcs-small-uav-v1, up to SMALL_UAV_MASS.
 const SMALL_FIXED_WING_CATEGORIES: [&str; 2] = ["tactical-drone", "interceptor-drone"];
 /// Upper mass (kg) of a small drone: 55 lb, upper bound of groups 1 and 2 of the US DoD classification.
