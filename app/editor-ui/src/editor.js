@@ -149,7 +149,7 @@ function LoadoutEditor({ u, i, change, tpl }) {
         const over = (e) => { if ([...e.dataTransfer.types].includes('application/x-storm-store')) { e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; } };
         return html`<div class="xe-station" onDragEnter=${over} onDragOver=${over}
           onDrop=${(e) => { const k = e.dataTransfer.getData('application/x-storm-store'); if (k && here.some((c) => c.key === k)) bump(k, 1); }}>
-          <div class="xe-st-h"><b>${g || 'Other stores'}</b><small>${cap != null ? `${n} / ${cap}` : n}</small></div>
+          <div class="xe-st-h"><b>${g || 'Active stores'}</b><small>${cap != null ? `${n} / ${cap}` : n}</small></div>
           <div class="xe-chips">${here.filter((c) => (counts.get(c.key) || 0) > 0).map((c) => html`<button class="chip on" onClick=${() => bump(c.key, -1)}>${counts.get(c.key)}× ${c.name}</button>`)}</div>
         </div>`;
       })}
