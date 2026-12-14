@@ -142,11 +142,11 @@ function xeLayers(map) {
   map.addLayer({ id: 'xe-front', type: 'line', source: 'xe', filter: is('front'), paint: { 'line-color': ['match', ['get', 'fk'], 'cold', '#4c9aff', 'warm', '#ff6b5e', 'occluded', '#c39bff', '#f2b84b'], 'line-width': ['case', ['==', ['get', 'sel'], 1], 5, 3.5] } });
   map.addLayer({ id: 'xe-theatre', type: 'circle', source: 'xe', filter: is('theatre'), paint: { 'circle-radius': ['case', ['==', ['get', 'sel'], 1], 11, 8], 'circle-color': 'rgba(76,154,255,0.25)', 'circle-stroke-color': '#4c9aff', 'circle-stroke-width': 2 } });
   map.addLayer({ id: 'xe-evzone', type: 'line', source: 'xe', filter: is('evzone'), paint: { 'line-color': '#c39bff', 'line-width': ['case', ['==', ['get', 'sel'], 1], 1.5, 1], 'line-dasharray': [2, 2] } });
-  map.addLayer({ id: 'xe-route', type: 'line', source: 'xe', filter: is('route'), paint: { 'line-color': '#d9c27a', 'line-width': ['case', ['==', ['get', 'sel'], 1], 2.6, 1.6] } });
+  map.addLayer({ id: 'xe-route', type: 'line', source: 'xe', filter: is('route'), paint: { 'line-color': '#d9c27a', 'line-width': ['case', ['==', ['get', 'sel'], 1], 1.5, 1] } });
   // A wide invisible line under each route, to click or drop on it.
   map.addLayer({ id: 'xe-route-hit', type: 'line', source: 'xe', filter: is('route'), paint: { 'line-color': '#000000', 'line-opacity': 0, 'line-width': 12 } });
-  map.addLayer({ id: 'xe-draft', type: 'line', source: 'xe', filter: is('draft'), paint: { 'line-color': '#d9c27a', 'line-width': 1.6, 'line-dasharray': [3, 2] } });
-  map.addLayer({ id: 'xe-draftpt', type: 'circle', source: 'xe', filter: is('draftpt'), paint: { 'circle-radius': 4, 'circle-color': '#d9c27a', 'circle-stroke-color': '#0d1117', 'circle-stroke-width': 1.5 } });
+  map.addLayer({ id: 'xe-draft', type: 'line', source: 'xe', filter: is('draft'), paint: { 'line-color': '#d9c27a', 'line-width': 1, 'line-dasharray': [3, 2] } });
+  map.addLayer({ id: 'xe-draftpt', type: 'circle', source: 'xe', filter: is('draftpt'), paint: { 'circle-radius': 3, 'circle-color': '#d9c27a', 'circle-stroke-color': '#0d1117', 'circle-stroke-width': 1 } });
   map.addLayer({ id: 'xe-range', type: 'line', source: 'xe', filter: ['==', ['get', 'k'], 'range'], paint: { 'line-color': side, 'line-width': 1, 'line-opacity': 0.7, 'line-dasharray': ['case', ['==', ['get', 'r'], 'weapon'], ['literal', [4, 3]], ['literal', [1, 0]]] } });
   map.addLayer({ id: 'xe-trial', type: 'line', source: 'xe', filter: is('trial'), paint: { 'line-color': side, 'line-width': 1.5, 'line-opacity': 0.8 } });
   map.addLayer({ id: 'xe-base', type: 'circle', source: 'xe', filter: is('base'), paint: { 'circle-radius': ['case', ['==', ['get', 'sel'], 1], 8, 6], 'circle-color': '#0d1117', 'circle-stroke-color': '#d9c27a', 'circle-stroke-width': ['case', ['==', ['get', 'sel'], 1], 3.5, 2] } });

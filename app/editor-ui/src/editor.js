@@ -669,13 +669,13 @@ function LegendSwatch({ k, c }) {
   const line = (w, dash) => html`<svg width="28" height="12" aria-hidden="true"><line x1="1" y1="6" x2="27" y2="6" stroke=${c} stroke-width=${w} stroke-dasharray=${dash || ''} /></svg>`;
   if (k === 'dash') return line(1.5, '4.5 3');
   if (k === 'dot2') return line(1.5, '1.5 3');
-  if (k === 'solid') return line(1.6);
+  if (k === 'solid') return line(1);
   if (k === 'solid2') return line(2);
   if (k === 'thick') return line(3.5);
   if (k === 'ring') return html`<svg width="28" height="12" aria-hidden="true"><circle cx="14" cy="6" r="5" fill="none" stroke=${c} stroke-width="1" /></svg>`;
   if (k === 'base') return html`<svg width="28" height="12" aria-hidden="true"><circle cx="14" cy="6" r="4.5" fill="#0d1117" stroke=${c} stroke-width="2" /></svg>`;
   if (k === 'handle') return html`<svg width="28" height="12" aria-hidden="true"><circle cx="14" cy="6" r="4.5" fill=${c} stroke="#7fb3ff" stroke-width="2" /></svg>`;
-  if (k === 'draft') return line(1.6, '4.8 3.2');
+  if (k === 'draft') return line(1, '3 2');
   if (k === 'rpoint') return html`<svg width="28" height="12" aria-hidden="true"><circle cx="14" cy="6" r="4.5" fill="#ffffff" stroke=${c} stroke-width="2" /></svg>`;
   if (k === 'rmid') return html`<svg width="28" height="12" aria-hidden="true"><circle cx="14" cy="6" r="3.5" fill="#0d1117" stroke=${c} stroke-width="1.5" /></svg>`;
   if (k === 'theatre') return html`<svg width="28" height="12" aria-hidden="true"><circle cx="14" cy="6" r="5" fill="rgba(76,154,255,0.25)" stroke=${c} stroke-width="2" /></svg>`;
