@@ -9,8 +9,10 @@ pub mod geo;
 pub mod images;
 pub mod launch;
 pub mod loadouts;
+pub mod mapsearch;
 pub mod names;
 pub mod paths;
+pub mod places;
 
 /// Equipment base rebuilt from open sources (storm-dbs, lot P10), compiled and built into the
 /// executables since the switch of lot P10.8: the default when no other base is given.

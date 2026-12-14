@@ -1251,7 +1251,7 @@ async function startSim(map) {
   }, true);
   window.addEventListener('keydown', (e) => {
     // F: from a selected vehicle, select its whole formation.
-    if ((e.key === 'f' || e.key === 'F') && SIM.selected != null && SIM.memberOf.has(SIM.selected) && e.target.tagName !== 'INPUT') selectFormation(map, SIM.memberOf.get(SIM.selected));
+    if ((e.key === 'f' || e.key === 'F') && !e.ctrlKey && !e.metaKey && SIM.selected != null && SIM.memberOf.has(SIM.selected) && e.target.tagName !== 'INPUT') selectFormation(map, SIM.memberOf.get(SIM.selected));
   });
   map.on('mouseenter', 'formations', () => { map.getCanvas().style.cursor = 'pointer'; });
   map.on('mouseleave', 'formations', () => { map.getCanvas().style.cursor = ''; });
@@ -3239,6 +3239,7 @@ function kbdAction(id) {
     case 'act:zoom_out': map.zoomOut({ duration: 200 }); return true;
     case 'act:ruler': toggleRuler(map); return true;
     case 'act:sight': toggleSight(map); return true;
+    case 'act:search': MAPSEARCH.focus(); return true;
     default: return false;
   }
 }
@@ -4499,6 +4500,24 @@ function startGroups(map) {
   });
 }
 
+// ---- Map search box (P, 14/12/2026; mapsearch.js): places of the installed packs, the units and
+// bases the player sees, coordinates. A unit found is selected; Ctrl+F (act:search) focuses the box.
+function searchItems() {
+  const god = !!(SIM.frame && SIM.frame.god);
+  const units = (SIM.frame ? SIM.frame.units : []).filter((u) => u.alive).map((u) => [u, SIM.meta.get(u.id)])
+    .filter(([, m]) => m && (god || m.side === 0))
+    .map(([u, m]) => ({ kind: 'unit', name: m.name, platform: m.platform_key || '', detail: m.platform || '', lat: u.lat, lon: u.lon, key: u.id }));
+  const bases = BASES.list.filter((b) => b.ship == null).map((b) => ({ kind: 'base', name: b.name, lat: b.lat, lon: b.lon, key: b.index }));
+  return [...units, ...bases];
+}
+function startMapSearch(map) {
+  MAPSEARCH.mount(map, {
+    items: searchItems,
+    lang: () => I18N.lang,
+    pick: (h) => { if (h.kind === 'unit' && h.key != null) select(map, h.key); },
+  });
+}
+
 function centreOn(map, ids) {
   const pos = (SIM.frame ? SIM.frame.units : []).filter((u) => u.alive && ids.includes(u.id));
   if (!pos.length) return;
@@ -4611,6 +4630,7 @@ async function start() {
     maxZoom: 16, maxPitch: 75, maxBounds: [[-12, 34], [50, 72]], attributionControl: false });
   map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'top-right');
   map.addControl(new maplibregl.ScaleControl({ unit: 'metric', maxWidth: 140 }), 'bottom-right');
+  startMapSearch(map);
   map.on('styleimagemissing', (e) => {
     const icon = sprite && sprite.index[e.id];
     if (!icon || map.hasImage(e.id)) return;

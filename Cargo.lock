@@ -3911,6 +3911,7 @@ name = "storm-app-common"
 version = "0.0.192"
 dependencies = [
  "http",
+ "miniz_oxide 0.8.9",
  "serde",
  "serde_json",
  "storm-core",

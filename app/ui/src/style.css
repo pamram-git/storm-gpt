@@ -482,3 +482,21 @@ body[data-theme=jour] #packs{background:rgba(200,203,207,.55)}
 #orbitask button{background:var(--raised);color:var(--t1);border:1px solid var(--edge);border-radius:2px;padding:5px 14px;cursor:pointer;font:inherit}
 #orbitask button.primary{border-color:var(--t2);color:var(--t0)}
 #orbitask button[hidden]{display:none}
+/* Map search box (P, 14/12/2026; mapsearch.js, shared with STORM Editor): top right of the map,
+   left of the zoom buttons; the marker of the place found, with its name. */
+.msearch{position:absolute;top:10px;right:52px;z-index:4;width:300px;font:13px 'Plex Condensed','Arial Narrow',system-ui,sans-serif}
+.msearch input{width:100%;box-sizing:border-box;height:30px;padding:0 10px;background:var(--glass);color:var(--t1);border:1px solid var(--line2);border-radius:2px;font:inherit;outline:none}
+.msearch input:focus{border-color:var(--act)}
+.msearch input::placeholder{color:var(--t4)}
+.msearch .ms-list{margin-top:2px;max-height:340px;overflow-y:auto;background:var(--panel);border:1px solid var(--line2);box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.msearch .ms-row{display:grid;grid-template-columns:1fr auto;column-gap:8px;padding:5px 10px;cursor:pointer;border-bottom:1px solid var(--line)}
+.msearch .ms-row.on,.msearch .ms-row:hover{background:var(--raised)}
+.msearch .ms-name{color:var(--t0);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.msearch .ms-kind{color:var(--t3);font-size:11px;text-transform:uppercase;letter-spacing:.04em;align-self:center}
+.msearch .ms-row small{grid-column:1 / span 2;color:var(--t3);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.msearch .ms-none,.msearch .ms-note{padding:6px 10px;color:var(--t3);font-size:12px}
+.msearch .ms-note{border-top:1px solid var(--line);font-style:italic}
+.ms-pin{position:relative;width:0;height:0;pointer-events:none}
+.ms-pin i{position:absolute;left:-11px;top:-11px;width:18px;height:18px;border:2px solid #ffd257;border-radius:50%;box-shadow:0 0 0 2px rgba(0,0,0,.55),0 0 12px rgba(255,210,87,.6);animation:ms-pulse 1.6s ease-out infinite}
+.ms-pin span{position:absolute;left:14px;top:-10px;white-space:nowrap;padding:1px 6px;background:rgba(0,0,0,.72);color:#ffe9a8;font:600 12px 'Plex Condensed','Arial Narrow',sans-serif;border:1px solid rgba(255,210,87,.6)}
+@keyframes ms-pulse{0%{transform:scale(.7);opacity:1}100%{transform:scale(1.5);opacity:.35}}

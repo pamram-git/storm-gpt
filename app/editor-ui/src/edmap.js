@@ -132,6 +132,18 @@ function edMapFit(d) {
   EDMAP.map.fitBounds([[Math.min(...lons), Math.min(...lats)], [Math.max(...lons), Math.max(...lats)]], { padding: 120, maxZoom: 8, duration: 600 });
 }
 
+/** What the search box finds in the scenario being edited. */
+function xeSearchItems() {
+  const d = EDMAP.last && EDMAP.last.d;
+  if (!d) return [];
+  const at = (x) => x && x.lat != null && x.lon != null;
+  return [
+    ...(d.unit || []).map((u, i) => [u, i]).filter(([u]) => at(u)).map(([u, i]) => ({ kind: 'unit', name: u.name, platform: u.platform || '', detail: u.side || '', lat: u.lat, lon: u.lon, key: { kind: 'unit', i } })),
+    ...(d.formation || []).map((f, i) => [f, i]).filter(([f]) => at(f)).map(([f, i]) => ({ kind: 'formation', name: f.name, lat: f.lat, lon: f.lon, key: { kind: 'formation', i } })),
+    ...(d.base || []).map((b, i) => [b, i]).filter(([b]) => at(b)).map(([b, i]) => ({ kind: 'base', name: b.name, lat: b.lat, lon: b.lon, key: { kind: 'base', i } })),
+  ];
+}
+
 /** Starts the map in `el`. `cb`: select(kind, i), move(i, lat, lon, kind), drop(event, lngLat),
  *  place(lngLat) (a click while a catalogue item is armed), view(). */
 async function edMapStart(el, cb) {
@@ -147,6 +159,8 @@ async function edMapStart(el, cb) {
     maxZoom: 16, maxBounds: [[-30, 25], [60, 75]], attributionControl: false, dragRotate: false });
   map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
   map.addControl(new maplibregl.ScaleControl({ unit: 'metric', maxWidth: 140 }), 'bottom-right');
+  // Search box (mapsearch.js, shared with STORM): places, the scenario's units, formations and bases, coordinates.
+  MAPSEARCH.mount(map, { items: xeSearchItems, lang: () => 'en', pick: (h) => { if (h.key && h.key.kind) EDMAP.cb.select(h.key.kind, h.key.i); } });
   map.on('styleimagemissing', (e) => {
     const icon = sprite && sprite.index[e.id];
     if (!icon || map.hasImage(e.id)) return;

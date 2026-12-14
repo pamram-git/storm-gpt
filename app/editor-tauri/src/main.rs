@@ -75,6 +75,20 @@ fn ui_dict() -> Dict { Dict { lang: "en", dict: i18n::dict(Lang::En) } }
 #[tauri::command]
 fn ui_log(level: String, window: String, text: String) { if level != "info" { eprintln!("[{level}] {window}: {text}"); } }
 
+/// The map search box (P, 14/12/2026): places of the installed map packs, units and bases of the
+/// scenario (sent by the page), coordinates. Names in English.
+#[tauri::command(async)]
+fn map_search(st: St<'_>, query: String, items: Vec<storm_app_common::mapsearch::Item>) -> storm_app_common::mapsearch::Answer {
+    let base = st.get().ok().map(|(b, _)| b.clone());
+    storm_app_common::mapsearch::answer(&storm_app_common::geo::root(), &query, items, "en", base.as_deref())
+}
+
+/// The nearest town or airfield within `max_km` (a new air base is named after it).
+#[tauri::command(async)]
+fn map_nearest(lat: f64, lon: f64, max_km: f64) -> Option<String> {
+    storm_app_common::mapsearch::nearest(&storm_app_common::geo::root(), lat, lon, max_km)
+}
+
 #[tauri::command]
 fn geo_info() -> storm_app_common::geo::GeoInfo { storm_app_common::geo::info(&storm_app_common::geo::root()) }
 
@@ -262,7 +276,7 @@ fn main() {
         .register_asynchronous_uri_scheme_protocol("stormimg", move |_ctx, request, responder| {
             std::thread::spawn(move || responder.respond(storm_app_common::images::serve(&storm_app_common::images::root(), &request)));
         })
-        .invoke_handler(tauri::generate_handler![editor_status, ui_dict, ui_log, geo_info, platform_image, open_source,
+        .invoke_handler(tauri::generate_handler![editor_status, ui_dict, ui_log, geo_info, map_search, map_nearest, platform_image, open_source,
             editor_new, editor_builtins, editor_open_builtin, editor_open_path, editor_open_file, editor_save_path, editor_save_as,
             editor_search, editor_nations, editor_hulls, editor_stores, editor_loadouts, editor_platform_nations, editor_platform_info,
             editor_unit_nations, editor_formation_tree, editor_check, editor_ranges, editor_section_toml, editor_section_parse,

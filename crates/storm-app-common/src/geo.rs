@@ -29,6 +29,11 @@ pub struct Theatre {
     landcover: Option<String>,
 }
 
+impl Theatre {
+    /// The theatre's vector extract, relative to the data folder (map place search).
+    pub fn vector_path(&self) -> Option<String> { self.vector.clone() }
+}
+
 #[derive(serde::Serialize)]
 pub struct GeoInfo {
     root: String,
@@ -83,14 +88,7 @@ pub fn info(root: &Path) -> GeoInfo {
     let root = root.to_path_buf();
     let theatres = theatres(&root);
     let first = theatres.first().cloned();
-    let overview = std::fs::read_dir(root.join("sources").join("vector")).ok().and_then(|it| {
-        let mut names: Vec<String> = it
-            .filter_map(|e| e.ok()?.file_name().into_string().ok())
-            .filter(|n| n.starts_with("europe-z") && n.ends_with(".pmtiles"))
-            .collect();
-        names.sort();
-        names.pop().map(|n| format!("sources/vector/{n}"))
-    });
+    let overview = overview(&root);
     let theme = std::env::var("STORM_THEME").ok();
     let symbology = std::env::var("STORM_SYMBOLOGY").ok();
     let (elevation, vector, vector_bounds, landcover) = match first {
@@ -100,6 +98,18 @@ pub fn info(root: &Path) -> GeoInfo {
     // `--packs`: started by the installer only to choose the geographic packs (lot P13.3).
     let packs_mode = std::env::args().any(|a| a == "--packs");
     GeoInfo { root: root.display().to_string(), elevation, vector, vector_bounds, overview, landcover, theatres, theme, symbology, packs_mode }
+}
+
+/// The coarse map of Europe (`sources/vector/europe-z*-<date>.pmtiles`, the latest), if any.
+pub fn overview(root: &Path) -> Option<String> {
+    std::fs::read_dir(root.join("sources").join("vector")).ok().and_then(|it| {
+        let mut names: Vec<String> = it
+            .filter_map(|e| e.ok()?.file_name().into_string().ok())
+            .filter(|n| n.starts_with("europe-z") && n.ends_with(".pmtiles"))
+            .collect();
+        names.sort();
+        names.pop().map(|n| format!("sources/vector/{n}"))
+    })
 }
 
 /// Bounds stored in a PMTiles v3 header: four little-endian i32 at byte 102, in 1e-7 degrees.

@@ -47,6 +47,12 @@ Un **clic droit sur un point vide** de la carte ouvre une bulle d'information su
 
 Un clic droit sur une unité ou sur un contact ouvre, lui, le menu des ordres (chapitre 6). Ce que ces valeurs changent pour le sonar ou pour la progression au sol est expliqué dans le volume 2.
 
+### 5.1.5 Rechercher un lieu, une unité ou des coordonnées
+
+La case **Rechercher** en haut à droite de la carte (**Ctrl+F**, ou **Affichage › Rechercher sur la carte**) trouve trois sortes de choses. Un **lieu** des cartes installées : ville, village, région, pays, aérodrome, base navale ou port, avec ses noms d'OpenStreetMap (nom local, et nom français ou anglais quand il existe). Une **unité** ou une **base** du scénario que vous voyez, par son nom ou son numéro de coque (« F219 »). Des **coordonnées** : « 54.04 19.03 », « 54,04 19,03 », « 54.04N 19.03E », « 54°02'N 19°02'E », « 54 02 30 N 019 02 30 E » ; S et W (ou O) donnent le sud et l'ouest, un signe moins aussi. Les majuscules et les accents ne comptent pas (« gdansk » trouve Gdańsk), et une faute de frappe est pardonnée à partir de quatre lettres (« Malbrok » trouve Malbork). La liste propose jusqu'à huit résultats, les plus proches de ce que vous avez tapé d'abord, puis les unités et bases du scénario, puis les lieux les plus peuplés ; chaque ligne indique la nature du résultat et son pays. Les **flèches** choisissent, **Entrée** ou un clic y va : la carte s'y centre et un repère jaune avec le nom marque le point (une unité trouvée est aussi sélectionnée). **Échap** efface le repère, qui disparaît aussi à la recherche suivante.
+
+Les noms de lieux viennent uniquement des packs de cartes installés (Options › Données géographiques), sans connexion : la première recherche après l'installation d'un pack prépare leur index (quelques secondes à une minute selon le pack, la case l'indique), qui est ensuite gardé dans le dossier des données géographiques. Hors des zones couvertes par un pack détaillé, seuls les lieux de la carte d'ensemble de l'Europe (villes principales) sont trouvés ; sans aucun pack, la case ne cherche que les unités, les bases et les coordonnées.
+
 ## 5.2 Thèmes de carte et d'interface
 
 STORM distingue deux réglages d'apparence :

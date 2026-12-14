@@ -16,6 +16,8 @@ serde_json = "1"
 # Request and response types of the custom protocols (the same crate tauri::http re-exports),
 # so that the serving code is shared without depending on Tauri.
 http = "1"
+# Map place search: gzip of the PMTiles archives (already used by storm-scenario).
+miniz_oxide.workspace = true
 
 [lints]
 workspace = true

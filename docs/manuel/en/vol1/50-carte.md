@@ -47,6 +47,12 @@ A **right click on an empty point** of the map opens an information bubble about
 
 A right click on a unit or a contact, on the other hand, opens the orders menu (chapter 6). What these values change for sonar or for movement on the ground is explained in volume 2.
 
+### 5.1.5 Searching for a place, a unit or coordinates
+
+The **Search** box at the top right of the map (**Ctrl+F**, or **View › Search the map**) finds three kinds of things. A **place** of the installed maps: town, village, region, country, airfield, naval base or harbour, with its OpenStreetMap names (local name, and English or French name when there is one). A **unit** or a **base** of the scenario that you can see, by its name or its pennant number (“F219”). **Coordinates**: “54.04 19.03”, “54.04N 19.03E”, “54°02'N 19°02'E”, “54 02 30 N 019 02 30 E”; S and W give south and west, and so does a minus sign. Capitals and accents do not matter (“gdansk” finds Gdańsk), and a typing error is forgiven from four letters on (“Malbrok” finds Malbork). The list offers up to eight results, those closest to what you typed first, then the scenario's units and bases, then the most populated places; each row gives the kind of result and its country. The **arrows** choose, **Enter** or a click goes there: the map centres on it and a yellow marker with the name marks the spot (a unit found is also selected). **Escape** clears the marker, which also goes at the next search.
+
+Place names come only from the installed map packs (Options › Geographic data), without any connection: the first search after a pack is installed prepares their index (a few seconds to a minute depending on the pack; the box says so), which is then kept in the geographic data folder. Outside the areas covered by a detailed pack, only the places of the overview map of Europe (main towns) are found; with no pack at all, the box searches only units, bases and coordinates.
+
 ## 5.2 Map and interface themes
 
 STORM distinguishes two appearance settings:

@@ -109,6 +109,7 @@ In the Wargame set, four keys open the card of the selected unit directly on one
 | Save | Ctrl+S | Ctrl+S |
 | Load… | Ctrl+O | Ctrl+O |
 | Command palette | Ctrl+K | Ctrl+K |
+| Search the map (place, unit, coordinates) | Ctrl+F | Ctrl+F |
 | Quit | Alt+F4 | Alt+F4 |
 
 ## A.8 Keys in a particular situation

@@ -12,7 +12,7 @@ rmSync('dist', { recursive: true, force: true });
 mkdirSync('dist/lib', { recursive: true });
 cpSync('src', 'dist', { recursive: true });
 // Modules of STORM's interface reused as they are (lots ED1 to ED4 kept them apart for this).
-export const SHARED = ['i18n.js', 'photos.js', 'components.js', 'themes.js', 'edcat.js', 'edoob.js', 'edcheck.js', 'edwizard.js', 'land.json', 'style.css', 'panel.css'];
+export const SHARED = ['i18n.js', 'photos.js', 'components.js', 'themes.js', 'edcat.js', 'edoob.js', 'edcheck.js', 'edwizard.js', 'mapsearch.js', 'land.json', 'style.css', 'panel.css'];
 for (const f of SHARED) cpSync(`${UI}/src/${f}`, `dist/${f}`);
 // Tauri API: the same bridge as STORM (lot D1), bundled into one classic script.
 buildSync({ entryPoints: [`${UI}/tauri-bridge.mjs`], bundle: true, format: 'iife', outfile: 'dist/lib/tauri.js', legalComments: 'inline', logLevel: 'warning' });

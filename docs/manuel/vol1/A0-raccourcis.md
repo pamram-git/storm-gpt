@@ -109,6 +109,7 @@ Dans le jeu Wargame, quatre touches ouvrent la fiche de l'unité sélectionnée 
 | Sauvegarder | Ctrl+S | Ctrl+S |
 | Charger… | Ctrl+O | Ctrl+O |
 | Palette de commandes | Ctrl+K | Ctrl+K |
+| Rechercher sur la carte (lieu, unité, coordonnées) | Ctrl+F | Ctrl+F |
 | Quitter | Alt+F4 | Alt+F4 |
 
 ## A.8 Touches dans une situation particulière
