@@ -244,6 +244,7 @@ th{font:600 .8rem var(--f-body);letter-spacing:.05em;text-transform:uppercase;co
 .fiche{background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--accent);margin:18px 0 22px;padding:0 0 6px}
 .fiche-h{font:600 1.02rem var(--f-body);padding:10px 16px;background:var(--accent-soft);border-bottom:1px solid var(--line);color:var(--ink)}
 .fiche-h::before{content:"FICHE";font:400 .66rem var(--f-display);letter-spacing:.16em;color:var(--accent);margin-right:12px;vertical-align:2px}
+html[lang=en] .fiche-h::before{content:"CARD"}
 .fiche>*:not(.fiche-h){margin-left:16px;margin-right:16px}
 .fiche p.row{display:grid;grid-template-columns:150px 1fr;gap:14px;margin:0 16px;padding:8px 0;border-bottom:1px dashed var(--line)}
 .fiche p.row:last-of-type{border-bottom:0}
@@ -255,7 +256,7 @@ th{font:600 .8rem var(--f-body);letter-spacing:.05em;text-transform:uppercase;co
 .call.attention .call-h{color:var(--warn)}
 footer{margin-top:60px;padding-top:14px;border-top:1px solid var(--line);font-size:.8rem;color:var(--muted)}
 @media (max-width:980px){.layout{grid-template-columns:1fr}nav.toc{position:static;max-height:none;border:0}.banner .t{width:70%}}
-@media print{[data-theme]{--bg:#fff;--surface:#fff;--raise:#f6f6f6;--ink:#111;--muted:#555;--line:#ccc}nav.toc,.meta button{display:none}.layout{display:block}.fiche,.call,table{break-inside:avoid}h2{break-before:page}}
+@media print{[data-theme]{--bg:#fff;--surface:#fff;--raise:#f6f6f6;--ink:#111;--muted:#555;--line:#ccc;--accent:#3d6687;--accent-soft:#e6eef4;--amber:#8f6a1c;--amber-soft:#f6efdc;--ok:#4e7340;--ok-soft:#e8f0e3;--warn:#9c4a2a;--warn-soft:#f7e6de}nav.toc,.meta button{display:none}.layout{display:block}.fiche,.call,table{break-inside:avoid}h2{break-before:page}}
 </style></head>
 <body><div class="wrap">
 <header>
