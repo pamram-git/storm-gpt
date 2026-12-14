@@ -23,6 +23,7 @@ tauri-plugin-updater = { version = "2", optional = true }
 storm-core.workspace = true
 storm-data.workspace = true
 storm-scenario.workspace = true
+storm-app-common.workspace = true
 storm-ai.workspace = true
 storm-geo.workspace = true
 toml.workspace = true

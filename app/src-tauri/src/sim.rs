@@ -97,27 +97,10 @@ enum Ctl {
     Mutate(Box<dyn FnOnce(&mut Engine) + Send>),
 }
 
-/// Demonstration scenario built into the executable: the battalion engagement of lot P6; the
-/// naval raid of lot P5 (jalon J3) and the dusk scenario of lot P3 stay available with
-/// `STORM_SCENARIO=raid` and `STORM_SCENARIO=crepuscule`.
-const DEMO: &str = include_str!("../../../data/scenarios/suwalki-bataillon.toml");
-const RAID: &str = include_str!("../../../data/scenarios/raid-baltique.toml");
-const DUSK: &str = include_str!("../../../data/scenarios/crepuscule-baltique.toml");
-const NETS: &str = include_str!("../../../data/scenarios/reseaux-baltique.toml");
-const AI: &str = include_str!("../../../data/scenarios/ia-kaliningrad.toml");
-const STRIKE: &str = include_str!("../../../data/scenarios/frappe-mixte.toml");
-const ANTISHIP: &str = include_str!("../../../data/scenarios/frappe-antinavire.toml");
-const CARRIER: &str = include_str!("../../../data/scenarios/groupe-aeronaval.toml");
-const AI_VS_AI: &str = include_str!("../../../data/scenarios/test-ia-contre-ia.toml");
-/// Large all-domain AI-versus-AI test, about 1,000 units per side (requested by P on 27/11/2026).
-const BALTIC_STORM: &str = include_str!("../../../data/scenarios/tempete-baltique.toml");
-/// End-of-lot scenarios of P11 (space) and P12 (geopolitics and cyber).
-const SPACE_BALTIC: &str = include_str!("../../../data/scenarios/espace-baltique.toml");
-const CRISIS_BALTIC: &str = include_str!("../../../data/scenarios/crise-baltique.toml");
-const RAID_SEVASTOPOL: &str = include_str!("../../../data/scenarios/raid-sebastopol.toml");
-/// Equipment base rebuilt from open sources (storm-dbs, lot P10), compiled and built into the
-/// executable since the switch of lot P10.8: the default when no other base is given.
-pub const BASE_OSINT: &[u8] = include_bytes!("../../../data/base/storm-base-osint.bin");
+/// Scenarios built into the application (lot P9.8) and equipment base built into the executable
+/// (lot P10.8): shared with STORM Editor (lot P18.1). The default scenario is the battalion
+/// engagement of lot P6; the others stay available with `STORM_SCENARIO=<id>`.
+pub(crate) use storm_app_common::{BASE_OSINT, BUILTIN};
 
 #[derive(Clone, serde::Serialize)]
 pub struct UnitMeta {
@@ -230,8 +213,6 @@ fn metas(base: &Base, engine: &Engine, names: &BTreeMap<u32, String>) -> Vec<Uni
     }).collect()
 }
 
-/// Scenarios built into the application (lot P9.8): id, TOML text. The first is the default.
-pub(crate) const BUILTIN: [(&str, &str); 13] = [("suwalki", DEMO), ("ia", AI), ("raid", RAID), ("crepuscule", DUSK), ("reseaux", NETS), ("frappe-mixte", STRIKE), ("frappe-antinavire", ANTISHIP), ("groupe-aeronaval", CARRIER), ("test-ia-contre-ia", AI_VS_AI), ("tempete-baltique", BALTIC_STORM), ("espace-baltique", SPACE_BALTIC), ("crise-baltique", CRISIS_BALTIC), ("raid-sebastopol", RAID_SEVASTOPOL)];
 
 /// English texts of the built-in scenarios (lot ML1.5), by id: `data/scenarios/i18n/<file>`.
 pub(crate) const BUILTIN_TEXTS: [(&str, &str); 13] = [
@@ -300,46 +281,16 @@ fn scenario(base: &Base) -> Result<Built, String> {
     build_scenario(base, &id, false, true, None)
 }
 
-/// Folder of the player's scenario files: `STORM_SCENARIOS`, else `Documents\STORM\scenarios`.
-pub(crate) fn scenarios_dir() -> PathBuf {
-    if let Some(p) = std::env::var_os("STORM_SCENARIOS") {
-        return PathBuf::from(p);
-    }
-    saves_dir().parent().map(|p| p.join("scenarios")).unwrap_or_else(|| PathBuf::from("scenarios"))
-}
-
-/// Save folder: `STORM_SAVES`, else `Documents\STORM\sauvegardes` in the user's profile.
-fn saves_dir() -> PathBuf {
-    if let Some(p) = std::env::var_os("STORM_SAVES") {
-        return PathBuf::from(p);
-    }
-    crate::paths::home().join("Documents").join("STORM").join("sauvegardes")
-}
+/// Folders of the player's scenarios and saves (`Documents\STORM\…`), shared with STORM Editor.
+pub(crate) use storm_app_common::paths::{saves_dir, scenarios_dir};
 
 /// Name of a road class (lot P6.2), or "off road".
 fn road_fr(c: Option<storm_core::roads::RoadClass>) -> String {
     c.map_or_else(|| t("road.none", &[]), |c| t(road_name(c), &[]))
 }
 
-/// Equipment base (lot P10.8): `STORM_BASE` (a base of format 12 or later), else a `storm-base-osint*.bin` next to the executable (the most
-/// recent name), else the rebuilt base built into the executable. `None` means the built-in one.
-fn base_path() -> Option<PathBuf> {
-    if let Some(p) = std::env::var_os("STORM_BASE") {
-        return Some(PathBuf::from(p));
-    }
-    // Next to the executable, or in Contents/Resources of a macOS bundle.
-    for dir in crate::paths::resource_dirs() {
-        let Ok(it) = std::fs::read_dir(&dir) else { continue };
-        let mut v: Vec<PathBuf> = it.filter_map(|e| e.ok().map(|e| e.path()))
-            .filter(|p| p.file_name().and_then(|n| n.to_str()).is_some_and(|n| n.starts_with("storm-base-osint") && n.ends_with(".bin")))
-            .collect();
-        v.sort();
-        if let Some(p) = v.pop() {
-            return Some(p);
-        }
-    }
-    None
-}
+/// Equipment base (lot P10.8): shared with STORM Editor (`storm_app_common::paths::base_file`).
+fn base_path() -> Option<PathBuf> { crate::paths::base_file() }
 
 // ---- Loading screen (26/11/2026): what the engine is loading, for the map window ---------------
 /// Step being loaded (dictionary key), its share of the whole (0–1), and the scenario's name.

@@ -19,25 +19,10 @@ type Table = BTreeMap<String, BTreeMap<String, String>>;
 static BASE_NAMES: RwLock<Option<Table>> = RwLock::new(None);
 static SCENARIO_TEXTS: RwLock<Option<Table>> = RwLock::new(None);
 
-/// Builds the table of base names: each object's reference name with its translations.
+/// Builds the table of base names: each object's reference name with its translations (shared
+/// with STORM Editor, `storm_app_common::names`).
 pub fn install_base(base: &Base) {
-    let mut by_key: BTreeMap<String, String> = BTreeMap::new();
-    for p in &base.platforms { by_key.insert(p.key.clone(), p.name.clone()); }
-    for s in &base.sensors { by_key.insert(s.key.clone(), s.name.clone()); }
-    for w in &base.weapons { by_key.insert(w.key.clone(), w.name.clone()); }
-    for c in &base.comms { by_key.insert(c.key.clone(), c.name.clone()); }
-    for f in &base.formations { by_key.insert(f.key.clone(), f.name.clone()); }
-    for s in &base.satellites { by_key.insert(s.key.clone(), s.name.clone()); }
-    for (k, ph) in &base.physics {
-        for l in &ph.loadouts { by_key.insert(format!("{k}#loadout:{}", l.key), l.name.clone()); }
-        for g in &ph.store_groups { by_key.insert(format!("{k}#group:{}", g.key), g.name.clone()); }
-    }
-    let mut t = Table::new();
-    for (key, langs) in &base.texts.names {
-        let Some(reference) = by_key.get(key) else { continue };
-        let e = t.entry(reference.clone()).or_default();
-        for (l, (name, _)) in langs { if !name.is_empty() { e.entry(l.clone()).or_insert_with(|| name.clone()); } }
-    }
+    let t = storm_app_common::names::base_table(base);
     if let Ok(mut g) = BASE_NAMES.write() { *g = Some(t); }
 }
 

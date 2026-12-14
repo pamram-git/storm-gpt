@@ -3893,6 +3893,7 @@ dependencies = [
  "serde",
  "serde_json",
  "storm-ai",
+ "storm-app-common",
  "storm-core",
  "storm-data",
  "storm-geo",
@@ -3903,6 +3904,19 @@ dependencies = [
  "tauri-plugin-window-state",
  "toml 0.9.12+spec-1.1.0",
  "zip",
+]
+
+[[package]]
+name = "storm-app-common"
+version = "0.0.192"
+dependencies = [
+ "http",
+ "serde",
+ "serde_json",
+ "storm-core",
+ "storm-data",
+ "storm-scenario",
+ "toml 0.9.12+spec-1.1.0",
 ]
 
 [[package]]

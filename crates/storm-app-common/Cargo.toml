@@ -1,0 +1,21 @@
+[package]
+name = "storm-app-common"
+description = "STORM : code shared by the application and STORM Editor (editor logic, folders, geographic data, pictures; lot P18.1)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+storm-core.workspace = true
+storm-data.workspace = true
+storm-scenario.workspace = true
+toml.workspace = true
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+# Request and response types of the custom protocols (the same crate tauri::http re-exports),
+# so that the serving code is shared without depending on Tauri.
+http = "1"
+
+[lints]
+workspace = true
