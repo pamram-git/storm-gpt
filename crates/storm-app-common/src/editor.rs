@@ -121,6 +121,13 @@ pub fn formation_lines(base: &storm_data::Base, words: &dyn Words, key: &str, de
     out
 }
 
+/// Domain of a platform as the editors' catalogue filters and shows it: the engine's domain, except
+/// for the fixed installations (`dbs:facility:*`), compiled as ground units but listed apart as
+/// "Facility" (filter « Installations » of both editors).
+pub fn domain_name(p: &storm_data::Platform) -> String {
+    if p.key.starts_with("dbs:facility:") { "Facility".into() } else { format!("{:?}", p.domain) }
+}
+
 /// Platforms (by name or class), formations (by name or nation) or weapons (by name or kind, lot
 /// P10.98) of the base, 60 at most (`limit`, up to 400, for the catalogue of lot ED1); platforms
 /// of a `nation` only when one is given.
@@ -147,7 +154,7 @@ pub fn search(base: &Base, words: &dyn Words, what: &str, query: &str, domain: O
         }
     } else {
         for p in &base.platforms {
-            let dom = format!("{:?}", p.domain);
+            let dom = domain_name(p);
             if domain.is_some_and(|d| d != dom) { continue; }
             if nation.is_some_and(|n| !p.nations.iter().any(|x| x == n)) { continue; }
             let hulls = base.texts.hulls.get(&p.key).map(Vec::as_slice).unwrap_or_default();
@@ -340,7 +347,7 @@ pub struct PlatformInfo { pub key: String, pub name: String, pub domain: String,
 
 pub fn platform_info(base: &Base, platform: &str) -> Result<PlatformInfo, String> {
     let p = base.platforms.iter().find(|p| p.key == platform).ok_or_else(|| format!("{platform}: not in the base"))?;
-    Ok(PlatformInfo { key: p.key.clone(), name: p.name.clone(), domain: format!("{:?}", p.domain), nations: p.nations.clone(),
+    Ok(PlatformInfo { key: p.key.clone(), name: p.name.clone(), domain: domain_name(p), nations: p.nations.clone(),
         max_speed_ms: p.max_speed.as_ref().map(|x| x.value),
         payload_max_kg: base.physics.get(&p.key).and_then(|ph| ph.payload_max.as_ref()).map(|x| x.value) })
 }
@@ -912,6 +919,19 @@ mod trial_tests {
 #[cfg(test)]
 mod p18_tests {
     fn base() -> storm_data::Base { storm_data::Base::from_bytes(crate::BASE_OSINT).expect("built-in base") }
+
+    /// Fixed installations (compiled as ground units) are found by the catalogue's « Facility »
+    /// filter, and only there.
+    #[test]
+    fn facilities_listed_under_their_own_domain() {
+        let b = base();
+        let f = super::search(&b, &crate::Plain, "platform", "", Some("Facility"), None, Some(400));
+        assert!(!f.is_empty(), "no facility found");
+        assert!(f.iter().all(|x| x.key.starts_with("dbs:facility:") && x.domain == "Facility"));
+        let g = super::search(&b, &crate::Plain, "platform", "", Some("Ground"), None, Some(400));
+        assert!(!g.is_empty() && g.iter().all(|x| !x.key.starts_with("dbs:facility:")));
+        assert_eq!(super::platform_info(&b, &f[0].key).map(|i| i.domain).ok(), Some("Facility".to_string()));
+    }
 
     /// Lot P18.1: a scenario saved anywhere reads back unchanged, its editor data beside it.
     #[test]
