@@ -268,11 +268,26 @@ fn build_scenario(base: &Base, id: &str, space: bool, geopolitics: bool, seed: O
         None => std::fs::read_to_string(id).map_err(|e| format!("{id}: {e}"))?,
     };
     // Lot V0d (F-172): a seed given at the launch replaces the scenario's (none: the scenario's).
-    let l = storm_scenario::file::load_seeded(&text, base, storm_scenario::file::LoadOptions { space, geopolitics }, seed)?;
+    let mut l = storm_scenario::file::load_seeded(&text, base, storm_scenario::file::LoadOptions { space, geopolitics }, seed)?;
     // Point 25.6: what the load corrected rather than refused goes to the diagnostics log.
     for w in &l.warnings { crate::diag::log("warn", &format!("scenario {id}: {w}")); }
+    add_loadout_templates(&mut l, base);
     crate::names::install_scenario(scenario_texts(id));
     Ok(Built { engine: l.engine, title: l.name, names: l.names, id: id.into(), text, warnings: l.warnings, nations: l.unit_nations })
+}
+
+/// Lot P18.2b: the loadout templates of the shared file (`Documents\STORM\gabarits-emports.toml`)
+/// join the catalogs of the aircraft, for the player to order at a rearming; those that do not fit
+/// (stores, payload) are left out and written to the diagnostics log.
+fn add_loadout_templates(l: &mut storm_scenario::file::Loaded, base: &Base) {
+    let p = storm_app_common::loadouts::path();
+    let list = match storm_app_common::loadouts::read_at(&p) {
+        Ok(v) => v,
+        Err(e) => { crate::diag::log("warn", &format!("loadout templates: {e}")); return; }
+    };
+    if list.is_empty() { return; }
+    let specs: Vec<(String, String, Vec<storm_scenario::file::StoreSpec>)> = list.into_iter().map(|t| (t.name, t.platform, t.stores)).collect();
+    for n in storm_scenario::arms::add_loadout_templates(l, base, &specs) { crate::diag::log("warn", &format!("loadout {n}")); }
 }
 
 /// Lot P18.6: the scenario file given at launch (`storm-app --scenario <file>`, how STORM Editor's
@@ -1137,6 +1152,10 @@ pub struct Briefing {
     summary: Option<storm_scenario::file::Summary>,
     /// Own forces now by domain: air, sea (surface), subsurface, land.
     own: [u32; 4],
+    /// Registry 37.2: the briefings to show, by side, in the language of the interface (else the
+    /// other): the player's side's; also the red side's when the blue side is commanded by the AI
+    /// (the player watches).
+    orders: Vec<(u8, String)>,
 }
 
 /// Briefing of the running scenario (lot P9.8, S-03).
@@ -1153,7 +1172,13 @@ pub fn sim_briefing(sim: tauri::State<'_, Sim>) -> Result<Briefing, String> {
         }
         n
     })?;
-    Ok(Briefing { id, summary, own })
+    let lang = crate::ui::lang().code();
+    let orders = summary.as_ref().map(|s| {
+        let watching = s.ai.iter().any(|a| a.0 == PLAYER_SIDE);
+        [PLAYER_SIDE, 1 - PLAYER_SIDE].into_iter().filter(|&sd| sd == PLAYER_SIDE || watching)
+            .filter_map(|sd| s.briefing.of(sd, lang).map(|t| (sd, t.to_string()))).collect()
+    }).unwrap_or_default();
+    Ok(Briefing { id, summary, own, orders })
 }
 
 #[derive(serde::Serialize)]
@@ -1762,7 +1787,21 @@ pub struct UnitCard {
     /// Point 26.12: air logistics of an aircraft (refuelling, relief, reserve), and for a tanker
     /// the fuel it can still give (kg).
     airlog: Option<UnitAirLogView>,
+    /// Lot P18.2b: loadout at rearming of one of the player's aircraft whose platform has a
+    /// catalog (published configurations, loadout templates).
+    rearm: Option<RearmView>,
 }
+
+/// Lot P18.2b: the configurations an aircraft may be ordered to take at its rearming, the one
+/// ordered (None: automatic choice), and what became of the order at its last turnaround: `ok`
+/// and the reason in words (refused: why; taken), None while it waits for a landing.
+#[derive(serde::Serialize)]
+pub struct RearmView { choices: Vec<RearmChoice>, order: Option<u16>, ok: Option<bool>, outcome: Option<String>, grounded: bool }
+
+/// One configuration of the catalog: index, name, from a template, barred to the aircraft's
+/// nation, stores in words ("4 × MICA EM").
+#[derive(serde::Serialize)]
+pub struct RearmChoice { i: u16, name: String, template: bool, barred: bool, stores: String }
 
 /// Point 26.12: what the air logistics does with an aircraft. `state`: "aar_go" (flying to a
 /// tanker), "aar_contact" (refuelling), "relieved" (relieved on station, by `other`),
@@ -2289,8 +2328,43 @@ pub fn sim_unit(sim: tauri::State<'_, Sim>, id: u32) -> Result<Option<UnitCard>,
                         dipping: e.fits(u.id).iter().any(|f| matches!(u.motion, Motion::Air(_)) && e.sensor_model(f.model).is_some_and(|m| m.sonar.is_some_and(|s| s.depth > 0.0)))
                             .then(|| storm_core::engine::navalops::dipping(&u)),
                         laying: e.naval_ops().lays.get(&u.id).map(|l| l.left),
-                        airlog: matches!(u.motion, Motion::Air(_)).then(|| unit_airlog(e, u.id, &names)) })
+                        airlog: matches!(u.motion, Motion::Air(_)).then(|| unit_airlog(e, u.id, &names)),
+                        rearm: unit_rearm(e, &u, &names) })
     })
+}
+
+/// Lot P18.2b: the loadout at rearming of one of the player's aircraft, for its card.
+fn unit_rearm(e: &storm_core::engine::Engine, u: &storm_core::engine::Unit, names: &BTreeMap<u32, String>) -> Option<RearmView> {
+    use storm_core::engine::airlog::RearmResult as R;
+    if u.side != PLAYER_SIDE || !u.alive || !matches!(u.motion, Motion::Air(_)) { return None; }
+    let cat = e.loadout_catalog(u.platform);
+    if cat.is_empty() { return None; }
+    let barred = e.air_logistics().barred.get(&u.id).cloned().unwrap_or_default();
+    let wname = |w: u32| e.weapon_model(w).map(|m| crate::names::tx(&m.name)).unwrap_or_else(|| "?".into());
+    let choices = cat.iter().enumerate().map(|(i, d)| {
+        let mut n: Vec<(u32, u32)> = Vec::new();
+        for l in &d.launchers { match n.iter_mut().find(|x| x.0 == l.weapon) { Some(x) => x.1 += l.capacity, None => n.push((l.weapon, l.capacity)) } }
+        RearmChoice { i: i as u16, name: crate::names::tx(&d.name), template: d.is_template(), barred: barred.contains(&(i as u16)),
+            stores: n.iter().map(|(w, c)| format!("{c} × {}", wname(*w))).collect::<Vec<_>>().join(", ") }
+    }).collect();
+    let ul = e.unit_loadouts();
+    let order = ul.orders.get(&u.id).copied();
+    let o = ul.outcomes.get(&u.id).filter(|o| Some(o.loadout) == order);
+    let name = |i: u16| cat.get(usize::from(i)).map(|d| d.name.clone()).unwrap_or_default();
+    let (ok, outcome) = match o {
+        None => (None, None),
+        Some(o) => {
+            let text = match &o.result {
+                R::Fitted => format!("@air.rearm_fitted|{}|{}", u.id.0, name(o.loadout)),
+                R::NoStock => format!("@air.rearm_no_stock|{}|{}", u.id.0, name(o.loadout)),
+                R::DepotOut => format!("@air.rearm_depot|{}|{}", u.id.0, name(o.loadout)),
+                R::Barred => format!("@air.rearm_barred|{}|{}", u.id.0, name(o.loadout)),
+                R::Short(list) => format!("@air.rearm_short|{}|{}|{}", u.id.0, name(o.loadout), list.iter().map(|(w, n, h)| format!("{n} × {} ({h})", wname(*w))).collect::<Vec<_>>().join(", ")),
+            };
+            (Some(o.result == R::Fitted), auto_text(&text, names))
+        }
+    };
+    Some(RearmView { choices, order, ok, outcome, grounded: matches!(u.task, storm_core::engine::Task::Grounded { .. }) })
 }
 
 /// Point 26.12: air logistics state of an aircraft, for its card.
@@ -3375,6 +3449,17 @@ pub fn sim_mission_loadout(sim: tauri::State<'_, Sim>, seq: u32, id: u32, platfo
     sim.send(Ctl::Order(seq, Command::SetMissionLoadout { id, platform, loadout }))
 }
 
+/// Lot P18.2b: configuration taken by one of the player's aircraft at its rearmings: `loadout` its
+/// index in the platform's catalog (a published configuration or a loadout template), None back to
+/// the automatic choice.
+#[tauri::command(async)]
+pub fn sim_unit_loadout(sim: tauri::State<'_, Sim>, seq: u32, unit: u32, loadout: Option<u16>) -> Result<(), String> {
+    let ok = sim.inspect(move |e| e.unit(UnitId(unit)).is_some_and(|u| u.side == PLAYER_SIDE && u.alive && matches!(u.motion, Motion::Air(_))
+        && loadout.is_none_or(|i| usize::from(i) < e.loadout_catalog(u.platform).len())))?;
+    if !ok { return Err("no such aircraft or configuration".into()); }
+    sim.send(Ctl::Order(seq, Command::SetUnitLoadout { unit: UnitId(unit), loadout }))
+}
+
 /// Emission posture of the side, a mission or a formation (lot P9.5): `emcon` silent,
 /// navigation, radars or active; None or "inherit" removes a mission's or formation's posture.
 #[tauri::command(async)]
@@ -4204,14 +4289,17 @@ pub fn sim_flight_plan(sim: tauri::State<'_, Sim>, seq: u32, id: u32, op: String
 /// 1 on, 2 off), whether each is in force, whether the relief applies to its kind, and per
 /// platform of its aircraft the published configurations and the one imposed.
 #[derive(serde::Serialize)]
-pub struct MissionAirLogView { own: [u8; 4], on: [bool; 4], standing: bool, platforms: Vec<PlatformLoadouts> }
+pub struct MissionAirLogView { own: [u8; 4], on: [bool; 4], standing: bool, platforms: Vec<PlatformLoadouts>,
+    /// Registry 37.2: aircraft the scenario wants on station at a time (`on_station`), and the
+    /// number the engine keeps there (half of them with relief, all of them without).
+    planned: Option<u8>, on_station: u32 }
 #[derive(serde::Serialize)]
 pub struct PlatformLoadouts { platform: u32, name: String, loadouts: Vec<String>, imposed: Option<u16>,
     /// Point 26.15: per configuration, barred by nation (as at rearming) to none of the mission's
     /// aircraft of this platform (0), to some of them (1), or to all of them (2).
     barred: Vec<u8> }
 
-fn mission_airlog(e: &Engine, base: &Base, m: &storm_core::engine::missions::MissionRec) -> Option<MissionAirLogView> {
+fn mission_airlog(e: &Engine, base: &Base, m: &storm_core::engine::missions::MissionRec, planned: &BTreeMap<String, u8>) -> Option<MissionAirLogView> {
     use storm_core::engine::missions::MissionKind as K;
     let air = matches!(m.kind, K::AirPatrol { .. } | K::Sweep { .. } | K::Strike { .. } | K::Sead { .. } | K::Escort { .. } | K::Recon { .. } | K::Aew { .. } | K::Tanker { .. } | K::EwSupport { .. });
     if !air { return None; }
@@ -4232,7 +4320,10 @@ fn mission_airlog(e: &Engine, base: &Base, m: &storm_core::engine::missions::Mis
             loadouts: e.loadout_catalog(p).iter().map(|l| crate::names::tx(&l.name)).collect(), imposed: al.imposed.get(&(m.id, p)).copied(), barred,
         }
     }).collect();
-    Some(MissionAirLogView { own: al.codes(m.side, Some(m.id)), on: std::array::from_fn(|k| al.enabled(m.side, m.id, k)),
+    let standing_kind = storm_core::engine::flightplan::standing(&m.kind);
+    let relief = standing_kind && al.enabled(m.side, m.id, storm_core::engine::airlog::RELIEF);
+    let on_station = if relief { storm_core::engine::airlog::station_size(aircraft.len()) as u32 } else { aircraft.len() as u32 };
+    Some(MissionAirLogView { planned: planned.get(&m.name).copied(), on_station, own: al.codes(m.side, Some(m.id)), on: std::array::from_fn(|k| al.enabled(m.side, m.id, k)),
         standing: matches!(m.kind, K::AirPatrol { .. } | K::Aew { .. } | K::Tanker { .. } | K::EwSupport { .. }), platforms })
 }
 
@@ -4298,12 +4389,27 @@ pub struct StockRow { weapon: u32, name: String, count: u32 }
 #[derive(serde::Serialize)]
 pub struct LoiterZone { lat: f64, lon: f64, radius_km: f64, munition: u32, name: String }
 
+/// Registry 37.2: aircraft wanted on station by the player's missions of the scenario (`on_station`),
+/// by mission name; read from the scenario text once per scenario.
+fn planned_on_station(sim: &Sim) -> BTreeMap<String, u8> {
+    static CACHE: Mutex<Option<(u64, BTreeMap<String, u8>)>> = Mutex::new(None);
+    let Ok(cur) = sim.current.lock().map(|c| c.1.clone()) else { return BTreeMap::new() };
+    let key = { use std::hash::{Hash, Hasher}; let mut h = std::collections::hash_map::DefaultHasher::new(); cur.hash(&mut h); h.finish() };
+    if let Ok(c) = CACHE.lock() && let Some((k, m)) = c.as_ref() && *k == key { return m.clone(); }
+    let blue = ["blue", "bleu"];
+    let m: BTreeMap<String, u8> = storm_scenario::file::parse(&cur).map(|f| f.mission.iter().filter(|x| blue.contains(&x.side.as_str()))
+        .filter_map(|x| x.on_station.map(|n| (x.name.clone(), n))).collect()).unwrap_or_default();
+    if let Ok(mut c) = CACHE.lock() { *c = Some((key, m.clone())); }
+    m
+}
+
 /// The player's missions (newest first) and objectives with their status (lot P9.4).
 #[tauri::command(async)]
 pub fn sim_plans(sim: tauri::State<'_, Sim>) -> Result<PlansView, String> {
     use storm_core::engine::missions::{MissionKind as K, MissionState as S, ObjectiveKind as O};
     let names = sim.names();
     let base = sim.base.clone().ok_or("engine not running")?;
+    let planned = planned_on_station(&sim);
     sim.inspect(move |e| {
         let missions = e.missions().values().rev().filter(|m| m.side == PLAYER_SIDE).map(|m| {
             // Requirement F-30: a convoy is placed at its gathering point (no zone drawn).
@@ -4321,7 +4427,7 @@ pub fn sim_plans(sim: tauri::State<'_, Sim>) -> Result<PlansView, String> {
                 strike: is_strike(&m.kind), plan: strike_view(e, m, sched.as_ref()),
                 launcher_units: if is_strike(&m.kind) { m.legs.keys().filter(|u| e.is_strike_launcher(**u, strike_domains(&m.kind))).map(|u| u.0).collect() } else { Vec::new() },
                 launches: sched.as_ref().map(|s| launch_views(e, &names, s)).unwrap_or_default(),
-                airlog: mission_airlog(e, &base, m),
+                airlog: mission_airlog(e, &base, m, &planned),
                 offload_kg: matches!(m.kind, K::Tanker { .. }).then(|| m.legs.keys().filter_map(|u| e.tanker_offload(*u)).sum()),
                 fplan: if matches!(m.state, S::Active | S::Waiting) { flight_plan_view(e, m) } else { None },
                 escort_jam: matches!(m.kind, K::Escort { .. }).then(|| e.escort_jam(m.id)),

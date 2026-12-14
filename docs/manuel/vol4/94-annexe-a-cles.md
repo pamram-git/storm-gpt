@@ -33,6 +33,7 @@ Les clés sont rangées par ordre alphabétique ; une même clé qui existe dans
 | `[[objective]]` | tableau | 10.2 | | `[[weapon_doctrine]]`, `[[air_tactics]]` | tableau | 7.1, 7.2 |
 | `[[event]]`, `[[event.condition]]` | tableau | 9.5 | | `[event.trigger]`, `[event.message]`, `[event.roe]` | sous-table | 9.5 |
 | `[[roe_zone]]` | tableau | 7.7 | | | | |
+| `[briefing]`, `[briefing.blue]`, `[briefing.red]` | unique | 4.4.1 | | | | |
 | `[objective.zone]` | sous-table | 6.2.3 | | `[[air_logistics]]`, `[[sub_reflex]]` | tableau | 7.3, 7.4 |
 
 ## A.3 Les clés de A à Z
@@ -155,6 +156,7 @@ Les clés sont rangées par ordre alphabétique ; une même clé qui existe dans
 | `emcon` | `[[formation]]` | chaîne | — | — | émissions des véhicules | 5.3 |
 | `emcon` | `[[unit]]` | chaîne | — | selon le type | émissions : `silence`, `navigation`, `radars`, `actif` | 5.2 |
 | `en` | `[event.message]` | chaîne | — | texte `fr` | message en anglais | 9.5 |
+| `en` | `[briefing.blue]`, `[briefing.red]` | chaîne | — | vide | briefing du camp en anglais | 4.4.1 |
 | `enabled` | `[geopolitics]` | booléen | — | — | `false` : géopolitique désactivée | 11.4 |
 | `enabled` | `[space]` | booléen | — | selon les Options | `false` : pas d'espace | 11.2 |
 | `end` | `[[event]]` | chaîne | — | — | action : fin (`blue`, `red`, `draw`) | 9.5.2 |
@@ -173,6 +175,7 @@ Les clés sont rangées par ordre alphabétique ; une même clé qui existe dans
 | `flight_size` | `[[mission]]` | entier 0–255 | avions | 0 | taille des patrouilles | 6.2 |
 | `formation` | `[[formation]]` | chaîne | clé `dbs:formation:` | obligatoire | formation de la base | 5.3 |
 | `fr` | `[event.message]` | chaîne | — | texte `en` | message en français | 9.5 |
+| `fr` | `[briefing.blue]`, `[briefing.red]` | chaîne | — | vide | briefing du camp en français | 4.4.1 |
 | `from` | `[[mission]]` | chaîne | — | — | ravitaillement : base de départ | 6.2 |
 | `front` | `[weather]` | tableau | — | — | fronts météo (11.1.3) | 11.1.1 |
 | `fuel_kg` | `[[base]]` | nombre | kg | aucun | stock de carburant de la base ; sans lui, chargements par défaut si la base a un stock de munitions, ravitaillement gratuit sinon | 5.5 |
@@ -296,6 +299,7 @@ Les clés sont rangées par ordre alphabétique ; une même clé qui existe dans
 | `objective` | `[[mission]]` | chaîne | — | — | objectif du camp auquel la mission concourt | 6.7.3 |
 | `objectives` | `[end]` | chaîne | — | — | fin sur objectifs tranchés : `blue`, `red`, `any`, `both` | 10.4 |
 | `on_objective` | `[[mission]]` | chaîne | — | `continue` | `continue` ou `stop` une fois l'objectif tranché | 6.7.3 |
+| `on_station` | `[[mission]]` | entier | — | — | avions voulus en station à la fois (mission à station), affiché par STORM ; `en_station` accepté | 6.8 |
 | `opinion` | `[[geopolitics.side]]` | nombre 0–100 | points | 60 | opinion au départ | 11.4.2 |
 | `outcome` | `[event.trigger]`, `[[event.condition]]` | chaîne | — | `decided` | `objective` : `achieved`, `failed` ou `decided` | 9.5.1 |
 | `own_risk` | `[[minefield]]` | booléen | — | `false` | danger pour le propre camp | 7.5 |

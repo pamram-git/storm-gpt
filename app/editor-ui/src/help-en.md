@@ -32,7 +32,7 @@ The **checks pill** turns green (« Checks pass »), orange (points to review) o
 - **Start (UTC)**: date and time. The sun's height at the theatre is shown; with **Night** ticked, the dark part of the map is shaded.
 - **Weather**: wind, temperature, visibility, cloud, precipitation. **Fronts**: cold, warm, occluded or stationary, laid on the map and moved by their handles.
 - **Sides**: Blue is the player or an AI; Red is scripted or an AI (profile and difficulty). **Geopolitics** adds territories and escalation. Countries are dragged between the Blue, Neutral and Red columns.
-- **Briefing**: one text for both sides.
+- **Description**: the summary shown in STORM's list. **Briefing**: one text per side (*Blue*, *Red*) and per language (*English*, *Français*); STORM shows the player's side's in the language of its interface.
 - **Objectives and victory**: Hold, Take, Deny, Destroy, Protect, Endure, for one side, with a value in points and a phase. Their zones are drawn on the map and moved by their handles.
 - **End**: duration, objectives that end the scenario, score margin, random seed.
 - **Design notes**: your own notes, kept beside the scenario; STORM does not read them.
@@ -102,7 +102,7 @@ Drag a marker (5 min steps) to change its time; Ctrl+Z undoes. Drop a platform o
 | File | Content |
 |---|---|
 | `<scenario>.toml` | the scenario, read by STORM |
-| `<scenario>.editor.json` | the editor's own data beside it: theatre, step, view, design notes, aircraft on station |
+| `<scenario>.editor.json` | the editor's own data beside it: theatre, step, view, design notes |
 | `Documents\STORM\gabarits-emports.toml` | loadout templates, shared with STORM |
 
 If the editor stops before you save, it offers to **Restore** the unsaved work at the next start.

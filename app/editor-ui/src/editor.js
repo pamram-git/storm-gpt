@@ -238,7 +238,7 @@ function MissionInspector({ d, i, change, side, setSide, select }) {
   const m = d.mission[i];
   const [need, setNeed] = useState(null);
   const wantedKey = m && `${xeSideNo(m.side)}:${m.name}`;
-  const wanted = m ? ((side.station || {})[wantedKey] ?? (XE_MISSION_TOOLS.find((x) => x.kind === m.kind) || { station: 1 }).station) : 1;
+  const wanted = m ? (m.on_station ?? (side.station || {})[wantedKey] ?? (XE_MISSION_TOOLS.find((x) => x.kind === m.kind) || { station: 1 }).station) : 1;
   useEffect(() => {
     if (!m) return undefined;
     const h = setTimeout(() => invoke('editor_mission_need', { data: d, name: m.name, side: xeSideNo(m.side), wanted }).then(setNeed).catch((e) => setNeed({ message: String(e) })), 400);
@@ -249,7 +249,11 @@ function MissionInspector({ d, i, change, side, setSide, select }) {
   const standing = XE_STANDING.has(m.kind), air = XE_AIR_KINDS.has(m.kind), shape = xeShapeOf(m);
   const tr = xeTrackInfo(m);
   const fr = xeMissionFriends(d, i);
-  const setWanted = (n) => setSide({ ...side, station: { ...(side.station || {}), [wantedKey]: Math.max(1, Math.min(12, n)) } });
+  // Registry 37.2: written to the scenario (`on_station`); the editor's old note is dropped.
+  const setWanted = (n) => {
+    change((x) => { x.mission[i].on_station = Math.max(1, Math.min(12, n)); });
+    if ((side.station || {})[wantedKey] != null) { const st = { ...side.station }; delete st[wantedKey]; setSide({ ...side, station: st }); }
+  };
   const kinds = XE_KIND_CHIPS.filter(([k]) => shape !== 'track' || XE_STANDING.has(k));
   const n = need || {};
   const kg = (v) => `${Math.round((v || 0) / 100) / 10} t`;
@@ -288,6 +292,26 @@ function MissionInspector({ d, i, change, side, setSide, select }) {
 }
 
 // ---- Left panel by step ---------------------------------------------------------------------------
+
+/** Registry 37.2: the briefing of each side, in French and in English ([briefing.blue],
+ *  [briefing.red]); STORM shows the player's side's in the language of its interface. */
+function BriefingEdit({ d, change, side, setSide }) {
+  const who = side.briefSide || 'blue', lang = side.briefLang || 'en';
+  const text = ((d.briefing || {})[who] || {})[lang] || '';
+  const put = (v) => change((x) => {
+    x.briefing ||= {};
+    x.briefing[who] ||= {};
+    if (v.trim()) x.briefing[who][lang] = v; else delete x.briefing[who][lang];
+    if (!Object.keys(x.briefing[who]).length) delete x.briefing[who];
+    if (!Object.keys(x.briefing).length) delete x.briefing;
+  });
+  const has = (w, l) => !!(((d.briefing || {})[w] || {})[l] || '').trim();
+  return html`<div class="lbl">Briefing</div>
+    <div class="xe-row"><${Chips} value=${who} options=${[['blue', `Blue${has('blue', 'en') || has('blue', 'fr') ? ' ✓' : ''}`], ['red', `Red${has('red', 'en') || has('red', 'fr') ? ' ✓' : ''}`]]} onPick=${(v) => setSide({ ...side, briefSide: v })} />
+      <${Chips} value=${lang} options=${[['en', `English${has(who, 'en') ? ' ✓' : ''}`], ['fr', `Français${has(who, 'fr') ? ' ✓' : ''}`]]} onPick=${(v) => setSide({ ...side, briefLang: v })} /></div>
+    <textarea rows="6" value=${text} placeholder=${`Orders of the ${who} side (${lang === 'fr' ? 'French' : 'English'})`} onChange=${(e) => put(e.target.value)}></textarea>
+    <p class="xe-hint">One briefing per side, in English and French. STORM shows the player's side's in the language of its interface, else the other one, else the description.</p>`;
+}
 
 /** Lot P18.4: the frame of the scenario — theatre, start and daylight, weather by season then
  *  touched up (fronts laid on the map), sides and the countries of each (allied, neutral,
@@ -364,9 +388,10 @@ function FramePanel({ d, change, side, setSide, wizard, own, sun, sel, select, c
     <div class="xe-row"><select value="" onChange=${(e) => { const c = e.target.value; if (c) setSide({ ...side, countries: [...new Set([...(side.countries || []), c])] }); }}>
       <option value="">Add a country…</option>${(XE_NATIONS.list || []).map(([c, n]) => html`<option value=${c}>${c} (${n})</option>`)}</select>
       <small class="xe-hint">A side's countries are its units' by default; drag a country to change it (written as add / remove of the geopolitics).</small></div>
-    <div class="lbl">Briefing</div>
-    <textarea rows="5" value=${s.description || ''} onChange=${(e) => set('description', e.target.value)}></textarea>
-    <p class="xe-hint">One briefing, shared by both sides, shown when the scenario starts.</p>
+    <div class="lbl">Description</div>
+    <textarea rows="3" value=${s.description || ''} onChange=${(e) => set('description', e.target.value)}></textarea>
+    <p class="xe-hint">The summary shown in STORM's list of scenarios.</p>
+    <${BriefingEdit} d=${d} change=${change} side=${side} setSide=${setSide} />
     <div class="lbl">Objectives and victory</div>
     <div class="xe-chips">${XE_OBJ_KINDS.map(([k, l]) => html`<button class="chip" onClick=${() => { const c = at(); let i = -1; change((x) => { (x.objective ||= []).push(xeNewObjective(x, k, side.objSide || 'blue', c.lat, c.lng, (edEndMin(x) || 720))); i = x.objective.length - 1; }); setTimeout(() => select('objective', i), 0); }}>+ ${l}</button>`)}
       <${Chips} value=${side.objSide || 'blue'} options=${[['blue', 'Blue'], ['red', 'Red']]} onPick=${(v) => setSide({ ...side, objSide: v })} /></div>

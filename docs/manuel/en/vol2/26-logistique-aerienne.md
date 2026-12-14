@@ -11,6 +11,7 @@ Air logistics covers what the squadrons do on their own for the side's missions:
 | Air-to-air refuelling | on | the same; scenario `aar`, mission key `refuel` |
 | Relief from the base | off | the same; scenario `relief_pool`, mission key `relief_pool` |
 | Imposed loadout | free (automatic choice) | Missions › Air logistics › “Imposed loadout”; mission key `loadout` |
+| Loadout ordered for an aircraft | automatic | aircraft card, “Rearming” line; radial menu “Rearm with…” |
 
 “What the squadrons do on their own for the side's missions; a mission's own setting (Missions window) wins over the side's.” In the Missions window, the continuous patrol and relief from the base are displayed only for station missions (patrol, airborne early warning, tanker).
 
@@ -44,6 +45,16 @@ Minimum time on the ground to change loadout: 20 min (included in a 45 min turna
 **AI**: the AI does not impose loadouts.
 **Log**: “Aircraft {0}: takes the configuration ‘{1}’ for mission {2} (imposed for the mission): {4} suitable rounds instead of {5}.”; “Aircraft {0}: the configuration ‘{1}’ imposed for mission {2} is not in the stock of its base; it keeps its weapons.”; “Aircraft {0}: the configuration ‘{1}’ imposed for mission {2} is barred to its nation; it keeps its weapons.”
 **Limits**: “No aircraft of the mission has a published loadout.” indicates that there is nothing to choose.
+:::
+
+:::fiche Loadout ordered for an aircraft
+**Trigger**: you order one of your aircraft the loadout it will take at its rearmings: a published loadout of its type or a loadout template (templates file, read when the scenario starts).
+**What the unit does**: on the ground at its base (or on its deck), once per turnaround, it gives what it carries back to the stock and takes the loadout ordered from it, if the stock (with what it has aboard) allows. The order wins over the automatic loadout and over the loadout imposed on the mission; it stands until you go back to “Automatic”. Changing the loadout keeps it on the ground at least 20 min. Decoys stay as they are. Otherwise the order is refused and the aircraft keeps its weapons; it is tried again at the next rearming.
+**Values**: refused when the base has no munition stock, when all its depots are out of action, when the loadout is another nation's, or when rounds are missing (each named with the number wanted and what is available). A template heavier than the aircraft's payload, or with a store that does not fit it, is not offered.
+**Setting**: aircraft card, “Rearming” line; radial menu “Rearm with…” (this aircraft and those of the same type in the selection).
+**AI**: the AI does not order loadouts for an aircraft; it does not use loadout templates.
+**Log**: “Aircraft {0}: rearmed with ‘{1}’, as ordered.”; “Aircraft {0}: rearming with ‘{1}’ refused, the stock of its base lacks: {2} …; it keeps its weapons.”; “… its base has no munition stock …”; “… the ammunition depots of its base are out of action …”; “… this configuration is not used by its nation …”. The reason is also shown under the card's “Rearming” line.
+**Limits**: with no published loadout and no template for its type, the “Rearming” line does not appear.
 :::
 
 ### 2.6.3 Continuous patrol

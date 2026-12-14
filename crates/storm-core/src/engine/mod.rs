@@ -408,6 +408,10 @@ pub enum Command {
     /// Registry 24.29: an unmanned underwater vehicle in the water surfaces, comes back to its
     /// ship and is taken on board. Appended last.
     RecoverUuv { unit: UnitId },
+    /// Lot P18.2b: configuration `loadout` (index in the catalog of its platform: a published
+    /// configuration or a loadout template) taken by an aircraft at its rearmings, `None` back to
+    /// the automatic choice; see `Engine::set_unit_loadout`. Appended last.
+    SetUnitLoadout { unit: UnitId, loadout: Option<u16> },
 }
 
 /// Kinds of jammers of `Command::SetJammer` (lot M30a, point 27.22).
@@ -437,7 +441,7 @@ impl Command {
             | Command::Fire { unit, .. } | Command::SetJamming { unit, .. } | Command::SetRoe { unit, .. } | Command::PopSmoke { unit } | Command::FireAt { unit, .. }
             | Command::SetRadioSilence { unit, .. } | Command::AssignMission { unit, .. } | Command::LeaveMission { unit } | Command::Attack { unit, .. } | Command::CancelAttack { unit } | Command::SetRoads { unit, .. } | Command::ClearRoe { unit }
             | Command::LayMines { unit, .. } | Command::Replenish { unit, .. } | Command::Dip { unit, .. } | Command::AsatTarget { unit, .. } | Command::SetJammer { unit, .. } | Command::DemolishBridge { unit, .. } | Command::AirRefuel { unit, .. }
-            | Command::StayOnGround { unit } | Command::TakeOff { unit } | Command::LaunchUuv { unit } | Command::RecoverUuv { unit } => unit,
+            | Command::StayOnGround { unit } | Command::TakeOff { unit } | Command::LaunchUuv { unit } | Command::RecoverUuv { unit } | Command::SetUnitLoadout { unit, .. } => unit,
             Command::SetDomainRoe { level: weapons::Level::Unit, unit, .. } => unit,
             Command::SetDomainRoe { .. } | Command::SetLevelEmcon { .. } | Command::DefineObjective { .. } | Command::RemoveObjective { .. } => UnitId(u32::MAX),
             Command::SetSideRoe { .. } | Command::BreakBridge { .. } | Command::FormationGoto { .. } | Command::FormationStop { .. }
@@ -662,6 +666,7 @@ impl Engine {
         world.insert_resource(navalops::MineChannels::default());
         world.insert_resource(airtactics::AirTactics::default());
         world.insert_resource(airlog::AirLogistics::default());
+        world.insert_resource(airlog::UnitLoadouts::default());
         world.insert_resource(subreflex::SubReflex::default());
         world.insert_resource(flightplan::FlightPlans::default());
         world.insert_resource(subreflex::SubHold::default());
@@ -1827,6 +1832,7 @@ impl Engine {
         if let Command::SetEscortJam { id, on } = c { return self.set_escort_jam(id, on); }
         if let Command::AirRefuel { unit, mission } = c { return self.air_refuel(unit, mission, t); }
         if let Command::SetMissionLoadout { id, platform, loadout } = c { return self.set_mission_loadout(id, platform, loadout); }
+        if let Command::SetUnitLoadout { unit, loadout } = c { return self.set_unit_loadout(unit, loadout); }
         if let Command::EditFlightPlan { id, edit } = c { return self.edit_flight_plan(id, edit); }
         if let Command::SetWeaponDoctrine { side, unit, domain, rounds, range_pct } = c {
             let d = usize::from(domain);
@@ -2537,6 +2543,15 @@ impl Engine {
                 f.add(u64::from_le_bytes(w));
             }
         }
+        // Loadouts ordered by aircraft (lot P18.2b), once there is some.
+        let ul = self.world.resource::<airlog::UnitLoadouts>();
+        if !ul.is_empty() {
+            for b in bincode::serialize(ul).expect("unit loadouts serialise").chunks(8) {
+                let mut w = [0u8; 8];
+                w[..b.len()].copy_from_slice(b);
+                f.add(u64::from_le_bytes(w) ^ 41 << 56);
+            }
+        }
         // Air tactics (point 7.2), only once there is some option or state.
         let at = self.world.resource::<airtactics::AirTactics>();
         if !at.is_empty() {
@@ -2630,7 +2645,7 @@ fn apply(u: &mut Unit, c: Command) {
         | Command::SetStrikePlan { .. } | Command::SetGroupTot { .. } | Command::SetAirTactic { .. } | Command::SetAirLogistics { .. } | Command::SetMissionLoadout { .. } | Command::SetSubReflex { .. } | Command::EditFlightPlan { .. } | Command::DemolishBridge { .. }
         | Command::DelegateUnit { .. } | Command::Delegate { .. } | Command::DeclareChannel { .. } | Command::RetaskMission { .. }
         | Command::SetShootScoot { .. } | Command::SetEscortJam { .. } | Command::AirRefuel { .. }
-        | Command::StayOnGround { .. } | Command::TakeOff { .. } | Command::LaunchUuv { .. } | Command::RecoverUuv { .. }
+        | Command::StayOnGround { .. } | Command::TakeOff { .. } | Command::LaunchUuv { .. } | Command::RecoverUuv { .. } | Command::SetUnitLoadout { .. }
         | Command::DefineRoeZone { .. } | Command::AddRoeZonePoint { .. } | Command::RemoveRoeZone { .. } | Command::SetPosture { .. } => {} // applied by `exec`
         | Command::SetMissionObjective { .. } | Command::FormGroup { .. } | Command::GroupAdd { .. } | Command::GroupRemove { .. }
         | Command::SetGroupLeader { .. } | Command::SetGroupStyle { .. } | Command::DissolveGroup { .. } => {} // applied by `exec`
@@ -2651,6 +2666,8 @@ mod tests_m16;
 mod tests_m17;
 #[cfg(test)]
 mod tests_air_logistics;
+#[cfg(test)]
+mod tests_unit_loadout;
 #[cfg(test)]
 mod tests_m18;
 #[cfg(test)]

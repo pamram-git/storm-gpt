@@ -75,11 +75,12 @@ Everything that follows `#` on a line is a comment. The file is in UTF-8: accent
 
 ## 4.2 The tables of a scenario
 
-A scenario has at most twenty-two top-level tables. Five are simple tables, the others arrays of tables:
+A scenario has at most twenty-three top-level tables. Six are simple tables, the others arrays of tables:
 
 | Table | Form | Role | Chapter |
 |---|---|---|---|
 | `[scenario]` | simple, **required** | header | 4.4 |
+| `[briefing]` | simple, with `[briefing.blue]` and `[briefing.red]` | briefing of each side, in French and in English | 4.4.1 |
 | `[end]` | simple | end of the scenario | 10.4 |
 | `[weather]` | simple, with `[[weather.zone]]` and `[[weather.front]]` | weather | 11.1 |
 | `[[base]]` | array | air bases and their stocks | 5.5 |
@@ -194,6 +195,30 @@ name = "Crise sur la Baltique"
 description = "Septembre 2027 : crise à la frontière de Kaliningrad ; échelle d'escalade, jauges politiques et cyber face à une IA russe opportuniste"
 start = "2027-09-15T05:00:00Z"
 seed = 20270916
+```
+
+### 4.4.1 The briefings of the sides: `[briefing]`
+
+The header's description sums up the scenario in the home screen's list. The **briefing** gives each side its orders, in STORM's two languages: one sub-table per side (`[briefing.blue]`, `[briefing.red]`; `bleu` and `rouge` accepted), with one key per language.
+
+| Key | Type | Role |
+|---|---|---|
+| `fr` | string | briefing of the side in French |
+| `en` | string | briefing of the side in English |
+
+STORM shows your side's briefing, under the **Orders** heading of the Briefing window, in the language of the interface, or in the other language if it is written only in that one. When the blue side is given to the AI (you watch the simulation), both briefings are shown, each under its side's name. With no briefing, only the description is shown. A string between triple quotes keeps its line breaks.
+
+```toml
+[briefing.blue]
+fr = """
+Tenez la ligne Gotland–Öland jusqu'à l'arrivée du groupe aéronaval.
+Ne franchissez pas la limite des eaux territoriales russes."""
+en = """
+Hold the Gotland–Öland line until the carrier group arrives.
+Do not cross into Russian territorial waters."""
+
+[briefing.red]
+en = "Deny the passage to the carrier group."
 ```
 
 ## 4.5 What the editor rewrites

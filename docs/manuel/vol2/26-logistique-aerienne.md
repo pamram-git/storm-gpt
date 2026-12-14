@@ -11,6 +11,7 @@ La logistique aérienne regroupe ce que les escadrons font seuls pour les missio
 | Ravitaillement en vol | actif | idem ; scénario `aar`, clé de mission `refuel` |
 | Relève par la base | inactif | idem ; scénario `relief_pool`, clé de mission `relief_pool` |
 | Configuration imposée | libre (choix automatique) | Missions › Logistique aérienne › « Configuration imposée » ; clé de mission `loadout` |
+| Configuration ordonnée pour un avion | automatique | fiche de l'avion, ligne « Réarmement » ; menu radial « Réarmer avec… » |
 
 « Ce que les escadrons font seuls pour les missions du camp ; le réglage propre d'une mission (fenêtre Missions) l'emporte sur celui du camp. » Dans la fenêtre Missions, la patrouille continue et la relève par la base ne s'affichent que pour les missions de station (patrouille, guet aérien, ravitailleur).
 
@@ -44,6 +45,16 @@ Durée minimale au sol pour changer de configuration : 20 min (comprise dans une
 **IA** : l'IA n'impose pas de configuration.
 **Journal** : « Aéronef {0} : prend la configuration « {1} » pour la mission {2} (imposée pour la mission) : {4} munitions adaptées au lieu de {5}. » ; « Aéronef {0} : la configuration « {1} » imposée pour la mission {2} n'est pas dans le stock de sa base ; il garde son armement. » ; « Aéronef {0} : la configuration « {1} » imposée pour la mission {2} est interdite à sa nation ; il garde son armement. »
 **Limites** : « Aucun avion de la mission n'a de configuration publiée. » signale qu'il n'y a rien à choisir.
+:::
+
+:::fiche Configuration ordonnée pour un avion
+**Déclenchement** : vous ordonnez à un de vos avions la configuration qu'il prendra à ses réarmements : une configuration publiée de son type ou un gabarit d'emport (fichier des gabarits, lu au lancement du scénario).
+**Ce que fait l'unité** : au sol à sa base (ou sur son pont), une fois par remise en œuvre, il rend au stock ce qu'il emporte et y prend la configuration ordonnée, si le stock (avec ce qu'il a à bord) la permet. L'ordre l'emporte sur la configuration automatique et sur la configuration imposée à la mission ; il tient jusqu'au retour à « Automatique ». Changer de configuration le garde au sol au moins 20 min. Les leurres restent tels quels. Sinon l'ordre est refusé et l'avion garde son armement ; il est retenté au réarmement suivant.
+**Valeurs** : refus quand la base n'a pas de stock de munitions, quand tous ses dépôts sont hors d'usage, quand la configuration sert une autre nation, ou quand il manque des munitions (chacune nommée avec le nombre voulu et ce qui est disponible). Un gabarit plus lourd que la charge utile de l'avion, ou dont une munition ne lui convient pas, n'est pas proposé.
+**Réglage** : fiche de l'avion, ligne « Réarmement » ; menu radial « Réarmer avec… » (cet avion et ceux du même type de la sélection).
+**IA** : l'IA n'ordonne pas de configuration à un avion ; elle n'emploie pas les gabarits d'emport.
+**Journal** : « Aéronef {0} : réarmé avec « {1} », comme ordonné. » ; « Aéronef {0} : réarmement avec « {1} » refusé, il manque dans le stock de sa base : {2} … ; il garde son armement. » ; « … sa base n'a pas de stock de munitions … » ; « … les dépôts de munitions de sa base sont hors d'usage … » ; « … cette configuration n'est pas employée par sa nation … ». La raison s'affiche aussi sous la ligne « Réarmement » de la fiche.
+**Limites** : sans configuration publiée ni gabarit pour son type, la ligne « Réarmement » n'apparaît pas.
 :::
 
 ### 2.6.3 Patrouille continue

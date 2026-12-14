@@ -51,7 +51,7 @@ Au démarrage, l'éditeur charge la base de matériels (le titre de la fenêtre 
 
 **Camps** (*Sides*). Le bleu est le joueur (*Player*) ou une IA ; le rouge est scripté (*Scripted* : il ne fait que ce que le scénario lui fait faire) ou une IA, avec son profil et sa difficulté (chapitre 8). La case *Geopolitics* active les territoires et l'escalade (11.4). Les **pays** sont répartis en trois colonnes, *Blue · allied*, *Neutral* et *Red · hostile* : par défaut, un camp a les pays de ses unités ; on glisse un pays d'une colonne à l'autre pour changer son alignement, et *Add a country…* en ajoute un qui n'a pas encore d'unité.
 
-**Briefing.** Un seul texte, commun aux deux camps, présenté au lancement du scénario.
+**Description et briefing.** La description résume le scénario dans la liste de STORM. Le briefing donne ses ordres à chaque camp : les puces *Blue* / *Red* choisissent le camp, *English* / *Français* la langue, et une coche marque ce qui est déjà écrit. STORM affiche le briefing de votre camp dans la langue de son interface, sinon dans l'autre (4.4.1).
 
 **Objectifs** (*Objectives and victory*). Les boutons *Hold*, *Take*, *Deny*, *Destroy*, *Protect* et *Endure* (tenir, prendre, interdire, détruire, protéger, durer) posent un objectif pour le camp choisi, avec une zone de 25 km au centre de la carte (aucune pour durer). Sa fiche règle le camp, la valeur en points, la phase, le rayon ou l'heure limite, et les domaines pour interdire. Sa zone se déplace par la poignée du centre et se redimensionne par celle du bord. Le chapitre 10 décrit chaque type.
 
@@ -172,7 +172,7 @@ Nom (le renommage suit dans les escortes, les enchaînements et les événements
 
 Le cadre **What it takes** calcule, avec les règles du moteur et de l'IA, ce que demande la mission : nombre d'avions nécessaires pour tenir le nombre voulu en station (la moitié en station avec relève), nombre d'avions affectés et ce qui manque, carburant d'une sortie comparé aux réservoirs, et, si le carburant manque, le nombre de ravitailleurs en station et au total. Le cadre liste enfin les unités affectées, les escortes et les missions de ravitaillement proches (dans les 400 km).
 
-Le nombre d'appareils en station n'existe pas dans le format de scénario : l'éditeur le garde dans son propre fichier (13.10).
+Le nombre d'appareils en station s'écrit dans le scénario (clé `on_station`, 6.8) ; STORM l'affiche dans sa fenêtre Missions.
 
 ### 13.5.5 Les routes
 
@@ -246,7 +246,7 @@ L'essai de 10 minutes (2.14) se fait dans l'éditeur intégré : ouvrez-y le sc�
 | Fichier | Contenu |
 |---|---|
 | `<scénario>.toml` | le scénario, lu par STORM (chapitres 4 à 12) |
-| `<scénario>.editor.json` | les données propres de STORM Editor, à côté du scénario : théâtre, étape et vue de la carte, notes de conception, nombre d'appareils en station des missions, pays ajoutés à la main. STORM ne le lit pas |
+| `<scénario>.editor.json` | les données propres de STORM Editor, à côté du scénario : théâtre, étape et vue de la carte, notes de conception, pays ajoutés à la main. STORM ne le lit pas |
 | `Documents\STORM\gabarits-emports.toml` | les gabarits d'emport, partagés avec l'éditeur intégré |
 
 *Save as…* enregistre le scénario et son fichier propre sous un nouveau nom. Pour partir d'un scénario intégré à STORM sans le modifier, ouvrez-le puis enregistrez-le d'abord sous un autre nom avec *Save as…*. Un instant après chaque changement, le travail non enregistré est gardé dans une copie de secours, proposée au démarrage suivant si l'éditeur s'est arrêté avant l'enregistrement.

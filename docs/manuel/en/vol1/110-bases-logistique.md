@@ -76,6 +76,7 @@ The useful lines for following an aircraft at its base are as follows:
 | **Task** | “on the ground · take-off in N min” while the aircraft is being turned around; with a mission, its name follows (“· mission *Name* (*type*)”); “returning to base” during the return flight |
 | **Return to base** | “automatic at bingo (N kg)”: the aircraft will return on its own at this fuel level; “impossible: no home base” if it has no base to land at |
 | **Weapons** | each weapon, with its ready rounds; these are the ones from the most recent rearming |
+| **Rearming** | for one of your aircraft whose type has loadouts: the loadout it will take at its rearmings (**Automatic**, or a loadout chosen), its rounds, then what became of the order at the last rearming: taken, or refused with its reason (section 11.4.4) |
 | **Air logistics** | the aircraft's state in its mission's logistics, when there is one: “held on the ground in reserve (continuous patrol)”, “relieving *Name* on station”, “relieved on station by *Name*”, “leaving station with no relief”, “joining tanker *Name*”, “refuelling from *Name* (N kg received)”; the line's **Select** button selects the other aircraft named |
 | **Fuel** gauge | quantity and percentage, with a mark at the return threshold (bingo) |
 | **Fuel available to give** | for an air-to-air refuelling tanker only: what it can still give |
@@ -110,6 +111,28 @@ An aircraft's weapons change at **rearming**, at its base, and within the limits
 - **Imposed loadout**, in a mission's details: one list per aircraft type in the mission, **free (automatic choice)** or one of its published loadouts. Loadouts of another nation are greyed out.
 
 The change appears in the card's **Weapons** list after rearming. If the imposed loadout is not in the base's stock, the aircraft keeps its weapons. These air logistics decisions are recorded in the AI decisions window, in Ares mode (chapter 10), and at the debriefing (chapter 16). How the loadout is chosen is explained in volume 2, section 2.6.2.
+
+### 11.4.4 Rearming an aircraft with the loadout of your choice
+
+You can also choose the weapons of one aircraft, whatever its mission. Two ways:
+
+- in the aircraft's card, the **Rearming** line: a list with **Automatic (for the mission)**, the published loadouts of its type and your **loadout templates** (marked "template"); under the list, the rounds of the loadout chosen;
+- in an aircraft's radial menu (hold the right button), **Rearm with…**: the same list, applied to this aircraft and to the aircraft of the same type in the selection.
+
+Loadout templates are those you saved in an editor (STORM Editor or STORM's editor, **Save as template** button): STORM reads them when the scenario starts. A template too heavy for the aircraft, or with a store that does not fit it, is not offered. A loadout or template used by another nation than the aircraft's is greyed out.
+
+The order stands until you go back to **Automatic**, and it wins over the choice made for the mission. An aircraft in the air takes it at the rearming after it lands; an aircraft on the ground takes it within a second. Changing the loadout keeps the aircraft on the ground while it is done.
+
+**If the rearming is refused**, the aircraft keeps its weapons and the reason is shown in three places: under the list of the card's **Rearming** line, in the engagement log and in the AI decisions window. The possible reasons:
+
+| Reason shown | What it means | What to do |
+|---|---|---|
+| the stock of its base lacks: *N × munition (available)* | the base's stock, with the rounds already aboard, does not hold enough of these rounds; each is named with the number wanted and, in brackets, what is available | choose another loadout, or resupply the base (section 11.5); the order is tried again at the next rearming |
+| its base has no munition stock | the aircraft is on the ground where no stock is kept | send it home to a base that has one |
+| the ammunition depots of its base are out of action | every depot of the base is destroyed or out of action | wait for their repair, or change base |
+| this configuration is not used by its nation | the loadout or template is another nation's | choose one of its nation's |
+
+When the order is taken, the card shows "rearmed with *loadout*, as ordered" and the **Weapons** list shows the new rounds.
 
 ## 11.5 Resupply between bases
 

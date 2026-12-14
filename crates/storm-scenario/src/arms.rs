@@ -205,6 +205,51 @@ pub fn loadout_catalog(e: &mut Engine, base: &Base, cache: &mut BTreeMap<String,
     }).collect()
 }
 
+/// Lot P18.2b: loadout templates of the shared file (name, platform key, stores) added to the
+/// catalogs of the aircraft of a loaded scenario, after their published configurations, for the
+/// player to order at a rearming (keys `airlog::TEMPLATE_KEY` + name). A template whose stores do
+/// not fit its platform or weigh more than its payload is left out (the reason is returned); one
+/// with a store limited to other nations is barred to the aircraft of the other nations.
+pub fn add_loadout_templates(l: &mut crate::file::Loaded, base: &Base, list: &[(String, String, Vec<crate::file::StoreSpec>)]) -> Vec<String> {
+    use storm_core::engine::airlog::{LoadoutDef, TEMPLATE_KEY};
+    let mut notes = Vec::new();
+    let air: BTreeMap<u32, Vec<UnitId>> = l.engine.units().iter().filter(|u| matches!(u.motion, storm_core::engine::Motion::Air(_)))
+        .fold(BTreeMap::new(), |mut m, u| { m.entry(u.platform).or_insert_with(Vec::new).push(u.id); m });
+    for (idx, units) in air {
+        let Some(p) = base.platforms.get(idx as usize) else { continue };
+        let ph = base.physics.get(&p.key);
+        let decoy = |k: &str| base.weapon_physics.get(k).is_some_and(|w| matches!(w.class, Some(storm_data::WeaponClass::Chaff | storm_data::WeaponClass::Flare | storm_data::WeaponClass::AcousticDecoy)));
+        let first = l.engine.loadout_catalog(idx).len();
+        let mut defs: Vec<LoadoutDef> = Vec::new();
+        let mut stores_of: Vec<Vec<String>> = Vec::new();
+        for (name, _, stores) in list.iter().filter(|(_, k, _)| *k == p.key) {
+            let fits = match loadout_stores(p, ph, stores).and_then(|f| check_payload(p, base, &f).map(|_| f)) {
+                Ok(f) => f,
+                Err(e) => { notes.push(format!("template {name:?}: {e}")); continue }
+            };
+            let launchers: Vec<Launcher> = fits.iter().filter(|(w, n)| *n > 0 && !decoy(w)).filter_map(|(weapon, count)| {
+                let w = weapon_index(&mut l.engine, base, &mut l.models, weapon)?;
+                let rof = base.weapon_physics.get(weapon).and_then(|x| x.rate_of_fire.as_ref()).map(|r| r.value).filter(|r| *r > 0.0);
+                let cycle = rof.map(|r| 1.0 / r).unwrap_or(2.0);
+                let arcs = ph.and_then(|ph| ph.stores.iter().find(|s| s.weapon == *weapon)).map(|s| s.arcs).filter(|a| *a != 0).unwrap_or(u16::MAX);
+                Some(Launcher { weapon: w, ready: *count, capacity: *count, reserve: 0, cycle: ticks(cycle).max(1), reload: ticks(cycle).max(1), arcs, next: Tick(0), loading: None, salvo: None })
+            }).collect();
+            if launchers.is_empty() { notes.push(format!("template {name:?}: no store")); continue }
+            stores_of.push(fits.iter().map(|(w, _)| w.clone()).collect());
+            defs.push(LoadoutDef { key: format!("{TEMPLATE_KEY}{name}"), name: name.clone(), launchers });
+        }
+        if defs.is_empty() { continue }
+        l.engine.add_loadout_templates(idx, defs);
+        for id in units {
+            let nation = l.unit_nations.get(&id.0).map(String::as_str);
+            let barred: Vec<u16> = stores_of.iter().enumerate().filter(|(_, ws)| ws.iter().any(|w| !base.store_allowed(&p.key, w, nation)))
+                .map(|(i, _)| (first + i) as u16).collect();
+            l.engine.bar_loadouts(id, barred);
+        }
+    }
+    notes
+}
+
 /// Calibre (mm) of a heavy machine gun of the reconstructed base (12 to 15 mm, a gun), else None.
 pub fn heavy_mg_calibre(base: &Base, weapon: &str) -> Option<f64> {
     let w = base.weapons.iter().find(|w| w.key == weapon)?;

@@ -46,8 +46,12 @@ REVISIONS = [
          "Initial edition: 12 chapters and 3 appendices, complete scenario file reference."),
     ]),
     (2, "14 DÉC 2026", "14 DEC 2026", [
-        ("vol4", "Nouveau chapitre 13 : STORM Editor, l'éditeur graphique de scénarios (phases, forces, missions, événements, carte et légende, essai, aide F1).",
-         "New chapter 13: STORM Editor, the graphical scenario editor (phases, forces, missions, events, map and legend, trial run, F1 help)."),
+        ("vol1", "Section 11.4.4 : réarmer un avion avec la configuration de votre choix, et pourquoi un réarmement est refusé.",
+         "Section 11.4.4: rearming an aircraft with the loadout of your choice, and why a rearming is refused."),
+        ("vol2", "Section 2.6 : fiche « Configuration ordonnée pour un avion ».",
+         "Section 2.6: card \"Loadout ordered for an aircraft\"."),
+        ("vol4", "Nouveau chapitre 13 : STORM Editor, l'éditeur graphique de scénarios (phases, forces, missions, événements, carte et légende, essai, aide F1) ; briefing par camp en français et en anglais (4.4.1) et avions voulus en station (6.8).",
+         "New chapter 13: STORM Editor, the graphical scenario editor (phases, forces, missions, events, map and legend, trial run, F1 help); briefing of each side in French and English (4.4.1) and aircraft wanted on station (6.8)."),
     ]),
 ]
 MONTHS_UP = ["JAN", "FÉV", "MAR", "AVR", "MAI", "JUIN", "JUIL", "AOÛT", "SEPT", "OCT", "NOV", "DÉC"]

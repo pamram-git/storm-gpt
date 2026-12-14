@@ -318,6 +318,7 @@ test('P18.3 missions: tools lay their shapes, handles move, stretch, reshape and
   assert.equal(cap.kind, 'patrouille-aerienne');
   assert.equal(cap.alt, 9000);
   assert.equal(cap.continuous, true);
+  assert.equal(cap.on_station, 2, 'registry 37.2: aircraft wanted on station written to the scenario');
   assert.equal(c.xeShapeOf(cap), 'track');
   assert.deepEqual(J(c.xeTrackInfo(cap)), { leg: 60, axis: 45 });
   assert.equal(cap.zone.radius_km, 45);
@@ -334,6 +335,7 @@ test('P18.3 missions: tools lay their shapes, handles move, stretch, reshape and
   // A strike box: corner, rotation.
   const st = c.xeNewMission({ mission: [cap] }, vm.runInContext("XE_MISSION_TOOLS", c)[1], 54.5, 20, 'red');
   assert.equal(st.name, 'Strike 2');
+  assert.equal(st.on_station, undefined);
   assert.equal(c.xeShapeOf(st), 'poly');
   assert.equal(st.zone.polygon.length, 4);
   assert.deepEqual(J(st.domains), ['surface', 'terre']);
@@ -358,6 +360,7 @@ test('P18.3 missions: tools lay their shapes, handles move, stretch, reshape and
   assert.equal(c.xeShapeOf(cap), 'circle');
   assert.deepEqual(J(cap.domains), ['surface', 'terre']);
   assert.equal(cap.continuous, undefined);
+  assert.equal(cap.on_station, undefined);
   c.xeSetKind(cap, 'patrouille-navale');
   assert.equal(cap.alt, undefined);
   assert.ok(c.xeTrackOutline(c.xeNewMission(d, vm.runInContext("XE_MISSION_TOOLS", c)[4], 55, 19, 'blue')).length > 20);

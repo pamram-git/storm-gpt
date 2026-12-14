@@ -33,6 +33,7 @@ The keys are in alphabetical order; a key that exists in several tables (`name`,
 | `[[objective]]` | array | 10.2 | | `[[weapon_doctrine]]`, `[[air_tactics]]` | array | 7.1, 7.2 |
 | `[[event]]`, `[[event.condition]]` | array | 9.5 | | `[event.trigger]`, `[event.message]`, `[event.roe]` | sub-table | 9.5 |
 | `[[roe_zone]]` | array | 7.7 | | | | |
+| `[briefing]`, `[briefing.blue]`, `[briefing.red]` | single | 4.4.1 | | | | |
 | `[objective.zone]` | sub-table | 6.2.3 | | `[[air_logistics]]`, `[[sub_reflex]]` | array | 7.3, 7.4 |
 
 ## A.3 Keys from A to Z
@@ -155,6 +156,7 @@ The keys are in alphabetical order; a key that exists in several tables (`name`,
 | `emcon` | `[[formation]]` | string | — | — | emissions of the vehicles | 5.3 |
 | `emcon` | `[[unit]]` | string | — | depends on type | emissions: `silence`, `navigation`, `radars`, `actif` | 5.2 |
 | `en` | `[event.message]` | string | — | `fr` text | message in English | 9.5 |
+| `en` | `[briefing.blue]`, `[briefing.red]` | string | — | empty | briefing of the side in English | 4.4.1 |
 | `enabled` | `[geopolitics]` | boolean | — | — | `false`: geopolitics disabled | 11.4 |
 | `enabled` | `[space]` | boolean | — | as in Options | `false`: no space | 11.2 |
 | `end` | `[[event]]` | string | — | — | action: end (`blue`, `red`, `draw`) | 9.5.2 |
@@ -173,6 +175,7 @@ The keys are in alphabetical order; a key that exists in several tables (`name`,
 | `flight_size` | `[[mission]]` | integer 0–255 | aircraft | 0 | size of flights | 6.2 |
 | `formation` | `[[formation]]` | string | `dbs:formation:` key | required | formation from the database | 5.3 |
 | `fr` | `[event.message]` | string | — | `en` text | message in French | 9.5 |
+| `fr` | `[briefing.blue]`, `[briefing.red]` | string | — | empty | briefing of the side in French | 4.4.1 |
 | `from` | `[[mission]]` | string | — | — | resupply: departure base | 6.2 |
 | `front` | `[weather]` | array | — | — | weather fronts (11.1.3) | 11.1.1 |
 | `fuel_kg` | `[[base]]` | number | kg | none | fuel stock of the base; without it, default loads if the base has a munition stock, free refuelling otherwise | 5.5 |
@@ -296,6 +299,7 @@ The keys are in alphabetical order; a key that exists in several tables (`name`,
 | `objective` | `[[mission]]` | string | — | — | objective of the side the mission works towards | 6.7.3 |
 | `objectives` | `[end]` | string | — | — | end on decided objectives: `blue`, `red`, `any`, `both` | 10.4 |
 | `on_objective` | `[[mission]]` | string | — | `continue` | `continue` or `stop` once the objective is decided | 6.7.3 |
+| `on_station` | `[[mission]]` | integer | — | — | aircraft wanted on station at a time (mission with a station), shown by STORM; `en_station` accepted | 6.8 |
 | `opinion` | `[[geopolitics.side]]` | number 0–100 | points | 60 | opinion at the start | 11.4.2 |
 | `outcome` | `[event.trigger]`, `[[event.condition]]` | string | — | `decided` | `objective`: `achieved`, `failed` or `decided` | 9.5.1 |
 | `own_risk` | `[[minefield]]` | boolean | — | `false` | danger to the laying side itself | 7.5 |

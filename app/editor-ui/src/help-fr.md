@@ -32,7 +32,7 @@ La **pastille des contrôles** est verte (« Checks pass »), orange (points à 
 - **Start (UTC)** : date et heure. La hauteur du soleil sur le théâtre est affichée ; case **Night** cochée, la partie dans la nuit est ombrée sur la carte.
 - **Weather** : vent, température, visibilité, nuages, précipitations. **Fronts** : froid, chaud, occlus ou stationnaire, posés sur la carte et déplacés par leurs poignées.
 - **Sides** : le bleu est le joueur ou une IA ; le rouge est scripté ou une IA (profil et difficulté). **Geopolitics** ajoute territoires et escalade. Les pays se glissent entre les colonnes Blue, Neutral et Red.
-- **Briefing** : un seul texte, commun aux deux camps.
+- **Description** : le résumé affiché dans la liste de STORM. **Briefing** : un texte par camp (*Blue*, *Red*) et par langue (*English*, *Français*) ; STORM montre celui du camp du joueur dans la langue de son interface.
 - **Objectives and victory** : Hold (tenir), Take (prendre), Deny (interdire), Destroy (détruire), Protect (protéger), Endure (durer), pour un camp, avec une valeur en points et une phase. Leurs zones se dessinent sur la carte et se déplacent par leurs poignées.
 - **Fin** : durée, objectifs qui terminent le scénario, marge de score, graine du hasard.
 - **Design notes** : vos notes, gardées à côté du scénario ; STORM ne les lit pas.
@@ -102,7 +102,7 @@ Glissez un repère (pas de 5 min) pour changer son heure ; Ctrl+Z annule. Dépos
 | Fichier | Contenu |
 |---|---|
 | `<scénario>.toml` | le scénario, lu par STORM |
-| `<scénario>.editor.json` | les données propres de l'éditeur à côté : théâtre, étape, vue, notes de conception, appareils en station |
+| `<scénario>.editor.json` | les données propres de l'éditeur à côté : théâtre, étape, vue, notes de conception |
 | `Documents\STORM\gabarits-emports.toml` | gabarits d'emport, partagés avec STORM |
 
 Si l'éditeur s'arrête avant l'enregistrement, il propose au démarrage suivant de **restaurer** (Restore) le travail non enregistré.

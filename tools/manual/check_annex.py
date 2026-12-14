@@ -17,6 +17,8 @@ ANNEX = ROOT / "docs/manuel/vol4/94-annexe-a-cles.md"
 # annex table label -> loader structs whose fields are its keys
 TABLES = {
     "[scenario]": ["Header"],
+    "[briefing.blue]": ["SideBriefing"],
+    "[briefing.red]": ["SideBriefing"],
     "[weather]": ["WeatherSpec", "CondSpec"],
     "[[weather.zone]]": ["ZoneSpec"],
     "[[weather.front]]": ["FrontSpec"],

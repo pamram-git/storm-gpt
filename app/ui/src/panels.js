@@ -410,6 +410,7 @@ function AirLogEdit({ m }) {
     <div class="ddom">${opts.map(([[k, l], i]) => html`<label class=${a.own[i] ? 'own' : ''} title=${t(`${l}_hint`)}><span>${t(l)}</span><b>${t(a.on[i] ? 'tac.is_on' : 'tac.is_off')}</b>
       <select value=${['inherit', 'on', 'off'][a.own[i]]} onChange=${(e) => setOpt(k, e.target.value)}>
         <option value="inherit">${t('al.inherit')}</option><option value="on">${t('tac.on')}</option><option value="off">${t('tac.off')}</option></select></label>`)}</div>
+    ${a.standing && a.planned != null ? html`<div class="row"><span class="hint">${t('al.planned', a.planned, a.on_station)}</span></div>` : ''}
     ${a.platforms.length ? html`<div class="lab">${t('al.imposed')}</div>${a.platforms.map((p) => html`<div class="row"><span class="k">${p.name}</span>
       <select value=${p.imposed == null ? '' : String(p.imposed)} onChange=${(e) => setLo(p.platform, e.target.value)}>
         <option value="">${t('al.free')}</option>${p.loadouts.map((n, i) => {
@@ -1234,6 +1235,7 @@ function Briefing() {
   return html`<div class="pane" id="briefing"><div class="hd"><b>${t('panel.briefing')}</b></div>
     <h2>${s ? s.name : (ST.info && ST.info.scenario)}</h2>
     ${s ? html`<div class="when">${fmtStartP(s.start)}</div><p class="desc">${s.description}</p>` : null}
+    ${(b.orders || []).map(([sd, text]) => html`<div class="lab sect">${b.orders.length > 1 ? t('brief.orders_side', side(sd)) : t('brief.orders')}</div><p class="orders">${text}</p>`)}
     <div class="lab sect">${t('brief.forces')}</div>
     <div class="kv">${dom.map(([k, n]) => html`<span>${t(k)}</span><b>${n}</b>`)}</div>
     ${s && s.ai.length ? html`<div class="lab sect">${t('brief.enemy')}</div>
@@ -4021,6 +4023,16 @@ async function refreshCard() {
       }).join('');
       row(t('card.weapons'), `<ul class="sensors weapons">${list}</ul>`);
     }
+    // Lot P18.2b: the configuration the aircraft takes at its rearmings, and why it was refused.
+    if (own && u.rearm) {
+      const r = u.rearm;
+      const opts = `<option value=""${r.order == null ? ' selected' : ''}>${t('rearm.auto')}</option>` + r.choices.map((c) =>
+        `<option value="${c.i}"${r.order === c.i ? ' selected' : ''}${c.barred ? ' disabled' : ''} title="${esc(c.stores)}">${esc(c.name)}${c.template ? ` · ${t('rearm.template')}` : ''}${c.barred ? ` · ${t('rearm.barred')}` : ''}</option>`).join('');
+      const pick = r.choices.find((c) => c.i === r.order);
+      const wait = r.order != null && r.ok == null ? `<div class="hint">${t(r.grounded ? 'rearm.now' : 'rearm.next')}</div>` : '';
+      const said = r.outcome ? `<div class="${r.ok ? 'hint' : 'note'}">${esc(r.outcome)}</div>` : '';
+      row(t('card.rearm'), `<select data-rearm>${opts}</select>${pick ? `<div class="hint">${esc(pick.stores)}</div>` : ''}${wait}${said}`);
+    }
     CARD.last = u;
     const state = stateBlock(u);
     const conduct = own ? conductBlock(u) : '';
@@ -4617,6 +4629,11 @@ function startCard() {
     if (r.matches('select[data-scoot]')) {
       const id = ST.ui.selected[0];
       if (id != null) invoke('sim_shoot_scoot', { seq: 0, scope: 'unit', id, on: r.value }).then(() => refreshCard()).catch((e) => report('tactics', e));
+      return;
+    }
+    if (r.matches('select[data-rearm]')) {
+      const id = ST.ui.selected[0];
+      if (id != null) invoke('sim_unit_loadout', { seq: 0, unit: id, loadout: r.value === '' ? null : Number(r.value) }).then(() => refreshCard()).catch((e) => report('rearm', e));
       return;
     }
     if (r.matches('select[data-subreflex]')) {

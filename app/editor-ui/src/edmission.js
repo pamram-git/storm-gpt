@@ -88,6 +88,8 @@ function xeNewMission(d, tool, lat, lon, side) {
   const m = { side: side === 'red' ? 'red' : 'blue', name: edUniqueName(`${tool.label} ${(d.mission || []).length + 1}`, names), kind: tool.kind, units: [] };
   if (tool.alt) m.alt = tool.alt;
   if (tool.domains) m.domains = [...tool.domains];
+  // Registry 37.2: aircraft wanted on station, written to the scenario.
+  if (XE_STANDING.has(tool.kind) && tool.station) m.on_station = tool.station;
   if (tool.shape === 'track') { xeSetTrack(m, lat, lon, tool.leg, tool.axis); if (tool.kind === 'patrouille-aerienne') m.continuous = true; }
   else if (tool.shape === 'box') { m.zone = { lat: xeR4(lat), lon: xeR4(lon), radius_km: 0, polygon: xeBox(lat, lon, tool.w, tool.h) }; xePolyZone(m); }
   else m.zone = { lat: xeR4(lat), lon: xeR4(lon), radius_km: tool.r };
@@ -186,7 +188,7 @@ function xeSetKind(m, kind) {
   if (!XE_AIR_KINDS.has(kind)) delete m.alt; else if (m.alt == null) m.alt = 6000;
   if (kind === 'frappe' && !(m.domains || []).length) m.domains = ['surface', 'terre'];
   if (kind !== 'frappe') delete m.domains;
-  if (!XE_STANDING.has(kind)) { delete m.continuous; delete m.relief_pool; }
+  if (!XE_STANDING.has(kind)) { delete m.continuous; delete m.relief_pool; delete m.on_station; }
   return m;
 }
 

@@ -557,6 +557,21 @@ relief_pool = false
 
 Le volume 2 (2.6) décrit ces comportements en détail.
 
+**Avions voulus en station** : la clé `on_station` (entier, `en_station` accepté) dit combien d'avions le concepteur veut en station à la fois pour une mission à station (patrouille, guet aérien, ravitaillement en vol). STORM Editor la règle avec les boutons − et + de la rubrique « On station » et en déduit le nombre d'avions à affecter ; STORM l'affiche dans la fenêtre Missions, à côté du nombre que la simulation tient réellement en station (la moitié des avions avec la patrouille continue, tous sans). Elle n'ordonne rien : c'est le nombre d'avions affectés, avec ou sans patrouille continue, qui décide.
+
+```toml
+# (extrait)
+[[mission]]
+side = "blue"
+name = "CAP Gotland"
+kind = "patrouille-aerienne"
+zone = { lat = 57.3, lon = 18.6, radius_km = 40 }
+units = ["Gripen 1", "Gripen 2", "Gripen 3", "Gripen 4"]
+alt = 9000
+continuous = true
+on_station = 2
+```
+
 ## 6.9 Messages du chargeur
 
 Tous les messages de mission commencent par `mission` suivi du nom de la mission.

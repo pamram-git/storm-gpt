@@ -75,11 +75,12 @@ Tout ce qui suit `#` sur une ligne est un commentaire. Le fichier est en UTF-8 :
 
 ## 4.2 Les tables d'un scénario
 
-Un scénario compte au plus vingt-deux tables de premier niveau. Cinq sont des tables simples, les autres des tableaux de tables :
+Un scénario compte au plus vingt-trois tables de premier niveau. Six sont des tables simples, les autres des tableaux de tables :
 
 | Table | Forme | Rôle | Chapitre |
 |---|---|---|---|
 | `[scenario]` | simple, **obligatoire** | en-tête | 4.4 |
+| `[briefing]` | simple, avec `[briefing.blue]` et `[briefing.red]` | briefing de chaque camp, en français et en anglais | 4.4.1 |
 | `[end]` | simple | fin du scénario | 10.4 |
 | `[weather]` | simple, avec `[[weather.zone]]` et `[[weather.front]]` | météo | 11.1 |
 | `[[base]]` | tableau | bases aériennes et leurs stocks | 5.5 |
@@ -194,6 +195,30 @@ name = "Crise sur la Baltique"
 description = "Septembre 2027 : crise à la frontière de Kaliningrad ; échelle d'escalade, jauges politiques et cyber face à une IA russe opportuniste"
 start = "2027-09-15T05:00:00Z"
 seed = 20270916
+```
+
+### 4.4.1 Les briefings des camps : `[briefing]`
+
+La description de l'en-tête résume le scénario dans la liste de l'accueil. Le **briefing** donne à chaque camp ses ordres, dans les deux langues de STORM : une sous-table par camp (`[briefing.blue]`, `[briefing.red]` ; `bleu` et `rouge` acceptés), avec une clé par langue.
+
+| Clé | Type | Rôle |
+|---|---|---|
+| `fr` | chaîne | briefing du camp en français |
+| `en` | chaîne | briefing du camp en anglais |
+
+STORM affiche le briefing de votre camp, sous la rubrique **Ordres** de la fenêtre Briefing, dans la langue de l'interface, ou dans l'autre langue s'il n'est écrit que dans celle-là. Quand le camp bleu est confié à l'IA (vous regardez la simulation), les deux briefings s'affichent, chacun sous le nom de son camp. Sans briefing, seule la description s'affiche. Une chaîne entre triples guillemets garde ses retours à la ligne.
+
+```toml
+[briefing.blue]
+fr = """
+Tenez la ligne Gotland–Öland jusqu'à l'arrivée du groupe aéronaval.
+Ne franchissez pas la limite des eaux territoriales russes."""
+en = """
+Hold the Gotland–Öland line until the carrier group arrives.
+Do not cross into Russian territorial waters."""
+
+[briefing.red]
+fr = "Interdisez le passage au groupe aéronaval."
 ```
 
 ## 4.5 Ce que l'éditeur réécrit

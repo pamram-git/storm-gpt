@@ -76,6 +76,7 @@ Les lignes utiles pour suivre un avion à sa base sont les suivantes :
 | **Tâche** | « au sol · départ dans N min » tant que l'avion est remis en œuvre ; avec une mission, son nom suit (« · mission *Nom* (*type*) ») ; « retour à la base » pendant le vol de retour |
 | **Retour à la base** | « automatique au bingo (N kg) » : l'avion rentrera seul à ce niveau de carburant ; « impossible : aucune base de rattachement » s'il n'a pas de base où se poser |
 | **Armement** | chaque arme, avec ses munitions prêtes ; ce sont celles du réarmement le plus récent |
+| **Réarmement** | pour un de vos avions dont le type a des configurations : la configuration qu'il prendra à ses réarmements (**Automatique**, ou une configuration choisie), ses munitions, puis ce qu'il est advenu de l'ordre au dernier réarmement : pris, ou refusé avec sa raison (section 11.4.4) |
 | **Logistique aérienne** | l'état de l'avion dans la logistique de sa mission, quand il y en a un : « en réserve au sol (patrouille continue) », « relève *Nom* en station », « relevé en station par *Nom* », « quitte la station sans relève », « rejoint le ravitailleur *Nom* », « ravitaille sur *Nom* (N kg reçus) » ; le bouton **Sélectionner** de la ligne sélectionne l'autre avion nommé |
 | jauge de **carburant** | quantité et pourcentage, avec un repère au seuil de retour (bingo) |
 | **Carburant cessible** | pour un ravitailleur en vol seulement : ce qu'il peut encore donner |
@@ -110,6 +111,28 @@ L'armement d'un avion change au **réarmement**, à sa base, et dans la limite d
 - **Configuration imposée**, dans le détail d'une mission : une liste par type d'avion de la mission, **libre (choix automatique)** ou l'une de ses configurations publiées. Les configurations d'une autre nation sont grisées.
 
 Le changement apparaît dans la liste **Armement** de la fiche après le réarmement. Si la configuration imposée n'est pas dans le stock de la base, l'avion garde son armement. Ces décisions de la logistique aérienne s'écrivent dans la fenêtre Décisions de l'IA, en mode Ares (chapitre 10), et au débriefing (chapitre 16). La façon dont la configuration est choisie est expliquée au volume 2, section 2.6.2.
+
+### 11.4.4 Réarmer un avion avec la configuration de votre choix
+
+Vous pouvez aussi choisir l'armement d'un avion précis, quelle que soit sa mission. Deux chemins :
+
+- dans la fiche de l'avion, la ligne **Réarmement** : une liste avec **Automatique (selon la mission)**, les configurations publiées de son type et vos **gabarits d'emport** (marqués « gabarit ») ; sous la liste, les munitions de la configuration choisie ;
+- au menu radial d'un avion (clic droit maintenu), **Réarmer avec…** : la même liste, appliquée à cet avion et aux avions du même type de la sélection.
+
+Les gabarits d'emport sont ceux que vous avez enregistrés dans un éditeur (STORM Editor ou l'éditeur de STORM, bouton **Save as template**) : STORM les lit au lancement du scénario. Un gabarit trop lourd pour l'avion ou dont une munition ne lui convient pas n'est pas proposé. Une configuration ou un gabarit qu'emploie une autre nation que celle de l'avion est grisé.
+
+L'ordre tient jusqu'à ce que vous reveniez à **Automatique** et il l'emporte sur le choix fait pour la mission. Un avion en vol le prend au réarmement qui suit son atterrissage ; un avion au sol le prend dans la seconde. Changer de configuration retient l'avion au sol le temps du changement.
+
+**Si le réarmement est refusé**, l'avion garde son armement et la raison s'affiche à trois endroits : sous la liste de la ligne **Réarmement** de la fiche, dans le journal des engagements et dans la fenêtre Décisions de l'IA. Les raisons possibles :
+
+| Raison affichée | Ce qu'elle veut dire | Que faire |
+|---|---|---|
+| il manque dans le stock de sa base : *N × munition (disponible)* | le stock de la base, munitions déjà à bord comprises, n'a pas assez de ces munitions ; chacune est nommée avec le nombre voulu et, entre parenthèses, ce qui est disponible | choisir une autre configuration, ou ravitailler la base (section 11.5) ; l'ordre est retenté au réarmement suivant |
+| sa base n'a pas de stock de munitions | l'avion est posé là où aucun stock n'est tenu | le faire rentrer à une base qui en a un |
+| les dépôts de munitions de sa base sont hors d'usage | tous les dépôts de la base sont détruits ou hors d'usage | attendre leur réparation, ou changer de base |
+| cette configuration n'est pas employée par sa nation | la configuration ou le gabarit sert une autre nation | choisir une configuration de sa nation |
+
+Quand l'ordre est pris, la fiche affiche « réarmé avec *configuration*, comme ordonné » et la liste **Armement** montre les nouvelles munitions.
 
 ## 11.5 Le ravitaillement entre bases
 

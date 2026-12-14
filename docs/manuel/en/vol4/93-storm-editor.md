@@ -49,7 +49,7 @@ On start, the editor loads the equipment base (the window says so until it is re
 
 **Sides.** Blue is the player (*Player*) or an AI; Red is scripted (*Scripted*: it only does what the scenario makes it do) or an AI, with its profile and difficulty (chapter 8). The *Geopolitics* box turns on territories and escalation (11.4). **Countries** are split into three columns, *Blue · allied*, *Neutral* and *Red · hostile*: by default a side has the countries of its units; drag a country from one column to another to change its alignment, and *Add a country…* adds one that has no unit yet.
 
-**Briefing.** A single text, shared by both sides, shown when the scenario starts.
+**Description and briefing.** The description sums up the scenario in STORM's list. The briefing gives each side its orders: the *Blue* / *Red* chips choose the side, *English* / *Français* the language, and a tick marks what is already written. STORM shows your side's briefing in the language of its interface, else in the other one (4.4.1).
 
 **Objectives and victory.** The *Hold*, *Take*, *Deny*, *Destroy*, *Protect* and *Endure* buttons lay an objective for the chosen side, with a 25 km zone at the centre of the map (none for endure). Its card sets the side, the value in points, the phase, the radius or the deadline, and the domains for deny. Its zone is moved by the centre handle and resized by the edge handle. Chapter 10 describes each kind.
 
@@ -170,7 +170,7 @@ Name (renaming follows in escorts, chains and events), side, kind (*CAP*, *Sweep
 
 The **What it takes** frame works out, with the engine's and the AI's rules, what the mission needs: aircraft needed to hold the wanted number on station (half of them on station with relief), aircraft assigned and what is missing, fuel of a sortie against the tanks, and, if fuel is short, the number of tankers on station and in all. The frame finally lists the assigned units, the escorts and the nearby refuelling missions (within 400 km).
 
-The number of aircraft on station does not exist in the scenario format: the editor keeps it in its own file (13.10).
+The number of aircraft on station is written in the scenario (key `on_station`, 6.8); STORM shows it in its Missions window.
 
 ### 13.5.5 Routes
 
@@ -244,7 +244,7 @@ The 10-minute trial (2.14) is done in the built-in editor: open the scenario the
 | File | Contents |
 |---|---|
 | `<scenario>.toml` | the scenario, read by STORM (chapters 4 to 12) |
-| `<scenario>.editor.json` | STORM Editor's own data, beside the scenario: theatre, step and map view, design notes, number of aircraft on station of the missions, countries added by hand. STORM does not read it |
+| `<scenario>.editor.json` | STORM Editor's own data, beside the scenario: theatre, step and map view, design notes, countries added by hand. STORM does not read it |
 | `Documents\STORM\gabarits-emports.toml` | loadout templates, shared with the built-in editor |
 
 *Save as…* saves the scenario and its own file under a new name. To start from a scenario built into STORM without changing it, open it and first save it under another name with *Save as…*. A moment after each change, the unsaved work is kept in a backup copy, offered at the next start if the editor stopped before a save.

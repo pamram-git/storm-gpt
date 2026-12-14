@@ -557,6 +557,21 @@ relief_pool = false
 
 Volume 2 (2.6) describes these behaviours in detail.
 
+**Aircraft wanted on station**: the key `on_station` (integer, `en_station` accepted) says how many aircraft the designer wants on station at a time for a mission with a station (combat air patrol, airborne early warning, air-to-air refuelling). STORM Editor sets it with the − and + buttons of its "On station" section and works out from it the number of aircraft to assign; STORM shows it in the Missions window, next to the number the simulation actually keeps on station (half of the aircraft with the continuous patrol, all of them without). It orders nothing: the number of aircraft assigned, with or without continuous patrol, decides.
+
+```toml
+# (excerpt)
+[[mission]]
+side = "blue"
+name = "CAP Gotland"
+kind = "patrouille-aerienne"
+zone = { lat = 57.3, lon = 18.6, radius_km = 40 }
+units = ["Gripen 1", "Gripen 2", "Gripen 3", "Gripen 4"]
+alt = 9000
+continuous = true
+on_station = 2
+```
+
 ## 6.9 Loader messages
 
 All mission messages begin with `mission` followed by the name of the mission.

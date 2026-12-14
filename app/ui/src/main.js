@@ -3580,6 +3580,8 @@ async function orderModel(map, point, lngLat, hit) {
         { label: t('rad.stay_ground'), run: () => { each(air, { kind: 'stay_ground' }); notice(t('order.stay_ground_sent', air.length)); } },
         { label: t('rad.take_off'), run: () => { each(air, { kind: 'take_off' }); notice(t('order.take_off_sent', air.length)); } },
       ] }] : []),
+      // Lot P18.2b: the configuration taken at the next rearmings (aircraft of the clicked one's type).
+      ...(await rearmItems(id, air)),
       // Registry 24.29: underwater drones carried by a ship are put in the water or recovered.
       ...(uuvAboard.length || uuvOut.length ? [{ icon: '⇅', label: t('rad.uuv'), sub: [
         { label: t('rad.launch_uuv'), disabled: !uuvAboard.length, run: () => { each(uuvAboard, { kind: 'launch_uuv' }); notice(t('order.launch_uuv_sent', uuvAboard.length)); } },
@@ -3631,6 +3633,31 @@ async function orderModel(map, point, lngLat, hit) {
     { icon: '≈', label: t('rad.point'), run: () => pointInfo(map, lngLat) },
     { icon: '◎', label: t('rad.centre'), run: () => map.flyTo({ center: [lngLat.lng, lngLat.lat], duration: 500 }) },
   ] };
+}
+
+/** Lot P18.2b: "Rearm with…" for the selected aircraft of the same type as the clicked one: its
+ *  catalog (published configurations, loadout templates) and the automatic choice. */
+async function rearmItems(id, air) {
+  if (!air.includes(id)) return [];
+  let card = null;
+  try { card = await tauri.core.invoke('sim_unit', { id }); } catch { return []; }
+  const r = card && card.rearm;
+  if (!r) return [];
+  const same = [];
+  for (const a of air) {
+    if (a === id) { same.push(a); continue; }
+    try { const c = await tauri.core.invoke('sim_unit', { id: a }); if (c && c.platform_key === card.platform_key) same.push(a); } catch { /* none */ }
+  }
+  const send = (loadout, label) => {
+    const seq = ++SIM.seq;
+    for (const unit of same) tauri.core.invoke('sim_unit_loadout', { seq, unit, loadout }).catch((e) => report('rearm', e));
+    notice(loadout == null ? t('rearm.auto_sent', same.length) : t('rearm.sent', same.length, label));
+  };
+  return [{ icon: '⛁', label: t('rad.rearm'), sub: [
+    { label: `${r.order == null ? '✓ ' : ''}${t('rearm.auto')}`, run: () => send(null) },
+    ...r.choices.map((c) => ({ label: `${r.order === c.i ? '✓ ' : ''}${c.name}${c.template ? ` · ${t('rearm.template')}` : ''} — ${c.stores}${c.barred ? ` · ${t('rearm.barred')}` : ''}`,
+      disabled: c.barred, run: () => send(c.i, c.name) })),
+  ] }];
 }
 
 /** Join one of the player's active missions, or leave the mission (lot P9.4). */

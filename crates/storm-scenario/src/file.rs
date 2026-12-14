@@ -154,6 +154,46 @@ pub struct ScenarioFile {
     /// Declarative scenario events (requirement F-132): trigger, conditions, actions.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub event: Vec<EventFileSpec>,
+    /// Registry 37.2 (decision of P of 14/12/2026): briefing of each side, in French and in
+    /// English (`[briefing.blue]`, `[briefing.red]`, keys `fr` and `en`); STORM shows the
+    /// player's side's in the language of the interface (else the other), else the description.
+    #[serde(default, skip_serializing_if = "Briefings::is_empty")]
+    pub briefing: Briefings,
+}
+
+/// Registry 37.2: the briefings of the two sides.
+#[derive(Debug, Default, Deserialize, serde::Serialize, Clone, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct Briefings {
+    #[serde(default, skip_serializing_if = "SideBriefing::is_empty", alias = "bleu")]
+    pub blue: SideBriefing,
+    #[serde(default, skip_serializing_if = "SideBriefing::is_empty", alias = "rouge")]
+    pub red: SideBriefing,
+}
+
+impl Briefings {
+    pub fn is_empty(&self) -> bool { self.blue.is_empty() && self.red.is_empty() }
+    /// The briefing of a side (0 blue, 1 red) in `lang` ("fr" or "en"), else in the other
+    /// language; None when the side has none.
+    pub fn of(&self, side: u8, lang: &str) -> Option<&str> {
+        let b = if side == 0 { &self.blue } else { &self.red };
+        let (a, o) = if lang == "fr" { (&b.fr, &b.en) } else { (&b.en, &b.fr) };
+        [a, o].into_iter().map(|x| x.trim()).find(|x| !x.is_empty())
+    }
+}
+
+/// Registry 37.2: the briefing of a side, in French and in English.
+#[derive(Debug, Default, Deserialize, serde::Serialize, Clone, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct SideBriefing {
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub fr: String,
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub en: String,
+}
+
+impl SideBriefing {
+    pub fn is_empty(&self) -> bool { self.fr.trim().is_empty() && self.en.trim().is_empty() }
 }
 
 /// A zone of engagement (F-34): for `side`, the rules `roe` ("free", "tight", "hold"; "libres",
@@ -877,6 +917,12 @@ pub struct MissionFileSpec {
     pub relief_pool: Option<bool>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub loadout: Option<String>,
+    /// Registry 37.2 (decision of P of 14/12/2026): aircraft the designer wants on station at a
+    /// time for a standing mission (patrol, early warning, tanker; `en_station` accepted), kept
+    /// by the editors and shown by STORM's missions panel; the engine keeps its own rule
+    /// (`airlog::station_size`: half of the aircraft with relief, all of them without).
+    #[serde(default, skip_serializing_if = "Option::is_none", alias = "en_station")]
+    pub on_station: Option<u8>,
     /// Point 7.12: waypoints of the flight plan of an air mission (patrol, sweep, strike,
     /// suppression, reconnaissance, early warning, tanker), in the order flown; the departure, the
     /// target (centre of the zone) and the return are the engine's.
@@ -1377,6 +1423,9 @@ pub struct Loaded {
     /// Point 7.7: nation of each unit (by id), given or chosen at load, for the allies commanded
     /// by the AI.
     pub unit_nations: BTreeMap<u32, String>,
+    /// Models added to the engine by key (`wpn:<weapon key>`, sensors…), for what the
+    /// application adds after loading (lot P18.2b: the loadout templates).
+    pub models: BTreeMap<String, Option<u32>>,
 }
 
 /// Parses "YYYY-MM-DDTHH:MM:SSZ" (UTC).
@@ -1505,6 +1554,8 @@ pub struct Summary {
     pub end_rules: Vec<(String, String)>,
     /// Seed of the random draws given by the scenario (lot V0d, F-172).
     pub seed: u64,
+    /// Registry 37.2: briefings of the two sides, French and English.
+    pub briefing: Briefings,
 }
 
 /// Reads the scenario's header, forces and objectives (lot P9.8).
@@ -1521,6 +1572,7 @@ pub fn summary(text: &str) -> Result<Summary, String> {
         name: f.scenario.name.clone(),
         description: f.scenario.description.clone(),
         seed: f.scenario.seed,
+        briefing: f.briefing.clone(),
         start: parse_utc(&f.scenario.start)?,
         units,
         formations,
@@ -2418,7 +2470,7 @@ fn load_inner(text: &str, base: &Base, opts: LoadOptions, seed: Option<u64>, giv
         for (id, n) in &names { named.entry(n.clone()).or_insert_with(|| vec![UnitId(*id)]); }
         setup_events(&f.event, &mut e, &named)?;
     }
-    Ok(Loaded { engine: e, name: f.scenario.name, description: f.scenario.description, names, warnings, nations, unit_nations })
+    Ok(Loaded { engine: e, name: f.scenario.name, description: f.scenario.description, names, warnings, nations, unit_nations, models: sensor_cache })
 }
 
 /// Requirement F-132: the events of the file given to the engine, in file order; the missions

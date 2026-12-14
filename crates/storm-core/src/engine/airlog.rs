@@ -15,6 +15,18 @@
 //!   configuration by mission and platform (`Command::SetMissionLoadout`). The rounds carried go
 //!   back to the stock, the new ones are taken from it; changing the configuration keeps the
 //!   aircraft on the ground at least `RECONFIG_S`. Decoys stay as they are.
+//! - **Loadout ordered for an aircraft** (lot P18.2b, decision of P of 13/12/2026): the player
+//!   orders the configuration an aircraft takes at its rearming (`Command::SetUnitLoadout`, an
+//!   index in its platform's catalog: a published configuration or a loadout template of the
+//!   shared file, added to the catalog by the application at loading). The order stands until
+//!   the player gives it back to the automatic choice; it wins over the choice for the mission.
+//!   On the ground at its base (or deck), the aircraft swaps its weapons as above, once per
+//!   turnaround; the order is refused, with its reason written to the decision log and kept for
+//!   the unit card (`UnitLoadouts::outcomes`), when the base has no munition stock, when its
+//!   depots are all out of action, when the configuration is barred to the aircraft's nation, or
+//!   when the stock (with the rounds aboard) lacks rounds (each one named with what is missing).
+//!   The aircraft then keeps its weapons. The payload is checked when the catalog is built (a
+//!   template heavier than the payload is not offered).
 //! - **Continuous patrol** (`RELIEF`, off by default, on in the AI doctrines): the aircraft of a
 //!   combat air patrol, an airborne early warning or a tanker mission are shared between the
 //!   station (half of them, rounded up: `station_size`) and a reserve held on the ground at the end
@@ -151,6 +163,50 @@ pub fn station_size(n: usize) -> usize { n - n / 2 }
 /// A published configuration of a platform, as launchers (decoys left out).
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct LoadoutDef { pub key: String, pub name: String, pub launchers: Vec<Launcher> }
+
+/// Key prefix of a catalog entry made from a loadout template of the shared file (lot P18.2b):
+/// ordered by the player only, never chosen by the automatic choice.
+pub const TEMPLATE_KEY: &str = "tpl:";
+
+impl LoadoutDef {
+    /// Whether the entry comes from a loadout template rather than a published configuration.
+    pub fn is_template(&self) -> bool { self.key.starts_with(TEMPLATE_KEY) }
+}
+
+/// Outcome of a rearming ordered for an aircraft (lot P18.2b).
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub enum RearmResult {
+    /// The aircraft took the configuration.
+    Fitted,
+    /// Refused: no munition stock at its base or on its deck.
+    NoStock,
+    /// Refused: the ammunition depots of its base are all out of action.
+    DepotOut,
+    /// Refused: the configuration is barred to the aircraft's nation.
+    Barred,
+    /// Refused: rounds missing, by weapon: (weapon model, rounds needed, rounds available in the
+    /// stock and aboard).
+    Short(Vec<(u32, u32, u32)>),
+}
+
+/// What became of an aircraft's order at a turnaround: the configuration, the end of the
+/// turnaround it was tried for, when, and the result.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct RearmOutcome { pub loadout: u16, pub until: Tick, pub at: Tick, pub result: RearmResult }
+
+/// Loadouts ordered by aircraft and their outcome (lot P18.2b; saved, format 56; in the
+/// fingerprint once not empty).
+#[derive(Resource, Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct UnitLoadouts {
+    /// Configuration ordered for an aircraft: index in its platform's catalog.
+    pub orders: BTreeMap<UnitId, u16>,
+    /// Last outcome of the order of an aircraft.
+    pub outcomes: BTreeMap<UnitId, RearmOutcome>,
+}
+
+impl UnitLoadouts {
+    pub fn is_empty(&self) -> bool { self.orders.is_empty() && self.outcomes.is_empty() }
+}
 
 /// A patrol aircraft relieved (or due to leave with no relief): by whom, for which mission, since when.
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
@@ -344,8 +400,36 @@ impl Engine {
 
     /// Configurations of its platform's catalog a unit may not take (its nation).
     pub fn bar_loadouts(&mut self, unit: UnitId, list: Vec<u16>) {
-        if !list.is_empty() { self.world.resource_mut::<AirLogistics>().barred.insert(unit, list); }
+        if list.is_empty() { return; }
+        let mut al = self.world.resource_mut::<AirLogistics>();
+        let b = al.barred.entry(unit).or_default();
+        b.extend(list);
+        b.sort_unstable();
+        b.dedup();
     }
+
+    /// Entries added to the catalog of a platform after its published configurations (lot P18.2b:
+    /// the loadout templates of the shared file, keys starting with `TEMPLATE_KEY`).
+    pub fn add_loadout_templates(&mut self, platform: u32, defs: Vec<LoadoutDef>) {
+        if defs.is_empty() { return; }
+        self.world.resource_mut::<AirLogistics>().catalog.entry(platform).or_default().extend(defs);
+    }
+
+    /// Lot P18.2b: order (or with `None` take back) the configuration `loadout` (index in the
+    /// catalog of its platform) for an aircraft at its rearmings.
+    pub(crate) fn set_unit_loadout(&mut self, unit: UnitId, loadout: Option<u16>) -> bool {
+        let Some(u) = self.unit(unit).filter(|u| u.alive && matches!(u.motion, Motion::Air(_))) else { return false };
+        if let Some(i) = loadout && usize::from(i) >= self.loadout_catalog(u.platform).len() { return false; }
+        let mut ul = self.world.resource_mut::<UnitLoadouts>();
+        match loadout {
+            Some(i) => { ul.orders.insert(unit, i); }
+            None => { ul.orders.remove(&unit); ul.outcomes.remove(&unit); }
+        }
+        true
+    }
+
+    /// Lot P18.2b: loadouts ordered by aircraft and their outcome.
+    pub fn unit_loadouts(&self) -> &UnitLoadouts { self.world.resource::<UnitLoadouts>() }
 
     /// The unit is a tanker giving fuel at `rate` kg/s (`AAR_RATE` when 0).
     pub fn set_tanker(&mut self, unit: UnitId, rate: f64) {
@@ -397,6 +481,7 @@ impl Engine {
     /// Once a second (phase 81, after the missions): configurations, continuous patrols, refuelling.
     pub(crate) fn run_air_logistics(&mut self, t: Tick) {
         if t.0 % 100 != 81 { return; }
+        if !self.world.resource::<UnitLoadouts>().orders.is_empty() { self.run_unit_loadouts(t); }
         if self.world.resource::<Plans>().missions.is_empty() && self.world.resource::<AirLogistics>().state_empty() { return; }
         // Active (and waiting) missions with aircraft, in id order.
         let ms: Vec<(u32, u8, MissionKind, MissionState, Vec<UnitId>)> = self.world.resource::<Plans>().missions.values()
@@ -420,15 +505,11 @@ impl Engine {
                 let Task::Grounded { until } = u.task else { continue };
                 let Some((hl, hn, _)) = u.home else { continue };
                 if self.world.resource::<AirLogistics>().noted.get(&uid) == Some(&(*mid, until)) { continue; }
+                // Lot P18.2b: the player's order for the aircraft wins over the choice for the mission.
+                if self.world.resource::<UnitLoadouts>().orders.contains_key(&uid) { continue; }
                 let Some(cat) = self.world.resource::<AirLogistics>().catalog.get(&u.platform).cloned() else { continue };
                 // The stock of its base (or deck), with a depot in action when the base has depots.
-                let near = |a: (f64, f64)| super::motion::distance(a.0, a.1, hl, hn) <= super::damage::BASE_RADIUS;
-                let Some(si) = self.world.resource::<super::damage::Airbases>().stocks.iter().position(|s| near((s.lat, s.lon))) else { continue };
-                {
-                    let st = self.world.resource::<super::damage::Structures>();
-                    let depots: Vec<Unit> = self.units().into_iter().filter(|d| d.side == u.side && st.rules.get(&d.id).is_some_and(|r| r.function == super::damage::Function::Depot) && near((d.lat, d.lon))).collect();
-                    if !depots.is_empty() && !depots.iter().any(|d| d.alive && !st.out.contains_key(&d.id)) { continue; }
-                }
+                let Ok(si) = self.base_stock(&u, (hl, hn)) else { continue };
                 let Some(arsenal) = self.world.resource::<super::weapons::Arsenals>().0.get(&uid).cloned() else { continue };
                 let decoy = |w: u32| models.get(w as usize).is_some_and(|m| m.decoy.is_some());
                 let current: Vec<(u32, u32)> = arsenal.launchers.iter().filter(|l| !decoy(l.weapon)).map(|l| (l.weapon, l.capacity)).collect();
@@ -455,7 +536,7 @@ impl Engine {
                         None => (None, ""),
                     },
                     None => {
-                        let best = cat.iter().enumerate().filter(|(i, d)| !barred.contains(&(*i as u16)) && eligible(d))
+                        let best = cat.iter().enumerate().filter(|(i, d)| !d.is_template() && !barred.contains(&(*i as u16)) && eligible(d))
                             .map(|(i, d)| (score(kind, &models, &load(d)).expect("checked"), i)).max_by(|a, b| a.0.cmp(&b.0).then(b.1.cmp(&a.1)));
                         match best {
                             Some((s, i)) if s > cur && fitted != Some(i as u16) => (Some(i as u16), "~air.why_loadout.better"),
@@ -473,32 +554,111 @@ impl Engine {
                 }
                 let Some(i) = choice else { continue };
                 let def = cat[usize::from(i)].clone();
-                // Swap: what is aboard goes back to the stock, the configuration comes out of it.
-                {
-                    let mut ab = self.world.resource_mut::<super::damage::Airbases>();
-                    let items = &mut ab.stocks[si].items;
-                    for (w, n) in &aboard { if *n > 0 { *items.entry(*w).or_insert(0) += n; } }
-                    for l in &def.launchers { if let Some(x) = items.get_mut(&l.weapon) { *x = x.saturating_sub(l.capacity); } }
-                }
-                {
-                    let needs_channel = def.launchers.iter().any(|l| models.get(l.weapon as usize).is_some_and(|m| m.needs_channel));
-                    let mut ars = self.world.resource_mut::<super::weapons::Arsenals>();
-                    let a = ars.0.get_mut(&uid).expect("checked");
-                    a.launchers.retain(|l| decoy(l.weapon));
-                    a.launchers.extend(def.launchers.iter().cloned());
-                    if needs_channel && a.channels == 0 { a.channels = 2; }
-                }
-                let new_until = if until == super::decks::AWAITING { until } else { until.max(Tick(t.0 + ticks(RECONFIG_S))) };
-                self.set_ground_until(uid, new_until);
-                {
-                    let mut al = self.world.resource_mut::<AirLogistics>();
-                    al.fitted.insert(uid, i);
-                    al.noted.insert(uid, (*mid, new_until));
-                    if let Some(r) = al.reserve.get_mut(&uid) && new_until != super::decks::AWAITING { r.1 = new_until; }
-                }
+                let new_until = self.swap_loadout(t, uid, si, &def, i, until, &aboard);
+                self.world.resource_mut::<AirLogistics>().noted.insert(uid, (*mid, new_until));
                 let new = score(kind, &models, &load(&def)).expect("checked");
                 self.note_log(t, *side, msg("air.loadout", &[&uid.0, &def.name, &mname, &reason, &new.0, &cur.0]));
             }
+        }
+    }
+
+    /// The munition stock of the base (or deck) at `home` for aircraft `u`: its index, or why there
+    /// is none to rearm from (no stock, or every depot of the base out of action).
+    fn base_stock(&self, u: &Unit, home: (f64, f64)) -> Result<usize, RearmResult> {
+        let (hl, hn) = home;
+        let near = |a: (f64, f64)| super::motion::distance(a.0, a.1, hl, hn) <= super::damage::BASE_RADIUS;
+        let si = self.world.resource::<super::damage::Airbases>().stocks.iter().position(|s| near((s.lat, s.lon))).ok_or(RearmResult::NoStock)?;
+        let st = self.world.resource::<super::damage::Structures>();
+        let depots: Vec<Unit> = self.units().into_iter().filter(|d| d.side == u.side && st.rules.get(&d.id).is_some_and(|r| r.function == super::damage::Function::Depot) && near((d.lat, d.lon))).collect();
+        if !depots.is_empty() && !depots.iter().any(|d| d.alive && !st.out.contains_key(&d.id)) { return Err(RearmResult::DepotOut); }
+        Ok(si)
+    }
+
+    /// Swap the configuration of an aircraft on the ground: what it carries (`aboard`, decoys
+    /// apart) goes back to stock `si`, configuration `def` (index `i`) comes out of it; the
+    /// aircraft stays on the ground at least `RECONFIG_S`. Returns the new end of its turnaround.
+    #[allow(clippy::too_many_arguments)]
+    fn swap_loadout(&mut self, t: Tick, uid: UnitId, si: usize, def: &LoadoutDef, i: u16, until: Tick, aboard: &BTreeMap<u32, u32>) -> Tick {
+        let models = &self.world.resource::<super::weapons::WeaponModels>().0;
+        let decoys: Vec<u32> = (0..models.len() as u32).filter(|w| models[*w as usize].decoy.is_some()).collect();
+        let needs_channel = def.launchers.iter().any(|l| models.get(l.weapon as usize).is_some_and(|m| m.needs_channel));
+        // Swap: what is aboard goes back to the stock, the configuration comes out of it.
+        {
+            let mut ab = self.world.resource_mut::<super::damage::Airbases>();
+            let items = &mut ab.stocks[si].items;
+            for (w, n) in aboard { if *n > 0 { *items.entry(*w).or_insert(0) += n; } }
+            for l in &def.launchers { if let Some(x) = items.get_mut(&l.weapon) { *x = x.saturating_sub(l.capacity); } }
+        }
+        {
+            let mut ars = self.world.resource_mut::<super::weapons::Arsenals>();
+            let a = ars.0.get_mut(&uid).expect("checked");
+            a.launchers.retain(|l| decoys.contains(&l.weapon));
+            a.launchers.extend(def.launchers.iter().cloned());
+            if needs_channel && a.channels == 0 { a.channels = 2; }
+        }
+        let new_until = if until == super::decks::AWAITING { until } else { until.max(Tick(t.0 + ticks(RECONFIG_S))) };
+        self.set_ground_until(uid, new_until);
+        let mut al = self.world.resource_mut::<AirLogistics>();
+        al.fitted.insert(uid, i);
+        if let Some(r) = al.reserve.get_mut(&uid) && new_until != super::decks::AWAITING { r.1 = new_until; }
+        new_until
+    }
+
+    // ---- Loadout ordered for an aircraft (lot P18.2b) ---------------------------------------------
+
+    fn run_unit_loadouts(&mut self, t: Tick) {
+        let orders: Vec<(UnitId, u16)> = self.world.resource::<UnitLoadouts>().orders.iter().map(|(u, i)| (*u, *i)).collect();
+        for (uid, i) in orders {
+            let Some(u) = self.unit(uid) else { continue };
+            if !u.alive { self.world.resource_mut::<UnitLoadouts>().orders.remove(&uid); continue; }
+            let Task::Grounded { until } = u.task else { continue };
+            let Some((hl, hn, _)) = u.home else { continue };
+            if self.world.resource::<UnitLoadouts>().outcomes.get(&uid).is_some_and(|o| o.loadout == i && o.until == until) { continue; }
+            let Some(def) = self.loadout_catalog(u.platform).get(usize::from(i)).cloned() else { continue };
+            let al = self.world.resource::<AirLogistics>();
+            // Already carried: the ordinary rearming tops it up from the stock.
+            if al.fitted.get(&uid) == Some(&i) { continue; }
+            let barred = al.barred.get(&uid).is_some_and(|b| b.contains(&i));
+            let Some(arsenal) = self.world.resource::<super::weapons::Arsenals>().0.get(&uid).cloned() else { continue };
+            let result = if barred { Err(RearmResult::Barred) } else {
+                self.base_stock(&u, (hl, hn)).and_then(|si| {
+                    let models = &self.world.resource::<super::weapons::WeaponModels>().0;
+                    let decoy = |w: u32| models.get(w as usize).is_some_and(|m| m.decoy.is_some());
+                    let aboard: BTreeMap<u32, u32> = arsenal.launchers.iter().filter(|l| !decoy(l.weapon)).fold(BTreeMap::new(), |mut m, l| { *m.entry(l.weapon).or_insert(0) += l.ready + l.reserve; m });
+                    let stock = &self.world.resource::<super::damage::Airbases>().stocks[si].items;
+                    let mut need: BTreeMap<u32, u32> = BTreeMap::new();
+                    for l in &def.launchers { *need.entry(l.weapon).or_insert(0) += l.capacity; }
+                    let short: Vec<(u32, u32, u32)> = need.iter().filter_map(|(w, n)| {
+                        let have = stock.get(w).copied().unwrap_or(0) + aboard.get(w).copied().unwrap_or(0);
+                        (have < *n).then_some((*w, *n, have))
+                    }).collect();
+                    if short.is_empty() { Ok((si, aboard)) } else { Err(RearmResult::Short(short)) }
+                })
+            };
+            let side = u.side;
+            let outcome = match result {
+                Ok((si, aboard)) => {
+                    let new_until = self.swap_loadout(t, uid, si, &def, i, until, &aboard);
+                    self.note_log(t, side, msg("air.rearm_fitted", &[&uid.0, &def.name]));
+                    RearmOutcome { loadout: i, until: new_until, at: t, result: RearmResult::Fitted }
+                }
+                Err(r) => {
+                    let text = match &r {
+                        RearmResult::NoStock => msg("air.rearm_no_stock", &[&uid.0, &def.name]),
+                        RearmResult::DepotOut => msg("air.rearm_depot", &[&uid.0, &def.name]),
+                        RearmResult::Barred => msg("air.rearm_barred", &[&uid.0, &def.name]),
+                        RearmResult::Short(list) => {
+                            let models = &self.world.resource::<super::weapons::WeaponModels>().0;
+                            let what: Vec<String> = list.iter().map(|(w, n, h)| format!("{n} × {} ({h})", models.get(*w as usize).map_or("?", |m| m.name.as_str()))).collect();
+                            msg("air.rearm_short", &[&uid.0, &def.name, &what.join(", ")])
+                        }
+                        RearmResult::Fitted => unreachable!("an error"),
+                    };
+                    self.note_log(t, side, text);
+                    RearmOutcome { loadout: i, until, at: t, result: r }
+                }
+            };
+            self.world.resource_mut::<UnitLoadouts>().outcomes.insert(uid, outcome);
         }
     }
 
