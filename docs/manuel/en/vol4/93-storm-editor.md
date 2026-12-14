@@ -27,7 +27,7 @@ On start, the editor loads the equipment base (the window says so until it is re
 | Right panel | the card of the selected item; with nothing selected, the scenario summary and the list of checks |
 | Timeline | everything that has a time (13.7) |
 
-**The steps** are shown as the phases of an operation, *Phase 01* to *Phase 04*, joined by chevrons: the current phase is amber, the ones already gone through olive green. A click on a phase goes there, in any order.
+**The steps** are shown as the phases of an operation, numbered 01 to 04 on a strip of bevelled segments, like a cartridge belt: the current phase is amber, the ones already gone through olive green, the ones ahead grey. A click on a phase goes there, in any order.
 
 **The checks pill** carries the built-in editor's live checks (2.12): green when all is well (*Checks pass*), orange when points are left to review, red on an error or when the engine refuses the scenario (*Engine refuses*). The engine builds the scenario a moment after each change. A click on the pill goes to the first point; the full list is in the right panel when nothing is selected, and a click on a point opens the item concerned.
 

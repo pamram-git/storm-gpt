@@ -29,7 +29,7 @@ Au démarrage, l'éditeur charge la base de matériels (le titre de la fenêtre 
 | Panneau de droite | la fiche de l'élément choisi ; sans sélection, le résumé du scénario et la liste des contrôles |
 | Frise | tout ce qui a une heure (13.7) |
 
-**Les étapes** sont présentées comme les phases d'une opération, *Phase 01* à *Phase 04*, reliées par des chevrons : la phase en cours est en ambre, celles déjà parcourues en vert olive. Un clic sur une phase y mène, dans n'importe quel ordre.
+**Les étapes** sont présentées comme les phases d'une opération, numérotées de 01 à 04 sur une bande de segments biseautés, comme une bande de cartouches : la phase en cours est en ambre, celles déjà parcourues en vert olive, celles à venir en gris. Un clic sur une phase y mène, dans n'importe quel ordre.
 
 **La pastille des contrôles** reprend les contrôles en direct de l'éditeur intégré (2.12) : verte quand tout va bien (*Checks pass*), orange quand il reste des points à revoir, rouge en cas d'erreur ou quand le moteur refuse le scénario (*Engine refuses*). Le moteur construit le scénario un instant après chaque changement. Un clic sur la pastille mène au premier point ; la liste complète est dans le panneau de droite quand rien n'est sélectionné, et un clic sur un point ouvre l'élément en cause.
 

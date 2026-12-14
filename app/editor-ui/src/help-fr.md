@@ -2,7 +2,7 @@
 
 STORM Editor construit les scénarios de STORM sur une carte. On prend le matériel dans un catalogue illustré, on le dépose sur la carte, on dessine missions, routes et zones à la souris, et on vérifie le scénario au fil de l'eau. L'éditeur écrit le même fichier de scénario (TOML) que l'éditeur intégré à STORM : un scénario fait ici s'ouvre là-bas, et inversement.
 
-L'interface est en anglais ; cette aide en cite les libellés tels qu'ils apparaissent. Le travail suit quatre étapes, présentées en haut de la fenêtre comme les phases d'une opération : **Phase 01 · Frame** (cadre), **Phase 02 · Forces**, **Phase 03 · Missions**, **Phase 04 · Events** (événements), la phase en cours en ambre, celles déjà parcourues en vert olive. On peut revenir à tout moment à n'importe quelle phase.
+L'interface est en anglais ; cette aide en cite les libellés tels qu'ils apparaissent. Le travail suit quatre étapes, présentées en haut de la fenêtre comme les phases d'une opération : **01 Frame** (cadre), **02 Forces**, **03 Missions**, **04 Events** (événements), la phase en cours en ambre, celles déjà parcourues en vert olive. On peut revenir à tout moment à n'importe quelle phase.
 
 ## Démarrage rapide
 

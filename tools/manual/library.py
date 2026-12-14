@@ -45,6 +45,10 @@ REVISIONS = [
         ("vol4", "Édition initiale : 12 chapitres et 3 annexes, référence complète du fichier de scénario.",
          "Initial edition: 12 chapters and 3 appendices, complete scenario file reference."),
     ]),
+    (2, "14 DÉC 2026", "14 DEC 2026", [
+        ("vol4", "Nouveau chapitre 13 : STORM Editor, l'éditeur graphique de scénarios (phases, forces, missions, événements, carte et légende, essai, aide F1).",
+         "New chapter 13: STORM Editor, the graphical scenario editor (phases, forces, missions, events, map and legend, trial run, F1 help)."),
+    ]),
 ]
 MONTHS_UP = ["JAN", "FÉV", "MAR", "AVR", "MAI", "JUIN", "JUIL", "AOÛT", "SEPT", "OCT", "NOV", "DÉC"]
 MONTHS_EN = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"]
