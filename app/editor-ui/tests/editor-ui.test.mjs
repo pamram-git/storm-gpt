@@ -35,7 +35,7 @@ function page(seeds = []) {
   const load = (f) => vm.runInContext(readFileSync(f, 'utf8'), ctx, { filename: f });
   for (const f of ['i18n.js', 'photos.js', 'components.js', 'edcat.js', 'edoob.js', 'edcheck.js', 'edwizard.js']) load(UI + f);
   load(UI + 'mapsearch.js');
-  for (const f of ['edlogic.js', 'edmission.js', 'edframe.js', 'edevents.js', 'edactions.js', 'edmenu.js', 'edmap.js', 'editor.js']) load(`${here}src/${f}`);
+  for (const f of ['edlogic.js', 'edmission.js', 'edframe.js', 'edevents.js', 'edroute.js', 'edactions.js', 'edmenu.js', 'edmap.js', 'editor.js']) load(`${here}src/${f}`);
   return ctx;
 }
 
@@ -135,6 +135,8 @@ test('every panel of the window renders its templates', () => {
     c.htmPreact.html`<${c.FormationInspector} d=${d} i=${0} change=${change} remove=${() => {}} />`,
     c.htmPreact.html`<${c.BaseInspector} d=${{ ...d, base: [{ ...d.base[0], stock: [{ weapon: 'dbs:munition:aim-120c', count: 12 }], fuel_kg: 50000 }] }} i=${0} change=${change} remove=${() => {}} />`,
     c.htmPreact.html`<${c.BaseCatalogue} placing=${null} onPlace=${() => {}} />`,
+    c.htmPreact.html`<${c.RouteInspector} d=${{ ...d, route: [{ name: 'R1', points: [[55, 18], [55.5, 18.5], [56, 18]] }], unit: [{ ...d.unit[0], patrol: 'R1', speed_kt: 20 }, d.unit[1]] }} i=${0} change=${change} select=${() => {}} remove=${() => {}} />`,
+    c.htmPreact.html`<${c.MissionsPanel} d=${{ ...d, route: [{ name: 'R1', points: [[55, 18], [56, 18]] }] }} sel=${{ kind: 'route', i: 0 }} select=${() => {}} lay=${() => {}} newSide="blue" setNewSide=${() => {}} draw=${() => {}} />`,
     c.htmPreact.html`<${c.EdCatalogue} onPlace=${() => {}} placeSide="auto" setPlaceSide=${() => {}} series=${false} setSeries=${() => {}} placing=${null} drag=${true} shortcuts=${['SE', 'RU']} sides=${true} />`,
   ];
   for (const p of parts) assert.ok(expand(p) > 3);
@@ -193,7 +195,7 @@ test('right-click menus: the actions of each kind of unit, and their effect thro
   assert.ok(air.some((l) => l === 'Embark on ship ▸ ○ Visby'));
   assert.ok(air.some((l) => l === 'Loadout ▸ ● Base default | ○ CAP | ★ AA'));
   assert.ok(air.some((l) => l === 'Assign to mission ▸ CAP-B (cap)'));
-  assert.ok(air.some((l) => l === 'Route / patrol ▸ ○ Follow North | ○ Patrol North'));
+  assert.ok(air.some((l) => l === 'Route / patrol ▸ ○ Follow North once | ○ Patrol North (loop)'));
   const fixed = labels(c.xeUnitActions(d, 2, ops));
   assert.ok(!fixed.some((l) => l.startsWith('Assign') || l.startsWith('Route')), fixed.join('\n'));
   // Effects.
@@ -222,7 +224,7 @@ test('right-click menus: the actions of each kind of unit, and their effect thro
   assert.ok(labels(c.xeMissionActions(d, 0, ops)).some((l) => l.startsWith('Kind ▸')));
   const at = [];
   const empty = c.xeMapActions(x, 55, 18, { ...ops, side: 'red', addBaseAt: (a, b) => at.push(['base', a, b]), addPlatformAt: (a, b) => at.push(['platform', a, b]), clip: { name: 'Visby', platform: 'dbs:surface:visby', side: 'blue', base: 'x' } });
-  assert.deepEqual([...labels(empty).map((l) => l.split(' ▸')[0])], ['Add platform here…', 'Add air base here', 'New red mission here', 'Paste « Visby » here', 'Centre map here']);
+  assert.deepEqual([...labels(empty).map((l) => l.split(' ▸')[0])], ['Add platform here…', 'Add air base here', 'Draw route from here', 'New red mission here', 'Paste « Visby » here', 'Centre map here']);
   find(empty, 'Add air base').run();
   find(empty, 'Add platform').run();
   assert.deepEqual(at, [['base', 55, 18], ['platform', 55, 18]]);
@@ -476,4 +478,69 @@ test('P18.5 events: builder, reinforcements dropped, time events on the timeline
   assert.equal(fc.features.filter((f) => f.properties.k === 'handle' && f.properties.o === 'event').length, 2);
   c.xeRenameEvent(d, 1, 'Zone entered event');
   assert.equal(d.event[1].name, 'Time event', 'a name already taken is refused');
+});
+
+test('routes drawn on the map: cleaned, reshaped by handles, renamed, reversed and deleted with their units', () => {
+  const c = page();
+  const d = scenario();
+  // A double click leaves the last point twice: it is dropped.
+  const pts = c.xeCleanDraft([[55, 18], [55.5, 18.5], [55.5, 18.5], [56, 18]]);
+  assert.equal(pts.length, 3);
+  d.route = [c.xeNewRoute(d, pts)];
+  assert.equal(d.route[0].name, 'Route 1');
+  assert.equal(c.xeRouteName(d), 'Route 2');
+  const km = c.xeRouteKm(d.route[0]);
+  assert.ok(km > 100 && km < 130, String(km));
+  assert.equal(c.xeRouteTime(37.04, 20), '1 h 00');
+  assert.equal(c.xeRouteTime(18.52, 20), '30 min');
+  // Handles: 3 points, 2 rings, the centre.
+  const h = c.xeRouteHandles(d.route[0]);
+  assert.deepEqual(JSON.parse(JSON.stringify(h.map((x) => x.h))), ['p0', 'p1', 'p2', 'm0', 'm1', 'c']);
+  c.xeDragRoute(d.route[0], 'm0', { lat: 55.25, lon: 18.25 }, { lat: 55.2, lon: 18.4 });
+  assert.equal(d.route[0].points.length, 4);
+  assert.deepEqual(JSON.parse(JSON.stringify(d.route[0].points[1])), [55.2, 18.4]);
+  c.xeDragRoute(d.route[0], 'p0', { lat: 55, lon: 18 }, { lat: 54.9, lon: 17.9 });
+  assert.deepEqual(JSON.parse(JSON.stringify(d.route[0].points[0])), [54.9, 17.9]);
+  c.xeDragRoute(d.route[0], 'c', { lat: 0, lon: 0 }, { lat: 0.1, lon: 0 });
+  assert.deepEqual(JSON.parse(JSON.stringify(d.route[0].points[0])), [55, 17.9]);
+  c.xeRouteDropPoint(d.route[0], 1);
+  assert.equal(d.route[0].points.length, 3);
+  c.xeRouteDropPoint(d.route[0], 1); c.xeRouteDropPoint(d.route[0], 0);
+  assert.equal(d.route[0].points.length, 2, 'a route keeps two points');
+  c.xeReverseRoute(d.route[0]);
+  assert.deepEqual(JSON.parse(JSON.stringify(d.route[0].points[1])), [55, 17.9]);
+  // Units on it: one way of moving at a time; renames and deletion follow.
+  d.unit[0].goto = [56, 19];
+  c.xeSetRoute(d, 0, 'Route 1', 'patrol');
+  assert.equal(d.unit[0].patrol, 'Route 1'); assert.equal(d.unit[0].goto, undefined);
+  c.xeSetRoute(d, 1, 'Route 1', 'route');
+  assert.equal(c.xeRouteUsers(d, 'Route 1').length, 2);
+  assert.ok(c.xeRenameRoute(d, 0, 'Corridor'));
+  assert.equal(d.unit[0].patrol, 'Corridor'); assert.equal(d.unit[1].route, 'Corridor');
+  d.route.push({ name: 'Other', points: [[1, 1], [2, 2]] });
+  assert.equal(c.xeRenameRoute(d, 0, 'Other'), false, 'no two routes of one name');
+  // Menus go through change.
+  const change = (fn) => fn(d);
+  const ops = { change, select: () => {}, centre: () => {}, ask: () => 'Lane', selectLast: () => {} };
+  const items = c.xeRouteActions(d, 0, ops);
+  items.find((x) => x.label === 'Rename…').run();
+  assert.equal(d.route[0].name, 'Lane'); assert.equal(d.unit[1].route, 'Lane');
+  items.find((x) => x.label === 'Duplicate').run();
+  assert.equal(d.route.length, 3);
+  const drop = c.xeRouteDropItems(d, 1, 1, ops, () => {});
+  drop[1].run();
+  assert.equal(d.unit[1].patrol, 'Other'); assert.equal(d.unit[1].route, undefined);
+  c.xeDeleteRoute(d, 0);
+  assert.equal(d.unit[0].patrol, undefined);
+  assert.equal(d.route.length, 2);
+  // Right click on a point: remove it (disabled at two points).
+  assert.equal(c.xeRoutePointActions(d, 0, 0, ops)[1].disabled, true);
+  // The map: the selected route has its handles, the rings marked.
+  const f = c.xeFeatures(d, { kind: 'route', i: 0 }).features.filter((x) => x.properties.o === 'route');
+  assert.equal(f.length, 3);
+  assert.equal(f.filter((x) => x.properties.mid === 1).length, 1);
+  // Map menu: draw from a point.
+  let from = null;
+  c.xeMapActions(d, 55, 18, { ...ops, side: 'blue', drawFrom: (a, b) => { from = [a, b]; } }).find((x) => x.label === 'Draw route from here').run();
+  assert.deepEqual(JSON.parse(JSON.stringify(from)), [55, 18]);
 });

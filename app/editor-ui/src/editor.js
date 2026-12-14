@@ -497,7 +497,7 @@ function UnitDragList({ d, only, empty }) {
 
 /** Lot P18.3: the mission tools (each lays its shape with its defaults at the centre of the map)
  *  and the missions of the scenario by side. */
-function MissionsPanel({ d, sel, select, lay, newSide, setNewSide }) {
+function MissionsPanel({ d, sel, select, lay, newSide, setNewSide, draw }) {
   const sides = [['blue', 'Blue', 0], ['red', 'Red', 1]];
   return html`<div class="xe-pane">
     <div class="lbl">New mission</div>
@@ -511,9 +511,54 @@ function MissionsPanel({ d, sel, select, lay, newSide, setNewSide }) {
           <b class=${`g side-${k}`}>M</b><span>${m.name}</span><small>${(XE_KIND_CHIPS.find(([x]) => x === m.kind) || [0, m.kind])[1]} · ${(m.units || []).length}</small></div>`)}`;
     })}
     ${(d.mission || []).length ? null : html`<p class="xe-hint">No mission yet: lay one with the buttons above, or right-click the map.</p>`}
+    <div class="lbl">Routes · ${(d.route || []).length}</div>
+    <div class="xe-chips xe-tools"><button class="btn" title="Click points on the map; double-click or Enter to finish, Esc to cancel" onClick=${draw}>+ Draw route</button></div>
+    ${(d.route || []).map((r, i) => html`<div class=${`xe-oob ${sel && sel.kind === 'route' && sel.i === i ? 'on' : ''}`} onClick=${() => select('route', i)}>
+      <b class="g xe-route-g">R</b><span>${r.name}</span><small>${(r.points || []).length} pts · ${Math.round(xeRouteKm(r))} km · ${((n) => `${n} unit${n === 1 ? '' : 's'}`)(xeRouteUsers(d, r.name).length)}</small></div>`)}
     <div class="lbl">Units without a mission</div>
     <${UnitDragList} d=${d} only=${(u, busy) => xeDomain(u) !== 'facility' && !edLabelsOf(u).some((l) => busy.has(l))} empty="Every unit has a mission." />
     <p class="xe-hint">Drop units on a mission's zone (from this list or from the map); drag its handles to shape it.</p>
+  </div>`;
+}
+
+/** Route drawing (P, 14/12/2026): a route's name, length, points, and the units that follow it
+ *  once or patrol it, with their time to go along it (their speed, else the model's top speed). */
+function RouteInspector({ d, i, change, select, remove }) {
+  const r = d.route[i];
+  const [speeds, setSpeeds] = useState({});
+  const users = r ? xeRouteUsers(d, r.name) : [];
+  const plats = [...new Set(users.map((x) => x.u.platform).filter(Boolean))];
+  useEffect(() => {
+    let live = true;
+    Promise.all(plats.map((p) => invoke('editor_platform_info', { platform: p }).then((x) => [p, x && x.max_speed_ms]).catch(() => [p, null])))
+      .then((l) => { if (live) setSpeeds(Object.fromEntries(l)); });
+    return () => { live = false; };
+  }, [plats.join('|')]);
+  if (!r) return null;
+  const km = xeRouteKm(r);
+  const free = (d.unit || []).map((u, k) => [u, k]).filter(([u]) => u.route !== r.name && u.patrol !== r.name && xeDomain(u) !== 'facility');
+  const timeOf = (u) => {
+    if (u.speed_kt > 0) return `${xeRouteTime(km, u.speed_kt)} at ${u.speed_kt} kt`;
+    const ms = speeds[u.platform];
+    return ms > 0 ? `${xeRouteTime(km, ms / 0.514444)} at top speed (${Math.round(ms / 0.514444)} kt)` : '';
+  };
+  return html`<div class="xe-insp">
+    <div class="lbl">Route</div>
+    <input class="xe-title" value=${r.name} onChange=${(e) => change((x) => { xeRenameRoute(x, i, e.target.value); })} />
+    <div class="xe-sub">${(r.points || []).length} points · ${km.toFixed(1)} km (${(km / 1.852).toFixed(1)} nm)</div>
+    <div class="xe-row"><button class="btn" onClick=${() => change((x) => { xeReverseRoute(x.route[i]); })}>Reverse direction</button></div>
+    <div class="lbl">Units on this route</div>
+    ${users.length ? users.map((x) => html`<div class="xe-stock xe-ruser"><span title=${x.u.platform || ''} onClick=${() => select(x.arr === 'formation' ? 'formation' : 'unit', x.i)}>${x.u.name}<br /><small class="xe-hint">${timeOf(x.u)}</small></span>
+      <select value=${x.how} onChange=${(e) => change((y) => { xeSetRoute(y, x.i, r.name, e.target.value, x.arr); })}><option value="route">once</option><option value="patrol">patrol (loop)</option></select>
+      <button class="mini" title="Take it off the route" onClick=${() => change((y) => { xeSetRoute(y, x.i, r.name, 'none', x.arr); })}>✕</button></div>`)
+      : html`<p class="xe-hint">No unit yet: drop one on the line, or add it below.</p>`}
+    ${free.length ? html`<${Field} label="Add a unit"><select value="" onChange=${(e) => { const k = Number(e.target.value); if (e.target.value !== '') change((x) => { xeSetRoute(x, k, r.name, 'route'); }); }}>
+      <option value="">choose…</option>${free.map(([u, k]) => html`<option value=${k}>${u.name}${u.route || u.patrol ? ` (now on ${u.route || u.patrol})` : ''}</option>`)}</select><//>` : null}
+    <div class="lbl">Points</div>
+    ${(r.points || []).map(([a, b], k) => html`<div class="xe-stock xe-rpt"><span>${k + 1} · ${a.toFixed(4)}° ${b.toFixed(4)}°</span>
+      <button class="mini" title="Remove this point" disabled=${r.points.length <= 2} onClick=${() => change((x) => { xeRouteDropPoint(x.route[i], k); })}>✕</button></div>`)}
+    <p class="xe-hint">On the map: drag a point to move it, drag the ring in the middle of a segment to insert a point, right-click a point to remove it, drag the centre handle to move the whole route. A unit following once stops at the last point; a patrol loops.</p>
+    <button class="btn danger" onClick=${remove}>Remove route</button>
   </div>`;
 }
 
@@ -615,7 +660,8 @@ function EventEditor({ d, i, change }) {
 const XE_LEGEND = [
   ['Sides', [['dot', '#7fb3ff', 'Blue unit'], ['dot', '#ff8a7f', 'Red unit'], ['dot', '#9fd39a', 'Neutral unit'], ['base', '#d9c27a', 'Air base']]],
   ['Missions', [['dash', '#7fb3ff', 'Mission zone (dashed, side colour)'], ['solid2', '#7fb3ff', 'Racetrack of a CAP, tanker or AEW station'], ['dot2', '#7fb3ff', 'Objective (dotted)'], ['dash', '#c39bff', 'Event trigger zone']]],
-  ['Routes', [['solid', '#d9c27a', 'Route or patrol line (its name along it)']]],
+  ['Routes', [['solid', '#d9c27a', 'Route or patrol line (its name along it)'], ['draft', '#d9c27a', 'Route being drawn'],
+    ['rpoint', '#d9c27a', 'Point of the selected route: drag it, right-click to remove it'], ['rmid', '#d9c27a', 'Ring mid-segment: drag it to insert a point']]],
   ['Weather fronts', [['thick', '#4c9aff', 'Cold front'], ['thick', '#ff6b5e', 'Warm front'], ['thick', '#c39bff', 'Occluded front'], ['thick', '#f2b84b', 'Stationary front']]],
   ['Tools', [['ring', '#7fb3ff', 'Sensor range (solid) · weapon range (dashed)'], ['solid', '#7fb3ff', '10-min trial track'], ['handle', '#ffffff', 'Handle: drag to move or reshape'], ['handle', '#f2b84b', 'Rotation handle'], ['theatre', '#4c9aff', 'Theatre (Frame step)']]],
 ];
@@ -629,6 +675,9 @@ function LegendSwatch({ k, c }) {
   if (k === 'ring') return html`<svg width="28" height="12" aria-hidden="true"><circle cx="14" cy="6" r="5" fill="none" stroke=${c} stroke-width="1" /></svg>`;
   if (k === 'base') return html`<svg width="28" height="12" aria-hidden="true"><circle cx="14" cy="6" r="4.5" fill="#0d1117" stroke=${c} stroke-width="2" /></svg>`;
   if (k === 'handle') return html`<svg width="28" height="12" aria-hidden="true"><circle cx="14" cy="6" r="4.5" fill=${c} stroke="#7fb3ff" stroke-width="2" /></svg>`;
+  if (k === 'draft') return line(1.6, '4.8 3.2');
+  if (k === 'rpoint') return html`<svg width="28" height="12" aria-hidden="true"><circle cx="14" cy="6" r="4.5" fill="#ffffff" stroke=${c} stroke-width="2" /></svg>`;
+  if (k === 'rmid') return html`<svg width="28" height="12" aria-hidden="true"><circle cx="14" cy="6" r="3.5" fill="#0d1117" stroke=${c} stroke-width="1.5" /></svg>`;
   if (k === 'theatre') return html`<svg width="28" height="12" aria-hidden="true"><circle cx="14" cy="6" r="5" fill="rgba(76,154,255,0.25)" stroke=${c} stroke-width="2" /></svg>`;
   return html`<svg width="28" height="12" aria-hidden="true"><circle cx="14" cy="6" r="5" fill="#0d1117" stroke=${c} stroke-width="2" /></svg>`;
 }
@@ -717,7 +766,7 @@ function App() {
       lasso: (hits, add) => ref.current.lasso(hits, add),
       handle: (o, i, h, from, to) => ref.current.handle(o, i, h, from, to),
       theatre: (k) => ref.current.theatre(k),
-      context: (what, i, ll, cx, cy) => ref.current.context(what, i, ll, cx, cy),
+      context: (what, i, ll, cx, cy, k) => ref.current.context(what, i, ll, cx, cy, k),
       view: () => {},
     }).then(() => { const v = ref.current.view0; if (v) EDMAP.map.jumpTo({ center: v.center, zoom: v.zoom }); else if (ref.current.data) edMapFit(ref.current.data); }).catch((e) => report('map', e));
   }, [!!doc]);
@@ -769,7 +818,7 @@ function App() {
     if (e && e.shiftKey && cur.length) { const a = Math.min(cur[0], i), b = Math.max(cur[0], i); selectMany([cur[0], ...Array.from({ length: b - a + 1 }, (_, k) => a + k)]); return; }
     select('unit', i);
   };
-  const select = (kind, i) => { setSel(kind == null ? null : { kind, i }); if (kind === 'unit' || kind === 'formation' || kind === 'base') setStep((s) => (s === 'missions' || s === 'forces' ? s : 'forces')); if (kind === 'mission') setStep('missions'); };
+  const select = (kind, i) => { setSel(kind == null ? null : { kind, i }); if (kind === 'unit' || kind === 'formation' || kind === 'base') setStep((s) => (s === 'missions' || s === 'forces' ? s : 'forces')); if (kind === 'mission' || kind === 'route') setStep('missions'); };
   // A new air base where it is dropped, named after the nearest town or airfield (place index).
   const addBase = (lat, lon) => {
     const at = (near) => { let idx = -1; change((x) => { (x.base ||= []).push(xeNewBase(x, lat, lon, near)); idx = x.base.length - 1; }); setTimeout(() => setSel({ kind: 'base', i: idx }), 0); };
@@ -784,6 +833,20 @@ function App() {
   };
   /** The mission zone under a point (its index), or null. */
   const xeZoneAt = (lat, lon) => { if (!EDMAP.map) return null; const z = EDMAP.map.queryRenderedFeatures(EDMAP.map.project([lon, lat]), { layers: ['xe-zone'] }); return z.length ? z[0].properties.i : null; };
+  /** The route under a point (its index), or null. */
+  const xeRouteAt = (lat, lon) => { if (!EDMAP.map || !EDMAP.map.getLayer('xe-route-hit')) return null; const z = EDMAP.map.queryRenderedFeatures(EDMAP.map.project([lon, lat]), { layers: ['xe-route-hit'] }); return z.length ? z[0].properties.i : null; };
+  // Route drawing (P, 14/12/2026): click by click on the map, from `first` ([lat, lon]) if given.
+  const drawRoute = (first) => {
+    setStep('missions'); setPlacing(null);
+    setMsg('Drawing a route: click to add points · double-click or Enter to finish · Backspace or right-click takes the last point back · Esc cancels.');
+    edDrawRoute((pts) => {
+      if (!pts) { setMsg('Route drawing cancelled.'); return; }
+      let idx = -1;
+      change((x) => { (x.route ||= []).push(xeNewRoute(x, pts)); idx = x.route.length - 1; });
+      setTimeout(() => select('route', idx), 0);
+      setMsg(`Route laid (${pts.length} points): rename it on the right, drop units on it, drag its points and rings to reshape it.`);
+    }, first);
+  };
   // Lot P18.3: a mission laid by a tool at the centre of the map, selected.
   const lay = (tool) => {
     const c = EDMAP.map ? EDMAP.map.getCenter() : { lat: 55.5, lng: 19.5 };
@@ -810,7 +873,7 @@ function App() {
     xeMenuOpen(cx, cy, roles.map((r) => ({ label: label[r], run: () => give(r) })));
   };
   // Right click on the map (P, 14/12/2026): the actions of what is under the pointer (edactions.js).
-  const openContext = async (what, i, ll, cx, cy) => {
+  const openContext = async (what, i, ll, cx, cy, k) => {
     const cur = d;
     const ops = {
       change, select,
@@ -821,6 +884,7 @@ function App() {
       clip: XE_CLIP.unit, tpl, side: placeSide,
       timeline: () => { const el = document.querySelector('.xe-timeline'); if (el && el.scrollIntoView) el.scrollIntoView({ block: 'nearest' }); },
       addBaseAt: (lat, lon) => addBase(lat, lon),
+      drawFrom: (lat, lon) => drawRoute([lat, lon]),
       addPlatformAt: (lat, lon) => {
         ref.current.pendingAt = { lat, lon };
         setStep('forces'); setLeft('cat'); setPlacing(null);
@@ -836,6 +900,8 @@ function App() {
     } else if (what === 'formation') items = xeFormationActions(cur, i, ops);
     else if (what === 'base') items = xeBaseActions(cur, i, ops);
     else if (what === 'mission') items = xeMissionActions(cur, i, ops);
+    else if (what === 'route') items = xeRouteActions(cur, i, ops);
+    else if (what === 'routept') items = xeRoutePointActions(cur, i, k, ops);
     else items = xeMapActions(cur, ll.lat, ll.lng, ops);
     if (items.length) xeMenuOpen(cx, cy, items);
   };
@@ -863,7 +929,11 @@ function App() {
       setTimeout(() => selectMany(pts.map((_, k) => first + k)), 0);
       setMsg(`${pts.length} × ${it.name} laid along the line`);
     },
-    move: (i, lat, lon, kind, g) => (kind === 'unit' && step === 'missions' && g && !g.ctrl && xeZoneAt(lat, lon) != null ? (() => {
+    move: (i, lat, lon, kind, g) => (kind === 'unit' && step === 'missions' && g && !g.ctrl && g.group.length === 1 && xeRouteAt(lat, lon) != null ? (() => {
+      // A unit dragged onto a route (Missions step): follow it once, patrol it, or only move.
+      const ri = xeRouteAt(lat, lon), r = EDMAP.map.getContainer().getBoundingClientRect(), p0 = EDMAP.map.project([lon, lat]);
+      xeMenuOpen(r.left + p0.x, r.top + p0.y, xeRouteDropItems(d, i, ri, { change }, () => change((x) => edMoveTo(x, [i], xeR4(lat), xeR4(lon)))));
+    })() : kind === 'unit' && step === 'missions' && g && !g.ctrl && xeZoneAt(lat, lon) != null ? (() => {
       // Lot P18.3: in the Missions step, a unit dragged onto a mission zone takes a role there.
       const z = xeZoneAt(lat, lon), r = EDMAP.map.getContainer().getBoundingClientRect(), p0 = EDMAP.map.project([lon, lat]);
       roleMenu(i, z, r.left + p0.x, r.top + p0.y);
@@ -898,7 +968,9 @@ function App() {
         const i = Number(ui);
         // A unit dropped on a mission zone joins the mission; elsewhere it moves there.
         const z = EDMAP.map.queryRenderedFeatures(EDMAP.map.project(ll), { layers: ['xe-zone'] });
-        if (z.length && step === 'missions') roleMenu(i, z[0].properties.i, e.clientX, e.clientY);
+        const rt = EDMAP.map.queryRenderedFeatures(EDMAP.map.project(ll), { layers: ['xe-route-hit'] });
+        if (rt.length) xeMenuOpen(e.clientX, e.clientY, xeRouteDropItems(d, i, rt[0].properties.i, { change }, () => change((x) => edMoveTo(x, [i], ll.lat, ll.lng))));
+        else if (z.length && step === 'missions') roleMenu(i, z[0].properties.i, e.clientX, e.clientY);
         else change((x) => edMoveTo(x, [i], ll.lat, ll.lng));
       }
     },
@@ -906,11 +978,12 @@ function App() {
       const a = { lat: from.lat, lon: from.lng }, b = { lat: to.lat, lon: to.lng };
       if (o === 'front') xeDragFront(x.weather.front[i], h, a, b);
       else if (o === 'event') xeDragHandle(x.event[i].trigger, h, a, b);
+      else if (o === 'route') xeDragRoute(x.route[i], h, a, b);
       else xeDragHandle(x[o === 'objective' ? 'objective' : 'mission'][i], h, a, b);
     }),
     theatre: (k) => { const t0 = ED_THEATRES.find((x) => x.k === k); if (!t0) return; setSide((s0) => ({ ...s0, theatre: k })); setDirty(true); if (EDMAP.map) EDMAP.map.flyTo({ center: [t0.lon, t0.lat], zoom: t0.zoom }); },
     place: (ll) => { const it = placing; if (!it) return; if (it.base) addBase(ll.lat, ll.lng); else addUnit(it, ll.lat, ll.lng, 0); if (!series) setPlacing(null); },
-    context: (what, i, ll, cx, cy) => openContext(what, i, ll, cx, cy),
+    context: (what, i, ll, cx, cy, k) => openContext(what, i, ll, cx, cy, k),
   };
 
   const sideData = () => ({ ...side, step, view: EDMAP.map ? { center: EDMAP.map.getCenter().toArray(), zoom: EDMAP.map.getZoom() } : side.view });
@@ -947,6 +1020,7 @@ function App() {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'a' && step === 'forces') { e.preventDefault(); selectMany((d.unit || []).map((_, k) => k)); }
       if (e.key === 'Delete' && sel && sel.kind === 'formation') { change((x) => edDeleteOthers(x, [`f:${sel.i}`])); setSel(null); }
       if (e.key === 'Delete' && sel && sel.kind === 'base') { change((x) => xeDeleteBase(x, sel.i)); setSel(null); }
+      if (e.key === 'Delete' && sel && sel.kind === 'route') { change((x) => xeDeleteRoute(x, sel.i)); setSel(null); }
       if (e.key === 'Escape') { setPlacing(null); setSel(null); ref.current.pendingAt = null; }
     };
     window.addEventListener('keydown', k);
@@ -963,7 +1037,7 @@ function App() {
   const pill = { ok: ['ok', 'Checks pass'], warn: ['warn', `${issues.length + ((live && live.warnings) || []).length} to review`], err: ['err', live && !live.ok ? 'Engine refuses' : `${issues.filter((x) => x.sev === 'err').length} errors`] }[state];
   const leftBody = step === 'frame' ? html`<${FramePanel} d=${d} change=${change} side=${side} setSide=${(s) => { setSide(s); setDirty(true); }} wizard=${() => setWizard(true)}
       own=${own} sun=${sun} sel=${sel} select=${select} centre=${(lat, lon, zoom) => { if (EDMAP.map) EDMAP.map.flyTo({ center: [lon, lat], zoom }); }} />`
-    : step === 'missions' ? html`<${MissionsPanel} d=${d} sel=${sel} select=${select} lay=${lay} newSide=${newSide} setNewSide=${setNewSide} />`
+    : step === 'missions' ? html`<${MissionsPanel} d=${d} sel=${sel} select=${select} lay=${lay} newSide=${newSide} setNewSide=${setNewSide} draw=${() => drawRoute(null)} />`
     : step === 'events' ? html`<${EventsPanel} d=${d} change=${change} sel=${sel} select=${select} at=${() => (EDMAP.map ? EDMAP.map.getCenter() : { lat: 55.5, lng: 19.5 })} />`
     : html`<div class="xe-tabs"><button class=${left === 'cat' ? 'on' : ''} onClick=${() => setLeft('cat')}>Catalogue</button><button class=${left === 'oob' ? 'on' : ''} onClick=${() => setLeft('oob')}>Order of battle</button></div>
       ${left === 'cat' ? html`<${BaseCatalogue} placing=${placing} onPlace=${(it) => setPlacing(placing && placing.base ? null : it)} />
@@ -974,6 +1048,7 @@ function App() {
     : sel && sel.kind === 'unit' && d.unit && d.unit[sel.i] ? html`<${UnitInspector} key=${`u${sel.i}`} d=${d} i=${sel.i} change=${change} tpl=${loadoutTpl} remove=${() => { change((x) => edDelete(x, [sel.i])); setSel(null); }} />`
     : sel && sel.kind === 'formation' && d.formation && d.formation[sel.i] ? html`<${FormationInspector} key=${`f${sel.i}`} d=${d} i=${sel.i} change=${change} remove=${() => { change((x) => edDeleteOthers(x, [`f:${sel.i}`])); setSel(null); }} />`
     : sel && sel.kind === 'mission' && d.mission && d.mission[sel.i] ? html`<${MissionInspector} key=${`m${sel.i}`} d=${d} i=${sel.i} change=${change} side=${side} setSide=${(s0) => { setSide(s0); setDirty(true); }} select=${select} />`
+    : sel && sel.kind === 'route' && d.route && d.route[sel.i] ? html`<${RouteInspector} key=${`r${sel.i}`} d=${d} i=${sel.i} change=${change} select=${select} remove=${() => { change((x) => xeDeleteRoute(x, sel.i)); setSel(null); }} />`
     : sel && sel.kind === 'base' && d.base && d.base[sel.i] ? html`<${BaseInspector} key=${`b${sel.i}`} d=${d} i=${sel.i} change=${change} remove=${() => { change((x) => xeDeleteBase(x, sel.i)); setSel(null); }} />`
     : html`<div class="xe-insp">
       <div class="lbl">Scenario</div>

@@ -101,8 +101,18 @@ function xeFeatures(d, sel, extra) {
     if (on) for (const h of xeFrontHandles(fr)) pt(h.lon, h.lat, { k: 'handle', o: 'front', h: h.h, i, s: 2 });
   });
   (d.route || []).forEach((r, i) => {
-    if ((r.points || []).length > 1) f.push({ type: 'Feature', properties: { k: 'route', s: 2, i, sel: 0, t: r.name }, geometry: { type: 'LineString', coordinates: r.points.map(([la, lo]) => [lo, la]) } });
+    const on = sel && sel.kind === 'route' && sel.i === i ? 1 : 0;
+    if ((r.points || []).length > 1) f.push({ type: 'Feature', properties: { k: 'route', s: 2, i, sel: on, t: r.name }, geometry: { type: 'LineString', coordinates: r.points.map(([la, lo]) => [lo, la]) } });
+    // Route drawing (P, 14/12/2026): the points of the selected route, and the rings that insert one.
+    if (on) for (const h of xeRouteHandles(r)) pt(h.lon, h.lat, { k: 'handle', o: 'route', h: h.h, i, s: 2, mid: h.mid ? 1 : 0 });
   });
+  // The route being drawn: its points and the segment to the pointer.
+  const dr = EDMAP.draw;
+  if (dr) {
+    const line = [...dr.pts.map(([la, lo]) => [lo, la]), ...(dr.at ? [[dr.at.lng, dr.at.lat]] : [])];
+    if (line.length > 1) f.push({ type: 'Feature', properties: { k: 'draft', s: 2 }, geometry: { type: 'LineString', coordinates: line } });
+    for (const [la, lo] of dr.pts) pt(lo, la, { k: 'draftpt', s: 2 });
+  }
   (d.base || []).forEach((b, i) => pt(b.lon, b.lat, { k: 'base', kind: 'base', s: 2, i, sel: sel && sel.kind === 'base' && sel.i === i ? 1 : 0, t: b.name }));
   (d.unit || []).forEach((u, i) => {
     if (u.lat == null || u.lon == null) return;
@@ -132,7 +142,11 @@ function xeLayers(map) {
   map.addLayer({ id: 'xe-front', type: 'line', source: 'xe', filter: is('front'), paint: { 'line-color': ['match', ['get', 'fk'], 'cold', '#4c9aff', 'warm', '#ff6b5e', 'occluded', '#c39bff', '#f2b84b'], 'line-width': ['case', ['==', ['get', 'sel'], 1], 5, 3.5] } });
   map.addLayer({ id: 'xe-theatre', type: 'circle', source: 'xe', filter: is('theatre'), paint: { 'circle-radius': ['case', ['==', ['get', 'sel'], 1], 11, 8], 'circle-color': 'rgba(76,154,255,0.25)', 'circle-stroke-color': '#4c9aff', 'circle-stroke-width': 2 } });
   map.addLayer({ id: 'xe-evzone', type: 'line', source: 'xe', filter: is('evzone'), paint: { 'line-color': '#c39bff', 'line-width': ['case', ['==', ['get', 'sel'], 1], 1.5, 1], 'line-dasharray': [2, 2] } });
-  map.addLayer({ id: 'xe-route', type: 'line', source: 'xe', filter: is('route'), paint: { 'line-color': '#d9c27a', 'line-width': 1.6 } });
+  map.addLayer({ id: 'xe-route', type: 'line', source: 'xe', filter: is('route'), paint: { 'line-color': '#d9c27a', 'line-width': ['case', ['==', ['get', 'sel'], 1], 2.6, 1.6] } });
+  // A wide invisible line under each route, to click or drop on it.
+  map.addLayer({ id: 'xe-route-hit', type: 'line', source: 'xe', filter: is('route'), paint: { 'line-color': '#000000', 'line-opacity': 0, 'line-width': 12 } });
+  map.addLayer({ id: 'xe-draft', type: 'line', source: 'xe', filter: is('draft'), paint: { 'line-color': '#d9c27a', 'line-width': 1.6, 'line-dasharray': [3, 2] } });
+  map.addLayer({ id: 'xe-draftpt', type: 'circle', source: 'xe', filter: is('draftpt'), paint: { 'circle-radius': 4, 'circle-color': '#d9c27a', 'circle-stroke-color': '#0d1117', 'circle-stroke-width': 1.5 } });
   map.addLayer({ id: 'xe-range', type: 'line', source: 'xe', filter: ['==', ['get', 'k'], 'range'], paint: { 'line-color': side, 'line-width': 1, 'line-opacity': 0.7, 'line-dasharray': ['case', ['==', ['get', 'r'], 'weapon'], ['literal', [4, 3]], ['literal', [1, 0]]] } });
   map.addLayer({ id: 'xe-trial', type: 'line', source: 'xe', filter: is('trial'), paint: { 'line-color': side, 'line-width': 1.5, 'line-opacity': 0.8 } });
   map.addLayer({ id: 'xe-base', type: 'circle', source: 'xe', filter: is('base'), paint: { 'circle-radius': ['case', ['==', ['get', 'sel'], 1], 8, 6], 'circle-color': '#0d1117', 'circle-stroke-color': '#d9c27a', 'circle-stroke-width': ['case', ['==', ['get', 'sel'], 1], 3.5, 2] } });
@@ -141,7 +155,9 @@ function xeLayers(map) {
   const font = ['Noto Sans Medium'];
   map.addLayer({ id: 'xe-glyph', type: 'symbol', source: 'xe', filter: is('unit'), layout: { 'text-field': ['get', 'g'], 'text-font': font, 'text-size': 10, 'text-allow-overlap': true, 'text-ignore-placement': true }, paint: { 'text-color': side } });
   map.addLayer({ id: 'xe-handle', type: 'circle', source: 'xe', filter: is('handle'),
-    paint: { 'circle-radius': ['match', ['get', 'h'], 'c', 7, 'rot', 6, 5], 'circle-color': ['match', ['get', 'h'], 'rot', '#f2b84b', '#ffffff'], 'circle-stroke-color': side, 'circle-stroke-width': 2 } });
+    paint: { 'circle-radius': ['case', ['==', ['get', 'mid'], 1], 3.5, ['match', ['get', 'h'], 'c', 7, 'rot', 6, 5]],
+      'circle-color': ['case', ['==', ['get', 'mid'], 1], '#0d1117', ['match', ['get', 'h'], 'rot', '#f2b84b', '#ffffff']],
+      'circle-stroke-color': ['case', ['==', ['get', 'o'], 'route'], '#d9c27a', side], 'circle-stroke-width': ['case', ['==', ['get', 'mid'], 1], 1.5, 2] } });
   map.addLayer({ id: 'xe-labels', type: 'symbol', source: 'xe', filter: ['any', is('unit'), is('base'), is('zone_lbl'), is('theatre')],
     layout: { 'text-field': ['get', 't'], 'text-font': font, 'text-size': 11, 'text-offset': [0, 1.3], 'text-anchor': 'top', 'text-optional': true },
     paint: { 'text-color': ['case', is('base'), '#d9c27a', side], 'text-halo-color': '#0d1117', 'text-halo-width': 1.2 } });
@@ -208,7 +224,7 @@ async function edMapStart(el, cb) {
   map.on('moveend', () => EDMAP.cb.view && EDMAP.cb.view());
   // A unit (or an air base) is dragged to move it; a click without moving selects it.
   const grab = (e) => {
-    if (e.originalEvent.button !== 0 || EDMAP.drag) return;
+    if (e.originalEvent.button !== 0 || EDMAP.drag || EDMAP.draw) return;
     e.preventDefault();
     const p = e.features[0].properties;
     // Lot P18.2: a unit of a multi-selection drags the whole selection; Ctrl+drag duplicates.
@@ -219,7 +235,7 @@ async function edMapStart(el, cb) {
   map.on('mousedown', 'xe-units', grab);
   // Lot P18.3: a handle of the selected mission dragged to move, stretch, reshape or turn it.
   map.on('mousedown', 'xe-handle', (e) => {
-    if (e.originalEvent.button !== 0 || EDMAP.drag) return;
+    if (e.originalEvent.button !== 0 || EDMAP.drag || EDMAP.draw) return;
     e.preventDefault();
     const p = e.features[0].properties;
     EDMAP.hdrag = { o: p.o || 'mission', i: p.i, h: p.h, from: e.lngLat, at: e.lngLat, moved: false };
@@ -245,9 +261,15 @@ async function edMapStart(el, cb) {
     if (e.originalEvent) e.originalEvent.preventDefault();
     if (!EDMAP.cb.context) return;
     const hit = (layers) => map.queryRenderedFeatures(e.point, { layers: layers.filter((l) => map.getLayer(l)) })[0];
-    const f = hit(['xe-units']) || hit(['xe-base']);
-    const z = f ? null : hit(['xe-zone']);
     const oe = e.originalEvent || {};
+    if (EDMAP.draw) { xeDrawUndo(); return; }
+    // A point of the selected route: its own menu (remove it).
+    const hp = hit(['xe-handle']);
+    if (hp && hp.properties.o === 'route' && /^p\d+$/.test(hp.properties.h)) { EDMAP.cb.context('routept', hp.properties.i, e.lngLat, oe.clientX, oe.clientY, Number(hp.properties.h.slice(1))); return; }
+    const f = hit(['xe-units']) || hit(['xe-base']);
+    const rt = f ? null : hit(['xe-route-hit']);
+    if (rt) { EDMAP.cb.context('route', rt.properties.i, e.lngLat, oe.clientX, oe.clientY); return; }
+    const z = f ? null : hit(['xe-zone']);
     if (f) EDMAP.cb.context(f.properties.kind || 'unit', f.properties.i, e.lngLat, oe.clientX, oe.clientY);
     else if (z) EDMAP.cb.context('mission', z.properties.i, e.lngLat, oe.clientX, oe.clientY);
     else EDMAP.cb.context(null, null, e.lngLat, oe.clientX, oe.clientY);
@@ -281,16 +303,35 @@ async function edMapStart(el, cb) {
     map.on('mouseleave', l, () => { if (!EDMAP.drag) map.getCanvas().style.cursor = ''; });
   }
   xeGestures(map, el);
+  // Route drawing (P, 14/12/2026): the segment follows the pointer; a double click or Enter ends
+  // the route, Backspace (or a right click) takes the last point back, Escape gives it up.
+  map.on('mousemove', (e) => { if (EDMAP.draw) { EDMAP.draw.at = e.lngLat; xeDrawShow(); } });
+  map.on('dblclick', (e) => { if (EDMAP.draw) { e.preventDefault(); xeDrawEnd(true); } });
+  window.addEventListener('keydown', (ev) => {
+    if (!EDMAP.draw) return;
+    if (ev.key === 'Enter') xeDrawEnd(true);
+    else if (ev.key === 'Escape') xeDrawEnd(false);
+    else if (ev.key === 'Backspace') xeDrawUndo();
+    else return;
+    ev.preventDefault(); ev.stopImmediatePropagation();
+  }, true);
+  for (const l of ['xe-route-hit']) {
+    map.on('mouseenter', l, () => { if (!EDMAP.drag && !EDMAP.draw) map.getCanvas().style.cursor = 'pointer'; });
+    map.on('mouseleave', l, () => { if (!EDMAP.drag && !EDMAP.draw) map.getCanvas().style.cursor = ''; });
+  }
   // Ctrl held during a drag (some webviews leave it out of the mouse events).
   window.addEventListener('keydown', (ev) => { if (ev.key === 'Control' || ev.key === 'Meta') EDMAP.ctrl = true; });
   window.addEventListener('keyup', (ev) => { if (ev.key === 'Control' || ev.key === 'Meta') EDMAP.ctrl = false; });
   window.addEventListener('blur', () => { EDMAP.ctrl = false; });
   map.on('click', (e) => {
     if (EDMAP.noClick) { EDMAP.noClick = false; return; }
+    if (EDMAP.draw) { EDMAP.draw.pts.push([e.lngLat.lat, e.lngLat.lng]); xeDrawShow(); return; }
     const th = map.getLayer('xe-theatre') ? map.queryRenderedFeatures(e.point, { layers: ['xe-theatre'] }) : [];
     if (th.length && EDMAP.cb.theatre) { EDMAP.cb.theatre(th[0].properties.th); return; }
     if (map.queryRenderedFeatures(e.point, { layers: ['xe-units', 'xe-base'] }).length) return;
     if (EDMAP.cb.armed && EDMAP.cb.armed()) { EDMAP.cb.place(e.lngLat); return; }
+    const rt = map.queryRenderedFeatures(e.point, { layers: ['xe-route-hit'] });
+    if (rt.length) { EDMAP.cb.select('route', rt[0].properties.i); return; }
     const z = map.queryRenderedFeatures(e.point, { layers: ['xe-zone'] });
     if (z.length) { EDMAP.cb.select('mission', z[0].properties.i); return; }
     EDMAP.cb.select(null, null);
@@ -315,6 +356,7 @@ async function edMapStart(el, cb) {
  *  preview while dragging; the change itself goes through the editor). */
 function xeHandleMoved(d, o, i, h, from, to) {
   if (o === 'front') { const w = structuredClone(d.weather); xeDragFront(w.front[i], h, from, to); return { ...d, weather: w }; }
+  if (o === 'route') { const r = structuredClone(d.route); xeDragRoute(r[i], h, from, to); return { ...d, route: r }; }
   if (o === 'event') { const ev = structuredClone(d.event); xeDragHandle(ev[i].trigger, h, from, to); return { ...d, event: ev }; }
   const arr = o === 'objective' ? 'objective' : 'mission';
   return { ...d, [arr]: d[arr].map((m, k) => (k === i ? xeDragHandle(structuredClone(m), h, from, to) : m)) };
@@ -395,6 +437,35 @@ function xeGestures(map, el) {
     window.addEventListener('mousemove', mv, true); window.addEventListener('mouseup', up, true);
   }, true);
 }
+
+/** Route drawing (P, 14/12/2026): starts a route at `first` ([lat, lon], optional); `done(pts)`
+ *  gets its points when it ends (null when given up). */
+function edDrawRoute(done, first) {
+  const map = EDMAP.map;
+  if (!map) return;
+  if (EDMAP.draw) xeDrawEnd(false);
+  EDMAP.draw = { pts: first ? [first] : [], at: null, done };
+  map.doubleClickZoom.disable();
+  map.getCanvas().style.cursor = 'crosshair';
+  xeDrawShow();
+}
+function xeDrawShow() {
+  const L = EDMAP.last, m = EDMAP.map;
+  if (L && m && m.getSource('xe')) m.getSource('xe').setData(xeFeatures(L.d, L.sel, L.extra));
+}
+function xeDrawUndo() { if (EDMAP.draw) { EDMAP.draw.pts.pop(); xeDrawShow(); } }
+/** Ends the drawing: kept (`keep`) when it has two points at least. */
+function xeDrawEnd(keep) {
+  const g = EDMAP.draw, map = EDMAP.map;
+  if (!g) return;
+  EDMAP.draw = null;
+  if (map) { map.getCanvas().style.cursor = ''; setTimeout(() => map.doubleClickZoom.enable(), 300); }
+  const pts = xeCleanDraft(g.pts);
+  xeDrawShow();
+  g.done(keep && pts.length >= 2 ? pts : null);
+}
+/** Whether a route is being drawn. */
+const edDrawing = () => !!EDMAP.draw;
 
 /** MIME type of a unit of the order of battle dragged within the window. */
 const XE_UNIT_MIME = 'application/x-storm-unit';

@@ -66,9 +66,9 @@ function xeUnitActions(d, i, ops) {
     items.push({ label: 'Assign to mission', disabled: !canJoin.length, sub: canJoin.map(([m, k]) => ({ label: `${m.name} (${m.kind})`, run: () => ops.change((x) => { const mm = x.mission[k]; mm.units = [...new Set([...(mm.units || []), ...labels])]; }) })) });
     items.push({ label: 'Remove from mission', disabled: !inMission.length, sub: inMission.map(([m, k]) => ({ label: m.name, run: () => ops.change((x) => { const mm = x.mission[k]; mm.units = (mm.units || []).filter((n) => !labels.includes(n)); }) })) });
     const routes = (d.route || []).map((r) => r.name);
-    items.push({ label: air ? 'Route / patrol' : 'Route', disabled: !routes.length && !u.route && !u.patrol, sub: [
-      ...routes.map((r) => ({ label: xeCheck(u.route === r, `Follow ${r}`), run: () => ops.change((x) => { x.unit[i].route = r; delete x.unit[i].patrol; }) })),
-      ...(air ? routes.map((r) => ({ label: xeCheck(u.patrol === r, `Patrol ${r}`), run: () => ops.change((x) => { x.unit[i].patrol = r; delete x.unit[i].route; }) })) : []),
+    items.push({ label: 'Route / patrol', disabled: !routes.length && !u.route && !u.patrol, sub: [
+      ...routes.map((r) => ({ label: xeCheck(u.route === r, `Follow ${r} once`), run: () => ops.change((x) => { xeSetRoute(x, i, r, 'route'); }) })),
+      ...routes.map((r) => ({ label: xeCheck(u.patrol === r, `Patrol ${r} (loop)`), run: () => ops.change((x) => { xeSetRoute(x, i, r, 'patrol'); }) })),
       ...(u.route || u.patrol ? ['-', { label: 'No route', run: () => ops.change((x) => { delete x.unit[i].route; delete x.unit[i].patrol; }) }] : []),
     ] });
   }
@@ -169,6 +169,7 @@ function xeMapActions(d, lat, lon, ops) {
   const items = [
     { label: 'Add platform here…', run: () => ops.addPlatformAt(lat, lon) },
     { label: 'Add air base here', run: () => ops.addBaseAt(lat, lon) },
+    { label: 'Draw route from here', run: () => ops.drawFrom && ops.drawFrom(lat, lon) },
     { label: `New ${side} mission here`, sub: XE_NEW_MISSIONS.map(([k, l]) => ({ label: l, run: () => ops.change((x) => {
       const names = new Set((x.mission || []).map((y) => y.name));
       (x.mission ||= []).push({ side, name: edUniqueName(l, names), kind: k, zone: { lat: r4(lat), lon: r4(lon), radius_km: 20 }, units: [] });

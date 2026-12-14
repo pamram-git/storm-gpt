@@ -6,7 +6,7 @@ maplibregl.setWorkerUrl(new URL('./lib/maplibre-gl-worker.mjs', import.meta.url)
 window.maplibregl = maplibregl;
 
 const SCRIPTS = ['lib/tauri.js', 'lib/htm-preact.js', 'lib/milsymbol.js', 'lib/pmtiles.js', 'lib/basemaps.js', 'i18n.js', 'photos.js',
-  'components.js', 'themes.js', 'edcat.js', 'edoob.js', 'edcheck.js', 'edwizard.js', 'mapsearch.js', 'edlogic.js', 'edmission.js', 'edframe.js', 'edevents.js', 'edactions.js', 'edmenu.js', 'edmap.js', 'editor.js'];
+  'components.js', 'themes.js', 'edcat.js', 'edoob.js', 'edcheck.js', 'edwizard.js', 'mapsearch.js', 'edlogic.js', 'edmission.js', 'edframe.js', 'edevents.js', 'edroute.js', 'edactions.js', 'edmenu.js', 'edmap.js', 'editor.js'];
 for (const src of SCRIPTS) {
   const s = document.createElement('script');
   s.src = src;
