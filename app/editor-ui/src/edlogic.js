@@ -139,4 +139,150 @@ function xeCheckState(issues, live) {
   return 'ok';
 }
 
-if (typeof module !== 'undefined') module.exports = { xeNewBase, xeRenameBase, xeDeleteBase, xeDistKm, xeSideFor, xeCountries, xeNearestBase, xeNewUnit, xeTimelineMinute, xeLoadoutMass, xeApplyTemplate, xeCheckState };
+// ---- Lot P18.2: order-of-battle tree, multi-selection, series ------------------------------------
+
+const xeDomOf = (u) => String((u && u.platform) || '').split(':')[1] || '';
+
+/** The order of battle of one side as a tree: air bases with the side's aircraft based there,
+ *  ships with the aircraft they carry, then the other units, in the file's order. Rows:
+ *  { kind: 'base', b, kids: [unit indices] }, { kind: 'unit', i, kids: [unit indices] }. */
+function xeOobTree(d, sideNo) {
+  const units = (d.unit || []).map((u, i) => [u, i]).filter(([u]) => xeSideNo(u.side) === sideNo);
+  const rows = [];
+  const placed = new Set();
+  (d.base || []).forEach((b, k) => {
+    const kids = units.filter(([u]) => u.base === b.name && !u.ship).map(([, i]) => i);
+    if (kids.length) { rows.push({ kind: 'base', b: k, kids }); kids.forEach((i) => placed.add(i)); }
+  });
+  for (const [u, i] of units) {
+    if (placed.has(i)) continue;
+    if (u.ship && units.some(([s]) => s.name === u.ship)) continue;       // under its carrier
+    const kids = xeDomOf(u) === 'surface' ? units.filter(([a]) => a.ship === u.name).map(([, k]) => k) : [];
+    kids.forEach((k) => placed.add(k));
+    rows.push({ kind: 'unit', i, kids });
+  }
+  return rows;
+}
+
+/** Aircraft come after the ship that carries them (the loader wants the carrier first). */
+function xeCarrierOrder(d) {
+  const list = d.unit || [];
+  for (let guard = 0; guard < list.length * 2; guard++) {
+    const k = list.findIndex((u, i) => u.ship && list.findIndex((s) => s.name === u.ship) > i);
+    if (k < 0) return;
+    const [u] = list.splice(k, 1);
+    list.splice(list.findIndex((s) => s.name === u.ship) + 1, 0, u);
+  }
+}
+
+/** A unit of the order of battle dropped on a target of the tree: { kind: 'side', side } changes
+ *  its side; { kind: 'base', name } bases an aircraft there; { kind: 'ship', name } embarks an
+ *  aircraft on a ship of its side; { kind: 'before', j } moves it before unit j (taking j's side).
+ *  Returns the unit's new index, or -1 when the drop does not apply (nothing changed). */
+function xeOobDrop(d, i, target) {
+  const list = d.unit || [];
+  const u = list[i];
+  if (!u || !target) return -1;
+  const air = xeDomOf(u) === 'aircraft';
+  if (target.kind === 'side') {
+    if (xeSideNo(u.side) === xeSideNo(target.side)) return -1;
+    u.side = target.side;
+    const s = u.ship && list.find((x) => x.name === u.ship);
+    if (s && xeSideNo(s.side) !== xeSideNo(u.side)) delete u.ship;      // no carrier of another side
+  } else if (target.kind === 'base') {
+    const b = (d.base || []).find((x) => x.name === target.name);
+    if (!air || !b) return -1;
+    u.base = b.name; delete u.ship; u.lat = b.lat; u.lon = b.lon;
+  } else if (target.kind === 'ship') {
+    const s = list.find((x) => x.name === target.name);
+    if (!air || !s || s === u || xeDomOf(s) !== 'surface' || (s.count || 1) !== 1 || xeSideNo(s.side) !== xeSideNo(u.side)) return -1;
+    u.ship = s.name; delete u.base;
+    if (s.lat != null) { u.lat = s.lat; u.lon = s.lon; }
+  } else if (target.kind === 'before') {
+    const j = target.j;
+    if (j === i || !list[j]) return -1;
+    const ref = list[j];
+    if (xeSideNo(ref.side) !== xeSideNo(u.side)) { u.side = ref.side; if (u.ship) delete u.ship; }
+    list.splice(i, 1);
+    list.splice(list.indexOf(ref), 0, u);
+  } else return -1;
+  xeCarrierOrder(d);
+  return list.indexOf(u);
+}
+
+/** Fields the multi-selection inspector sets on every selected unit at once. */
+const XE_MANY_KEYS = ['side', 'roe', 'emcon', 'delay_min', 'base', 'template'];
+
+/** Sets `key` to `value` on the units `idx` (one change, so one undo step). Home base: aircraft
+ *  only (moved there, off any ship); template: units of the template's platform only. Defaults
+ *  (tight rules, default emissions, no delay) remove the field. Returns how many units took it. */
+function xeApplyMany(d, idx, key, value) {
+  let n = 0;
+  for (const i of idx) {
+    const u = (d.unit || [])[i];
+    if (!u) continue;
+    if (key === 'base') {
+      if (xeDomOf(u) !== 'aircraft') continue;
+      const b = (d.base || []).find((x) => x.name === value);
+      if (!value) { if (!u.base) continue; delete u.base; n += 1; continue; }
+      if (!b) continue;
+      u.base = b.name; delete u.ship; u.lat = b.lat; u.lon = b.lon;
+    } else if (key === 'template') {
+      if (!value || value.platform !== u.platform) continue;
+      xeApplyTemplate(u, value);
+    } else if (key === 'side') {
+      u.side = value;
+    } else if (key === 'roe') {
+      if (!value || value === 'restreintes') delete u.roe; else u.roe = value;
+    } else if (key === 'emcon') {
+      if (!value) delete u.emcon; else u.emcon = value;
+    } else if (key === 'delay_min') {
+      if (!(value > 0)) delete u.delay_min; else u.delay_min = value;
+    } else continue;
+    n += 1;
+  }
+  return n;
+}
+
+/** The value of `key` shared by the units `idx`, or undefined when they differ ('' for unset). */
+function xeCommon(d, idx, key) {
+  const vals = new Set(idx.map((i) => (d.unit || [])[i]).filter(Boolean).map((u) => (u[key] == null ? '' : String(u[key]))));
+  return vals.size === 1 ? [...vals][0] : undefined;
+}
+
+/** Copies of the units `idx` shifted by (dlat, dlon) (Ctrl+drag), with names of their own;
+ *  copies are off their base and ship (they start where they are dropped). Returns the new indices. */
+function xeDuplicateBy(d, idx, dlat, dlon) {
+  const src = idx.map((i) => (d.unit || [])[i]).filter(Boolean);
+  const names = new Set((d.unit || []).map((u) => u.name));
+  const out = [];
+  for (const s of src) {
+    const c = structuredClone(s);
+    c.name = edUniqueName(c.name, names);
+    if (c.lat != null) { c.lat = xeR4(c.lat + dlat); c.lon = xeR4(c.lon + dlon); }
+    if (c.goto) c.goto = [xeR4(c.goto[0] + dlat), xeR4(c.goto[1] + dlon)];
+    if (dlat || dlon) { delete c.base; delete c.ship; }
+    d.unit.push(c);
+    out.push(d.unit.length - 1);
+  }
+  return out;
+}
+
+/** Series placement along a dragged line: `n` points from a to b, ends included. */
+function xeSeriesPoints(a, b, n) {
+  const k = Math.max(1, Math.round(n));
+  if (k === 1) return [{ lat: xeR4(a.lat), lon: xeR4(a.lon) }];
+  return Array.from({ length: k }, (_, j) => ({ lat: xeR4(a.lat + (b.lat - a.lat) * j / (k - 1)), lon: xeR4(a.lon + (b.lon - a.lon) * j / (k - 1)) }));
+}
+
+/** Point-in-polygon on screen points ([x, y]), for the lasso. */
+function xeInLasso(poly, x, y) {
+  let inside = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const [xi, yi] = poly[i], [xj, yj] = poly[j];
+    if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / ((yj - yi) || 1e-12) + xi) inside = !inside;
+  }
+  return inside;
+}
+
+if (typeof module !== 'undefined') module.exports = { xeOobTree, xeCarrierOrder, xeOobDrop, xeApplyMany, xeCommon, xeDuplicateBy, xeSeriesPoints, xeInLasso, xeNewBase, xeRenameBase, xeDeleteBase, xeDistKm, xeSideFor, xeCountries, xeNearestBase, xeNewUnit, xeTimelineMinute, xeLoadoutMass, xeApplyTemplate, xeCheckState };

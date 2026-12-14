@@ -235,3 +235,76 @@ test('right-click menus: the actions of each kind of unit, and their effect thro
   assert.equal(c.xeMissionFits('cap', 'surface'), false);
   assert.equal(c.xeMissionFits('recon', 'ground'), true);
 });
+
+test('P18.2 order-of-battle tree: bases, carriers, drops on a side, a base, a ship, before a unit', () => {
+  const c = page();
+  const d = scenario();
+  d.unit.push({ name: 'Gripen', platform: 'dbs:aircraft:gripen-c', side: 'blue', count: 1, base: 'Gotland', lat: 57.66, lon: 18.35 },
+    { name: 'Hamina', platform: 'dbs:surface:hamina', side: 'blue', count: 1, lat: 59, lon: 20 });
+  const blue = JSON.parse(JSON.stringify(c.xeOobTree(d, 0)));
+  assert.deepEqual(blue, [{ kind: 'base', b: 0, kids: [2] }, { kind: 'unit', i: 0, kids: [] }, { kind: 'unit', i: 3, kids: [] }]);
+  const red = JSON.parse(JSON.stringify(c.xeOobTree(d, 1)));
+  assert.deepEqual(red, [{ kind: 'base', b: 1, kids: [1] }]);
+  let x = structuredClone(d);
+  // Embark the Gripen on the Hamina (after it in the file): it moves after its carrier.
+  let at = c.xeOobDrop(x, 2, { kind: 'ship', name: 'Hamina' });
+  assert.equal(x.unit[at].name, 'Gripen');
+  assert.equal(x.unit[at].ship, 'Hamina');
+  assert.equal(x.unit[at].base, undefined);
+  assert.ok(at > x.unit.findIndex((u) => u.name === 'Hamina'));
+  assert.deepEqual(JSON.parse(JSON.stringify(c.xeOobTree(x, 0))).find((r) => r.kind === 'unit' && x.unit[r.i].name === 'Hamina').kids, [at]);
+  // A ship cannot be embarked nor based; a red ship refuses a blue aircraft.
+  assert.equal(c.xeOobDrop(x, 0, { kind: 'base', name: 'Gotland' }), -1);
+  assert.equal(c.xeOobDrop(x, 1, { kind: 'ship', name: 'Hamina' }), -1);
+  // Back to a base: off the ship, at the base.
+  at = c.xeOobDrop(x, at, { kind: 'base', name: 'Kaliningrad' });
+  assert.equal(x.unit[at].base, 'Kaliningrad');
+  assert.equal(x.unit[at].ship, undefined);
+  assert.equal(x.unit[at].lat, 54.89);
+  // Side: the Visby goes red; dropped before the Su-27 (red), the Hamina becomes red and moves.
+  assert.equal(c.xeOobDrop(x, 0, { kind: 'side', side: 'red' }), 0);
+  assert.equal(x.unit[0].side, 'red');
+  assert.equal(c.xeOobDrop(x, 0, { kind: 'side', side: 'red' }), -1, 'already red');
+  const hi = x.unit.findIndex((u) => u.name === 'Hamina');
+  at = c.xeOobDrop(x, hi, { kind: 'before', j: 1 });
+  assert.equal(at, 1);
+  assert.equal(x.unit[1].name, 'Hamina');
+  assert.equal(x.unit[1].side, 'red');
+});
+
+test('P18.2 multi-selection: common fields on all at once, duplicates, series, lasso', () => {
+  const c = page();
+  const d = scenario();
+  d.unit.push({ name: 'Gripen', platform: 'dbs:aircraft:gripen-c', side: 'blue', count: 1, lat: 56, lon: 17 });
+  const x = structuredClone(d);
+  assert.equal(c.xeApplyMany(x, [0, 1, 2], 'roe', 'libres'), 3);
+  assert.ok(x.unit.every((u) => u.roe === 'libres'));
+  c.xeApplyMany(x, [0, 1, 2], 'roe', 'restreintes');
+  assert.ok(x.unit.every((u) => u.roe === undefined));
+  assert.equal(c.xeApplyMany(x, [0, 2], 'base', 'Gotland'), 1, 'only the aircraft takes a home base');
+  assert.equal(x.unit[2].base, 'Gotland');
+  assert.equal(x.unit[0].base, undefined);
+  assert.equal(c.xeApplyMany(x, [0, 1, 2], 'template', { platform: 'dbs:aircraft:gripen-c', stores: [{ weapon: 'a', count: 2 }] }), 1);
+  assert.equal(x.unit[2].stores.length, 1);
+  c.xeApplyMany(x, [0, 1], 'delay_min', 45);
+  assert.equal(c.xeCommon(x, [0, 1], 'delay_min'), '45');
+  assert.equal(c.xeCommon(x, [0, 2], 'delay_min'), undefined);
+  c.xeApplyMany(x, [0, 1], 'delay_min', 0);
+  assert.equal(x.unit[1].delay_min, undefined);
+  c.xeApplyMany(x, [0, 1], 'side', 'neutral');
+  assert.equal(c.xeCommon(x, [0, 1], 'side'), 'neutral');
+  const n0 = x.unit.length;
+  const added = [...c.xeDuplicateBy(x, [1, 2], 0.5, 0.5)];
+  assert.deepEqual(added, [n0, n0 + 1]);
+  assert.equal(x.unit[n0].name, 'Su-27 2');
+  assert.equal(x.unit[n0 + 1].base, undefined, 'a copy dragged away leaves the base');
+  assert.equal(x.unit[n0 + 1].lat, 58.16);
+  const pts = JSON.parse(JSON.stringify(c.xeSeriesPoints({ lat: 54, lon: 18 }, { lat: 55, lon: 20 }, 3)));
+  assert.deepEqual(pts, [{ lat: 54, lon: 18 }, { lat: 54.5, lon: 19 }, { lat: 55, lon: 20 }]);
+  const sq = [[0, 0], [10, 0], [10, 10], [0, 10]];
+  assert.equal(c.xeInLasso(sq, 5, 5), true);
+  assert.equal(c.xeInLasso(sq, 15, 5), false);
+  const many = c.htmPreact.html`<${c.ManyInspector} d=${x} idx=${[0, 1, 2]} change=${() => {}} tpl=${{ list: [{ name: 'AA', platform: 'dbs:aircraft:gripen-c', stores: [] }] }} remove=${() => {}} select=${() => {}} />`;
+  assert.ok(expand(many) > 10);
+});
+

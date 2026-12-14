@@ -157,7 +157,7 @@ async function edMapStart(el, cb) {
   const theme = THEMES[DEFAULT_THEME];
   const sprite = await xeSprite(theme.base || 'dark');
   const map = EDMAP.map = new maplibregl.Map({ container: el, style: xeStyle(geo, theme), center: [19.5, 55.5], zoom: 5.5, minZoom: 3,
-    maxZoom: 16, maxBounds: [[-30, 25], [60, 75]], attributionControl: false, dragRotate: false });
+    maxZoom: 16, maxBounds: [[-30, 25], [60, 75]], attributionControl: false, dragRotate: false, boxZoom: false });
   map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
   map.addControl(new maplibregl.ScaleControl({ unit: 'metric', maxWidth: 140 }), 'bottom-right');
   // Search box (mapsearch.js, shared with STORM): places, the scenario's units, formations and bases, coordinates.
@@ -167,14 +167,16 @@ async function edMapStart(el, cb) {
     if (!icon || map.hasImage(e.id)) return;
     map.addImage(e.id, sprite.ctx.getImageData(icon.x, icon.y, icon.width, icon.height), { pixelRatio: sprite.ratio });
   });
-  map.on('load', () => { xeLayers(map); if (EDMAP.last) edMapRender(EDMAP.last.d, EDMAP.last.sel, EDMAP.last.extra); });
+  map.on('load', () => { xeLayers(map); if (EDMAP.last) edMapRender(EDMAP.last.d, EDMAP.last.sel, EDMAP.last.extra); if (EDMAP.night) edMapNight(EDMAP.night.sub, EDMAP.night.on); });
   map.on('moveend', () => EDMAP.cb.view && EDMAP.cb.view());
   // A unit (or an air base) is dragged to move it; a click without moving selects it.
   const grab = (e) => {
     if (e.originalEvent.button !== 0 || EDMAP.drag) return;
     e.preventDefault();
     const p = e.features[0].properties;
-    EDMAP.drag = { i: p.i, kind: p.kind || 'unit', moved: false, at: e.lngLat };
+    // Lot P18.2: a unit of a multi-selection drags the whole selection; Ctrl+drag duplicates.
+    const many = (p.kind || 'unit') === 'unit' && EDMAP.cb.many ? EDMAP.cb.many() : [];
+    EDMAP.drag = { i: p.i, kind: p.kind || 'unit', moved: false, at: e.lngLat, from: e.lngLat, group: many.includes(p.i) ? many : [p.i], ctrl: !!(e.originalEvent && (e.originalEvent.ctrlKey || e.originalEvent.metaKey)) };
     map.getCanvas().style.cursor = 'grabbing';
   };
   map.on('mousedown', 'xe-units', grab);
@@ -196,11 +198,15 @@ async function edMapStart(el, cb) {
   map.on('mousemove', (e) => {
     const g = EDMAP.drag;
     if (!g) return;
-    g.moved = true; g.at = e.lngLat;
+    g.moved = true; g.at = e.lngLat; g.ctrl = !!(e.originalEvent && (e.originalEvent.ctrlKey || e.originalEvent.metaKey)) || EDMAP.ctrl;
     const L = EDMAP.last;
     const arr = g.kind === 'formation' ? 'formation' : g.kind === 'base' ? 'base' : 'unit';
     if (L && L.d[arr] && L.d[arr][g.i]) {
-      const d = { ...L.d, [arr]: L.d[arr].map((u, k) => (k === g.i ? { ...u, lat: e.lngLat.lat, lon: e.lngLat.lng } : u)) };
+      const dla = e.lngLat.lat - g.from.lat, dlo = e.lngLat.lng - g.from.lng;
+      const moved = (u, k) => (k === g.i || (arr === 'unit' && g.group.includes(k)) ? { ...u, lat: u.lat + dla, lon: u.lon + dlo } : u);
+      // Ctrl held: the originals stay and the copies follow the pointer.
+      const list = g.ctrl && arr === 'unit' ? [...L.d.unit, ...g.group.map((k) => moved(L.d.unit[k], k))] : L.d[arr].map((u, k) => (u.lat == null ? u : moved(u, k)));
+      const d = { ...L.d, [arr]: list };
       map.getSource('xe').setData(xeFeatures(d, L.sel, L.extra));
     }
   });
@@ -209,13 +215,22 @@ async function edMapStart(el, cb) {
     if (!g) return;
     EDMAP.drag = null;
     map.getCanvas().style.cursor = '';
-    if (g.moved) EDMAP.cb.move(g.i, g.at.lat, g.at.lng, g.kind); else EDMAP.cb.select(g.kind, g.i);
+    if (g.moved) EDMAP.cb.move(g.i, g.at.lat, g.at.lng, g.kind, { group: g.group, ctrl: g.ctrl, dlat: g.at.lat - g.from.lat, dlon: g.at.lng - g.from.lng });
+    else EDMAP.cb.select(g.kind, g.i);
   });
   for (const l of ['xe-units', 'xe-base']) {
     map.on('mouseenter', l, () => { if (!EDMAP.drag) map.getCanvas().style.cursor = 'pointer'; });
     map.on('mouseleave', l, () => { if (!EDMAP.drag) map.getCanvas().style.cursor = ''; });
   }
+  xeGestures(map, el);
+  // Ctrl held during a drag (some webviews leave it out of the mouse events).
+  window.addEventListener('keydown', (ev) => { if (ev.key === 'Control' || ev.key === 'Meta') EDMAP.ctrl = true; });
+  window.addEventListener('keyup', (ev) => { if (ev.key === 'Control' || ev.key === 'Meta') EDMAP.ctrl = false; });
+  window.addEventListener('blur', () => { EDMAP.ctrl = false; });
   map.on('click', (e) => {
+    if (EDMAP.noClick) { EDMAP.noClick = false; return; }
+    const th = map.getLayer('xe-theatre') ? map.queryRenderedFeatures(e.point, { layers: ['xe-theatre'] }) : [];
+    if (th.length && EDMAP.cb.theatre) { EDMAP.cb.theatre(th[0].properties.th); return; }
     if (map.queryRenderedFeatures(e.point, { layers: ['xe-units', 'xe-base'] }).length) return;
     if (EDMAP.cb.armed && EDMAP.cb.armed()) { EDMAP.cb.place(e.lngLat); return; }
     const z = map.queryRenderedFeatures(e.point, { layers: ['xe-zone'] });
@@ -224,7 +239,9 @@ async function edMapStart(el, cb) {
   });
   // Drag and drop within the window (lot P18.2): catalogue items and units of the order of battle.
   const wanted = (e) => [...(e.dataTransfer && e.dataTransfer.types) || []].some((x) => x === EDCAT_MIME || x === XE_UNIT_MIME);
-  const over = (e) => { if (wanted(e)) { e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; } };
+  // The drop effect must be one the drag allows (units of the order of battle move, catalogue items
+  // copy): WebKitGTK refuses the drop otherwise.
+  const over = (e) => { if (wanted(e)) { e.preventDefault(); e.dataTransfer.dropEffect = /move/i.test(e.dataTransfer.effectAllowed || '') && !/copy|all/i.test(e.dataTransfer.effectAllowed || '') ? 'move' : 'copy'; } };
   el.addEventListener('dragenter', over);
   el.addEventListener('dragover', over);
   el.addEventListener('drop', (e) => {
@@ -234,6 +251,91 @@ async function edMapStart(el, cb) {
     EDMAP.cb.drop(e, map.unproject([e.clientX - r.left, e.clientY - r.top]));
   });
   return map;
+}
+
+/** A copy of the scenario with a handle of a mission, an objective or a front dragged (the
+ *  preview while dragging; the change itself goes through the editor). */
+function xeHandleMoved(d, o, i, h, from, to) {
+  if (o === 'front') { const w = structuredClone(d.weather); xeDragFront(w.front[i], h, from, to); return { ...d, weather: w }; }
+  if (o === 'event') { const ev = structuredClone(d.event); xeDragHandle(ev[i].trigger, h, from, to); return { ...d, event: ev }; }
+  const arr = o === 'objective' ? 'objective' : 'mission';
+  return { ...d, [arr]: d[arr].map((m, k) => (k === i ? xeDragHandle(structuredClone(m), h, from, to) : m)) };
+}
+
+/** Lot P18.4: the night over the map at the start, from the point under the Sun (`sub`, degrees,
+ *  `editor_sun`): STORM's shading (darkness from sunset through the three twilights). */
+const XE_NIGHT_BOUNDS = [-30, 25, 60, 75];
+function edMapNight(sub, on) {
+  const map = EDMAP.map;
+  EDMAP.night = { sub, on };
+  if (!map || !map.getSource('xe')) return;
+  if (!sub || !on) { if (map.getLayer('xe-night')) map.setLayoutProperty('xe-night', 'visibility', 'none'); return; }
+  const W = 240, H = 200, c = document.createElement('canvas');
+  c.width = W; c.height = H;
+  const g = c.getContext('2d'), img = g.createImageData(W, H), R = Math.PI / 180;
+  const [lo0, la0, lo1, la1] = XE_NIGHT_BOUNDS, merc = (la) => Math.log(Math.tan(Math.PI / 4 + la * R / 2));
+  const y0 = merc(la1), y1 = merc(la0);
+  for (let j = 0; j < H; j++) {
+    const lat = (2 * Math.atan(Math.exp(y0 + (y1 - y0) * (j + 0.5) / H)) - Math.PI / 2) / R;
+    for (let i = 0; i < W; i++) {
+      const alt = xeSunAlt(sub, lat, lo0 + (lo1 - lo0) * (i + 0.5) / W);
+      const a = alt >= 0 ? 0 : Math.min(1, -alt / 18), k = 4 * (j * W + i);
+      img.data[k] = 2; img.data[k + 1] = 6; img.data[k + 2] = 22; img.data[k + 3] = Math.round(255 * 0.7 * Math.sqrt(a));
+    }
+  }
+  g.putImageData(img, 0, 0);
+  const coords = [[lo0, la1], [lo1, la1], [lo1, la0], [lo0, la0]];
+  if (map.getSource('xe-night')) map.getSource('xe-night').updateImage({ url: c.toDataURL(), coordinates: coords });
+  else map.addSource('xe-night', { type: 'image', url: c.toDataURL(), coordinates: coords });
+  if (!map.getLayer('xe-night')) map.addLayer({ id: 'xe-night', type: 'raster', source: 'xe-night', paint: { 'raster-opacity': 1, 'raster-fade-duration': 0 } }, 'xe-zone');
+  map.setLayoutProperty('xe-night', 'visibility', 'visible');
+}
+
+/** Lot P18.2: gestures caught before the map pans: Shift+drag draws a lasso that selects the
+ *  units inside it (Ctrl+Shift adds to the selection); with a catalogue item armed in series
+ *  mode, a drag lays a line of units. Drawn on an SVG over the map. */
+function xeGestures(map, el) {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('class', 'xe-lasso');
+  el.appendChild(svg);
+  const line = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
+  svg.appendChild(line);
+  const onFeature = (pt) => map.queryRenderedFeatures(pt, { layers: ['xe-units', 'xe-base', 'xe-handle'].filter((l) => map.getLayer(l)) }).length > 0;
+  el.addEventListener('mousedown', (ev) => {
+    if (ev.button !== 0 || !ev.target || ev.target.tagName !== 'CANVAS') return;
+    const r = el.getBoundingClientRect();
+    const p0 = [ev.clientX - r.left, ev.clientY - r.top];
+    const series = EDMAP.cb.armed && EDMAP.cb.armed() && EDMAP.cb.series && EDMAP.cb.series();
+    if (!ev.shiftKey && !series) return;
+    if (onFeature(p0)) return;
+    ev.stopPropagation(); ev.preventDefault();
+    const pts = [p0];
+    const add = ev.ctrlKey || ev.metaKey;
+    svg.style.display = 'block';
+    line.setAttribute('class', series ? 'series' : 'lasso');
+    const draw = () => line.setAttribute('points', (series ? [pts[0], pts[pts.length - 1]] : pts).map((p) => p.join(',')).join(' '));
+    const mv = (e) => { pts.push([e.clientX - r.left, e.clientY - r.top]); draw(); };
+    const up = () => {
+      window.removeEventListener('mousemove', mv, true); window.removeEventListener('mouseup', up, true);
+      svg.style.display = 'none'; line.setAttribute('points', '');
+      const last = pts[pts.length - 1];
+      const far = Math.hypot(last[0] - p0[0], last[1] - p0[1]) > 8;
+      if (series) {
+        EDMAP.noClick = true;
+        const a = map.unproject(p0), b = map.unproject(last);
+        if (far) EDMAP.cb.placeLine(a, b); else EDMAP.cb.place(a);
+        return;
+      }
+      if (pts.length < 3) return;
+      EDMAP.noClick = true;
+      const d = EDMAP.last && EDMAP.last.d;
+      if (!d) return;
+      const hits = [];
+      (d.unit || []).forEach((u, i) => { if (u.lat == null) return; const q = map.project([u.lon, u.lat]); if (xeInLasso(pts, q.x, q.y)) hits.push(i); });
+      EDMAP.cb.lasso(hits, add);
+    };
+    window.addEventListener('mousemove', mv, true); window.addEventListener('mouseup', up, true);
+  }, true);
 }
 
 /** MIME type of a unit of the order of battle dragged within the window. */

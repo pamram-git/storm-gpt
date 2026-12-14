@@ -25,6 +25,8 @@ function xePnat(key, redraw) {
 }
 const xeDomain = (u) => String((u && u.platform) || '').split(':')[1] || '';
 const clone = (x) => structuredClone(x);
+/** An aircraft item is based at the nearest air base: a series of it is one unit line. */
+const item0Air = (it) => String((it && it.platform) || '').split(':')[1] === 'aircraft';
 /** A unit copied from the map's menu, pasted with a right click on an empty point. */
 const XE_CLIP = { unit: null };
 
@@ -272,27 +274,91 @@ function FramePanel({ d, change, side, setSide, wizard }) {
   </div>`;
 }
 
-function OobPanel({ d, sel, select, change }) {
+/** Lot P18.2: the order of battle as a tree (sides, air bases with their aircraft, ships with
+ *  the aircraft they carry). Rows are dragged: onto a side's title (change of side), an air base
+ *  (home base), a ship (embarked), another unit (moved before it), the map, a mission zone or the
+ *  timeline. Ctrl+click adds a unit to the selection, Shift+click selects a range. */
+function OobPanel({ d, sel, select, change, pick }) {
   const sides = [['blue', 'Blue', 0], ['red', 'Red', 1], ['neutral', 'Neutral', 2]];
+  const [over, setOver] = useState('');
+  const many = sel && sel.kind === 'unit' ? (sel.many || [sel.i]) : [];
+  const dropOn = (key, target) => ({
+    onDragEnter: (e) => { if ([...e.dataTransfer.types].includes(XE_UNIT_MIME)) { e.preventDefault(); setOver(key); } },
+    onDragOver: (e) => { if ([...e.dataTransfer.types].includes(XE_UNIT_MIME)) { e.preventDefault(); e.dataTransfer.dropEffect = 'move'; } },
+    onDragLeave: () => setOver((o) => (o === key ? '' : o)),
+    onDrop: (e) => {
+      e.preventDefault(); e.stopPropagation(); setOver('');
+      const i = Number(e.dataTransfer.getData(XE_UNIT_MIME));
+      if (Number.isNaN(i)) return;
+      let at = -1;
+      const probe = clone(d);
+      if (xeOobDrop(probe, i, target) < 0) return;
+      change((x) => { at = xeOobDrop(x, i, target); });
+      setTimeout(() => at >= 0 && select('unit', at), 0);
+    },
+  });
+  const row = (i, depth) => {
+    const u = d.unit[i];
+    const k = ['blue', 'red', 'neutral'][xeSideNo(u.side)];
+    const ship = xeDomain(u) === 'surface' && (u.count || 1) === 1;
+    const key = `u${i}`;
+    const target = ship ? { kind: 'ship', name: u.name } : { kind: 'before', j: i };
+    return html`<div class=${`xe-oob d${depth} ${many.includes(i) ? 'on' : ''} ${over === key ? 'over' : ''}`} draggable="true"
+      onDragStart=${(e) => { e.dataTransfer.setData(XE_UNIT_MIME, String(i)); e.dataTransfer.setData('text/plain', u.name); e.dataTransfer.effectAllowed = 'move'; }}
+      ...${dropOn(key, target)}
+      onClick=${(e) => pick(i, e)} title=${ship ? 'Drop an aircraft here to embark it; another unit to put it before this one' : 'Drop a unit here to put it before this one'}>
+      <b class=${`g side-${k}`}>${XE_GLYPH[xeDomain(u)] || '?'}</b><span>${u.name}${u.count > 1 ? ` ×${u.count}` : ''}</span>
+      <small>${u.delay_min > 0 ? `+${u.delay_min} min` : u.lat == null ? (u.base || u.ship || 'no position') : ''}</small></div>`;
+  };
   return html`<div class="xe-pane">
     ${sides.map(([k, label, n]) => {
-      const list = (d.unit || []).map((u, i) => [u, i]).filter(([u]) => xeSideNo(u.side) === n);
-      if (!list.length) return null;
-      return html`<div class=${`lbl side-${k}`}>${label} · ${list.length} unit lines</div>
-        ${list.map(([u, i]) => html`<div class=${`xe-oob ${sel && sel.kind === 'unit' && sel.i === i ? 'on' : ''}`} draggable="true"
-          onDragStart=${(e) => { e.dataTransfer.setData(XE_UNIT_MIME, String(i)); e.dataTransfer.effectAllowed = 'move'; }}
-          onClick=${() => select('unit', i)}>
-          <b class=${`g side-${k}`}>${XE_GLYPH[xeDomain(u)] || '?'}</b><span>${u.name}${u.count > 1 ? ` ×${u.count}` : ''}</span>
-          <small>${u.delay_min > 0 ? `+${u.delay_min} min` : u.lat == null ? (u.base || u.ship || 'no position') : ''}</small></div>`)}`;
+      const tree = xeOobTree(d, n);
+      const count = (d.unit || []).filter((u) => xeSideNo(u.side) === n).length;
+      return html`<div class=${`lbl side-${k} xe-side-drop ${over === `s${k}` ? 'over' : ''}`} ...${dropOn(`s${k}`, { kind: 'side', side: k })} title="Drop a unit here to give it to this side">${label} · ${count} unit lines</div>
+        ${tree.map((r) => (r.kind === 'base' ? html`<div class=${`xe-oob base ${over === `b${k}${r.b}` ? 'over' : ''}`} ...${dropOn(`b${k}${r.b}`, { kind: 'base', name: d.base[r.b].name })} onClick=${() => select('base', r.b)}>
+            <b class="g">B</b><span>${d.base[r.b].name}</span><small>${r.kids.length} aircraft</small></div>
+            ${r.kids.map((i) => row(i, 1))}`
+          : html`${row(r.i, 0)}${r.kids.map((i) => row(i, 1))}`))}`;
     })}
     ${(d.formation || []).length ? html`<div class="lbl">Formations of the base</div>
       ${d.formation.map((f, i) => html`<div class=${`xe-oob ${sel && sel.kind === 'formation' && sel.i === i ? 'on' : ''}`} onClick=${() => select('formation', i)}>
         <b class=${`g side-${['blue', 'red', 'neutral'][xeSideNo(f.side)]}`}>=</b><span>${f.name}</span><small>${f.delay_min > 0 ? `+${f.delay_min} min` : ''}</small></div>`)}` : null}
     ${(d.base || []).length ? html`<div class="lbl">Air bases</div>
-      ${d.base.map((b, i) => html`<div class=${`xe-oob ${sel && sel.kind === 'base' && sel.i === i ? 'on' : ''}`} onClick=${() => select('base', i)}>
+      ${d.base.map((b, i) => html`<div class=${`xe-oob ${sel && sel.kind === 'base' && sel.i === i ? 'on' : ''} ${over === `B${i}` ? 'over' : ''}`} ...${dropOn(`B${i}`, { kind: 'base', name: b.name })} onClick=${() => select('base', i)}>
         <b class="g">B</b><span>${b.name}</span><small>${(d.unit || []).filter((u) => u.base === b.name).length} aircraft</small></div>`)}` : null}
     ${(d.unit || []).length ? null : html`<p class="xe-hint">No unit yet: drag platforms from the catalogue onto the map.</p>`}
-    <p class="xe-hint">Drag a unit onto the map to move it, onto a mission zone (Missions) or onto the timeline to delay its start.</p>
+    <p class="xe-hint">Drag a unit onto a side, an air base, a ship (embark), another unit (order), the map, a mission zone or the timeline. Ctrl+click or Shift+drag on the map selects several.</p>
+  </div>`;
+}
+
+/** Lot P18.2: what the selected units share, set on all at once (one undo step). */
+function ManyInspector({ d, idx, change, tpl, remove, select }) {
+  const units = idx.map((i) => d.unit[i]).filter(Boolean);
+  const set = (key, v) => change((x) => xeApplyMany(x, idx, key, v));
+  const side = xeCommon(d, idx, 'side');
+  const air = units.filter((u) => xeDomain(u) === 'aircraft');
+  const plats = [...new Set(units.map((u) => u.platform))];
+  const tpls = (tpl.list || []).filter((x) => plats.includes(x.platform));
+  const delay = xeCommon(d, idx, 'delay_min');
+  const mixed = html`<option value="?" disabled>(mixed)</option>`;
+  return html`<div class="xe-insp">
+    <div class="lbl">Selection</div>
+    <div class="xe-title ro">${units.length} units</div>
+    <div class="xe-chips">${units.slice(0, 12).map((u) => html`<button class="chip" onClick=${() => select('unit', d.unit.indexOf(u))}>${u.name}</button>`)}${units.length > 12 ? html`<span class="xe-hint">+${units.length - 12}</span>` : null}</div>
+    <div class="lbl">Side</div>
+    <${Chips} value=${side === 'rouge' ? 'red' : side === 'bleu' ? 'blue' : side} options=${[['blue', 'Blue'], ['red', 'Red'], ['neutral', 'Neutral']]} onPick=${(v) => set('side', v)} />
+    <div class="lbl">Rules of engagement</div>
+    <${Chips} value=${xeCommon(d, idx, 'roe') === '' ? 'restreintes' : xeCommon(d, idx, 'roe')} options=${XE_ROE} onPick=${(v) => set('roe', v)} />
+    <div class="xe-grid">
+      <${Field} label="Emissions"><select value=${xeCommon(d, idx, 'emcon') ?? '?'} onChange=${(e) => set('emcon', e.target.value)}>${mixed}${XE_EMCON.map(([v, l]) => html`<option value=${v}>${l}</option>`)}</select><//>
+      <${Field} label="Starts (min)"><input type="number" min="0" step="5" placeholder="mixed" value=${delay === undefined ? '' : delay || 0} onChange=${(e) => set('delay_min', Number(e.target.value) || 0)} /><//>
+      ${air.length ? html`<${Field} label=${`Home base (${air.length} aircraft)`}><select value=${(() => { const v = xeCommon(d, idx.filter((i) => xeDomain(d.unit[i]) === 'aircraft'), 'base'); return v === undefined ? '?' : v; })()} onChange=${(e) => set('base', e.target.value)}>
+        ${mixed}<option value="">None (airborne)</option>${(d.base || []).map((b) => html`<option value=${b.name}>${b.name}</option>`)}</select><//>` : null}
+      ${tpls.length ? html`<${Field} label="Loadout template"><select value="?" onChange=${(e) => { const t0 = tpls[Number(e.target.value)]; if (t0) set('template', t0); }}>
+        <option value="?" disabled>Apply…</option>${tpls.map((x, k) => html`<option value=${k}>★ ${x.name}</option>`)}</select><//>` : null}
+    </div>
+    <p class="xe-hint">Each change applies to every selected unit at once (one undo). A template goes to the units of its platform only; the home base to the aircraft only. Drag one of them on the map to move them all; Ctrl+drag copies them.</p>
+    <button class="btn danger" onClick=${remove}>Remove ${units.length} units</button>
   </div>`;
 }
 
@@ -336,6 +402,11 @@ function App() {
   const [wizard, setWizard] = useState(false);
   const [placeSide, setPlaceSide] = useState('auto');
   const [series, setSeries] = useState(false);
+  const [seriesN, setSeriesN] = useState(4);
+  const [newSide, setNewSide] = useState('blue');
+  const [own, setOwn] = useState(null);
+  const [sun, setSun] = useState(null);
+  const [night, setNight] = useState(true);
   const [placing, setPlacing] = useState(null);
   const [playing, setPlaying] = useState(null);
   const [restore, setRestore] = useState(null);
@@ -384,10 +455,16 @@ function App() {
     if (!doc || EDMAP.map || !mapEl.current) return;
     edMapStart(mapEl.current, {
       select: (kind, i) => ref.current.select(kind, i),
-      move: (i, lat, lon, kind) => ref.current.move(i, lat, lon, kind),
+      move: (i, lat, lon, kind, g) => ref.current.move(i, lat, lon, kind, g),
       drop: (e, ll) => ref.current.drop(e, ll),
       place: (ll) => ref.current.place(ll),
       armed: () => !!ref.current.placing,
+      series: () => !!ref.current.series,
+      placeLine: (a, b) => ref.current.placeLine(a, b),
+      many: () => ref.current.many(),
+      lasso: (hits, add) => ref.current.lasso(hits, add),
+      handle: (o, i, h, from, to) => ref.current.handle(o, i, h, from, to),
+      theatre: (k) => ref.current.theatre(k),
       context: (what, i, ll, cx, cy) => ref.current.context(what, i, ll, cx, cy),
       view: () => {},
     }).then(() => { const v = ref.current.view0; if (v) EDMAP.map.jumpTo({ center: v.center, zoom: v.zoom }); else if (ref.current.data) edMapFit(ref.current.data); }).catch((e) => report('map', e));
@@ -419,6 +496,16 @@ function App() {
   const extra = d && sel && sel.kind === 'unit' ? edRangeFeatures(d, [sel.i], invoke, () => tick((n) => n + 1)) : [];
   useEffect(() => { if (d) edMapRender(d, sel, extra); });
 
+  /** Units selected (several after a lasso, Ctrl+click or Shift+click). */
+  const manyOf = (s0) => (s0 && s0.kind === 'unit' ? (s0.many && s0.many.length ? s0.many : [s0.i]) : []);
+  const selectMany = (list) => { const l = [...new Set(list)].filter((i) => i >= 0); setSel(l.length ? { kind: 'unit', i: l[0], many: l.length > 1 ? l : undefined } : null); if (l.length) setStep((s0) => (s0 === 'missions' || s0 === 'forces' ? s0 : 'forces')); };
+  // A click in the order of battle: alone, added (Ctrl) or a range in the file's order (Shift).
+  const pick = (i, e) => {
+    const cur = manyOf(sel);
+    if (e && (e.ctrlKey || e.metaKey)) { selectMany(cur.includes(i) ? cur.filter((k) => k !== i) : [...cur, i]); return; }
+    if (e && e.shiftKey && cur.length) { const a = Math.min(cur[0], i), b = Math.max(cur[0], i); selectMany([cur[0], ...Array.from({ length: b - a + 1 }, (_, k) => a + k)]); return; }
+    select('unit', i);
+  };
   const select = (kind, i) => { setSel(kind == null ? null : { kind, i }); if (kind === 'unit' || kind === 'formation' || kind === 'base') setStep((s) => (s === 'missions' || s === 'forces' ? s : 'forces')); if (kind === 'mission') setStep('missions'); };
   // A new air base where it is dropped, named after the nearest town or airfield (place index).
   const addBase = (lat, lon) => {
@@ -465,13 +552,41 @@ function App() {
   ref.current = {
     ...ref.current,
     placing,
+    series,
     select,
-    move: (i, lat, lon, kind) => change((x) => {
+    many: () => manyOf(sel),
+    lasso: (hits, add) => selectMany(add ? [...manyOf(sel), ...hits] : hits),
+    placeLine: (a, b) => {
+      const it = placing;
+      if (!it || it.base) return;
+      const pts = xeSeriesPoints({ lat: a.lat, lon: a.lng }, { lat: b.lat, lon: b.lng }, seriesN);
+      if (item0Air(it)) {
+        // Aircraft go to the nearest air base: a series of them is one line of that many.
+        let idx = -1;
+        change((x) => { const u = xeNewUnit(x, it, a.lat, a.lng, placeSide, pnat, 0); u.count = pts.length; (x.unit ||= []).push(u); idx = x.unit.length - 1; });
+        setTimeout(() => select('unit', idx), 0);
+        return;
+      }
+      const first = (d.unit || []).length;
+      change((x) => { for (const p0 of pts) (x.unit ||= []).push(xeNewUnit(x, it, p0.lat, p0.lon, placeSide, pnat, 0)); });
+      setTimeout(() => selectMany(pts.map((_, k) => first + k)), 0);
+      setMsg(`${pts.length} × ${it.name} laid along the line`);
+    },
+    move: (i, lat, lon, kind, g) => (kind === 'unit' && g && (g.ctrl || g.group.length > 1) ? (() => {
+      // Ctrl+drag copies the unit (or the selection); a selection moves as a whole.
+      if (g.ctrl) {
+        const first = (d.unit || []).length;
+        change((x) => { xeDuplicateBy(x, g.group, g.dlat, g.dlon); });
+        setTimeout(() => selectMany(g.group.map((_, k) => first + k)), 0);
+        return;
+      }
+      change((x) => edShift(g.group.map((k) => x.unit[k]).filter(Boolean), g.dlat, g.dlon));
+    })() : change((x) => {
       const la = Math.round(lat * 1e4) / 1e4, lo = Math.round(lon * 1e4) / 1e4;
       // A base carries its aircraft along (they start there).
       if (kind === 'base') { const b = x.base[i]; for (const u of x.unit || []) if (u.base === b.name) { u.lat = la; u.lon = lo; } b.lat = la; b.lon = lo; return; }
       edMoveTo(x, [kind === 'formation' ? `f:${i}` : i], la, lo);
-    }),
+    })),
     drop: (e, ll) => {
       const item = edCatDropped(e);
       if (item && item.base) { addBase(ll.lat, ll.lng); return; }
@@ -522,7 +637,8 @@ function App() {
       if (typing) return;
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); if (e.shiftKey) redo(); else undo(); }
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') { e.preventDefault(); redo(); }
-      if (e.key === 'Delete' && sel && sel.kind === 'unit') { change((x) => edDelete(x, [sel.i])); setSel(null); }
+      if (e.key === 'Delete' && sel && sel.kind === 'unit') { change((x) => edDelete(x, manyOf(sel))); setSel(null); }
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'a' && step === 'forces') { e.preventDefault(); selectMany((d.unit || []).map((_, k) => k)); }
       if (e.key === 'Delete' && sel && sel.kind === 'formation') { change((x) => edDeleteOthers(x, [`f:${sel.i}`])); setSel(null); }
       if (e.key === 'Delete' && sel && sel.kind === 'base') { change((x) => xeDeleteBase(x, sel.i)); setSel(null); }
       if (e.key === 'Escape') { setPlacing(null); setSel(null); ref.current.pendingAt = null; }
@@ -546,8 +662,9 @@ function App() {
       ${left === 'cat' ? html`<${BaseCatalogue} placing=${placing} onPlace=${(it) => setPlacing(placing && placing.base ? null : it)} />
         <${EdCatalogue} onPlace=${(it) => { const at = ref.current.pendingAt; if (at) { ref.current.pendingAt = null; addUnit(it, at.lat, at.lon, 0); setMsg(''); return; } setPlacing(placing && placing.platform === it.platform && placing.name === it.name ? null : it); }} placeSide=${placeSide} setPlaceSide=${setPlaceSide}
         series=${series} setSeries=${setSeries} placing=${placing} drag=${true} shortcuts=${countries} sides=${true} />
-        <p class="xe-hint">Drag a platform onto the map, or « Place » then click the map.</p>` : html`<${OobPanel} d=${d} sel=${sel} select=${select} change=${change} />`}`;
-  const insp = sel && sel.kind === 'unit' && d.unit && d.unit[sel.i] ? html`<${UnitInspector} key=${`u${sel.i}`} d=${d} i=${sel.i} change=${change} tpl=${loadoutTpl} remove=${() => { change((x) => edDelete(x, [sel.i])); setSel(null); }} />`
+        <p class="xe-hint">Drag a platform onto the map, or « Place » then click the map.</p>` : html`<${OobPanel} d=${d} sel=${sel} select=${select} change=${change} pick=${pick} />`}`;
+  const insp = sel && sel.kind === 'unit' && sel.many && sel.many.length > 1 ? html`<${ManyInspector} d=${d} idx=${sel.many} change=${change} tpl=${loadoutTpl} select=${select} remove=${() => { change((x) => edDelete(x, sel.many)); setSel(null); }} />`
+    : sel && sel.kind === 'unit' && d.unit && d.unit[sel.i] ? html`<${UnitInspector} key=${`u${sel.i}`} d=${d} i=${sel.i} change=${change} tpl=${loadoutTpl} remove=${() => { change((x) => edDelete(x, [sel.i])); setSel(null); }} />`
     : sel && sel.kind === 'formation' && d.formation && d.formation[sel.i] ? html`<${FormationInspector} key=${`f${sel.i}`} d=${d} i=${sel.i} change=${change} remove=${() => { change((x) => edDeleteOthers(x, [`f:${sel.i}`])); setSel(null); }} />`
     : sel && sel.kind === 'mission' && d.mission && d.mission[sel.i] ? html`<${MissionInspector} d=${d} i=${sel.i} change=${change} />`
     : sel && sel.kind === 'base' && d.base && d.base[sel.i] ? html`<${BaseInspector} key=${`b${sel.i}`} d=${d} i=${sel.i} change=${change} remove=${() => { change((x) => xeDeleteBase(x, sel.i)); setSel(null); }} />`
@@ -599,7 +716,7 @@ function App() {
       <aside class="xe-left">${leftBody}</aside>
       <main class="xe-centre">
         <div class="xe-map" ref=${mapEl}></div>
-        ${placing ? html`<div class="xe-hintbar">Click the map to place ${placing.name}${series ? ' (several in a row)' : ''} · Esc to stop</div>` : null}
+        ${placing ? html`<div class="xe-hintbar">Click the map to place ${placing.name}${series ? html` · or drag a line to lay <input class="xe-n" type="number" min="2" max="50" value=${seriesN} onChange=${(e) => setSeriesN(Math.max(2, Math.min(50, Number(e.target.value) || 4)))} /> in a row` : ''} · Esc to stop</div>` : null}
         ${msg ? html`<div class="xe-msg" onClick=${() => setMsg('')}>${msg}</div>` : null}
         ${wizard ? html`<div class="xe-modal"><div class="xe-dialog">
           <${EdWizard} models=${[]} onCancel=${() => setWizard(false)} onModel=${() => {}} onDone=${(r) => { if (guard()) { fresh({ id: '', file: 'new-scenario.toml', data: r.data }, null, {}); if (EDMAP.map) EDMAP.map.flyTo({ center: [r.view.lon, r.view.lat], zoom: r.view.zoom }); } setWizard(false); }} />
