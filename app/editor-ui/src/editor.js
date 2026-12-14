@@ -134,13 +134,14 @@ function LoadoutEditor({ u, i, change, tpl }) {
     <button class="btn" onClick=${() => setOpen(!open)}>${open ? 'Close the stations' : 'Edit the stations'}</button>
     ${open ? html`<div class="xe-st">
       <span class="xe-hint">Drag a store onto a station group · click a store there to take one off</span>
-      <div class="xe-chips">${choices.map((c) => html`<button class="chip" draggable="true" title=${c.mass_kg != null ? `${Math.round(c.mass_kg)} kg` : ''}
-        onDragStart=${(e) => { e.dataTransfer.setData('application/x-storm-store', c.key); e.dataTransfer.effectAllowed = 'copy'; }}
-        onDblClick=${() => bump(c.key, 1)}>${c.name}</button>`)}</div>
+      <div class="xe-chips">${choices.map((c) => html`<span class="chip drag" role="button" draggable="true" title=${`${c.mass_kg != null ? `${Math.round(c.mass_kg)} kg · ` : ''}double-click: one more`}
+        onDragStart=${(e) => { e.dataTransfer.setData('application/x-storm-store', c.key); e.dataTransfer.setData('text/plain', c.name); e.dataTransfer.effectAllowed = 'copy'; }}
+        onDblClick=${() => bump(c.key, 1)}>${c.name}</span>`)}</div>
       ${groups.map((g) => {
         const here = choices.filter((c) => (c.group || '') === g);
         const n = here.reduce((a, c) => a + (counts.get(c.key) || 0), 0), cap = here[0] && here[0].capacity;
-        return html`<div class="xe-station" onDragOver=${(e) => { if ([...e.dataTransfer.types].includes('application/x-storm-store')) e.preventDefault(); }}
+        const over = (e) => { if ([...e.dataTransfer.types].includes('application/x-storm-store')) { e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; } };
+        return html`<div class="xe-station" onDragEnter=${over} onDragOver=${over}
           onDrop=${(e) => { const k = e.dataTransfer.getData('application/x-storm-store'); if (k && here.some((c) => c.key === k)) bump(k, 1); }}>
           <div class="xe-st-h"><b>${g || 'Other stores'}</b><small>${cap != null ? `${n} / ${cap}` : n}</small></div>
           <div class="xe-chips">${here.filter((c) => (counts.get(c.key) || 0) > 0).map((c) => html`<button class="chip on" onClick=${() => bump(c.key, -1)}>${counts.get(c.key)}× ${c.name}</button>`)}</div>
@@ -148,6 +149,31 @@ function LoadoutEditor({ u, i, change, tpl }) {
       })}
       <div class="xe-row"><button class="btn" onClick=${saveTpl}>Save as template</button><small class="xe-hint">${tpl.path ? `Shared with STORM: ${tpl.path}` : ''}</small></div>
     </div>` : null}
+  </div>`;
+}
+
+// ---- Inspector: a formation of the base placed as a whole ----------------------------------------
+
+function FormationInspector({ d, i, change, remove }) {
+  const f = d.formation[i];
+  if (!f) return null;
+  const set = (k, v) => change((x) => { if (v === undefined || v === '') delete x.formation[i][k]; else x.formation[i][k] = v; });
+  return html`<div class="xe-insp">
+    <div class="lbl">Formation</div>
+    <input class="xe-title" value=${f.name} onChange=${(e) => set('name', e.target.value.trim() || f.name)} />
+    <div class="xe-sub">${f.formation}</div>
+    <div class="lbl">Side</div>
+    <${Chips} value=${f.side === 'rouge' ? 'red' : f.side === 'bleu' ? 'blue' : f.side} options=${[['blue', 'Blue'], ['red', 'Red'], ['neutral', 'Neutral']]} onPick=${(v) => set('side', v)} />
+    <div class="xe-grid">
+      <${Field} label="Heading (°)"><input type="number" min="0" max="359" value=${f.heading ?? 0} onChange=${(e) => set('heading', ((Number(e.target.value) || 0) % 360 + 360) % 360)} /><//>
+      <${Field} label="Speed (kt)"><input type="number" step="1" placeholder="cruise" value=${f.speed_kt ?? ''} onChange=${(e) => set('speed_kt', num(e.target.value))} /><//>
+      <${Field} label="Starts (min)"><input type="number" min="0" step="5" value=${f.delay_min || 0} onChange=${(e) => set('delay_min', Number(e.target.value) > 0 ? Number(e.target.value) : undefined)} /><//>
+      <${Field} label="Emissions"><select value=${f.emcon || ''} onChange=${(e) => set('emcon', e.target.value || undefined)}>${XE_EMCON.map(([v, l]) => html`<option value=${v}>${l}</option>`)}</select><//>
+    </div>
+    <div class="lbl">Rules of engagement</div>
+    <${Chips} value=${f.roe || 'restreintes'} options=${XE_ROE} onPick=${(v) => set('roe', v === 'restreintes' ? undefined : v)} />
+    <p class="xe-hint">A formation of the base is placed as a whole: its members spread around this point when the scenario loads.</p>
+    <button class="btn danger" onClick=${remove}>Remove formation</button>
   </div>`;
 }
 
@@ -211,6 +237,9 @@ function OobPanel({ d, sel, select, change }) {
           <b class=${`g side-${k}`}>${XE_GLYPH[xeDomain(u)] || '?'}</b><span>${u.name}${u.count > 1 ? ` ×${u.count}` : ''}</span>
           <small>${u.delay_min > 0 ? `+${u.delay_min} min` : u.lat == null ? (u.base || u.ship || 'no position') : ''}</small></div>`)}`;
     })}
+    ${(d.formation || []).length ? html`<div class="lbl">Formations of the base</div>
+      ${d.formation.map((f, i) => html`<div class=${`xe-oob ${sel && sel.kind === 'formation' && sel.i === i ? 'on' : ''}`} onClick=${() => select('formation', i)}>
+        <b class=${`g side-${['blue', 'red', 'neutral'][xeSideNo(f.side)]}`}>=</b><span>${f.name}</span><small>${f.delay_min > 0 ? `+${f.delay_min} min` : ''}</small></div>`)}` : null}
     ${(d.unit || []).length ? null : html`<p class="xe-hint">No unit yet: drag platforms from the catalogue onto the map.</p>`}
     <p class="xe-hint">Drag a unit onto the map to move it, onto a mission zone (Missions) or onto the timeline to delay its start.</p>
   </div>`;
@@ -304,7 +333,7 @@ function App() {
     if (!doc || EDMAP.map || !mapEl.current) return;
     edMapStart(mapEl.current, {
       select: (kind, i) => ref.current.select(kind, i),
-      move: (i, lat, lon) => ref.current.move(i, lat, lon),
+      move: (i, lat, lon, kind) => ref.current.move(i, lat, lon, kind),
       drop: (e, ll) => ref.current.drop(e, ll),
       place: (ll) => ref.current.place(ll),
       armed: () => !!ref.current.placing,
@@ -338,7 +367,7 @@ function App() {
   const extra = d && sel && sel.kind === 'unit' ? edRangeFeatures(d, [sel.i], invoke, () => tick((n) => n + 1)) : [];
   useEffect(() => { if (d) edMapRender(d, sel, extra); });
 
-  const select = (kind, i) => { setSel(kind == null ? null : { kind, i }); if (kind === 'unit') setStep((s) => (s === 'missions' || s === 'forces' ? s : 'forces')); if (kind === 'mission') setStep('missions'); };
+  const select = (kind, i) => { setSel(kind == null ? null : { kind, i }); if (kind === 'unit' || kind === 'formation') setStep((s) => (s === 'missions' || s === 'forces' ? s : 'forces')); if (kind === 'mission') setStep('missions'); };
   const pnat = (k) => xePnat(k, () => tick((n) => n + 1));
   const addUnit = (item, lat, lon, delay) => {
     if (item.nations && item.nations.length) XE_PNAT.set(item.platform, item.nations);
@@ -350,7 +379,7 @@ function App() {
     ...ref.current,
     placing,
     select,
-    move: (i, lat, lon) => change((x) => { edMoveTo(x, [i], Math.round(lat * 1e4) / 1e4, Math.round(lon * 1e4) / 1e4); }),
+    move: (i, lat, lon, kind) => change((x) => { edMoveTo(x, [kind === 'formation' ? `f:${i}` : i], Math.round(lat * 1e4) / 1e4, Math.round(lon * 1e4) / 1e4); }),
     drop: (e, ll) => {
       const item = edCatDropped(e);
       if (item) { addUnit(item, ll.lat, ll.lng, 0); return; }
@@ -385,7 +414,7 @@ function App() {
     invoke('editor_play', { path: p }).then(() => { setPlaying(p); setMsg('STORM is running on this scenario; the editor comes back when it closes.'); }).catch((e) => setMsg(`Error: ${e}`));
   };
   const goIssue = (it) => {
-    const m = /^(unit|mission):(\d+)$/.exec((it && it.key) || '');
+    const m = /^(unit|mission|formation):(\d+)$/.exec((it && it.key) || '');
     if (m) select(m[1], Number(m[2]));
   };
   const loadoutTpl = { ...tpl, save: (x) => invoke('loadout_templates_save', { template: x }).then((r) => { setTpl(r); setMsg(`Template « ${x.name} » saved in ${r.path}`); }).catch((e) => setMsg(`Error: ${e}`)) };
@@ -399,12 +428,14 @@ function App() {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); if (e.shiftKey) redo(); else undo(); }
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') { e.preventDefault(); redo(); }
       if (e.key === 'Delete' && sel && sel.kind === 'unit') { change((x) => edDelete(x, [sel.i])); setSel(null); }
+      if (e.key === 'Delete' && sel && sel.kind === 'formation') { change((x) => edDeleteOthers(x, [`f:${sel.i}`])); setSel(null); }
       if (e.key === 'Escape') { setPlacing(null); setSel(null); }
     };
     window.addEventListener('keydown', k);
     return () => window.removeEventListener('keydown', k);
   });
 
+  const tlOver = (e) => { const ty = [...e.dataTransfer.types]; if (ty.includes(EDCAT_MIME) || ty.includes(XE_UNIT_MIME)) e.preventDefault(); };
   if (!doc) return html`<div class="xe-loading">STORM Editor · ${status.error || 'loading…'}</div>`;
   const countries = xeCountries(d, pnat);
   const th = ED_THEATRES.find((x) => x.k === side.theatre) || null;
@@ -420,6 +451,7 @@ function App() {
         series=${series} setSeries=${setSeries} placing=${placing} drag=${true} shortcuts=${countries} sides=${true} />
         <p class="xe-hint">Drag a platform onto the map, or « Place » then click the map.</p>` : html`<${OobPanel} d=${d} sel=${sel} select=${select} change=${change} />`}`;
   const insp = sel && sel.kind === 'unit' && d.unit && d.unit[sel.i] ? html`<${UnitInspector} key=${`u${sel.i}`} d=${d} i=${sel.i} change=${change} tpl=${loadoutTpl} remove=${() => { change((x) => edDelete(x, [sel.i])); setSel(null); }} />`
+    : sel && sel.kind === 'formation' && d.formation && d.formation[sel.i] ? html`<${FormationInspector} key=${`f${sel.i}`} d=${d} i=${sel.i} change=${change} remove=${() => { change((x) => edDeleteOthers(x, [`f:${sel.i}`])); setSel(null); }} />`
     : sel && sel.kind === 'mission' && d.mission && d.mission[sel.i] ? html`<${MissionInspector} d=${d} i=${sel.i} change=${change} />`
     : html`<div class="xe-insp">
       <div class="lbl">Scenario</div>
@@ -477,7 +509,7 @@ function App() {
       </main>
       <aside class="xe-right">${insp}</aside>
     </div>
-    <section class="xe-timeline" onDragOver=${(e) => { const ty = [...e.dataTransfer.types]; if (ty.includes(EDCAT_MIME) || ty.includes(XE_UNIT_MIME)) e.preventDefault(); }}
+    <section class="xe-timeline" onDragEnter=${tlOver} onDragOver=${tlOver}
       onDrop=${(e) => {
         const r = e.currentTarget.querySelector('svg');
         if (!r) return;

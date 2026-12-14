@@ -71,9 +71,9 @@ struct Dict { lang: &'static str, dict: &'static std::collections::BTreeMap<Stri
 #[tauri::command]
 fn ui_dict() -> Dict { Dict { lang: "en", dict: i18n::dict(Lang::En) } }
 
-/// Messages of the page (errors), to the standard error output.
+/// Messages of the page, warnings and errors only, to the standard error output.
 #[tauri::command]
-fn ui_log(level: String, window: String, text: String) { eprintln!("[{level}] {window}: {text}"); }
+fn ui_log(level: String, window: String, text: String) { if level != "info" { eprintln!("[{level}] {window}: {text}"); } }
 
 #[tauri::command]
 fn geo_info() -> storm_app_common::geo::GeoInfo { storm_app_common::geo::info(&storm_app_common::geo::root()) }
@@ -94,7 +94,9 @@ struct Opened { doc: EditorDoc, side: Option<serde_json::Value> }
 
 #[tauri::command(async)]
 fn editor_new(st: St<'_>) -> Result<EditorDoc, String> {
-    match st.base.get() { Some((_, t)) => ed::open(None, &En(t), None), None => ed::open(None, &EnTexts, None) }
+    let mut doc = match st.base.get() { Some((_, t)) => ed::open(None, &En(t), None), None => ed::open(None, &EnTexts, None) }?;
+    doc.file = "new-scenario.toml".into();
+    Ok(doc)
 }
 
 /// The scenarios built into STORM, as starting points: id and name.

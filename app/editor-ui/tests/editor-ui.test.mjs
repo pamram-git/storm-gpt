@@ -54,6 +54,7 @@ const scenario = () => ({
   base: [{ name: 'Gotland', lat: 57.66, lon: 18.35 }, { name: 'Kaliningrad', lat: 54.89, lon: 20.59 }],
   unit: [{ name: 'Visby', platform: 'dbs:surface:visby', side: 'blue', count: 1, lat: 57.0, lon: 18.0, nation: 'SE' },
     { name: 'Su-27', platform: 'dbs:aircraft:su-27', side: 'red', count: 2, base: 'Kaliningrad', lat: 54.89, lon: 20.59, delay_min: 30 }],
+  formation: [{ name: '1st tank coy', formation: 'dbs:formation:ru-t-72b3-company', side: 'red', lat: 54.2, lon: 22.9, heading: 180 }],
   mission: [{ side: 'red', name: 'CAP-1', kind: 'patrouille-aerienne', zone: { lat: 55.5, lon: 19.5, radius_km: 30 }, units: ['Su-27 1'] }],
 });
 
@@ -108,8 +109,11 @@ test('catalogue drag data goes through the drop unchanged', () => {
   assert.deepEqual(JSON.parse(JSON.stringify(c.edCatDropped(ev))), { platform: 'dbs:aircraft:rafale-m', name: 'Rafale M', hull: false, nations: ['FR'] });
   assert.equal(c.edCatDropped({ dataTransfer: { getData: () => '' } }), null);
   const fc = c.xeFeatures(scenario(), { kind: 'unit', i: 1 }, []);
-  const units = fc.features.filter((f) => f.properties.k === 'unit');
+  const units = fc.features.filter((f) => f.properties.k === 'unit' && f.properties.kind === 'unit');
   assert.equal(units.length, 2);
+  const fmn = fc.features.filter((f) => f.properties.kind === 'formation');
+  assert.equal(fmn.length, 1);
+  assert.equal(fmn[0].properties.sel, 0);
   assert.equal(units[1].properties.sel, 1);
   assert.ok(units[1].properties.t.includes('×2') && units[1].properties.t.includes('+30 min'));
   assert.equal(fc.features.filter((f) => f.properties.k === 'zone').length, 1);
@@ -127,6 +131,7 @@ test('every panel of the window renders its templates', () => {
     c.htmPreact.html`<${c.EventsPanel} d=${d} change=${change} />`,
     c.htmPreact.html`<${c.UnitInspector} d=${d} i=${1} change=${change} remove=${() => {}} tpl=${tpl} />`,
     c.htmPreact.html`<${c.MissionInspector} d=${d} i=${0} change=${change} />`,
+    c.htmPreact.html`<${c.FormationInspector} d=${d} i=${0} change=${change} remove=${() => {}} />`,
     c.htmPreact.html`<${c.EdCatalogue} onPlace=${() => {}} placeSide="auto" setPlaceSide=${() => {}} series=${false} setSeries=${() => {}} placing=${null} drag=${true} shortcuts=${['SE', 'RU']} sides=${true} />`,
   ];
   for (const p of parts) assert.ok(expand(p) > 3);

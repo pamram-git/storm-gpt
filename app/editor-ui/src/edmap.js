@@ -27,7 +27,8 @@ async function xeSprite(name) {
 
 /** The style: theatre basemap and relief when the data folder has them, else the coarse land. */
 function xeStyle(geo, theme) {
-  const BASE = location.href.replace(/[^/]*$/, '').replace(/\?.*$/, '');
+  // The page's folder ('tauri://localhost' has no final slash on Linux, 'http://tauri.localhost/' on Windows).
+  const BASE = new URL('./', location.href).href;
   const local = (rel) => 'pmtiles://' + window.STORM_TAURI.core.convertFileSrc(rel, 'storm');
   const style = { version: 8, projection: { type: 'mercator' }, glyphs: BASE + 'fonts/{fontstack}/{range}.pbf', sources: {}, layers: [] };
   const fallback = [
@@ -80,7 +81,13 @@ function xeFeatures(d, sel, extra) {
     if (u.lat == null || u.lon == null) return;
     const on = sel && sel.kind === 'unit' && (sel.i === i || (sel.many && sel.many.includes(i))) ? 1 : 0;
     const n = u.count > 1 ? ` ×${u.count}` : '';
-    pt(u.lon, u.lat, { k: 'unit', s: xeSideNo(u.side), i, sel: on, g: XE_GLYPH[String(u.platform || '').split(':')[1]] || '?', t: `${u.name}${n}${u.delay_min > 0 ? ` (+${u.delay_min} min)` : ''}` });
+    pt(u.lon, u.lat, { k: 'unit', kind: 'unit', s: xeSideNo(u.side), i, sel: on, g: XE_GLYPH[String(u.platform || '').split(':')[1]] || '?', t: `${u.name}${n}${u.delay_min > 0 ? ` (+${u.delay_min} min)` : ''}` });
+  });
+  // Formations of the base placed as a whole ([[formation]]): one marker, moved and edited as one.
+  (d.formation || []).forEach((f, i) => {
+    if (f.lat == null || f.lon == null) return;
+    const on = sel && sel.kind === 'formation' && sel.i === i ? 1 : 0;
+    pt(f.lon, f.lat, { k: 'unit', kind: 'formation', s: xeSideNo(f.side), i, sel: on, g: '=', t: `${f.name}${f.delay_min > 0 ? ` (+${f.delay_min} min)` : ''}` });
   });
   for (const x of extra || []) f.push(x);
   return { type: 'FeatureCollection', features: f };
@@ -111,19 +118,21 @@ function xeLayers(map) {
 function edMapRender(d, sel, extra) {
   EDMAP.last = { d, sel, extra };
   const m = EDMAP.map;
-  if (!m || !m.isStyleLoaded() || !m.getSource('xe')) return;
+  // Not gated on isStyleLoaded(): it is false while any tile or source loads (and right after
+  // the editor's own source is added), which would leave the scenario undrawn.
+  if (!m || !m.getSource('xe')) return;
   m.getSource('xe').setData(xeFeatures(d, sel, extra));
 }
 
-/** Fits the view on the scenario's units (nothing when none is placed). */
+/** Fits the view on the scenario's units and formations (nothing when none is placed). */
 function edMapFit(d) {
-  const p = (d.unit || []).filter((u) => u.lat != null && u.lon != null);
+  const p = [...(d.unit || []), ...(d.formation || [])].filter((u) => u.lat != null && u.lon != null);
   if (!EDMAP.map || !p.length) return;
   const lons = p.map((u) => u.lon), lats = p.map((u) => u.lat);
   EDMAP.map.fitBounds([[Math.min(...lons), Math.min(...lats)], [Math.max(...lons), Math.max(...lats)]], { padding: 120, maxZoom: 8, duration: 600 });
 }
 
-/** Starts the map in `el`. `cb`: select(kind, i), move(i, lat, lon), drop(event, lngLat),
+/** Starts the map in `el`. `cb`: select(kind, i), move(i, lat, lon, kind), drop(event, lngLat),
  *  place(lngLat) (a click while a catalogue item is armed), view(). */
 async function edMapStart(el, cb) {
   EDMAP.cb = cb;
@@ -149,8 +158,8 @@ async function edMapStart(el, cb) {
   map.on('mousedown', 'xe-units', (e) => {
     if (e.originalEvent.button !== 0) return;
     e.preventDefault();
-    const i = e.features[0].properties.i;
-    EDMAP.drag = { i, moved: false, at: e.lngLat };
+    const p = e.features[0].properties;
+    EDMAP.drag = { i: p.i, kind: p.kind || 'unit', moved: false, at: e.lngLat };
     map.getCanvas().style.cursor = 'grabbing';
   });
   map.on('mousemove', (e) => {
@@ -158,8 +167,9 @@ async function edMapStart(el, cb) {
     if (!g) return;
     g.moved = true; g.at = e.lngLat;
     const L = EDMAP.last;
-    if (L && L.d.unit && L.d.unit[g.i]) {
-      const d = { ...L.d, unit: L.d.unit.map((u, k) => (k === g.i ? { ...u, lat: e.lngLat.lat, lon: e.lngLat.lng } : u)) };
+    const arr = g.kind === 'formation' ? 'formation' : 'unit';
+    if (L && L.d[arr] && L.d[arr][g.i]) {
+      const d = { ...L.d, [arr]: L.d[arr].map((u, k) => (k === g.i ? { ...u, lat: e.lngLat.lat, lon: e.lngLat.lng } : u)) };
       map.getSource('xe').setData(xeFeatures(d, L.sel, L.extra));
     }
   });
@@ -168,7 +178,7 @@ async function edMapStart(el, cb) {
     if (!g) return;
     EDMAP.drag = null;
     map.getCanvas().style.cursor = '';
-    if (g.moved) EDMAP.cb.move(g.i, g.at.lat, g.at.lng); else EDMAP.cb.select('unit', g.i);
+    if (g.moved) EDMAP.cb.move(g.i, g.at.lat, g.at.lng, g.kind); else EDMAP.cb.select(g.kind, g.i);
   });
   map.on('mouseenter', 'xe-units', () => { if (!EDMAP.drag) map.getCanvas().style.cursor = 'pointer'; });
   map.on('mouseleave', 'xe-units', () => { if (!EDMAP.drag) map.getCanvas().style.cursor = ''; });
@@ -181,7 +191,9 @@ async function edMapStart(el, cb) {
   });
   // Drag and drop within the window (lot P18.2): catalogue items and units of the order of battle.
   const wanted = (e) => [...(e.dataTransfer && e.dataTransfer.types) || []].some((x) => x === EDCAT_MIME || x === XE_UNIT_MIME);
-  el.addEventListener('dragover', (e) => { if (wanted(e)) { e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; } });
+  const over = (e) => { if (wanted(e)) { e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; } };
+  el.addEventListener('dragenter', over);
+  el.addEventListener('dragover', over);
   el.addEventListener('drop', (e) => {
     if (!wanted(e)) return;
     e.preventDefault();
