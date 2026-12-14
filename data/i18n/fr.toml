@@ -1404,6 +1404,8 @@
 "ed.loadout" = "Emport (avion)"
 "ed.stores" = "Emports"
 "ed.stores_default" = "Dotation de la base"
+"ed.side_auto" = "Auto"
+"ed.side_auto_hint" = "Camp déduit du pays de la plateforme et des camps déjà présents"
 "ed.loadout_pub" = "Configuration publiée"
 "ed.loadout_none" = "— choisir les emports —"
 "ed.nation" = "Pays"

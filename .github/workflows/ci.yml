@@ -71,9 +71,15 @@ jobs:
         run: |
           npm install --no-audit --no-fund
           npm run build
+      - name: Build STORM Editor UI (lot P18.1, libraries of app/ui)
+        working-directory: app/editor-ui
+        run: |
+          npm run build
+          npm test
       - name: Build application and CLI
         run: |
           cargo build --release -p storm-app
+          cargo build --release -p storm-editor
           cargo build --release -p storm-cli
           cargo build --release -p storm-tools
       - uses: actions/upload-artifact@v4
@@ -81,6 +87,7 @@ jobs:
           name: storm-windows
           path: |
             target/release/storm-app.exe
+            target/release/storm-editor.exe
             target/release/storm.exe
             target/release/storm-tools.exe
 
@@ -96,7 +103,7 @@ jobs:
         with:
           name: storm-windows
           path: storm-windows
-      - run: cd storm-windows && zip -9 ../storm-v${{ inputs.release }}-windows.zip storm-app.exe storm.exe storm-tools.exe
+      - run: cd storm-windows && zip -9 ../storm-v${{ inputs.release }}-windows.zip storm-app.exe storm-editor.exe storm.exe storm-tools.exe
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ inputs.release }}

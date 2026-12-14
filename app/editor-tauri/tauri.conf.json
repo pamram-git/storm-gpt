@@ -1,0 +1,48 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "STORM Editor",
+  "identifier": "eu.stormengine.storm.editor",
+  "build": {
+    "frontendDist": "../editor-ui/dist"
+  },
+  "app": {
+    "withGlobalTauri": false,
+    "windows": [
+      {
+        "label": "main",
+        "title": "STORM Editor",
+        "width": 1600,
+        "height": 900,
+        "minWidth": 1100,
+        "minHeight": 700,
+        "resizable": true
+      }
+    ],
+    "security": {
+      "csp": {
+        "default-src": "'self'",
+        "script-src": "'self'",
+        "style-src": "'self'",
+        "style-src-attr": "'unsafe-inline'",
+        "img-src": "'self' data: blob: stormimg: http://stormimg.localhost storm: http://storm.localhost",
+        "font-src": "'self'",
+        "connect-src": "'self' ipc: http://ipc.localhost storm: http://storm.localhost stormimg: http://stormimg.localhost data: blob:",
+        "worker-src": "'self' blob:",
+        "child-src": "'self' blob:",
+        "frame-src": "'none'",
+        "object-src": "'none'",
+        "base-uri": "'self'",
+        "form-action": "'none'"
+      }
+    }
+  },
+  "bundle": {
+    "active": false,
+    "icon": [
+      "../src-tauri/icons/icon.ico",
+      "../src-tauri/icons/icon.png"
+    ],
+    "copyright": "© 2026 StormEngine. Tous droits réservés.",
+    "publisher": "StormEngine"
+  }
+}

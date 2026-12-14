@@ -1404,6 +1404,8 @@
 "ed.loadout" = "Loadout (aircraft)"
 "ed.stores" = "Stores"
 "ed.stores_default" = "Base default"
+"ed.side_auto" = "Auto"
+"ed.side_auto_hint" = "Side from the platform's country and the sides already in the scenario"
 "ed.loadout_pub" = "Published configuration"
 "ed.loadout_none" = "— choose the stores —"
 "ed.nation" = "Nation"

@@ -1,0 +1,413 @@
+// STORM Editor — the window (lot P18.1): one window, the map in the centre, the catalogue and the
+// order of battle on the left, the inspector on the right, the timeline at the bottom, the frame
+// of the scenario at the top (mockup P18.0). The scenario stays a TOML file that STORM reads; the
+// editor keeps its own data beside it (`<scenario>.editor.json`). Interface in English (decision of
+// P, 13/12/2026); the modules shared with STORM's in-game editor take their words from STORM's
+// English dictionary.
+const tauri = window.STORM_TAURI;
+const { html, render, useState, useEffect, useRef } = window.htmPreact;
+const invoke = (cmd, args) => tauri.core.invoke(cmd, args);
+const esc = escapeHtml;
+/** Domains of the catalogue (edcat.js needs it, as panels.js gives it in STORM). */
+const DOM_KEY = { Air: 'dom.air', Surface: 'dom.surface', Subsurface: 'dom.subsurface', Ground: 'dom.ground', Facility: 'dom.facility' };
+const XE_STEPS = [['frame', 'Frame'], ['forces', 'Forces'], ['missions', 'Missions'], ['events', 'Events']];
+const XE_ROE = [['libres', 'Free'], ['restreintes', 'Tight'], ['tenues', 'Hold']];
+const XE_EMCON = [['', 'Default'], ['silence', 'Silent'], ['navigation', 'Navigation'], ['radars', 'Radars'], ['actif', 'Active']];
+const XE_AUTOSAVE = 'storm.editor.autosave';
+/** Countries of the platforms (key → list), filled from the catalogue and asked when missing. */
+const XE_PNAT = new Map();
+function xePnat(key, redraw) {
+  if (!key) return null;
+  if (XE_PNAT.has(key)) return XE_PNAT.get(key);
+  XE_PNAT.set(key, null);
+  invoke('editor_platform_nations', { platform: key }).then((n) => { XE_PNAT.set(key, n || []); if (redraw) redraw(); }).catch(() => XE_PNAT.set(key, []));
+  return null;
+}
+const xeDomain = (u) => String((u && u.platform) || '').split(':')[1] || '';
+const clone = (x) => structuredClone(x);
+
+function report(what, e) { console.error(what, e); diagLog('error', `${what}: ${(e && (e.stack || e.message)) || e}`); }
+window.addEventListener('unhandledrejection', (e) => report('promise', e.reason));
+
+/** A labelled field of the inspector. */
+const Field = ({ label, children }) => html`<label class="xe-f"><span>${label}</span>${children}</label>`;
+/** Chips: one choice among a few. */
+const Chips = ({ value, options, onPick }) => html`<div class="xe-chips">${options.map(([v, l]) => html`<button class=${`chip ${value === v ? 'on' : ''}`} onClick=${() => onPick(v)}>${l}</button>`)}</div>`;
+const num = (v) => (v === '' || v == null || Number.isNaN(Number(v)) ? undefined : Number(v));
+
+// ---- Inspector: a unit ---------------------------------------------------------------------------
+
+function UnitInspector({ d, i, change, remove }) {
+  const u = d.unit[i];
+  const [nats, setNats] = useState([]);
+  const [hulls, setHulls] = useState([]);
+  const [, redraw] = useState(0);
+  useEffect(() => {
+    if (!u) return;
+    invoke('editor_platform_nations', { platform: u.platform }).then(setNats).catch(() => setNats([]));
+    invoke('editor_hulls', { platform: u.platform }).then(setHulls).catch(() => setHulls([]));
+  }, [u && u.platform]);
+  if (!u) return null;
+  const set = (k, v) => change((x) => { const w = x.unit[i]; const before = clone(w); if (v === undefined || v === '') delete w[k]; else w[k] = v; if (k === 'name' || k === 'count') edRelabel(x, before, w); });
+  const air = xeDomain(u) === 'aircraft', sub = xeDomain(u) === 'subsurface';
+  const p = PHOTO.get(u.platform, () => redraw((n) => n + 1));
+  return html`<div class="xe-insp">
+    <div class="lbl">Unit</div>
+    ${p ? html`<img class="xe-photo photo-open" data-photo=${u.platform} src=${PHOTO.src(p)} alt="" draggable="false" />` : null}
+    <input class="xe-title" value=${u.name} onChange=${(e) => set('name', e.target.value.trim() || u.name)} />
+    <div class="xe-sub">${u.platform}</div>
+    ${hulls.length ? html`<${Field} label="Named ship"><select value=${hulls.some((h) => h.name === u.name) ? u.name : ''} onChange=${(e) => e.target.value && set('name', e.target.value)}>
+      <option value="">—</option>${hulls.map((h) => html`<option value=${h.name}>${h.name}${h.pennant ? ` (${h.pennant})` : ''}</option>`)}</select><//>` : null}
+    <div class="lbl">Side</div>
+    <${Chips} value=${u.side === 'rouge' ? 'red' : u.side === 'bleu' ? 'blue' : u.side} options=${[['blue', 'Blue'], ['red', 'Red'], ['neutral', 'Neutral']]} onPick=${(v) => set('side', v)} />
+    <div class="xe-grid">
+      <${Field} label="Nation"><select value=${u.nation || ''} onChange=${(e) => set('nation', e.target.value || undefined)}>
+        <option value="">Automatic</option>${nats.map((c) => html`<option value=${c}>${c}</option>`)}</select><//>
+      <${Field} label="Count"><input type="number" min="1" max="999" value=${u.count || 1} onChange=${(e) => set('count', Math.max(1, Number(e.target.value) || 1))} /><//>
+      ${air ? html`<${Field} label="Home base"><select value=${u.base || ''} onChange=${(e) => set('base', e.target.value || undefined)}>
+        <option value="">None (airborne)</option>${(d.base || []).map((b) => html`<option value=${b.name}>${b.name}</option>`)}</select><//>` : null}
+      ${air ? html`<${Field} label="Altitude (m)"><input type="number" step="100" placeholder="default" value=${u.alt_m ?? ''} onChange=${(e) => set('alt_m', num(e.target.value))} /><//>` : null}
+      ${sub ? html`<${Field} label="Depth (m)"><input type="number" step="10" placeholder="default" value=${u.depth_m ?? ''} onChange=${(e) => set('depth_m', num(e.target.value))} /><//>` : null}
+      <${Field} label="Speed (kt)"><input type="number" step="1" placeholder="cruise" value=${u.speed_kt ?? ''} onChange=${(e) => set('speed_kt', num(e.target.value))} /><//>
+      <${Field} label="Starts (min)"><input type="number" min="0" step="5" value=${u.delay_min || 0} onChange=${(e) => set('delay_min', Number(e.target.value) > 0 ? Number(e.target.value) : undefined)} /><//>
+      <${Field} label="Emissions"><select value=${u.emcon || ''} onChange=${(e) => set('emcon', e.target.value || undefined)}>${XE_EMCON.map(([v, l]) => html`<option value=${v}>${l}</option>`)}</select><//>
+    </div>
+    <div class="lbl">Rules of engagement</div>
+    <${Chips} value=${u.roe || 'restreintes'} options=${XE_ROE} onPick=${(v) => set('roe', v === 'restreintes' ? undefined : v)} />
+    <div class="lbl">Missions</div>
+    <div class="xe-note">${(d.mission || []).filter((m) => (m.units || []).some((n) => edLabelsOf(u).includes(n))).map((m) => m.name).join(', ') || 'None'}</div>
+    <p class="xe-hint">Defaults come from the base: side from the country, nearest air base, cruise altitude and speed of the model.</p>
+    <button class="btn danger" onClick=${remove}>Remove unit</button>
+  </div>`;
+}
+
+// ---- Inspector: a mission (minimal until P18.3) --------------------------------------------------
+
+function MissionInspector({ d, i, change }) {
+  const m = d.mission[i];
+  if (!m) return null;
+  const set = (k, v) => change((x) => { if (v === undefined || v === '') delete x.mission[i][k]; else x.mission[i][k] = v; });
+  const z = m.zone || {};
+  return html`<div class="xe-insp">
+    <div class="lbl">Mission</div>
+    <input class="xe-title" value=${m.name} onChange=${(e) => set('name', e.target.value.trim() || m.name)} />
+    <div class="xe-sub">${m.kind} · ${m.side}</div>
+    ${m.zone ? html`<${Field} label="Zone radius (km)"><input type="number" min="1" value=${z.radius_km || 20} onChange=${(e) => change((x) => { x.mission[i].zone.radius_km = Math.max(1, Number(e.target.value) || 20); })} /><//>` : null}
+    <${Field} label="Starts (min)"><input type="number" min="0" step="5" value=${m.delay_min || 0} onChange=${(e) => set('delay_min', Number(e.target.value) > 0 ? Number(e.target.value) : undefined)} /><//>
+    <div class="lbl">Assigned</div>
+    ${(m.units || []).map((n) => html`<div class="kv"><span>${n}</span><button class="mini" onClick=${() => change((x) => { x.mission[i].units = x.mission[i].units.filter((y) => y !== n); })}>✕</button></div>`)}
+    <p class="xe-hint">Drop a unit of the order of battle here to assign it. Visual creation of missions comes with lot P18.3.</p>
+  </div>`;
+}
+
+// ---- Left panel by step ---------------------------------------------------------------------------
+
+function FramePanel({ d, change, side, setSide, wizard }) {
+  const s = d.scenario || {};
+  const set = (k, v) => change((x) => { x.scenario[k] = v; });
+  const ai = (sideName) => (d.ai || []).find((a) => a.side === sideName);
+  const setAi = (sideName, on) => change((x) => {
+    x.ai = (x.ai || []).filter((a) => a.side !== sideName);
+    if (on) x.ai.push({ side: sideName, doctrine: sideName === 'red' ? 'russie' : 'otan', profile: 'prudent', difficulty: 'veteran', intel: [] });
+    if (!x.ai.length) delete x.ai;
+  });
+  const end = d.end || {};
+  return html`<div class="xe-pane">
+    <button class="btn wide" onClick=${wizard}>New scenario with the assistant…</button>
+    <${Field} label="Name"><input value=${s.name || ''} onChange=${(e) => set('name', e.target.value)} /><//>
+    <${Field} label="Briefing"><textarea rows="6" value=${s.description || ''} onChange=${(e) => set('description', e.target.value)}></textarea><//>
+    <div class="xe-grid">
+      <${Field} label="Seed"><input type="number" value=${s.seed ?? 1} onChange=${(e) => set('seed', Math.max(0, Number(e.target.value) || 0))} /><//>
+      <${Field} label="Ends after (h)"><input type="number" min="0" step="1" value=${end.hours ?? ''} placeholder="none" onChange=${(e) => change((x) => { const h = Number(e.target.value); if (h > 0) { x.end = { ...(x.end || {}), hours: h }; delete x.end.at; } else if (x.end) delete x.end.hours; })} /><//>
+    </div>
+    <div class="lbl">Sides</div>
+    <label class="ck"><input type="checkbox" checked=${!!ai('blue')} onChange=${(e) => setAi('blue', e.target.checked)} />Blue played by the AI</label>
+    <label class="ck"><input type="checkbox" checked=${!!ai('red')} onChange=${(e) => setAi('red', e.target.checked)} />Red played by the AI</label>
+    <div class="lbl">Design notes (kept beside the scenario, not read by STORM)</div>
+    <textarea rows="5" value=${side.notes || ''} onChange=${(e) => setSide({ ...side, notes: e.target.value })}></textarea>
+  </div>`;
+}
+
+function OobPanel({ d, sel, select, change }) {
+  const sides = [['blue', 'Blue', 0], ['red', 'Red', 1], ['neutral', 'Neutral', 2]];
+  return html`<div class="xe-pane">
+    ${sides.map(([k, label, n]) => {
+      const list = (d.unit || []).map((u, i) => [u, i]).filter(([u]) => xeSideNo(u.side) === n);
+      if (!list.length) return null;
+      return html`<div class=${`lbl side-${k}`}>${label} · ${list.length} unit lines</div>
+        ${list.map(([u, i]) => html`<div class=${`xe-oob ${sel && sel.kind === 'unit' && sel.i === i ? 'on' : ''}`} draggable="true"
+          onDragStart=${(e) => { e.dataTransfer.setData(XE_UNIT_MIME, String(i)); e.dataTransfer.effectAllowed = 'move'; }}
+          onClick=${() => select('unit', i)}>
+          <b class=${`g side-${k}`}>${XE_GLYPH[xeDomain(u)] || '?'}</b><span>${u.name}${u.count > 1 ? ` ×${u.count}` : ''}</span>
+          <small>${u.delay_min > 0 ? `+${u.delay_min} min` : u.lat == null ? (u.base || u.ship || 'no position') : ''}</small></div>`)}`;
+    })}
+    ${(d.unit || []).length ? null : html`<p class="xe-hint">No unit yet: drag platforms from the catalogue onto the map.</p>`}
+    <p class="xe-hint">Drag a unit onto the map to move it, onto a mission zone (Missions) or onto the timeline to delay its start.</p>
+  </div>`;
+}
+
+function MissionsPanel({ d, sel, select }) {
+  return html`<div class="xe-pane">
+    ${(d.mission || []).map((m, i) => html`<div class=${`xe-oob ${sel && sel.kind === 'mission' && sel.i === i ? 'on' : ''}`} onClick=${() => select('mission', i)}>
+      <b class=${`g side-${xeSideNo(m.side) === 1 ? 'red' : 'blue'}`}>M</b><span>${m.name}</span><small>${m.kind} · ${(m.units || []).length}</small></div>`)}
+    ${(d.mission || []).length ? null : html`<p class="xe-hint">No mission yet.</p>`}
+    <p class="xe-hint">The visual creation of missions (CAP racetrack, strike, recon, naval patrol) is lot P18.3; until then STORM's in-game editor sets them.</p>
+  </div>`;
+}
+
+/** The scenario's events ([[event]]) as TOML text, as the « Advanced sections » of STORM's editor. */
+function EventsPanel({ d, change }) {
+  const [text, setText] = useState('');
+  const [err, setErr] = useState('');
+  const [touched, setTouched] = useState(false);
+  useEffect(() => { if (!touched) invoke('editor_section_toml', { key: 'event', value: d.event ?? null }).then(setText).catch((e) => setErr(String(e))); }, [d.event]);
+  const apply = () => invoke('editor_section_parse', { key: 'event', text }).then((v) => { change((x) => { if (v == null) delete x.event; else x.event = v; }); setTouched(false); setErr(''); }).catch((e) => setErr(String(e)));
+  return html`<div class="xe-pane">
+    <div class="lbl">Events ([[event]], TOML)</div>
+    <textarea class="xe-code" rows="18" spellcheck="false" value=${text} onInput=${(e) => { setText(e.target.value); setTouched(true); }}></textarea>
+    <div class="xe-row"><button class="btn" disabled=${!touched} onClick=${apply}>Apply</button>${err ? html`<small class="bad">${err}</small>` : null}</div>
+    <p class="xe-hint">Reinforcements: drop a platform or a unit on the timeline below. Messages, zone triggers and weather steps get their own tools with lot P18.5.</p>
+  </div>`;
+}
+
+// ---- The window ----------------------------------------------------------------------------------
+
+function App() {
+  const [status, setStatus] = useState({ ready: false });
+  const [doc, setDoc] = useState(null);             // { id, file, data }
+  const [path, setPath] = useState(null);           // file on disk, once saved or opened
+  const [side, setSide] = useState({});             // the editor's own data (.editor.json)
+  const [dirty, setDirty] = useState(false);
+  const [step, setStep] = useState('forces');
+  const [left, setLeft] = useState('cat');
+  const [sel, setSel] = useState(null);
+  const [live, setLive] = useState(null);
+  const [msg, setMsg] = useState('');
+  const [wizard, setWizard] = useState(false);
+  const [placeSide, setPlaceSide] = useState('auto');
+  const [series, setSeries] = useState(false);
+  const [placing, setPlacing] = useState(null);
+  const [restore, setRestore] = useState(null);
+  const [, tick] = useState(0);
+  const mapEl = useRef(null);
+  const ref = useRef({});
+  const d = doc && doc.data;
+
+  // History of the data (edoob.js): every change is one step to undo.
+  const change = (fn) => setDoc((cur) => {
+    const next = clone(cur.data);
+    fn(next);
+    edHistPush(cur.data);
+    setDirty(true);
+    return { ...cur, data: next };
+  });
+  const undo = () => setDoc((cur) => { if (!cur || !EDHIST.past.length) return cur; EDHIST.future.push(cur.data); setDirty(true); return { ...cur, data: EDHIST.past.pop() }; });
+  const redo = () => setDoc((cur) => { if (!cur || !EDHIST.future.length) return cur; EDHIST.past.push(cur.data); setDirty(true); return { ...cur, data: EDHIST.future.pop() }; });
+  const fresh = (x, p, s) => {
+    edHistReset(); setDoc(x); setPath(p || null); setSide(s || {}); setDirty(false); setSel(null); setLive(null);
+    ref.current.view0 = s && s.view; ref.current.data = x.data;
+    if (s && s.view && EDMAP.map) EDMAP.map.jumpTo({ center: s.view.center, zoom: s.view.zoom }); else setTimeout(() => edMapFit(x.data), 300);
+  };
+
+  // Start: the base loads on the editor's side; a file given at launch opens, else unsaved work
+  // can be restored, else a new scenario.
+  useEffect(() => {
+    const poll = () => invoke('editor_status').then((s) => { setStatus(s); if (!s.ready && !s.error) setTimeout(poll, 400); }).catch((e) => report('status', e));
+    loadDict().then(async () => {
+      poll();
+      const s = await invoke('editor_status');
+      if (s.open) { openPath(s.open); return; }
+      let saved = null;
+      try { saved = JSON.parse(localStorage.getItem(XE_AUTOSAVE) || 'null'); } catch { /* none */ }
+      if (saved && saved.doc) setRestore(saved);
+      fresh(await invoke('editor_new'), null, {});
+    }).catch((e) => report('start', e));
+  }, []);
+
+  // The map starts once the window's layout is there (first scenario shown).
+  useEffect(() => {
+    if (!doc || EDMAP.map || !mapEl.current) return;
+    edMapStart(mapEl.current, {
+      select: (kind, i) => ref.current.select(kind, i),
+      move: (i, lat, lon) => ref.current.move(i, lat, lon),
+      drop: (e, ll) => ref.current.drop(e, ll),
+      place: (ll) => ref.current.place(ll),
+      armed: () => !!ref.current.placing,
+      view: () => {},
+    }).then(() => { const v = ref.current.view0; if (v) EDMAP.map.jumpTo({ center: v.center, zoom: v.zoom }); else if (ref.current.data) edMapFit(ref.current.data); }).catch((e) => report('map', e));
+  }, [!!doc]);
+
+  // Group templates of the shared file (edoob.js, lot ED3) for the assistant.
+  useEffect(() => {
+    EDTPL.save = (list) => invoke('editor_templates_save', { list }).catch((e) => setMsg(`Error: ${e}`));
+    invoke('editor_templates').then((list) => { EDTPL.list = list; }).catch(() => {});
+  }, []);
+
+  // Working copy kept in the window's storage, to be restored after a crash.
+  useEffect(() => {
+    if (!doc || !dirty) return undefined;
+    const h = setTimeout(() => { try { localStorage.setItem(XE_AUTOSAVE, JSON.stringify({ doc, path, side, at: new Date().toISOString() })); } catch { /* full */ } }, 1500);
+    return () => clearTimeout(h);
+  }, [doc, dirty]);
+
+  // Engine check, a moment after the last change.
+  useEffect(() => {
+    if (!d || !status.ready) return undefined;
+    const h = setTimeout(() => invoke('editor_check', { data: d }).then(setLive).catch((e) => setLive({ ok: false, message: String(e) })), 600);
+    return () => clearTimeout(h);
+  }, [d, status.ready]);
+
+  const issues = d ? edLint(d) : [];
+  const state = xeCheckState(issues, live);
+  // Range circles of the selected unit (edcheck.js).
+  const extra = d && sel && sel.kind === 'unit' ? edRangeFeatures(d, [sel.i], invoke, () => tick((n) => n + 1)) : [];
+  useEffect(() => { if (d) edMapRender(d, sel, extra); });
+
+  const select = (kind, i) => { setSel(kind == null ? null : { kind, i }); if (kind === 'unit') setStep((s) => (s === 'missions' || s === 'forces' ? s : 'forces')); if (kind === 'mission') setStep('missions'); };
+  const pnat = (k) => xePnat(k, () => tick((n) => n + 1));
+  const addUnit = (item, lat, lon, delay) => {
+    if (item.nations && item.nations.length) XE_PNAT.set(item.platform, item.nations);
+    let idx = -1;
+    change((x) => { (x.unit ||= []).push(xeNewUnit(x, item, lat, lon, placeSide, pnat, delay)); idx = x.unit.length - 1; });
+    setTimeout(() => setSel({ kind: 'unit', i: idx }), 0);
+  };
+  ref.current = {
+    ...ref.current,
+    placing,
+    select,
+    move: (i, lat, lon) => change((x) => { edMoveTo(x, [i], Math.round(lat * 1e4) / 1e4, Math.round(lon * 1e4) / 1e4); }),
+    drop: (e, ll) => {
+      const item = edCatDropped(e);
+      if (item) { addUnit(item, ll.lat, ll.lng, 0); return; }
+      const ui = e.dataTransfer.getData(XE_UNIT_MIME);
+      if (ui !== '') {
+        const i = Number(ui);
+        // A unit dropped on a mission zone joins the mission; elsewhere it moves there.
+        const z = EDMAP.map.queryRenderedFeatures(EDMAP.map.project(ll), { layers: ['xe-zone'] });
+        if (z.length && step === 'missions') {
+          const mi = z[0].properties.i;
+          change((x) => { const m = x.mission[mi]; const labels = edLabelsOf(x.unit[i]); m.units = [...new Set([...(m.units || []), ...labels])]; });
+          setSel({ kind: 'mission', i: mi });
+        } else change((x) => edMoveTo(x, [i], ll.lat, ll.lng));
+      }
+    },
+    place: (ll) => { const it = placing; if (!it) return; addUnit(it, ll.lat, ll.lng, 0); if (!series) setPlacing(null); },
+  };
+
+  const sideData = () => ({ ...side, step, view: EDMAP.map ? { center: EDMAP.map.getCenter().toArray(), zoom: EDMAP.map.getZoom() } : side.view });
+  const saved = (r) => { setPath(r.id); setDoc((x) => ({ ...x, id: r.id, file: r.file })); setDirty(false); setLive(r.check); setMsg(`Saved: ${r.id}`); try { localStorage.removeItem(XE_AUTOSAVE); } catch { /* none */ } return r; };
+  const saveAs = () => invoke('editor_save_as', { data: d, file: doc.file, current: path, side: sideData() }).then((r) => (r ? saved(r) : null));
+  const save = () => (path ? invoke('editor_save_path', { data: d, path, side: sideData() }).then(saved) : saveAs()).catch((e) => { setMsg(`Error: ${e}`); return null; });
+  const openPath = (p) => invoke('editor_open_path', { path: p }).then((r) => { fresh(r.doc, p, r.side || {}); if (r.side && r.side.step) setStep(r.side.step); setMsg(`Opened: ${p}`); }).catch((e) => setMsg(`Error: ${e}`));
+  const guard = () => !dirty || window.confirm('Discard the unsaved changes?');
+  const openFile = () => guard() && invoke('editor_open_file', { current: path }).then((r) => { if (r) { fresh(r.doc, r.doc.id, r.side || {}); if (r.side && r.side.step) setStep(r.side.step); } }).catch((e) => setMsg(`Error: ${e}`));
+  const newBlank = () => guard() && invoke('editor_new').then((x) => fresh(x, null, {})).catch((e) => setMsg(`Error: ${e}`));
+  const goIssue = (it) => {
+    const m = /^(unit|mission):(\d+)$/.exec((it && it.key) || '');
+    if (m) select(m[1], Number(m[2]));
+  };
+
+  // Keyboard: undo, redo, save, delete the selected unit.
+  useEffect(() => {
+    const k = (e) => {
+      const typing = /^(INPUT|TEXTAREA|SELECT)$/.test((e.target && e.target.tagName) || '');
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); save(); return; }
+      if (typing) return;
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); if (e.shiftKey) redo(); else undo(); }
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') { e.preventDefault(); redo(); }
+      if (e.key === 'Delete' && sel && sel.kind === 'unit') { change((x) => edDelete(x, [sel.i])); setSel(null); }
+      if (e.key === 'Escape') { setPlacing(null); setSel(null); }
+    };
+    window.addEventListener('keydown', k);
+    return () => window.removeEventListener('keydown', k);
+  });
+
+  if (!doc) return html`<div class="xe-loading">STORM Editor · ${status.error || 'loading…'}</div>`;
+  const countries = xeCountries(d, pnat);
+  const th = ED_THEATRES.find((x) => x.k === side.theatre) || null;
+  const start = (d.scenario.start || '').slice(0, 16);
+  const wx = d.weather || {};
+  const aiSides = (d.ai || []).map((a) => a.side);
+  const pill = { ok: ['ok', 'Checks pass'], warn: ['warn', `${issues.length + ((live && live.warnings) || []).length} to review`], err: ['err', live && !live.ok ? 'Engine refuses' : `${issues.filter((x) => x.sev === 'err').length} errors`] }[state];
+  const leftBody = step === 'frame' ? html`<${FramePanel} d=${d} change=${change} side=${side} setSide=${(s) => { setSide(s); setDirty(true); }} wizard=${() => setWizard(true)} />`
+    : step === 'missions' ? html`<${MissionsPanel} d=${d} sel=${sel} select=${select} />`
+    : step === 'events' ? html`<${EventsPanel} d=${d} change=${change} />`
+    : html`<div class="xe-tabs"><button class=${left === 'cat' ? 'on' : ''} onClick=${() => setLeft('cat')}>Catalogue</button><button class=${left === 'oob' ? 'on' : ''} onClick=${() => setLeft('oob')}>Order of battle</button></div>
+      ${left === 'cat' ? html`<${EdCatalogue} onPlace=${(it) => setPlacing(placing && placing.platform === it.platform && placing.name === it.name ? null : it)} placeSide=${placeSide} setPlaceSide=${setPlaceSide}
+        series=${series} setSeries=${setSeries} placing=${placing} drag=${true} shortcuts=${countries} sides=${true} />
+        <p class="xe-hint">Drag a platform onto the map, or « Place » then click the map.</p>` : html`<${OobPanel} d=${d} sel=${sel} select=${select} change=${change} />`}`;
+  const insp = sel && sel.kind === 'unit' && d.unit && d.unit[sel.i] ? html`<${UnitInspector} key=${`u${sel.i}`} d=${d} i=${sel.i} change=${change} remove=${() => { change((x) => edDelete(x, [sel.i])); setSel(null); }} />`
+    : sel && sel.kind === 'mission' && d.mission && d.mission[sel.i] ? html`<${MissionInspector} d=${d} i=${sel.i} change=${change} />`
+    : html`<div class="xe-insp">
+      <div class="lbl">Scenario</div>
+      <div class="xe-title ro">${d.scenario.name}</div>
+      <div class="kv"><span>Units</span><span>${(d.unit || []).reduce((a, u) => a + (u.count || 1), 0)}${live && live.ok ? ` (${live.units} in the engine)` : ''}</span></div>
+      <div class="kv"><span>Missions</span><span>${(d.mission || []).length}</span></div>
+      <div class="kv"><span>Objectives</span><span>${(d.objective || []).length}</span></div>
+      <div class="kv"><span>Base</span><span>${status.ready ? `${status.platforms} platforms` : status.error || 'loading…'}</span></div>
+      <div class="lbl">Checks</div>
+      ${live && !live.ok ? html`<div class="xe-issue err">${tm(live.message)}</div>` : null}
+      ${((live && live.warnings) || []).map((w) => html`<div class="xe-issue warn">${tm(w)}</div>`)}
+      ${issues.map((it) => html`<button class=${`xe-issue ${it.sev}`} onClick=${() => goIssue(it)}>${it.msg}</button>`)}
+      ${state === 'ok' ? html`<div class="xe-note">Nothing to report.</div>` : null}
+      <p class="xe-hint">Click a unit on the map to edit it in place; drag it to move it.</p>
+    </div>`;
+  return html`<div id="editor" class="xe">
+    <header class="xe-top">
+      <div class="xe-brand">STORM <span>EDITOR</span></div>
+      <div class="xe-file" title=${path || ''}>${doc.file}<span class=${dirty ? 'dirty' : 'clean'}>${dirty ? ' · unsaved' : path ? ' · saved' : ''}</span></div>
+      <nav class="xe-steps">${XE_STEPS.map(([k, l], n) => html`<button class=${step === k ? 'on' : ''} onClick=${() => setStep(k)}>${n + 1} · ${l}</button>`)}</nav>
+      <div class="xe-fill"></div>
+      <button class="btn" onClick=${newBlank}>New</button>
+      <button class="btn" onClick=${openFile}>Open…</button>
+      <button class="btn" onClick=${save} title="Ctrl+S">Save</button>
+      <button class="btn" onClick=${() => saveAs().catch((e) => setMsg(`Error: ${e}`))}>Save as…</button>
+      <button class="btn" disabled=${!EDHIST.past.length} onClick=${undo} title="Ctrl+Z">↶ Undo</button>
+      <button class="btn" disabled=${!EDHIST.future.length} onClick=${redo} title="Ctrl+Y">↷ Redo</button>
+      <button class=${`btn pill ${pill[0]}`} onClick=${() => { setSel(null); goIssue(issues[0]); }}><i></i>${pill[1]}</button>
+    </header>
+    <div class="xe-frame">
+      <span class="lbl">Theatre</span>
+      <select value=${side.theatre || ''} onChange=${(e) => { const t0 = ED_THEATRES.find((x) => x.k === e.target.value); setSide({ ...side, theatre: e.target.value }); setDirty(true); if (t0 && EDMAP.map) EDMAP.map.flyTo({ center: [t0.lon, t0.lat], zoom: t0.zoom }); }}>
+        <option value="">—</option>${ED_THEATRES.map((x) => html`<option value=${x.k}>${t(`wiz.th_${x.k}`)}</option>`)}</select>
+      <span class="lbl">Start (UTC)</span>
+      <input type="datetime-local" value=${start} onChange=${(e) => e.target.value && change((x) => { x.scenario.start = `${e.target.value}:00Z`; })} />
+      <span class="lbl">Weather</span>
+      <span class="xe-wx">${wx.wind_kt != null ? `${wx.wind_from ?? '—'}° ${wx.wind_kt} kt · ${wx.temperature_c ?? '—'} °C · ${Math.round((wx.cloud_cover ?? 0) * 100)} % cloud · ${wx.visibility_km ?? '—'} km` : 'default'}</span>
+      <button class="chip" disabled=${!th} title=${th ? '' : 'Choose the theatre first'} onClick=${() => change((x) => { x.weather = { ...(x.weather || {}), ...edTheatreWeather(th, start.slice(0, 10)) }; })}>Season preset</button>
+      <span class="lbl">Sides</span>
+      <span class="side-blue">Blue ${aiSides.includes('blue') ? '(AI)' : '(player)'}</span><span class="xe-dim">against</span><span class="side-red">Red ${aiSides.includes('red') ? '(AI)' : '(scripted)'}</span>
+    </div>
+    ${restore ? html`<div class="xe-banner">Unsaved work from ${restore.at.slice(0, 16).replace('T', ' ')} (${esc(restore.doc.file)}).
+      <button class="btn" onClick=${() => { fresh(restore.doc, restore.path, restore.side); setDirty(true); setRestore(null); }}>Restore</button>
+      <button class="btn" onClick=${() => { setRestore(null); try { localStorage.removeItem(XE_AUTOSAVE); } catch { /* none */ } }}>Discard</button></div>` : null}
+    <div class="xe-body">
+      <aside class="xe-left">${leftBody}</aside>
+      <main class="xe-centre">
+        <div class="xe-map" ref=${mapEl}></div>
+        ${placing ? html`<div class="xe-hintbar">Click the map to place ${placing.name}${series ? ' (several in a row)' : ''} · Esc to stop</div>` : null}
+        ${msg ? html`<div class="xe-msg" onClick=${() => setMsg('')}>${msg}</div>` : null}
+        ${wizard ? html`<div class="xe-modal"><div class="xe-dialog">
+          <${EdWizard} models=${[]} onCancel=${() => setWizard(false)} onModel=${() => {}} onDone=${(r) => { if (guard()) { fresh({ id: '', file: 'new-scenario.toml', data: r.data }, null, {}); if (EDMAP.map) EDMAP.map.flyTo({ center: [r.view.lon, r.view.lat], zoom: r.view.zoom }); } setWizard(false); }} />
+        </div></div>` : null}
+      </main>
+      <aside class="xe-right">${insp}</aside>
+    </div>
+    <section class="xe-timeline" onDragOver=${(e) => { const ty = [...e.dataTransfer.types]; if (ty.includes(EDCAT_MIME) || ty.includes(XE_UNIT_MIME)) e.preventDefault(); }}
+      onDrop=${(e) => {
+        const r = e.currentTarget.querySelector('svg');
+        if (!r) return;
+        const b = r.getBoundingClientRect();
+        const min = xeTimelineMinute(d, (e.clientX - b.left) / b.width);
+        const item = edCatDropped(e);
+        if (item) { const c = EDMAP.map.getCenter(); addUnit(item, c.lat, c.lng, min); setMsg(`${item.name}: reinforcement at T+${min} min (placed at the map centre)`); return; }
+        const ui = e.dataTransfer.getData(XE_UNIT_MIME);
+        if (ui !== '') change((x) => { const u = x.unit[Number(ui)]; if (min > 0) u.delay_min = min; else delete u.delay_min; });
+      }}>
+      <div class="xe-tl-h"><span class="lbl">Timeline</span><span class="xe-hint">Drag markers to change times · drop a platform or a unit here for a reinforcement</span></div>
+      <${EdTimeline} d=${d} change=${change} go=${(tab, key) => goIssue({ key })} />
+    </section>
+  </div>`;
+}
+
+render(html`<${App} />`, document.getElementById('root'));

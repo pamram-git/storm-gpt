@@ -1,0 +1,132 @@
+// STORM Editor — headless tests of the interface (lot P18.1, P18.2), run with `node --test tests/editor-ui.test.mjs`
+// (npm test). The rendering itself is only seen in the application; here the scripts are loaded
+// in order in a bare context (no DOM), the plain functions are checked, and every component is
+// expanded once with stub hooks so that each htm template is parsed and its code runs.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import vm from 'node:vm';
+
+const here = new URL('..', import.meta.url).pathname;
+const UI = `${here}../ui/src/`;
+const htm = createRequire(import.meta.url)(`${here}../ui/node_modules/htm/dist/htm.js`);
+
+/** A context with the page's globals: `t` returns the key, Tauri answers empty lists. */
+function page(seeds = []) {
+  const h = (type, props, ...children) => ({ type, props: { ...(props || {}), children } });
+  const calls = [];
+  const queue = [...seeds];
+  const stubStorage = { getItem: () => null, setItem: () => {}, removeItem: () => {} };
+  const ctx = {
+    console, structuredClone, Promise, setTimeout: () => 0, clearTimeout: () => {}, Map, Set, JSON, Math, Date, Number, String, Object, Array, RegExp, Error,
+    localStorage: stubStorage, sessionStorage: stubStorage, location: { href: 'http://x/index.html', search: '' }, URLSearchParams,
+    document: { addEventListener: () => {}, getElementById: () => ({}), querySelectorAll: () => [], documentElement: {} },
+    calls, navigator: { language: 'en-GB', languages: ['en-GB'] }, performance: { now: () => 0 },
+  };
+  ctx.window = ctx;
+  ctx.addEventListener = () => {};
+  ctx.removeEventListener = () => {};
+  ctx.STORM_TAURI = { core: { invoke: (cmd, args) => { calls.push([cmd, args]); return Promise.resolve(cmd === 'editor_status' ? { ready: true } : cmd === 'loadout_templates' ? { list: [], path: '' } : []); }, convertFileSrc: (f) => f },
+    event: { listen: () => Promise.resolve(() => {}), emit: () => Promise.resolve() } };
+  ctx.htmPreact = { html: htm.bind(h), render: () => {}, useState: (v) => [queue.length ? queue.shift() : (typeof v === 'function' ? v() : v), () => {}], useEffect: () => {}, useRef: () => ({ current: null }) };
+  ctx.STORM_THEMES = { THEMES: {}, DEFAULT_THEME: 'x' };
+  vm.createContext(ctx);
+  const load = (f) => vm.runInContext(readFileSync(f, 'utf8'), ctx, { filename: f });
+  for (const f of ['i18n.js', 'photos.js', 'components.js', 'edcat.js', 'edoob.js', 'edcheck.js', 'edwizard.js']) load(UI + f);
+  for (const f of ['edlogic.js', 'edmap.js', 'editor.js']) load(`${here}src/${f}`);
+  return ctx;
+}
+
+/** Expands a component tree: function components are called (stub hooks), templates parsed. */
+function expand(v, depth = 0) {
+  if (v == null || typeof v !== 'object' || depth > 40) return 0;
+  if (Array.isArray(v)) return v.reduce((a, x) => a + expand(x, depth), 0);
+  let n = 1;
+  if (typeof v.type === 'function') n += expand(v.type(v.props || {}), depth + 1);
+  for (const c of (v.props && v.props.children) || []) n += expand(c, depth + 1);
+  return n;
+}
+
+const scenario = () => ({
+  scenario: { name: 'Test', description: '', start: '2027-06-15T06:00:00Z', seed: 1 },
+  weather: { wind_from: 270, wind_kt: 10 },
+  base: [{ name: 'Gotland', lat: 57.66, lon: 18.35 }, { name: 'Kaliningrad', lat: 54.89, lon: 20.59 }],
+  unit: [{ name: 'Visby', platform: 'dbs:surface:visby', side: 'blue', count: 1, lat: 57.0, lon: 18.0, nation: 'SE' },
+    { name: 'Su-27', platform: 'dbs:aircraft:su-27', side: 'red', count: 2, base: 'Kaliningrad', lat: 54.89, lon: 20.59, delay_min: 30 }],
+  mission: [{ side: 'red', name: 'CAP-1', kind: 'patrouille-aerienne', zone: { lat: 55.5, lon: 19.5, radius_km: 30 }, units: ['Su-27 1'] }],
+});
+
+test('unit dropped from the catalogue: side from its country, nearest base, unique name', () => {
+  const c = page();
+  const d = scenario();
+  const pnat = (k) => ({ 'dbs:aircraft:su-27': ['RU'] }[k] || null);
+  const u = c.xeNewUnit(d, { platform: 'dbs:aircraft:gripen-c', name: 'Gripen C', nations: ['SE'] }, 57.5, 18.0, 'auto', pnat, 0);
+  assert.equal(u.side, 'blue');
+  assert.equal(u.base, 'Gotland');
+  assert.deepEqual([u.lat, u.lon], [57.66, 18.35]);
+  const r = c.xeNewUnit(d, { platform: 'dbs:aircraft:su-27', name: 'Su-27', nations: ['RU'] }, 54.0, 21.0, 'auto', pnat, 15);
+  assert.equal(r.side, 'red');
+  assert.equal(r.name, 'Su-27 2');
+  assert.equal(r.delay_min, 15);
+  // A country of no side yet: red for the usual adversaries, else blue; a side given wins.
+  assert.equal(c.xeSideFor(['BY'], { unit: [] }, () => null), 'red');
+  assert.equal(c.xeSideFor(['PL'], { unit: [] }, () => null), 'blue');
+  assert.equal(c.xeNewUnit(d, { platform: 'dbs:surface:x', name: 'X', nations: ['RU'] }, 60, 30, 'blue', pnat, 0).side, 'blue');
+  // A ship is never given a base; an aircraft far from any base starts where it was dropped.
+  assert.equal(c.xeNewUnit(d, { platform: 'dbs:surface:x', name: 'X' }, 57.6, 18.3, 'blue', pnat, 0).base, undefined);
+  const far = c.xeNewUnit(d, { platform: 'dbs:aircraft:x', name: 'Y' }, 70.0, 30.0, 'blue', pnat, 0);
+  assert.equal(far.base, undefined);
+  assert.equal(far.lat, 70);
+  assert.deepEqual([...c.xeCountries(d, pnat)], ['RU', 'SE']);
+});
+
+test('timeline minute, checks pill', () => {
+  const c = page();
+  const d = scenario();
+  assert.equal(c.xeTimelineMinute(d, 0), 0);
+  const m = c.xeTimelineMinute(d, (150 + (600 - 150 - 26) / 2) / 600);
+  assert.ok(m > 0 && m % 5 === 0, String(m));
+  assert.equal(c.xeCheckState([], { ok: true, warnings: [], homeless: [] }), 'ok');
+  assert.equal(c.xeCheckState([{ sev: 'warn' }], { ok: true }), 'warn');
+  assert.equal(c.xeCheckState([], { ok: false }), 'err');
+});
+
+test('catalogue drag data goes through the drop unchanged', () => {
+  const c = page();
+  const store = {};
+  const ev = { dataTransfer: { setData: (k, v) => { store[k] = v; }, getData: (k) => store[k] || '' } };
+  c.edCatDragStart(ev, { platform: 'dbs:aircraft:rafale-m', name: 'Rafale M', hull: false, nations: ['FR'] });
+  assert.equal(ev.dataTransfer.effectAllowed, 'copy');
+  assert.deepEqual(JSON.parse(JSON.stringify(c.edCatDropped(ev))), { platform: 'dbs:aircraft:rafale-m', name: 'Rafale M', hull: false, nations: ['FR'] });
+  assert.equal(c.edCatDropped({ dataTransfer: { getData: () => '' } }), null);
+  const fc = c.xeFeatures(scenario(), { kind: 'unit', i: 1 }, []);
+  const units = fc.features.filter((f) => f.properties.k === 'unit');
+  assert.equal(units.length, 2);
+  assert.equal(units[1].properties.sel, 1);
+  assert.ok(units[1].properties.t.includes('×2') && units[1].properties.t.includes('+30 min'));
+  assert.equal(fc.features.filter((f) => f.properties.k === 'zone').length, 1);
+});
+
+test('every panel of the window renders its templates', () => {
+  const c = page();
+  const d = scenario();
+  const change = (fn) => fn(structuredClone(d));
+  const parts = [
+    c.htmPreact.html`<${c.FramePanel} d=${d} change=${change} side=${{ notes: 'n' }} setSide=${() => {}} wizard=${() => {}} />`,
+    c.htmPreact.html`<${c.OobPanel} d=${d} sel=${{ kind: 'unit', i: 0 }} select=${() => {}} change=${change} />`,
+    c.htmPreact.html`<${c.MissionsPanel} d=${d} sel=${null} select=${() => {}} />`,
+    c.htmPreact.html`<${c.EventsPanel} d=${d} change=${change} />`,
+    c.htmPreact.html`<${c.UnitInspector} d=${d} i=${1} change=${change} remove=${() => {}} />`,
+    c.htmPreact.html`<${c.MissionInspector} d=${d} i=${0} change=${change} />`,
+    c.htmPreact.html`<${c.EdCatalogue} onPlace=${() => {}} placeSide="auto" setPlaceSide=${() => {}} series=${false} setSeries=${() => {}} placing=${null} drag=${true} shortcuts=${['SE', 'RU']} sides=${true} />`,
+  ];
+  for (const p of parts) assert.ok(expand(p) > 3);
+});
+
+test('the whole window renders with a scenario', () => {
+  // The first hooks of App: status, then the document; the others take their defaults.
+  const c = page([{ ready: true, platforms: 10 }, { id: '', file: 'test.toml', data: scenario() }]);
+  const n = expand(c.htmPreact.html`<${c.App} />`);
+  assert.ok(n > 50, String(n));
+});

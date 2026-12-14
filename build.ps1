@@ -8,6 +8,8 @@
     2. cargo build --release                 (storm.exe, storm-tools.exe)
     3. npm install (when dependencies change), npm run build   (interface)
     4. cargo build --release -p storm-app    (storm-app.exe, with the fresh interface)
+       then STORM Editor (lot P18.1): npm run build in app\editor-ui and
+       cargo build --release -p storm-editor (storm-editor.exe, beside storm-app.exe)
     5. storm-dbs cloned beside storm (first time) or updated, then storm-tools dbs-images
                                              (photos and credits next to the executables) and
                                              storm-tools dbs-orbits (orbit file of the checks,
@@ -18,7 +20,7 @@
   Options:
     -Check    : also runs the reference bench, the demo and the thirteen built-in scenarios (5 min), one with space on,
                 and compares their fingerprints with the container's
-    -Archive  : copies the three executables to STORM\versions\v<version>\ on pCloud
+    -Archive  : copies the four executables (STORM Editor too) to STORM\versions\v<version>\ on pCloud
                 (and the installer, when built with -Installer)
     -Installer: also builds the Windows installer (NSIS, per user, lot P13.3) with signed updates:
                 Tauri's command line is installed once (cargo install tauri-cli); the update key
@@ -364,6 +366,21 @@ try {
     Run cargo @('build', '--release', '-p', 'storm-app', '-j', '1')
   }
 
+  # Lot P18.1: STORM Editor, the dedicated scenario builder. Its interface reuses the libraries
+  # installed in app\ui (no npm install of its own); the executable goes beside storm-app.exe,
+  # which « Play in STORM » starts.
+  Step 'STORM Editor (npm run build, cargo build --release -p storm-editor)'
+  Push-Location (Join-Path $Root 'app\editor-ui')
+  try { Run npm.cmd @('run', 'build') } finally { Pop-Location }
+  if (Get-Process -Name 'storm-editor' -ErrorAction SilentlyContinue) {
+    throw "STORM Editor est ouvert : ferme-le, puis relance .\build.cmd -NoPull (le reste est déjà compilé)."
+  }
+  & cargo build --release -p storm-editor
+  if ($LASTEXITCODE -ne 0) {
+    Write-Host 'Nouvel essai de compilation de STORM Editor…' -ForegroundColor Yellow
+    Run cargo @('build', '--release', '-p', 'storm-editor', '-j', '1')
+  }
+
   $bin = Join-Path $Root 'target\release'
   # Platform photos and their credits (unit card, About box): exported from storm-dbs, cloned
   # beside this repository, into an `images` folder next to the executables.
@@ -565,7 +582,7 @@ try {
     $dest = Join-Path $Versions "v$number"
     Step "Archivage des exécutables dans $dest"
     New-Item -ItemType Directory -Force -Path $dest | Out-Null
-    foreach ($exe in 'storm-app.exe', 'storm.exe', 'storm-tools.exe') {
+    foreach ($exe in 'storm-app.exe', 'storm-editor.exe', 'storm.exe', 'storm-tools.exe') {
       Copy-Item (Join-Path $bin $exe) $dest -Force
       Write-Host "  $exe"
     }

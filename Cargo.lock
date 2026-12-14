@@ -3956,6 +3956,23 @@ dependencies = [
 ]
 
 [[package]]
+name = "storm-editor"
+version = "0.0.192"
+dependencies = [
+ "rfd",
+ "serde",
+ "serde_json",
+ "storm-ai",
+ "storm-app-common",
+ "storm-core",
+ "storm-data",
+ "storm-scenario",
+ "tauri",
+ "tauri-build",
+ "tauri-plugin-window-state",
+]
+
+[[package]]
 name = "storm-geo"
 version = "0.0.192"
 dependencies = [

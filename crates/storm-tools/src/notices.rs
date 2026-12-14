@@ -19,8 +19,9 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
-/// Packages of the workspace whose executables are shipped (installer: storm-app; archive: all three).
-const SHIPPED: &[&str] = &["storm-app", "storm-cli", "storm-tools"];
+/// Packages of the workspace whose executables are shipped (installer: storm-app and, since lot
+/// P18.1, storm-editor; archive: all four).
+const SHIPPED: &[&str] = &["storm-app", "storm-editor", "storm-cli", "storm-tools"];
 /// JavaScript packages copied into ui/dist by app/ui/build.mjs (esbuild is a build tool only;
 /// @fontsource/* are listed with the fonts).
 const JS_SHIPPED: &[&str] = &["@protomaps/basemaps", "@tauri-apps/api", "htm", "maplibre-gl", "milsymbol", "pmtiles", "preact"];

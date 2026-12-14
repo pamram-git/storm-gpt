@@ -1,0 +1,30 @@
+[package]
+name = "storm-editor"
+description = "STORM Editor: dedicated scenario builder (lot P18, Tauri 2 + MapLibre)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "storm-editor"
+path = "src/main.rs"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-window-state = "2"
+# Native open and save dialogs, built on the Rust side (no dialog permission in the webview).
+rfd = { version = "0.17", default-features = false, features = ["gtk3"] }
+storm-core.workspace = true
+storm-data.workspace = true
+storm-scenario.workspace = true
+storm-ai.workspace = true
+storm-app-common.workspace = true
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[lints]
+workspace = true

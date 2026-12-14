@@ -1,7 +1,7 @@
 [workspace]
 resolver = "3"
-members = ["crates/*", "app/src-tauri"]
-# The Tauri application is not built by default (graphical dependencies):
+members = ["crates/*", "app/src-tauri", "app/editor-tauri"]
+# The Tauri applications (STORM, STORM Editor) are not built by default (graphical dependencies):
 # `cargo build` / `cargo test` only cover the engine and the tools.
 default-members = ["crates/*"]
 
@@ -40,5 +40,10 @@ lto = "thin"
 # The application crate is glue (Tauri commands, no simulation): lighter optimisation keeps
 # rustc/LLVM within bounds on its large generated code (rustc crashes on P's PC, 21/11/2026).
 [profile.release.package.storm-app]
+opt-level = 2
+codegen-units = 16
+
+# STORM Editor (lot P18.1): glue as well, same reasons.
+[profile.release.package.storm-editor]
 opt-level = 2
 codegen-units = 16
