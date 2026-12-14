@@ -81,12 +81,19 @@ test('unit dropped from the catalogue: side from its country, nearest base, uniq
   assert.deepEqual([...c.xeCountries(d, pnat)], ['RU', 'SE']);
 });
 
-test('timeline minute, checks pill', () => {
+test('timeline minute, loadout mass, template applied, checks pill', () => {
   const c = page();
   const d = scenario();
   assert.equal(c.xeTimelineMinute(d, 0), 0);
   const m = c.xeTimelineMinute(d, (150 + (600 - 150 - 26) / 2) / 600);
   assert.ok(m > 0 && m % 5 === 0, String(m));
+  const mass = c.xeLoadoutMass([{ weapon: 'a', count: 4 }, { weapon: 'b', count: 2 }, { weapon: 'c', count: 0 }], [{ key: 'a', mass_kg: 112 }, { key: 'b' }]);
+  assert.equal(mass.kg, 448);
+  assert.deepEqual([...mass.unknown], ['b']);
+  const u = { name: 'R', loadout: 'cap', stores: null };
+  c.xeApplyTemplate(u, { stores: [{ weapon: 'a', count: 4 }, { weapon: 'b', count: 0 }] });
+  assert.equal(u.loadout, undefined);
+  assert.deepEqual(JSON.parse(JSON.stringify(u.stores)), [{ weapon: 'a', count: 4 }]);
   assert.equal(c.xeCheckState([], { ok: true, warnings: [], homeless: [] }), 'ok');
   assert.equal(c.xeCheckState([{ sev: 'warn' }], { ok: true }), 'warn');
   assert.equal(c.xeCheckState([], { ok: false }), 'err');
@@ -112,12 +119,13 @@ test('every panel of the window renders its templates', () => {
   const c = page();
   const d = scenario();
   const change = (fn) => fn(structuredClone(d));
+  const tpl = { list: [{ name: 'CAP', platform: 'dbs:aircraft:su-27', stores: [{ weapon: 'a', count: 2 }] }], path: '/x', save: () => {} };
   const parts = [
     c.htmPreact.html`<${c.FramePanel} d=${d} change=${change} side=${{ notes: 'n' }} setSide=${() => {}} wizard=${() => {}} />`,
     c.htmPreact.html`<${c.OobPanel} d=${d} sel=${{ kind: 'unit', i: 0 }} select=${() => {}} change=${change} />`,
     c.htmPreact.html`<${c.MissionsPanel} d=${d} sel=${null} select=${() => {}} />`,
     c.htmPreact.html`<${c.EventsPanel} d=${d} change=${change} />`,
-    c.htmPreact.html`<${c.UnitInspector} d=${d} i=${1} change=${change} remove=${() => {}} />`,
+    c.htmPreact.html`<${c.UnitInspector} d=${d} i=${1} change=${change} remove=${() => {}} tpl=${tpl} />`,
     c.htmPreact.html`<${c.MissionInspector} d=${d} i=${0} change=${change} />`,
     c.htmPreact.html`<${c.EdCatalogue} onPlace=${() => {}} placeSide="auto" setPlaceSide=${() => {}} series=${false} setSeries=${() => {}} placing=${null} drag=${true} shortcuts=${['SE', 'RU']} sides=${true} />`,
   ];

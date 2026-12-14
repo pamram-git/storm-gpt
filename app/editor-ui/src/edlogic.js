@@ -1,6 +1,6 @@
 // STORM Editor — plain functions on the scenario data (lot P18.1, P18.2): defaults of a unit
 // dropped from the catalogue (side from its country, nearest air base, unique name), the countries
-// of the scenario, the minute under a point of the timeline. No page here:
+// of the scenario, the minute under a point of the timeline, the loadout's mass. No page here:
 // tested under Node (tests/edlogic.test.mjs). Needs edUniqueName (edoob.js) and edEndMin,
 // edTimelineRows (edwizard.js) from the page.
 
@@ -84,6 +84,26 @@ function xeTimelineMinute(d, fx) {
   return Math.max(0, Math.min(span, Math.round(((px - 150) / (600 - 150 - 26)) * span / 5) * 5));
 }
 
+/** Lot P18.2: mass of a loadout (kg): stores [{ weapon, count }] with the masses of the store
+ *  choices of the platform ([{ key, mass_kg }]); unknown masses count as 0 and are listed. */
+function xeLoadoutMass(stores, choices) {
+  let kg = 0;
+  const unknown = [];
+  for (const s of stores || []) {
+    const c = (choices || []).find((x) => x.key === s.weapon);
+    if (c && c.mass_kg != null) kg += c.mass_kg * (s.count || 0); else if ((s.count || 0) > 0) unknown.push(s.weapon);
+  }
+  return { kg, unknown };
+}
+
+/** Lot P18.2: a loadout template applied to a unit: its stores written on the unit (`stores`, read
+ *  by the engine), the published configuration dropped (the file takes one or the other). */
+function xeApplyTemplate(u, tpl) {
+  u.stores = (tpl.stores || []).filter((s) => s.count > 0).map((s) => ({ weapon: s.weapon, count: s.count }));
+  delete u.loadout;
+  return u;
+}
+
 /** The checks pill: 'err' when the page or the engine finds an error, 'warn' for doubts, 'ok'. */
 function xeCheckState(issues, live) {
   if (issues.some((x) => x.sev === 'err') || (live && !live.ok)) return 'err';
@@ -91,4 +111,4 @@ function xeCheckState(issues, live) {
   return 'ok';
 }
 
-if (typeof module !== 'undefined') module.exports = { xeDistKm, xeSideFor, xeCountries, xeNearestBase, xeNewUnit, xeTimelineMinute, xeCheckState };
+if (typeof module !== 'undefined') module.exports = { xeDistKm, xeSideFor, xeCountries, xeNearestBase, xeNewUnit, xeTimelineMinute, xeLoadoutMass, xeApplyTemplate, xeCheckState };

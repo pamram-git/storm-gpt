@@ -15,6 +15,8 @@ const PERISCOPE_DEFAULT_M = 18;
 const periscopeDepth = (snorkel) => (snorkel < -1 ? -snorkel : PERISCOPE_DEFAULT_M);
 /** Lot P16.6: domain of each base formation seen by the editor (Air, Surface, Ground). */
 const FTREE = new Map();   // base formation → its composition (point 21.1)
+/** Lot P18.2: loadout templates of the file shared with STORM Editor, read once. */
+const EDLOTPL = { list: null, path: '', asked: false };
 const FDOM = new Map();
 const ST = { info: null, meta: new Map(), formations: new Map(), ui: { selected: [], formation: null, ares: false }, subs: [] };
 const CLASS_KEYS = ['cls.detected', 'cls.classified', 'cls.identified'];
@@ -2800,8 +2802,25 @@ function Editor() {
     });
     const pubSel = pubs.length ? sel('ed.loadout_pub', pub ? pub.key : '', [['', t('ed.loadout_none')], ...pubs.map((l) => [l.key, l.name])],
       (v) => change((x) => { delete x.unit[i].stores; if (v) x.unit[i].loadout = v; else delete x.unit[i].loadout; })) : null;
+    // Lot P18.2: loadout templates of the file shared with STORM Editor (Documents/STORM/
+    // gabarits-emports.toml): applying one writes its stores on the unit.
+    if (EDLOTPL.list == null && !EDLOTPL.asked) {
+      EDLOTPL.asked = true;
+      invoke('loadout_templates').then((r) => { EDLOTPL.list = r.list; EDLOTPL.path = r.path; setStores((x) => ({ ...x })); }).catch(() => { EDLOTPL.list = []; });
+    }
+    const mine = (EDLOTPL.list || []).filter((x) => x.platform === u.platform);
+    const tplSel = edDomain(u.platform) === 'aircraft' ? html`${mine.length ? sel('ed.lo_tpl', '', [['', t('ed.lo_tpl_none')], ...mine.map((x) => [x.name, x.name])],
+      (v) => { const g = mine.find((x) => x.name === v); if (g) change((x) => { x.unit[i].stores = g.stores.filter((st) => st.count > 0).map((st) => ({ weapon: st.weapon, count: st.count })); delete x.unit[i].loadout; }); }) : null}
+      <div class="wide"><button class="mini" title=${EDLOTPL.path || ''} onClick=${() => {
+        const name = window.prompt(t('ed.lo_tpl_name'), u.name);
+        if (!name) return;
+        const cur = list.map((st) => ({ weapon: st.key, count: countOf(st.key) })).filter((st) => st.count > 0);
+        invoke('loadout_templates_save', { template: { name, platform: u.platform, stores: cur } })
+          .then((r) => { EDLOTPL.list = r.list; EDLOTPL.path = r.path; setStores((x) => ({ ...x })); }).catch((e) => window.alert(String(e)));
+      }}>${t('ed.lo_tpl_save')}</button></div>` : null;
     return html`${natSel}<div class="lab sect wide">${t('ed.stores')}${u.stores || pub ? html`<button class="mini" onClick=${() => change((x) => { delete x.unit[i].stores; delete x.unit[i].loadout; })}>${t('ed.stores_default')}</button>` : null}</div>
       ${pubSel}
+      ${tplSel}
       ${list.map((s) => nbr(s.group ? `${s.name} · ${s.group} ≤ ${s.capacity}` : s.name, countOf(s.key), (v) => setCount(s.key, v)))}`;
   };
   // Lot P16.7: a named ship or submarine of the class (Le Terrible of the Triomphant class) gives

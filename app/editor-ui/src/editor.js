@@ -37,7 +37,7 @@ const num = (v) => (v === '' || v == null || Number.isNaN(Number(v)) ? undefined
 
 // ---- Inspector: a unit ---------------------------------------------------------------------------
 
-function UnitInspector({ d, i, change, remove }) {
+function UnitInspector({ d, i, change, remove, tpl }) {
   const u = d.unit[i];
   const [nats, setNats] = useState([]);
   const [hulls, setHulls] = useState([]);
@@ -74,10 +74,80 @@ function UnitInspector({ d, i, change, remove }) {
     </div>
     <div class="lbl">Rules of engagement</div>
     <${Chips} value=${u.roe || 'restreintes'} options=${XE_ROE} onPick=${(v) => set('roe', v === 'restreintes' ? undefined : v)} />
+    ${air ? html`<${LoadoutEditor} u=${u} i=${i} change=${change} tpl=${tpl} />` : null}
     <div class="lbl">Missions</div>
     <div class="xe-note">${(d.mission || []).filter((m) => (m.units || []).some((n) => edLabelsOf(u).includes(n))).map((m) => m.name).join(', ') || 'None'}</div>
     <p class="xe-hint">Defaults come from the base: side from the country, nearest air base, cruise altitude and speed of the model.</p>
     <button class="btn danger" onClick=${remove}>Remove unit</button>
+  </div>`;
+}
+
+// ---- Inspector: loadout of an aircraft (lot P18.2) ----------------------------------------------
+
+/** The stores of an aircraft: a template of the shared file in one click, the published
+ *  configurations of the base, or stores dragged onto the store groups (stations); the mass is
+ *  checked against the payload; « Save as template » writes the shared file. */
+function LoadoutEditor({ u, i, change, tpl }) {
+  const [choices, setChoices] = useState([]);
+  const [published, setPublished] = useState([]);
+  const [info, setInfo] = useState(null);
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    invoke('editor_stores', { platform: u.platform }).then(setChoices).catch(() => setChoices([]));
+    invoke('editor_loadouts', { platform: u.platform }).then(setPublished).catch(() => setPublished([]));
+    invoke('editor_platform_info', { platform: u.platform }).then(setInfo).catch(() => setInfo(null));
+  }, [u.platform]);
+  const mine = (tpl.list || []).filter((x) => x.platform === u.platform);
+  const stores = u.stores || null;
+  const counts = new Map((stores || choices.map((c) => ({ weapon: c.key, count: c.default }))).map((s) => [s.weapon, s.count]));
+  const cur = choices.map((c) => ({ weapon: c.key, count: counts.get(c.key) || 0 }));
+  const mass = xeLoadoutMass(cur, choices), payload = info && info.payload_max_kg;
+  const setStores = (list) => change((x) => { const w = x.unit[i]; w.stores = list.filter((s) => s.count > 0); delete w.loadout; });
+  const bump = (key, dv) => {
+    const c = choices.find((x) => x.key === key);
+    const next = cur.map((s) => ({ ...s }));
+    const s = next.find((x) => x.weapon === key);
+    if (!s || !c) return;
+    // A store group holds `capacity` stores at most (the stations of that group).
+    if (dv > 0 && c.group) {
+      const inGroup = next.filter((x) => (choices.find((y) => y.key === x.weapon) || {}).group === c.group).reduce((a, x) => a + x.count, 0);
+      if (c.capacity != null && inGroup >= c.capacity) return;
+    }
+    s.count = Math.max(0, s.count + dv);
+    setStores(next);
+  };
+  const groups = [...new Set(choices.map((c) => c.group || ''))];
+  const state = !stores && !u.loadout ? 'Base default' : u.loadout ? `Published: ${u.loadout}` : 'Custom stores';
+  const saveTpl = () => {
+    const name = window.prompt('Template name', `${u.name} ${new Date().toISOString().slice(0, 10)}`);
+    if (!name) return;
+    tpl.save({ name, platform: u.platform, stores: cur.filter((s) => s.count > 0) });
+  };
+  return html`<div class="xe-lo">
+    <div class="lbl">Loadout</div>
+    <div class="xe-chips">
+      <button class=${`chip ${!stores && !u.loadout ? 'on' : ''}`} onClick=${() => change((x) => { delete x.unit[i].stores; delete x.unit[i].loadout; })}>Default</button>
+      ${published.map((l) => html`<button class=${`chip ${u.loadout === l.key ? 'on' : ''}`} title=${l.source} onClick=${() => change((x) => { x.unit[i].loadout = l.key; delete x.unit[i].stores; })}>${l.name}</button>`)}
+      ${mine.map((x) => html`<button class="chip tpl" title=${x.stores.map((s) => `${s.count}× ${s.weapon}`).join('\n')} onClick=${() => change((y) => xeApplyTemplate(y.unit[i], x))}>★ ${x.name}</button>`)}
+    </div>
+    <div class="xe-note">${state} · ${Math.round(mass.kg)} kg${payload ? ` of ${Math.round(payload)} kg` : ''}${payload && mass.kg > payload ? html` <b class="bad">over the payload</b>` : null}</div>
+    <button class="btn" onClick=${() => setOpen(!open)}>${open ? 'Close the stations' : 'Edit the stations'}</button>
+    ${open ? html`<div class="xe-st">
+      <span class="xe-hint">Drag a store onto a station group · click a store there to take one off</span>
+      <div class="xe-chips">${choices.map((c) => html`<button class="chip" draggable="true" title=${c.mass_kg != null ? `${Math.round(c.mass_kg)} kg` : ''}
+        onDragStart=${(e) => { e.dataTransfer.setData('application/x-storm-store', c.key); e.dataTransfer.effectAllowed = 'copy'; }}
+        onDblClick=${() => bump(c.key, 1)}>${c.name}</button>`)}</div>
+      ${groups.map((g) => {
+        const here = choices.filter((c) => (c.group || '') === g);
+        const n = here.reduce((a, c) => a + (counts.get(c.key) || 0), 0), cap = here[0] && here[0].capacity;
+        return html`<div class="xe-station" onDragOver=${(e) => { if ([...e.dataTransfer.types].includes('application/x-storm-store')) e.preventDefault(); }}
+          onDrop=${(e) => { const k = e.dataTransfer.getData('application/x-storm-store'); if (k && here.some((c) => c.key === k)) bump(k, 1); }}>
+          <div class="xe-st-h"><b>${g || 'Other stores'}</b><small>${cap != null ? `${n} / ${cap}` : n}</small></div>
+          <div class="xe-chips">${here.filter((c) => (counts.get(c.key) || 0) > 0).map((c) => html`<button class="chip on" onClick=${() => bump(c.key, -1)}>${counts.get(c.key)}× ${c.name}</button>`)}</div>
+        </div>`;
+      })}
+      <div class="xe-row"><button class="btn" onClick=${saveTpl}>Save as template</button><small class="xe-hint">${tpl.path ? `Shared with STORM: ${tpl.path}` : ''}</small></div>
+    </div>` : null}
   </div>`;
 }
 
@@ -189,6 +259,7 @@ function App() {
   const [placing, setPlacing] = useState(null);
   const [playing, setPlaying] = useState(null);
   const [restore, setRestore] = useState(null);
+  const [tpl, setTpl] = useState({ list: [], path: '' });
   const [, tick] = useState(0);
   const mapEl = useRef(null);
   const ref = useRef({});
@@ -223,6 +294,7 @@ function App() {
       if (saved && saved.doc) setRestore(saved);
       fresh(await invoke('editor_new'), null, {});
     }).catch((e) => report('start', e));
+    invoke('loadout_templates').then((r) => setTpl((t0) => ({ ...t0, ...r }))).catch(() => {});
     const un = tauri.event.listen('play_ended', (e) => { setPlaying(null); setMsg(`STORM closed${e.payload.code ? ` (code ${e.payload.code})` : ''}: back to the editor.`); });
     return () => { un.then((f) => f()); };
   }, []);
@@ -316,6 +388,7 @@ function App() {
     const m = /^(unit|mission):(\d+)$/.exec((it && it.key) || '');
     if (m) select(m[1], Number(m[2]));
   };
+  const loadoutTpl = { ...tpl, save: (x) => invoke('loadout_templates_save', { template: x }).then((r) => { setTpl(r); setMsg(`Template « ${x.name} » saved in ${r.path}`); }).catch((e) => setMsg(`Error: ${e}`)) };
 
   // Keyboard: undo, redo, save, delete the selected unit.
   useEffect(() => {
@@ -346,7 +419,7 @@ function App() {
       ${left === 'cat' ? html`<${EdCatalogue} onPlace=${(it) => setPlacing(placing && placing.platform === it.platform && placing.name === it.name ? null : it)} placeSide=${placeSide} setPlaceSide=${setPlaceSide}
         series=${series} setSeries=${setSeries} placing=${placing} drag=${true} shortcuts=${countries} sides=${true} />
         <p class="xe-hint">Drag a platform onto the map, or « Place » then click the map.</p>` : html`<${OobPanel} d=${d} sel=${sel} select=${select} change=${change} />`}`;
-  const insp = sel && sel.kind === 'unit' && d.unit && d.unit[sel.i] ? html`<${UnitInspector} key=${`u${sel.i}`} d=${d} i=${sel.i} change=${change} remove=${() => { change((x) => edDelete(x, [sel.i])); setSel(null); }} />`
+  const insp = sel && sel.kind === 'unit' && d.unit && d.unit[sel.i] ? html`<${UnitInspector} key=${`u${sel.i}`} d=${d} i=${sel.i} change=${change} tpl=${loadoutTpl} remove=${() => { change((x) => edDelete(x, [sel.i])); setSel(null); }} />`
     : sel && sel.kind === 'mission' && d.mission && d.mission[sel.i] ? html`<${MissionInspector} d=${d} i=${sel.i} change=${change} />`
     : html`<div class="xe-insp">
       <div class="lbl">Scenario</div>

@@ -209,6 +209,18 @@ fn editor_trial(st: St<'_>, data: serde_json::Value, minutes: Option<f64>, runs:
     ed::trials(&base, data, minutes, runs.unwrap_or(1), ai, &|_| {})
 }
 
+/// Lot P18.2: loadout templates of the file shared with STORM's in-game editor (`Documents/STORM/gabarits-emports.toml`).
+#[tauri::command(async)]
+fn loadout_templates() -> Result<storm_app_common::loadouts::Templates, String> { storm_app_common::loadouts::templates() }
+
+/// Lot P18.2: adds or replaces a loadout template in the shared file.
+#[tauri::command(async)]
+fn loadout_templates_save(template: storm_app_common::loadouts::LoadoutTemplate) -> Result<storm_app_common::loadouts::Templates, String> { storm_app_common::loadouts::save(template) }
+
+/// Lot P18.2: removes a loadout template from the shared file.
+#[tauri::command(async)]
+fn loadout_templates_remove(platform: String, name: String) -> Result<storm_app_common::loadouts::Templates, String> { storm_app_common::loadouts::remove(&platform, &name) }
+
 fn load_base(st: &Editor) {
     let path = storm_app_common::paths::base_file();
     let shown = path.as_ref().map_or_else(|| "built-in reconstructed base".to_string(), |p| p.display().to_string());
@@ -247,7 +259,8 @@ fn main() {
             editor_new, editor_builtins, editor_open_builtin, editor_open_path, editor_open_file, editor_save_path, editor_save_as,
             editor_search, editor_nations, editor_hulls, editor_stores, editor_loadouts, editor_platform_nations, editor_platform_info,
             editor_unit_nations, editor_formation_tree, editor_check, editor_ranges, editor_section_toml, editor_section_parse,
-            editor_templates, editor_templates_save, editor_trial, play::editor_play, play::editor_play_state])
+            editor_templates, editor_templates_save, editor_trial, play::editor_play, play::editor_play_state,
+            loadout_templates, loadout_templates_save, loadout_templates_remove])
         .run(tauri::generate_context!())
         .expect("error while running STORM Editor");
 }

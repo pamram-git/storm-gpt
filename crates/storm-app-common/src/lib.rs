@@ -8,6 +8,7 @@ pub mod editor;
 pub mod geo;
 pub mod images;
 pub mod launch;
+pub mod loadouts;
 pub mod names;
 pub mod paths;
 

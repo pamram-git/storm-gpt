@@ -123,3 +123,14 @@ pub fn editor_templates() -> Result<Vec<serde_json::Value>, String> { ed::templa
 #[tauri::command(async)]
 pub fn editor_templates_save(list: Vec<serde_json::Value>) -> Result<String, String> { ed::templates_save(list) }
 
+/// Lot P18.2: loadout templates of the file shared with STORM Editor (`Documents/STORM/gabarits-emports.toml`).
+#[tauri::command(async)]
+pub fn loadout_templates() -> Result<storm_app_common::loadouts::Templates, String> { storm_app_common::loadouts::templates() }
+
+/// Lot P18.2: adds or replaces a loadout template in the shared file.
+#[tauri::command(async)]
+pub fn loadout_templates_save(template: storm_app_common::loadouts::LoadoutTemplate) -> Result<storm_app_common::loadouts::Templates, String> { storm_app_common::loadouts::save(template) }
+
+/// Lot P18.2: removes a loadout template from the shared file.
+#[tauri::command(async)]
+pub fn loadout_templates_remove(platform: String, name: String) -> Result<storm_app_common::loadouts::Templates, String> { storm_app_common::loadouts::remove(&platform, &name) }
