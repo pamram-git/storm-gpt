@@ -35,7 +35,7 @@ function page(seeds = []) {
   const load = (f) => vm.runInContext(readFileSync(f, 'utf8'), ctx, { filename: f });
   for (const f of ['i18n.js', 'photos.js', 'components.js', 'edcat.js', 'edoob.js', 'edcheck.js', 'edwizard.js']) load(UI + f);
   load(UI + 'mapsearch.js');
-  for (const f of ['edlogic.js', 'edmap.js', 'editor.js']) load(`${here}src/${f}`);
+  for (const f of ['edlogic.js', 'edactions.js', 'edmenu.js', 'edmap.js', 'editor.js']) load(`${here}src/${f}`);
   return ctx;
 }
 
@@ -167,4 +167,71 @@ test('air base dropped on the map: named after the nearest place, renamed and de
   const y = structuredClone(d);
   y.base.push(c.xeNewBase(y, 54.04, 19.04, 'Malbork'));
   assert.equal(c.xeNewUnit(y, { platform: 'dbs:aircraft:f-16c', name: 'F-16C', nations: ['PL'] }, 54.1, 19.1, 'blue', () => null, 0).base, 'Malbork');
+});
+
+/** Labels of a menu (separators left out), sub-menus as "Label ▸ a | b". */
+const labels = (items) => items.filter((it) => it !== '-').map((it) => (it.sub ? `${it.label} ▸ ${it.sub.filter((s) => s !== '-').map((s) => s.label).join(' | ')}` : it.label));
+const find = (items, start) => items.find((it) => it !== '-' && it.label.startsWith(start));
+
+test('right-click menus: the actions of each kind of unit, and their effect through change', () => {
+  const c = page();
+  const d = scenario();
+  d.unit.push({ name: 'Radar', platform: 'dbs:facility:radar-site', side: 'blue', count: 1, lat: 55, lon: 18 });
+  d.unit.push({ name: 'Gripen', platform: 'dbs:aircraft:gripen-c', side: 'blue', count: 1, lat: 57.66, lon: 18.35, base: 'Gotland' });
+  d.mission.push({ side: 'blue', name: 'CAP-B', kind: 'cap', zone: { lat: 56, lon: 18, radius_km: 20 }, units: [] },
+    { side: 'blue', name: 'Patrol-S', kind: 'patrouille-navale', zone: { lat: 56, lon: 18, radius_km: 20 }, units: [] });
+  d.route = [{ name: 'North', points: [[57, 18], [58, 19]] }];
+  let x = structuredClone(d);
+  const ops = { change: (fn) => fn(x), select: () => {}, centre: () => {}, ask: () => 'Renamed', copy: () => {}, tpl: { list: [{ name: 'AA', platform: 'dbs:aircraft:gripen-c', stores: [{ weapon: 'a', count: 2 }] }] },
+    published: [{ key: 'cap', name: 'CAP' }] };
+  const ship = labels(c.xeUnitActions(d, 0, ops));
+  assert.ok(ship.includes('Edit') && ship.includes('Delete') && ship.includes('Duplicate') && ship.includes('Copy') && ship.includes('Centre map here'));
+  assert.ok(!ship.some((l) => l.startsWith('Home base') || l.startsWith('Loadout') || l.startsWith('Embark')), ship.join('\n'));
+  assert.ok(ship.some((l) => l === 'Assign to mission ▸ Patrol-S (patrouille-navale)'), ship.join('\n'));
+  const air = labels(c.xeUnitActions(d, 3, ops));
+  assert.ok(air.some((l) => l.startsWith('Home base ▸ ○ None (airborne) | ● Gotland · 0 km | ○ Kaliningrad')), air.join('\n'));
+  assert.ok(air.some((l) => l === 'Embark on ship ▸ ○ Visby'));
+  assert.ok(air.some((l) => l === 'Loadout ▸ ● Base default | ○ CAP | ★ AA'));
+  assert.ok(air.some((l) => l === 'Assign to mission ▸ CAP-B (cap)'));
+  assert.ok(air.some((l) => l === 'Route / patrol ▸ ○ Follow North | ○ Patrol North'));
+  const fixed = labels(c.xeUnitActions(d, 2, ops));
+  assert.ok(!fixed.some((l) => l.startsWith('Assign') || l.startsWith('Route')), fixed.join('\n'));
+  // Effects.
+  find(find(c.xeUnitActions(d, 3, ops), 'Assign to mission').sub, 'CAP-B').run();
+  assert.deepEqual([...x.mission[1].units], ['Gripen']);
+  find(find(c.xeUnitActions(x, 3, ops), 'Remove from mission').sub, 'CAP-B').run();
+  assert.equal(x.mission[1].units.length, 0);
+  find(find(c.xeUnitActions(x, 3, ops), 'Embark on ship').sub, '○ Visby').run();
+  assert.equal(x.unit[3].ship, 'Visby');
+  assert.equal(x.unit[3].base, undefined);
+  find(find(c.xeUnitActions(x, 1, ops), 'Side').sub, '○ Blue').run();
+  assert.equal(x.unit[1].side, 'blue');
+  find(c.xeUnitActions(x, 1, ops), 'Rename').run();
+  assert.equal(x.unit[1].name, 'Renamed');
+  assert.deepEqual([...x.mission[0].units], ['Renamed 1'], 'the missions follow the new name');
+  find(c.xeUnitActions(x, 0, ops), 'Duplicate').run();
+  assert.equal(x.unit[1].name, 'Visby 2');
+  find(c.xeUnitActions(x, 1, ops), 'Delete').run();
+  assert.equal(x.unit.length, 4);
+  // Formation, base, mission zone, empty point.
+  x = structuredClone(d);
+  assert.ok(labels(c.xeFormationActions(d, 0, ops)).includes('Delete'));
+  assert.ok(labels(c.xeBaseActions(d, 1, ops)).includes('Aircraft based here: 1'));
+  find(c.xeBaseActions(x, 1, ops), 'Rename').run();
+  assert.equal(x.unit[1].base, 'Renamed');
+  assert.ok(labels(c.xeMissionActions(d, 0, ops)).some((l) => l.startsWith('Kind ▸')));
+  const at = [];
+  const empty = c.xeMapActions(x, 55, 18, { ...ops, side: 'red', addBaseAt: (a, b) => at.push(['base', a, b]), addPlatformAt: (a, b) => at.push(['platform', a, b]), clip: { name: 'Visby', platform: 'dbs:surface:visby', side: 'blue', base: 'x' } });
+  assert.deepEqual([...labels(empty).map((l) => l.split(' ▸')[0])], ['Add platform here…', 'Add air base here', 'New red mission here', 'Paste « Visby » here', 'Centre map here']);
+  find(empty, 'Add air base').run();
+  find(empty, 'Add platform').run();
+  assert.deepEqual(at, [['base', 55, 18], ['platform', 55, 18]]);
+  find(find(empty, 'New red mission').sub, 'Strike').run();
+  assert.deepEqual(JSON.parse(JSON.stringify(x.mission.at(-1))), { side: 'red', name: 'Strike', kind: 'strike', zone: { lat: 55, lon: 18, radius_km: 20 }, units: [] });
+  find(empty, 'Paste').run();
+  assert.equal(x.unit.at(-1).name, 'Visby 2');
+  assert.equal(x.unit.at(-1).base, undefined);
+  assert.equal(c.xeMissionFits('asw', 'subsurface'), true);
+  assert.equal(c.xeMissionFits('cap', 'surface'), false);
+  assert.equal(c.xeMissionFits('recon', 'ground'), true);
 });

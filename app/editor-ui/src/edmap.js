@@ -145,7 +145,8 @@ function xeSearchItems() {
 }
 
 /** Starts the map in `el`. `cb`: select(kind, i), move(i, lat, lon, kind), drop(event, lngLat),
- *  place(lngLat) (a click while a catalogue item is armed), view(). */
+ *  place(lngLat) (a click while a catalogue item is armed), view(), context(kind, i, lngLat, x, y)
+ *  (right click: 'unit', 'formation', 'base', 'mission' or null for an empty point). */
 async function edMapStart(el, cb) {
   EDMAP.cb = cb;
   const tauri = window.STORM_TAURI;
@@ -178,6 +179,20 @@ async function edMapStart(el, cb) {
   };
   map.on('mousedown', 'xe-units', grab);
   map.on('mousedown', 'xe-base', grab);
+  // Right click (P, 14/12/2026): the menu of what is under the pointer, else of the point.
+  map.on('contextmenu', (e) => {
+    e.preventDefault();
+    if (e.originalEvent) e.originalEvent.preventDefault();
+    if (!EDMAP.cb.context) return;
+    const hit = (layers) => map.queryRenderedFeatures(e.point, { layers: layers.filter((l) => map.getLayer(l)) })[0];
+    const f = hit(['xe-units']) || hit(['xe-base']);
+    const z = f ? null : hit(['xe-zone']);
+    const oe = e.originalEvent || {};
+    if (f) EDMAP.cb.context(f.properties.kind || 'unit', f.properties.i, e.lngLat, oe.clientX, oe.clientY);
+    else if (z) EDMAP.cb.context('mission', z.properties.i, e.lngLat, oe.clientX, oe.clientY);
+    else EDMAP.cb.context(null, null, e.lngLat, oe.clientX, oe.clientY);
+  });
+  map.getCanvas().addEventListener('contextmenu', (ev) => ev.preventDefault());
   map.on('mousemove', (e) => {
     const g = EDMAP.drag;
     if (!g) return;

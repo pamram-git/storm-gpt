@@ -91,9 +91,15 @@ body.ed-app{overflow:hidden}
 .xe-left > .xe-hint{padding:0 12px}
 #editor .xe-timeline .tl-svg{width:100%;max-width:880px;height:auto;display:block}
 #editor .xe-timeline .tl > .note{margin:2px 0;font-size:12px}
+/* Context menu of the map (P, 14/12/2026; edmenu.js): STORM's orders menu with sub-menus. */
+.xe-ctx{z-index:40;max-height:calc(100vh - 8px);overflow-y:auto}
+.xe-ctx .ctx-item.has-sub::after{content:'▸';float:right;margin-left:18px;color:var(--t3)}
+.xe-ctx .ctx-item.danger{color:#ff8a7f}
+.xe-ctx .ctx-sep{height:1px;margin:4px 0;background:var(--line2)}
 /* Air bases of the catalogue (P, 14/12/2026) */
 .xe-basecat{user-select:none;-webkit-user-select:none;display:flex;align-items:center;gap:8px;margin:6px 0 10px;padding:6px 8px;border:1px solid var(--line2);background:var(--raised);cursor:grab}
 .xe-basecat b{flex:1}
 .xe-basecat .sym{width:14px;height:14px;border-radius:50%;border:2px solid #d9c27a;background:#0d1117}
 .xe-stock{display:grid;grid-template-columns:1fr 70px 24px;gap:4px;align-items:center;margin:2px 0}
 .xe-stock span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.xe-ctx .ctx-item:focus{background:var(--raised);color:var(--t0);outline:none}

@@ -25,6 +25,8 @@ function xePnat(key, redraw) {
 }
 const xeDomain = (u) => String((u && u.platform) || '').split(':')[1] || '';
 const clone = (x) => structuredClone(x);
+/** A unit copied from the map's menu, pasted with a right click on an empty point. */
+const XE_CLIP = { unit: null };
 
 function report(what, e) { console.error(what, e); diagLog('error', `${what}: ${(e && (e.stack || e.message)) || e}`); }
 window.addEventListener('unhandledrejection', (e) => report('promise', e.reason));
@@ -386,6 +388,7 @@ function App() {
       drop: (e, ll) => ref.current.drop(e, ll),
       place: (ll) => ref.current.place(ll),
       armed: () => !!ref.current.placing,
+      context: (what, i, ll, cx, cy) => ref.current.context(what, i, ll, cx, cy),
       view: () => {},
     }).then(() => { const v = ref.current.view0; if (v) EDMAP.map.jumpTo({ center: v.center, zoom: v.zoom }); else if (ref.current.data) edMapFit(ref.current.data); }).catch((e) => report('map', e));
   }, [!!doc]);
@@ -429,6 +432,36 @@ function App() {
     change((x) => { (x.unit ||= []).push(xeNewUnit(x, item, lat, lon, placeSide, pnat, delay)); idx = x.unit.length - 1; });
     setTimeout(() => setSel({ kind: 'unit', i: idx }), 0);
   };
+  // Right click on the map (P, 14/12/2026): the actions of what is under the pointer (edactions.js).
+  const openContext = async (what, i, ll, cx, cy) => {
+    const cur = d;
+    const ops = {
+      change, select,
+      selectLast: (kind, k) => setTimeout(() => select(kind, k), 0),
+      centre: (lat, lon) => { if (EDMAP.map && lat != null) EDMAP.map.flyTo({ center: [lon, lat], duration: 500 }); },
+      ask: (title, value) => window.prompt(title, value),
+      copy: (u) => { XE_CLIP.unit = u; setMsg(`Copied: ${u.name} (right-click the map to paste)`); },
+      clip: XE_CLIP.unit, tpl, side: placeSide,
+      timeline: () => { const el = document.querySelector('.xe-timeline'); if (el && el.scrollIntoView) el.scrollIntoView({ block: 'nearest' }); },
+      addBaseAt: (lat, lon) => addBase(lat, lon),
+      addPlatformAt: (lat, lon) => {
+        ref.current.pendingAt = { lat, lon };
+        setStep('forces'); setLeft('cat'); setPlacing(null);
+        setMsg('Choose a platform in the catalogue: « Place » puts it at the point you clicked.');
+        setTimeout(() => { const q = document.querySelector('.cat-q'); if (q) q.focus(); }, 50);
+      },
+    };
+    let items;
+    if (what === 'unit') {
+      const u = cur.unit[i];
+      if (u && xeDomain(u) === 'aircraft') ops.published = await invoke('editor_loadouts', { platform: u.platform }).catch(() => []);
+      items = xeUnitActions(cur, i, ops);
+    } else if (what === 'formation') items = xeFormationActions(cur, i, ops);
+    else if (what === 'base') items = xeBaseActions(cur, i, ops);
+    else if (what === 'mission') items = xeMissionActions(cur, i, ops);
+    else items = xeMapActions(cur, ll.lat, ll.lng, ops);
+    if (items.length) xeMenuOpen(cx, cy, items);
+  };
   ref.current = {
     ...ref.current,
     placing,
@@ -456,6 +489,7 @@ function App() {
       }
     },
     place: (ll) => { const it = placing; if (!it) return; if (it.base) addBase(ll.lat, ll.lng); else addUnit(it, ll.lat, ll.lng, 0); if (!series) setPlacing(null); },
+    context: (what, i, ll, cx, cy) => openContext(what, i, ll, cx, cy),
   };
 
   const sideData = () => ({ ...side, step, view: EDMAP.map ? { center: EDMAP.map.getCenter().toArray(), zoom: EDMAP.map.getZoom() } : side.view });
@@ -491,7 +525,7 @@ function App() {
       if (e.key === 'Delete' && sel && sel.kind === 'unit') { change((x) => edDelete(x, [sel.i])); setSel(null); }
       if (e.key === 'Delete' && sel && sel.kind === 'formation') { change((x) => edDeleteOthers(x, [`f:${sel.i}`])); setSel(null); }
       if (e.key === 'Delete' && sel && sel.kind === 'base') { change((x) => xeDeleteBase(x, sel.i)); setSel(null); }
-      if (e.key === 'Escape') { setPlacing(null); setSel(null); }
+      if (e.key === 'Escape') { setPlacing(null); setSel(null); ref.current.pendingAt = null; }
     };
     window.addEventListener('keydown', k);
     return () => window.removeEventListener('keydown', k);
@@ -510,7 +544,7 @@ function App() {
     : step === 'events' ? html`<${EventsPanel} d=${d} change=${change} />`
     : html`<div class="xe-tabs"><button class=${left === 'cat' ? 'on' : ''} onClick=${() => setLeft('cat')}>Catalogue</button><button class=${left === 'oob' ? 'on' : ''} onClick=${() => setLeft('oob')}>Order of battle</button></div>
       ${left === 'cat' ? html`<${BaseCatalogue} placing=${placing} onPlace=${(it) => setPlacing(placing && placing.base ? null : it)} />
-        <${EdCatalogue} onPlace=${(it) => setPlacing(placing && placing.platform === it.platform && placing.name === it.name ? null : it)} placeSide=${placeSide} setPlaceSide=${setPlaceSide}
+        <${EdCatalogue} onPlace=${(it) => { const at = ref.current.pendingAt; if (at) { ref.current.pendingAt = null; addUnit(it, at.lat, at.lon, 0); setMsg(''); return; } setPlacing(placing && placing.platform === it.platform && placing.name === it.name ? null : it); }} placeSide=${placeSide} setPlaceSide=${setPlaceSide}
         series=${series} setSeries=${setSeries} placing=${placing} drag=${true} shortcuts=${countries} sides=${true} />
         <p class="xe-hint">Drag a platform onto the map, or « Place » then click the map.</p>` : html`<${OobPanel} d=${d} sel=${sel} select=${select} change=${change} />`}`;
   const insp = sel && sel.kind === 'unit' && d.unit && d.unit[sel.i] ? html`<${UnitInspector} key=${`u${sel.i}`} d=${d} i=${sel.i} change=${change} tpl=${loadoutTpl} remove=${() => { change((x) => edDelete(x, [sel.i])); setSel(null); }} />`
