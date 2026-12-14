@@ -2,7 +2,7 @@
 
 STORM Editor construit les scénarios de STORM sur une carte. On prend le matériel dans un catalogue illustré, on le dépose sur la carte, on dessine missions, routes et zones à la souris, et on vérifie le scénario au fil de l'eau. L'éditeur écrit le même fichier de scénario (TOML) que l'éditeur intégré à STORM : un scénario fait ici s'ouvre là-bas, et inversement.
 
-L'interface est en anglais ; cette aide en cite les libellés tels qu'ils apparaissent. Le travail suit quatre étapes, en haut de la fenêtre : **1 · Frame** (cadre), **2 · Forces**, **3 · Missions**, **4 · Events** (événements). On peut revenir à tout moment à n'importe quelle étape.
+L'interface est en anglais ; cette aide en cite les libellés tels qu'ils apparaissent. Le travail suit quatre étapes, présentées en haut de la fenêtre comme les phases d'une opération : **Phase 01 · Frame** (cadre), **Phase 02 · Forces**, **Phase 03 · Missions**, **Phase 04 · Events** (événements), la phase en cours en ambre, celles déjà parcourues en vert olive. On peut revenir à tout moment à n'importe quelle phase.
 
 ## Démarrage rapide
 
@@ -32,7 +32,7 @@ La **pastille des contrôles** est verte (« Checks pass »), orange (points à 
 - **Start (UTC)** : date et heure. La hauteur du soleil sur le théâtre est affichée ; case **Night** cochée, la partie dans la nuit est ombrée sur la carte.
 - **Weather** : vent, température, visibilité, nuages, précipitations. **Fronts** : froid, chaud, occlus ou stationnaire, posés sur la carte et déplacés par leurs poignées.
 - **Sides** : le bleu est le joueur ou une IA ; le rouge est scripté ou une IA (profil et difficulté). **Geopolitics** ajoute territoires et escalade. Les pays se glissent entre les colonnes Blue, Neutral et Red.
-- **Briefing** : un seul texte pour les deux camps.
+- **Briefing** : un seul texte, commun aux deux camps.
 - **Objectives and victory** : Hold (tenir), Take (prendre), Deny (interdire), Destroy (détruire), Protect (protéger), Endure (durer), pour un camp, avec une valeur en points et une phase. Leurs zones se dessinent sur la carte et se déplacent par leurs poignées.
 - **Fin** : durée, objectifs qui terminent le scénario, marge de score, graine du hasard.
 - **Design notes** : vos notes, gardées à côté du scénario ; STORM ne les lit pas.

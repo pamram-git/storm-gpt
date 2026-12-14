@@ -2,7 +2,7 @@
 
 STORM Editor builds STORM scenarios on a map: you take equipment from an illustrated catalogue, drop it on the map, shape missions, routes and zones with the mouse, and check the scenario as you go. It writes the same scenario file (TOML) as the editor inside STORM, so a scenario made here opens there and the other way round.
 
-The work goes in four steps, shown at the top of the window: **1 · Frame**, **2 · Forces**, **3 · Missions**, **4 · Events**. You can go back to any step at any time.
+The work goes in four steps, shown at the top of the window as the phases of an operation: **Phase 01 · Frame**, **Phase 02 · Forces**, **Phase 03 · Missions**, **Phase 04 · Events** (the current one amber, the ones gone through olive). You can go back to any phase at any time.
 
 ## Quick start
 

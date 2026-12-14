@@ -6,7 +6,7 @@ Les deux éditeurs écrivent **le même fichier de scénario** : un scénario co
 
 L'interface de STORM Editor est en anglais. Ce chapitre cite ses libellés tels qu'ils apparaissent, avec leur sens en français à la première mention.
 
-![STORM Editor à l'étape Forces : en haut les quatre étapes et les commandes, à gauche le catalogue, au centre la carte, à droite la fiche de l'élément choisi, en bas la frise](img/xe-window.webp)
+![STORM Editor à l'étape Missions : en haut les quatre étapes et les commandes, à gauche le panneau de l'étape, au centre la carte et sa légende, à droite la fiche de l'élément choisi, en bas la frise](img/xe-window.webp)
 
 ## 13.1 Lancer STORM Editor
 
@@ -29,11 +29,13 @@ Au démarrage, l'éditeur charge la base de matériels (le titre de la fenêtre 
 | Panneau de droite | la fiche de l'élément choisi ; sans sélection, le résumé du scénario et la liste des contrôles |
 | Frise | tout ce qui a une heure (13.7) |
 
+**Les étapes** sont présentées comme les phases d'une opération, *Phase 01* à *Phase 04*, reliées par des chevrons : la phase en cours est en ambre, celles déjà parcourues en vert olive. Un clic sur une phase y mène, dans n'importe quel ordre.
+
 **La pastille des contrôles** reprend les contrôles en direct de l'éditeur intégré (2.12) : verte quand tout va bien (*Checks pass*), orange quand il reste des points à revoir, rouge en cas d'erreur ou quand le moteur refuse le scénario (*Engine refuses*). Le moteur construit le scénario un instant après chaque changement. Un clic sur la pastille mène au premier point ; la liste complète est dans le panneau de droite quand rien n'est sélectionné, et un clic sur un point ouvre l'élément en cause.
 
 **Annuler et rétablir.** Chaque geste (une unité posée, une poignée tirée, un champ modifié) est une étape qu'on annule avec `Ctrl+Z` et qu'on rétablit avec `Ctrl+Y` ou `Ctrl+Maj+Z`.
 
-**La légende** (bouton *Legend*, en bas à droite de la carte) explique chaque trait, cercle et point : couleurs des camps, zones de mission en tirets, hippodromes, objectifs en pointillés, zones de déclenchement en violet, routes en jaune, fronts météo, portées, poignées.
+**La légende**, ouverte au premier lancement en bas à droite de la carte (bouton *Hide legend* pour la refermer, *Legend* pour la rouvrir), explique chaque trait, cercle et point : couleurs des camps, zones de mission en tirets, hippodromes, objectifs en pointillés, zones de déclenchement en violet, routes en jaune, fronts météo, portées, poignées.
 
 ## 13.3 Étape 1 · Frame : le cadre
 
@@ -49,7 +51,7 @@ Au démarrage, l'éditeur charge la base de matériels (le titre de la fenêtre 
 
 **Camps** (*Sides*). Le bleu est le joueur (*Player*) ou une IA ; le rouge est scripté (*Scripted* : il ne fait que ce que le scénario lui fait faire) ou une IA, avec son profil et sa difficulté (chapitre 8). La case *Geopolitics* active les territoires et l'escalade (11.4). Les **pays** sont répartis en trois colonnes, *Blue · allied*, *Neutral* et *Red · hostile* : par défaut, un camp a les pays de ses unités ; on glisse un pays d'une colonne à l'autre pour changer son alignement, et *Add a country…* en ajoute un qui n'a pas encore d'unité.
 
-**Briefing.** Un seul texte, pour les deux camps : le format de scénario n'a pas encore de briefing par camp ni par langue.
+**Briefing.** Un seul texte, commun aux deux camps, présenté au lancement du scénario.
 
 **Objectifs** (*Objectives and victory*). Les boutons *Hold*, *Take*, *Deny*, *Destroy*, *Protect* et *Endure* (tenir, prendre, interdire, détruire, protéger, durer) posent un objectif pour le camp choisi, avec une zone de 25 km au centre de la carte (aucune pour durer). Sa fiche règle le camp, la valeur en points, la phase, le rayon ou l'heure limite, et les domaines pour interdire. Sa zone se déplace par la poignée du centre et se redimensionne par celle du bord. Le chapitre 10 décrit chaque type.
 
@@ -125,7 +127,7 @@ Préparez une fois pour toutes les emports types d'une flotte (supériorité aé
 
 ## 13.5 Étape 3 · Missions
 
-![Une CAP posée par l'outil : hippodrome et ses poignées sur la carte, et la fiche de la mission avec ce qu'elle demande (« What it takes »)](img/xe-missions.webp)
+![Une CAP posée par l'outil, son hippodrome et ses poignées ; des avions déposés sur la zone proposent leurs rôles ; à droite, ce que demande la mission (« What it takes »)](img/xe-missions.webp)
 
 ### 13.5.1 Poser une mission
 
@@ -237,7 +239,7 @@ Chaque action se fait en une étape d'annulation.
 
 **Play in STORM** enregistre le scénario, puis lance STORM sur lui : STORM s'ouvre sur le briefing, et STORM Editor attend, le bouton grisé. Quand STORM se ferme, l'éditeur revient avec un message. Si les contrôles trouvent des erreurs, l'éditeur demande d'abord s'il faut jouer quand même : le moteur peut refuser le scénario.
 
-STORM Editor n'a pas encore l'essai de 10 minutes de l'éditeur intégré (2.14) : pour cela, ouvrez le scénario dans l'éditeur de STORM.
+L'essai de 10 minutes (2.14) se fait dans l'éditeur intégré : ouvrez-y le scénario.
 
 ## 13.10 Les fichiers
 

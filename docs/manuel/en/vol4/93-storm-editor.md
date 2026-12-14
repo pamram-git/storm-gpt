@@ -4,7 +4,7 @@ STORM Editor is a separate application, installed with STORM, whose only job is 
 
 Both editors write **the same scenario file**: a scenario started in one is finished in the other, and loadout templates are shared. Everything chapters 4 to 12 describe therefore applies to both. STORM Editor also keeps, beside the scenario, a small file of its own (13.10).
 
-![STORM Editor in the Forces step: the four steps and the commands at the top, the catalogue on the left, the map in the centre, the card of the selected item on the right, the timeline at the bottom](img/xe-window.webp)
+![STORM Editor in the Missions step: the four steps and the commands at the top, the step's panel on the left, the map and its legend in the centre, the card of the selected item on the right, the timeline at the bottom](img/xe-window.webp)
 
 ## 13.1 Starting STORM Editor
 
@@ -27,11 +27,13 @@ On start, the editor loads the equipment base (the window says so until it is re
 | Right panel | the card of the selected item; with nothing selected, the scenario summary and the list of checks |
 | Timeline | everything that has a time (13.7) |
 
+**The steps** are shown as the phases of an operation, *Phase 01* to *Phase 04*, joined by chevrons: the current phase is amber, the ones already gone through olive green. A click on a phase goes there, in any order.
+
 **The checks pill** carries the built-in editor's live checks (2.12): green when all is well (*Checks pass*), orange when points are left to review, red on an error or when the engine refuses the scenario (*Engine refuses*). The engine builds the scenario a moment after each change. A click on the pill goes to the first point; the full list is in the right panel when nothing is selected, and a click on a point opens the item concerned.
 
 **Undo and redo.** Each gesture (a unit placed, a handle pulled, a field changed) is one step, undone with `Ctrl+Z` and redone with `Ctrl+Y` or `Ctrl+Shift+Z`.
 
-**The legend** (*Legend* button, bottom right of the map) explains every line, ring and dot: side colours, dashed mission zones, racetracks, dotted objectives, purple trigger zones, yellow routes, weather fronts, ranges, handles.
+**The legend**, open at first start at the bottom right of the map (*Hide legend* closes it, *Legend* opens it again), explains every line, ring and dot: side colours, dashed mission zones, racetracks, dotted objectives, purple trigger zones, yellow routes, weather fronts, ranges, handles.
 
 ## 13.3 Step 1 · Frame
 
@@ -47,7 +49,7 @@ On start, the editor loads the equipment base (the window says so until it is re
 
 **Sides.** Blue is the player (*Player*) or an AI; Red is scripted (*Scripted*: it only does what the scenario makes it do) or an AI, with its profile and difficulty (chapter 8). The *Geopolitics* box turns on territories and escalation (11.4). **Countries** are split into three columns, *Blue · allied*, *Neutral* and *Red · hostile*: by default a side has the countries of its units; drag a country from one column to another to change its alignment, and *Add a country…* adds one that has no unit yet.
 
-**Briefing.** A single text, for both sides: the scenario format has no briefing per side or per language yet.
+**Briefing.** A single text, shared by both sides, shown when the scenario starts.
 
 **Objectives and victory.** The *Hold*, *Take*, *Deny*, *Destroy*, *Protect* and *Endure* buttons lay an objective for the chosen side, with a 25 km zone at the centre of the map (none for endure). Its card sets the side, the value in points, the phase, the radius or the deadline, and the domains for deny. Its zone is moved by the centre handle and resized by the edge handle. Chapter 10 describes each kind.
 
@@ -123,7 +125,7 @@ Prepare the standard loadouts of a fleet once and for all (air superiority, stri
 
 ## 13.5 Step 3 · Missions
 
-![A CAP laid by the tool: racetrack and its handles on the map, and the mission card with what it takes (« What it takes »)](img/xe-missions.webp)
+![A CAP laid by the tool, its racetrack and handles; aircraft dropped on the zone offer their roles; on the right, what the mission takes (« What it takes »)](img/xe-missions.webp)
 
 ### 13.5.1 Laying a mission
 
@@ -235,7 +237,7 @@ Each action is a single undo step.
 
 **Play in STORM** saves the scenario, then starts STORM on it: STORM opens on the briefing, and STORM Editor waits, its button greyed out. When STORM closes, the editor comes back with a message. If the checks find errors, the editor first asks whether to play anyway: the engine may refuse the scenario.
 
-STORM Editor does not have the built-in editor's 10-minute trial (2.14) yet: for that, open the scenario in STORM's editor.
+The 10-minute trial (2.14) is done in the built-in editor: open the scenario there.
 
 ## 13.10 Files
 

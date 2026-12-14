@@ -366,7 +366,7 @@ function FramePanel({ d, change, side, setSide, wizard, own, sun, sel, select, c
       <small class="xe-hint">A side's countries are its units' by default; drag a country to change it (written as add / remove of the geopolitics).</small></div>
     <div class="lbl">Briefing</div>
     <textarea rows="5" value=${s.description || ''} onChange=${(e) => set('description', e.target.value)}></textarea>
-    <p class="xe-hint">One briefing for both sides: the scenario format has no briefing per side or per language yet.</p>
+    <p class="xe-hint">One briefing, shared by both sides, shown when the scenario starts.</p>
     <div class="lbl">Objectives and victory</div>
     <div class="xe-chips">${XE_OBJ_KINDS.map(([k, l]) => html`<button class="chip" onClick=${() => { const c = at(); let i = -1; change((x) => { (x.objective ||= []).push(xeNewObjective(x, k, side.objSide || 'blue', c.lat, c.lng, (edEndMin(x) || 720))); i = x.objective.length - 1; }); setTimeout(() => select('objective', i), 0); }}>+ ${l}</button>`)}
       <${Chips} value=${side.objSide || 'blue'} options=${[['blue', 'Blue'], ['red', 'Red']]} onPick=${(v) => setSide({ ...side, objSide: v })} /></div>
