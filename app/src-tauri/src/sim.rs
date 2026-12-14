@@ -275,8 +275,20 @@ fn build_scenario(base: &Base, id: &str, space: bool, geopolitics: bool, seed: O
     Ok(Built { engine: l.engine, title: l.name, names: l.names, id: id.into(), text, warnings: l.warnings, nations: l.unit_nations })
 }
 
-/// Scenario at start-up: `STORM_SCENARIO` (a built-in id, "reference" or a path), else the default.
+/// Lot P18.6: the scenario file given at launch (`storm-app --scenario <file>`, how STORM Editor's
+/// « Play in STORM » starts STORM), played at start as a new simulation.
+fn launched() -> Option<PathBuf> { storm_app_common::launch::scenario_arg(std::env::args()) }
+
+/// Lot P18.6: the scenario file STORM was started on, if any (the page then skips the home screen
+/// and opens the briefing).
+#[tauri::command]
+pub fn sim_launched() -> Option<String> { launched().map(|p| p.display().to_string()) }
+
+/// Scenario at start-up: a file given at launch (`--scenario`, with space and geopolitics on, as a
+/// new simulation by default), else `STORM_SCENARIO` (a built-in id, "reference" or a path), else
+/// the default.
 fn scenario(base: &Base) -> Result<Built, String> {
+    if let Some(p) = launched() { return build_scenario(base, &p.display().to_string(), true, true, None); }
     let id = std::env::var("STORM_SCENARIO").unwrap_or_else(|_| BUILTIN[0].0.into());
     build_scenario(base, &id, false, true, None)
 }

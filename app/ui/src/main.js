@@ -4748,9 +4748,14 @@ const HOME = {
   el: null, list: null, pick: null, busy: false,
   start() {
     if (!tauri) return;
-    let seen = false;
-    try { seen = sessionStorage.getItem('storm.home') === '1'; } catch { /* none */ }
-    if (!seen) this.show('scenarios');
+    // Lot P18.6: started by STORM Editor on a scenario (`--scenario <file>`): no home screen, the
+    // scenario's briefing opens as after a new simulation.
+    tauri.core.invoke('sim_launched').then((p) => {
+      if (p) { this.hide(); openPanel('briefing'); return; }
+      let seen = false;
+      try { seen = sessionStorage.getItem('storm.home') === '1'; } catch { /* none */ }
+      if (!seen) this.show('scenarios');
+    }).catch((e) => report('launch', e));
   },
   hide() {
     if (this.el) this.el.hidden = true;

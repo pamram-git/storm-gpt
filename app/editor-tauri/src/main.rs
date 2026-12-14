@@ -1,9 +1,10 @@
 // STORM Editor (lot P18): the dedicated scenario builder. One window: map in the centre, catalogue
 // and order of battle on the left, inspector on the right, timeline at the bottom. The editor's
 // logic is shared with STORM's in-game editor (`storm_app_common::editor`); this file only gives
-// it the base, English words and the native file dialogs.
+// it the base, English words, the native file dialogs and STORM's launch for « Play in STORM ».
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod play;
 
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, OnceLock};
@@ -225,6 +226,7 @@ fn main() {
     tauri::Builder::default()
         .plugin(tauri_plugin_window_state::Builder::default().build())
         .manage(Editor::default())
+        .manage(play::Playing::default())
         .setup(|app| {
             let h = tauri::Manager::app_handle(app).clone();
             std::thread::Builder::new().name("storm-editor-base".into()).spawn(move || {
@@ -245,7 +247,7 @@ fn main() {
             editor_new, editor_builtins, editor_open_builtin, editor_open_path, editor_open_file, editor_save_path, editor_save_as,
             editor_search, editor_nations, editor_hulls, editor_stores, editor_loadouts, editor_platform_nations, editor_platform_info,
             editor_unit_nations, editor_formation_tree, editor_check, editor_ranges, editor_section_toml, editor_section_parse,
-            editor_templates, editor_templates_save, editor_trial])
+            editor_templates, editor_templates_save, editor_trial, play::editor_play, play::editor_play_state])
         .run(tauri::generate_context!())
         .expect("error while running STORM Editor");
 }

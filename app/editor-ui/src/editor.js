@@ -187,6 +187,7 @@ function App() {
   const [placeSide, setPlaceSide] = useState('auto');
   const [series, setSeries] = useState(false);
   const [placing, setPlacing] = useState(null);
+  const [playing, setPlaying] = useState(null);
   const [restore, setRestore] = useState(null);
   const [, tick] = useState(0);
   const mapEl = useRef(null);
@@ -222,6 +223,8 @@ function App() {
       if (saved && saved.doc) setRestore(saved);
       fresh(await invoke('editor_new'), null, {});
     }).catch((e) => report('start', e));
+    const un = tauri.event.listen('play_ended', (e) => { setPlaying(null); setMsg(`STORM closed${e.payload.code ? ` (code ${e.payload.code})` : ''}: back to the editor.`); });
+    return () => { un.then((f) => f()); };
   }, []);
 
   // The map starts once the window's layout is there (first scenario shown).
@@ -302,6 +305,13 @@ function App() {
   const guard = () => !dirty || window.confirm('Discard the unsaved changes?');
   const openFile = () => guard() && invoke('editor_open_file', { current: path }).then((r) => { if (r) { fresh(r.doc, r.doc.id, r.side || {}); if (r.side && r.side.step) setStep(r.side.step); } }).catch((e) => setMsg(`Error: ${e}`));
   const newBlank = () => guard() && invoke('editor_new').then((x) => fresh(x, null, {})).catch((e) => setMsg(`Error: ${e}`));
+  const play = async () => {
+    if (state === 'err' && !window.confirm('The checks find errors: STORM may refuse the scenario. Play anyway?')) return;
+    const r = await save();
+    const p = (r && r.id) || path;
+    if (!p) return;
+    invoke('editor_play', { path: p }).then(() => { setPlaying(p); setMsg('STORM is running on this scenario; the editor comes back when it closes.'); }).catch((e) => setMsg(`Error: ${e}`));
+  };
   const goIssue = (it) => {
     const m = /^(unit|mission):(\d+)$/.exec((it && it.key) || '');
     if (m) select(m[1], Number(m[2]));
@@ -365,6 +375,7 @@ function App() {
       <button class="btn" disabled=${!EDHIST.past.length} onClick=${undo} title="Ctrl+Z">↶ Undo</button>
       <button class="btn" disabled=${!EDHIST.future.length} onClick=${redo} title="Ctrl+Y">↷ Redo</button>
       <button class=${`btn pill ${pill[0]}`} onClick=${() => { setSel(null); goIssue(issues[0]); }}><i></i>${pill[1]}</button>
+      <button class="btn play" disabled=${!!playing || !status.ready} onClick=${play}>▶ Play in STORM</button>
     </header>
     <div class="xe-frame">
       <span class="lbl">Theatre</span>
