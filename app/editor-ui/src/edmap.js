@@ -76,7 +76,7 @@ function xeFeatures(d, sel, extra) {
   (d.route || []).forEach((r, i) => {
     if ((r.points || []).length > 1) f.push({ type: 'Feature', properties: { k: 'route', s: 2, i, sel: 0, t: r.name }, geometry: { type: 'LineString', coordinates: r.points.map(([la, lo]) => [lo, la]) } });
   });
-  (d.base || []).forEach((b, i) => pt(b.lon, b.lat, { k: 'base', s: 2, i, sel: 0, t: b.name }));
+  (d.base || []).forEach((b, i) => pt(b.lon, b.lat, { k: 'base', kind: 'base', s: 2, i, sel: sel && sel.kind === 'base' && sel.i === i ? 1 : 0, t: b.name }));
   (d.unit || []).forEach((u, i) => {
     if (u.lat == null || u.lon == null) return;
     const on = sel && sel.kind === 'unit' && (sel.i === i || (sel.many && sel.many.includes(i))) ? 1 : 0;
@@ -104,7 +104,7 @@ function xeLayers(map) {
   map.addLayer({ id: 'xe-route', type: 'line', source: 'xe', filter: is('route'), paint: { 'line-color': '#d9c27a', 'line-width': 1.6 } });
   map.addLayer({ id: 'xe-range', type: 'line', source: 'xe', filter: ['==', ['get', 'k'], 'range'], paint: { 'line-color': side, 'line-width': 1, 'line-opacity': 0.7, 'line-dasharray': ['case', ['==', ['get', 'r'], 'weapon'], ['literal', [4, 3]], ['literal', [1, 0]]] } });
   map.addLayer({ id: 'xe-trial', type: 'line', source: 'xe', filter: is('trial'), paint: { 'line-color': side, 'line-width': 1.5, 'line-opacity': 0.8 } });
-  map.addLayer({ id: 'xe-base', type: 'circle', source: 'xe', filter: is('base'), paint: { 'circle-radius': 5, 'circle-color': '#0d1117', 'circle-stroke-color': '#d9c27a', 'circle-stroke-width': 2 } });
+  map.addLayer({ id: 'xe-base', type: 'circle', source: 'xe', filter: is('base'), paint: { 'circle-radius': ['case', ['==', ['get', 'sel'], 1], 8, 6], 'circle-color': '#0d1117', 'circle-stroke-color': '#d9c27a', 'circle-stroke-width': ['case', ['==', ['get', 'sel'], 1], 3.5, 2] } });
   map.addLayer({ id: 'xe-units', type: 'circle', source: 'xe', filter: is('unit'),
     paint: { 'circle-radius': ['case', ['==', ['get', 'sel'], 1], 10, 8], 'circle-color': '#0d1117', 'circle-stroke-color': side, 'circle-stroke-width': ['case', ['==', ['get', 'sel'], 1], 3.5, 2] } });
   const font = ['Noto Sans Medium'];
@@ -168,20 +168,22 @@ async function edMapStart(el, cb) {
   });
   map.on('load', () => { xeLayers(map); if (EDMAP.last) edMapRender(EDMAP.last.d, EDMAP.last.sel, EDMAP.last.extra); });
   map.on('moveend', () => EDMAP.cb.view && EDMAP.cb.view());
-  // A unit is dragged to move it; a click without moving selects it.
-  map.on('mousedown', 'xe-units', (e) => {
-    if (e.originalEvent.button !== 0) return;
+  // A unit (or an air base) is dragged to move it; a click without moving selects it.
+  const grab = (e) => {
+    if (e.originalEvent.button !== 0 || EDMAP.drag) return;
     e.preventDefault();
     const p = e.features[0].properties;
     EDMAP.drag = { i: p.i, kind: p.kind || 'unit', moved: false, at: e.lngLat };
     map.getCanvas().style.cursor = 'grabbing';
-  });
+  };
+  map.on('mousedown', 'xe-units', grab);
+  map.on('mousedown', 'xe-base', grab);
   map.on('mousemove', (e) => {
     const g = EDMAP.drag;
     if (!g) return;
     g.moved = true; g.at = e.lngLat;
     const L = EDMAP.last;
-    const arr = g.kind === 'formation' ? 'formation' : 'unit';
+    const arr = g.kind === 'formation' ? 'formation' : g.kind === 'base' ? 'base' : 'unit';
     if (L && L.d[arr] && L.d[arr][g.i]) {
       const d = { ...L.d, [arr]: L.d[arr].map((u, k) => (k === g.i ? { ...u, lat: e.lngLat.lat, lon: e.lngLat.lng } : u)) };
       map.getSource('xe').setData(xeFeatures(d, L.sel, L.extra));
@@ -194,10 +196,12 @@ async function edMapStart(el, cb) {
     map.getCanvas().style.cursor = '';
     if (g.moved) EDMAP.cb.move(g.i, g.at.lat, g.at.lng, g.kind); else EDMAP.cb.select(g.kind, g.i);
   });
-  map.on('mouseenter', 'xe-units', () => { if (!EDMAP.drag) map.getCanvas().style.cursor = 'pointer'; });
-  map.on('mouseleave', 'xe-units', () => { if (!EDMAP.drag) map.getCanvas().style.cursor = ''; });
+  for (const l of ['xe-units', 'xe-base']) {
+    map.on('mouseenter', l, () => { if (!EDMAP.drag) map.getCanvas().style.cursor = 'pointer'; });
+    map.on('mouseleave', l, () => { if (!EDMAP.drag) map.getCanvas().style.cursor = ''; });
+  }
   map.on('click', (e) => {
-    if (map.queryRenderedFeatures(e.point, { layers: ['xe-units'] }).length) return;
+    if (map.queryRenderedFeatures(e.point, { layers: ['xe-units', 'xe-base'] }).length) return;
     if (EDMAP.cb.armed && EDMAP.cb.armed()) { EDMAP.cb.place(e.lngLat); return; }
     const z = map.queryRenderedFeatures(e.point, { layers: ['xe-zone'] });
     if (z.length) { EDMAP.cb.select('mission', z[0].properties.i); return; }

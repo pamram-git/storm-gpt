@@ -74,6 +74,34 @@ function xeNewUnit(d, item, lat, lon, side, pnat, delayMin) {
   return u;
 }
 
+/** An air base ([[base]]) dropped at (lat, lon): named after the nearest place (`near`, from the
+ *  place index, within 10 km) or « Base N », made unique. Returns the base. */
+function xeNewBase(d, lat, lon, near) {
+  const names = new Set((d.base || []).map((b) => b.name));
+  let name = near || '';
+  if (!name) { let n = (d.base || []).length + 1; while (names.has(`Base ${n}`)) n += 1; name = `Base ${n}`; }
+  return { name: edUniqueName(name, names), lat: xeR4(lat), lon: xeR4(lon), elevation_m: 0 };
+}
+
+/** Renames a base and what names it: home bases of units and formations, resupply missions. */
+function xeRenameBase(x, i, name) {
+  const b = x.base[i];
+  if (!b || !name || name === b.name) return;
+  const old = b.name;
+  if ((x.base || []).some((o, k) => k !== i && o.name === name)) return;
+  b.name = name;
+  for (const u of [...(x.unit || []), ...(x.formation || [])]) if (u.base === old) u.base = name;
+  for (const m of x.mission || []) { if (m.from === old) m.from = name; if (m.to === old) m.to = name; }
+}
+
+/** Deletes a base; its aircraft lose their home base (they start in the air where they are). */
+function xeDeleteBase(x, i) {
+  const b = (x.base || [])[i];
+  if (!b) return;
+  x.base.splice(i, 1);
+  for (const u of [...(x.unit || []), ...(x.formation || [])]) if (u.base === b.name) delete u.base;
+}
+
 /** Minute of the timeline under a fraction `fx` (0–1) of its width, by steps of 5 minutes (the
  *  geometry of EdTimeline in edwizard.js: 600 units wide, rows from 150 to 574). */
 function xeTimelineMinute(d, fx) {
@@ -111,4 +139,4 @@ function xeCheckState(issues, live) {
   return 'ok';
 }
 
-if (typeof module !== 'undefined') module.exports = { xeDistKm, xeSideFor, xeCountries, xeNearestBase, xeNewUnit, xeTimelineMinute, xeLoadoutMass, xeApplyTemplate, xeCheckState };
+if (typeof module !== 'undefined') module.exports = { xeNewBase, xeRenameBase, xeDeleteBase, xeDistKm, xeSideFor, xeCountries, xeNearestBase, xeNewUnit, xeTimelineMinute, xeLoadoutMass, xeApplyTemplate, xeCheckState };

@@ -177,6 +177,52 @@ function FormationInspector({ d, i, change, remove }) {
   </div>`;
 }
 
+// ---- Inspector: an air base ([[base]]; P, 14/12/2026) -------------------------------------------
+
+/** Name, elevation, fuel and munition stocks of an air base (as the in-game editor offers them);
+ *  the aircraft based there. */
+function BaseInspector({ d, i, change, remove }) {
+  const b = d.base[i];
+  const [q, setQ] = useState('');
+  const [found, setFound] = useState([]);
+  useEffect(() => {
+    if (q.trim().length < 2) { setFound([]); return undefined; }
+    const h = setTimeout(() => invoke('editor_search', { what: 'weapon', query: q.trim(), domain: null, nation: null, limit: 30 }).then(setFound).catch(() => setFound([])), 200);
+    return () => clearTimeout(h);
+  }, [q]);
+  if (!b) return null;
+  const based = (d.unit || []).filter((u) => u.base === b.name);
+  const short = (k) => String(k).replace('dbs:munition:', '').replace('dbs:weapon:', '');
+  return html`<div class="xe-insp">
+    <div class="lbl">Air base</div>
+    <input class="xe-title" value=${b.name} onChange=${(e) => { const n = e.target.value.trim(); if (n) change((x) => xeRenameBase(x, i, n)); }} />
+    <div class="xe-sub">${b.lat.toFixed(4)}° ${b.lon.toFixed(4)}°</div>
+    <div class="xe-grid">
+      <${Field} label="Elevation (m)"><input type="number" step="1" value=${b.elevation_m ?? 0} onChange=${(e) => change((x) => { x.base[i].elevation_m = num(e.target.value) ?? 0; })} /><//>
+      <${Field} label="Fuel stock (kg)"><input type="number" min="0" step="1000" placeholder="default" value=${b.fuel_kg ?? ''} onChange=${(e) => change((x) => { const v = num(e.target.value); if (v == null || v < 0) delete x.base[i].fuel_kg; else x.base[i].fuel_kg = v; })} /><//>
+    </div>
+    <div class="lbl">Munition stock</div>
+    ${(b.stock || []).map((st, j) => html`<div class="xe-stock"><span title=${st.weapon}>${short(st.weapon)}</span>
+      <input type="number" min="0" step="1" value=${st.count} onChange=${(e) => change((x) => { x.base[i].stock[j].count = Math.max(0, Math.round(num(e.target.value) || 0)); })} />
+      <button class="mini" title="Remove" onClick=${() => change((x) => { x.base[i].stock.splice(j, 1); if (!x.base[i].stock.length) delete x.base[i].stock; })}>✕</button></div>`)}
+    <${Field} label="Add a munition"><input placeholder="Name or kind…" value=${q} onInput=${(e) => setQ(e.target.value)} /><//>
+    ${found.length ? html`<div class="xe-found">${found.map((w) => html`<button class="xe-oob" onClick=${() => { change((x) => { const s2 = (x.base[i].stock ||= []); if (!s2.some((y) => y.weapon === w.key)) s2.push({ weapon: w.key, count: 10 }); }); setQ(''); }}><span>${w.name}</span><small>${w.detail}</small></button>`)}</div>` : null}
+    <p class="xe-hint">Without a munition stock, aircraft rearm freely here; without a fuel stock, they refuel freely (or ten full loads once there is a munition stock).</p>
+    <div class="lbl">Aircraft based here</div>
+    <div class="xe-note">${based.map((u) => u.name).join(', ') || 'None'}</div>
+    <button class="btn danger" onClick=${remove}>Remove base</button>
+  </div>`;
+}
+
+/** The catalogue's air base (P, 14/12/2026): dragged onto the map or placed with a click. */
+function BaseCatalogue({ placing, onPlace }) {
+  const item = { base: true, name: 'Air base' };
+  return html`<div class="lab sect">Bases</div>
+    <div class=${`xe-basecat ${placing && placing.base ? 'on' : ''}`} draggable="true" onDragStart=${(e) => edCatDragStart(e, item)} title="Drag onto the map: a [[base]] named after the nearest town">
+      <span class="sym"></span><b>Air base</b><small>airfield, aircraft home base</small>
+      <button class="mini" onClick=${() => onPlace(item)}>Place</button></div>`;
+}
+
 // ---- Inspector: a mission (minimal until P18.3) --------------------------------------------------
 
 function MissionInspector({ d, i, change }) {
@@ -240,6 +286,9 @@ function OobPanel({ d, sel, select, change }) {
     ${(d.formation || []).length ? html`<div class="lbl">Formations of the base</div>
       ${d.formation.map((f, i) => html`<div class=${`xe-oob ${sel && sel.kind === 'formation' && sel.i === i ? 'on' : ''}`} onClick=${() => select('formation', i)}>
         <b class=${`g side-${['blue', 'red', 'neutral'][xeSideNo(f.side)]}`}>=</b><span>${f.name}</span><small>${f.delay_min > 0 ? `+${f.delay_min} min` : ''}</small></div>`)}` : null}
+    ${(d.base || []).length ? html`<div class="lbl">Air bases</div>
+      ${d.base.map((b, i) => html`<div class=${`xe-oob ${sel && sel.kind === 'base' && sel.i === i ? 'on' : ''}`} onClick=${() => select('base', i)}>
+        <b class="g">B</b><span>${b.name}</span><small>${(d.unit || []).filter((u) => u.base === b.name).length} aircraft</small></div>`)}` : null}
     ${(d.unit || []).length ? null : html`<p class="xe-hint">No unit yet: drag platforms from the catalogue onto the map.</p>`}
     <p class="xe-hint">Drag a unit onto the map to move it, onto a mission zone (Missions) or onto the timeline to delay its start.</p>
   </div>`;
@@ -367,7 +416,12 @@ function App() {
   const extra = d && sel && sel.kind === 'unit' ? edRangeFeatures(d, [sel.i], invoke, () => tick((n) => n + 1)) : [];
   useEffect(() => { if (d) edMapRender(d, sel, extra); });
 
-  const select = (kind, i) => { setSel(kind == null ? null : { kind, i }); if (kind === 'unit' || kind === 'formation') setStep((s) => (s === 'missions' || s === 'forces' ? s : 'forces')); if (kind === 'mission') setStep('missions'); };
+  const select = (kind, i) => { setSel(kind == null ? null : { kind, i }); if (kind === 'unit' || kind === 'formation' || kind === 'base') setStep((s) => (s === 'missions' || s === 'forces' ? s : 'forces')); if (kind === 'mission') setStep('missions'); };
+  // A new air base where it is dropped, named after the nearest town or airfield (place index).
+  const addBase = (lat, lon) => {
+    const at = (near) => { let idx = -1; change((x) => { (x.base ||= []).push(xeNewBase(x, lat, lon, near)); idx = x.base.length - 1; }); setTimeout(() => setSel({ kind: 'base', i: idx }), 0); };
+    invoke('map_nearest', { lat, lon, maxKm: 10 }).then((n) => at(n || null)).catch(() => at(null));
+  };
   const pnat = (k) => xePnat(k, () => tick((n) => n + 1));
   const addUnit = (item, lat, lon, delay) => {
     if (item.nations && item.nations.length) XE_PNAT.set(item.platform, item.nations);
@@ -379,9 +433,15 @@ function App() {
     ...ref.current,
     placing,
     select,
-    move: (i, lat, lon, kind) => change((x) => { edMoveTo(x, [kind === 'formation' ? `f:${i}` : i], Math.round(lat * 1e4) / 1e4, Math.round(lon * 1e4) / 1e4); }),
+    move: (i, lat, lon, kind) => change((x) => {
+      const la = Math.round(lat * 1e4) / 1e4, lo = Math.round(lon * 1e4) / 1e4;
+      // A base carries its aircraft along (they start there).
+      if (kind === 'base') { const b = x.base[i]; for (const u of x.unit || []) if (u.base === b.name) { u.lat = la; u.lon = lo; } b.lat = la; b.lon = lo; return; }
+      edMoveTo(x, [kind === 'formation' ? `f:${i}` : i], la, lo);
+    }),
     drop: (e, ll) => {
       const item = edCatDropped(e);
+      if (item && item.base) { addBase(ll.lat, ll.lng); return; }
       if (item) { addUnit(item, ll.lat, ll.lng, 0); return; }
       const ui = e.dataTransfer.getData(XE_UNIT_MIME);
       if (ui !== '') {
@@ -395,7 +455,7 @@ function App() {
         } else change((x) => edMoveTo(x, [i], ll.lat, ll.lng));
       }
     },
-    place: (ll) => { const it = placing; if (!it) return; addUnit(it, ll.lat, ll.lng, 0); if (!series) setPlacing(null); },
+    place: (ll) => { const it = placing; if (!it) return; if (it.base) addBase(ll.lat, ll.lng); else addUnit(it, ll.lat, ll.lng, 0); if (!series) setPlacing(null); },
   };
 
   const sideData = () => ({ ...side, step, view: EDMAP.map ? { center: EDMAP.map.getCenter().toArray(), zoom: EDMAP.map.getZoom() } : side.view });
@@ -430,6 +490,7 @@ function App() {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') { e.preventDefault(); redo(); }
       if (e.key === 'Delete' && sel && sel.kind === 'unit') { change((x) => edDelete(x, [sel.i])); setSel(null); }
       if (e.key === 'Delete' && sel && sel.kind === 'formation') { change((x) => edDeleteOthers(x, [`f:${sel.i}`])); setSel(null); }
+      if (e.key === 'Delete' && sel && sel.kind === 'base') { change((x) => xeDeleteBase(x, sel.i)); setSel(null); }
       if (e.key === 'Escape') { setPlacing(null); setSel(null); }
     };
     window.addEventListener('keydown', k);
@@ -448,12 +509,14 @@ function App() {
     : step === 'missions' ? html`<${MissionsPanel} d=${d} sel=${sel} select=${select} />`
     : step === 'events' ? html`<${EventsPanel} d=${d} change=${change} />`
     : html`<div class="xe-tabs"><button class=${left === 'cat' ? 'on' : ''} onClick=${() => setLeft('cat')}>Catalogue</button><button class=${left === 'oob' ? 'on' : ''} onClick=${() => setLeft('oob')}>Order of battle</button></div>
-      ${left === 'cat' ? html`<${EdCatalogue} onPlace=${(it) => setPlacing(placing && placing.platform === it.platform && placing.name === it.name ? null : it)} placeSide=${placeSide} setPlaceSide=${setPlaceSide}
+      ${left === 'cat' ? html`<${BaseCatalogue} placing=${placing} onPlace=${(it) => setPlacing(placing && placing.base ? null : it)} />
+        <${EdCatalogue} onPlace=${(it) => setPlacing(placing && placing.platform === it.platform && placing.name === it.name ? null : it)} placeSide=${placeSide} setPlaceSide=${setPlaceSide}
         series=${series} setSeries=${setSeries} placing=${placing} drag=${true} shortcuts=${countries} sides=${true} />
         <p class="xe-hint">Drag a platform onto the map, or « Place » then click the map.</p>` : html`<${OobPanel} d=${d} sel=${sel} select=${select} change=${change} />`}`;
   const insp = sel && sel.kind === 'unit' && d.unit && d.unit[sel.i] ? html`<${UnitInspector} key=${`u${sel.i}`} d=${d} i=${sel.i} change=${change} tpl=${loadoutTpl} remove=${() => { change((x) => edDelete(x, [sel.i])); setSel(null); }} />`
     : sel && sel.kind === 'formation' && d.formation && d.formation[sel.i] ? html`<${FormationInspector} key=${`f${sel.i}`} d=${d} i=${sel.i} change=${change} remove=${() => { change((x) => edDeleteOthers(x, [`f:${sel.i}`])); setSel(null); }} />`
     : sel && sel.kind === 'mission' && d.mission && d.mission[sel.i] ? html`<${MissionInspector} d=${d} i=${sel.i} change=${change} />`
+    : sel && sel.kind === 'base' && d.base && d.base[sel.i] ? html`<${BaseInspector} key=${`b${sel.i}`} d=${d} i=${sel.i} change=${change} remove=${() => { change((x) => xeDeleteBase(x, sel.i)); setSel(null); }} />`
     : html`<div class="xe-insp">
       <div class="lbl">Scenario</div>
       <div class="xe-title ro">${d.scenario.name}</div>
@@ -517,6 +580,7 @@ function App() {
         const b = r.getBoundingClientRect();
         const min = xeTimelineMinute(d, (e.clientX - b.left) / b.width);
         const item = edCatDropped(e);
+        if (item && item.base) return;
         if (item) { const c = EDMAP.map.getCenter(); addUnit(item, c.lat, c.lng, min); setMsg(`${item.name}: reinforcement at T+${min} min (placed at the map centre)`); return; }
         const ui = e.dataTransfer.getData(XE_UNIT_MIME);
         if (ui !== '') change((x) => { const u = x.unit[Number(ui)]; if (min > 0) u.delay_min = min; else delete u.delay_min; });

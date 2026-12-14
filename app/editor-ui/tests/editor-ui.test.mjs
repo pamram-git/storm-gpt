@@ -34,6 +34,7 @@ function page(seeds = []) {
   vm.createContext(ctx);
   const load = (f) => vm.runInContext(readFileSync(f, 'utf8'), ctx, { filename: f });
   for (const f of ['i18n.js', 'photos.js', 'components.js', 'edcat.js', 'edoob.js', 'edcheck.js', 'edwizard.js']) load(UI + f);
+  load(UI + 'mapsearch.js');
   for (const f of ['edlogic.js', 'edmap.js', 'editor.js']) load(`${here}src/${f}`);
   return ctx;
 }
@@ -132,6 +133,8 @@ test('every panel of the window renders its templates', () => {
     c.htmPreact.html`<${c.UnitInspector} d=${d} i=${1} change=${change} remove=${() => {}} tpl=${tpl} />`,
     c.htmPreact.html`<${c.MissionInspector} d=${d} i=${0} change=${change} />`,
     c.htmPreact.html`<${c.FormationInspector} d=${d} i=${0} change=${change} remove=${() => {}} />`,
+    c.htmPreact.html`<${c.BaseInspector} d=${{ ...d, base: [{ ...d.base[0], stock: [{ weapon: 'dbs:munition:aim-120c', count: 12 }], fuel_kg: 50000 }] }} i=${0} change=${change} remove=${() => {}} />`,
+    c.htmPreact.html`<${c.BaseCatalogue} placing=${null} onPlace=${() => {}} />`,
     c.htmPreact.html`<${c.EdCatalogue} onPlace=${() => {}} placeSide="auto" setPlaceSide=${() => {}} series=${false} setSeries=${() => {}} placing=${null} drag=${true} shortcuts=${['SE', 'RU']} sides=${true} />`,
   ];
   for (const p of parts) assert.ok(expand(p) > 3);
@@ -142,4 +145,26 @@ test('the whole window renders with a scenario', () => {
   const c = page([{ ready: true, platforms: 10 }, { id: '', file: 'test.toml', data: scenario() }]);
   const n = expand(c.htmPreact.html`<${c.App} />`);
   assert.ok(n > 50, String(n));
+});
+
+test('air base dropped on the map: named after the nearest place, renamed and deleted with its references', () => {
+  const c = page();
+  const d = scenario();
+  assert.deepEqual(JSON.parse(JSON.stringify(c.xeNewBase(d, 54.03612, 19.0381, 'Malbork'))), { name: 'Malbork', lat: 54.0361, lon: 19.0381, elevation_m: 0 });
+  assert.equal(c.xeNewBase(d, 56, 16, null).name, 'Base 3');
+  assert.equal(c.xeNewBase(d, 57.6, 18.3, 'Gotland').name, 'Gotland 2');
+  const x = structuredClone(d);
+  x.mission.push({ side: 'red', name: 'Supply', kind: 'resupply', from: 'Kaliningrad', to: 'Gotland' });
+  c.xeRenameBase(x, 1, 'Chkalovsk');
+  assert.equal(x.unit[1].base, 'Chkalovsk');
+  assert.equal(x.mission[1].from, 'Chkalovsk');
+  c.xeRenameBase(x, 1, 'Gotland');            // a name already taken is refused
+  assert.equal(x.base[1].name, 'Chkalovsk');
+  c.xeDeleteBase(x, 1);
+  assert.equal(x.base.length, 1);
+  assert.equal(x.unit[1].base, undefined);
+  // An aircraft dropped near the new base takes it as home base.
+  const y = structuredClone(d);
+  y.base.push(c.xeNewBase(y, 54.04, 19.04, 'Malbork'));
+  assert.equal(c.xeNewUnit(y, { platform: 'dbs:aircraft:f-16c', name: 'F-16C', nations: ['PL'] }, 54.1, 19.1, 'blue', () => null, 0).base, 'Malbork');
 });
