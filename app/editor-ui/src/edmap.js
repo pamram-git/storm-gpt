@@ -145,6 +145,10 @@ function xeLayers(map) {
   map.addLayer({ id: 'xe-labels', type: 'symbol', source: 'xe', filter: ['any', is('unit'), is('base'), is('zone_lbl'), is('theatre')],
     layout: { 'text-field': ['get', 't'], 'text-font': font, 'text-size': 11, 'text-offset': [0, 1.3], 'text-anchor': 'top', 'text-optional': true },
     paint: { 'text-color': ['case', is('base'), '#d9c27a', side], 'text-halo-color': '#0d1117', 'text-halo-width': 1.2 } });
+  // Route names along their line (P, 14/12/2026: the yellow lines were unexplained).
+  map.addLayer({ id: 'xe-route-lbl', type: 'symbol', source: 'xe', filter: is('route'),
+    layout: { 'text-field': ['get', 't'], 'text-font': font, 'text-size': 10, 'symbol-placement': 'line-center', 'text-offset': [0, -0.8], 'text-optional': true },
+    paint: { 'text-color': '#d9c27a', 'text-halo-color': '#0d1117', 'text-halo-width': 1.2 } });
 }
 
 /** Draws the scenario (`d`), the selection and extra features (range circles, trial tracks). */

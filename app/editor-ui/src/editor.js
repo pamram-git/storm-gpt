@@ -610,6 +610,35 @@ function EventEditor({ d, i, change }) {
 
 // ---- The window ----------------------------------------------------------------------------------
 
+/** Map legend (P, 14/12/2026): what each line, ring and dot of the map means. The swatches use
+ *  the same colours, widths and dash patterns as the map layers of edmap.js. */
+const XE_LEGEND = [
+  ['Sides', [['dot', '#7fb3ff', 'Blue unit'], ['dot', '#ff8a7f', 'Red unit'], ['dot', '#9fd39a', 'Neutral unit'], ['base', '#d9c27a', 'Air base']]],
+  ['Missions', [['dash', '#7fb3ff', 'Mission zone (dashed, side colour)'], ['solid2', '#7fb3ff', 'Racetrack of a CAP, tanker or AEW station'], ['dot2', '#7fb3ff', 'Objective (dotted)'], ['dash', '#c39bff', 'Event trigger zone']]],
+  ['Routes', [['solid', '#d9c27a', 'Route or patrol line (its name along it)']]],
+  ['Weather fronts', [['thick', '#4c9aff', 'Cold front'], ['thick', '#ff6b5e', 'Warm front'], ['thick', '#c39bff', 'Occluded front'], ['thick', '#f2b84b', 'Stationary front']]],
+  ['Tools', [['ring', '#7fb3ff', 'Sensor range (solid) · weapon range (dashed)'], ['solid', '#7fb3ff', '10-min trial track'], ['handle', '#ffffff', 'Handle: drag to move or reshape'], ['handle', '#f2b84b', 'Rotation handle'], ['theatre', '#4c9aff', 'Theatre (Frame step)']]],
+];
+function LegendSwatch({ k, c }) {
+  const line = (w, dash) => html`<svg width="28" height="12" aria-hidden="true"><line x1="1" y1="6" x2="27" y2="6" stroke=${c} stroke-width=${w} stroke-dasharray=${dash || ''} /></svg>`;
+  if (k === 'dash') return line(1.5, '4.5 3');
+  if (k === 'dot2') return line(1.5, '1.5 3');
+  if (k === 'solid') return line(1.6);
+  if (k === 'solid2') return line(2);
+  if (k === 'thick') return line(3.5);
+  if (k === 'ring') return html`<svg width="28" height="12" aria-hidden="true"><circle cx="14" cy="6" r="5" fill="none" stroke=${c} stroke-width="1" /></svg>`;
+  if (k === 'base') return html`<svg width="28" height="12" aria-hidden="true"><circle cx="14" cy="6" r="4.5" fill="#0d1117" stroke=${c} stroke-width="2" /></svg>`;
+  if (k === 'handle') return html`<svg width="28" height="12" aria-hidden="true"><circle cx="14" cy="6" r="4.5" fill=${c} stroke="#7fb3ff" stroke-width="2" /></svg>`;
+  if (k === 'theatre') return html`<svg width="28" height="12" aria-hidden="true"><circle cx="14" cy="6" r="5" fill="rgba(76,154,255,0.25)" stroke=${c} stroke-width="2" /></svg>`;
+  return html`<svg width="28" height="12" aria-hidden="true"><circle cx="14" cy="6" r="5" fill="#0d1117" stroke=${c} stroke-width="2" /></svg>`;
+}
+function MapLegend({ open, toggle }) {
+  return html`<div class="xe-legend">
+    <button class="btn" aria-expanded=${open} onClick=${toggle} title="What the lines, rings and dots of the map mean">${open ? 'Hide legend' : 'Legend'}</button>
+    ${open ? html`<div class="xe-legend-box">${XE_LEGEND.map(([title, rows]) => html`<div class="lbl">${title}</div>${rows.map(([k, c, t]) => html`<div class="xe-legend-row"><${LegendSwatch} k=${k} c=${c} /><span>${t}</span></div>`)}`)}</div>` : null}
+  </div>`;
+}
+
 function App() {
   const [status, setStatus] = useState({ ready: false });
   const [doc, setDoc] = useState(null);             // { id, file, data }
@@ -618,6 +647,7 @@ function App() {
   const [dirty, setDirty] = useState(false);
   const [step, setStep] = useState('forces');
   const [left, setLeft] = useState('cat');
+  const [legend, setLegend] = useState(false);       // the map legend (P, 14/12/2026)
   const [sel, setSel] = useState(null);
   const [live, setLive] = useState(null);
   const [msg, setMsg] = useState('');
@@ -994,6 +1024,7 @@ function App() {
       <aside class="xe-left">${leftBody}</aside>
       <main class="xe-centre">
         <div class="xe-map" ref=${mapEl}></div>
+        <${MapLegend} open=${legend} toggle=${() => setLegend(!legend)} />
         ${placing ? html`<div class="xe-hintbar">Click the map to place ${placing.name}${series ? html` · or drag a line to lay <input class="xe-n" type="number" min="2" max="50" value=${seriesN} onChange=${(e) => setSeriesN(Math.max(2, Math.min(50, Number(e.target.value) || 4)))} /> in a row` : ''} · Esc to stop</div>` : null}
         ${msg ? html`<div class="xe-msg" onClick=${() => setMsg('')}>${msg}</div>` : null}
         ${wizard ? html`<div class="xe-modal"><div class="xe-dialog">

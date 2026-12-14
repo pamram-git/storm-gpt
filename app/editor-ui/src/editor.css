@@ -129,3 +129,8 @@ body.ed-app{overflow:hidden}
 .xe-pane input[type=date]{height:28px;background:var(--bg);color:var(--t0);border:1px solid var(--line2);padding:0 6px}
 .xe-pane select{height:26px;background:var(--bg);color:var(--t0);border:1px solid var(--line2)}
 .xe-frame .ck{display:inline-flex;align-items:center;gap:4px;color:var(--t2)}
+/* Map legend (P, 14/12/2026), bottom right of the map, above the attribution. */
+.xe-legend{position:absolute;right:12px;bottom:28px;z-index:3;display:flex;flex-direction:column-reverse;align-items:flex-end;gap:6px}
+.xe-legend-box{background:var(--glass);border:1px solid var(--line2);border-radius:4px;padding:8px 10px;max-height:60vh;overflow-y:auto;font-size:12px}
+.xe-legend-box .lbl{margin:6px 0 2px}
+.xe-legend-row{display:flex;align-items:center;gap:8px;padding:1px 0}
