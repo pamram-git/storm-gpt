@@ -118,10 +118,17 @@ fn editor_open_path(path: String) -> Result<Opened, String> {
     Ok(Opened { doc, side: ed::side_read(&p) })
 }
 
-/// Native dialog on the main thread (required on macOS), awaited on the calling one.
-fn dialog<T: Send + 'static>(app: &tauri::AppHandle, f: impl FnOnce() -> Option<T> + Send + 'static) -> Option<T> {
+/// Native file dialog, as STORM's folder picker (paths_pick): built on the main thread (required
+/// on macOS, and the GTK dialog needs the running main loop), awaited on another thread; None when
+/// cancelled. `save`: the name proposed for a new file.
+fn file_dialog(app: &tauri::AppHandle, window: tauri::WebviewWindow, title: &'static str, dir: PathBuf, save: Option<String>) -> Option<PathBuf> {
+    type Pick = std::pin::Pin<Box<dyn std::future::Future<Output = Option<rfd::FileHandle>> + Send>>;
     let (tx, rx) = std::sync::mpsc::channel();
-    let posted = app.run_on_main_thread(move || { let _ = tx.send(f()); });
+    let posted = app.run_on_main_thread(move || {
+        let d = rfd::AsyncFileDialog::new().set_title(title).set_parent(&window).add_filter("STORM scenario", &["toml"]).set_directory(dir);
+        let pick: Pick = match save { Some(name) => Box::pin(d.set_file_name(name).save_file()), None => Box::pin(d.pick_file()) };
+        std::thread::spawn(move || { let _ = tx.send(tauri::async_runtime::block_on(pick).map(|h| h.path().to_path_buf())); });
+    });
     if posted.is_err() { return None; }
     rx.recv().ok().flatten()
 }
@@ -135,8 +142,7 @@ fn start_dir(current: Option<&str>) -> PathBuf {
 #[tauri::command(async)]
 fn editor_open_file(app: tauri::AppHandle, window: tauri::WebviewWindow, current: Option<String>) -> Result<Option<Opened>, String> {
     let dir = start_dir(current.as_deref());
-    let picked = dialog(&app, move || rfd::FileDialog::new().set_title("Open a STORM scenario").set_parent(&window)
-        .add_filter("STORM scenario", &["toml"]).set_directory(dir).pick_file());
+    let picked = file_dialog(&app, window, "Open a STORM scenario", dir, None);
     match picked { Some(p) => editor_open_path(p.display().to_string()).map(Some), None => Ok(None) }
 }
 
@@ -158,8 +164,7 @@ fn editor_save_as(app: tauri::AppHandle, window: tauri::WebviewWindow, st: St<'_
     let dir = start_dir(current.as_deref());
     let name = ed::safe_file_name(&file)?;
     let _ = std::fs::create_dir_all(&dir);
-    let picked = dialog(&app, move || rfd::FileDialog::new().set_title("Save the STORM scenario").set_parent(&window)
-        .add_filter("STORM scenario", &["toml"]).set_directory(dir).set_file_name(name).save_file());
+    let picked = file_dialog(&app, window, "Save the STORM scenario", dir, Some(name));
     let Some(mut p) = picked else { return Ok(None) };
     if !p.extension().is_some_and(|x| x.eq_ignore_ascii_case("toml")) { p.set_extension("toml"); }
     editor_save_path(st, data, p.display().to_string(), side).map(Some)
