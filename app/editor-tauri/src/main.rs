@@ -53,7 +53,10 @@ struct Status { ready: bool, error: Option<String>, base: String, version: Strin
 
 #[tauri::command]
 fn editor_status(st: St<'_>) -> Status {
-    let open = std::env::args().skip(1).find(|a| !a.starts_with("--") && a.to_lowercase().ends_with(".toml"));
+    // Made absolute against the folder it was started from (a relative path would no longer be
+    // found once « Play in STORM » starts STORM in its own folder).
+    let open = std::env::args().skip(1).find(|a| !a.starts_with("--") && a.to_lowercase().ends_with(".toml"))
+        .map(|a| std::path::absolute(&a).map_or(a, |p| p.display().to_string()));
     Status {
         ready: st.base.get().is_some(),
         error: st.error.lock().ok().and_then(|e| e.clone()),

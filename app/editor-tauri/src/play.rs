@@ -23,7 +23,8 @@ struct Ended { scenario: String, code: Option<i32>, error: Option<String> }
 /// brought back and the page told (`play_ended`).
 #[tauri::command(async)]
 pub fn editor_play(app: tauri::AppHandle, playing: tauri::State<'_, Playing>, path: String) -> Result<String, String> {
-    let scenario = PathBuf::from(&path);
+    // STORM starts in its own folder: the scenario is given by its absolute path.
+    let scenario = std::path::absolute(&path).unwrap_or_else(|_| PathBuf::from(&path));
     if !scenario.is_file() { return Err(format!("{path}: save the scenario first")); }
     let exe = storm_exe();
     if !exe.is_file() { return Err(format!("STORM not found: {}", exe.display())); }
