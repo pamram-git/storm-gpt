@@ -1131,6 +1131,11 @@ fn sensors_of(t: &Table) -> (Vec<Sensor>, Vec<String>) {
 
 /// Model of the ground combat kits.
 pub const GROUND_KIT_MODEL: &str = "ground-kit-v1";
+/// Countermeasures carried by an active protection system whose load is not published
+/// (aps-load-v1, registry 32.2): Rafael reported 18,000 Trophy countermeasures supplied for
+/// 1,800 systems contracted (Janes, Future Armoured Vehicles Protection 2022), ten per system;
+/// an upper bound, since the figure includes reloads and training stocks.
+pub const APS_SHOTS: u32 = 10;
 
 /// ground-kit-v1: the direct-fire kit of a tank or fighting vehicle (main-battle-tank,
 /// infantry-fighting-vehicle, armoured-personnel-carrier, tank-destroyer, reconnaissance-vehicle)
@@ -1144,6 +1149,8 @@ pub const GROUND_KIT_MODEL: &str = "ground-kit-v1";
 /// - Rounds: the published load of each gun; split by the published `ap_rounds` and
 ///   `atgm_rounds` of the weapon, else half armour-piercing (sabot for a gun of 100 mm and more)
 ///   and half high explosive.
+/// - Active protection (`aps`, hard or soft): countermeasures from `aps_shots`, else
+///   APS_SHOTS (aps-load-v1).
 /// - Size class (signature until the engine reads real dimensions): length × width × height / 15,
 ///   1 to 6.
 fn ground_kits(root: &Path, platforms: &mut [Platform], physics: &BTreeMap<String, PlatformPhysics>, guns: &BTreeMap<String, Table>, weapons: &mut [Weapon]) -> Result<Vec<String>, String> {
@@ -1228,12 +1235,17 @@ fn ground_kits(root: &Path, platforms: &mut [Platform], physics: &BTreeMap<Strin
             direct.push(st.weapon.clone());
         }
         let smoke = v("smoke_salvos").map(|x| x.value as u32).unwrap_or(0);
+        // Registry 32.2 (aps-load-v1): active protection, `aps` = "hard" (intercepts the missile:
+        // Trophy, Arena) or "soft" (blinds its guidance); countermeasures carried from `aps_shots`
+        // when published, else APS_SHOTS.
+        let aps = text("aps").and_then(|k| match k.as_str() { "hard" => Some(ApsKind::Hard), "soft" => Some(ApsKind::Soft), _ => None })
+            .map(|kind| Aps { kind, shots: v("aps_shots").map(|x| x.value as u32).unwrap_or(APS_SHOTS) });
         lines.push(format!("- **{}** : blindage avant {:.0} mm (cinétique), flanc {:.0} mm ; {} ; caméra thermique {} ; {} coups.",
             p.name, 1000.0 * p.armour.kinetic.get(&Face::TurretFront).or(p.armour.kinetic.get(&Face::HullFront)).map_or(0.0, |x| x.value),
             1000.0 * side_h.as_ref().map_or(0.0, |x| x.value), if laser { "télémètre laser" } else { "sans télémètre laser" },
             if thermal > 0 { format!("génération {thermal}") } else { "absente".into() }, ammo.iter().map(|a| a.he + a.ap + a.heat + a.sabot).sum::<u32>()));
         p.ground = Some(Traced::new(GroundKit {
-            era_kind, era, aps: None, smoke, rangefinder: if laser { Rangefinder::Laser } else { Rangefinder::Optical }, vision,
+            era_kind, era, aps, smoke, rangefinder: if laser { Rangefinder::Laser } else { Rangefinder::Optical }, vision,
             fire_control: if laser { 70 } else { 40 }, stabiliser: axes, size, amphibious: false, ammo,
         }, Source::Reconstructed { class: 'C', origin: GROUND_KIT_MODEL.into() }, Confidence::Estimated));
     }
