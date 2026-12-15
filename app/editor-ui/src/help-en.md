@@ -17,7 +17,7 @@ The work goes in four steps, shown at the top of the window as the phases of an 
 
 | Area | What it holds |
 |---|---|
-| Top bar | file name (« unsaved » when there are changes), the four steps, New, Open…, Save, Save as…, Undo, Redo, the checks pill, Help, Play in STORM |
+| Top bar | file name (« unsaved » when there are changes), the four steps, New, Open…, Save, Save as…, Undo, Redo, the checks pill, the ☀ / ☾ button (light or dark interface and map), Help, Play in STORM |
 | Frame bar | theatre, start (UTC), Night, weather summary and Season preset, the sides |
 | Left panel | what the step needs: the frame, the catalogue and order of battle, the mission tools, the events |
 | Map | the scenario as it stands; search box at the top right (Ctrl+F); Legend button at the bottom right |
@@ -70,7 +70,7 @@ The **checks pill** turns green (« Checks pass »), orange (points to review) o
 | orange handle above an area | turns it |
 | edge of a circle | changes its radius |
 
-**Units on a mission.** Drop an aircraft, a ship, a tanker or escorts on the zone (from the list « Units without a mission » or from the map): a menu asks the role (assign, escort, tanker). The mission panel shows **What it takes**: aircraft needed for the number on station (with relief), fuel per sortie, tankers. It also sets the kind, altitude, start, time on target, relief and refuelling.
+**Units on a mission.** Drop an aircraft, a ship, a tanker or escorts on the zone (from the list « Units without a mission » or from the map): a menu asks the role (assign, escort, tanker). The mission panel shows **What it takes**: aircraft needed for the number on station (with relief; in red, and flagged by the checks, when the aircraft assigned cannot keep it), fuel per sortie, tankers. It also sets the kind, altitude, start, time on target, relief and refuelling.
 
 **Routes.** **+ Draw route** (or right-click the map › Draw route from here):
 

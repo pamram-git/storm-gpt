@@ -164,3 +164,23 @@ body.ed-app{overflow:hidden}
 .xe-help-text th,.xe-help-text td{border:1px solid var(--edge);padding:4px 8px;text-align:left;vertical-align:top}
 .xe-help-text code{font-size:12.5px;background:rgba(255,255,255,.06);padding:0 4px}
 .xe-modal.xe-modal-full{position:fixed;z-index:60}
+
+/* Light interface (P, 15/12/2026): STORM's « jour » theme (style.css variables) on body[data-theme=jour];
+   what the editor draws in fixed colours gets darker, readable shades on the light ground. */
+body[data-theme=jour] .xe-steps button{background:#d6dade;color:#4a5159}
+body[data-theme=jour] .xe-steps button:hover{background:#c9ced4;color:#1f2328}
+body[data-theme=jour] .xe-steps button.done{background:#c7d3a4;color:#33401a}
+body[data-theme=jour] .xe-steps button.done:hover{background:#bccb92}
+body[data-theme=jour] .xe-steps button.on{background:#d9a441;color:#14110a}
+body[data-theme=jour] .side-blue{color:#1f5fbf}
+body[data-theme=jour] .side-red{color:#b3261e}
+body[data-theme=jour] .side-neutral{color:#2e7d32}
+body[data-theme=jour] .xe .bad,body[data-theme=jour] .xe-need .bad,body[data-theme=jour] .xe-ctx .ctx-item.danger{color:#b3261e}
+body[data-theme=jour] .xe-need{color:#8a5a00}
+body[data-theme=jour] .xe-link{color:#1f5fbf}
+body[data-theme=jour] .xe-file .dirty{color:#a86a00}
+body[data-theme=jour] .xe-file .clean{color:#2e7d32}
+body[data-theme=jour] .xe-oob .g.xe-route-g{color:#8a6d1a}
+body[data-theme=jour] .xe-basecat .sym{border-color:#8a6d1a;background:#f7f7f8}
+body[data-theme=jour] .xe-help-text code{background:rgba(0,0,0,.06)}
+.xe-theme{min-width:34px;justify-content:center}

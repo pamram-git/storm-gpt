@@ -1591,6 +1591,7 @@
 "ck.no_formation" = "{0} : formation non choisie."
 "ck.no_unit" = "Aucune unité."
 "ck.mission_empty" = "Mission {0} : aucune unité."
+"ck.on_station_over" = "Mission {0} : {1} avion(s) voulu(s) en station, mais les {3} avion(s) affecté(s) n'en tiennent que {2} ; il en faut {4}."
 "ck.mission_ghost" = "Mission {0} : l'unité « {1} » n'existe plus."
 "ck.no_zone" = "{0} : zone non tracée."
 "ck.resupply_bases" = "Mission {0} : bases de départ et d'arrivée à choisir."

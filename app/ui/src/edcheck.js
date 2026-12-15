@@ -27,6 +27,16 @@ const edckDom = (key) => String(key || '').split(':')[1] || '';
 
 /** What is wrong or doubtful in the scenario, as the editor sees it before the engine builds it:
  *  { sev: 'err' | 'warn', tab, key (item to open), msg }. */
+/** Kinds flown on a station (the engine's `flightplan::standing`, electronic support apart). */
+const EDCK_STANDING_MIS = ['patrouille-aerienne', 'balayage', 'guet-aerien', 'ravitailleur'];
+/** Aircraft it takes to keep `w` on station (`storm_app_common::missions::aircraft_for`). */
+function edckAircraftFor(w, relief) {
+  if (!relief || !w) return w;
+  let n = w;
+  while (n - Math.floor(n / 2) < w || Math.floor(n / 2) < n - Math.floor(n / 2)) n++;
+  return n;
+}
+
 function edLint(d) {
   const out = [];
   const add = (sev, tab, key, msg) => out.push({ sev, tab, key, msg });
@@ -87,6 +97,17 @@ function edLint(d) {
     if (m.tot_min != null && !EDCK_STRIKE_MIS.includes(m.kind)) add('err', 'missions', key, t('ck.tot_kind', name));
     for (const [k, l] of [['flight_size', 'ed.flight_size'], ['min_launch', 'ed.min_launch'], ['tot_min', 'ed.tot_min']]) if (m[k] != null && Number(m[k]) < 0) add('err', 'missions', key, t('ck.negative', name, t(l)));
     if (m.min_launch > 0 && !(m.after && m.take_units) && (m.units || []).length && m.min_launch > (m.units || []).length) add('warn', 'missions', key, t('ck.min_flight', name, m.min_launch, (m.units || []).length));
+ 
+    // Registry 37.2 (P, 15/12/2026): more aircraft wanted on station than those assigned keep
+    // there: half of them with relief (the mission's `continuous`, else its side's `relief`), all
+    // of them without (`airlog::station_size`).
+    if (m.on_station > 0 && EDCK_STANDING_MIS.includes(m.kind)) {
+      const n = (m.units || []).reduce((s0, l) => s0 + (units.find((u) => u.name === l && (u.count || 1) > 1) || { count: 1 }).count, 0);
+      const line = (d.air_logistics || []).find((a) => edckSide(a.side) === edckSide(m.side));
+      const relief = m.continuous ?? (line && line.relief) ?? false;
+      const keep = relief ? n - Math.floor(n / 2) : n;
+      if (m.on_station > keep) add('warn', 'missions', key, t('ck.on_station_over', name, m.on_station, keep, n, edckAircraftFor(m.on_station, relief)));
+    }
   });
   // Series 1: coordination groups with a chosen time on target ([[coord_group]]).
   const gseen = new Set();

@@ -260,6 +260,7 @@ function MissionInspector({ d, i, change, side, setSide, select }) {
   const needText = !need ? 'Working out…' : !n.found ? (n.message || 'Not loaded') : html`
     ${standing ? html`<div><b>${n.need_aircraft}</b> aircraft for <b>${n.wanted}</b> on station${n.continuous ? ' with relief (half of them on station, the engine\'s rule)' : ' (no relief: they all fly, then all go home)'}</div>` : null}
     <div>${n.aircraft} assigned${standing ? ` · ${n.on_station} on station at a time` : ''}${standing && n.aircraft < n.need_aircraft ? html` · <b class="bad">${n.need_aircraft - n.aircraft} more</b>` : ''}</div>
+    ${standing && n.aircraft > 0 && n.on_station < n.wanted ? html`<div class="bad">Only ${n.on_station} of the ${n.wanted} wanted on station: assign ${n.need_aircraft - n.aircraft} more aircraft, or lower the number.</div>` : null}
     ${n.burn_kg > 0 ? html`<div>Fuel per sortie ${kg(n.burn_kg)} of ${kg(n.tanks_kg)} in the tanks${n.lack_kg > 0 ? html` · <b class="bad">lacks ${kg(n.lack_kg)}</b>` : ' · no refuelling needed'}</div>` : html`<div class="xe-hint">${n.message}</div>`}
     ${n.lack_kg > 0 ? html`<div>Tankers: ${n.tanker_capacity_kg > 0 ? html`<b>${n.tankers_station}</b> on station, <b>${n.tankers_total}</b> in all (${kg(n.tanker_capacity_kg)} each)` : html`<b class="bad">none in the scenario</b>, drop one on the zone`}${fr.tankers.length ? ` · ${fr.tankers.map((k) => d.mission[k].name).join(', ')}` : ''}${!n.refuel ? html` · <b class="bad">refuelling off</b>` : ''}</div>` : null}`;
   return html`<div class="xe-insp">
@@ -690,7 +691,9 @@ const XE_LEGEND = [
   ['Weather fronts', [['thick', '#4c9aff', 'Cold front'], ['thick', '#ff6b5e', 'Warm front'], ['thick', '#c39bff', 'Occluded front'], ['thick', '#f2b84b', 'Stationary front']]],
   ['Tools', [['ring', '#7fb3ff', 'Sensor range (solid) · weapon range (dashed)'], ['solid', '#7fb3ff', '10-min trial track'], ['handle', '#ffffff', 'Handle: drag to move or reshape'], ['handle', '#f2b84b', 'Rotation handle'], ['theatre', '#4c9aff', 'Theatre (Frame step)']]],
 ];
-function LegendSwatch({ k, c }) {
+function LegendSwatch({ k, c: c0 }) {
+  // On the light map, the darker shades the map uses (P, 15/12/2026).
+  const c = EDMAP.look.key === 'jour' ? ({ '#7fb3ff': '#1f5fbf', '#ff8a7f': '#c62828', '#9fd39a': '#2e7d32', '#d9c27a': '#8a6d1a' }[c0] || c0) : c0;
   const line = (w, dash) => html`<svg width="28" height="12" aria-hidden="true"><line x1="1" y1="6" x2="27" y2="6" stroke=${c} stroke-width=${w} stroke-dasharray=${dash || ''} /></svg>`;
   if (k === 'dash') return line(1.5, '4.5 3');
   if (k === 'dot2') return line(1.5, '1.5 3');
@@ -698,13 +701,13 @@ function LegendSwatch({ k, c }) {
   if (k === 'solid2') return line(1.5);
   if (k === 'thick') return line(3.5);
   if (k === 'ring') return html`<svg width="28" height="12" aria-hidden="true"><circle cx="14" cy="6" r="5" fill="none" stroke=${c} stroke-width="1" /></svg>`;
-  if (k === 'base') return html`<svg width="28" height="12" aria-hidden="true"><circle cx="14" cy="6" r="4.5" fill="#0d1117" stroke=${c} stroke-width="2" /></svg>`;
+  if (k === 'base') return html`<svg width="28" height="12" aria-hidden="true"><circle cx="14" cy="6" r="4.5" fill=${EDMAP.look.halo} stroke=${c} stroke-width="2" /></svg>`;
   if (k === 'handle') return html`<svg width="28" height="12" aria-hidden="true"><circle cx="14" cy="6" r="4.5" fill=${c} stroke="#7fb3ff" stroke-width="2" /></svg>`;
   if (k === 'draft') return line(1, '3 2');
   if (k === 'rpoint') return html`<svg width="28" height="12" aria-hidden="true"><circle cx="14" cy="6" r="4.5" fill="#ffffff" stroke=${c} stroke-width="2" /></svg>`;
-  if (k === 'rmid') return html`<svg width="28" height="12" aria-hidden="true"><circle cx="14" cy="6" r="3.5" fill="#0d1117" stroke=${c} stroke-width="1.5" /></svg>`;
+  if (k === 'rmid') return html`<svg width="28" height="12" aria-hidden="true"><circle cx="14" cy="6" r="3.5" fill=${EDMAP.look.halo} stroke=${c} stroke-width="1.5" /></svg>`;
   if (k === 'theatre') return html`<svg width="28" height="12" aria-hidden="true"><circle cx="14" cy="6" r="5" fill="rgba(76,154,255,0.25)" stroke=${c} stroke-width="2" /></svg>`;
-  return html`<svg width="28" height="12" aria-hidden="true"><circle cx="14" cy="6" r="5" fill="#0d1117" stroke=${c} stroke-width="2" /></svg>`;
+  return html`<svg width="28" height="12" aria-hidden="true"><circle cx="14" cy="6" r="5" fill=${EDMAP.look.halo} stroke=${c} stroke-width="2" /></svg>`;
 }
 function MapLegend({ open, toggle }) {
   return html`<div class="xe-legend">
@@ -725,6 +728,14 @@ function App() {
   const [legend, setLegendState] = useState(() => { try { return localStorage.getItem('storm.editor.legend') !== '0'; } catch { return true; } });
   const setLegend = (v) => { setLegendState(v); try { localStorage.setItem('storm.editor.legend', v ? '1' : '0'); } catch { /* none */ } };
   const [help, setHelp] = useState(false);           // the help window (lot P18.7)
+  // Light or dark interface and map (P, 15/12/2026), as it was left.
+  const [theme, setThemeState] = useState(() => EDMAP.look.key);
+  const setTheme = (k) => {
+    setThemeState(k);
+    document.body.dataset.theme = k;
+    try { localStorage.setItem('storm.editor.theme', k); } catch { /* none */ }
+    edMapTheme(k);
+  };
   const [sel, setSel] = useState(null);
   const [live, setLive] = useState(null);
   const [msg, setMsg] = useState('');
@@ -1107,6 +1118,7 @@ function App() {
       <button class="btn" disabled=${!EDHIST.past.length} onClick=${undo} title="Ctrl+Z">↶ Undo</button>
       <button class="btn" disabled=${!EDHIST.future.length} onClick=${redo} title="Ctrl+Y">↷ Redo</button>
       <button class=${`btn pill ${pill[0]}`} onClick=${() => { setSel(null); goIssue(issues[0]); }}><i></i>${pill[1]}</button>
+      <button class="btn xe-theme" onClick=${() => setTheme(theme === 'jour' ? 'nuit' : 'jour')} title=${theme === 'jour' ? 'Dark interface and map' : 'Light interface and map'}>${theme === 'jour' ? '☾' : '☀'}</button>
       <button class="btn" onClick=${() => setHelp(true)} title="F1">? Help</button>
       <button class="btn play" disabled=${!!playing || !status.ready} onClick=${play}>▶ Play in STORM</button>
     </header>

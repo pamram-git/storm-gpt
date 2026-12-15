@@ -17,7 +17,7 @@ L'interface est en anglais ; cette aide en cite les libellés tels qu'ils appara
 
 | Zone | Contenu |
 |---|---|
-| Barre du haut | nom du fichier (« unsaved » s'il reste des changements), les quatre étapes, New, Open…, Save, Save as…, Undo, Redo, la pastille des contrôles, Help, Play in STORM |
+| Barre du haut | nom du fichier (« unsaved » s'il reste des changements), les quatre étapes, New, Open…, Save, Save as…, Undo, Redo, la pastille des contrôles, le bouton ☀ / ☾ (interface et carte claires ou sombres), Help, Play in STORM |
 | Bandeau du cadre | théâtre, départ (UTC), Night, résumé de la météo et Season preset, les camps |
 | Panneau de gauche | ce dont l'étape a besoin : le cadre, le catalogue et l'ordre de bataille, les outils de mission, les événements |
 | Carte | le scénario tel qu'il est ; recherche en haut à droite (Ctrl+F) ; bouton Legend en bas à droite |
@@ -70,7 +70,7 @@ La **pastille des contrôles** est verte (« Checks pass »), orange (points à 
 | poignée orange au-dessus d'une zone | la fait tourner |
 | bord d'un cercle | change son rayon |
 
-**Unités en mission.** Déposez un avion, un navire, un ravitailleur ou des escorteurs sur la zone (depuis la liste « Units without a mission » ou depuis la carte) : un menu demande le rôle (affecter, escorter, ravitailler). Le panneau de la mission affiche **What it takes** : avions nécessaires pour le nombre en station (avec relève), carburant par sortie, ravitailleurs. Il règle aussi le type, l'altitude, le départ, l'heure sur l'objectif, la relève et le ravitaillement.
+**Unités en mission.** Déposez un avion, un navire, un ravitailleur ou des escorteurs sur la zone (depuis la liste « Units without a mission » ou depuis la carte) : un menu demande le rôle (affecter, escorter, ravitailler). Le panneau de la mission affiche **What it takes** : avions nécessaires pour le nombre en station (avec relève ; en rouge, et signalé par les contrôles, quand les avions affectés ne peuvent pas le tenir), carburant par sortie, ravitailleurs. Il règle aussi le type, l'altitude, le départ, l'heure sur l'objectif, la relève et le ravitaillement.
 
 **Routes.** **+ Draw route** (ou clic droit sur la carte › Draw route from here) :
 

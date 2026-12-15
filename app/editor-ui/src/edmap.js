@@ -5,6 +5,16 @@
 // where they are let go (map.unproject); units are dragged to move them.
 
 const EDMAP = { map: null, cb: {}, drag: null, last: null, style: null };
+
+/** Light or dark (P, 15/12/2026): the map theme that goes with the interface theme, and the colours
+ *  of what the editor draws on it (halo under symbols and labels, air bases). */
+function xeLook(k) {
+  const light = k === 'jour';
+  return { key: light ? 'jour' : 'nuit', map: light ? 'graphite-jour' : 'graphite-nuit', halo: light ? '#f7f7f8' : '#0d1117', gold: light ? '#8a6d1a' : '#d9c27a',
+    side: light ? ['#1f5fbf', '#c62828', '#2e7d32'] : ['#7fb3ff', '#ff8a7f', '#9fd39a'], sea: light ? '#b9cbdc' : '#12304a', land: light ? '#e4e6e3' : '#2c3530', coast: light ? '#6b7d8f' : '#8fa3b5' };
+}
+EDMAP.look = xeLook((() => { try { return localStorage.getItem('storm.editor.theme'); } catch { return null; } })());
+if (document.body) document.body.dataset.theme = EDMAP.look.key;
 const XE_SIDE_COL = ['#7fb3ff', '#ff8a7f', '#9fd39a'];
 const XE_GLYPH = { aircraft: 'A', surface: 'S', subsurface: 'U', ground: 'G', facility: 'F', satellite: 'O' };
 
@@ -32,9 +42,9 @@ function xeStyle(geo, theme) {
   const local = (rel) => 'pmtiles://' + window.STORM_TAURI.core.convertFileSrc(rel, 'storm');
   const style = { version: 8, projection: { type: 'mercator' }, glyphs: BASE + 'fonts/{fontstack}/{range}.pbf', sources: {}, layers: [] };
   const fallback = [
-    { id: 'sea', type: 'background', paint: { 'background-color': '#12304a' } },
-    { id: 'land', type: 'fill', source: 'land', paint: { 'fill-color': '#2c3530' } },
-    { id: 'coast', type: 'line', source: 'land', paint: { 'line-color': '#8fa3b5', 'line-width': 0.7 } }];
+    { id: 'sea', type: 'background', paint: { 'background-color': EDMAP.look.sea } },
+    { id: 'land', type: 'fill', source: 'land', paint: { 'fill-color': EDMAP.look.land } },
+    { id: 'coast', type: 'line', source: 'land', paint: { 'line-color': EDMAP.look.coast, 'line-width': 0.7 } }];
   style.sources.land = { type: 'geojson', data: 'land.json' };
   if (!geo || !geo.vector || !window.STORM_TAURI) { style.layers = fallback; return style; }
   style.sources.protomaps = { type: 'vector', url: local(geo.vector), attribution: '© OpenStreetMap contributors · Protomaps' };
@@ -140,7 +150,8 @@ function xeFeatures(d, sel, extra) {
 function xeLayers(map) {
   if (map.getSource('xe')) return;
   map.addSource('xe', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
-  const side = ['match', ['get', 's'], 1, XE_SIDE_COL[1], 2, XE_SIDE_COL[2], XE_SIDE_COL[0]];
+  const col = EDMAP.look.side;
+  const side = ['match', ['get', 's'], 1, col[1], 2, col[2], col[0]];
   const is = (k) => ['==', ['get', 'k'], k];
   map.addLayer({ id: 'xe-zone', type: 'fill', source: 'xe', filter: is('zone'), paint: { 'fill-color': side, 'fill-opacity': ['case', ['==', ['get', 'sel'], 1], 0.22, 0.08] } });
   map.addLayer({ id: 'xe-zone-line', type: 'line', source: 'xe', filter: is('zone'), paint: { 'line-color': side, 'line-width': ['case', ['==', ['get', 'sel'], 1], 1.5, 1], 'line-dasharray': [3, 2] } });
@@ -149,29 +160,29 @@ function xeLayers(map) {
   map.addLayer({ id: 'xe-front', type: 'line', source: 'xe', filter: is('front'), paint: { 'line-color': ['match', ['get', 'fk'], 'cold', '#4c9aff', 'warm', '#ff6b5e', 'occluded', '#c39bff', '#f2b84b'], 'line-width': ['case', ['==', ['get', 'sel'], 1], 5, 3.5] } });
   map.addLayer({ id: 'xe-theatre', type: 'circle', source: 'xe', filter: is('theatre'), paint: { 'circle-radius': ['case', ['==', ['get', 'sel'], 1], 11, 8], 'circle-color': 'rgba(76,154,255,0.25)', 'circle-stroke-color': '#4c9aff', 'circle-stroke-width': 2 } });
   map.addLayer({ id: 'xe-evzone', type: 'line', source: 'xe', filter: is('evzone'), paint: { 'line-color': '#c39bff', 'line-width': ['case', ['==', ['get', 'sel'], 1], 1.5, 1], 'line-dasharray': [2, 2] } });
-  map.addLayer({ id: 'xe-route', type: 'line', source: 'xe', filter: is('route'), paint: { 'line-color': '#d9c27a', 'line-width': ['case', ['==', ['get', 'sel'], 1], 1.5, 1] } });
+  map.addLayer({ id: 'xe-route', type: 'line', source: 'xe', filter: is('route'), paint: { 'line-color': EDMAP.look.gold, 'line-width': ['case', ['==', ['get', 'sel'], 1], 1.5, 1] } });
   // A wide invisible line under each route, to click or drop on it.
   map.addLayer({ id: 'xe-route-hit', type: 'line', source: 'xe', filter: is('route'), paint: { 'line-color': '#000000', 'line-opacity': 0, 'line-width': 12 } });
-  map.addLayer({ id: 'xe-draft', type: 'line', source: 'xe', filter: is('draft'), paint: { 'line-color': '#d9c27a', 'line-width': 1, 'line-dasharray': [3, 2] } });
-  map.addLayer({ id: 'xe-draftpt', type: 'circle', source: 'xe', filter: is('draftpt'), paint: { 'circle-radius': 3, 'circle-color': '#d9c27a', 'circle-stroke-color': '#0d1117', 'circle-stroke-width': 1 } });
+  map.addLayer({ id: 'xe-draft', type: 'line', source: 'xe', filter: is('draft'), paint: { 'line-color': EDMAP.look.gold, 'line-width': 1, 'line-dasharray': [3, 2] } });
+  map.addLayer({ id: 'xe-draftpt', type: 'circle', source: 'xe', filter: is('draftpt'), paint: { 'circle-radius': 3, 'circle-color': EDMAP.look.gold, 'circle-stroke-color': EDMAP.look.halo, 'circle-stroke-width': 1 } });
   map.addLayer({ id: 'xe-range', type: 'line', source: 'xe', filter: ['==', ['get', 'k'], 'range'], paint: { 'line-color': side, 'line-width': 1, 'line-opacity': 0.7, 'line-dasharray': ['case', ['==', ['get', 'r'], 'weapon'], ['literal', [4, 3]], ['literal', [1, 0]]] } });
   map.addLayer({ id: 'xe-trial', type: 'line', source: 'xe', filter: is('trial'), paint: { 'line-color': side, 'line-width': 1.5, 'line-opacity': 0.8 } });
-  map.addLayer({ id: 'xe-base', type: 'circle', source: 'xe', filter: is('base'), paint: { 'circle-radius': ['case', ['==', ['get', 'sel'], 1], 8, 6], 'circle-color': '#0d1117', 'circle-stroke-color': '#d9c27a', 'circle-stroke-width': ['case', ['==', ['get', 'sel'], 1], 3.5, 2] } });
+  map.addLayer({ id: 'xe-base', type: 'circle', source: 'xe', filter: is('base'), paint: { 'circle-radius': ['case', ['==', ['get', 'sel'], 1], 8, 6], 'circle-color': EDMAP.look.halo, 'circle-stroke-color': EDMAP.look.gold, 'circle-stroke-width': ['case', ['==', ['get', 'sel'], 1], 3.5, 2] } });
   map.addLayer({ id: 'xe-units', type: 'circle', source: 'xe', filter: is('unit'),
-    paint: { 'circle-radius': ['case', ['==', ['get', 'sel'], 1], 10, 8], 'circle-color': '#0d1117', 'circle-stroke-color': side, 'circle-stroke-width': ['case', ['==', ['get', 'sel'], 1], 3.5, 2] } });
+    paint: { 'circle-radius': ['case', ['==', ['get', 'sel'], 1], 10, 8], 'circle-color': EDMAP.look.halo, 'circle-stroke-color': side, 'circle-stroke-width': ['case', ['==', ['get', 'sel'], 1], 3.5, 2] } });
   const font = ['Noto Sans Medium'];
   map.addLayer({ id: 'xe-glyph', type: 'symbol', source: 'xe', filter: is('unit'), layout: { 'text-field': ['get', 'g'], 'text-font': font, 'text-size': 10, 'text-allow-overlap': true, 'text-ignore-placement': true }, paint: { 'text-color': side } });
   map.addLayer({ id: 'xe-handle', type: 'circle', source: 'xe', filter: is('handle'),
     paint: { 'circle-radius': ['case', ['==', ['get', 'mid'], 1], 3.5, ['match', ['get', 'h'], 'c', 7, 'rot', 6, 5]],
-      'circle-color': ['case', ['==', ['get', 'mid'], 1], '#0d1117', ['match', ['get', 'h'], 'rot', '#f2b84b', '#ffffff']],
-      'circle-stroke-color': ['case', ['==', ['get', 'o'], 'route'], '#d9c27a', side], 'circle-stroke-width': ['case', ['==', ['get', 'mid'], 1], 1.5, 2] } });
+      'circle-color': ['case', ['==', ['get', 'mid'], 1], EDMAP.look.halo, ['match', ['get', 'h'], 'rot', '#f2b84b', '#ffffff']],
+      'circle-stroke-color': ['case', ['==', ['get', 'o'], 'route'], EDMAP.look.gold, side], 'circle-stroke-width': ['case', ['==', ['get', 'mid'], 1], 1.5, 2] } });
   map.addLayer({ id: 'xe-labels', type: 'symbol', source: 'xe', filter: ['any', is('unit'), is('base'), is('zone_lbl'), is('theatre')],
     layout: { 'text-field': ['get', 't'], 'text-font': font, 'text-size': 11, 'text-offset': [0, 1.3], 'text-anchor': 'top', 'text-optional': true },
-    paint: { 'text-color': ['case', is('base'), '#d9c27a', side], 'text-halo-color': '#0d1117', 'text-halo-width': 1.2 } });
+    paint: { 'text-color': ['case', is('base'), EDMAP.look.gold, side], 'text-halo-color': EDMAP.look.halo, 'text-halo-width': 1.2 } });
   // Route names along their line (P, 14/12/2026: the yellow lines were unexplained).
   map.addLayer({ id: 'xe-route-lbl', type: 'symbol', source: 'xe', filter: is('route_lbl'),
     layout: { 'text-field': ['get', 't'], 'text-font': font, 'text-size': 11, 'symbol-placement': 'line-center', 'text-offset': [0, -0.8], 'text-keep-upright': true },
-    paint: { 'text-color': '#d9c27a', 'text-halo-color': '#0d1117', 'text-halo-width': 1.2 } });
+    paint: { 'text-color': EDMAP.look.gold, 'text-halo-color': EDMAP.look.halo, 'text-halo-width': 1.2 } });
 }
 
 /** Draws the scenario (`d`), the selection and extra features (range circles, trial tracks). */
@@ -204,6 +215,18 @@ function xeSearchItems() {
   ];
 }
 
+/** Light (`'jour'`) or dark (`'nuit'`) map, with the interface (P, 15/12/2026): the basemap is
+ *  restyled and the scenario redrawn on it. */
+async function edMapTheme(k) {
+  EDMAP.look = xeLook(k);
+  const map = EDMAP.map;
+  if (!map) return;
+  const theme = STORM_THEMES.THEMES[EDMAP.look.map];
+  EDMAP.sprite = await xeSprite(theme.base || 'dark');
+  map.once('style.load', () => { xeLayers(map); if (EDMAP.last) edMapRender(EDMAP.last.d, EDMAP.last.sel, EDMAP.last.extra); if (EDMAP.night) edMapNight(EDMAP.night.sub, EDMAP.night.on); });
+  map.setStyle(xeStyle(EDMAP.geo, theme), { diff: false });
+}
+
 /** Starts the map in `el`. `cb`: select(kind, i), move(i, lat, lon, kind), drop(event, lngLat),
  *  place(lngLat) (a click while a catalogue item is armed), view(), context(kind, i, lngLat, x, y)
  *  (right click: 'unit', 'formation', 'base', 'mission' or null for an empty point). */
@@ -213,9 +236,10 @@ async function edMapStart(el, cb) {
   let geo = null;
   if (tauri) { try { geo = await tauri.core.invoke('geo_info'); } catch (e) { diagLog('error', `geo_info: ${e}`); } }
   if (tauri) maplibregl.addProtocol('pmtiles', new pmtiles.Protocol().tile);
-  const { THEMES, DEFAULT_THEME } = STORM_THEMES;
-  const theme = THEMES[DEFAULT_THEME];
-  const sprite = await xeSprite(theme.base || 'dark');
+  const { THEMES } = STORM_THEMES;
+  const theme = THEMES[EDMAP.look.map];
+  EDMAP.geo = geo;
+  EDMAP.sprite = await xeSprite(theme.base || 'dark');
   const map = EDMAP.map = new maplibregl.Map({ container: el, style: xeStyle(geo, theme), center: [19.5, 55.5], zoom: 5.5, minZoom: 3,
     maxZoom: 16, maxBounds: [[-30, 25], [60, 75]], attributionControl: false, dragRotate: false, boxZoom: false });
   map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
@@ -223,7 +247,7 @@ async function edMapStart(el, cb) {
   // Search box (mapsearch.js, shared with STORM): places, the scenario's units, formations and bases, coordinates.
   MAPSEARCH.mount(map, { items: xeSearchItems, lang: () => 'en', pick: (h) => { if (h.key && h.key.kind) EDMAP.cb.select(h.key.kind, h.key.i); } });
   map.on('styleimagemissing', (e) => {
-    const icon = sprite && sprite.index[e.id];
+    const sprite = EDMAP.sprite, icon = sprite && sprite.index[e.id];
     if (!icon || map.hasImage(e.id)) return;
     map.addImage(e.id, sprite.ctx.getImageData(icon.x, icon.y, icon.width, icon.height), { pixelRatio: sprite.ratio });
   });

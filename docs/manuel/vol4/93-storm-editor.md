@@ -22,7 +22,7 @@ Au démarrage, l'éditeur charge la base de matériels (le titre de la fenêtre 
 
 | Zone | Contenu |
 |---|---|
-| Barre du haut | nom du fichier, suivi de « unsaved » tant qu'il reste des changements ; les quatre étapes ; *New*, *Open…*, *Save*, *Save as…* ; *Undo* et *Redo* (annuler, rétablir) ; la pastille des contrôles ; *Help* ; *Play in STORM* |
+| Barre du haut | nom du fichier, suivi de « unsaved » tant qu'il reste des changements ; les quatre étapes ; *New*, *Open…*, *Save*, *Save as…* ; *Undo* et *Redo* (annuler, rétablir) ; la pastille des contrôles ; le bouton ☀ / ☾, qui passe l'interface et la carte en clair ou en sombre (le choix est gardé d'une session à l'autre) ; *Help* ; *Play in STORM* |
 | Bandeau du cadre | théâtre, heure de départ (UTC), case *Night* (nuit), résumé de la météo et bouton *Season preset* (météo de saison), les camps |
 | Panneau de gauche | ce que demande l'étape en cours |
 | Carte | le scénario tel qu'il est, avec la recherche (13.8) et la légende |
@@ -172,7 +172,7 @@ Nom (le renommage suit dans les escortes, les enchaînements et les événements
 
 Le cadre **What it takes** calcule, avec les règles du moteur et de l'IA, ce que demande la mission : nombre d'avions nécessaires pour tenir le nombre voulu en station (la moitié en station avec relève), nombre d'avions affectés et ce qui manque, carburant d'une sortie comparé aux réservoirs, et, si le carburant manque, le nombre de ravitailleurs en station et au total. Le cadre liste enfin les unités affectées, les escortes et les missions de ravitaillement proches (dans les 400 km).
 
-Le nombre d'appareils en station s'écrit dans le scénario (clé `on_station`, 6.8) ; STORM l'affiche dans sa fenêtre Missions.
+Le nombre d'appareils en station s'écrit dans le scénario (clé `on_station`, 6.8) ; STORM l'affiche dans sa fenêtre Missions. Si les avions affectés ne peuvent pas tenir ce nombre en station (la moitié d'entre eux avec la relève, tous sans), le cadre le dit en rouge et les contrôles le signalent par un point à revoir, avec le nombre d'avions qu'il faut.
 
 ### 13.5.5 Les routes
 

@@ -20,7 +20,7 @@ On start, the editor loads the equipment base (the window says so until it is re
 
 | Area | Contents |
 |---|---|
-| Top bar | file name, followed by « unsaved » while there are changes; the four steps; *New*, *Open…*, *Save*, *Save as…*; *Undo* and *Redo*; the checks pill; *Help*; *Play in STORM* |
+| Top bar | file name, followed by « unsaved » while there are changes; the four steps; *New*, *Open…*, *Save*, *Save as…*; *Undo* and *Redo*; the checks pill; the ☀ / ☾ button, which turns the interface and the map light or dark (the choice is kept from one session to the next); *Help*; *Play in STORM* |
 | Frame bar | theatre, start time (UTC), *Night* box, weather summary and *Season preset* button, the sides |
 | Left panel | what the current step needs |
 | Map | the scenario as it stands, with the search (13.8) and the legend |
@@ -170,7 +170,7 @@ Name (renaming follows in escorts, chains and events), side, kind (*CAP*, *Sweep
 
 The **What it takes** frame works out, with the engine's and the AI's rules, what the mission needs: aircraft needed to hold the wanted number on station (half of them on station with relief), aircraft assigned and what is missing, fuel of a sortie against the tanks, and, if fuel is short, the number of tankers on station and in all. The frame finally lists the assigned units, the escorts and the nearby refuelling missions (within 400 km).
 
-The number of aircraft on station is written in the scenario (key `on_station`, 6.8); STORM shows it in its Missions window.
+The number of aircraft on station is written in the scenario (key `on_station`, 6.8); STORM shows it in its Missions window. If the aircraft assigned cannot keep that number on station (half of them with relief, all of them without), the frame says so in red and the checks flag a point to review, with the number of aircraft it takes.
 
 ### 13.5.5 Routes
 

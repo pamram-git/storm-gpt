@@ -561,3 +561,25 @@ test('P18.7 help: both guides render, their contents list every section, the win
   c.XE_HELP.text.en = readFileSync(`${here}src/help-en.md`, 'utf8');
   assert.ok(expand(c.htmPreact.html`<${c.HelpWindow} close=${() => {}} />`) > 5);
 });
+
+test('registry 37.2: more aircraft wanted on station than the assigned keep there is flagged', () => {
+  const c = page();
+  const d = scenario();
+  const base = c.edLint(d).length;
+  d.mission[0].on_station = 1;
+  assert.equal(c.edLint(d).length, base, 'one aircraft keeps one on station without relief');
+  d.mission[0].continuous = true;
+  d.mission[0].units = ['Su-27 1', 'Su-27 2'];
+  assert.equal(c.edLint(d).length, base, 'two with relief keep one');
+  d.mission[0].on_station = 2;
+  const extra = c.edLint(d).filter((x) => !c.edLint(scenario()).some((y) => y.msg === x.msg));
+  assert.equal(extra.length, 1);
+  assert.equal(extra[0].sev, 'warn');
+  assert.equal(extra[0].key, 'mission:0');
+  assert.equal(c.edckAircraftFor(2, true), 4);
+  assert.equal(c.edckAircraftFor(3, false), 3);
+  // The light interface (P, 15/12/2026): darker side colours on the light map.
+  assert.equal(c.xeLook('jour').map, 'graphite-jour');
+  assert.equal(c.xeLook('nuit').map, 'graphite-nuit');
+  assert.notEqual(c.xeLook('jour').side[0], c.xeLook('nuit').side[0]);
+});
