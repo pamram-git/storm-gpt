@@ -185,6 +185,42 @@ function FormationInspector({ d, i, change, remove }) {
 
 // ---- Inspector: an air base ([[base]]; P, 14/12/2026) -------------------------------------------
 
+/** Resupply of a base by air (P, 15/12/2026): departure and arrival bases, what each rotation
+ *  carries (out of the departure base's stock), rotations, start, and the transport aircraft. */
+function ResupplyInspector({ d, i, change, select }) {
+  const m = d.mission[i];
+  if (!m) return null;
+  const bases = (d.base || []).map((b) => b.name);
+  const src = (d.base || []).find((b) => b.name === m.from);
+  const short = (k) => String(k).replace('dbs:munition:', '');
+  const loadOf = (k) => ((m.load || []).find((x) => x.weapon === k) || {}).count || 0;
+  const setLoad = (k, v) => change((x) => { const l = (x.mission[i].load ||= []).filter((y) => y.weapon !== k); if (v > 0) l.push({ weapon: k, count: v }); x.mission[i].load = l; });
+  const total = (m.load || []).reduce((s0, x) => s0 + (x.count || 0), 0);
+  const busy = new Set((d.mission || []).flatMap((x) => x.units || []));
+  const free = (d.unit || []).map((u, k) => [u, k]).filter(([u]) => xeSideNo(u.side) === xeSideNo(m.side) && xeDomain(u) === 'aircraft' && !edLabelsOf(u).some((l) => busy.has(l)));
+  return html`<div class="xe-insp">
+    <div class="lbl">Resupply by air</div>
+    <input class="xe-title" value=${m.name} onChange=${(e) => { const v = e.target.value.trim(); if (v) change((x) => xeRenameMission(x, i, v)); }} />
+    <${Chips} value=${xeSideNo(m.side) === 1 ? 'red' : 'blue'} options=${[['blue', 'Blue'], ['red', 'Red']]} onPick=${(v) => change((x) => { x.mission[i].side = v; })} />
+    <div class="xe-grid">
+      <${Field} label="From"><select value=${m.from || ''} onChange=${(e) => change((x) => { x.mission[i].from = e.target.value; x.mission[i].load = []; })}><option value="">—</option>${bases.map((n) => html`<option value=${n}>${n}</option>`)}</select><//>
+      <${Field} label="To"><select value=${m.to || ''} onChange=${(e) => change((x) => { x.mission[i].to = e.target.value; })}><option value="">—</option>${bases.filter((n) => n !== m.from).map((n) => html`<option value=${n}>${n}</option>`)}</select><//>
+      <${Field} label="Starts (min)"><input type="number" min="0" step="5" value=${m.delay_min || 0} onChange=${(e) => change((x) => { const v = num(e.target.value); if (v > 0) x.mission[i].delay_min = v; else delete x.mission[i].delay_min; })} /><//>
+    </div>
+    <label class="ck"><input type="checkbox" checked=${!!m.repeat} onChange=${(e) => change((x) => { x.mission[i].repeat = e.target.checked; })} />Rotations until the end (else one trip)</label>
+    <div class="lbl">Load per rotation · ${total} rounds</div>
+    ${src && (src.stock || []).length ? src.stock.map((st) => html`<div class="xe-stock"><span title=${st.weapon}>${short(st.weapon)} <small class="xe-hint">≤ ${st.count}</small></span>
+        <input type="number" min="0" max=${st.count} step="1" value=${loadOf(st.weapon)} onChange=${(e) => setLoad(st.weapon, Math.max(0, Math.min(st.count, Math.round(num(e.target.value) || 0))))} /></div>`)
+      : html`<p class="xe-hint">${m.from ? `The base ${m.from} has no munition stock: give it one (select it on the map), the cargo comes out of it.` : 'Choose the departure base.'}</p>`}
+    <div class="lbl">Transport aircraft</div>
+    ${(m.units || []).map((u) => html`<div class="kv"><span>${u}</span><button class="mini" onClick=${() => change((x) => { x.mission[i].units = x.mission[i].units.filter((y) => y !== u); })}>✕</button></div>`)}
+    ${free.length ? html`<select value="" onChange=${(e) => { const k = Number(e.target.value); if (e.target.value !== '') change((x) => { xeGiveResupply(x, k, i); }); }}>
+        <option value="">Add an aircraft…</option>${free.map(([u, k]) => html`<option value=${k}>${u.name}</option>`)}</select>` : null}
+    <p class="xe-hint">Drop a transport (A400M, C-130…) on the dashed line, from the catalogue or the map: it is based at the departure base, loads there what is listed above (within its payload), flies to the other base and unloads into its stock.</p>
+    <button class="btn danger" onClick=${() => { change((x) => { x.mission.splice(i, 1); }); select(null, null); }}>Remove mission</button>
+  </div>`;
+}
+
 /** Name, elevation, fuel and munition stocks of an air base (as the in-game editor offers them);
  *  the aircraft based there. */
 function BaseInspector({ d, i, change, remove }) {
@@ -257,12 +293,15 @@ function MissionInspector({ d, i, change, side, setSide, select }) {
   const kinds = XE_KIND_CHIPS.filter(([k]) => shape !== 'track' || XE_STANDING.has(k));
   const n = need || {};
   const kg = (v) => `${Math.round((v || 0) / 100) / 10} t`;
+  // What the aircraft lack: the AI's need, else the plain shortfall of one sortie (below the AI's
+  // threshold the need is none, but « no refuelling needed » would contradict the figures).
+  const short = Math.max(n.lack_kg || 0, (n.burn_kg || 0) - (n.tanks_kg || 0));
   const needText = !need ? 'Working out…' : !n.found ? (n.message || 'Not loaded') : html`
     ${standing ? html`<div><b>${n.need_aircraft}</b> aircraft for <b>${n.wanted}</b> on station${n.continuous ? ' with relief (half of them on station, the engine\'s rule)' : ' (no relief: they all fly, then all go home)'}</div>` : null}
     <div>${n.aircraft} assigned${standing ? ` · ${n.on_station} on station at a time` : ''}${standing && n.aircraft < n.need_aircraft ? html` · <b class="bad">${n.need_aircraft - n.aircraft} more</b>` : ''}</div>
     ${standing && n.aircraft > 0 && n.on_station < n.wanted ? html`<div class="bad">Only ${n.on_station} of the ${n.wanted} wanted on station: assign ${n.need_aircraft - n.aircraft} more aircraft, or lower the number.</div>` : null}
-    ${n.burn_kg > 0 ? html`<div>Fuel per sortie ${kg(n.burn_kg)} of ${kg(n.tanks_kg)} in the tanks${n.lack_kg > 0 ? html` · <b class="bad">lacks ${kg(n.lack_kg)}</b>` : ' · no refuelling needed'}</div>` : html`<div class="xe-hint">${n.message}</div>`}
-    ${n.lack_kg > 0 ? html`<div>Tankers: ${n.tanker_capacity_kg > 0 ? html`<b>${n.tankers_station}</b> on station, <b>${n.tankers_total}</b> in all (${kg(n.tanker_capacity_kg)} each)` : html`<b class="bad">none in the scenario</b>, drop one on the zone`}${fr.tankers.length ? ` · ${fr.tankers.map((k) => d.mission[k].name).join(', ')}` : ''}${!n.refuel ? html` · <b class="bad">refuelling off</b>` : ''}</div>` : null}`;
+    ${n.burn_kg > 0 ? html`<div>Fuel per sortie ${kg(n.burn_kg)} of ${kg(n.tanks_kg)} in the tanks${short > 0 ? html` · <b class="bad">lacks ${kg(short)}</b>` : ' · no refuelling needed'}</div>` : html`<div class="xe-hint">${n.message}</div>`}
+    ${short > 0 ? html`<div>Tankers: ${n.tanker_capacity_kg > 0 ? html`<b>${n.tankers_station}</b> on station, <b>${n.tankers_total}</b> in all (${kg(n.tanker_capacity_kg)} each)` : html`<b class="bad">none in the scenario</b>, drop one on the zone`}${fr.tankers.length ? ` · ${fr.tankers.map((k) => d.mission[k].name).join(', ')}` : ''}${!n.refuel ? html` · <b class="bad">refuelling off</b>` : ''}</div>` : null}`;
   return html`<div class="xe-insp">
     <div class="lbl">Mission</div>
     <input class="xe-title" value=${m.name} onChange=${(e) => { const v = e.target.value.trim(); if (v) change((x) => xeRenameMission(x, i, v)); }} />
@@ -523,18 +562,19 @@ function UnitDragList({ d, only, empty }) {
 
 /** Lot P18.3: the mission tools (each lays its shape with its defaults at the centre of the map)
  *  and the missions of the scenario by side. */
-function MissionsPanel({ d, sel, select, lay, newSide, setNewSide, draw }) {
+function MissionsPanel({ d, sel, select, lay, newSide, setNewSide, draw, resupply }) {
   const sides = [['blue', 'Blue', 0], ['red', 'Red', 1]];
   return html`<div class="xe-pane">
     <div class="lbl">New mission</div>
     <${Chips} value=${newSide} options=${[['blue', 'Blue'], ['red', 'Red']]} onPick=${setNewSide} />
-    <div class="xe-chips xe-tools">${XE_MISSION_TOOLS.map((t0) => html`<button class="btn" title=${`${t0.kind}: ${t0.shape === 'track' ? `racetrack ${t0.leg} km` : t0.shape === 'box' ? `area ${t0.w} × ${t0.h} km` : `circle ${t0.r} km`}`} onClick=${() => lay(t0)}>+ ${t0.label}</button>`)}</div>
+    <div class="xe-chips xe-tools">${XE_MISSION_TOOLS.map((t0) => html`<button class="btn" title=${`${t0.kind}: ${t0.shape === 'track' ? `racetrack ${t0.leg} km` : t0.shape === 'box' ? `area ${t0.w} × ${t0.h} km` : `circle ${t0.r} km`}`} onClick=${() => lay(t0)}>+ ${t0.label}</button>`)}
+      <button class="btn" title="Resupply of an air base by air: from one base to another, munitions out of the departure base's stock" disabled=${(d.base || []).length < 2} onClick=${resupply}>+ Resupply</button></div>
     ${sides.map(([k, label, n]) => {
       const list = (d.mission || []).map((m, i) => [m, i]).filter(([m]) => xeSideNo(m.side) === n);
       if (!list.length) return null;
       return html`<div class=${`lbl side-${k}`}>${label} · ${list.length} missions</div>
         ${list.map(([m, i]) => html`<div class=${`xe-oob ${sel && sel.kind === 'mission' && sel.i === i ? 'on' : ''}`} onClick=${() => select('mission', i)}>
-          <b class=${`g side-${k}`}>M</b><span>${m.name}</span><small>${(XE_KIND_CHIPS.find(([x]) => x === m.kind) || [0, m.kind])[1]} · ${(m.units || []).length}</small></div>`)}`;
+          <b class=${`g side-${k}`}>M</b><span>${m.name}</span><small>${XE_RESUPPLY.has(m.kind) ? `Resupply ${m.from || '?'} → ${m.to || '?'}` : (XE_KIND_CHIPS.find(([x]) => x === m.kind) || [0, m.kind])[1]} · ${(m.units || []).length}</small></div>`)}`;
     })}
     ${(d.mission || []).length ? null : html`<p class="xe-hint">No mission yet: lay one with the buttons above, or right-click the map.</p>`}
     <div class="lbl">Routes · ${(d.route || []).length}</div>
@@ -894,6 +934,13 @@ function App() {
     setTimeout(() => select('mission', idx), 0);
     setMsg(`${tool.label} laid with its defaults: drop units on it, drag its handles to shape it.`);
   };
+  // Resupply of a base by air (P, 15/12/2026): between the first two bases, selected.
+  const resupply = () => {
+    let idx = -1;
+    change((x) => { (x.mission ||= []).push(xeNewResupply(x, newSide)); idx = x.mission.length - 1; });
+    setTimeout(() => select('mission', idx), 0);
+    setMsg('Resupply laid: choose its bases and load on the right, then drop a transport aircraft on the dashed line.');
+  };
   // Lot P18.3: a unit dropped on a mission zone: the roles it can take there, in a menu.
   const roleMenu = async (ui, mi, cx, cy) => {
     const x0 = ref.current.data || d;
@@ -997,8 +1044,10 @@ function App() {
       if (item) {
         // Lot P18.3: a platform dropped on a mission zone is placed (nearest base) and given a role there.
         const z0 = step === 'missions' ? EDMAP.map.queryRenderedFeatures(EDMAP.map.project(ll), { layers: ['xe-zone'] }) : [];
+        const sp0 = step === 'missions' ? EDMAP.map.queryRenderedFeatures(EDMAP.map.project(ll), { layers: ['xe-supply-hit'] }) : [];
         const at = (d.unit || []).length;
         addUnit(item, ll.lat, ll.lng, 0);
+        if (sp0.length) { const mi = sp0[0].properties.i; setTimeout(() => { change((x) => { xeGiveResupply(x, at, mi); }); select('mission', mi); }, 50); return; }
         if (z0.length) setTimeout(() => roleMenu(at, z0[0].properties.i, e.clientX, e.clientY), 50);
         return;
       }
@@ -1008,7 +1057,9 @@ function App() {
         // A unit dropped on a mission zone joins the mission; elsewhere it moves there.
         const z = EDMAP.map.queryRenderedFeatures(EDMAP.map.project(ll), { layers: ['xe-zone'] });
         const rt = EDMAP.map.queryRenderedFeatures(EDMAP.map.project(ll), { layers: ['xe-route-hit'] });
-        if (rt.length) xeMenuOpen(e.clientX, e.clientY, xeRouteDropItems(d, i, rt[0].properties.i, { change }, () => change((x) => edMoveTo(x, [i], ll.lat, ll.lng))));
+        const sp = EDMAP.map.queryRenderedFeatures(EDMAP.map.project(ll), { layers: ['xe-supply-hit'] });
+        if (sp.length) { const mi = sp[0].properties.i; change((x) => { xeGiveResupply(x, i, mi); }); setTimeout(() => select('mission', mi), 0); }
+        else if (rt.length) xeMenuOpen(e.clientX, e.clientY, xeRouteDropItems(d, i, rt[0].properties.i, { change }, () => change((x) => edMoveTo(x, [i], ll.lat, ll.lng))));
         else if (z.length && step === 'missions') roleMenu(i, z[0].properties.i, e.clientX, e.clientY);
         else change((x) => edMoveTo(x, [i], ll.lat, ll.lng));
       }
@@ -1078,7 +1129,7 @@ function App() {
   const pill = { ok: ['ok', 'Checks pass'], warn: ['warn', `${issues.length + ((live && live.warnings) || []).length} to review`], err: ['err', live && !live.ok ? 'Engine refuses' : `${issues.filter((x) => x.sev === 'err').length} errors`] }[state];
   const leftBody = step === 'frame' ? html`<${FramePanel} d=${d} change=${change} side=${side} setSide=${(s) => { setSide(s); setDirty(true); }} wizard=${() => setWizard(true)}
       own=${own} sun=${sun} sel=${sel} select=${select} centre=${(lat, lon, zoom) => { if (EDMAP.map) EDMAP.map.flyTo({ center: [lon, lat], zoom }); }} />`
-    : step === 'missions' ? html`<${MissionsPanel} d=${d} sel=${sel} select=${select} lay=${lay} newSide=${newSide} setNewSide=${setNewSide} draw=${() => drawRoute(null)} />`
+    : step === 'missions' ? html`<${MissionsPanel} d=${d} sel=${sel} select=${select} lay=${lay} newSide=${newSide} setNewSide=${setNewSide} draw=${() => drawRoute(null)} resupply=${resupply} />`
     : step === 'events' ? html`<${EventsPanel} d=${d} change=${change} sel=${sel} select=${select} at=${() => (EDMAP.map ? EDMAP.map.getCenter() : { lat: 55.5, lng: 19.5 })} />`
     : html`<div class="xe-tabs"><button class=${left === 'cat' ? 'on' : ''} onClick=${() => setLeft('cat')}>Catalogue</button><button class=${left === 'oob' ? 'on' : ''} onClick=${() => setLeft('oob')}>Order of battle</button></div>
       ${left === 'cat' ? html`<${BaseCatalogue} placing=${placing} onPlace=${(it) => setPlacing(placing && placing.base ? null : it)} />
@@ -1088,6 +1139,7 @@ function App() {
   const insp = sel && sel.kind === 'unit' && sel.many && sel.many.length > 1 ? html`<${ManyInspector} d=${d} idx=${sel.many} change=${change} tpl=${loadoutTpl} select=${select} remove=${() => { change((x) => edDelete(x, sel.many)); setSel(null); }} />`
     : sel && sel.kind === 'unit' && d.unit && d.unit[sel.i] ? html`<${UnitInspector} key=${`u${sel.i}`} d=${d} i=${sel.i} change=${change} tpl=${loadoutTpl} remove=${() => { change((x) => edDelete(x, [sel.i])); setSel(null); }} />`
     : sel && sel.kind === 'formation' && d.formation && d.formation[sel.i] ? html`<${FormationInspector} key=${`f${sel.i}`} d=${d} i=${sel.i} change=${change} remove=${() => { change((x) => edDeleteOthers(x, [`f:${sel.i}`])); setSel(null); }} />`
+    : sel && sel.kind === 'mission' && d.mission && d.mission[sel.i] && XE_RESUPPLY.has(d.mission[sel.i].kind) ? html`<${ResupplyInspector} key=${`r${sel.i}`} d=${d} i=${sel.i} change=${change} select=${select} />`
     : sel && sel.kind === 'mission' && d.mission && d.mission[sel.i] ? html`<${MissionInspector} key=${`m${sel.i}`} d=${d} i=${sel.i} change=${change} side=${side} setSide=${(s0) => { setSide(s0); setDirty(true); }} select=${select} />`
     : sel && sel.kind === 'route' && d.route && d.route[sel.i] ? html`<${RouteInspector} key=${`r${sel.i}`} d=${d} i=${sel.i} change=${change} select=${select} remove=${() => { change((x) => xeDeleteRoute(x, sel.i)); setSel(null); }} />`
     : sel && sel.kind === 'base' && d.base && d.base[sel.i] ? html`<${BaseInspector} key=${`b${sel.i}`} d=${d} i=${sel.i} change=${change} remove=${() => { change((x) => xeDeleteBase(x, sel.i)); setSel(null); }} />`

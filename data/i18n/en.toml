@@ -1595,6 +1595,7 @@
 "ck.mission_ghost" = "Mission {0}: unit “{1}” no longer exists."
 "ck.no_zone" = "{0}: zone not drawn."
 "ck.resupply_bases" = "Mission {0}: bases of departure and arrival to choose."
+"ck.resupply_empty" = "Mission {0}: nothing to carry; choose the load in the stock of {1}."
 "ck.escort_lead" = "Mission {0}: escorted mission to choose."
 "ck.protect_empty" = "Objective {0}: no unit to protect."
 "ck.no_objective" = "No objective: the simulation will have no objective score; the verdict will go by the losses."

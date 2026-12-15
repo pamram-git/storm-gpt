@@ -60,7 +60,7 @@ The **checks pill** turns green (« Checks pass »), orange (points to review) o
 
 ## Step 3 · Missions
 
-**Mission tools.** Choose the side, then **+ CAP**, **+ Strike**, **+ Recon**, **+ Naval patrol**, **+ Tanker track** or **+ AEW**: the mission is laid at the centre of the map with its usual shape (racetrack, box or circle). Its **handles**:
+**Mission tools.** Choose the side, then **+ CAP**, **+ Strike**, **+ Recon**, **+ Naval patrol**, **+ Tanker track**, **+ AEW** or **+ Resupply**: the mission is laid at the centre of the map with its usual shape (racetrack, box or circle). Its **handles**:
 
 | Handle | Effect |
 |---|---|
@@ -71,6 +71,8 @@ The **checks pill** turns green (« Checks pass »), orange (points to review) o
 | edge of a circle | changes its radius |
 
 **Units on a mission.** Drop an aircraft, a ship, a tanker or escorts on the zone (from the list « Units without a mission » or from the map): a menu asks the role (assign, escort, tanker). The mission panel shows **What it takes**: aircraft needed for the number on station (with relief; in red, and flagged by the checks, when the aircraft assigned cannot keep it), fuel per sortie, tankers. It also sets the kind, altitude, start, time on target, relief and refuelling.
+
+**Resupplying a base.** **+ Resupply** joins a base that has a munition stock to the nearest base with a dashed line. Choose the bases and the load per rotation on the right (taken from the departure base's stock), then drop a transport aircraft (A400M, C-130…) on the line: it loads at the departure and delivers to the other base, in rotations until the end.
 
 **Routes.** **+ Draw route** (or right-click the map › Draw route from here):
 

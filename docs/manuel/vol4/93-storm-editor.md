@@ -141,6 +141,7 @@ Choisissez le camp (*Blue* ou *Red*), puis un outil. La mission est posée au ce
 | *+ Naval patrol* | `patrouille-navale` | rectangle de 80 × 60 km | |
 | *+ Tanker track* | `ravitailleur` | hippodrome de 80 km | 8 000 m |
 | *+ AEW* | `guet-aerien` | hippodrome de 60 km | 9 000 m |
+| *+ Resupply* | `ravitaillement` | ligne de base à base | rotations jusqu'à la fin (13.5.5) |
 
 Un clic droit sur la carte, *New mission here*, pose aussi une mission d'un des onze types de l'éditeur intégré, avec un cercle de 20 km. Le chapitre 6 décrit chaque type.
 
@@ -174,7 +175,11 @@ Le cadre **What it takes** calcule, avec les règles du moteur et de l'IA, ce qu
 
 Le nombre d'appareils en station s'écrit dans le scénario (clé `on_station`, 6.8) ; STORM l'affiche dans sa fenêtre Missions. Si les avions affectés ne peuvent pas tenir ce nombre en station (la moitié d'entre eux avec la relève, tous sans), le cadre le dit en rouge et les contrôles le signalent par un point à revoir, avec le nombre d'avions qu'il faut.
 
-### 13.5.5 Les routes
+### 13.5.5 Le ravitaillement d'une base par avion
+
+**+ Resupply** (deux bases au moins) pose une mission de ravitaillement (6.5) : une ligne en tirets relie la base de départ, choisie parmi celles qui ont un stock de munitions, à la base la plus proche. Sa fiche règle les bases (*From*, *To*), le départ, les rotations jusqu'à la fin (sinon un seul voyage) et le **chargement par rotation**, choisi dans le stock de la base de départ et limité à ce stock. Déposez un avion de transport (A400M, C-130…) sur la ligne en tirets, depuis le catalogue ou la carte, ou choisissez-le dans *Add an aircraft…* : il est basé à la base de départ, y charge, vole jusqu'à l'autre base et décharge dans son stock, où réarment les avions qui y sont basés. Les contrôles signalent une mission sans rien à transporter.
+
+### 13.5.6 Les routes
 
 ![Une route à plusieurs segments choisie : ses points, les anneaux d'insertion au milieu des segments, et sa fiche avec les unités qui la suivent](img/xe-route.webp)
 
@@ -226,7 +231,8 @@ La frise, en bas de la fenêtre, montre tout ce qui a une heure : unités et for
 | une formation | modifier, renommer, camp, règles d'engagement, émissions, délai d'entrée, dupliquer, centrer, supprimer |
 | une base aérienne | modifier (nom, stocks), renommer, avions basés, centrer, supprimer |
 | une zone de mission | modifier, renommer, type, camp, unités affectées, centrer, supprimer |
-| une route, un point de route | 13.5.5 |
+| une route, un point de route | 13.5.6 |
+| ravitailler une base par avion | 13.5.5 |
 | un point vide | ajouter une plateforme ou une base aérienne ici, nouvelle mission ici, tracer une route d'ici, coller l'unité copiée, centrer la carte |
 
 Chaque action se fait en une étape d'annulation.

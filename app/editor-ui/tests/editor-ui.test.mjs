@@ -583,3 +583,31 @@ test('registry 37.2: more aircraft wanted on station than the assigned keep ther
   assert.equal(c.xeLook('nuit').map, 'graphite-nuit');
   assert.notEqual(c.xeLook('jour').side[0], c.xeLook('nuit').side[0]);
 });
+
+test('resupply of a base by air: laid between two bases, a transport based at the departure, checked', () => {
+  const c = page();
+  const d = scenario();
+  const m = c.xeNewResupply(d, 'red');
+  assert.equal(m.kind, 'ravitaillement');
+  assert.equal(JSON.stringify([m.from, m.to, m.repeat]), JSON.stringify(['Gotland', 'Kaliningrad', true]));
+  d.mission.push(m);
+  const mi = d.mission.length - 1;
+  assert.ok(c.edLint(d).some((x) => x.key === `mission:${mi}` && x.sev === 'warn'), 'nothing to carry yet');
+  d.base[0].stock = [{ weapon: 'dbs:munition:r-77', count: 40 }];
+  m.load = [{ weapon: 'dbs:munition:r-77', count: 12 }];
+  c.xeGiveResupply(d, 1, mi);
+  assert.equal(JSON.stringify(m.units), JSON.stringify(['Su-27 1', 'Su-27 2']));
+  assert.equal(d.unit[1].base, 'Gotland');
+  assert.ok(!c.edLint(d).some((x) => x.key === `mission:${mi}`));
+  const f = c.xeFeatures(d, { kind: 'mission', i: mi }, []).features.filter((x) => x.properties.k === 'supply');
+  assert.equal(f.length, 1);
+  assert.equal(f[0].properties.sel, 1);
+  // The window renders it.
+  assert.ok(expand(c.htmPreact.html`<${c.ResupplyInspector} d=${d} i=${mi} change=${() => {}} select=${() => {}} />`) > 10);
+  // From a base with a stock: it leaves from there, with a first load the engine accepts.
+  d.base[1].stock = [{ weapon: 'dbs:munition:r-27r', count: 8 }];
+  d.base[0].stock = [];
+  const m2 = c.xeNewResupply(d, 'red');
+  assert.equal(m2.from, d.base[1].name);
+  assert.equal(JSON.stringify(m2.load), JSON.stringify([{ weapon: 'dbs:munition:r-27r', count: 8 }]));
+});

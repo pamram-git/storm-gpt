@@ -110,6 +110,14 @@ function xeFeatures(d, sel, extra) {
     f.push({ type: 'Feature', properties: { k: 'front', fk: fr.kind, i, sel: on, s: 2, t: fr.name }, geometry: { type: 'LineString', coordinates: fr.line.map(([la, lo]) => [lo, la]) } });
     if (on) for (const h of xeFrontHandles(fr)) pt(h.lon, h.lat, { k: 'handle', o: 'front', h: h.h, i, s: 2 });
   });
+  // Resupply of a base by air (P, 15/12/2026): a line from the departure base to the one supplied.
+  (d.mission || []).forEach((m, i) => {
+    if (!XE_RESUPPLY.has(m.kind)) return;
+    const a = (d.base || []).find((b) => b.name === m.from), b = (d.base || []).find((x) => x.name === m.to);
+    if (!a || !b) return;
+    const on = sel && sel.kind === 'mission' && sel.i === i ? 1 : 0;
+    f.push({ type: 'Feature', properties: { k: 'supply', s: xeSideNo(m.side), i, sel: on, t: `⇢ ${m.name}` }, geometry: { type: 'LineString', coordinates: [[a.lon, a.lat], [b.lon, b.lat]] } });
+  });
   (d.route || []).forEach((r, i) => {
     const on = sel && sel.kind === 'route' && sel.i === i ? 1 : 0;
     if ((r.points || []).length > 1) {
@@ -162,6 +170,10 @@ function xeLayers(map) {
   map.addLayer({ id: 'xe-evzone', type: 'line', source: 'xe', filter: is('evzone'), paint: { 'line-color': '#c39bff', 'line-width': ['case', ['==', ['get', 'sel'], 1], 1.5, 1], 'line-dasharray': [2, 2] } });
   map.addLayer({ id: 'xe-route', type: 'line', source: 'xe', filter: is('route'), paint: { 'line-color': EDMAP.look.gold, 'line-width': ['case', ['==', ['get', 'sel'], 1], 1.5, 1] } });
   // A wide invisible line under each route, to click or drop on it.
+  map.addLayer({ id: 'xe-supply', type: 'line', source: 'xe', filter: is('supply'), paint: { 'line-color': side, 'line-width': ['case', ['==', ['get', 'sel'], 1], 2.5, 1.5], 'line-dasharray': [4, 2] } });
+  map.addLayer({ id: 'xe-supply-hit', type: 'line', source: 'xe', filter: is('supply'), paint: { 'line-color': '#000000', 'line-opacity': 0, 'line-width': 14 } });
+  map.addLayer({ id: 'xe-supply-lbl', type: 'symbol', source: 'xe', filter: is('supply'), layout: { 'symbol-placement': 'line-center', 'text-field': ['get', 't'], 'text-font': ['Noto Sans Medium'], 'text-size': 11 },
+    paint: { 'text-color': side, 'text-halo-color': EDMAP.look.halo, 'text-halo-width': 1.2 } });
   map.addLayer({ id: 'xe-route-hit', type: 'line', source: 'xe', filter: is('route'), paint: { 'line-color': '#000000', 'line-opacity': 0, 'line-width': 12 } });
   map.addLayer({ id: 'xe-draft', type: 'line', source: 'xe', filter: is('draft'), paint: { 'line-color': EDMAP.look.gold, 'line-width': 1, 'line-dasharray': [3, 2] } });
   map.addLayer({ id: 'xe-draftpt', type: 'circle', source: 'xe', filter: is('draftpt'), paint: { 'circle-radius': 3, 'circle-color': EDMAP.look.gold, 'circle-stroke-color': EDMAP.look.halo, 'circle-stroke-width': 1 } });
@@ -367,6 +379,8 @@ async function edMapStart(el, cb) {
     if (EDMAP.cb.armed && EDMAP.cb.armed()) { EDMAP.cb.place(e.lngLat); return; }
     const rt = map.queryRenderedFeatures(e.point, { layers: ['xe-route-hit'] });
     if (rt.length) { EDMAP.cb.select('route', rt[0].properties.i); return; }
+    const sp = map.queryRenderedFeatures(e.point, { layers: ['xe-supply-hit'] });
+    if (sp.length) { EDMAP.cb.select('mission', sp[0].properties.i); return; }
     const z = map.queryRenderedFeatures(e.point, { layers: ['xe-zone'] });
     if (z.length) { EDMAP.cb.select('mission', z[0].properties.i); return; }
     EDMAP.cb.select(null, null);

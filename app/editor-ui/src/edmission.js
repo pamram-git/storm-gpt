@@ -276,3 +276,32 @@ function xeRenameMission(d, mi, name) {
 }
 
 if (typeof module !== 'undefined') module.exports = { XE_MISSION_TOOLS, xeDest, xeBearing, xeShapeOf, xeNewMission, xeHandles, xeDragHandle, xeTrackInfo, xeSetKind, xeTrackOutline, xeDropRoles, xeGiveRole, xeMissionFriends, xeRenameMission };
+
+// ---- Resupply of a base by air (P, 15/12/2026) -------------------------------------------------
+
+/** Kinds of a base resupply mission (the file's `ravitaillement`, `resupply` accepted). */
+const XE_RESUPPLY = new Set(['ravitaillement', 'resupply']);
+
+/** A resupply mission of side `side` from the first base with a munition stock (else the first
+ *  base) to the closest other base, in rotations, loading a few rounds of that base's first store. */
+function xeNewResupply(d, side) {
+  const names = new Set((d.mission || []).map((m) => m.name));
+  const bases = d.base || [];
+  const from = bases.find((b) => (b.stock || []).some((x) => x.count > 0)) || bases[0], to = from ? bases.filter((x) => x !== from).sort((a, b) => xeDistKm(from.lat, from.lon, a.lat, a.lon) - xeDistKm(from.lat, from.lon, b.lat, b.lon))[0] : null;
+  // The engine refuses an empty manifest: the first store of the departure base, a few rounds
+  // (the designer changes it on the right).
+  const first = from && (from.stock || []).find((x) => x.count > 0);
+  const load = first ? [{ weapon: first.weapon, count: Math.min(first.count, 12) }] : [];
+  return { side, name: edUniqueName('Resupply', names), kind: 'ravitaillement', from: from ? from.name : '', to: to ? to.name : '', load, repeat: true, units: [] };
+}
+
+/** Unit `ui` given to resupply mission `mi`: it joins it and is based at the departure base,
+ *  where it loads (the engine takes the cargo out of that base's stock). */
+function xeGiveResupply(d, ui, mi) {
+  const u = d.unit[ui], m = d.mission[mi];
+  if (!u || !m) return -1;
+  m.units = [...new Set([...(m.units || []), ...edLabelsOf(u)])];
+  const b = (d.base || []).find((x) => x.name === m.from);
+  if (b) { u.base = b.name; u.lat = b.lat; u.lon = b.lon; }
+  return mi;
+}

@@ -139,6 +139,7 @@ Choose the side (*Blue* or *Red*), then a tool. The mission is laid at the centr
 | *+ Naval patrol* | `patrouille-navale` | 80 × 60 km box | |
 | *+ Tanker track* | `ravitailleur` | 80 km racetrack | 8,000 m |
 | *+ AEW* | `guet-aerien` | 60 km racetrack | 9,000 m |
+| *+ Resupply* | `ravitaillement` | line from base to base | rotations until the end (13.5.5) |
 
 A right-click on the map, *New mission here*, also lays a mission of one of the eleven kinds of the built-in editor, with a 20 km circle. Chapter 6 describes each kind.
 
@@ -172,7 +173,11 @@ The **What it takes** frame works out, with the engine's and the AI's rules, wha
 
 The number of aircraft on station is written in the scenario (key `on_station`, 6.8); STORM shows it in its Missions window. If the aircraft assigned cannot keep that number on station (half of them with relief, all of them without), the frame says so in red and the checks flag a point to review, with the number of aircraft it takes.
 
-### 13.5.5 Routes
+### 13.5.5 Resupplying a base by air
+
+**+ Resupply** (two bases at least) lays a resupply mission (6.5): a dashed line joins the departure base, chosen among those with a munition stock, to the nearest base. Its card sets the bases (*From*, *To*), the start, rotations until the end (else one trip) and the **load per rotation**, chosen from the departure base's stock and limited to it. Drop a transport aircraft (A400M, C-130…) on the dashed line, from the catalogue or the map, or pick it in *Add an aircraft…*: it is based at the departure base, loads there, flies to the other base and unloads into its stock, where the aircraft based there rearm. The checks flag a mission with nothing to carry.
+
+### 13.5.6 Routes
 
 ![A selected multi-segment route: its points, the insertion rings in the middle of the segments, and its card with the units that follow it](img/xe-route.webp)
 
@@ -224,7 +229,8 @@ The timeline, at the bottom of the window, shows everything that has a time: del
 | a formation | edit, rename, side, rules of engagement, emissions, start delay, duplicate, centre, delete |
 | an air base | edit (name, stocks), rename, aircraft based there, centre, delete |
 | a mission zone | edit, rename, kind, side, units assigned, centre, delete |
-| a route, a route point | 13.5.5 |
+| a route, a route point | 13.5.6 |
+| resupply a base by air | 13.5.5 |
 | an empty point | add a platform or an air base here, new mission here, draw route from here, paste the copied unit, centre the map |
 
 Each action is a single undo step.

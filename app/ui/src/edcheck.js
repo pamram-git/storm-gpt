@@ -72,6 +72,8 @@ function edLint(d) {
       && !(m.kind === 'soutien-electronique' && (m.axis || []).length === 2)) add('err', 'missions', key, t('ck.no_zone', name));
     if (m.kind === 'soutien-electronique' && m.zone && (m.axis || []).length) add('err', 'missions', key, t('ews.ed_both', name));
     if (m.kind === 'ravitaillement' && (!m.from || !m.to)) add('err', 'missions', key, t('ck.resupply_bases', name));
+    // P, 15/12/2026: a resupply that carries nothing.
+    if (m.kind === 'ravitaillement' && m.from && m.to && !(m.load || []).some((x) => x.count > 0)) add('warn', 'missions', key, t('ck.resupply_empty', name, m.from));
     if (m.kind === 'escorte' && !m.lead) add('err', 'missions', key, t('ck.escort_lead', name));
     // Requirement F-30: a minefield has its number of mines, a convoy its two ends; a mine
     // clearance has a zone or a channel (no zone needed then).

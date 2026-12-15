@@ -60,7 +60,7 @@ La **pastille des contrôles** est verte (« Checks pass »), orange (points à 
 
 ## Étape 3 · Missions
 
-**Outils de mission.** Choisissez le camp, puis **+ CAP**, **+ Strike**, **+ Recon**, **+ Naval patrol**, **+ Tanker track** ou **+ AEW** : la mission est posée au centre de la carte avec sa forme habituelle (hippodrome, rectangle ou cercle). Ses **poignées** :
+**Outils de mission.** Choisissez le camp, puis **+ CAP**, **+ Strike**, **+ Recon**, **+ Naval patrol**, **+ Tanker track**, **+ AEW** ou **+ Resupply** : la mission est posée au centre de la carte avec sa forme habituelle (hippodrome, rectangle ou cercle). Ses **poignées** :
 
 | Poignée | Effet |
 |---|---|
@@ -71,6 +71,8 @@ La **pastille des contrôles** est verte (« Checks pass »), orange (points à 
 | bord d'un cercle | change son rayon |
 
 **Unités en mission.** Déposez un avion, un navire, un ravitailleur ou des escorteurs sur la zone (depuis la liste « Units without a mission » ou depuis la carte) : un menu demande le rôle (affecter, escorter, ravitailler). Le panneau de la mission affiche **What it takes** : avions nécessaires pour le nombre en station (avec relève ; en rouge, et signalé par les contrôles, quand les avions affectés ne peuvent pas le tenir), carburant par sortie, ravitailleurs. Il règle aussi le type, l'altitude, le départ, l'heure sur l'objectif, la relève et le ravitaillement.
+
+**Ravitaillement d'une base.** **+ Resupply** relie par une ligne en tirets une base qui a un stock de munitions à la base la plus proche. Choisissez à droite les bases et le chargement par rotation (pris dans le stock de la base de départ), puis déposez un avion de transport (A400M, C-130…) sur la ligne : il charge au départ et livre l'autre base, en rotations jusqu'à la fin.
 
 **Routes.** **+ Draw route** (ou clic droit sur la carte › Draw route from here) :
 
