@@ -559,7 +559,9 @@ test('P18.7 help: both guides render, their contents list every section, the win
     for (const [id] of toc) assert.ok(h.includes(`id="${id}"`), `${lang}: ${id}`);
   }
   c.XE_HELP.text.en = readFileSync(`${here}src/help-en.md`, 'utf8');
-  assert.ok(expand(c.htmPreact.html`<${c.HelpWindow} close=${() => {}} />`) > 5);
+  assert.ok(expand(c.htmPreact.html`<${c.HelpWindow} close=${() => {}} />`) > 5);  // On a Mac the shortcuts are written with ⌘ (lot P18.8); elsewhere they stay as written.
+  assert.equal(c.xeKeys('`Ctrl+S` saves; Ctrl + click adds', true), '`⌘S` saves; ⌘click adds');
+  assert.equal(c.xeKeys('`Ctrl+S`', false), '`Ctrl+S`');
 });
 
 test('registry 37.2: more aircraft wanted on station than the assigned keep there is flagged', () => {

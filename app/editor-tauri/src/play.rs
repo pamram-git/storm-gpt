@@ -1,6 +1,7 @@
 //! « Play in STORM » (lot P18.6): STORM is started on the scenario being edited (already saved by
 //! the page), the editor waits for it to close and comes back to the front. STORM's executable is
-//! the one beside the editor's (same installation), or `STORM_APP_EXE`.
+//! `STORM_APP_EXE`, else the one beside the editor's (same installation), or on macOS the
+//! STORM.app next to STORM Editor.app or in the Applications folders (lot P18.8).
 
 use std::path::PathBuf;
 use std::sync::Mutex;
@@ -13,7 +14,7 @@ pub struct Playing(Mutex<Option<String>>);
 fn storm_exe() -> PathBuf {
     if let Some(p) = std::env::var_os("STORM_APP_EXE").filter(|p| !p.is_empty()) { return PathBuf::from(p); }
     let me = std::env::current_exe().unwrap_or_default();
-    storm_app_common::launch::storm_exe_beside(&me)
+    storm_app_common::launch::storm_exe_for(&me, &storm_app_common::paths::home())
 }
 
 #[derive(serde::Serialize, Clone)]

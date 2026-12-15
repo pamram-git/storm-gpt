@@ -514,7 +514,7 @@ function OobPanel({ d, sel, select, change, pick }) {
       ${d.base.map((b, i) => html`<div class=${`xe-oob ${sel && sel.kind === 'base' && sel.i === i ? 'on' : ''} ${over === `B${i}` ? 'over' : ''}`} ...${dropOn(`B${i}`, { kind: 'base', name: b.name })} onClick=${() => select('base', i)}>
         <b class="g">B</b><span>${b.name}</span><small>${(d.unit || []).filter((u) => u.base === b.name).length} aircraft</small></div>`)}` : null}
     ${(d.unit || []).length ? null : html`<p class="xe-hint">No unit yet: drag platforms from the catalogue onto the map.</p>`}
-    <p class="xe-hint">Drag a unit onto a side, an air base, a ship (embark), another unit (order), the map, a mission zone or the timeline. Ctrl+click or Shift+drag on the map selects several.</p>
+    <p class="xe-hint">Drag a unit onto a side, an air base, a ship (embark), another unit (order), the map, a mission zone or the timeline. ${xeKeys('Ctrl+click')} or Shift+drag on the map selects several.</p>
   </div>`;
 }
 
@@ -544,7 +544,7 @@ function ManyInspector({ d, idx, change, tpl, remove, select }) {
       ${tpls.length ? html`<${Field} label="Loadout template"><select value="?" onChange=${(e) => { const t0 = tpls[Number(e.target.value)]; if (t0) set('template', t0); }}>
         <option value="?" disabled>Apply…</option>${tpls.map((x, k) => html`<option value=${k}>★ ${x.name}</option>`)}</select><//>` : null}
     </div>
-    <p class="xe-hint">Each change applies to every selected unit at once (one undo). A template goes to the units of its platform only; the home base to the aircraft only. Drag one of them on the map to move them all; Ctrl+drag copies them.</p>
+    <p class="xe-hint">Each change applies to every selected unit at once (one undo). A template goes to the units of its platform only; the home base to the aircraft only. Drag one of them on the map to move them all; ${xeKeys('Ctrl+drag')} copies them.</p>
     <button class="btn danger" onClick=${remove}>Remove ${units.length} units</button>
   </div>`;
 }
@@ -1165,10 +1165,10 @@ function App() {
       <div class="xe-fill"></div>
       <button class="btn" onClick=${newBlank}>New</button>
       <button class="btn" onClick=${openFile}>Open…</button>
-      <button class="btn" onClick=${save} title="Ctrl+S">Save</button>
+      <button class="btn" onClick=${save} title=${xeKeys('Ctrl+S')}>Save</button>
       <button class="btn" onClick=${() => saveAs().catch((e) => setMsg(`Error: ${e}`))}>Save as…</button>
-      <button class="btn" disabled=${!EDHIST.past.length} onClick=${undo} title="Ctrl+Z">↶ Undo</button>
-      <button class="btn" disabled=${!EDHIST.future.length} onClick=${redo} title="Ctrl+Y">↷ Redo</button>
+      <button class="btn" disabled=${!EDHIST.past.length} onClick=${undo} title=${xeKeys('Ctrl+Z')}>↶ Undo</button>
+      <button class="btn" disabled=${!EDHIST.future.length} onClick=${redo} title=${xeKeys('Ctrl+Y')}>↷ Redo</button>
       <button class=${`btn pill ${pill[0]}`} onClick=${() => { setSel(null); goIssue(issues[0]); }}><i></i>${pill[1]}</button>
       <button class="btn xe-theme" onClick=${() => setTheme(theme === 'jour' ? 'nuit' : 'jour')} title=${theme === 'jour' ? 'Dark interface and map' : 'Light interface and map'}>${theme === 'jour' ? '☾' : '☀'}</button>
       <button class="btn" onClick=${() => setHelp(true)} title="F1">? Help</button>

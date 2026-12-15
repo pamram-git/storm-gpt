@@ -7,6 +7,12 @@
 // `var`: a global of the page, also read by the tests.
 var XE_HELP = { text: {}, lang: 'en' };
 
+// On a Mac (lot P18.8) the shortcuts are written with ⌘, the key they use there (Ctrl+click is a
+// right click on a Mac; the editor takes ⌘ wherever it takes Ctrl).
+var XE_MAC = typeof navigator !== 'undefined' && /Mac/i.test(navigator.platform || navigator.userAgent || '');
+/** `s` with « Ctrl+… » written « ⌘… » on a Mac (`mac`: forced, for the tests). */
+function xeKeys(s, mac = XE_MAC) { return mac ? String(s).replace(/\bCtrl ?\+ ?/g, '⌘') : String(s); }
+
 function xeMdInline(s) {
   return esc(s).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/\*([^*]+)\*/g, '<i>$1</i>');
 }
@@ -83,7 +89,7 @@ function HelpWindow({ close }) {
         <button class="btn" onClick=${close}>${lang === 'fr' ? 'Fermer' : 'Close'}</button></div>
       <div class="xe-help-body">
         <nav class="xe-help-toc">${xeHelpToc(md).map(([id, t0]) => html`<a href="#" onClick=${(e) => { e.preventDefault(); go(id); }}>${t0}</a>`)}</nav>
-        <div class="xe-help-text" dangerouslySetInnerHTML=${{ __html: md ? xeMdToHtml(md) : '…' }}></div>
+        <div class="xe-help-text" dangerouslySetInnerHTML=${{ __html: md ? xeMdToHtml(xeKeys(md)) : '…' }}></div>
       </div>
     </div></div>`;
 }

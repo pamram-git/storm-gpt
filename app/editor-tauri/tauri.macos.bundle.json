@@ -1,0 +1,19 @@
+{
+  "bundle": {
+    "active": true,
+    "targets": ["app"],
+    "icon": ["../src-tauri/icons/icon.icns", "../src-tauri/icons/icon.png"],
+    "shortDescription": "STORM Editor — scenario builder for STORM",
+    "longDescription": "Builds STORM scenarios on a map in four steps (frame, forces, missions, events), then plays them in STORM.",
+    "resources": {
+      "../../target/release/images": "images",
+      "../../LICENSE": "LICENSE.txt",
+      "../../CREDITS.md": "CREDITS.md",
+      "../../target/release/THIRD-PARTY-NOTICES.txt": "THIRD-PARTY-NOTICES.txt"
+    },
+    "macOS": {
+      "minimumSystemVersion": "11.0",
+      "hardenedRuntime": true
+    }
+  }
+}

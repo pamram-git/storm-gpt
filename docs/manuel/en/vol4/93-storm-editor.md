@@ -13,6 +13,7 @@ Both editors write **the same scenario file**: a scenario started in one is fini
 | Windows Start menu | « STORM Editor » shortcut, created by the STORM installer |
 | Command line | `storm-editor.exe <scenario>.toml` opens that scenario directly |
 | File Explorer | the `storm-editor.exe` program, in STORM's installation folder |
+| Mac | the « STORM Editor » application, delivered with STORM on the same disk image: drag both applications into the Applications folder. *Play in STORM* looks for STORM next to STORM Editor, then in the Applications folders |
 
 On start, the editor loads the equipment base (the window says so until it is ready), then opens the given scenario, or a blank one. If it stopped before a save, a banner offers to **Restore** the unsaved work or to **Discard** it.
 
@@ -269,6 +270,8 @@ The *Help* button (`F1`) opens a summary help of the editor, in English or Frenc
 | `Esc` | stop placing, clear the selection, give up a route being drawn, close the help |
 | `Enter`, `Backspace` | end a route, take its last point back |
 | `F1` | open or close the help |
+
+On a Mac, `⌘` replaces `Ctrl` (`⌘S`, `⌘Z`, `⌘` + click to add a unit to the selection, `⌘` + drag to copy): the help and the tooltips write it so.
 
 ![STORM Editor's help](img/xe-help.webp)
 

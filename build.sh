@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# STORM — rebuild on macOS (Apple silicon) in one go: engine, command line, interface, application.
+# STORM — rebuild on macOS (Apple silicon) in one go: engine, command line, interface, application,
+# STORM Editor (lot P18.8).
 # Counterpart of build.ps1 (Windows), lot P13.2. Same steps, same checks, same expected fingerprints:
 # the fingerprints are read from build.ps1, which stays their only source.
 #
@@ -8,6 +9,7 @@
 #   2. cargo build --release                 (storm, storm-tools)
 #   3. npm install (when dependencies are missing), npm run build   (interface)
 #   4. cargo build --release -p storm-app    (storm-app, with the fresh interface)
+#   4b. npm run build in app/editor-ui, cargo build --release -p storm-editor   (STORM Editor)
 #   5. storm-dbs cloned beside storm (first time) or updated, then storm-tools dbs-images (photos and
 #      credits next to the executables) and storm-tools dbs-orbits (orbit file of the checks)
 #   6. storm-tools third-party-notices: THIRD-PARTY-NOTICES.txt, LICENSE.txt and CREDITS.md
@@ -15,9 +17,11 @@
 # Options:
 #   --check     also runs the reference bench, the demo, the built-in scenarios (5 min), space on,
 #               and compares the fingerprints with the container's and Windows'
-#   --bundle    also builds STORM.app and the .dmg (cargo tauri build); signed and notarised when the
-#               Apple variables are set (see below), else signed ad hoc (runs on this Mac only)
-#   --archive   copies the executables (and the .dmg) to $STORM_VERSIONS/v<version>-macos/
+#   --bundle    also builds STORM.app, STORM Editor.app and the disk images (cargo tauri build): the
+#               .dmg of STORM made by Tauri, and STORM-<version>-macos.dmg with both applications
+#               and a link to /Applications; signed and notarised when the Apple variables are set
+#               (see below), else signed ad hoc (runs on this Mac only)
+#   --archive   copies the executables (and the .dmg files) to $STORM_VERSIONS/v<version>-macos/
 #   --no-pull   builds the local copy as it is
 #
 # Signing and notarisation (optional, Apple Developer Program account), read by Tauri:
@@ -40,7 +44,7 @@ for a in "$@"; do
     --bundle|-Bundle|--installer|-Installer) BUNDLE=1 ;;
     --archive|-Archive) ARCHIVE=1 ;;
     --no-pull|-NoPull) NOPULL=1 ;;
-    -h|--help) sed -n '2,32p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,36p' "$0"; exit 0 ;;
     *) echo "Option inconnue : $a (voir ./build.sh --help)"; exit 2 ;;
   esac
 done
@@ -121,6 +125,11 @@ step 'Interface (npm)'
 step 'Application (cargo build --release -p storm-app)'
 run cargo build --release -p storm-app
 
+step 'STORM Editor (npm run build, cargo build --release -p storm-editor)'
+# The editor's page takes its libraries and shared modules from app/ui (installed above).
+(cd "$ROOT/app/editor-ui" && npm run build) || die "échec de la construction de l'interface de STORM Editor"
+run cargo build --release -p storm-editor
+
 DBS="$(dirname "$ROOT")/storm-dbs"
 step 'Photos des plateformes (dépôt storm-dbs, storm-tools dbs-images)'
 if [ ! -d "$DBS" ]; then
@@ -146,7 +155,7 @@ VERSION=$("$BIN/storm" version)
 step "Version construite : $VERSION"
 
 # ---- Application bundle and disk image -------------------------------------------------------------
-DMG=""
+DMG=""; SUITE=""
 if [ "$BUNDLE" = 1 ]; then
   step 'Application macOS (cargo tauri build : STORM.app et .dmg)'
   if ! command -v cargo-tauri >/dev/null 2>&1; then
@@ -170,6 +179,30 @@ if [ "$BUNDLE" = 1 ]; then
   [ -n "$DMG" ] && echo "  $DMG"
   codesign --verify --deep --strict "$APP" && echo '  Signature du paquet : valide' || warn '  Signature du paquet : invalide'
   spctl -a -t exec "$APP" >/dev/null 2>&1 && echo '  Gatekeeper : accepté' || warn '  Gatekeeper : refusé (normal sans signature Developer ID notarisée)'
+
+  step 'STORM Editor.app (cargo tauri build)'
+  (cd "$ROOT/app/editor-tauri" && cargo tauri build --config tauri.macos.bundle.json) || die "échec de cargo tauri build (STORM Editor)"
+  EDAPP="$BIN/bundle/macos/STORM Editor.app"
+  [ -d "$EDAPP" ] || die "STORM Editor.app introuvable dans $BIN/bundle/macos"
+  echo "  $EDAPP"
+  codesign --verify --deep --strict "$EDAPP" && echo '  Signature du paquet : valide' || warn '  Signature du paquet : invalide'
+
+  # One disk image with both applications side by side (« Play in STORM » looks for STORM.app next
+  # to STORM Editor.app, then in /Applications) and a link to drop them into /Applications.
+  step 'Image disque STORM + STORM Editor (hdiutil)'
+  num=$(sed -n 's/.*v\([0-9]*\.[0-9]*\.[0-9]*\).*/\1/p' <<<"$VERSION")
+  SUITE="$BIN/bundle/dmg/STORM-${num:-dev}-macos.dmg"
+  stage=$(mktemp -d); mkdir -p "$BIN/bundle/dmg"
+  ditto "$APP" "$stage/STORM.app" && ditto "$EDAPP" "$stage/STORM Editor.app" && ln -s /Applications "$stage/Applications" \
+    || die "préparation de l'image disque impossible"
+  rm -f "$SUITE"
+  hdiutil create -volname "STORM ${num:-dev}" -srcfolder "$stage" -fs HFS+ -format UDZO -ov "$SUITE" >/dev/null \
+    || die "échec de hdiutil create"
+  rm -rf "$stage"
+  if [ "${APPLE_SIGNING_IDENTITY:-}" != "-" ]; then
+    codesign --sign "$APPLE_SIGNING_IDENTITY" --timestamp "$SUITE" && echo '  Image disque signée' || warn '  Image disque non signée'
+  fi
+  echo "  $SUITE"
 fi
 
 # ---- Checks ----------------------------------------------------------------------------------------
@@ -220,8 +253,9 @@ if [ "$ARCHIVE" = 1 ]; then
   dest="$VERSIONS/v$num-macos"
   step "Archivage dans $dest"
   mkdir -p "$dest"
-  for f in storm-app storm storm-tools LICENSE.txt CREDITS.md THIRD-PARTY-NOTICES.txt; do [ -f "$BIN/$f" ] && cp "$BIN/$f" "$dest/" && echo "  $f"; done
+  for f in storm-app storm-editor storm storm-tools LICENSE.txt CREDITS.md THIRD-PARTY-NOTICES.txt; do [ -f "$BIN/$f" ] && cp "$BIN/$f" "$dest/" && echo "  $f"; done
   [ -n "$DMG" ] && cp "$DMG" "$dest/" && echo "  $(basename "$DMG")"
+  [ -n "$SUITE" ] && cp "$SUITE" "$dest/" && echo "  $(basename "$SUITE")"
 fi
 
 min=$(( ($(date +%s) - START + 30) / 60 ))

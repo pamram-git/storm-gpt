@@ -15,6 +15,7 @@ L'interface de STORM Editor est en anglais. Ce chapitre cite ses libellés tels 
 | Menu Démarrer de Windows | raccourci « STORM Editor », créé par l'installeur de STORM |
 | Ligne de commande | `storm-editor.exe <scénario>.toml` ouvre directement ce scénario |
 | Explorateur | l'exécutable `storm-editor.exe`, dans le dossier d'installation de STORM |
+| Mac | l'application « STORM Editor », livrée avec STORM dans la même image disque : glissez les deux applications dans le dossier Applications. *Play in STORM* cherche STORM à côté de STORM Editor, puis dans les dossiers Applications |
 
 Au démarrage, l'éditeur charge la base de matériels (le titre de la fenêtre l'indique tant qu'elle n'est pas prête), puis ouvre le scénario donné, ou un scénario vierge. S'il s'était arrêté avant un enregistrement, un bandeau propose de **restaurer** le travail non enregistré (*Restore*) ou de l'abandonner (*Discard*).
 
@@ -271,6 +272,8 @@ Le bouton *Help* (`F1`) ouvre une aide résumée de l'éditeur, en anglais ou en
 | `Échap` | arrêter de poser, vider la sélection, abandonner une route en cours, fermer l'aide |
 | `Entrée`, `Retour arrière` | terminer une route, reprendre son dernier point |
 | `F1` | ouvrir ou fermer l'aide |
+
+Sur Mac, `⌘` remplace `Ctrl` (`⌘S`, `⌘Z`, `⌘` + clic pour ajouter une unité à la sélection, `⌘` + glisser pour copier) : l'aide et les infobulles l'écrivent ainsi.
 
 ![L'aide de STORM Editor](img/xe-help.webp)
 
