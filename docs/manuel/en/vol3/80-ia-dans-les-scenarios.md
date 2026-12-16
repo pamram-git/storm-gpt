@@ -223,6 +223,16 @@ A mission delayed by `delay_min` assigns its units only at the stated time, but 
 
 Automatic escort of transports (chapter 6, 6.9) concerns only transports and support ships **without a mission**, under way towards a destination more than 5 km away. For a scenario convoy to be escorted by the AI, give its transports a route order (the unit's `goto` key) rather than a mission; for a fully scripted convoy, place transports and escorts in missions.
 
+### 8.6.4 Carried infantry, helicopter lift, airdrop and landing
+
+The AI sets down the infantry of its land vehicles and takes it back aboard (5.4.2), but it puts nobody aboard at the start and plans no air or amphibious transport. The scenario does it with three unit keys (volume 4, 5.2.9):
+
+- `embarked_in` places a unit aboard its carrier at the start: a section in its personnel carrier, vehicles in an amphibious ship, a team in a helicopter;
+- `disembark_at` makes the carrier set its units down at a point of its route: the carrier stops there, sets down, then goes on;
+- `airdrop_at` makes an aircraft drop its units when passing a point.
+
+An AI land vehicle that carries units at the start sets them down by itself near its destination or the enemy; a helicopter, an aircraft or a ship sets nothing down without `disembark_at` or `airdrop_at`. Give the carrier a destination or a route (`goto`, `route`, `patrol`) that passes through the set-down point: the AI does not take it there by itself.
+
 ## 8.7 Escalation, space and cyber
 
 The AI **never** exceeds the authorised escalation level of its side: the engine restrains all its fire, and the AI gives up of its own accord the acts that would require it.

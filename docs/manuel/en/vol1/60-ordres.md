@@ -160,6 +160,8 @@ The title is the name of the unit. If it is part of the selection, the menu acts
 
 An additional entry, **Replenish N ship(s) alongside**, appears on a ship carrying fuel: the other surface ships of the selection come alongside it to replenish.
 
+A **Transport** entry appears on a unit that can carry troops or vehicles, when the selection holds units that can board, or when a unit of the selection has units aboard: **Board the selection (N)** and **Disembark (once stopped)** (section 12.8).
+
 ### 6.3.3 On a point of the map (radial menu only)
 
 The title gives the coordinates of the point. The entries:
@@ -172,6 +174,8 @@ The title gives the coordinates of the point. The entries:
 | Centre | centres the map on the point |
 
 When a single unit is selected, three entries may be added depending on what it carries: **Loiter over zone** (a loitering munition, with a radius of 1 to 5 km), **Lay mines here** (radius of 0.5 to 2 km) and **Dip the sonar here** (helicopter with dipping sonar). A land unit, on a point within 300 m of an intact bridge, also has **Blow the bridge**: the bridge blows 15 min after the order is received if the unit is then still within 300 m of it. The use of these means is described in volume 2.
+
+When the selection holds carriers with units aboard, **Set down here (N)** is added, and **Drop here (N)** for loaded aircraft (section 12.8.2).
 
 ## 6.4 Heading, speed and altitude
 

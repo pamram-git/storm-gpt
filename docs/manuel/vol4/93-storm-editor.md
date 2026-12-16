@@ -88,6 +88,7 @@ Les unités en arbre, par camp : les bases aériennes avec leurs avions, les nav
 | le titre d'un camp | l'unité change de camp |
 | une base aérienne | elle devient sa base de rattachement |
 | un navire | l'aéronef embarque à son bord |
+| un porteur de son camp | l'unité terrestre commence à son bord (13.4.6) |
 | une autre unité | l'unité passe avant elle dans le fichier |
 | la carte | l'unité se déplace là |
 | une zone de mission | l'unité reçoit un rôle dans la mission (13.5) |
@@ -125,6 +126,17 @@ La fiche d'un avion contient le cadre **Loadout** (emport) :
 :::conseil
 Préparez une fois pour toutes les emports types d'une flotte (supériorité aérienne, frappe, reconnaissance) et enregistrez-les comme gabarits : ils servent ensuite dans tous vos scénarios et dans les deux éditeurs.
 :::
+
+### 13.4.6 Troupes à bord au départ
+
+Une unité terrestre peut commencer à bord d'un véhicule, d'un navire ou d'un aéronef de son camp (clé `embarked_in`, 5.2.9). Deux gestes :
+
+- **glisser** sa ligne de l'ordre de bataille sur celle du porteur. Une équipe ou une section d'infanterie embarque sur un véhicule terrestre, un navire ou un aéronef ; un véhicule, sur un navire ou un aéronef seulement. Sur une autre unité, la ligne passe seulement avant elle dans le fichier ;
+- clic droit sur l'unité, *Embark in (start)*, puis le porteur dans la liste des unités de son camp ; *Not embarked* l'en fait descendre.
+
+L'unité prend la position du porteur, et sa ligne de l'ordre de bataille porte « ▣ » suivi du nom du porteur. Le menu et le glisser-déposer ne demandent qu'une unité unique des deux côtés ; ils ne vérifient pas la place à bord : c'est le chargement du scénario qui refuse un porteur trop plein (5.2.8).
+
+Un porteur qui a des unités à bord reçoit dans son clic droit *Set units down at…* (*Drop units at…* pour un aéronef) : la liste propose les points de sa route ou de sa patrouille, ou sa destination ; le point choisi devient sa clé `disembark_at` (ou `airdrop_at`). *Nowhere (by order in play)* retire la clé : la dépose se commandera alors pendant la partie.
 
 ## 13.5 Étape 3 · Missions
 
@@ -228,7 +240,7 @@ La frise, en bas de la fenêtre, montre tout ce qui a une heure : unités et for
 
 | Sur… | Actions |
 |---|---|
-| une unité | modifier, renommer, camp, règles d'engagement, émissions, emport (avion), base de rattachement, embarquer ou débarquer, affecter à une mission ou l'en retirer, route ou patrouille, délai d'entrée, placer sur la frise, copier, dupliquer, supprimer |
+| une unité | modifier, renommer, camp, règles d'engagement, émissions, emport (avion), base de rattachement, embarquer ou débarquer, embarquer dans un porteur au départ, déposer ou larguer les unités à bord (13.4.6), affecter à une mission ou l'en retirer, route ou patrouille, délai d'entrée, placer sur la frise, copier, dupliquer, supprimer |
 | une formation | modifier, renommer, camp, règles d'engagement, émissions, délai d'entrée, dupliquer, centrer, supprimer |
 | une base aérienne | modifier (nom, stocks), renommer, avions basés, centrer, supprimer |
 | une zone de mission | modifier, renommer, type, camp, unités affectées, centrer, supprimer |

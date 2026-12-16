@@ -1,6 +1,6 @@
 ## 4.1 Movement and terrain
 
-A STORM land vehicle drives over the real terrain of the theatre: digital elevation, land-cover map (forests, cropland, built-up areas, water…) and road network. Its speed is its **road speed** (database value) multiplied by a factor that depends on what lies ahead of it: the road class if it is following a road, land cover and slope if it is driving cross-country. Tracked and wheeled vehicles do not perform equally everywhere: these are the only two running-gear families distinguished.
+A STORM land vehicle drives over the real terrain of the theatre: digital elevation, land-cover map (forests, cropland, built-up areas, water…) and road network. Its speed is its **road speed** (database value) multiplied by a factor that depends on what lies ahead of it: the road class if it is following a road, land cover and slope if it is driving cross-country. Tracked and wheeled vehicles do not perform equally everywhere: these are the only two running-gear families distinguished. Infantry on foot has terrain factors of its own (4.7.6).
 
 ### 4.1.1 The principle: road speed and mobility factor
 

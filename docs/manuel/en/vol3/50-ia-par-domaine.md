@@ -7,7 +7,7 @@ This chapter surveys what the AI does in each environment, linking it to the mec
 | Air | missions, sizes, chaining, tankers, airborne early warning, opportunities, resupply of bases | flight, evasion, tactics, reliefs, air-to-air refuelling | 2.7 |
 | Sea | naval patrols, launchers, minelaying, mine hunting, replenishment at sea, dipping sonar, escorts | navigation, engagement, damage | 3.7 |
 | Subsurface | use in patrols and strikes | depth, snorkelling, radio schedules | 3.4.5, 3.7.8 |
-| Land | garrisons, delaying action, effort, reserve, attack, artillery | direct fire, smoke, conduct of missions | 4.6 |
+| Land | garrisons, delaying action, effort, reserve, attack, artillery, set-down of infantry | direct fire, smoke, conduct of missions | 4.6, 4.7.7 |
 | Space and jamming | concealment, imaging, jammers, counter-battery on warning, anti-satellite fire | trajectories, passes, products | 7.6 |
 | Geopolitics and cyber | escalation, decisions, cyber operations, posture | capping of fire, gauges | 9.0.10, 9.1.6 |
 
@@ -76,7 +76,18 @@ Field **artillery** and rocket launchers (up to 100 km range; beyond that, theat
 
 A battery fires only within three quarters of its range, never within 400 m of a friendly unit, never on a contact known to no better than 500 m, only one battery per contact at a time, and never above the authorised escalation level. The launch point of a ballistic missile reported by early warning is engaged by the nearest land unit that can reach it.
 
-**See** volume 2: 4.6 (garrisons, delaying action, reserve, attack, artillery, concealment), 4.2.5 (land missions), 4.4 (indirect support).
+### 5.4.2 Carried infantry
+
+The AI's land vehicles that have infantry aboard set it down by themselves, and take it back afterwards:
+
+- **set-down**: when the vehicle's destination is within 1.5 km, or a confirmed contact of the side's picture is within 2 km, the vehicle is ordered to disembark; its units get off as soon as it is stopped, after the disembarking delay (1 min);
+- **re-boarding**: when that vehicle is stopped again with no confirmed contact within 2 km, the units it set down that wait with no order, within 500 m, board again.
+
+It is an engine reflex on the commander's behalf, examined once a second; it is not written to the decision log, but each boarding and each disembarking appears in the Engagement log. The distances are STORM assumptions; neither doctrine nor profile changes them.
+
+The AI makes **no helicopter assault, no airdrop and no amphibious landing**, and never takes aboard a unit it did not set down itself. To give it carried infantry, an air transport or a landing, the scenario places the units aboard and sets the set-down point (chapter 8, 8.6.4).
+
+**See** volume 2: 4.6 (garrisons, delaying action, reserve, attack, artillery, concealment), 4.7 (transport and infantry), 4.2.5 (land missions), 4.4 (indirect support).
 
 ## 5.5 Space and jamming
 
@@ -185,5 +196,6 @@ In summary, here are the current limits of the AI, all described above or in vol
 | Sea | no minelaying by aircraft; only one field per objective; offensive minelaying only on offensive sectors at sea |
 | Subsurface | no depth decisions of its own (common reflex) |
 | Land | no outflanking or envelopment; reserve committed only once; static garrisons; no choice of positions on the terrain; counter-battery only on identified artillery |
+| Transport | only the set-down and re-boarding of the infantry of its land vehicles; no helicopter assault, airdrop or amphibious landing, left to the scenario |
 | Space | concealment limited to free land units; anti-satellite fire reserved for the expert |
 | Geopolitics | never de-escalates of its own accord; decisions in reaction to gauges, without anticipation; neither base paralysis nor operations against space products in cyber |

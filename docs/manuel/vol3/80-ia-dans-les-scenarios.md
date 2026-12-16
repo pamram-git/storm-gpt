@@ -223,6 +223,16 @@ Une mission retardée par `delay_min` n'affecte ses unités qu'à l'heure dite, 
 
 L'escorte automatique des transports (chapitre 6, 6.9) ne concerne que les transports et navires de soutien **sans mission**, en route vers une destination à plus de 5 km. Pour qu'un convoi de scénario soit escorté par l'IA, donnez à ses transports un ordre de route (clé `goto` de l'unité) plutôt qu'une mission ; pour un convoi entièrement scripté, placez transports et escorteurs dans des missions.
 
+### 8.6.4 Infanterie portée, héliportage, largage et débarquement
+
+L'IA met à terre l'infanterie de ses véhicules terrestres et la reprend à bord (5.4.2), mais elle ne fait monter personne à bord au départ et ne planifie aucun transport aérien ni amphibie. Le scénario s'en charge avec trois clés d'unité (volume 4, 5.2.9) :
+
+- `embarked_in` place une unité à bord de son porteur au départ : une section dans son véhicule de transport, des véhicules dans un navire amphibie, une équipe dans un hélicoptère ;
+- `disembark_at` fait déposer les unités du porteur en un point de sa route : le porteur s'y arrête, dépose, puis repart ;
+- `airdrop_at` fait larguer les unités d'un aéronef au passage d'un point.
+
+Un véhicule terrestre de l'IA qui porte des unités au départ les met à terre de lui-même près de sa destination ou de l'ennemi ; un hélicoptère, un avion ou un navire ne dépose rien sans `disembark_at` ou `airdrop_at`. Donnez au porteur une destination ou une route (`goto`, `route`, `patrol`) qui passe par le point de dépose : l'IA ne l'y conduit pas d'elle-même.
+
 ## 8.7 Escalade, espace et cyber
 
 L'IA ne dépasse **jamais** le niveau d'escalade autorisé de son camp : le moteur bride tous ses tirs, et l'IA renonce d'elle-même aux actes qui l'exigeraient.

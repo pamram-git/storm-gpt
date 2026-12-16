@@ -2,7 +2,7 @@
 
 ## 4.0 Overview
 
-This chapter describes what STORM's land units do: how they drive on roads and cross-country, how they cross water and bridges, how a formation moves in column or in line, how a crew sees, chooses its target, fires and takes hits, how artillery fires and what the round does on arrival, what remains of logistics on the ground, and what the opposing AI does with its land forces.
+This chapter describes what STORM's land units do: how they drive on roads and cross-country, how they cross water and bridges, how a formation moves in column or in line, how a crew sees, chooses its target, fires and takes hits, how artillery fires and what the round does on arrival, what remains of logistics on the ground, what the opposing AI does with its land forces, and how units are carried and infantry walks.
 
 The rules described here apply **in the same way to both sides**. An AI tank drives, sees, fires and burns its fuel according to the same laws as yours; the AI has neither better vision, nor better armour, nor extra ammunition (see 4.6).
 
@@ -19,6 +19,7 @@ The rules described here apply **in the same way to both sides**. An AI tank dri
 | Indirect fire | Ballistic trajectory, dispersion according to range, fire mission and damage assessment, blast and fragmentation effects on armoured and light vehicles | 4.4 |
 | Logistics | Fuel and ammunition carried, reloading of launchers | 4.5 |
 | AI | Garrisons, delay, main effort and reserve, force ratio before attacking, artillery support, preparation and counter-battery fire, decision log | 4.6 |
+| Transport and infantry | Units carried by a vehicle, an aircraft or a ship: capacity, boarding, disembarking, airdrop, loss of the carrier; infantry walking on foot; set-down by the AI | 4.7 |
 
 ### 4.0.2 Quantities and their origin
 
@@ -83,7 +84,7 @@ A battalion takes a quarter of an hour to get moving with realistic delays. Give
 **AI**: the same limits apply to the AI.
 **Log**: none.
 **Limits**:
-- the unit of simulation is the **vehicle** (or the weapon system); there are no dismounted infantry, no foot sections and no troop transport: an armoured personnel carrier is a vehicle, crew included, without passengers;
+- the unit of simulation is the **vehicle** (or the weapon system); infantry is a **team** or a **section**, never the single soldier. It can be carried and walks on foot (4.7), but has no cover or vulnerability of its own;
 - no morale, fatigue, suppression by fire or cohesion of land units: a vehicle that is not hit fights to the end;
 - no engineers: no land minefields, obstacles, demolitions, assault-bridge crossings or protective works;
 - no weather effect on mobility: rain, fallen snow or thaw do not change cross-country speed (only the “snow and ice” land-cover class counts);

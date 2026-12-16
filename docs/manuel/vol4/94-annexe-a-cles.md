@@ -1,6 +1,6 @@
 # Annexe A. Référence alphabétique des clés
 
-Cette annexe liste toutes les clés que le chargeur accepte dans un fichier de scénario : 345 lignes, une par clé et par table, alias compris, réparties en tables et sous-tables. Une clé absente de cette liste est refusée au chargement (4.3.1).
+Cette annexe liste toutes les clés que le chargeur accepte dans un fichier de scénario : 348 lignes, une par clé et par table, alias compris, réparties en tables et sous-tables. Une clé absente de cette liste est refusée au chargement (4.3.1).
 
 ## A.1 Comment lire cette annexe
 
@@ -52,6 +52,7 @@ Les clés sont rangées par ordre alphabétique ; une même clé qui existe dans
 | `after_min` | `[event.trigger]`, `[[event.condition]]` | nombre | min → s | — | `time` : minutes après le début | 9.5.1 |
 | `after_on` | `[[mission]]` | chaîne | — | `done` | condition : `done`, `failed`, `ended` | 6.2 |
 | `ahead_km` | `[[weather.front]]` | nombre | km → m | selon le type | bande devant la ligne | 11.1.3 |
+| `airdrop_at` | `[[unit]]` | [lat, lon] | ° → rad | — | aéronef porteur : largage de ses unités au passage du point | 5.2.9 |
 | `alt` | `[[mission]]` | nombre | m | 6 000 | altitude des missions aériennes (aussi `alt_m`, pas les deux) | 6.2 |
 | `alt_m` | `[[mission]]` | nombre | m | 6 000 | altitude des missions aériennes : alias de `alt`, qu'on écrit de préférence `alt` | 6.2 |
 | `alt_m` | `[[formation]]` | nombre | m | 6 000 | escadron en vol : altitude | 5.3 |
@@ -133,6 +134,7 @@ Les clés sont rangées par ordre alphabétique ; une même clé qui existe dans
 | `description` | `[scenario]` | chaîne | — | vide | situation affichée à l'accueil et au briefing | 4.4 |
 | `destination` | `[[mission]]` | point `{ lat, lon }` | ° → rad | obligatoire (convoi) | convoi : destination | 6.6.3 |
 | `difficulty` | `[[ai]]` | chaîne | — | `veteran` | `recrue`, `veteran`, `expert` | 8.1 |
+| `disembark_at` | `[[unit]]` | [lat, lon] | ° → rad | — | porteur : dépose de ses unités en ce point de sa route | 5.2.9 |
 | `doctrine` | `[[ai]]` | chaîne | — | obligatoire | `otan` ou `russie` | 8.1 |
 | `domain` | `[[ai.intel]]` | chaîne | — | obligatoire | `air`, `surface`, `sous-marin`, `terre` | 8.2 |
 | `domain` | `[[weapon_doctrine]]` | chaîne | — | obligatoire | `air`, `surface`, `land` (`terre`, `sol`), `subsurface` (`sous-marin`) | 7.1 |
@@ -152,6 +154,7 @@ Les clés sont rangées par ordre alphabétique ; une même clé qui existe dans
 | `edge_km` | `[[weather.front]]` | nombre | km → m | 40 | bord progressif | 11.1.3 |
 | `edge_km` | `[[weather.zone]]` | nombre | km → m | 0 | bord progressif | 11.1.2 |
 | `elevation_m` | `[[base]]` | nombre | m | 0 | altitude du terrain | 5.5 |
+| `embarked_in` | `[[unit]]` | chaîne | — | — | porteur à bord duquel l'unité commence (nom d'une unité du même camp) | 5.2.9 |
 | `emcon` | `[[air_tactics]]` | booléen | — | `true` | silence par menace | 7.2 |
 | `emcon` | `[[formation]]` | chaîne | — | — | émissions des véhicules | 5.3 |
 | `emcon` | `[[unit]]` | chaîne | — | selon le type | émissions : `silence`, `navigation`, `radars`, `actif` | 5.2 |

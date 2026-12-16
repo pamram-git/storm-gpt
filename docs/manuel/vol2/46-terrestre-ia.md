@@ -184,3 +184,4 @@ Au débriefing, cherchez la suite « Effort principal » puis « Mission ATK-…
 - Pas de choix de positions défensives sur le terrain (crêtes, lisières, défilement) ni de mouvement tactique sous le feu.
 - L'estimation des forces ne distingue pas les types de véhicules terrestres.
 - L'IA n'emploie pas de fumigènes par décision (seulement par réflexe) et ne change pas le choix routes / tout-terrain de ses véhicules.
+- Transport : l'IA met à terre et reprend à bord l'infanterie de ses véhicules terrestres (4.7.7), mais ne planifie ni assaut héliporté, ni largage, ni débarquement amphibie.

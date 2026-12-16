@@ -19,7 +19,7 @@ Chaque unité reçoit une nation au chargement, parmi celles qui emploient sa pl
 :::fiche [[unit]]
 **Rôle** : place une unité, ou plusieurs unités identiques, avec ses ordres de départ.
 **Clés obligatoires** : `name`, `platform`, `side` ; et une position : `lat` et `lon`, ou `base` (aéronef), ou `ship` (aéronef embarqué).
-**Clés facultatives** : `count`, `base`, `ship`, `lat`, `lon`, `alt_m`, `depth_m`, `speed_kt`, `heading`, `goto`, `patrol`, `route`, `delay_min`, `emcon`, `roe`, `loadout`, `stores`, `stock`, `nation`.
+**Clés facultatives** : `count`, `base`, `ship`, `lat`, `lon`, `alt_m`, `depth_m`, `speed_kt`, `heading`, `goto`, `patrol`, `route`, `delay_min`, `emcon`, `roe`, `loadout`, `stores`, `stock`, `nation`, `embarked_in`, `disembark_at`, `airdrop_at`.
 **Défauts** : `count = 1` ; altitude 6 000 m ; immersion 50 m ; vitesse selon le type ; aucun délai ; émissions selon le type ; règles d'engagement du camp (restreintes par défaut) ; dotation de la base de matériels.
 **Contrôles** : plateforme, camp, base, navire, itinéraire, nation, armes et emports vérifiés (5.2.8).
 **Voir aussi** : 2.5.4 (fiche d'unité de l'éditeur), 6 (missions), volume 2 (comportements).
@@ -48,6 +48,9 @@ Chaque unité reçoit une nation au chargement, parmi celles qui emploient sa pl
 | `stores` | liste de `{ weapon, count }` | — | dotation de la base | emports choisis |
 | `stock` | liste de `{ weapon, count }` | — | — | magasin d'un porte-avions |
 | `nation` | chaîne | code ISO à deux lettres | 5.1 | nation de l'unité |
+| `embarked_in` | chaîne | — | — | unité terrestre à bord de ce porteur au départ (5.2.9) |
+| `disembark_at` | [lat, lon] | degrés | — | porteur : dépose de ses unités en ce point de sa route (5.2.9) |
+| `airdrop_at` | [lat, lon] | degrés | — | aéronef porteur : largage de ses unités au passage de ce point (5.2.9) |
 
 ### 5.2.1 Position et départ
 
@@ -189,6 +192,13 @@ D'autres capacités viennent de la plateforme seule, sans clé : un avion de tra
 | `unit …: nation "…" does not use … (…)` | `nation` absente des nations de la plateforme (listées entre parenthèses) |
 | `unit …: a stock needs a single unit` | `stock` sur une unité de `count` supérieur à 1 |
 | `unit …: unknown weapon "…"` | arme du magasin inconnue |
+| `unit …: embarked_in needs a single unit` | `embarked_in` sur une unité de `count` supérieur à 1 |
+| `unit …: embarked_in: no unit named "…"` | porteur inconnu |
+| `unit …: embarked_in …: its carrier is on another side` | porteur d'un autre camp |
+| `unit …: embarked_in …: no room aboard (…)` | plus de place à bord, porteur sans capacité de transport, ou unité qui ne peut pas être portée (elle n'est pas terrestre) |
+| `unit …: embarked_in …: cannot be carried by it` | l'unité se porterait elle-même, ou porte déjà son porteur |
+| `unit …: disembark_at and airdrop_at need a single unit` | `disembark_at` ou `airdrop_at` sur une unité de `count` supérieur à 1 |
+| `unit …: give disembark_at or airdrop_at, not both` | les deux clés sur la même unité |
 | `…: store "…" not compatible (compatible: …)` | arme de `stores` hors des emports de la plateforme |
 | `…: store "…" not used by …` | arme réservée à d'autres nations |
 | `…: n stores in "…", which holds … (…)` | lanceur ou magasin partagé trop rempli |
@@ -196,6 +206,68 @@ D'autres capacités viennent de la plateforme seule, sans clé : un avion de tra
 | `…: no published configuration matching "…" (…)` | `loadout` introuvable ; les configurations existantes sont listées |
 
 Les quatre derniers messages commencent par le nom de la plateforme, non par celui de l'unité.
+
+### 5.2.9 Transport de troupes : `embarked_in`, `disembark_at`, `airdrop_at`
+
+Une unité terrestre peut commencer **à bord** d'un porteur : une équipe ou une section d'infanterie dans son véhicule de transport, des véhicules dans un navire amphibie ou un avion de transport, une équipe dans un hélicoptère. Le porteur emporte ses unités là où il va et les dépose sur ordre du joueur, de l'IA (véhicules terrestres seulement) ou du scénario. Les règles (capacités, délais, perte du porteur) sont décrites au volume 2, section 4.7.
+
+| Clé | Sur | Effet |
+|---|---|---|
+| `embarked_in = "nom"` | l'unité portée | elle commence à bord de l'unité nommée, à sa position |
+| `disembark_at = [lat, lon]` | le porteur | il suit ses ordres de départ ; à moins de 300 m du point, il s'arrête, dépose toutes ses unités après son délai (1 min véhicule, 2 min aéronef, 10 min navire), puis reprend sa route |
+| `airdrop_at = [lat, lon]` | un aéronef porteur | il largue toutes ses unités quand il passe à moins de 1 km du point, sans délai ; elles se posent sur un cercle de 300 m autour du point |
+
+Conditions de `embarked_in` : l'unité portée est une unité terrestre unique (`count = 1`) ; le porteur est une unité unique du même camp, écrite n'importe où dans le fichier, dont la plateforme publie une capacité de transport ; la place à bord suffit (personnes, masse utile, nombre de véhicules). La position de l'unité portée est sans effet : elle prend celle de son porteur.
+
+`disembark_at` et `airdrop_at` s'écrivent sur le **porteur**, unité unique, l'une ou l'autre. Les deux ordres sont donnés au début de la simulation et attendent que le porteur passe au point : donnez-lui une destination ou un itinéraire qui y mène (`goto`, `route`, `patrol`). `disembark_at` est sans effet sur un avion à voilure fixe, et `airdrop_at` sur une unité qui n'est pas un aéronef ; le chargeur ne le signale pas.
+
+```toml
+# (extrait)
+[[route]]
+name = "Axe Nord"
+points = [[54.10, 22.90], [54.18, 23.05], [54.25, 23.20]]
+
+[[unit]]
+name = "Stryker 1"
+platform = "dbs:ground:stryker-m1126"
+side = "blue"
+lat = 54.10
+lon = 22.90
+route = "Axe Nord"
+disembark_at = [54.18, 23.05]
+
+[[unit]]
+name = "Javelin 1"
+platform = "dbs:ground:javelin-team"
+side = "blue"
+lat = 54.10
+lon = 22.90
+embarked_in = "Stryker 1"
+
+[[unit]]
+name = "C-130 largage"
+platform = "dbs:aircraft:c-130h"
+side = "blue"
+lat = 53.80
+lon = 22.00
+alt_m = 600
+goto = [54.30, 23.40]
+airdrop_at = [54.25, 23.20]
+
+[[unit]]
+name = "Stinger 1"
+platform = "dbs:ground:stinger-team"
+side = "blue"
+lat = 53.80
+lon = 22.00
+embarked_in = "C-130 largage"
+```
+
+« Stryker 1 » suit l'axe, s'arrête au deuxième point, dépose « Javelin 1 » au bout d'une minute, puis repart vers le dernier point. « C-130 largage » largue « Stinger 1 » quand il passe à 1 km du dernier point de l'axe, sur sa route vers sa destination.
+
+:::attention
+Un véhicule terrestre d'un camp confié à l'IA dépose aussi ses unités de lui-même, à 1,5 km de sa destination ou à 2 km d'un ennemi, dès qu'il s'arrête (volume 3, 5.4.2). Une clé `disembark_at` sur ce véhicule prend le pas : l'IA ne donne pas d'autre ordre de dépose tant que celui-ci attend.
+:::
 
 ## 5.3 Les formations : `[[formation]]`
 

@@ -19,7 +19,7 @@ Each unit receives a nation at loading, among those that operate its platform: t
 :::fiche [[unit]]
 **Role**: places a unit, or several identical units, with its starting orders.
 **Required keys**: `name`, `platform`, `side`; and a position: `lat` and `lon`, or `base` (aircraft), or `ship` (embarked aircraft).
-**Optional keys**: `count`, `base`, `ship`, `lat`, `lon`, `alt_m`, `depth_m`, `speed_kt`, `heading`, `goto`, `patrol`, `route`, `delay_min`, `emcon`, `roe`, `loadout`, `stores`, `stock`, `nation`.
+**Optional keys**: `count`, `base`, `ship`, `lat`, `lon`, `alt_m`, `depth_m`, `speed_kt`, `heading`, `goto`, `patrol`, `route`, `delay_min`, `emcon`, `roe`, `loadout`, `stores`, `stock`, `nation`, `embarked_in`, `disembark_at`, `airdrop_at`.
 **Defaults**: `count = 1`; altitude 6,000 m; depth 50 m; speed according to type; no delay; emissions according to type; the side's rules of engagement (tight by default); load from the equipment database.
 **Checks**: platform, side, base, ship, route, nation, weapons and stores checked (5.2.8).
 **See also**: 2.5.4 (the editor's unit card), 6 (missions), volume 2 (behaviours).
@@ -48,6 +48,9 @@ Each unit receives a nation at loading, among those that operate its platform: t
 | `stores` | list of `{ weapon, count }` | — | database load | chosen stores |
 | `stock` | list of `{ weapon, count }` | — | — | aircraft carrier magazine |
 | `nation` | string | two-letter ISO code | 5.1 | nation of the unit |
+| `embarked_in` | string | — | — | land unit aboard this carrier at the start (5.2.9) |
+| `disembark_at` | [lat, lon] | degrees | — | carrier: sets its units down at this point of its route (5.2.9) |
+| `airdrop_at` | [lat, lon] | degrees | — | carrying aircraft: drops its units when passing this point (5.2.9) |
 
 ### 5.2.1 Position and start
 
@@ -189,6 +192,13 @@ Other capabilities come from the platform alone, without a key: a transport airc
 | `unit …: nation "…" does not use … (…)` | `nation` not among the platform's nations (listed in brackets) |
 | `unit …: a stock needs a single unit` | `stock` on a unit with a `count` greater than 1 |
 | `unit …: unknown weapon "…"` | unknown magazine weapon |
+| `unit …: embarked_in needs a single unit` | `embarked_in` on a unit with a `count` greater than 1 |
+| `unit …: embarked_in: no unit named "…"` | unknown carrier |
+| `unit …: embarked_in …: its carrier is on another side` | carrier of another side |
+| `unit …: embarked_in …: no room aboard (…)` | no room left aboard, carrier without a transport capacity, or a unit that cannot be carried (it is not a land unit) |
+| `unit …: embarked_in …: cannot be carried by it` | the unit would carry itself, or already carries its carrier |
+| `unit …: disembark_at and airdrop_at need a single unit` | `disembark_at` or `airdrop_at` on a unit with a `count` greater than 1 |
+| `unit …: give disembark_at or airdrop_at, not both` | both keys on the same unit |
 | `…: store "…" not compatible (compatible: …)` | weapon in `stores` outside the platform's stores |
 | `…: store "…" not used by …` | weapon reserved to other nations |
 | `…: n stores in "…", which holds … (…)` | shared launcher or magazine overfilled |
@@ -196,6 +206,68 @@ Other capabilities come from the platform alone, without a key: a transport airc
 | `…: no published configuration matching "…" (…)` | `loadout` not found; the existing configurations are listed |
 
 The last four messages start with the platform name, not the unit name.
+
+### 5.2.9 Troop transport: `embarked_in`, `disembark_at`, `airdrop_at`
+
+A land unit can start **aboard** a carrier: an infantry team or section in its personnel carrier, vehicles in an amphibious ship or a transport aircraft, a team in a helicopter. The carrier takes its units wherever it goes and sets them down on the order of the player, of the AI (land vehicles only) or of the scenario. The rules (capacities, delays, loss of the carrier) are described in volume 2, section 4.7.
+
+| Key | On | Effect |
+|---|---|---|
+| `embarked_in = "name"` | the carried unit | it starts aboard the named unit, at its position |
+| `disembark_at = [lat, lon]` | the carrier | it follows its start orders; within 300 m of the point it stops, sets all its units down after its delay (1 min vehicle, 2 min aircraft, 10 min ship), then goes on |
+| `airdrop_at = [lat, lon]` | a carrying aircraft | it drops all its units when it passes within 1 km of the point, with no delay; they land on a circle of 300 m around the point |
+
+Conditions for `embarked_in`: the carried unit is a single land unit (`count = 1`); the carrier is a single unit of the same side, written anywhere in the file, whose platform publishes a transport capacity; there is enough room aboard (persons, payload mass, number of vehicles). The carried unit's position has no effect: it takes that of its carrier.
+
+`disembark_at` and `airdrop_at` are written on the **carrier**, a single unit, one or the other. Both orders are given at the start of the simulation and wait for the carrier to pass the point: give it a destination or a route that leads there (`goto`, `route`, `patrol`). `disembark_at` has no effect on a fixed-wing aircraft, and `airdrop_at` none on a unit that is not an aircraft; the loader does not report it.
+
+```toml
+# (excerpt)
+[[route]]
+name = "North axis"
+points = [[54.10, 22.90], [54.18, 23.05], [54.25, 23.20]]
+
+[[unit]]
+name = "Stryker 1"
+platform = "dbs:ground:stryker-m1126"
+side = "blue"
+lat = 54.10
+lon = 22.90
+route = "North axis"
+disembark_at = [54.18, 23.05]
+
+[[unit]]
+name = "Javelin 1"
+platform = "dbs:ground:javelin-team"
+side = "blue"
+lat = 54.10
+lon = 22.90
+embarked_in = "Stryker 1"
+
+[[unit]]
+name = "C-130 drop"
+platform = "dbs:aircraft:c-130h"
+side = "blue"
+lat = 53.80
+lon = 22.00
+alt_m = 600
+goto = [54.30, 23.40]
+airdrop_at = [54.25, 23.20]
+
+[[unit]]
+name = "Stinger 1"
+platform = "dbs:ground:stinger-team"
+side = "blue"
+lat = 53.80
+lon = 22.00
+embarked_in = "C-130 drop"
+```
+
+“Stryker 1” follows the axis, stops at the second point, sets “Javelin 1” down after one minute, then goes on to the last point. “C-130 drop” drops “Stinger 1” when it passes within 1 km of the last point of the axis, on its way to its destination.
+
+:::attention
+A land vehicle of a side given to the AI also sets its units down by itself, 1.5 km from its destination or 2 km from an enemy, as soon as it stops (volume 3, 5.4.2). A `disembark_at` key on that vehicle takes precedence: the AI gives no other set-down order while it waits.
+:::
 
 ## 5.3 Formations: `[[formation]]`
 

@@ -184,3 +184,4 @@ In the debriefing, look for the sequence “Main effort”, then “Mission ATK-
 - No choice of defensive positions on the terrain (crests, wood edges, hull-down) nor tactical movement under fire.
 - The force estimate does not distinguish between types of land vehicle.
 - The AI does not use smoke by decision (only by reflex) and does not change the roads / across country choice of its vehicles.
+- Transport: the AI sets down and takes back aboard the infantry of its land vehicles (4.7.7), but plans no helicopter assault, no airdrop and no amphibious landing.

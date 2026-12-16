@@ -7,7 +7,7 @@ Ce chapitre fait le tour de ce que l'IA fait dans chaque milieu, en le rattachan
 | Air | missions, tailles, enchaînements, ravitailleurs, guet aérien, opportunités, réapprovisionnement des bases | vol, esquive, tactiques, relèves, ravitaillement en vol | 2.7 |
 | Mer | patrouilles navales, lanceurs, minage, chasse aux mines, ravitaillement à la mer, sonar trempé, escortes | navigation, engagement, avaries | 3.7 |
 | Sous-marin | emploi dans les patrouilles et les frappes | immersion, schnorchel, vacations radio | 3.4.5, 3.7.8 |
-| Terre | garnisons, freinage, effort, réserve, attaque, artillerie | tir direct, fumigènes, conduite des missions | 4.6 |
+| Terre | garnisons, freinage, effort, réserve, attaque, artillerie, mise à terre de l'infanterie | tir direct, fumigènes, conduite des missions | 4.6, 4.7.7 |
 | Espace et brouillage | discrétion, prises de vue, brouilleurs, contre-batterie sur alerte, tir antisatellite | trajectoires, passages, produits | 7.6 |
 | Géopolitique et cyber | escalade, décisions, opérations cyber, posture | plafonnement des tirs, jauges | 9.0.10, 9.1.6 |
 
@@ -76,7 +76,18 @@ L'**artillerie** de campagne et les lance-roquettes (jusqu'à 100 km de portée 
 
 Une batterie ne tire qu'à moins des trois quarts de sa portée, jamais à moins de 400 m d'une unité amie, jamais sur un contact connu à plus de 500 m près, une seule batterie par contact à la fois, et jamais au-dessus du niveau d'escalade autorisé. Le point de lancement d'un missile balistique signalé par alerte avancée est pris à partie par l'unité terrestre la plus proche qui peut l'atteindre.
 
-**Voir** volume 2 : 4.6 (garnisons, freinage, réserve, attaque, artillerie, discrétion), 4.2.5 (missions terrestres), 4.4 (appui indirect).
+### 5.4.2 L'infanterie portée
+
+Les véhicules terrestres de l'IA qui ont de l'infanterie à bord la mettent à terre d'eux-mêmes, et la reprennent ensuite :
+
+- **mise à terre** : quand la destination du véhicule est à moins de 1,5 km, ou qu'un contact confirmé de la situation du camp est à moins de 2 km, le véhicule reçoit l'ordre de débarquer ; ses unités descendent dès qu'il est à l'arrêt, après le délai de débarquement (1 min) ;
+- **réembarquement** : quand ce véhicule est de nouveau à l'arrêt sans contact confirmé à moins de 2 km, les unités qu'il a déposées et qui attendent sans ordre, à 500 m au plus, remontent à bord.
+
+C'est un réflexe du moteur pour le compte du commandant, examiné une fois par seconde ; il n'est pas écrit au journal des décisions, mais chaque embarquement et chaque débarquement paraît au Journal des engagements. Les distances sont des hypothèses STORM ; ni la doctrine ni le profil ne les modifient.
+
+L'IA ne fait **ni assaut héliporté, ni largage, ni débarquement amphibie**, et ne fait jamais embarquer une unité qu'elle n'a pas déposée elle-même. Pour lui donner de l'infanterie portée, un transport aérien ou un débarquement, le scénario place les unités à bord et fixe le point de dépose (chapitre 8, 8.6.4).
+
+**Voir** volume 2 : 4.6 (garnisons, freinage, réserve, attaque, artillerie, discrétion), 4.7 (transport et infanterie), 4.2.5 (missions terrestres), 4.4 (appui indirect).
 
 ## 5.5 L'espace et le brouillage
 
@@ -185,5 +196,6 @@ En résumé, voici les limites actuelles de l'IA, toutes décrites plus haut ou 
 | Mer | pas de minage par aéronef ; un seul champ par objectif ; minage offensif seulement sur les secteurs offensifs en mer |
 | Sous-marin | aucune décision d'immersion propre (réflexe commun) |
 | Terre | pas de débordement ni d'enveloppement ; réserve engagée une seule fois ; garnisons immobiles ; pas de choix de positions sur le terrain ; contre-batterie seulement sur l'artillerie identifiée |
+| Transport | seulement la mise à terre et le réembarquement de l'infanterie de ses véhicules terrestres ; ni assaut héliporté, ni largage, ni débarquement amphibie, laissés au scénario |
 | Espace | discrétion limitée aux unités terrestres libres ; tir antisatellite réservé à l'expert |
 | Géopolitique | jamais de désescalade d'elle-même ; décisions en réaction aux jauges, sans anticipation ; ni paralysie de base ni opération contre les produits spatiaux en cyber |

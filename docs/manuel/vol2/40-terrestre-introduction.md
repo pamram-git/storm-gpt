@@ -2,7 +2,7 @@
 
 ## 4.0 Vue d'ensemble
 
-Ce chapitre décrit ce que font les unités terrestres de STORM : comment elles roulent sur route et en tout-terrain, comment elles franchissent l'eau et les ponts, comment une formation se déplace en colonne ou en ligne, comment un équipage voit, choisit sa cible, tire et encaisse, comment l'artillerie tire et ce que le coup fait en arrivant, ce qu'il reste de la logistique au sol, et ce que l'IA adverse fait de ses forces terrestres.
+Ce chapitre décrit ce que font les unités terrestres de STORM : comment elles roulent sur route et en tout-terrain, comment elles franchissent l'eau et les ponts, comment une formation se déplace en colonne ou en ligne, comment un équipage voit, choisit sa cible, tire et encaisse, comment l'artillerie tire et ce que le coup fait en arrivant, ce qu'il reste de la logistique au sol, ce que l'IA adverse fait de ses forces terrestres, et comment les unités sont transportées et l'infanterie marche.
 
 Les règles décrites ici s'appliquent **de la même façon aux deux camps**. Un char de l'IA roule, voit, tire et brûle son carburant selon les mêmes lois que les vôtres ; l'IA n'a ni meilleure vue, ni meilleur blindage, ni munitions en plus (voir 4.6).
 
@@ -19,6 +19,7 @@ Les règles décrites ici s'appliquent **de la même façon aux deux camps**. Un
 | Tir indirect | Trajectoire balistique, dispersion selon la portée, mission de tir et évaluation des dégâts, effets du souffle et des éclats sur blindés et véhicules légers | 4.4 |
 | Logistique | Carburant et munitions emportés, rechargement des lanceurs | 4.5 |
 | IA | Garnisons, freinage, effort principal et réserve, rapport de forces avant l'attaque, appui, préparation et contre-batterie de l'artillerie, journal des décisions | 4.6 |
+| Transport et infanterie | Unités portées par un véhicule, un aéronef ou un navire : capacité, embarquement, débarquement, largage, perte du porteur ; marche de l'infanterie à pied ; mise à terre par l'IA | 4.7 |
 
 ### 4.0.2 Les grandeurs et leur origine
 
@@ -83,7 +84,7 @@ Un bataillon met un quart d'heure à démarrer en délais réalistes. Donnez vos
 **IA** : les mêmes limites s'appliquent à l'IA.
 **Journal** : aucun.
 **Limites** :
-- l'unité simulée est le **véhicule** (ou le système d'arme) ; il n'y a pas de fantassins débarqués, de groupes de combat à pied ni de transport de troupes : un véhicule de transport de troupes est un véhicule, son équipage compris, sans passagers ;
+- l'unité simulée est le **véhicule** (ou le système d'arme) ; l'infanterie est une **équipe** ou une **section**, jamais le fantassin isolé. Elle peut être transportée et marche à pied (4.7), mais n'a ni couvert ni vulnérabilité qui lui soient propres ;
 - pas de moral, de fatigue, de suppression par le feu ni de cohésion des unités terrestres : un véhicule qui n'est pas touché se bat jusqu'au bout ;
 - pas de génie : pas de champs de mines terrestres, d'obstacles, de destructions, de franchissement par pont d'assaut ni de travaux de protection ;
 - pas de météo sur la mobilité : la pluie, la neige tombée ou le dégel ne changent pas la vitesse en tout-terrain (seule la classe « neige et glace » de l'occupation du sol compte) ;

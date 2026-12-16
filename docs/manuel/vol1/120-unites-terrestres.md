@@ -2,7 +2,7 @@
 
 Les unités terrestres se commandent avec les mêmes gestes que les navires et les aéronefs : on les sélectionne (chapitre 6), on leur donne une destination, on règle leurs armes et on les suit dans les fenêtres. Ce chapitre réunit ce qui leur est propre à l'écran : leur représentation sur la carte, la fiche d'une formation et celle d'un véhicule, les quelques ordres réservés au sol et les indicateurs à surveiller.
 
-Comment une formation se déplace sur les routes ou à travers le terrain, comment se règle un combat direct, ce que fait l'artillerie et comment l'IA manœuvre ses forces au sol : tout cela est décrit au volume 2, chapitre 4 (sections 4.1 à 4.6).
+Comment une formation se déplace sur les routes ou à travers le terrain, comment se règle un combat direct, ce que fait l'artillerie et comment l'IA manœuvre ses forces au sol : tout cela est décrit au volume 2, chapitre 4 (sections 4.1 à 4.6). Le transport des unités et la marche de l'infanterie font l'objet de la section 4.7 ; leurs ordres sont présentés à la section 12.8 ci-dessous.
 
 ## 12.1 Sur la carte
 
@@ -158,3 +158,67 @@ Un véhicule immobilisé reste en place, même si sa formation repart : il n'est
 Les véhicules ennemis que vos capteurs ont détectés apparaissent comme des **contacts**, avec les symboles et les stades décrits au chapitre 7. Un véhicule **identifié** peut être affiché dans la fiche d'unité : elle donne alors son type, sa classe et les caractéristiques publiées de sa plateforme, ainsi que le bloc **Dégâts constatés**, qui ne rapporte que ce que votre camp a pu observer de ses propres tirs (section 7.3).
 
 Le mode Ares, qui montre la situation réelle de tous les camps, est présenté au chapitre 10.
+
+## 12.8 Le transport de troupes
+
+Une unité terrestre peut monter à bord d'une autre : une équipe ou une section d'infanterie dans un véhicule de transport, un véhicule dans un avion de transport ou un navire amphibie, une équipe dans un hélicoptère. Trois gestes suffisent : embarquer, déplacer le porteur, déposer. Les règles (capacités, délais, distances, perte du porteur) sont décrites au volume 2, section 4.7.
+
+### 12.8.1 Embarquer
+
+1. Sélectionnez la ou les unités à embarquer (section 6.1). Elles doivent être à **500 m** au plus du porteur : l'ordre ne les amène pas jusqu'à lui.
+2. Arrêtez le porteur s'il roule : il n'embarque personne en mouvement. Un aéronef doit être posé ou à l'arrêt.
+3. Ouvrez le **menu radial** sur le porteur (bouton gauche maintenu immobile) et choisissez **Transport › Embarquer la sélection (N)**, N étant le nombre d'unités qui peuvent monter à bord.
+
+Le message « N unité(s) embarquent à bord de … » confirme l'envoi de l'ordre. L'embarquement prend 1 min pour un véhicule, 2 min pour un aéronef et 10 min pour un navire ; il n'a lieu que si les conditions tiennent encore à la fin de ce délai (porteur toujours à l'arrêt, unité toujours à portée, place à bord). L'entrée **Transport** n'apparaît que sur une unité qui peut porter, quand la sélection contient des unités qui peuvent être portées ; seules les unités terrestres peuvent l'être.
+
+Une unité à bord ne se voit plus sur la carte. Elle n'obéit plus aux ordres de mouvement ni de tir ; ses réglages (règles d'engagement, émissions) se modifient toujours dans sa fiche.
+
+### 12.8.2 Déposer
+
+Trois façons de déposer les unités d'un porteur :
+
+| Ordre | Où | Effet |
+|---|---|---|
+| **Débarquer (à l'arrêt)** | menu radial du porteur, sous-menu **Transport** | les unités descendent quand le porteur s'arrête, après le délai (1 min, 2 min ou 10 min selon le porteur), autour de lui ; un navire les dépose sur la côte la plus proche |
+| **Débarquer ici (N)** | menu radial sur un point de la carte | le porteur garde sa route ; à moins de 300 m du point, il s'arrête, dépose ses unités après le délai, puis reprend sa route |
+| **Larguer ici (N)** | menu radial sur un point de la carte | l'aéronef largue toutes ses unités quand il passe à moins de 1 km du point ; elles se posent autour du point, sans délai |
+
+N est le nombre de porteurs chargés de la sélection : l'ordre vaut pour chacun d'eux. **Débarquer ici** ne s'applique pas à un avion à voilure fixe : pour lui, employez **Larguer ici**, et donnez-lui une route qui passe au-dessus du point. Un nouvel ordre de dépose remplace le précédent.
+
+Les unités déposées sont à l'arrêt, en attente d'ordres. Si le porteur ne trouve pas de terre à proximité, il garde ses unités et le Journal des engagements l'indique.
+
+### 12.8.3 Sur la carte et dans la fiche
+
+Sur la carte, un porteur qui a des unités à bord porte la marque **▣** après son nom ; les unités à bord ne sont pas dessinées.
+
+La fiche d'unité (section 6.2) ajoute, selon le cas, les lignes suivantes :
+
+| Ligne | Ce qu'elle affiche |
+|---|---|
+| **À bord de** | pour une unité portée, le nom de son porteur |
+| **Capacité** | pour un porteur, la place occupée sur la place totale : personnes (« 6 / 8 pers. »), véhicules (« 1 / 2 véhicules »), masse utile en tonnes |
+| **Unités à bord** | la liste des unités portées |
+| **Dépose** | l'ordre de dépose en attente : « à l'arrêt, après le délai », « à un point de la route, puis reprise de la route » ou « largage au passage du point » |
+
+Dans la vue de dessus de la fiche, une équipe ou une section d'infanterie est dessinée en personnes à pied, les pertes en grisé.
+
+### 12.8.4 Le journal
+
+Le Journal des engagements (**F4**) note chaque mouvement :
+
+| Ligne | Événement |
+|---|---|
+| « {unité} embarque à bord de {porteur} » | embarquement terminé |
+| « {unité} débarque de {porteur} » | unité déposée |
+| « {unité} est largué par {porteur} » | unité larguée |
+| « {porteur} ne trouve pas de terrain où déposer ses unités » | pas de terre à portée : les unités restent à bord |
+| « {unité} est perdu avec {porteur} » | porteur détruit : unité perdue (toujours avec un aéronef ou un navire) |
+| « {unité} sort de l'épave de {porteur} » | véhicule terrestre détruit : l'unité a survécu (une chance sur deux) et attend sur place |
+
+### 12.8.5 L'infanterie à pied
+
+Une équipe ou une section déposée marche : 5,4 km/h sur route ou en terrain dégagé, un peu moins en forêt, en zone bâtie ou en montée (volume 2, section 4.7.6). Elle se commande comme un véhicule : destination, arrêt, attaque. Elle n'a pas de carburant.
+
+:::conseil
+Ne faites pas débarquer sous le feu : le débarquement prend au moins une minute à l'arrêt, et l'infanterie à pied n'est pas mieux cachée qu'un véhicule. Déposez-la à couvert de la vue de l'ennemi, puis faites-la avancer.
+:::

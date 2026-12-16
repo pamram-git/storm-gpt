@@ -1,6 +1,6 @@
 ## 4.1 Mouvement et terrain
 
-Un véhicule terrestre de STORM roule sur le terrain réel du théâtre : relief numérique, carte d'occupation du sol (forêts, cultures, zones bâties, eau…) et réseau routier. Sa vitesse est sa **vitesse sur route** (donnée de la base) multipliée par un facteur qui dépend de ce qu'il a devant lui : la classe de la route s'il en suit une, l'occupation du sol et la pente s'il roule en tout-terrain. Les chenillés et les véhicules à roues ne se valent pas partout : ce sont les deux seules familles de train de roulement distinguées.
+Un véhicule terrestre de STORM roule sur le terrain réel du théâtre : relief numérique, carte d'occupation du sol (forêts, cultures, zones bâties, eau…) et réseau routier. Sa vitesse est sa **vitesse sur route** (donnée de la base) multipliée par un facteur qui dépend de ce qu'il a devant lui : la classe de la route s'il en suit une, l'occupation du sol et la pente s'il roule en tout-terrain. Les chenillés et les véhicules à roues ne se valent pas partout : ce sont les deux seules familles de train de roulement distinguées. L'infanterie à pied a ses propres facteurs de terrain (4.7.6).
 
 ### 4.1.1 Le principe : la vitesse sur route et le facteur de mobilité
 

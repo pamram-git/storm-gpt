@@ -1,6 +1,6 @@
 # Appendix A. Alphabetical reference of keys
 
-This appendix lists every key that the loader accepts in a scenario file: 345 lines, one per key and table, aliases included, spread across the tables and sub-tables. A key missing from this list is rejected on loading (4.3.1).
+This appendix lists every key that the loader accepts in a scenario file: 348 lines, one per key and table, aliases included, spread across the tables and sub-tables. A key missing from this list is rejected on loading (4.3.1).
 
 ## A.1 How to read this appendix
 
@@ -52,6 +52,7 @@ The keys are in alphabetical order; a key that exists in several tables (`name`,
 | `after_min` | `[event.trigger]`, `[[event.condition]]` | number | min → s | — | `time`: minutes after the start | 9.5.1 |
 | `after_on` | `[[mission]]` | string | — | `done` | condition: `done`, `failed`, `ended` | 6.2 |
 | `ahead_km` | `[[weather.front]]` | number | km → m | depends on type | band ahead of the line | 11.1.3 |
+| `airdrop_at` | `[[unit]]` | [lat, lon] | ° → rad | — | carrying aircraft: drops its units when passing the point | 5.2.9 |
 | `alt` | `[[mission]]` | number | m | 6,000 | altitude of air missions (also `alt_m`, not both) | 6.2 |
 | `alt_m` | `[[mission]]` | number | m | 6,000 | altitude of air missions: alias of `alt`, which is the form to write | 6.2 |
 | `alt_m` | `[[formation]]` | number | m | 6,000 | squadron in flight: altitude | 5.3 |
@@ -133,6 +134,7 @@ The keys are in alphabetical order; a key that exists in several tables (`name`,
 | `description` | `[scenario]` | string | — | empty | situation shown on the home screen and in the briefing | 4.4 |
 | `destination` | `[[mission]]` | point `{ lat, lon }` | ° → rad | required (convoy) | convoy: destination | 6.6.3 |
 | `difficulty` | `[[ai]]` | string | — | `veteran` | `recrue`, `veteran`, `expert` | 8.1 |
+| `disembark_at` | `[[unit]]` | [lat, lon] | ° → rad | — | carrier: sets its units down at this point of its route | 5.2.9 |
 | `doctrine` | `[[ai]]` | string | — | required | `otan` or `russie` | 8.1 |
 | `domain` | `[[ai.intel]]` | string | — | required | `air`, `surface`, `sous-marin`, `terre` | 8.2 |
 | `domain` | `[[weapon_doctrine]]` | string | — | required | `air`, `surface`, `land` (`terre`, `sol`), `subsurface` (`sous-marin`) | 7.1 |
@@ -152,6 +154,7 @@ The keys are in alphabetical order; a key that exists in several tables (`name`,
 | `edge_km` | `[[weather.front]]` | number | km → m | 40 | gradual edge | 11.1.3 |
 | `edge_km` | `[[weather.zone]]` | number | km → m | 0 | gradual edge | 11.1.2 |
 | `elevation_m` | `[[base]]` | number | m | 0 | ground elevation | 5.5 |
+| `embarked_in` | `[[unit]]` | string | — | — | carrier the unit starts aboard (name of a unit of the same side) | 5.2.9 |
 | `emcon` | `[[air_tactics]]` | boolean | — | `true` | silence under threat | 7.2 |
 | `emcon` | `[[formation]]` | string | — | — | emissions of the vehicles | 5.3 |
 | `emcon` | `[[unit]]` | string | — | depends on type | emissions: `silence`, `navigation`, `radars`, `actif` | 5.2 |

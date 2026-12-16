@@ -86,6 +86,7 @@ Units as a tree, by side: air bases with their aircraft, ships with the aircraft
 | a side's title | the unit changes side |
 | an air base | it becomes its home base |
 | a ship | the aircraft embarks on it |
+| a carrier of its side | the land unit starts aboard it (13.4.6) |
 | another unit | the unit moves before it in the file |
 | the map | the unit moves there |
 | a mission zone | the unit takes a role in the mission (13.5) |
@@ -123,6 +124,17 @@ An aircraft's card holds the **Loadout** frame:
 :::conseil
 Prepare the standard loadouts of a fleet once and for all (air superiority, strike, reconnaissance) and save them as templates: they then serve in all your scenarios and in both editors.
 :::
+
+### 13.4.6 Troops aboard at the start
+
+A land unit can start aboard a vehicle, a ship or an aircraft of its side (key `embarked_in`, 5.2.9). Two actions:
+
+- **drag** its order-of-battle row onto the carrier's row. An infantry team or section boards a land vehicle, a ship or an aircraft; a vehicle, a ship or an aircraft only. On any other unit, the row only moves before it in the file;
+- right click on the unit, *Embark in (start)*, then the carrier in the list of units of its side; *Not embarked* takes it off.
+
+The unit takes the carrier's position, and its order-of-battle row shows “▣” followed by the carrier's name. The menu and drag and drop only require a single unit on both sides; they do not check the room aboard: loading the scenario rejects a carrier that is too full (5.2.8).
+
+A carrier with units aboard gets *Set units down at…* (*Drop units at…* for an aircraft) in its right-click menu: the list offers the points of its route or patrol, or its destination; the chosen point becomes its `disembark_at` (or `airdrop_at`) key. *Nowhere (by order in play)* removes the key: the set-down will then be ordered during play.
 
 ## 13.5 Step 3 · Missions
 
@@ -226,7 +238,7 @@ The timeline, at the bottom of the window, shows everything that has a time: del
 
 | On… | Actions |
 |---|---|
-| a unit | edit, rename, side, rules of engagement, emissions, loadout (aircraft), home base, embark or disembark, assign to a mission or remove from it, route or patrol, start delay, set on the timeline, copy, duplicate, delete |
+| a unit | edit, rename, side, rules of engagement, emissions, loadout (aircraft), home base, embark or disembark, embark in a carrier at the start, set down or drop the units aboard (13.4.6), assign to a mission or remove from it, route or patrol, start delay, set on the timeline, copy, duplicate, delete |
 | a formation | edit, rename, side, rules of engagement, emissions, start delay, duplicate, centre, delete |
 | an air base | edit (name, stocks), rename, aircraft based there, centre, delete |
 | a mission zone | edit, rename, kind, side, units assigned, centre, delete |

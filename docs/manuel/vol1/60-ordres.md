@@ -160,6 +160,8 @@ Le titre est le nom de l'unité. Si elle fait partie de la sélection, le menu a
 
 Une entrée supplémentaire, **Ravitailler N bâtiment(s) à couple**, apparaît sur un bâtiment qui transporte du carburant : les autres bâtiments de surface de la sélection viennent se ravitailler auprès de lui.
 
+Une entrée **Transport** apparaît sur une unité qui peut porter des troupes ou des véhicules, quand la sélection contient des unités qui peuvent monter à bord, ou quand une unité de la sélection a des unités à bord : **Embarquer la sélection (N)** et **Débarquer (à l'arrêt)** (section 12.8).
+
 ### 6.3.3 Sur un point de la carte (menu radial seulement)
 
 Le titre donne les coordonnées du point. Les entrées :
@@ -172,6 +174,8 @@ Le titre donne les coordonnées du point. Les entrées :
 | Centrer | centre la carte sur le point |
 
 Quand une seule unité est sélectionnée, trois entrées peuvent s'ajouter selon ce qu'elle emporte : **Rôder sur zone** (une munition rôdeuse, avec un rayon de 1 à 5 km), **Mouiller des mines ici** (rayon de 0,5 à 2 km) et **Tremper le sonar ici** (hélicoptère à sonar trempé). Une unité terrestre, sur un point à moins de 300 m d'un pont intact, a aussi **Faire sauter le pont** : le pont saute 15 min après réception de l'ordre si elle est alors encore à moins de 300 m de lui. L'emploi de ces moyens est décrit au volume 2.
+
+Quand la sélection contient des porteurs qui ont des unités à bord, **Débarquer ici (N)** s'ajoute, et **Larguer ici (N)** pour les aéronefs chargés (section 12.8.2).
 
 ## 6.4 Cap, vitesse et altitude
 

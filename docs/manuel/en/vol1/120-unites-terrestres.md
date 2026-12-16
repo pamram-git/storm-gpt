@@ -2,7 +2,7 @@
 
 Land units are commanded with the same actions as ships and aircraft: you select them (chapter 6), give them a destination, set their weapons and follow them in the windows. This chapter brings together what is specific to them on screen: how they are shown on the map, the card of a formation and that of a vehicle, the few orders reserved for the ground and the indicators to watch.
 
-How a formation moves along roads or across the terrain, how a direct-fire engagement is resolved, what artillery does and how the AI manoeuvres its forces on the ground: all this is described in volume 2, chapter 4 (sections 4.1 to 4.6).
+How a formation moves along roads or across the terrain, how a direct-fire engagement is resolved, what artillery does and how the AI manoeuvres its forces on the ground: all this is described in volume 2, chapter 4 (sections 4.1 to 4.6). The transport of units and the walking of infantry are the subject of section 4.7; their orders are presented in section 12.8 below.
 
 ## 12.1 On the map
 
@@ -158,3 +158,67 @@ An immobilised vehicle stays where it is, even if its formation moves off: it is
 Enemy vehicles that your sensors have detected appear as **contacts**, with the symbols and stages described in chapter 7. An **identified** vehicle can be displayed in the unit card: it then gives its type, its class and the published characteristics of its platform, as well as the **Damage seen** block, which reports only what your side has been able to observe of its own fire (section 7.3).
 
 Ares mode, which shows the real situation of all sides, is presented in chapter 10.
+
+## 12.8 Troop transport
+
+A land unit can board another one: an infantry team or section in a personnel carrier, a vehicle in a transport aircraft or an amphibious ship, a team in a helicopter. Three actions are enough: board, move the carrier, set down. The rules (capacities, delays, distances, loss of the carrier) are described in volume 2, section 4.7.
+
+### 12.8.1 Boarding
+
+1. Select the unit or units to board (section 6.1). They must be within **500 m** of the carrier: the order does not bring them to it.
+2. Stop the carrier if it is moving: it takes nobody aboard on the move. An aircraft must be on the ground or stopped.
+3. Open the **radial menu** on the carrier (left button held still) and choose **Transport › Board the selection (N)**, N being the number of units that can board.
+
+The message “N unit(s) board …” confirms that the order has been sent. Boarding takes 1 min for a vehicle, 2 min for an aircraft and 10 min for a ship; it takes place only if the conditions still hold at the end of that delay (carrier still stopped, unit still within reach, room aboard). The **Transport** entry appears only on a unit that can carry, when the selection holds units that can be carried; only land units can be.
+
+A unit aboard is no longer seen on the map. It no longer obeys orders to move or fire; its settings (rules of engagement, emissions) can still be changed in its card.
+
+### 12.8.2 Setting down
+
+Three ways to set down a carrier's units:
+
+| Order | Where | Effect |
+|---|---|---|
+| **Disembark (once stopped)** | the carrier's radial menu, **Transport** submenu | the units get off when the carrier stops, after the delay (1 min, 2 min or 10 min depending on the carrier), around it; a ship sets them down on the nearest shore |
+| **Set down here (N)** | radial menu on a point of the map | the carrier keeps its route; within 300 m of the point it stops, sets its units down after the delay, then goes on |
+| **Drop here (N)** | radial menu on a point of the map | the aircraft drops all its units when it passes within 1 km of the point; they land around the point, with no delay |
+
+N is the number of loaded carriers in the selection: the order applies to each of them. **Set down here** does not apply to a fixed-wing aircraft: for it, use **Drop here**, and give it a route that passes over the point. A new set-down order replaces the previous one.
+
+The units set down are stopped, waiting for orders. If the carrier finds no land nearby, it keeps its units and the Engagement log says so.
+
+### 12.8.3 On the map and in the card
+
+On the map, a carrier with units aboard bears the mark **▣** after its name; the units aboard are not drawn.
+
+The unit card (section 6.2) adds, as the case may be, the following lines:
+
+| Line | What it shows |
+|---|---|
+| **Aboard** | for a carried unit, the name of its carrier |
+| **Capacity** | for a carrier, the room taken against the total room: persons (“6 / 8 pers.”), vehicles (“1 / 2 vehicles”), payload mass in tonnes |
+| **Units aboard** | the list of the units carried |
+| **Set-down** | the set-down order waiting: “once stopped, after the delay”, “at a point of the route, then on” or “drop when passing the point” |
+
+In the card's top view, an infantry team or section is drawn as persons on foot, losses greyed out.
+
+### 12.8.4 The log
+
+The Engagement log (**F4**) records each movement:
+
+| Line | Event |
+|---|---|
+| “{unit} boarded {carrier}” | boarding complete |
+| “{unit} got off {carrier}” | unit set down |
+| “{unit} was dropped by {carrier}” | unit dropped |
+| “{carrier} found no ground to set its units down” | no land within reach: the units stay aboard |
+| “{unit} was lost with {carrier}” | carrier destroyed: unit lost (always with an aircraft or a ship) |
+| “{unit} came out of the wreck of {carrier}” | land vehicle destroyed: the unit survived (one chance in two) and waits on the spot |
+
+### 12.8.5 Infantry on foot
+
+A team or section set down walks: 5.4 km/h on a road or open ground, a little less in forest, built-up areas or uphill (volume 2, section 4.7.6). It is commanded like a vehicle: destination, stop, attack. It has no fuel.
+
+:::conseil
+Do not disembark under fire: disembarking takes at least one minute stopped, and infantry on foot is no better hidden than a vehicle. Set it down out of the enemy's sight, then move it forward.
+:::
