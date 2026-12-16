@@ -154,12 +154,15 @@ pub fn show(b: &Base, needle: &str) -> String {
                     km(&w.range_land_max), km(&w.range_air_max), mm(&w.penetration_kinetic), at, mm(&w.penetration_shaped), flags);
             }
         }
+        if let Some(t) = b.physics.get(&p.key).and_then(|ph| ph.transport.as_ref()) {
+            o += &format!("  chargement : {} personnes, {:.0} kg, {} véhicules — {:?}, {}\n", t.value.persons, t.value.mass_kg, t.value.vehicles, t.confidence, src_fr(&t.source));
+        }
         if let Some(k) = &p.ground {
             let g = &k.value;
             let aps = g.aps.map(|a| format!("{:?} ×{}", a.kind, a.shots)).unwrap_or("aucune".into());
             o += &format!("  terrestre : réactif {} {:?} ; protection active {} ; fumigènes {} ; télémètre {:?} ; vision {} ; conduite de tir {} ; stabilisation {} ; taille {}{} — {:?}, {}\n",
                 g.era_kind.map(|e| format!("{e:?}")).unwrap_or("aucun".into()), g.era, aps, g.smoke, g.rangefinder, g.vision, g.fire_control, g.stabiliser, g.size,
-                if g.amphibious { " ; amphibie" } else { "" }, k.confidence, src_fr(&k.source));
+                if g.amphibious { format!(" ; amphibie ({:.1} km/h dans l'eau)", g.amphibious_speed * 3.6) } else { String::new() }, k.confidence, src_fr(&k.source));
             for a in &g.ammo {
                 let name = b.weapons.iter().find(|w| w.key == a.weapon).map(|w| w.name.as_str()).unwrap_or(a.weapon.as_str());
                 o += &format!("  dotation : monture {} — {} : explosif {}, perforant {}, charge creuse {}, flèche {}\n", a.mount, name, a.he, a.ap, a.heat, a.sabot);

@@ -1137,8 +1137,8 @@ pub const GROUND_KIT_MODEL: &str = "ground-kit-v1";
 /// an upper bound, since the figure includes reloads and training stocks.
 pub const APS_SHOTS: u32 = 10;
 
-/// Carrying capacity from the published `troops` (lot P20.1): persons only for now; payload mass
-/// and vehicles are read once storm-dbs publishes them (`transport_mass`, `transport_vehicles`).
+/// Carrying capacity from the published `troops` (persons), `transport_mass` (payload mass, kg) and
+/// `transport_vehicles` (vehicles taken aboard at once) (lot P20.1).
 fn transport_capacity(t: &Table) -> Option<Traced<TransportCapacity>> {
     let persons = traced(t, "troops").map(|x| x.value as u32).unwrap_or(0);
     let mass_kg = traced(t, "transport_mass").map(|x| x.value).unwrap_or(0.0);
@@ -1245,6 +1245,8 @@ fn ground_kits(root: &Path, platforms: &mut [Platform], physics: &BTreeMap<Strin
             direct.push(st.weapon.clone());
         }
         let smoke = v("smoke_salvos").map(|x| x.value as u32).unwrap_or(0);
+        // Lot P20.1: a published speed in water (`speed_max_water`, m/s) makes the vehicle amphibious.
+        let water = v("speed_max_water").map(|x| x.value).filter(|x| *x > 0.0).unwrap_or(0.0);
         // Registry 32.2 (aps-load-v1): active protection, `aps` = "hard" (intercepts the missile:
         // Trophy, Arena) or "soft" (blinds its guidance); countermeasures carried from `aps_shots`
         // when published, else APS_SHOTS.
@@ -1256,7 +1258,7 @@ fn ground_kits(root: &Path, platforms: &mut [Platform], physics: &BTreeMap<Strin
             if thermal > 0 { format!("génération {thermal}") } else { "absente".into() }, ammo.iter().map(|a| a.he + a.ap + a.heat + a.sabot).sum::<u32>()));
         p.ground = Some(Traced::new(GroundKit {
             era_kind, era, aps, smoke, rangefinder: if laser { Rangefinder::Laser } else { Rangefinder::Optical }, vision,
-            fire_control: if laser { 70 } else { 40 }, stabiliser: axes, size, amphibious: false, ammo,
+            fire_control: if laser { 70 } else { 40 }, stabiliser: axes, size, amphibious: water > 0.0, ammo, amphibious_speed: water,
         }, Source::Reconstructed { class: 'C', origin: GROUND_KIT_MODEL.into() }, Confidence::Estimated));
     }
     // Attack helicopters (lot P10.65): their anti-tank missiles and gun fight through the same
@@ -1297,7 +1299,7 @@ fn ground_kits(root: &Path, platforms: &mut [Platform], physics: &BTreeMap<Strin
         let vision = match thermal { 0 => 0, 1 => 42, 2 => 47, _ => 52 };
         p.ground = Some(Traced::new(GroundKit {
             era_kind: None, era: [0; 7], aps: None, smoke: 0, rangefinder: if laser { Rangefinder::Laser } else { Rangefinder::Optical }, vision,
-            fire_control: if laser { 70 } else { 40 }, stabiliser: 2, size: 3, amphibious: false, ammo,
+            fire_control: if laser { 70 } else { 40 }, stabiliser: 2, size: 3, amphibious: false, ammo, amphibious_speed: 0.0,
         }, Source::Reconstructed { class: 'C', origin: GROUND_KIT_MODEL.into() }, Confidence::Estimated));
     }
     // Infantry teams (lot P10.89): anti-tank missiles through the same direct-fire chain, a
@@ -1322,7 +1324,7 @@ fn ground_kits(root: &Path, platforms: &mut [Platform], physics: &BTreeMap<Strin
             ammo.iter().map(|a| a.heat).sum::<u32>(), if thermal > 0 { format!("génération {thermal}") } else { "absente".into() }));
         p.ground = Some(Traced::new(GroundKit {
             era_kind: None, era: [0; 7], aps: None, smoke: 0, rangefinder: if laser { Rangefinder::Laser } else { Rangefinder::Optical }, vision,
-            fire_control: if laser { 70 } else { 40 }, stabiliser: 0, size: 1, amphibious: false, ammo,
+            fire_control: if laser { 70 } else { 40 }, stabiliser: 0, size: 1, amphibious: false, ammo, amphibious_speed: 0.0,
         }, Source::Reconstructed { class: 'C', origin: GROUND_KIT_MODEL.into() }, Confidence::Estimated));
     }
     for w in weapons.iter_mut().filter(|w| atgms.contains(&w.key)) {

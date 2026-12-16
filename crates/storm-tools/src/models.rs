@@ -156,7 +156,7 @@ pub const MODELS: [Model; 68] = [
         doc: "Variant of a platform whose structure is published as unchanged (field `airframe` for an \
               aircraft, `hull` for a vehicle: storm-dbs key of the original, with its source): the \
               structural quantities are those of the original. Aircraft: empty mass, internal fuel. Vehicle: \
-              length, width, height, combat mass, engine power, road speed and range, and the armour plates \
+              length, width, height, combat mass, engine power, road and water speed and range, and the armour plates \
               (steel and aluminium thickness of each face), the hull and turret being the original's.",
     },
     Model {
@@ -1787,7 +1787,7 @@ pub fn cross_object(folder: &str, t: &Table, ctx: &Context) -> Vec<Computed> {
             out.extend(side_category(t, ctx));
             out.extend(gm_chassis(t, ctx));
             out.extend(variant_structure(t, ctx, "hull", &[("length", "m"), ("width", "m"), ("height", "m"), ("mass_combat", "kg"),
-                ("power", "W"), ("speed_max_road", "m/s"), ("range_road", "m"),
+                ("power", "W"), ("speed_max_road", "m/s"), ("speed_max_water", "m/s"), ("range_road", "m"),
                 ("steel_hull_front", "m"), ("aluminium_hull_front", "m"), ("steel_turret_front", "m"), ("aluminium_turret_front", "m"),
                 ("steel_hull_side", "m"), ("aluminium_hull_side", "m"), ("steel_top", "m"), ("aluminium_top", "m")]));
         }

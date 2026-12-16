@@ -364,6 +364,9 @@ pub struct GroundKit {
     pub size: u8,
     pub amphibious: bool,
     pub ammo: Vec<GroundAmmo>,
+    /// Published maximum speed in water (m/s), 0 when none is published (format 28, lot P20.1);
+    /// `amphibious` is true exactly when it is positive.
+    pub amphibious_speed: f64,
 }
 
 /// Direct-fire properties of a ground weapon (format 8, lot P6.1).

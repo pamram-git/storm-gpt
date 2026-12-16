@@ -226,7 +226,7 @@ mod tests {
         assert_eq!(calibre("7.62mm PKT CMG"), 7.62);
         assert_eq!(calibre("9M119M Invar"), 0.0);
         assert_eq!(calibre("12.7 NSVT AAMG"), 12.7);
-        let kit = GroundKit { era_kind: None, era: [0; 7], aps: None, smoke: 2, rangefinder: Rangefinder::Laser, vision: 47, fire_control: 50, stabiliser: 4, size: 4, amphibious: false, ammo: vec![] };
+        let kit = GroundKit { era_kind: None, era: [0; 7], aps: None, smoke: 2, rangefinder: Rangefinder::Laser, vision: 47, fire_control: 50, stabiliser: 4, size: 4, amphibious: false, ammo: vec![], amphibious_speed: 0.0 };
         let s = ground_signature(Signature::default(), &kit);
         assert_eq!(s.visual[0], 2400.0);
         assert!((s.visual_class[1] - 720.0).abs() < 1e-9 && (s.ir[3] - 3120.0).abs() < 1e-9);
