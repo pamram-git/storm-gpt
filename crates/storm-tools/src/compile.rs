@@ -1137,6 +1137,16 @@ pub const GROUND_KIT_MODEL: &str = "ground-kit-v1";
 /// an upper bound, since the figure includes reloads and training stocks.
 pub const APS_SHOTS: u32 = 10;
 
+/// Carrying capacity from the published `troops` (lot P20.1): persons only for now; payload mass
+/// and vehicles are read once storm-dbs publishes them (`transport_mass`, `transport_vehicles`).
+fn transport_capacity(t: &Table) -> Option<Traced<TransportCapacity>> {
+    let persons = traced(t, "troops").map(|x| x.value as u32).unwrap_or(0);
+    let mass_kg = traced(t, "transport_mass").map(|x| x.value).unwrap_or(0.0);
+    let vehicles = traced(t, "transport_vehicles").map(|x| x.value as u32).unwrap_or(0);
+    if persons == 0 && mass_kg <= 0.0 && vehicles == 0 { return None; }
+    Some(Traced::new(TransportCapacity { persons, mass_kg, vehicles }, Source::Reconstructed { class: 'P', origin: "troops".into() }, Confidence::Estimated))
+}
+
 /// ground-kit-v1: the direct-fire kit of a tank or fighting vehicle (main-battle-tank,
 /// infantry-fighting-vehicle, armoured-personnel-carrier, tank-destroyer, reconnaissance-vehicle)
 /// from its published armour, sights and rounds.
@@ -1582,7 +1592,7 @@ pub fn compile(root: &Path) -> Result<(Base, String), String> {
             let structure = match t.get("template").and_then(Value::as_str) { Some(n) if folder == "platforms/facility" => Some(out_of_action(root, n)?), _ => None };
             physics.insert(p.key.clone(), PlatformPhysics { mass_empty: traced(&t, "mass_empty"), wing_area: traced(&t, "wing_area"), load_factor: traced(&t, "load_factor_max"), stores: Vec::new(), staying_power: staying, store_groups: Vec::new(), payload_max: traced(&t, "payload_max"), structure, loadouts: loadouts(&t), flight_deck: flight_deck(&t),
                 draught: if matches!(domain, Domain::Surface | Domain::Subsurface) { traced(&t, "draught") } else { None },
-                sensor_places: sensor_places(&t), helicopters: helo_deck(&t), damage_control: traced(&t, "damage_control") });
+                sensor_places: sensor_places(&t), helicopters: helo_deck(&t), damage_control: traced(&t, "damage_control"), transport: transport_capacity(&t) });
             if let Some(sg) = signatures(&t) { p.signatures = Some(Traced::new(sg, Source::Reconstructed { class: 'C', origin: "visual-johnson-v1, noise-ross-v1, sonar-ts-v1".into() }, Confidence::Estimated)); }
             if matches!(domain, Domain::Surface | Domain::Subsurface) {
                 match sea_propulsion(&t, domain == Domain::Subsurface) {

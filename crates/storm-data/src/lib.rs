@@ -20,7 +20,7 @@ pub mod orbits;
 /// from an orbit file downloaded by the user (`orbits`). Format 27 (registry 26.79): damage-control
 /// quality of the navies (`Base::damage_control`) and of the ship classes a source describes
 /// (`PlatformPhysics::damage_control`).
-pub const BASE_FORMAT: u32 = 27;
+pub const BASE_FORMAT: u32 = 28;
 
 /// How much a value can be trusted (study E7 §3).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
@@ -831,6 +831,21 @@ pub struct PlatformPhysics {
     /// Ships and submarines: damage-control quality of the class when a source describes it
     /// (format 27, registry 26.79); it takes precedence over the navy's (`Base::damage_control`).
     pub damage_control: Option<Traced<f64>>,
+    /// Carrying capacity of a vehicle, aircraft or ship (format 28, lot P20.1): persons, payload
+    /// mass and vehicles it can take aboard; `None` for a platform that carries nothing.
+    pub transport: Option<Traced<TransportCapacity>>,
+}
+
+/// What a carrier can take aboard (format 28, lot P20.1). Each limit is checked on its own; a
+/// limit of 0 means the carrier takes none of that kind.
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize, Default)]
+pub struct TransportCapacity {
+    /// Persons (published `troops`).
+    pub persons: u32,
+    /// Payload mass (kg) available for carried vehicles and units.
+    pub mass_kg: f64,
+    /// Vehicles taken aboard at once (published deck or well capacity); 0 for a carrier of persons only.
+    pub vehicles: u32,
 }
 
 /// Slices of a ship's damage model, from the bow (same numbering as `storm_core::engine::damage`).
