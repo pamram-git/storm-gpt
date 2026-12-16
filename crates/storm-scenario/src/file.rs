@@ -1748,7 +1748,9 @@ fn load_inner(text: &str, base: &Base, opts: LoadOptions, seed: Option<u64>, giv
         };
         // An installation (lot P10.92) does not move: no speed, so that it stands on land.
         let installation = base.physics.get(&p.key).and_then(|x| x.structure.as_ref()).is_some_and(|s| s.value.function != storm_data::StructureFn::GroundSystem);
-        let vmax = if installation { 0.0 } else { p.max_speed.as_ref().map(|t| t.value).unwrap_or(10.0) };
+        // Lot P20.5: infantry walks (team or section on foot).
+        let foot = p.domain == Domain::Ground && p.class.starts_with("infantry");
+        let vmax = if installation { 0.0 } else if foot { storm_core::ground::FOOT_SPEED } else { p.max_speed.as_ref().map(|t| t.value).unwrap_or(10.0) };
         // Lot B5: the unit faces its formation's heading, else its first destination, else north
         // (all units faced north before: a tank company laid out facing south showed its rear).
         let hdg = match (u.heading, u.goto) {
@@ -1787,7 +1789,7 @@ fn load_inner(text: &str, base: &Base, opts: LoadOptions, seed: Option<u64>, giv
                     // moves at its road speed (none for an installation), with no fuel modelled, as the
                     // imported groups do; it was a kinematic object taken for a ship.
                     let fixed = || base.physics.contains_key(&p.key).then(|| storm_core::ground::GroundModel { tracked: false, road_speed: vmax, rows: vec![], fuel_max: 0.0 });
-                    let k = *ground.entry(idx).or_insert_with(|| models::ground_model(p).or_else(fixed).map(|m| {
+                    let k = *ground.entry(idx).or_insert_with(|| (if foot { Some(storm_core::ground::GroundModel::on_foot()) } else { models::ground_model(p).or_else(fixed) }).map(|m| {
                         let k = e.add_ground_model(m);
                         if let Some(t) = &p.mass { e.set_ground_mass(k, t.value); }
                         k

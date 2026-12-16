@@ -121,7 +121,9 @@ const MAGIC: &[u8; 8] = b"STORMSAV";
 /// `unit_loadouts`; the journal and the engagement log may hold `Command::Embark`,
 /// `Command::Disembark`, `Command::Airdrop` and `Event::Carry` (appended last). Read as none for
 /// formats 38 to 56.
-pub const SAVE_FORMAT: u32 = 57;
+/// Format 58 (lot P20.11): appends to `transport::Lift` the units an AI carrier set down
+/// (`dismounted`, its last field, the image's last field too). Read as none for format 57.
+pub const SAVE_FORMAT: u32 = 58;
 /// End mark of the trailer holding the initial image (format 54).
 const ORIGIN_MAGIC: &[u8; 8] = b"STORMORG";
 /// First format that may carry the initial image.
@@ -947,6 +949,8 @@ impl Snapshot {
             raw.extend_from_slice(&bincode::serialize(&super::transport::Carried::default()).expect("no carried units"));
             raw.extend_from_slice(&bincode::serialize(&super::transport::Lift::default()).expect("no transport state"));
         }
+        // Format 57 is format 58 without the units set down by the AI, the last field of the image.
+        if v == 57 { raw.extend_from_slice(&bincode::serialize(&BTreeMap::<UnitId, UnitId>::new()).expect("no units set down")); }
         if v == 2 {
             let o: SnapshotV2 = bincode::deserialize(&raw).map_err(|e| SaveError::Corrupt(e.to_string()))?;
             return Ok(Snapshot { seed: o.seed, tick: o.tick, units: o.units, next_seq: o.next_seq, pending: o.pending, journal: o.journal,

@@ -1388,10 +1388,45 @@ impl Engine {
 
     /// Lot P20: the transport step (embarkings, losses, set-downs); at once when there is nothing.
     fn run_transport(&mut self, t: Tick) {
-        if self.carried().carrier_of.is_empty() && self.lift().pending.is_empty() { return; }
+        if self.carried().carrier_of.is_empty() && self.lift().pending.is_empty() && self.lift().dismounted.is_empty() { return; }
         self.run_embarks(t);
         self.carrier_losses(t);
         self.run_set_downs(t);
+        // Lot P20.11: the AI's carriers, once a second.
+        if t.0 % 100 == 61 { self.ai_transport(t); }
+    }
+
+    /// Lot P20.11: what the AI does with its ground carriers (its own units within its scope).
+    /// Units aboard are set down when the carrier's destination or a contact of its side comes
+    /// within `transport::AI_DISMOUNT` / `AI_CONTACT`; once the carrier is stopped with no contact
+    /// near, the units it set down that wait close by board again. In `UnitId` order.
+    fn ai_transport(&mut self, t: Tick) {
+        use transport::{AI_CONTACT, AI_DISMOUNT};
+        let near_contact = |e: &Engine, u: &Unit| e.world.resource::<sense::Pictures>().0.get(&u.side)
+            .is_some_and(|p| p.confirmed().any(|c| motion::distance(u.lat, u.lon, c.lat, c.lon) < AI_CONTACT));
+        // Set down: AI ground carriers with units aboard and no set-down order yet.
+        let carriers: Vec<UnitId> = self.carried().passengers_of.keys().copied().collect();
+        for c in carriers {
+            let Some(k) = self.unit(c).filter(|k| k.alive && matches!(k.motion, Motion::Ground(_))) else { continue };
+            if !self.ai_commands(c) || self.lift().set_down.contains_key(&c) || self.is_carried(c) { continue; }
+            let goal = match k.task { Task::Goto { lat, lon, .. } | Task::Drive { lat, lon, .. } => Some((lat, lon)), _ => None };
+            let close = goal.is_some_and(|(la, lo)| motion::distance(k.lat, k.lon, la, lo) < AI_DISMOUNT);
+            if !(close || near_contact(self, &k)) { continue; }
+            let ps: Vec<UnitId> = self.carried().passengers_of(c).map(|s| s.iter().copied().collect()).unwrap_or_default();
+            if self.order_set_down(c, transport::SetDown::Disembark { since: None }) {
+                let mut l = self.world.resource_mut::<transport::Lift>();
+                for p in ps { l.dismounted.insert(p, c); }
+            }
+        }
+        // Take back: the carrier stopped, no contact near, its units waiting within reach.
+        let back: Vec<(UnitId, UnitId)> = self.lift().dismounted.iter().map(|(p, c)| (*p, *c)).collect();
+        for (p, c) in back {
+            let (Some(u), Some(k)) = (self.unit(p), self.unit(c)) else { self.world.resource_mut::<transport::Lift>().dismounted.remove(&p); continue };
+            if !u.alive || !k.alive { self.world.resource_mut::<transport::Lift>().dismounted.remove(&p); continue; }
+            if self.is_carried(p) { continue; }   // not yet set down
+            if !transport::carrier_ready(&k) || u.task != Task::Idle || near_contact(self, &k) { continue; }
+            if self.order_embark(t, p, c) { self.world.resource_mut::<transport::Lift>().dismounted.remove(&p); }
+        }
     }
 
     /// Decision D3 (micro-lot 4): passengers of a carrier destroyed (or gone). With an aircraft or
@@ -2558,8 +2593,8 @@ impl Engine {
         }
         // Lot P20, micro-lot 5: units carried and transport orders, once there are some (unchanged before).
         let (cr, lf) = (self.carried(), self.lift());
-        if !cr.carrier_of.is_empty() || !lf.pending.is_empty() || !lf.set_down.is_empty() {
-            for b in bincode::serialize(&(cr, &lf.pending, &lf.set_down)).expect("transport serialises").chunks(8) {
+        if !cr.carrier_of.is_empty() || !lf.pending.is_empty() || !lf.set_down.is_empty() || !lf.dismounted.is_empty() {
+            for b in bincode::serialize(&(cr, &lf.pending, &lf.set_down, &lf.dismounted)).expect("transport serialises").chunks(8) {
                 let mut w = [0u8; 8];
                 w[..b.len()].copy_from_slice(b);
                 f.add(u64::from_le_bytes(w));

@@ -95,6 +95,32 @@ pub fn slope_factor(grade: f64, tracked: bool) -> f64 {
     if grade >= 0.0 { 1.0 - 0.8 * grade / lim } else { (1.0 - (-grade - 0.5 * lim).max(0.0) / lim * 1.2).max(0.4) }
 }
 
+/// Lot P20.5: walking speed (m/s) of infantry on foot, on a road or open ground (5.4 km/h, STORM
+/// assumption). A ground model with this road speed, no engine table and no fuel walks.
+pub const FOOT_SPEED: f64 = 1.5;
+
+impl Cover {
+    /// Lot P20.5: share of the walking speed kept on this cover (no running gear: woods and built-up
+    /// areas slow a walker far less than a vehicle; water stops him).
+    pub fn foot_factor(self) -> f64 {
+        match self {
+            Cover::Unknown | Cover::Grass | Cover::Bare => 1.0,
+            Cover::Crop | Cover::Built => 0.9,
+            Cover::Shrub | Cover::Moss => 0.8,
+            Cover::Tree | Cover::Snow => 0.7,
+            Cover::Wetland | Cover::Mangrove => 0.4,
+            Cover::Water => 0.0,
+        }
+    }
+}
+
+/// Lot P20.5: share of the walking speed kept on a grade: little sensitive to the slope (half the
+/// speed at 100 % uphill, at least 70 % downhill), impassable beyond 100 %.
+pub fn foot_slope_factor(grade: f64) -> f64 {
+    if grade.abs() > 1.0 { return 0.0; }
+    if grade >= 0.0 { 1.0 - 0.5 * grade } else { (1.0 - 0.3 * -grade).max(0.7) }
+}
+
 /// Motion model of one ground vehicle type.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct GroundModel {
@@ -107,6 +133,10 @@ pub struct GroundModel {
 }
 
 impl GroundModel {
+    /// Lot P20.5: the motion model of infantry on foot.
+    pub fn on_foot() -> GroundModel { GroundModel { tracked: true, road_speed: FOOT_SPEED, rows: vec![], fuel_max: 0.0 } }
+    /// Whether this model walks (lot P20.5): the walking speed, no engine table, no fuel.
+    pub fn is_foot(&self) -> bool { self.rows.is_empty() && self.fuel_max <= 0.0 && (self.road_speed - FOOT_SPEED).abs() < 1e-9 }
     /// Fuel flow (kg/s) at road-equivalent speed `v`; idle (20 % of the first row) at rest.
     pub fn flow(&self, v: f64) -> f64 {
         let r = &self.rows;
@@ -137,6 +167,9 @@ impl Terrain {
 /// Mobility factor of the terrain for this vehicle (0 = impassable). On a road the class sets it:
 /// roads are graded and bridged, so neither the cover nor the slope count.
 pub fn mobility(m: &GroundModel, t: &Terrain) -> f64 {
+    if m.is_foot() {
+        return match t.road { Some(_) => 1.0, None => t.cover.foot_factor() * foot_slope_factor(t.grade) };
+    }
     match t.road {
         Some(c) => c.factor(m.tracked),
         None => t.cover.factor(m.tracked) * slope_factor(t.grade, m.tracked),
@@ -192,6 +225,12 @@ mod tests {
     #[test]
     fn slopes() {
         assert_eq!(slope_factor(0.0, true), 1.0);
+        // Lot P20.5: on foot, little slowed by woods or slopes, stopped by water.
+        let foot = GroundModel::on_foot();
+        assert!(foot.is_foot() && !GroundModel { rows: vec![(10.0, 0.01)], ..foot.clone() }.is_foot());
+        assert!((mobility(&foot, &Terrain::off_road(Cover::Tree, 0.0)) - 0.7).abs() < 1e-9);
+        assert!((mobility(&foot, &Terrain::off_road(Cover::Grass, 0.4)) - 0.8).abs() < 1e-9);
+        assert_eq!(mobility(&foot, &Terrain::off_road(Cover::Water, 0.0)), 0.0);
         assert!((slope_factor(0.30, true) - 0.6).abs() < 1e-9);
         assert_eq!(slope_factor(0.50, false), 0.0);
         assert!(slope_factor(-0.1, true) == 1.0 && slope_factor(-0.55, true) >= 0.4);

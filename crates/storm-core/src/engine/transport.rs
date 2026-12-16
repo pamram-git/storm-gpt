@@ -231,7 +231,15 @@ pub struct Lift {
     pub pending: BTreeMap<(Tick, UnitId), UnitId>,
     /// Carrier -> its set-down order.
     pub set_down: BTreeMap<UnitId, SetDown>,
+    /// Lot P20.11: units an AI carrier set down (passenger -> carrier), to take them back aboard.
+    /// Last field: a format 57 save is read with none (format 58).
+    pub dismounted: BTreeMap<UnitId, UnitId>,
 }
+
+/// Lot P20.11: an AI ground carrier sets its units down when its destination or a contact of its
+/// side is within this distance (m), and takes them back when no contact is (STORM assumptions).
+pub const AI_DISMOUNT: f64 = 1_500.0;
+pub const AI_CONTACT: f64 = 2_000.0;
 
 #[cfg(test)]
 mod tests {

@@ -4999,3 +4999,17 @@ fn disembark_at_a_point_of_the_way_then_go_on() {
     assert!(motion::distance(p.lat, p.lon, mid, s.lon) < transport::HALT_RADIUS + 50.0, "set down at the point");
     assert!(motion::distance(c.lat, c.lon, end, s.lon) < 50.0, "the carrier went on to its destination");
 }
+
+/// Lot P20.5: a team on foot walks at the walking speed whatever the speed ordered.
+#[test]
+fn infantry_walks() {
+    let mut e = Engine::new(3);
+    let k = e.add_ground_model(crate::ground::GroundModel::on_foot());
+    e.spawn(UnitSpec { id: UnitId(1), side: 0, platform: 0, lat: 54.0 * DEG, lon: 14.0 * DEG, alt: 0.0, hdg: 0.0, max_speed: crate::ground::FOOT_SPEED,
+                       motion: Motion::Ground(k), spd: 0.0, fuel: 0.0, home: None }).unwrap();
+    e.submit(Command::Goto { unit: UnitId(1), lat: 54.1 * DEG, lon: 14.0 * DEG, speed: 20.0 });
+    e.run_until(Tick(100 * 600));
+    let u = e.unit(UnitId(1)).unwrap();
+    let d = motion::distance(54.0 * DEG, 14.0 * DEG, u.lat, u.lon);
+    assert!(d > 600.0 && d < 1.6 * 600.0, "about 1.5 m/s for 10 min: {d}");
+}
