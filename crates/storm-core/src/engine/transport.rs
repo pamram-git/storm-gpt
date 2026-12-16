@@ -6,6 +6,13 @@ use bevy_ecs::prelude::*;
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 
+/// Marker on the entity of a carried unit (lot P20, micro-lot 2b). The systems of motion,
+/// sensors, weapons and direct fire query `Without<Aboard>`: a passenger does not move nor burn
+/// fuel by itself, neither sees nor is seen, neither fires nor is hit. Set and cleared only by
+/// `Engine::link_carried` and `Engine::unlink_carried`, together with the `Carried` links.
+#[derive(Component, Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct Aboard;
+
 /// One unit carried by another unit.
 ///
 /// The relation is indexed both ways:

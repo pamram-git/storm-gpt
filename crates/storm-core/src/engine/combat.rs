@@ -574,7 +574,7 @@ pub fn blast(seed: u64, munition: u32, u: &mut Unit, tv: Option<&mut Vehicle>, r
 
 /// Shots reaching their target, every 0.1 s.
 #[allow(clippy::too_many_arguments)]
-pub(crate) fn resolve_shots(mut q: Query<&mut Unit>, clock: Res<Clock>, land: Res<super::LandData>, memo: Res<super::sense::LosMemo>,
+pub(crate) fn resolve_shots(mut q: Query<&mut Unit, Without<super::transport::Aboard>>, clock: Res<Clock>, land: Res<super::LandData>, memo: Res<super::sense::LosMemo>,
                             models: Res<DirectModels>, mut vehicles: ResMut<Vehicles>, mut bf: ResMut<Battlefield>, mut log: ResMut<super::weapons::EngageLog>) {
     let t = clock.tick;
     if !bf.shots.iter().any(|s| s.impact <= t) { return; }
@@ -652,7 +652,7 @@ fn worth(m: &DirectModel, round: Round, r: f64, tv: &Vehicle, rel: f64) -> bool 
 /// fits, one main weapon (gun or missile) per second and its cannons and machine guns besides.
 /// A vehicle without a stabiliser halts to fire (10 s, renewed while it engages).
 #[allow(clippy::too_many_arguments, clippy::type_complexity)]
-pub(crate) fn auto_fire(q: Query<&Unit>, clock: Res<Clock>, land: Res<super::LandData>, memo: Res<super::sense::LosMemo>, models: Res<DirectModels>,
+pub(crate) fn auto_fire(q: Query<&Unit, Without<super::transport::Aboard>>, clock: Res<Clock>, land: Res<super::LandData>, memo: Res<super::sense::LosMemo>, models: Res<DirectModels>,
                         roe: Res<super::weapons::Roe>, pics: Res<super::sense::Pictures>, mut vehicles: ResMut<Vehicles>, mut bf: ResMut<Battlefield>,
                         mut log: ResMut<super::weapons::EngageLog>, comms: Res<super::comms::Comms>, attacks: Res<super::weapons::Attacks>, doc: Res<super::weapons::Doctrine>,
                         dr: Res<super::weapons::DomainRoe>,

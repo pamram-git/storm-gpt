@@ -1221,7 +1221,7 @@ pub(crate) fn accept_fire(world: &mut World, unit: UnitId, launcher: u16, aim: A
 
 /// 10 Hz step: reloads, launches, munition flight and arrivals.
 #[allow(clippy::too_many_arguments, clippy::type_complexity)]
-pub(crate) fn step(q: Query<&Unit>, clock: Res<Clock>, models: Res<WeaponModels>, pics: Res<Pictures>,
+pub(crate) fn step(q: Query<&Unit, Without<super::transport::Aboard>>, clock: Res<Clock>, models: Res<WeaponModels>, pics: Res<Pictures>,
                    sigs: Res<sense::Signatures>, fits: Res<sense::Fits>, smodels: Res<sense::SensorModels>, air: Res<super::AirModels>,
                    jammers: Res<sense::Jammers>, acoustics: Res<sense::Acoustics>, epoch: Res<super::Epoch>, (threats, bats, comms, structs, loiter, vehicles, hulls, (gjam, ggrid, gspace, seas), (geo, geogrid, plans, emp)): (Res<sense::Threats>, Res<Batteries>, Res<super::comms::Comms>, Res<super::damage::Structures>, Res<Loiterers>, Res<super::combat::Vehicles>, Res<super::damage::Hulls>, (Res<super::gnss::GnssJam>, Res<super::gnss::GnssGrid>, Res<super::space::Space>, Res<super::SeaModels>), (Res<super::geopol::Geopolitics>, Res<super::geopol::GeoGrid>, Res<super::missions::Plans>, Res<super::emplace::Emplacement>)), mut arsenals: ResMut<Arsenals>, mut mun: ResMut<Munitions>, mut log: ResMut<EngageLog>, mut pending: ResMut<PendingEffects>) {
     let t = clock.tick;
@@ -2032,7 +2032,7 @@ impl SeekerEnv<'_> {
 /// damaged one aborts and returns to its base; hits on ships, submarines and ground targets go
 /// to the damage model (lot P5.8).
 #[allow(clippy::too_many_arguments)]
-pub(crate) fn apply_effects(mut q: Query<&mut Unit>, clock: Res<Clock>, mut pending: ResMut<PendingEffects>, mut harms: ResMut<Harms>,
+pub(crate) fn apply_effects(mut q: Query<&mut Unit, Without<super::transport::Aboard>>, clock: Res<Clock>, mut pending: ResMut<PendingEffects>, mut harms: ResMut<Harms>,
                             mut hulls: ResMut<super::damage::Hulls>, mut fits: ResMut<sense::Fits>, smodels: Res<sense::SensorModels>,
                             mut arsenals: ResMut<Arsenals>, mut log: ResMut<EngageLog>, mut vehicles: ResMut<super::combat::Vehicles>,
                             mut structs: ResMut<super::damage::Structures>, mut bases: ResMut<super::damage::Airbases>, comms: Res<super::comms::Comms>,
@@ -2179,7 +2179,7 @@ pub const BALLISTIC_MARGIN: f64 = 0.4;
 ///   (two rounds against aircraft, one otherwise), unless the side already has as many in the
 ///   air or in salvo against it.
 #[allow(clippy::too_many_arguments, clippy::type_complexity)]
-pub(crate) fn auto_engage(q: Query<&Unit>, clock: Res<Clock>, models: Res<WeaponModels>, pics: Res<Pictures>, threats: Res<sense::Threats>,
+pub(crate) fn auto_engage(q: Query<&Unit, Without<super::transport::Aboard>>, clock: Res<Clock>, models: Res<WeaponModels>, pics: Res<Pictures>, threats: Res<sense::Threats>,
                           roe: Res<Roe>, mun: Res<Munitions>, bats: Res<Batteries>, fits: Res<sense::Fits>, smodels: Res<sense::SensorModels>,
                           mut arsenals: ResMut<Arsenals>, mut reach: ResMut<ReachCache>, comms: Res<super::comms::Comms>,
                           (attacks, doc, dr, log, loiter, hulls, ew, (geo, grid, plans, st, wdoc, rx)): (Res<Attacks>, Res<Doctrine>, Res<DomainRoe>, Res<EngageLog>, Res<Loiterers>, Res<super::damage::Hulls>, Res<super::early_warning::EarlyWarning>,

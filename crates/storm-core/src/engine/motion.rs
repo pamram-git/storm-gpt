@@ -562,10 +562,10 @@ pub struct EnvRes<'w> {
     plans: Res<'w, super::missions::Plans>,
 }
 
-pub fn move_fast(q: Query<(Entity, &mut Unit)>, stats: ResMut<Stats>, env: EnvRes) { move_units(false, q, stats, env); }
-pub fn move_slow(q: Query<(Entity, &mut Unit)>, stats: ResMut<Stats>, env: EnvRes) { move_units(true, q, stats, env); }
+pub fn move_fast(q: Query<(Entity, &mut Unit), Without<super::transport::Aboard>>, stats: ResMut<Stats>, env: EnvRes) { move_units(false, q, stats, env); }
+pub fn move_slow(q: Query<(Entity, &mut Unit), Without<super::transport::Aboard>>, stats: ResMut<Stats>, env: EnvRes) { move_units(true, q, stats, env); }
 
-fn move_units(slow_rate: bool, mut q: Query<(Entity, &mut Unit)>, mut stats: ResMut<Stats>, r: EnvRes) {
+fn move_units(slow_rate: bool, mut q: Query<(Entity, &mut Unit), Without<super::transport::Aboard>>, mut stats: ResMut<Stats>, r: EnvRes) {
     // References, not copies (lot P10.78): the units are read in place, then written back.
     let mut before: Vec<(Entity, &Unit)> = q.iter().filter(|(_, u)| slow(u) == slow_rate).collect();
     before.sort_unstable_by_key(|(_, u)| u.id);

@@ -4833,8 +4833,8 @@ fn carried_units_follow_their_carrier() {
     let mut e = world(8, 3);
     let (carrier, p, q) = (UnitId(1000), UnitId(1004), UnitId(1006));
     let start = e.unit(carrier).unwrap();
-    e.carried_mut().set_link(p, carrier);
-    e.carried_mut().set_link(q, p);
+    assert!(e.link_carried(p, carrier) && e.link_carried(q, p));
+    assert!(!e.link_carried(carrier, q), "no loop");
     e.submit(Command::Goto { unit: carrier, lat: start.lat + 0.01 * DEG, lon: start.lon, speed: 5.0 });
     e.run_until(Tick(6000));
     let c = e.unit(carrier).unwrap();
@@ -4844,6 +4844,27 @@ fn carried_units_follow_their_carrier() {
         assert!(motion::distance(u.lat, u.lon, c.lat, c.lon) < 1.0, "passenger {} follows", id.0);
         assert_eq!(u.spd, 0.0);
     }
-    assert_eq!(e.carried_mut().remove_link(p), Some(carrier));
+    assert_eq!(e.unlink_carried(p), Some(carrier));
     assert!(!e.is_carried(p) && e.is_carried(q));
+}
+
+/// Lot P20, micro-lot 2b: a carried unit refuses orders to move, keeps its fuel, and is out of the
+/// queries of motion, sensors and fire (the `Aboard` marker); unlinked, it is back.
+#[test]
+fn carried_units_are_out_of_motion_sensors_and_orders() {
+    let mut e = world(8, 4);
+    let (carrier, p) = (UnitId(1000), UnitId(1003)); // a kinematic unit carrying an aircraft
+    let fuel = e.unit(p).unwrap().fuel;
+    assert!(e.link_carried(p, carrier));
+    let pe = e.index[&p];
+    assert!(e.world.get::<transport::Aboard>(pe).is_some());
+    let before = e.unit(p).unwrap();
+    e.submit(Command::Goto { unit: p, lat: before.lat + 0.1 * DEG, lon: before.lon, speed: 240.0 });
+    e.run_until(Tick(3000));
+    let u = e.unit(p).unwrap();
+    assert_eq!(u.fuel, fuel, "no fuel burnt while carried");
+    let c = e.unit(carrier).unwrap();
+    assert!(motion::distance(u.lat, u.lon, c.lat, c.lon) < 1.0, "still with its carrier, order refused");
+    assert!(e.unlink_carried(p).is_some());
+    assert!(e.world.get::<transport::Aboard>(pe).is_none());
 }

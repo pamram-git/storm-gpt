@@ -1548,7 +1548,7 @@ type CommEmitters = BTreeMap<UnitId, Vec<(Emitter, (f64, f64))>>;
 
 /// The detection step (1 Hz).
 #[allow(clippy::too_many_arguments)]
-pub(crate) fn detect(q: Query<&Unit>, clock: Res<Clock>, models: Res<SensorModels>, fits: Res<Fits>, sigs: Res<Signatures>,
+pub(crate) fn detect(q: Query<&Unit, Without<super::transport::Aboard>>, clock: Res<Clock>, models: Res<SensorModels>, fits: Res<Fits>, sigs: Res<Signatures>,
                      weather: Res<super::WeatherData>, epoch: Res<super::Epoch>, land: Res<super::LandData>, acoustics: Res<Acoustics>, los: Res<LosMemo>,
                      jammers: Res<Jammers>, (bf, vehicles): (Res<super::combat::Battlefield>, Res<super::combat::Vehicles>), mut pics: ResMut<Pictures>, mut comms: ResMut<super::comms::Comms>,
                      (air, sea, hulls, sub_noise): (Res<super::AirModels>, Res<super::SeaModels>, Res<super::damage::Hulls>, Res<super::SubNoise>), gjam: Res<super::gnss::GnssJam>) {
@@ -1805,7 +1805,7 @@ impl Threats {
 /// sees the munitions of other sides above the sea within its range and horizon, with the
 /// munition's cross-section (a sea-skimmer appears late, under the horizon until then).
 #[allow(clippy::too_many_arguments)]
-pub(crate) fn detect_munitions(q: Query<&Unit>, clock: Res<Clock>, models: Res<SensorModels>, fits: Res<Fits>, weather: Res<super::WeatherData>,
+pub(crate) fn detect_munitions(q: Query<&Unit, Without<super::transport::Aboard>>, clock: Res<Clock>, models: Res<SensorModels>, fits: Res<Fits>, weather: Res<super::WeatherData>,
                                jammers: Res<Jammers>, wmodels: Res<super::weapons::WeaponModels>, mun: Res<super::weapons::Munitions>, mut threats: ResMut<Threats>) {
     let t = clock.tick;
     if mun.live.is_empty() {

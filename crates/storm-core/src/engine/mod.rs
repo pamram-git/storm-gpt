@@ -1283,6 +1283,28 @@ impl Engine {
     /// Mutable access for the order handlers that manage carrying (used from micro-lot 3).
     #[cfg_attr(not(test), allow(dead_code))]
     pub(crate) fn carried_mut(&mut self) -> Mut<'_, transport::Carried> { self.world.resource_mut::<transport::Carried>() }
+    /// Put `passenger` aboard `carrier` (lot P20, micro-lot 2b): the link and the `Aboard` marker
+    /// that takes the passenger out of motion, sensors and fire. Refused (false) for an unknown
+    /// or dead unit, a unit carrying itself, or a link that would close a loop. Capacity and
+    /// distance are checked by the Embark order (micro-lot 3), not here.
+    #[cfg_attr(not(test), allow(dead_code))]
+    pub(crate) fn link_carried(&mut self, passenger: UnitId, carrier: UnitId) -> bool {
+        let (Some(&pe), Some(_)) = (self.index.get(&passenger), self.index.get(&carrier)) else { return false };
+        if passenger == carrier || !self.unit(passenger).is_some_and(|u| u.alive) || !self.unit(carrier).is_some_and(|u| u.alive) { return false; }
+        // No loop: the passenger must not be among the carriers of the carrier.
+        let mut cur = carrier;
+        while let Some(up) = self.carrier_of(cur) { if up == passenger { return false; } cur = up; }
+        self.carried_mut().set_link(passenger, carrier);
+        self.world.entity_mut(pe).insert(transport::Aboard);
+        true
+    }
+    /// Take `passenger` off its carrier; returns the former carrier. Its own passengers stay with it.
+    #[cfg_attr(not(test), allow(dead_code))]
+    pub(crate) fn unlink_carried(&mut self, passenger: UnitId) -> Option<UnitId> {
+        let carrier = self.carried_mut().remove_link(passenger)?;
+        if let Some(&pe) = self.index.get(&passenger) { self.world.entity_mut(pe).remove::<transport::Aboard>(); }
+        Some(carrier)
+    }
     pub fn seed(&self) -> u64 { self.world.resource::<Clock>().seed }
     pub fn stats(&self) -> Stats { *self.world.resource::<Stats>() }
     pub fn unit_count(&self) -> usize { self.index.len() }
@@ -1775,6 +1797,16 @@ impl Engine {
 
     /// Carry out one order at tick `t`; false when it is refused.
     fn exec(&mut self, t: Tick, c: Command) -> bool {
+        // Lot P20, micro-lot 2b: a carried unit takes no order to move, fire or act (player, AI or
+        // reflex); settings (ROE, emissions, doctrine, loadout, mission) still apply, for later.
+        if self.is_carried(c.unit()) && matches!(c,
+            Command::Goto { .. } | Command::SetSpeed { .. } | Command::SetHeading { .. } | Command::SetAltitude { .. } | Command::Stop { .. }
+            | Command::Patrol { .. } | Command::ReturnToBase { .. } | Command::HoldOnGround { .. } | Command::Fire { .. } | Command::FireAt { .. }
+            | Command::Attack { .. } | Command::PopSmoke { .. } | Command::LayMines { .. } | Command::Replenish { .. } | Command::Dip { .. }
+            | Command::AsatTarget { .. } | Command::DemolishBridge { .. } | Command::AirRefuel { .. } | Command::TakeOff { .. }
+            | Command::LaunchUuv { .. } | Command::RecoverUuv { .. } | Command::SetJamming { .. } | Command::SetJammer { .. }) {
+            return false;
+        }
         // Registry 27.7b: a fibre drone's move order stops at the end of its fibre.
         let c = self.tether_goto(c);
         match c {
