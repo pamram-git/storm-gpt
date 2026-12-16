@@ -950,7 +950,7 @@ impl Snapshot {
             raw.extend_from_slice(&bincode::serialize(&super::transport::Lift::default()).expect("no transport state"));
         }
         // Format 57 is format 58 without the units set down by the AI, the last field of the image.
-        if v == 57 { raw.extend_from_slice(&bincode::serialize(&BTreeMap::<UnitId, UnitId>::new()).expect("no units set down")); }
+        if v == 57 { raw.extend_from_slice(&bincode::serialize(&BTreeMap::<super::UnitId, super::UnitId>::new()).expect("no units set down")); }
         if v == 2 {
             let o: SnapshotV2 = bincode::deserialize(&raw).map_err(|e| SaveError::Corrupt(e.to_string()))?;
             return Ok(Snapshot { seed: o.seed, tick: o.tick, units: o.units, next_seq: o.next_seq, pending: o.pending, journal: o.journal,
