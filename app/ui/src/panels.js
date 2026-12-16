@@ -3928,6 +3928,20 @@ async function refreshCard() {
     }
     // Lots M11-M12: fuel cargo, dipping sonar, minelaying.
     if (u.cargo_t != null) row(t('card.cargo'), `${n0(u.cargo_t)} t`);
+    // Lot P20.10: transport of units: the carrier it is aboard; a carrier's units, room and order.
+    if (u.transport) {
+      const tr = u.transport;
+      if (tr.aboard) row(t('card.aboard'), escapeHtml(tr.aboard));
+      if (tr.capacity) {
+        const room = [];
+        if (tr.persons[1] > 0) room.push(t('card.lift_persons', tr.persons[0], tr.persons[1]));
+        if (tr.vehicles[1] > 0) room.push(t('card.lift_vehicles', tr.vehicles[0], tr.vehicles[1]));
+        if (tr.mass_t[1] > 0) room.push(t('card.lift_mass', fmtNum(tr.mass_t[0], 1), fmtNum(tr.mass_t[1], 1)));
+        row(t('card.lift'), room.join(' · ') || '—');
+      }
+      if (tr.passengers.length) row(t('card.passengers'), tr.passengers.map(escapeHtml).join(', '));
+      if (tr.order) row(t('card.lift_order'), t(`card.lift_order_${tr.order}`));
+    }
     if (u.stores != null) row(t('card.stores'), t('card.stores_n', u.stores));
     if (u.dipping != null) row(t('card.dipping'), t(u.dipping ? 'dip.lowered' : 'dip.raised'));
     if (u.laying != null) row(t('card.laying'), t('mines.count', u.laying));

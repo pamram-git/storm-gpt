@@ -72,6 +72,19 @@ function xeUnitActions(d, i, ops) {
       ...(u.route || u.patrol ? ['-', { label: 'No route', run: () => ops.change((x) => { delete x.unit[i].route; delete x.unit[i].patrol; }) }] : []),
     ] });
   }
+  // Lot P20.9: a ground unit (infantry, vehicle) starts aboard a unit of its side (vehicle,
+  // landing ship, transport aircraft or helicopter); the loader checks the room aboard.
+  if (xeDom(u) === 'ground' && (u.count || 1) === 1) {
+    const carriers = (d.unit || []).map((s, k) => [s, k]).filter(([s, k]) => k !== i && (s.count || 1) === 1 && ['ground', 'surface', 'aircraft'].includes(xeDom(s))
+      && xeSameSide(s.side, u.side) && s.embarked_in !== u.name);
+    items.push({ label: 'Embark in (start)', disabled: !carriers.length, sub: [
+      ...(u.embarked_in ? [{ label: 'Not embarked', run: () => ops.change((x) => { delete x.unit[i].embarked_in; }) }, '-'] : []),
+      ...carriers.map(([s]) => ({ label: xeCheck(u.embarked_in === s.name, s.name), run: () => ops.change((x) => {
+        const w = x.unit[i];
+        w.embarked_in = s.name; if (s.lat != null) { w.lat = s.lat; w.lon = s.lon; }
+      }) })),
+    ] });
+  }
   if (air) {
     const bases = (d.base || []).map((b) => [b, xeDistKm(u.lat, u.lon, b.lat, b.lon)]).sort((a, b) => a[1] - b[1]);
     items.push({ label: 'Home base', sub: [

@@ -682,7 +682,9 @@ pub fn encode_view(engine: &Engine, frame: u32, paused: bool, level: u8, downgra
     for u in &units {
         b.extend_from_slice(&u.id.0.to_le_bytes());
         let hdg = (u.hdg / DEG).rem_euclid(360.0);
-        b.extend_from_slice(&[u.side, u.alive as u8]);
+        // Lot P20: bit 0 alive, bit 1 carried by another unit (not drawn), bit 2 carrying units.
+        let flags = u8::from(u.alive) | (u8::from(engine.is_carried(u.id)) << 1) | (u8::from(engine.carried().passengers_of(u.id).is_some()) << 2);
+        b.extend_from_slice(&[u.side, flags]);
         b.extend_from_slice(&((hdg * 100.0) as u16).to_le_bytes());
         for v in [u.lat / DEG, u.lon / DEG, u.alt, u.spd] {
             b.extend_from_slice(&(v as f32).to_le_bytes());
@@ -1490,6 +1492,11 @@ pub fn sim_order(sim: tauri::State<'_, Sim>, seq: u32, unit: u32, kind: String, 
         // Registry 24.29: an underwater drone carried by a ship is put in the water, or recovered.
         "launch_uuv" => Command::LaunchUuv { unit: id },
         "recover_uuv" => Command::RecoverUuv { unit: id },
+        // Lot P20.10: board the carrier `target`; a carrier sets its passengers down once stopped,
+        // or an aircraft drops them over (lat, lon) in degrees.
+        "embark" => Command::Embark { unit: id, carrier: UnitId(target.ok_or("target")?) },
+        "disembark" => Command::Disembark { carrier: id },
+        "airdrop" => Command::Airdrop { carrier: id, lat: lat.ok_or("lat")? * DEG, lon: lon.ok_or("lon")? * DEG },
         // Lot M11: lay mines of a launcher in a zone (centre in degrees, radius m, number `salvo`).
         "lay_mines" => Command::LayMines { unit: id, launcher: launcher.ok_or("launcher")?, lat: lat.ok_or("lat")? * DEG, lon: lon.ok_or("lon")? * DEG,
             radius: radius.ok_or("radius")?, count: salvo.unwrap_or(u32::MAX).max(1) },
@@ -1790,6 +1797,47 @@ pub struct UnitCard {
     /// Lot P18.2b: loadout at rearming of one of the player's aircraft whose platform has a
     /// catalog (published configurations, loadout templates).
     rearm: Option<RearmView>,
+    /// Lot P20.10: transport of units (carrier aboard, passengers, room used and left).
+    transport: Option<TransportView>,
+}
+
+/// Lot P20.10: what the unit card says of transport: the carrier the unit is aboard; for a
+/// carrier, its passengers, the room used and its capacity (persons, payload t, vehicles), and
+/// the set-down order waiting ("disembark" or "airdrop").
+#[derive(serde::Serialize)]
+pub struct TransportView {
+    aboard: Option<String>,
+    passengers: Vec<String>,
+    persons: [u32; 2],
+    mass_t: [f64; 2],
+    vehicles: [u32; 2],
+    capacity: bool,
+    order: Option<&'static str>,
+}
+
+fn unit_transport(e: &storm_core::engine::Engine, id: UnitId, names: &BTreeMap<u32, String>) -> Option<TransportView> {
+    use storm_core::engine::transport::SetDown;
+    let name = |i: UnitId| names.get(&i.0).map(|n| crate::names::tx(n)).unwrap_or_else(|| format!("#{}", i.0));
+    let lift = e.lift();
+    let cap = lift.cap.get(&id).copied();
+    let aboard = e.carrier_of(id);
+    let ps: Vec<UnitId> = e.carried().passengers_of(id).map(|s| s.iter().copied().collect()).unwrap_or_default();
+    if cap.is_none() && aboard.is_none() && ps.is_empty() { return None; }
+    let (mut persons, mut mass, mut vehicles) = (0u32, 0.0, 0u32);
+    for p in &ps {
+        let l = lift.load.get(p).copied().unwrap_or_default();
+        persons += l.persons;
+        mass += l.mass_kg;
+        if l.vehicle { vehicles += 1; }
+    }
+    let c = cap.unwrap_or_default();
+    Some(TransportView {
+        aboard: aboard.map(name),
+        passengers: ps.into_iter().map(name).collect(),
+        persons: [persons, c.persons], mass_t: [mass / 1000.0, c.mass_kg / 1000.0], vehicles: [vehicles, c.vehicles],
+        capacity: cap.is_some(),
+        order: lift.set_down.get(&id).map(|s| match s { SetDown::Disembark { .. } => "disembark", SetDown::Drop { .. } => "airdrop" }),
+    })
 }
 
 /// Lot P18.2b: the configurations an aircraft may be ordered to take at its rearming, the one
@@ -2329,7 +2377,8 @@ pub fn sim_unit(sim: tauri::State<'_, Sim>, id: u32) -> Result<Option<UnitCard>,
                             .then(|| storm_core::engine::navalops::dipping(&u)),
                         laying: e.naval_ops().lays.get(&u.id).map(|l| l.left),
                         airlog: matches!(u.motion, Motion::Air(_)).then(|| unit_airlog(e, u.id, &names)),
-                        rearm: unit_rearm(e, &u, &names) })
+                        rearm: unit_rearm(e, &u, &names),
+                        transport: unit_transport(e, u.id, &names) })
     })
 }
 
@@ -2665,6 +2714,12 @@ pub struct RosterRow {
     /// board (or being put in the water or taken back) rather than in the water.
     uuv_carrier: Option<u32>,
     uuv_aboard: bool,
+    /// Lot P20.10: carrier of the unit when it is aboard another one; units it carries; whether it
+    /// can carry units, and be carried.
+    carried_by: Option<u32>,
+    passengers: u32,
+    can_carry: bool,
+    can_board: bool,
 }
 
 /// The player's units, or those of `ids` (lot P9.3: order of battle, table view, "To do").
@@ -2734,6 +2789,10 @@ pub fn sim_roster(sim: tauri::State<'_, Sim>, ids: Option<Vec<u32>>) -> Result<V
                 snorkel: match u.motion { Motion::Sea(i) => e.sea_model(i).filter(|m| m.submarine).map_or(0.0, |m| m.snorkel), _ => 0.0 },
                 uuv_carrier: e.uuv_ops().carried.get(&u.id).map(|c| c.carrier.0),
                 uuv_aboard: e.uuv_ops().aboard(u.id),
+                carried_by: e.carrier_of(u.id).map(|c| c.0),
+                passengers: e.carried().passengers_of(u.id).map_or(0, |s| s.len() as u32),
+                can_carry: e.lift().cap.contains_key(&u.id),
+                can_board: e.lift().load.contains_key(&u.id),
                 fuel: (fuel_max > 0.0).then(|| (u.fuel / fuel_max).clamp(0.0, 1.0)),
                 fuel_low: u.alive && fuel_max > 0.0 && u.fuel <= bingo,
                 electric: electric(e, u),

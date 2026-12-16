@@ -235,7 +235,8 @@ function decode(buf) {
     version: v.getUint32(4, true), god: v.getUint8(23) === 1, contacts: [] };
   let o = 40;
   for (let i = 0; i < f.n; i++, o += 24) {
-    f.units.push({ id: v.getUint32(o, true), side: v.getUint8(o + 4), alive: v.getUint8(o + 5) === 1,
+    f.units.push({ id: v.getUint32(o, true), side: v.getUint8(o + 4), alive: (v.getUint8(o + 5) & 1) === 1,
+      aboard: (v.getUint8(o + 5) & 2) === 2, carrying: (v.getUint8(o + 5) & 4) === 4,
       hdg: v.getUint16(o + 6, true) / 100, lat: v.getFloat32(o + 8, true), lon: v.getFloat32(o + 12, true),
       alt: v.getFloat32(o + 16, true), spd: v.getFloat32(o + 20, true) });
   }
@@ -558,10 +559,11 @@ function airborne3d(alt) {
 
 function unitFeatures(f) {
   const hide = formationsShown();
-  return { type: 'FeatureCollection', features: f.units.filter((u) => u.alive && !(hide && SIM.memberOf.has(u.id))).map((u) => {
+  // Lot P20.10: a unit aboard another is not drawn; a carrier with units aboard is marked « ▣ ».
+  return { type: 'FeatureCollection', features: f.units.filter((u) => u.alive && !u.aboard && !(hide && SIM.memberOf.has(u.id))).map((u) => {
     const m = SIM.meta.get(u.id) || { sidc: 'SUGP------', name: `#${u.id}`, domain: 'Ground', side: u.side };
     const up = m.domain === 'Air' && airborne3d(u.alt) ? 1 : 0;
-    return { type: 'Feature', id: u.id, properties: { id: u.id, s: iconOf(m), n: m.name, spd: Math.round(u.spd * 3.6), hdg: u.hdg, up, alt: u.alt, side: m.side },
+    return { type: 'Feature', id: u.id, properties: { id: u.id, s: iconOf(m), n: u.carrying ? `${m.name} ▣` : m.name, spd: Math.round(u.spd * 3.6), hdg: u.hdg, up, alt: u.alt, side: m.side },
       geometry: { type: 'Point', coordinates: [u.lon, u.lat] } };
   }) };
 }
@@ -3553,6 +3555,13 @@ async function orderModel(map, point, lngLat, hit) {
     const ground = rows.filter((r) => r.alive && r.domain === 'Ground').map((r) => r.id), alive = rows.filter((r) => r.alive).map((r) => r.id);
     const uuvAboard = rows.filter((r) => r.alive && r.uuv_carrier != null && r.uuv_aboard).map((r) => r.id);
     const uuvOut = rows.filter((r) => r.alive && r.uuv_carrier != null && !r.uuv_aboard).map((r) => r.id);
+    // Lot P20.10: the selected units board the clicked carrier; carriers set their units down.
+    const clicked = rows.find((r) => r.id === id);
+    let boarders = [];
+    if (clicked && clicked.alive && clicked.can_carry) {
+      try { boarders = (await tauri.core.invoke('sim_roster', { ids: selectionIds().filter((x) => x !== id) })).filter((r) => r.alive && r.can_board && r.carried_by == null).map((r) => r.id); } catch { /* none */ }
+    }
+    const carriers = rows.filter((r) => r.alive && r.passengers > 0).map((r) => r.id);
     const conduct = [
       ...[[0.25, '¼'], [0.5, '½'], [0.75, '¾'], [1, t('btn.max')]].map(([k, l]) => ({ label: `${t('card.ordered_speed')} ${l}`, run: () => each(alive, { kind: 'speed_share', speed: k }) })),
       ...(air.length ? [150, 1000, 3000, 6000, 9000].map((a) => ({ label: `${t('card.ordered_alt')} ${fmtAlt(a)}`, run: () => each(air, { kind: 'altitude', alt: a }) })) : []),
@@ -3587,6 +3596,10 @@ async function orderModel(map, point, lngLat, hit) {
         { label: t('rad.launch_uuv'), disabled: !uuvAboard.length, run: () => { each(uuvAboard, { kind: 'launch_uuv' }); notice(t('order.launch_uuv_sent', uuvAboard.length)); } },
         { label: t('rad.recover_uuv'), disabled: !uuvOut.length, run: () => { each(uuvOut, { kind: 'recover_uuv' }); notice(t('order.recover_uuv_sent', uuvOut.length)); } },
       ] }] : []),
+      ...(boarders.length || carriers.length ? [{ icon: '▣', label: t('rad.transport'), sub: [
+        { label: t('rad.embark_n', boarders.length), disabled: !boarders.length, run: () => { each(boarders, { kind: 'embark', target: id }); notice(t('order.embark_sent', boarders.length, m.name)); } },
+        { label: t('rad.disembark'), disabled: !carriers.length, run: () => { each(carriers, { kind: 'disembark' }); notice(t('order.disembark_sent', carriers.length)); } },
+      ] }] : []),
       { icon: '✕', label: busy.length ? t('ctx.cancel_attack', busy.length) : t('rad.cancel_attack'), disabled: !busy.length, run: () => cancelAttacks(busy) },
     ];
     return { head: ids.length > 1 ? `${m.name} · ${t('card.group', ids.length)}` : m.name, sectors };
@@ -3614,6 +3627,18 @@ async function orderModel(map, point, lngLat, hit) {
       }
     } catch { /* none */ }
   }
+  // Lot P20.10: selected aircraft carrying units drop them here when they pass over the point.
+  let airdrop = null;
+  if (ids.length) {
+    try {
+      const droppers = (await tauri.core.invoke('sim_roster', { ids })).filter((r) => r.alive && r.domain === 'Air' && r.passengers > 0).map((r) => r.id);
+      if (droppers.length) airdrop = { icon: '⇣', label: t('rad.airdrop_n', droppers.length), run: () => {
+        const seq = ++SIM.seq;
+        for (const unit of droppers) tauri.core.invoke('sim_order', { seq, unit, kind: 'airdrop', lat: lngLat.lat, lon: lngLat.lng }).catch((e) => report('order', e));
+        notice(t('order.airdrop_sent', droppers.length));
+      } };
+    } catch { /* none */ }
+  }
   // Registry 26.18: a channel through the side's own minefields, in two points (start, then end
   // with its width).
   const start = SIM.channelStart;
@@ -3627,6 +3652,7 @@ async function orderModel(map, point, lngLat, hit) {
     ...(mines.length ? [{ icon: '⁘', label: t('rad.mines'), sub: mines }] : []),
     ...(dip ? [dip] : []),
     ...(demolish ? [demolish] : []),
+    ...(airdrop ? [airdrop] : []),
     channel,
     { icon: '➤', label: ids.length ? t('rad.go_n', ids.length) : t('rad.go'), disabled: !ids.length, run: () => SIM.moveSelection(lngLat) },
     { icon: '⚑', label: t('rad.new_mission'), sub: ['air_patrol', 'sweep', 'strike', 'aew', 'tanker', 'ew_support', 'recon', 'sea_patrol', 'asw_patrol', 'mine_lay', 'mine_hunt', 'mine_sweep', 'ground_attack', 'ground_defend'].map((k) => ({ label: t(`mk.${k}`), run: () => missionHere(k, lngLat, ids) })) },
