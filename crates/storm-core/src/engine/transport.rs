@@ -49,12 +49,11 @@ impl Carried {
 
     /// Create/update the link passenger -> carrier, keeping reverse index consistent.
     pub fn set_link(&mut self, passenger: UnitId, carrier: UnitId) {
-        if let Some(old) = self.carrier_of.insert(passenger, carrier) {
-            if let Some(set) = self.passengers_of.get_mut(&old) {
-                set.remove(&passenger);
-                if set.is_empty() {
-                    self.passengers_of.remove(&old);
-                }
+        if let Some(old) = self.carrier_of.insert(passenger, carrier)
+            && let Some(set) = self.passengers_of.get_mut(&old) {
+            set.remove(&passenger);
+            if set.is_empty() {
+                self.passengers_of.remove(&old);
             }
         }
         self.passengers_of.entry(carrier).or_default().insert(passenger);
