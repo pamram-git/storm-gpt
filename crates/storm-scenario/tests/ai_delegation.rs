@@ -10,10 +10,18 @@ fn base() -> storm_data::Base {
 
 const AIAI: &str = include_str!("../../../data/scenarios/test-ia-contre-ia.toml");
 
-/// test-ia-contre-ia with the blue commander given `extra` lines (scope keys).
+/// test-ia-contre-ia with the blue commander given `extra` lines (scope keys) after its doctrine.
+/// The file is read with Unix line ends: a Windows checkout (CRLF) left the key unmatched, the
+/// scope was never set and both tests failed on Windows only.
+fn with_scope(extra: &str) -> String {
+    let src = AIAI.replace("\r\n", "\n");
+    let text = src.replacen("doctrine = \"otan\"\n", &format!("doctrine = \"otan\"\n{extra}"), 1);
+    assert_ne!(text, src, "the blue doctrine line of test-ia-contre-ia was not found");
+    text
+}
+
 fn load(extra: &str) -> storm_scenario::file::Loaded {
-    let text = AIAI.replacen("doctrine = \"otan\"\n", &format!("doctrine = \"otan\"\n{extra}"), 1);
-    storm_scenario::file::load(&text, &base()).expect("scenario")
+    storm_scenario::file::load(&with_scope(extra), &base()).expect("scenario")
 }
 
 fn blue_with_mission(e: &Engine) -> Vec<storm_core::engine::Unit> {
@@ -65,6 +73,5 @@ fn allies_of_one_nation_are_commanded_by_the_ai_and_the_others_not() {
     assert!(!busy.is_empty());
     assert!(busy.iter().all(|u| us.contains(&u.id.0)), "only US units get missions");
     // An unknown nation is refused at load.
-    let text = AIAI.replacen("doctrine = \"otan\"\n", "doctrine = \"otan\"\nnations = [\"XX\"]\n", 1);
-    assert!(storm_scenario::file::load(&text, &base()).is_err());
+    assert!(storm_scenario::file::load(&with_scope("nations = [\"XX\"]\n"), &base()).is_err());
 }
