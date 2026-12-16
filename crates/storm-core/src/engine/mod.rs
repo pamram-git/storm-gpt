@@ -587,7 +587,7 @@ fn schedule(rate: Rate) -> Schedule {
     let mut s = Schedule::default();
     s.set_executor(SingleThreadedExecutor::new());
     match rate {
-        Rate::Hz10 => { s.add_systems((decks::deck_ops, motion::move_fast, weapons::step, weapons::apply_effects, combat::resolve_shots).chain()); }
+        Rate::Hz10 => { s.add_systems((decks::deck_ops, motion::move_fast, transport::carry_ops, weapons::step, weapons::apply_effects, combat::resolve_shots).chain()); }
         Rate::Hz1 => { s.add_systems((motion::move_slow, motion::drop_finished_drives, combat::clear_smoke, comms::networks, sense::detect, damage::evolve, damage::repairs, sense::detect_munitions, weapons::auto_engage, combat::auto_fire, navalops::naval_ops).chain()); }
         Rate::Hz100 | Rate::Hz01 => {} // filled by P3 (environment), P4 (sensors), P5 (weapons), P8 (AI)
     }

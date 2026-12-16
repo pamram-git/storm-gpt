@@ -4825,3 +4825,25 @@ fn carried_state_links_and_keeps_fingerprint() {
     assert_eq!(e.carried_mut().remove_link(p), Some(c));
     assert!(!e.is_carried(p));
 }
+
+/// Lot P20, micro-lot 2a: a carried unit follows its carrier (nested: a passenger of a passenger
+/// too), with zero speed, and is back on its own once unlinked.
+#[test]
+fn carried_units_follow_their_carrier() {
+    let mut e = world(8, 3);
+    let (carrier, p, q) = (UnitId(1000), UnitId(1004), UnitId(1006));
+    let start = e.unit(carrier).unwrap();
+    e.carried_mut().set_link(p, carrier);
+    e.carried_mut().set_link(q, p);
+    e.submit(Command::Goto { unit: carrier, lat: start.lat + 0.01 * DEG, lon: start.lon, speed: 5.0 });
+    e.run_until(Tick(6000));
+    let c = e.unit(carrier).unwrap();
+    assert!(motion::distance(start.lat, start.lon, c.lat, c.lon) > 100.0, "the carrier moved");
+    for id in [p, q] {
+        let u = e.unit(id).unwrap();
+        assert!(motion::distance(u.lat, u.lon, c.lat, c.lon) < 1.0, "passenger {} follows", id.0);
+        assert_eq!(u.spd, 0.0);
+    }
+    assert_eq!(e.carried_mut().remove_link(p), Some(carrier));
+    assert!(!e.is_carried(p) && e.is_carried(q));
+}
