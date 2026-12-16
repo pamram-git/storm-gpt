@@ -1749,7 +1749,8 @@ fn load_inner(text: &str, base: &Base, opts: LoadOptions, seed: Option<u64>, giv
         // An installation (lot P10.92) does not move: no speed, so that it stands on land.
         let installation = base.physics.get(&p.key).and_then(|x| x.structure.as_ref()).is_some_and(|s| s.value.function != storm_data::StructureFn::GroundSystem);
         // Lot P20.5: infantry walks (team or section on foot).
-        let foot = p.domain == Domain::Ground && p.class.starts_with("infantry");
+        // ("infantry-fighting-vehicle" is a vehicle: the classes are named in full).
+        let foot = p.domain == Domain::Ground && matches!(p.class.as_str(), "infantry-team" | "infantry-section");
         let vmax = if installation { 0.0 } else if foot { storm_core::ground::FOOT_SPEED } else { p.max_speed.as_ref().map(|t| t.value).unwrap_or(10.0) };
         // Lot B5: the unit faces its formation's heading, else its first destination, else north
         // (all units faced north before: a tank company laid out facing south showed its rear).
@@ -1810,7 +1811,7 @@ fn load_inner(text: &str, base: &Base, opts: LoadOptions, seed: Option<u64>, giv
                 use storm_core::engine::transport::{load_of, Cap};
                 let cap = base.physics.get(&p.key).and_then(|x| x.transport.as_ref())
                     .map(|t| Cap { persons: t.value.persons, mass_kg: t.value.mass_kg, vehicles: t.value.vehicles });
-                let infantry = p.class.starts_with("infantry");
+                let infantry = matches!(p.class.as_str(), "infantry-team" | "infantry-section");
                 let load = (p.domain == Domain::Ground)
                     .then(|| load_of(infantry, p.class == "infantry-section", p.crew.as_ref().map(|c| c.value), p.mass.as_ref().map(|m| m.value)));
                 e.set_lift(id, cap, load);
