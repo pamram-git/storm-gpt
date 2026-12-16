@@ -230,9 +230,11 @@ $DemoHash = '305f4e7f3e538c4d'
 # Registry 42.1 (16/12/2026): Yasen-M and Akula added to the base (platform numbering shifts);
 # fingerprints read on P's PC (build.cmd -Check of 16/12/2026): every scenario and demo changes
 # except frappe-antinavire, frappe-mixte, raid-baltique and the bench.
+# 16/12/2026: groupe-aeronaval read again from the committed scenario file; the previous value had been read
+# on P's PC with a local, uncommitted version of the file.
 $ScenarioHashes = [ordered]@{
   'crepuscule-baltique' = 'b6e7a49cb42a1815'; 'espace-baltique' = '46f9c0e192562fda'; 'frappe-antinavire' = '6a33437af247783a'; 'frappe-mixte' = 'a15ba8f50a8ed2b2'
-  'groupe-aeronaval' = '22be5f13f3fc8726'; 'ia-kaliningrad' = '6877e515059b573a'; 'raid-baltique' = '2294db6f478870fc'
+  'groupe-aeronaval' = '9e3228da0f6164ef'; 'ia-kaliningrad' = '6877e515059b573a'; 'raid-baltique' = '2294db6f478870fc'
   'raid-sebastopol' = '5c7360f3e6d21410'; 'reseaux-baltique' = 'c9fe650348c721a8'; 'suwalki-bataillon' = 'c39ea2aaceb6d6a4'
   'test-ia-contre-ia' = '7c1b54fd11a49905'; 'tempete-baltique' = '8507e61afc4d06fc'; 'crise-baltique' = '2954164ba8aee1e1'
 }
