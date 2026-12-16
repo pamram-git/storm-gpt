@@ -4896,3 +4896,82 @@ fn embark_after_the_delay_within_capacity() {
     assert!(motion::distance(c.lat, c.lon, p.lat, p.lon) < 1.0);
     assert!(e.lift().pending.is_empty());
 }
+
+/// Lot P20: a small world of kinematic units at one place, unit 1 able to carry `persons`, the
+/// others infantry teams of 4.
+fn transport_world(n: u32, persons: u32) -> Engine {
+    use super::transport::{load_of, Cap};
+    let mut e = Engine::new(11);
+    for id in 1..=n {
+        e.spawn(UnitSpec { id: UnitId(id), side: 0, platform: 0, lat: 54.0 * DEG, lon: 14.0 * DEG, alt: 0.0, hdg: 0.0, max_speed: 10.0,
+                           motion: Motion::Kinematic, spd: 0.0, fuel: 0.0, home: None }).unwrap();
+        if id == 1 { e.set_lift(UnitId(1), Some(Cap { persons, mass_kg: 0.0, vehicles: 0 }), None); }
+        else { e.set_lift(UnitId(id), None, Some(load_of(true, false, Some(4), None))); }
+    }
+    e
+}
+
+/// Lot P20, micro-lots 4 and 6: units aboard from the start (capacity checked) follow their
+/// carrier; ordered to disembark while it moves, it sets them down once stopped and its delay
+/// over, spread around it, waiting, and the journal tells both.
+#[test]
+fn disembark_once_stopped_after_the_delay() {
+    use super::transport::CarryEvent;
+    let mut e = transport_world(4, 8);
+    assert!(e.embark_at_start(UnitId(2), UnitId(1)).is_ok());
+    assert!(e.embark_at_start(UnitId(3), UnitId(1)).is_ok());
+    assert!(e.embark_at_start(UnitId(4), UnitId(1)).is_err(), "8 persons aboard already");
+    let start = e.unit(UnitId(1)).unwrap();
+    e.submit(Command::Goto { unit: UnitId(1), lat: start.lat + 0.005 * DEG, lon: start.lon, speed: 10.0 });
+    e.submit(Command::Disembark { carrier: UnitId(1) });
+    e.run_until(Tick(3000));
+    assert!(e.is_carried(UnitId(2)), "still moving: still aboard");
+    e.run_until(Tick(20_000)); // arrived after ~56 s, then 60 s of delay
+    let c = e.unit(UnitId(1)).unwrap();
+    assert!(motion::distance(start.lat, start.lon, c.lat, c.lon) > 500.0);
+    for id in [2, 3] {
+        let u = e.unit(UnitId(id)).unwrap();
+        assert!(!e.is_carried(UnitId(id)));
+        assert!(matches!(u.task, Task::Idle) && u.spd == 0.0);
+        let d = motion::distance(u.lat, u.lon, c.lat, c.lon);
+        assert!(d > 20.0 && d < 40.0, "spread around the carrier: {d}");
+    }
+    let n = e.engagements().iter().filter(|ev| matches!(ev, weapons::Event::Carry { what: CarryEvent::Disembarked, .. })).count();
+    assert_eq!(n, 2);
+}
+
+/// Lot P20, micro-lot 4, decision D3: the passengers of a destroyed ground carrier survive one in
+/// two (by a counter draw), set down where it stood; the others are lost.
+#[test]
+fn passengers_of_a_destroyed_ground_carrier() {
+    use super::transport::CarryEvent;
+    let mut e = transport_world(21, 80);
+    for id in 2..=21 { assert!(e.embark_at_start(UnitId(id), UnitId(1)).is_ok()); }
+    e.run_until(Tick(100));
+    assert!(e.write_off(UnitId(1)));
+    e.run_until(Tick(200));
+    let alive = (2..=21).filter(|&id| e.unit(UnitId(id)).unwrap().alive).count();
+    assert!((3..=17).contains(&alive), "about one in two: {alive}");
+    assert!((2..=21).all(|id| !e.is_carried(UnitId(id))));
+    let told = e.engagements().iter().filter(|ev| matches!(ev, weapons::Event::Carry { what: CarryEvent::Lost | CarryEvent::Escaped, .. })).count();
+    assert_eq!(told, 20);
+}
+
+/// Lot P20, micro-lot 5: a save holds the units aboard (marker set again) and the orders waiting;
+/// the resumed run is the continuous one, bit for bit.
+#[test]
+fn transport_is_saved_and_resumed_identically() {
+    let mut e = transport_world(3, 8);
+    assert!(e.embark_at_start(UnitId(2), UnitId(1)).is_ok());
+    e.submit(Command::Embark { unit: UnitId(3), carrier: UnitId(1) });
+    e.submit(Command::Disembark { carrier: UnitId(1) });
+    e.run_until(Tick(1000));
+    let mut r = Engine::from_snapshot(&super::save::Snapshot::from_bytes(&e.snapshot().to_bytes()).map_err(|x| x.to_string()).unwrap()).unwrap();
+    assert!(r.is_carried(UnitId(2)));
+    assert!(r.world.get::<super::transport::Aboard>(r.index[&UnitId(2)]).is_some());
+    assert_eq!(r.fingerprint(), e.fingerprint());
+    e.run_until(Tick(30_000));
+    r.run_until(Tick(30_000));
+    assert_eq!(r.fingerprint(), e.fingerprint());
+    assert!(!e.is_carried(UnitId(2)));
+}

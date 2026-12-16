@@ -1019,6 +1019,10 @@ pub enum Event {
     /// geopolitics on only. The escalation check reads it rather than the contact's source a
     /// second later, which the fusion may have moved to a neighbour (appended last).
     Aimed { t: Tick, munition: u32, shooter: UnitId, target: UnitId, lat: f64, lon: f64 },
+    /// Lot P20: a unit boards a carrier, is set down or dropped by it, is lost with it or comes
+    /// out of its wreck; or a carrier finds no land to set down on (`unit` is then the carrier).
+    /// Appended last.
+    Carry { t: Tick, unit: UnitId, carrier: UnitId, what: super::transport::CarryEvent },
 }
 
 #[derive(Resource, Clone, Debug, Default, PartialEq, Serialize, Deserialize)]

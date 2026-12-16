@@ -230,6 +230,16 @@ pub fn lines(e: &Engine, names: &BTreeMap<u32, String>, platform_name: &dyn Fn(u
             }
             // Lot M30a: the burst point of a mine is told by `MineFired`.
             // Lot P12.7: `Aimed` is bookkeeping of the escalation check, told by its `Launch`.
+            // Lot P20: transport of units, told for the viewer's passengers and carriers.
+            Event::Carry { t: at, unit, carrier, what } => {
+                if !mine(*unit) && !mine(*carrier) { continue; }
+                use storm_core::engine::transport::CarryEvent as C;
+                let key = match what {
+                    C::Embarked => "log.carry_embarked", C::Disembarked => "log.carry_disembarked", C::Dropped => "log.carry_dropped",
+                    C::Lost => "log.carry_lost", C::Escaped => "log.carry_escaped", C::NoGround => "log.carry_no_ground",
+                };
+                (*at, true, "logistique", t(key, &[&unit_name(*unit), &unit_name(*carrier)]))
+            }
             Event::Arrival { .. } | Event::LockLost { .. } | Event::MineBurst { .. } | Event::Aimed { .. } => continue,
         };
         // Registry 26.42: the unit the line is about, among the viewer's own (any in Ares mode).
@@ -432,6 +442,7 @@ fn involved(ev: &Event, munition_of: &dyn Fn(u32) -> Option<(UnitId, u32)>) -> V
         Event::DirectShot { shooter, target, .. } | Event::DirectResult { shooter, target, .. } => vec![*shooter, *target],
         Event::Rammed { unit, target, .. } | Event::Aimed { shooter: unit, target, .. } => vec![*unit, *target],
         Event::Replenished { unit, tanker, .. } | Event::Rearmed { unit, tanker, .. } => vec![*unit, *tanker],
+        Event::Carry { unit, carrier, .. } => if unit == carrier { vec![*unit] } else { vec![*unit, *carrier] },
         Event::MineFired { target, .. } | Event::MineBurst { target, .. } => vec![*target],
         Event::Decoy { unit, .. } | Event::SystemHit { unit, .. } | Event::Sunk { unit, .. } | Event::Refused { unit, .. } | Event::OutOfAction { unit, .. }
         | Event::BackInAction { unit, .. } | Event::MineLaid { unit, .. } | Event::MineCleared { unit, .. } | Event::MineDetected { unit, .. } | Event::OutOfEnvelope { unit, .. } => vec![*unit],

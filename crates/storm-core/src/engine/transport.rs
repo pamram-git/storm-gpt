@@ -173,14 +173,59 @@ pub fn carrier_ready(carrier: &Unit) -> bool {
     carrier.alive && (carrier.spd <= 0.5 || matches!(carrier.task, Task::Grounded { .. }))
 }
 
-/// Carrying capacities and loads of the units, set by the scenario loader, and the embarkings
-/// waiting for their delay (lot P20, micro-lot 3), all in `UnitId` order.
+/// Setting down (lot P20, micro-lot 4): how far (m) a carrier looks for land around itself, a ship
+/// for the nearest shore, an aircraft around the drop point (STORM assumptions).
+pub const LAND_REACH: f64 = 200.0;
+pub const SHORE_REACH: f64 = 3_000.0;
+pub const DROP_REACH: f64 = 1_000.0;
+/// An aircraft drops its passengers when it passes within this distance (m) of the drop point.
+pub const DROP_RADIUS: f64 = 1_000.0;
+/// Units set down are spread on a circle of this radius (m) around the point (dropped: wider).
+pub const SPREAD: f64 = 30.0;
+pub const DROP_SPREAD: f64 = 300.0;
+/// Decision D3: share of the passengers of a destroyed ground vehicle that survive (STORM
+/// assumption 0.5, to be validated); none survive an aircraft or a ship.
+pub const GROUND_SURVIVAL: f64 = 0.5;
+/// Third argument of the survival draw (`rng::Stream::Kill`), apart from the other kill draws.
+pub const SURVIVAL_DRAW: u64 = 0x5032_3044; // "P20D"
+
+/// A set-down order waiting on its carrier (lot P20, micro-lot 4).
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+pub enum SetDown {
+    /// Once the carrier is stopped or on the ground (`since`: from when), after its delay (D4).
+    Disembark { since: Option<Tick> },
+    /// When the aircraft passes within `DROP_RADIUS` of the point (radians), decision D6.
+    Drop { lat: f64, lon: f64 },
+}
+
+/// What a transport event of the engagement log tells (lot P20).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub enum CarryEvent {
+    /// The unit boarded the carrier.
+    Embarked,
+    /// The unit was set down by the carrier.
+    Disembarked,
+    /// The unit was dropped by the aircraft.
+    Dropped,
+    /// The unit was lost with its destroyed carrier (decision D3).
+    Lost,
+    /// The unit came out of the wreck of its ground vehicle (decision D3).
+    Escaped,
+    /// The carrier (`unit` = `carrier`) found no land to set its passengers down on.
+    NoGround,
+}
+
+/// Carrying capacities and loads of the units, set by the scenario loader, the embarkings
+/// waiting for their delay (lot P20, micro-lot 3) and the set-down orders (micro-lot 4), all in
+/// `UnitId` order.
 #[derive(Resource, Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct Lift {
     pub cap: BTreeMap<UnitId, Cap>,
     pub load: BTreeMap<UnitId, Load>,
     /// (due tick, unit) -> carrier.
     pub pending: BTreeMap<(Tick, UnitId), UnitId>,
+    /// Carrier -> its set-down order.
+    pub set_down: BTreeMap<UnitId, SetDown>,
 }
 
 #[cfg(test)]
