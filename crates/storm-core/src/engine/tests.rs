@@ -4868,3 +4868,31 @@ fn carried_units_are_out_of_motion_sensors_and_orders() {
     assert!(e.unlink_carried(p).is_some());
     assert!(e.world.get::<transport::Aboard>(pe).is_none());
 }
+
+/// Lot P20, micro-lot 3: the Embark order is checked at once (same side, distance, room) and done
+/// after the carrier's delay; a second vehicle finds the only place taken and stays out.
+#[test]
+fn embark_after_the_delay_within_capacity() {
+    use super::transport::{load_of, Cap};
+    let mut e = Engine::new(5);
+    for (id, side, lat) in [(1u32, 0u8, 54.0), (2, 0, 54.001), (3, 0, 54.0), (4, 1, 54.0), (5, 0, 54.1)] {
+        e.spawn(UnitSpec { id: UnitId(id), side, platform: 0, lat: lat * DEG, lon: 14.0 * DEG, alt: 0.0, hdg: 0.0, max_speed: 10.0,
+                           motion: Motion::Kinematic, spd: 0.0, fuel: 0.0, home: None }).unwrap();
+    }
+    e.set_lift(UnitId(1), Some(Cap { persons: 0, mass_kg: 0.0, vehicles: 1 }), None);
+    for id in 2..=5 { e.set_lift(UnitId(id), None, Some(load_of(false, false, Some(3), Some(20_000.0)))); }
+    e.submit(Command::Embark { unit: UnitId(2), carrier: UnitId(1) });
+    e.submit(Command::Embark { unit: UnitId(3), carrier: UnitId(1) }); // accepted now, no room once 2 is aboard
+    e.submit(Command::Embark { unit: UnitId(4), carrier: UnitId(1) }); // other side: refused
+    e.submit(Command::Embark { unit: UnitId(5), carrier: UnitId(1) }); // 11 km away: refused
+    e.submit(Command::Embark { unit: UnitId(1), carrier: UnitId(1) }); // itself: refused
+    e.run_until(Tick(100));
+    assert_eq!(e.stats().orders_rejected, 3);
+    assert!(!e.is_carried(UnitId(2)), "not before the delay");
+    e.run_until(Tick(6200));
+    assert_eq!(e.carrier_of(UnitId(2)), Some(UnitId(1)));
+    assert!(!e.is_carried(UnitId(3)), "the only vehicle place is taken");
+    let (c, p) = (e.unit(UnitId(1)).unwrap(), e.unit(UnitId(2)).unwrap());
+    assert!(motion::distance(c.lat, c.lon, p.lat, p.lon) < 1.0);
+    assert!(e.lift().pending.is_empty());
+}

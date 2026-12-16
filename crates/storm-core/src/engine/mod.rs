@@ -413,6 +413,10 @@ pub enum Command {
     /// configuration or a loadout template) taken by an aircraft at its rearmings, `None` back to
     /// the automatic choice; see `Engine::set_unit_loadout`. Appended last.
     SetUnitLoadout { unit: UnitId, loadout: Option<u16> },
+    /// Lot P20, micro-lot 3: `unit` boards `carrier` (same side, within `transport::EMBARK_RANGE`,
+    /// carrier stopped or on the ground, room aboard); done after the delay of the carrier
+    /// (decision D4), the conditions checked again then. Appended last.
+    Embark { unit: UnitId, carrier: UnitId },
 }
 
 /// Kinds of jammers of `Command::SetJammer` (lot M30a, point 27.22).
@@ -442,7 +446,7 @@ impl Command {
             | Command::Fire { unit, .. } | Command::SetJamming { unit, .. } | Command::SetRoe { unit, .. } | Command::PopSmoke { unit } | Command::FireAt { unit, .. }
             | Command::SetRadioSilence { unit, .. } | Command::AssignMission { unit, .. } | Command::LeaveMission { unit } | Command::Attack { unit, .. } | Command::CancelAttack { unit } | Command::SetRoads { unit, .. } | Command::ClearRoe { unit }
             | Command::LayMines { unit, .. } | Command::Replenish { unit, .. } | Command::Dip { unit, .. } | Command::AsatTarget { unit, .. } | Command::SetJammer { unit, .. } | Command::DemolishBridge { unit, .. } | Command::AirRefuel { unit, .. }
-            | Command::StayOnGround { unit } | Command::TakeOff { unit } | Command::LaunchUuv { unit } | Command::RecoverUuv { unit } | Command::SetUnitLoadout { unit, .. } => unit,
+            | Command::StayOnGround { unit } | Command::TakeOff { unit } | Command::LaunchUuv { unit } | Command::RecoverUuv { unit } | Command::SetUnitLoadout { unit, .. } | Command::Embark { unit, .. } => unit,
             Command::SetDomainRoe { level: weapons::Level::Unit, unit, .. } => unit,
             Command::SetDomainRoe { .. } | Command::SetLevelEmcon { .. } | Command::DefineObjective { .. } | Command::RemoveObjective { .. } => UnitId(u32::MAX),
             Command::SetSideRoe { .. } | Command::BreakBridge { .. } | Command::FormationGoto { .. } | Command::FormationStop { .. }
@@ -603,6 +607,7 @@ impl Engine {
         world.insert_resource(missions::Plans::default());
         world.insert_resource(strikes::StrikePlans::default());
         world.insert_resource(transport::Carried::default());
+        world.insert_resource(transport::Lift::default());
         world.insert_resource(Stats::default());
         world.insert_resource(AirModels::default());
         world.insert_resource(SeaModels::default());
@@ -1287,7 +1292,6 @@ impl Engine {
     /// that takes the passenger out of motion, sensors and fire. Refused (false) for an unknown
     /// or dead unit, a unit carrying itself, or a link that would close a loop. Capacity and
     /// distance are checked by the Embark order (micro-lot 3), not here.
-    #[cfg_attr(not(test), allow(dead_code))]
     pub(crate) fn link_carried(&mut self, passenger: UnitId, carrier: UnitId) -> bool {
         let (Some(&pe), Some(_)) = (self.index.get(&passenger), self.index.get(&carrier)) else { return false };
         if passenger == carrier || !self.unit(passenger).is_some_and(|u| u.alive) || !self.unit(carrier).is_some_and(|u| u.alive) { return false; }
@@ -1298,6 +1302,61 @@ impl Engine {
         self.world.entity_mut(pe).insert(transport::Aboard);
         true
     }
+    /// Carrying capacity (`None`: carries nothing) and load aboard (`None`: cannot be carried) of a
+    /// unit (lot P20, micro-lot 3), set by the scenario loader from the base.
+    pub fn set_lift(&mut self, unit: UnitId, cap: Option<transport::Cap>, load: Option<transport::Load>) {
+        let mut l = self.world.resource_mut::<transport::Lift>();
+        match cap { Some(c) => { l.cap.insert(unit, c); } None => { l.cap.remove(&unit); } }
+        match load { Some(x) => { l.load.insert(unit, x); } None => { l.load.remove(&unit); } }
+    }
+    pub fn lift(&self) -> &transport::Lift { self.world.resource::<transport::Lift>() }
+
+    /// Whether `unit` can board `carrier` now: both alive, same side, neither carried, close
+    /// enough, carrier ready, and room aboard for its load.
+    fn can_embark(&self, unit: UnitId, carrier: UnitId) -> bool {
+        let (Some(u), Some(k)) = (self.unit(unit), self.unit(carrier)) else { return false };
+        if unit == carrier || !u.alive || u.side != k.side || self.is_carried(unit) || self.is_carried(carrier) { return false; }
+        if !transport::carrier_ready(&k) || motion::distance(u.lat, u.lon, k.lat, k.lon) > transport::EMBARK_RANGE { return false; }
+        let lift = self.lift();
+        let (Some(cap), Some(add)) = (lift.cap.get(&carrier), lift.load.get(&unit)) else { return false };
+        let (mut used, mut vehicles) = (transport::Load::default(), 0u32);
+        for p in self.carried().passengers_of(carrier).into_iter().flatten() {
+            let l = lift.load.get(p).copied().unwrap_or_default();
+            used.persons += l.persons;
+            used.mass_kg += l.mass_kg;
+            if l.vehicle { vehicles += 1; }
+        }
+        transport::fits(cap, &used, vehicles, add)
+    }
+
+    /// `Command::Embark`: checked now, done after the carrier's delay (a later order replaces it).
+    fn order_embark(&mut self, t: Tick, unit: UnitId, carrier: UnitId) -> bool {
+        if !self.can_embark(unit, carrier) { return false; }
+        let Some(k) = self.unit(carrier) else { return false };
+        let at = Tick(t.0 + (transport::embark_delay_s(&k) / crate::time::TICK_S).round() as u64);
+        let mut l = self.world.resource_mut::<transport::Lift>();
+        l.pending.retain(|(_, u), _| *u != unit);
+        l.pending.insert((at, unit), carrier);
+        true
+    }
+
+    /// Embarkings due at `t`, in (tick, unit) order; one whose conditions no longer hold is dropped.
+    fn run_embarks(&mut self, t: Tick) {
+        let lift = self.world.resource::<transport::Lift>();
+        if lift.pending.first_key_value().is_none_or(|((at, _), _)| *at > t) { return; }
+        let due: Vec<(UnitId, UnitId)> = lift.pending.iter().take_while(|((at, _), _)| *at <= t).map(|((_, u), c)| (*u, *c)).collect();
+        self.world.resource_mut::<transport::Lift>().pending.retain(|(at, _), _| *at > t);
+        for (unit, carrier) in due {
+            if self.can_embark(unit, carrier) && self.link_carried(unit, carrier) {
+                // Aboard at once: the carrier's position, no speed.
+                let k = self.unit(carrier).expect("checked");
+                if let Some(&e) = self.index.get(&unit) && let Some(mut u) = self.world.get_mut::<Unit>(e) {
+                    (u.lat, u.lon, u.alt, u.hdg, u.spd, u.vs) = (k.lat, k.lon, k.alt, k.hdg, 0.0, 0.0);
+                }
+            }
+        }
+    }
+
     /// Take `passenger` off its carrier; returns the former carrier. Its own passengers stay with it.
     #[cfg_attr(not(test), allow(dead_code))]
     pub(crate) fn unlink_carried(&mut self, passenger: UnitId) -> Option<UnitId> {
@@ -1395,6 +1454,8 @@ impl Engine {
             }
         }
         self.apply_orders(t);
+        // Lot P20, micro-lot 3: embarkings whose delay is over, before the systems move the carriers.
+        self.run_embarks(t);
         for (rate, s) in &mut self.schedules {
             if rate.due(t) { s.run(&mut self.world); }
         }
@@ -1876,6 +1937,7 @@ impl Engine {
         if let Command::AirRefuel { unit, mission } = c { return self.air_refuel(unit, mission, t); }
         if let Command::SetMissionLoadout { id, platform, loadout } = c { return self.set_mission_loadout(id, platform, loadout); }
         if let Command::SetUnitLoadout { unit, loadout } = c { return self.set_unit_loadout(unit, loadout); }
+        if let Command::Embark { unit, carrier } = c { return self.order_embark(t, unit, carrier); }
         if let Command::EditFlightPlan { id, edit } = c { return self.edit_flight_plan(id, edit); }
         if let Command::SetWeaponDoctrine { side, unit, domain, rounds, range_pct } = c {
             let d = usize::from(domain);
@@ -2688,7 +2750,7 @@ fn apply(u: &mut Unit, c: Command) {
         | Command::SetStrikePlan { .. } | Command::SetGroupTot { .. } | Command::SetAirTactic { .. } | Command::SetAirLogistics { .. } | Command::SetMissionLoadout { .. } | Command::SetSubReflex { .. } | Command::EditFlightPlan { .. } | Command::DemolishBridge { .. }
         | Command::DelegateUnit { .. } | Command::Delegate { .. } | Command::DeclareChannel { .. } | Command::RetaskMission { .. }
         | Command::SetShootScoot { .. } | Command::SetEscortJam { .. } | Command::AirRefuel { .. }
-        | Command::StayOnGround { .. } | Command::TakeOff { .. } | Command::LaunchUuv { .. } | Command::RecoverUuv { .. } | Command::SetUnitLoadout { .. }
+        | Command::StayOnGround { .. } | Command::TakeOff { .. } | Command::LaunchUuv { .. } | Command::RecoverUuv { .. } | Command::SetUnitLoadout { .. } | Command::Embark { .. }
         | Command::DefineRoeZone { .. } | Command::AddRoeZonePoint { .. } | Command::RemoveRoeZone { .. } | Command::SetPosture { .. } => {} // applied by `exec`
         | Command::SetMissionObjective { .. } | Command::FormGroup { .. } | Command::GroupAdd { .. } | Command::GroupRemove { .. }
         | Command::SetGroupLeader { .. } | Command::SetGroupStyle { .. } | Command::DissolveGroup { .. } => {} // applied by `exec`

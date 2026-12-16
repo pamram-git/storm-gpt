@@ -1,7 +1,8 @@
 //! Carried-units state (P20 lot 1).
 //! Deterministic storage only (`BTreeMap`/`BTreeSet`).
 
-use super::{Unit, UnitId};
+use super::{Motion, Task, Unit, UnitId};
+use crate::time::Tick;
 use bevy_ecs::prelude::*;
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
@@ -110,9 +111,102 @@ pub(crate) fn carry_ops(mut q: Query<&mut Unit>, mut carried: ResMut<Carried>) {
     }
 }
 
+/// Embarking (lot P20, micro-lot 3): largest distance (m) between a unit and its carrier, STORM
+/// assumption to be validated by P.
+pub const EMBARK_RANGE: f64 = 300.0;
+/// Embarking delays (s) by carrier, decision D4 (STORM assumptions): vehicle, aircraft, ship.
+pub const EMBARK_GROUND_S: f64 = 60.0;
+pub const EMBARK_AIR_S: f64 = 120.0;
+pub const EMBARK_SEA_S: f64 = 600.0;
+/// Mass (kg) of one person with kit, for the payload of a carrier (STORM assumption).
+pub const PERSON_KG: f64 = 100.0;
+/// Persons of an infantry team or section without a published strength (STORM assumptions).
+pub const TEAM_PERSONS: u32 = 4;
+pub const SECTION_PERSONS: u32 = 8;
+
+/// What a carrier can take aboard, from the base (`storm_data::TransportCapacity`, lot P20.1).
+/// Each limit is checked on its own; 0 means none of that kind.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct Cap { pub persons: u32, pub mass_kg: f64, pub vehicles: u32 }
+
+/// What a unit takes up aboard a carrier: persons (infantry) or one vehicle, and its mass.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct Load { pub persons: u32, pub mass_kg: f64, pub vehicle: bool }
+
+/// Load of a ground unit: an infantry team or section counts its persons (published strength,
+/// else `TEAM_PERSONS` or `SECTION_PERSONS`) at `PERSON_KG` each; a vehicle counts one vehicle and
+/// its published mass, its crew riding with it.
+pub fn load_of(infantry: bool, section: bool, persons: Option<u32>, mass_kg: Option<f64>) -> Load {
+    if infantry {
+        let n = persons.unwrap_or(if section { SECTION_PERSONS } else { TEAM_PERSONS });
+        Load { persons: n, mass_kg: n as f64 * PERSON_KG, vehicle: false }
+    } else {
+        Load { persons: 0, mass_kg: mass_kg.unwrap_or(0.0), vehicle: true }
+    }
+}
+
+/// Whether `add` fits aboard a carrier of capacity `cap` already holding `used` (sum of the loads
+/// of its direct passengers, `vehicle` unused). Persons need room for persons; a vehicle needs a
+/// vehicle place when the carrier has some, else payload mass; mass is checked whenever the
+/// carrier has a payload limit.
+pub fn fits(cap: &Cap, used: &Load, used_vehicles: u32, add: &Load) -> bool {
+    let mass_ok = cap.mass_kg <= 0.0 || used.mass_kg + add.mass_kg <= cap.mass_kg;
+    if add.vehicle {
+        let place = if cap.vehicles > 0 { used_vehicles < cap.vehicles } else { cap.mass_kg > 0.0 };
+        place && mass_ok
+    } else {
+        cap.persons > 0 && used.persons + add.persons <= cap.persons && mass_ok
+    }
+}
+
+/// Embarking delay (s) by kind of carrier (decision D4).
+pub fn embark_delay_s(carrier: &Unit) -> f64 {
+    match carrier.motion {
+        Motion::Air(_) => EMBARK_AIR_S,
+        Motion::Sea(_) => EMBARK_SEA_S,
+        _ => EMBARK_GROUND_S,
+    }
+}
+
+/// A carrier takes units aboard when stopped (speed under 0.5 m/s) or on the ground.
+pub fn carrier_ready(carrier: &Unit) -> bool {
+    carrier.alive && (carrier.spd <= 0.5 || matches!(carrier.task, Task::Grounded { .. }))
+}
+
+/// Carrying capacities and loads of the units, set by the scenario loader, and the embarkings
+/// waiting for their delay (lot P20, micro-lot 3), all in `UnitId` order.
+#[derive(Resource, Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct Lift {
+    pub cap: BTreeMap<UnitId, Cap>,
+    pub load: BTreeMap<UnitId, Load>,
+    /// (due tick, unit) -> carrier.
+    pub pending: BTreeMap<(Tick, UnitId), UnitId>,
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn fits_counts_persons_vehicles_and_mass() {
+        let section = load_of(true, true, None, None);
+        assert_eq!((section.persons, section.vehicle), (8, false));
+        let ifv = load_of(false, false, Some(3), Some(25_000.0));
+        assert!(ifv.vehicle);
+        // A vehicle carrying 8 persons, no payload limit.
+        let apc = Cap { persons: 8, mass_kg: 0.0, vehicles: 0 };
+        assert!(fits(&apc, &Load::default(), 0, &section));
+        assert!(!fits(&apc, &Load { persons: 1, ..Load::default() }, 0, &section));
+        assert!(!fits(&apc, &Load::default(), 0, &ifv), "no room for a vehicle");
+        // A ship with 2 vehicle places.
+        let ship = Cap { persons: 100, mass_kg: 0.0, vehicles: 2 };
+        assert!(fits(&ship, &Load::default(), 1, &ifv));
+        assert!(!fits(&ship, &Load::default(), 2, &ifv));
+        // An aircraft with a payload mass only.
+        let plane = Cap { persons: 60, mass_kg: 30_000.0, vehicles: 0 };
+        assert!(fits(&plane, &Load::default(), 0, &ifv));
+        assert!(!fits(&plane, &Load { mass_kg: 10_000.0, ..Load::default() }, 1, &ifv));
+    }
 
     #[test]
     fn set_link_replaces_old_reverse_index() {

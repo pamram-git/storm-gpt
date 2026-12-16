@@ -1790,6 +1790,17 @@ fn load_inner(text: &str, base: &Base, opts: LoadOptions, seed: Option<u64>, giv
             let home_spec = if p.domain == Domain::Air { home.map(|b| (b.lat * DEG, b.lon * DEG, b.elevation_m)) } else { None };
             e.spawn(UnitSpec { id, side, platform: idx as u32, lat: lat0 * DEG, lon: lon * DEG, alt, hdg, max_speed: vmax.max(speed),
                                motion, spd, fuel, home: home_spec })?;
+            // Lot P20, micro-lot 3: what the unit can carry (base, lot P20.1), and what a ground unit
+            // takes up aboard another one (persons of an infantry team or section, else one vehicle).
+            {
+                use storm_core::engine::transport::{load_of, Cap};
+                let cap = base.physics.get(&p.key).and_then(|x| x.transport.as_ref())
+                    .map(|t| Cap { persons: t.value.persons, mass_kg: t.value.mass_kg, vehicles: t.value.vehicles });
+                let infantry = p.class.starts_with("infantry");
+                let load = (p.domain == Domain::Ground)
+                    .then(|| load_of(infantry, p.class == "infantry-section", p.crew.as_ref().map(|c| c.value), p.mass.as_ref().map(|m| m.value)));
+                e.set_lift(id, cap, load);
+            }
             let emcon = match &u.emcon {
                 Some(k) => Some(storm_core::engine::sense::Emcon::parse(k).ok_or_else(|| format!("unit {}: unknown emcon {k:?}", u.name))?),
                 None => None,
