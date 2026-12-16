@@ -3628,10 +3628,17 @@ async function orderModel(map, point, lngLat, hit) {
     } catch { /* none */ }
   }
   // Lot P20.10: selected aircraft carrying units drop them here when they pass over the point.
-  let airdrop = null;
+  let airdrop = null, setDownHere = null;
   if (ids.length) {
     try {
-      const droppers = (await tauri.core.invoke('sim_roster', { ids })).filter((r) => r.alive && r.domain === 'Air' && r.passengers > 0).map((r) => r.id);
+      const lift = (await tauri.core.invoke('sim_roster', { ids })).filter((r) => r.alive && r.passengers > 0);
+      const droppers = lift.filter((r) => r.domain === 'Air').map((r) => r.id);
+      const setters = lift.map((r) => r.id);
+      if (setters.length) setDownHere = { icon: '⤓', label: t('rad.disembark_at_n', setters.length), run: () => {
+        const seq = ++SIM.seq;
+        for (const unit of setters) tauri.core.invoke('sim_order', { seq, unit, kind: 'disembark_at', lat: lngLat.lat, lon: lngLat.lng }).catch((e) => report('order', e));
+        notice(t('order.disembark_at_sent', setters.length));
+      } };
       if (droppers.length) airdrop = { icon: '⇣', label: t('rad.airdrop_n', droppers.length), run: () => {
         const seq = ++SIM.seq;
         for (const unit of droppers) tauri.core.invoke('sim_order', { seq, unit, kind: 'airdrop', lat: lngLat.lat, lon: lngLat.lng }).catch((e) => report('order', e));
@@ -3653,6 +3660,7 @@ async function orderModel(map, point, lngLat, hit) {
     ...(dip ? [dip] : []),
     ...(demolish ? [demolish] : []),
     ...(airdrop ? [airdrop] : []),
+    ...(setDownHere ? [setDownHere] : []),
     channel,
     { icon: '➤', label: ids.length ? t('rad.go_n', ids.length) : t('rad.go'), disabled: !ids.length, run: () => SIM.moveSelection(lngLat) },
     { icon: '⚑', label: t('rad.new_mission'), sub: ['air_patrol', 'sweep', 'strike', 'aew', 'tanker', 'ew_support', 'recon', 'sea_patrol', 'asw_patrol', 'mine_lay', 'mine_hunt', 'mine_sweep', 'ground_attack', 'ground_defend'].map((k) => ({ label: t(`mk.${k}`), run: () => missionHere(k, lngLat, ids) })) },

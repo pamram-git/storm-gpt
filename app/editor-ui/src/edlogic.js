@@ -189,6 +189,8 @@ function xeOobDrop(d, i, target) {
     u.side = target.side;
     const s = u.ship && list.find((x) => x.name === u.ship);
     if (s && xeSideNo(s.side) !== xeSideNo(u.side)) delete u.ship;      // no carrier of another side
+    const k = u.embarked_in && list.find((x) => x.name === u.embarked_in);
+    if (k && xeSideNo(k.side) !== xeSideNo(u.side)) delete u.embarked_in;
   } else if (target.kind === 'base') {
     const b = (d.base || []).find((x) => x.name === target.name);
     if (!air || !b) return -1;
@@ -198,6 +200,21 @@ function xeOobDrop(d, i, target) {
     if (!air || !s || s === u || xeDomOf(s) !== 'surface' || (s.count || 1) !== 1 || xeSideNo(s.side) !== xeSideNo(u.side)) return -1;
     u.ship = s.name; delete u.base;
     if (s.lat != null) { u.lat = s.lat; u.lon = s.lon; }
+  } else if (target.kind === 'unit') {
+    // Lot P20.9: a unit row. An aircraft dropped on a ship embarks on it; an infantry team or
+    // section on a vehicle, ship or aircraft of its side, and a vehicle on a ship or an aircraft,
+    // start aboard it (`embarked_in`); otherwise the unit is moved before that one.
+    const s = list[target.j];
+    const same = s && s !== u && (s.count || 1) === 1 && (u.count || 1) === 1 && xeSideNo(s.side) === xeSideNo(u.side);
+    const foot = /-(team|section)$/.test(String(u.platform || ''));
+    if (same && air && xeDomOf(s) === 'surface') return xeOobDrop(d, i, { kind: 'ship', name: s.name });
+    if (same && xeDomOf(u) === 'ground' && s.embarked_in !== u.name
+        && (['surface', 'aircraft'].includes(xeDomOf(s)) || (foot && xeDomOf(s) === 'ground'))) {
+      u.embarked_in = s.name;
+      if (s.lat != null) { u.lat = s.lat; u.lon = s.lon; }
+      return list.indexOf(u);
+    }
+    return xeOobDrop(d, i, { kind: 'before', j: target.j });
   } else if (target.kind === 'before') {
     const j = target.j;
     if (j === i || !list[j]) return -1;

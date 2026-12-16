@@ -1497,6 +1497,7 @@ pub fn sim_order(sim: tauri::State<'_, Sim>, seq: u32, unit: u32, kind: String, 
         "embark" => Command::Embark { unit: id, carrier: UnitId(target.ok_or("target")?) },
         "disembark" => Command::Disembark { carrier: id },
         "airdrop" => Command::Airdrop { carrier: id, lat: lat.ok_or("lat")? * DEG, lon: lon.ok_or("lon")? * DEG },
+        "disembark_at" => Command::DisembarkAt { carrier: id, lat: lat.ok_or("lat")? * DEG, lon: lon.ok_or("lon")? * DEG },
         // Lot M11: lay mines of a launcher in a zone (centre in degrees, radius m, number `salvo`).
         "lay_mines" => Command::LayMines { unit: id, launcher: launcher.ok_or("launcher")?, lat: lat.ok_or("lat")? * DEG, lon: lon.ok_or("lon")? * DEG,
             radius: radius.ok_or("radius")?, count: salvo.unwrap_or(u32::MAX).max(1) },
@@ -1836,7 +1837,7 @@ fn unit_transport(e: &storm_core::engine::Engine, id: UnitId, names: &BTreeMap<u
         passengers: ps.into_iter().map(name).collect(),
         persons: [persons, c.persons], mass_t: [mass / 1000.0, c.mass_kg / 1000.0], vehicles: [vehicles, c.vehicles],
         capacity: cap.is_some(),
-        order: lift.set_down.get(&id).map(|s| match s { SetDown::Disembark { .. } => "disembark", SetDown::Drop { .. } => "airdrop" }),
+        order: lift.set_down.get(&id).map(|s| match s { SetDown::Disembark { .. } => "disembark", SetDown::Drop { .. } => "airdrop", SetDown::DisembarkAt { .. } => "disembark_at" }),
     })
 }
 

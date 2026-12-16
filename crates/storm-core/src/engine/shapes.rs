@@ -192,6 +192,8 @@ impl Engine {
             if !u.alive || route.is_empty() { self.drop_itinerary(id); continue; }
             // An aircraft on the ground, coming home or evading: the itinerary waits.
             if matches!(u.task, Task::Grounded { .. } | Task::ReturnToBase | Task::Evade { .. }) { continue; }
+            // Lot P20: a carrier halted to set its units down at a point of its route.
+            if self.halted_for_set_down(id) { continue; }
             let mut issue = it.aim.is_none();
             if let Some((la, lo)) = it.aim {
                 let d = super::motion::distance(u.lat, u.lon, la, lo);

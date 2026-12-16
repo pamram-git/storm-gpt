@@ -1396,6 +1396,13 @@ pub struct UnitFileSpec {
     /// its carrier.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub embarked_in: Option<String>,
+    /// Lot P20: the carrier sets the units it carries down at this point of its way ([lat, lon]):
+    /// it halts there, waits its delay, then goes on (a vehicle, a ship, a helicopter).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub disembark_at: Option<[f64; 2]>,
+    /// Lot P20: an aircraft drops the units it carries when it passes over this point ([lat, lon]).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub airdrop_at: Option<[f64; 2]>,
     /// Direction the unit faces at the start (degrees; lot B5): a member of a formation faces the
     /// formation's heading; else toward its first destination, else north.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -1686,7 +1693,7 @@ fn load_inner(text: &str, base: &Base, opts: LoadOptions, seed: Option<u64>, giv
             specs.push(UnitFileSpec { name: format!("{} {:02} {}", fs.name, k + 1, pname), platform: key.clone(), side: fs.side.clone(), count: 1,
                 base: fs.base.clone(), patrol: None, route: None, alt_m: if air { fs.alt_m.or(if parked { None } else { Some(6000.0) }) } else { None },
                 depth_m: None, speed_kt: fs.speed_kt, lat, lon,
-                goto: None, delay_min: 0.0, emcon: fs.emcon.clone(), loadout: None, roe: fs.roe.clone(), stores: None, ship: fs.ship.clone(), stock: Vec::new(), supply: Vec::new(), embarked_in: None,
+                goto: None, delay_min: 0.0, emcon: fs.emcon.clone(), loadout: None, roe: fs.roe.clone(), stores: None, ship: fs.ship.clone(), stock: Vec::new(), supply: Vec::new(), embarked_in: None, disembark_at: None, airdrop_at: None,
                 heading: Some(fs.heading), nation: vehicle_nation(base, fs, key, &mut warnings) });
         }
         if fs.base.is_some() { hold.extend(first..specs.len()); }
@@ -1978,6 +1985,13 @@ fn load_inner(text: &str, base: &Base, opts: LoadOptions, seed: Option<u64>, giv
         let id = by_name.get(u.name.as_str()).map(|&id| UnitId(id)).ok_or_else(|| format!("unit {}: embarked_in needs a single unit", u.name))?;
         let k = by_name.get(c).map(|&id| UnitId(id)).ok_or_else(|| format!("unit {}: embarked_in: no unit named {c:?}", u.name))?;
         e.embark_at_start(id, k).map_err(|m| format!("unit {}: embarked_in {c}: {m}", u.name))?;
+    }
+    // Lot P20: set-down orders of the carriers, given at the start (they wait for the point).
+    for u in f.unit.iter().filter(|u| u.disembark_at.is_some() || u.airdrop_at.is_some()) {
+        let id = by_name.get(u.name.as_str()).map(|&id| UnitId(id)).ok_or_else(|| format!("unit {}: disembark_at and airdrop_at need a single unit", u.name))?;
+        if u.disembark_at.is_some() && u.airdrop_at.is_some() { return Err(format!("unit {}: give disembark_at or airdrop_at, not both", u.name)); }
+        if let Some([la, lo]) = u.disembark_at { e.schedule(Tick(0), Command::DisembarkAt { carrier: id, lat: la * DEG, lon: lo * DEG }); }
+        if let Some([la, lo]) = u.airdrop_at { e.schedule(Tick(0), Command::Airdrop { carrier: id, lat: la * DEG, lon: lo * DEG }); }
     }
     // Registry 26.18: munitions of the supply ships, for replenishment at sea.
     for u in f.unit.iter().filter(|u| !u.supply.is_empty()) {
@@ -3045,7 +3059,7 @@ delay_min = 20
         assert_eq!(formation_nation(&b, &fs("dbs:formation:2")), None);
         let spec = |nation: Option<String>, count: u32| UnitFileSpec { name: "u".into(), platform: "dbs:aircraft:1".into(), side: "blue".into(), count,
             base: None, patrol: None, route: None, alt_m: None, depth_m: None, speed_kt: None, lat: Some(55.0), lon: Some(18.0), goto: None, delay_min: 0.0,
-            emcon: None, loadout: None, roe: None, stores: None, ship: None, stock: Vec::new(), supply: Vec::new(), embarked_in: None, heading: None, nation };
+            emcon: None, loadout: None, roe: None, stores: None, ship: None, stock: Vec::new(), supply: Vec::new(), embarked_in: None, disembark_at: None, airdrop_at: None, heading: None, nation };
         // Five German units make DE the side's most present nation.
         let specs = vec![spec(Some("DE".into()), 5), spec(formation_nation(&b, &fs("dbs:formation:1")), 1), spec(formation_nation(&b, &fs("dbs:formation:2")), 1)];
         let w = nation_weights(&b, &specs);
@@ -3061,7 +3075,7 @@ delay_min = 20
         b.platforms[0].nations = vec!["DE".into(), "GB".into()];
         let spec = |side: &str, nation: Option<&str>, count: u32| UnitFileSpec { name: "u".into(), platform: "dbs:aircraft:1".into(), side: side.into(), count,
             base: None, patrol: None, route: None, alt_m: None, depth_m: None, speed_kt: None, lat: Some(55.0), lon: Some(18.0), goto: None, delay_min: 0.0,
-            emcon: None, loadout: None, roe: None, stores: None, ship: None, stock: Vec::new(), supply: Vec::new(), embarked_in: None, heading: None, nation: nation.map(String::from) };
+            emcon: None, loadout: None, roe: None, stores: None, ship: None, stock: Vec::new(), supply: Vec::new(), embarked_in: None, disembark_at: None, airdrop_at: None, heading: None, nation: nation.map(String::from) };
         let specs = vec![spec("blue", Some("GB"), 3), spec("blue", None, 1), spec("red", None, 1)];
         let w = nation_weights(&b, &specs);
         let p = &b.platforms[0];

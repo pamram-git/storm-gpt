@@ -426,6 +426,11 @@ pub enum Command {
     /// `transport::DROP_RADIUS` of (`lat`, `lon`) in radians, spread around the point on land
     /// (decision D6: the fall is not modelled). Appended last.
     Airdrop { carrier: UnitId, lat: f64, lon: f64 },
+    /// Lot P20: `carrier` goes on with its orders (route, patrol, move) and, once within
+    /// `transport::HALT_RADIUS` of (`lat`, `lon`) in radians, halts, sets all its passengers down
+    /// after its delay (decision D4), then takes its task up again: a set-down at a point of its
+    /// route. Not for a fixed-wing aircraft (`Airdrop`). Appended last.
+    DisembarkAt { carrier: UnitId, lat: f64, lon: f64 },
 }
 
 /// Kinds of jammers of `Command::SetJammer` (lot M30a, point 27.22).
@@ -456,7 +461,7 @@ impl Command {
             | Command::SetRadioSilence { unit, .. } | Command::AssignMission { unit, .. } | Command::LeaveMission { unit } | Command::Attack { unit, .. } | Command::CancelAttack { unit } | Command::SetRoads { unit, .. } | Command::ClearRoe { unit }
             | Command::LayMines { unit, .. } | Command::Replenish { unit, .. } | Command::Dip { unit, .. } | Command::AsatTarget { unit, .. } | Command::SetJammer { unit, .. } | Command::DemolishBridge { unit, .. } | Command::AirRefuel { unit, .. }
             | Command::StayOnGround { unit } | Command::TakeOff { unit } | Command::LaunchUuv { unit } | Command::RecoverUuv { unit } | Command::SetUnitLoadout { unit, .. } | Command::Embark { unit, .. } => unit,
-            Command::Disembark { carrier } | Command::Airdrop { carrier, .. } => carrier,
+            Command::Disembark { carrier } | Command::Airdrop { carrier, .. } | Command::DisembarkAt { carrier, .. } => carrier,
             Command::SetDomainRoe { level: weapons::Level::Unit, unit, .. } => unit,
             Command::SetDomainRoe { .. } | Command::SetLevelEmcon { .. } | Command::DefineObjective { .. } | Command::RemoveObjective { .. } => UnitId(u32::MAX),
             Command::SetSideRoe { .. } | Command::BreakBridge { .. } | Command::FormationGoto { .. } | Command::FormationStop { .. }
@@ -1453,8 +1458,59 @@ impl Engine {
                     self.world.resource_mut::<transport::Lift>().set_down.remove(&c);
                     self.set_down_all(t, c, (lat, lon), transport::DROP_REACH, transport::DROP_SPREAD, transport::CarryEvent::Dropped);
                 }
+                SetDown::DisembarkAt { lat, lon, since, resume } => {
+                    let Some(resume) = resume else {
+                        // On its way: halts once at the point, keeping the task to take up again.
+                        if motion::distance(k.lat, k.lon, lat, lon) > transport::HALT_RADIUS { continue; }
+                        self.halt(c);
+                        self.world.resource_mut::<transport::Lift>().set_down.insert(c, SetDown::DisembarkAt { lat, lon, since: None, resume: Some(k.task) });
+                        continue;
+                    };
+                    // Another order took the carrier on (player, mission): the set-down is dropped.
+                    if k.task != Task::Idle {
+                        self.world.resource_mut::<transport::Lift>().set_down.remove(&c);
+                        continue;
+                    }
+                    let since = if transport::carrier_ready(&k) { since.or(Some(t)) } else { None };
+                    let due = since.is_some_and(|s| t.0 >= s.0 + (transport::embark_delay_s(&k) / crate::time::TICK_S).round() as u64);
+                    if !due {
+                        self.world.resource_mut::<transport::Lift>().set_down.insert(c, SetDown::DisembarkAt { lat, lon, since, resume: Some(resume) });
+                        continue;
+                    }
+                    self.world.resource_mut::<transport::Lift>().set_down.remove(&c);
+                    let reach = if matches!(k.motion, Motion::Sea(_)) { transport::SHORE_REACH } else { transport::LAND_REACH };
+                    self.set_down_all(t, c, (k.lat, k.lon), reach, transport::SPREAD, transport::CarryEvent::Disembarked);
+                    self.take_up(t, c, resume);
+                }
             }
         }
+    }
+
+    /// A carrier halts where it is to set its units down (stopped at once: an idle unit would
+    /// keep its speed).
+    fn halt(&mut self, unit: UnitId) {
+        if let Some(&e) = self.index.get(&unit) && let Some(mut u) = self.world.get_mut::<Unit>(e) {
+            u.task = Task::Idle;
+            u.cmd_spd = 0.0;
+            u.spd = 0.0;
+        }
+    }
+
+    /// After a set-down at a point, the carrier takes up the task it had: a move or a road drive
+    /// is ordered again (its road route planned anew), a patrol goes on from its leg.
+    fn take_up(&mut self, t: Tick, unit: UnitId, task: Task) {
+        match task {
+            Task::Goto { lat, lon, speed } | Task::Drive { lat, lon, speed, .. } => { self.exec(t, Command::Goto { unit, lat, lon, speed }); }
+            Task::Patrol { .. } => {
+                if let Some(&e) = self.index.get(&unit) && let Some(mut u) = self.world.get_mut::<Unit>(e) { u.task = task; }
+            }
+            _ => {}
+        }
+    }
+
+    /// Whether a carrier is halted for a set-down at a point (its route waits).
+    pub(crate) fn halted_for_set_down(&self, unit: UnitId) -> bool {
+        matches!(self.lift().set_down.get(&unit), Some(transport::SetDown::DisembarkAt { resume: Some(_), .. }))
     }
 
     /// All the passengers of `carrier` set down around the nearest land to `at` within `reach`
@@ -2097,6 +2153,11 @@ impl Engine {
         if let Command::Airdrop { carrier, lat, lon } = c {
             if !(lat.is_finite() && lon.is_finite()) || !self.unit(carrier).is_some_and(|k| matches!(k.motion, Motion::Air(_))) { return false; }
             return self.order_set_down(carrier, transport::SetDown::Drop { lat, lon });
+        }
+        if let Command::DisembarkAt { carrier, lat, lon } = c {
+            let fixed = self.unit(carrier).is_some_and(|k| matches!(k.motion, Motion::Air(i) if self.air_model(i).is_none_or(|m| m.wing == crate::flight::Wing::Fixed)));
+            if !(lat.is_finite() && lon.is_finite()) || fixed { return false; }
+            return self.order_set_down(carrier, transport::SetDown::DisembarkAt { lat, lon, since: None, resume: None });
         }
         if let Command::EditFlightPlan { id, edit } = c { return self.edit_flight_plan(id, edit); }
         if let Command::SetWeaponDoctrine { side, unit, domain, rounds, range_pct } = c {
@@ -2919,7 +2980,7 @@ fn apply(u: &mut Unit, c: Command) {
         | Command::SetStrikePlan { .. } | Command::SetGroupTot { .. } | Command::SetAirTactic { .. } | Command::SetAirLogistics { .. } | Command::SetMissionLoadout { .. } | Command::SetSubReflex { .. } | Command::EditFlightPlan { .. } | Command::DemolishBridge { .. }
         | Command::DelegateUnit { .. } | Command::Delegate { .. } | Command::DeclareChannel { .. } | Command::RetaskMission { .. }
         | Command::SetShootScoot { .. } | Command::SetEscortJam { .. } | Command::AirRefuel { .. }
-        | Command::StayOnGround { .. } | Command::TakeOff { .. } | Command::LaunchUuv { .. } | Command::RecoverUuv { .. } | Command::SetUnitLoadout { .. } | Command::Embark { .. } | Command::Disembark { .. } | Command::Airdrop { .. }
+        | Command::StayOnGround { .. } | Command::TakeOff { .. } | Command::LaunchUuv { .. } | Command::RecoverUuv { .. } | Command::SetUnitLoadout { .. } | Command::Embark { .. } | Command::Disembark { .. } | Command::Airdrop { .. } | Command::DisembarkAt { .. }
         | Command::DefineRoeZone { .. } | Command::AddRoeZonePoint { .. } | Command::RemoveRoeZone { .. } | Command::SetPosture { .. } => {} // applied by `exec`
         | Command::SetMissionObjective { .. } | Command::FormGroup { .. } | Command::GroupAdd { .. } | Command::GroupRemove { .. }
         | Command::SetGroupLeader { .. } | Command::SetGroupStyle { .. } | Command::DissolveGroup { .. } => {} // applied by `exec`

@@ -4978,3 +4978,24 @@ fn transport_is_saved_and_resumed_identically() {
     assert_eq!(r.fingerprint(), e.fingerprint());
     assert!(!e.is_carried(UnitId(2)));
 }
+
+/// Lot P20: a carrier ordered to set down at a point of its way halts there, sets its units down
+/// after its delay, then goes on to its destination.
+#[test]
+fn disembark_at_a_point_of_the_way_then_go_on() {
+    let mut e = transport_world(3, 8);
+    assert!(e.embark_at_start(UnitId(2), UnitId(1)).is_ok());
+    let s = e.unit(UnitId(1)).unwrap();
+    let (mid, end) = (s.lat + 0.005 * DEG, s.lat + 0.01 * DEG);
+    e.submit(Command::Goto { unit: UnitId(1), lat: end, lon: s.lon, speed: 10.0 });
+    e.submit(Command::DisembarkAt { carrier: UnitId(1), lat: mid, lon: s.lon });
+    e.run_until(Tick(7_000)); // ~26 s to 300 m short of the point, then the 60 s delay
+    let p = e.unit(UnitId(2)).unwrap();
+    assert!(e.is_carried(UnitId(2)), "halted, not yet set down");
+    assert!(motion::distance(p.lat, p.lon, mid, s.lon) < transport::HALT_RADIUS + 50.0);
+    e.run_until(Tick(30_000));
+    let (p, c) = (e.unit(UnitId(2)).unwrap(), e.unit(UnitId(1)).unwrap());
+    assert!(!e.is_carried(UnitId(2)));
+    assert!(motion::distance(p.lat, p.lon, mid, s.lon) < transport::HALT_RADIUS + 50.0, "set down at the point");
+    assert!(motion::distance(c.lat, c.lon, end, s.lon) < 50.0, "the carrier went on to its destination");
+}

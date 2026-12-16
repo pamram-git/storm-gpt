@@ -489,13 +489,13 @@ function OobPanel({ d, sel, select, change, pick }) {
     const k = ['blue', 'red', 'neutral'][xeSideNo(u.side)];
     const ship = xeDomain(u) === 'surface' && (u.count || 1) === 1;
     const key = `u${i}`;
-    const target = ship ? { kind: 'ship', name: u.name } : { kind: 'before', j: i };
+    const target = { kind: 'unit', j: i };
     return html`<div class=${`xe-oob d${depth} ${many.includes(i) ? 'on' : ''} ${over === key ? 'over' : ''}`} draggable="true"
       onDragStart=${(e) => { e.dataTransfer.setData(XE_UNIT_MIME, String(i)); e.dataTransfer.setData('text/plain', u.name); e.dataTransfer.effectAllowed = 'move'; }}
       ...${dropOn(key, target)}
-      onClick=${(e) => pick(i, e)} title=${ship ? 'Drop an aircraft here to embark it; another unit to put it before this one' : 'Drop a unit here to put it before this one'}>
+      onClick=${(e) => pick(i, e)} title=${ship ? 'Drop an aircraft, a vehicle or a team here to embark it; another unit to put it before this one' : 'Drop a team (or a vehicle on an aircraft) here to put it aboard; another unit to put it before this one'}>
       <b class=${`g side-${k}`}>${XE_GLYPH[xeDomain(u)] || '?'}</b><span>${u.name}${u.count > 1 ? ` ×${u.count}` : ''}</span>
-      <small>${u.delay_min > 0 ? `+${u.delay_min} min` : u.lat == null ? (u.base || u.ship || 'no position') : ''}</small></div>`;
+      <small>${u.delay_min > 0 ? `+${u.delay_min} min` : u.embarked_in ? `▣ ${u.embarked_in}` : u.lat == null ? (u.base || u.ship || 'no position') : ''}</small></div>`;
   };
   return html`<div class="xe-pane">
     ${sides.map(([k, label, n]) => {

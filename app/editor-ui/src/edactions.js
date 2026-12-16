@@ -85,6 +85,19 @@ function xeUnitActions(d, i, ops) {
       }) })),
     ] });
   }
+  // Lot P20: a carrier with units aboard at the start sets them down at a point of its route, or
+  // (an aircraft) drops them over it.
+  if ((d.unit || []).some((p) => p.embarked_in === u.name)) {
+    const route = (d.route || []).find((r) => r.name === (u.route || u.patrol));
+    const pts = route ? route.points : (u.goto ? [u.goto] : []);
+    const same = (a, b) => a && b && a[0] === b[0] && a[1] === b[1];
+    const key = air ? 'airdrop_at' : 'disembark_at';
+    items.push({ label: air ? 'Drop units at…' : 'Set units down at…', disabled: !pts.length && !u[key], sub: [
+      ...(u[key] ? [{ label: 'Nowhere (by order in play)', run: () => ops.change((x) => { delete x.unit[i][key]; }) }, '-'] : []),
+      ...pts.map((p, n) => ({ label: xeCheck(same(u[key], p), `${route ? `Point ${n + 1} of ${route.name}` : 'Its destination'} (${p[0].toFixed(3)}, ${p[1].toFixed(3)})`),
+        run: () => ops.change((x) => { x.unit[i][key] = [p[0], p[1]]; delete x.unit[i][air ? 'disembark_at' : 'airdrop_at']; }) })),
+    ] });
+  }
   if (air) {
     const bases = (d.base || []).map((b) => [b, xeDistKm(u.lat, u.lon, b.lat, b.lon)]).sort((a, b) => a[1] - b[1]);
     items.push({ label: 'Home base', sub: [

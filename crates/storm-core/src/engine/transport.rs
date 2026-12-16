@@ -178,6 +178,8 @@ pub fn carrier_ready(carrier: &Unit) -> bool {
 pub const LAND_REACH: f64 = 200.0;
 pub const SHORE_REACH: f64 = 3_000.0;
 pub const DROP_REACH: f64 = 1_000.0;
+/// A carrier ordered to set down at a point halts once within this distance (m) of it.
+pub const HALT_RADIUS: f64 = 300.0;
 /// An aircraft drops its passengers when it passes within this distance (m) of the drop point.
 pub const DROP_RADIUS: f64 = 1_000.0;
 /// Units set down are spread on a circle of this radius (m) around the point (dropped: wider).
@@ -196,6 +198,9 @@ pub enum SetDown {
     Disembark { since: Option<Tick> },
     /// When the aircraft passes within `DROP_RADIUS` of the point (radians), decision D6.
     Drop { lat: f64, lon: f64 },
+    /// At a point of its route (radians): once within `HALT_RADIUS`, the carrier halts (`resume`:
+    /// the task it had), sets its units down after its delay, then takes its task up again.
+    DisembarkAt { lat: f64, lon: f64, since: Option<Tick>, resume: Option<super::Task> },
 }
 
 /// What a transport event of the engagement log tells (lot P20).
