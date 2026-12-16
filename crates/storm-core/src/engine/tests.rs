@@ -4810,7 +4810,8 @@ fn automatic_artillery_spares_a_contact_next_to_friends_and_shows_the_battery() 
 
 
 
-/// Lot P20, micro-lot 1: the carried state starts empty, links both ways, and leaves the fingerprint unchanged.
+/// Lot P20, micro-lot 1: the carried state starts empty and links both ways; the fingerprint is
+/// unchanged while nothing is carried (micro-lot 5).
 #[test]
 fn carried_state_links_and_keeps_fingerprint() {
     let mut e = Engine::new(7);
@@ -4821,9 +4822,11 @@ fn carried_state_links_and_keeps_fingerprint() {
     assert!(e.is_carried(p));
     assert_eq!(e.carrier_of(p), Some(c));
     assert_eq!(e.carried().direct_count(c), 1);
-    assert_eq!(e.fingerprint(), before);
+    // Lot P20, micro-lot 5: the links count in the fingerprint once there are some, not before.
+    assert_ne!(e.fingerprint(), before);
     assert_eq!(e.carried_mut().remove_link(p), Some(c));
     assert!(!e.is_carried(p));
+    assert_eq!(e.fingerprint(), before);
 }
 
 /// Lot P20, micro-lot 2a: a carried unit follows its carrier (nested: a passenger of a passenger
