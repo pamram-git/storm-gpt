@@ -53,6 +53,16 @@ REVISIONS = [
         ("vol4", "Nouveau chapitre 13 : STORM Editor, l'éditeur graphique de scénarios (phases, forces, missions, événements, carte et légende, essai, aide F1) ; briefing par camp en français et en anglais (4.4.1) et avions voulus en station (6.8).",
          "New chapter 13: STORM Editor, the graphical scenario editor (phases, forces, missions, events, map and legend, trial run, F1 help); briefing of each side in French and English (4.4.1) and aircraft wanted on station (6.8)."),
     ]),
+    (3, "16 DÉC 2026", "16 DEC 2026", [
+        ("vol1", "Section 12.8 : le transport de troupes (embarquer, débarquer, débarquer ici, larguer ici, fiche d'unité) ; menu radial (6.3.2, 6.3.3).",
+         "Section 12.8: troop transport (board, disembark, set down here, drop here, unit card); radial menu (6.3.2, 6.3.3)."),
+        ("vol2", "Nouvelle section 4.7 : transport d'unités et infanterie à pied (capacités, délais, dépose, largage, pertes avec le porteur, marche).",
+         "New section 4.7: transport of units and infantry on foot (capacities, delays, set-down, airdrop, losses with the carrier, walking)."),
+        ("vol3", "Sections 5.4.2 et 8.6.4 : l'IA dépose et reprend son infanterie portée.",
+         "Sections 5.4.2 and 8.6.4: the AI sets down and takes back its carried infantry."),
+        ("vol4", "Clés embarked_in, disembark_at et airdrop_at (5.2.9) ; transport dans STORM Editor (13.4.6).",
+         "Keys embarked_in, disembark_at and airdrop_at (5.2.9); transport in STORM Editor (13.4.6)."),
+    ]),
 ]
 MONTHS_UP = ["JAN", "FÉV", "MAR", "AVR", "MAI", "JUIN", "JUIL", "AOÛT", "SEPT", "OCT", "NOV", "DÉC"]
 MONTHS_EN = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"]
