@@ -111,9 +111,9 @@ pub(crate) fn carry_ops(mut q: Query<&mut Unit>, mut carried: ResMut<Carried>) {
     }
 }
 
-/// Embarking (lot P20, micro-lot 3): largest distance (m) between a unit and its carrier, STORM
-/// assumption to be validated by P.
-pub const EMBARK_RANGE: f64 = 300.0;
+/// Embarking (lot P20, micro-lot 3): largest distance (m) between a unit and its carrier (decision
+/// of P of 16/12/2026).
+pub const EMBARK_RANGE: f64 = 500.0;
 /// Embarking delays (s) by carrier, decision D4 (STORM assumptions): vehicle, aircraft, ship.
 pub const EMBARK_GROUND_S: f64 = 60.0;
 pub const EMBARK_AIR_S: f64 = 120.0;
@@ -183,8 +183,8 @@ pub const DROP_RADIUS: f64 = 1_000.0;
 /// Units set down are spread on a circle of this radius (m) around the point (dropped: wider).
 pub const SPREAD: f64 = 30.0;
 pub const DROP_SPREAD: f64 = 300.0;
-/// Decision D3: share of the passengers of a destroyed ground vehicle that survive (STORM
-/// assumption 0.5, to be validated); none survive an aircraft or a ship.
+/// Decision D3: share of the passengers of a destroyed ground vehicle that survive (0.5, confirmed
+/// by P on 16/12/2026); none survive an aircraft or a ship.
 pub const GROUND_SURVIVAL: f64 = 0.5;
 /// Third argument of the survival draw (`rng::Stream::Kill`), apart from the other kill draws.
 pub const SURVIVAL_DRAW: u64 = 0x5032_3044; // "P20D"
