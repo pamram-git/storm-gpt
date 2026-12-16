@@ -477,7 +477,7 @@ fn tile_places(tile: &[u8], z: u8, x: u64, y: u64, out: &mut Vec<Place>) -> Resu
             let (px, py) = (zz(geom[1]), zz(geom[2]));
             if px < 0 || py < 0 || px as u64 >= extent || py as u64 >= extent { continue; }
             let mut p = Place { name: String::new(), en: String::new(), fr: String::new(), kind: String::new(), detail: String::new(), rank: 0, lat: 0.0, lon: 0.0, cc: String::new() };
-            for t in tags.chunks_exact(2) {
+            for t in tags.as_chunks::<2>().0 {
                 let (k, vi) = (t[0] as usize, t[1] as usize);
                 let Some(key) = keys.get(k) else { continue };
                 if !matches!(key.as_str(), "name" | "name:en" | "name:fr" | "kind" | "kind_detail" | "population_rank" | "pmap:kind") { continue; }

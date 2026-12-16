@@ -397,7 +397,7 @@ pub fn parse_coords(s: &str) -> Option<(f64, f64)> {
         let neg = parts[0].0 < 0.0 || parts[0].0 == 0.0 && parts[0].0.is_sign_negative();
         let mut v = 0.0;
         for (j, (x, frac, mark)) in parts.iter().enumerate() {
-            let unit = mark.map_or(j as u8, |m| m);
+            let unit = mark.unwrap_or(j as u8);
             if usize::from(unit) < j || (j > 0 && *x < 0.0) { return None; }
             if unit > 0 && x.abs() >= 60.0 { return None; }
             if *frac && j + 1 < parts.len() { return None; }
