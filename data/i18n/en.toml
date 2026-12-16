@@ -3006,6 +3006,7 @@
 "veh.family.spg" = "self-propelled gun"
 "veh.family.mrl" = "rocket launcher"
 "veh.family.truck" = "light vehicle"
+"veh.family.infantry" = "team on foot"
 
 # Delegation to the AI and allies commanded by the AI.
 "menu.cmd.delegate" = "Delegate to the AI…"

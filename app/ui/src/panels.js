@@ -4162,6 +4162,26 @@ function stateBlock(u) {
   return h;
 }
 
+/** Lot P20: an infantry team or section seen from above: its persons in a staggered line, front to
+ *  the right; those lost (own unit) shaded like a hit crew compartment, none for an enemy contact
+ *  (only the level of damage its side saw). */
+function infantryDiagram(sh, opt = {}) {
+  const v = opt.v, seen = opt.seen;
+  const nP = Math.max(1, Math.min(12, (v && v.crew) || sh.crew || 4)), lost = v ? Math.min(nP, v.crew_lost || 0) : 0;
+  const W = 570, H = 150, gap = Math.min(70, 480 / nP), r = 13, x0 = (W - gap * (nP - 1)) / 2;
+  let g = '';
+  for (let i = 0; i < nP; i++) {
+    const cx = x0 + i * gap, cy = H / 2 + (i % 2 ? 22 : -22), down = i >= nP - lost;
+    const fill = seen ? 'var(--edge)' : down ? `${HULL_C.hit}" fill-opacity=".8` : 'var(--raised)';
+    g += `<g><title>${esc(t('state.crew', nP - lost, nP))}</title><circle cx="${cx.toFixed(1)}" cy="${cy}" r="${r}" fill="${fill}" stroke="var(--t3)" stroke-width="1.2"/>`
+      + `<line x1="${(cx + r).toFixed(1)}" y1="${cy}" x2="${(cx + r + 14).toFixed(1)}" y2="${cy}" stroke="var(--t3)" stroke-width="2"/></g>`;
+  }
+  g += `<text x="${W - 40}" y="${H - 8}" text-anchor="end" font-size="12" fill="var(--t3)">${esc(t('veh.front'))} →</text>`;
+  const legend = lost && !seen ? `<div class="hulllegend"><span><i style="background:${HULL_C.hit};opacity:.7"></i>${esc(t('veh.crew_hit'))}</span></div>` : '';
+  return `<div class="lab">${t('veh.title')}<span>${esc(t('veh.family.infantry'))}</span></div>`
+    + `<svg class="hulldiag" viewBox="0 0 ${W} ${H}" width="100%" style="max-width:400px;display:block;margin:0 6px 2px" role="img" aria-label="${esc(t('veh.family.infantry'))}">${g}</svg>` + legend;
+}
+
 /** Top view of a combat vehicle (lot M26, point 26.25; view from above chosen by P, 05/12/2026).
  *  One silhouette per family (tank, infantry fighting vehicle tracked or wheeled, self-propelled
  *  gun, rocket launcher, truck or air defence vehicle), front to the right, in the proportions of
@@ -4172,6 +4192,7 @@ function stateBlock(u) {
  *  zone and no armour. Muted theme colours, like the ships' compartments. */
 let VEH_UID = 0;
 function vehDiagram(sh, opt = {}) {
+  if (sh.family === 'infantry') return infantryDiagram(sh, opt);
   const v = opt.v, seen = opt.seen;
   const W = 570, L = 380, X0 = 40;
   const ratio = sh.length > 0 && sh.width > 0 ? sh.width / sh.length : 0.45;

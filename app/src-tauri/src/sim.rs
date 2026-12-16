@@ -2201,8 +2201,9 @@ pub struct VehDamageView { immobilised: bool, weapons_out: bool, optics_out: boo
 
 /// Family of a combat vehicle's top view (lot M26, point 26.25): "tank", "ifv" (tracked or
 /// wheeled), "spg", "mrl" or "truck" (trucks, air defence, other light vehicles); its proportions.
+/// Lot P20: "infantry" for a team or section on foot (drawn as its persons, `crew` of them).
 #[derive(serde::Serialize, Clone, Copy)]
-pub struct VehShape { family: &'static str, tracked: bool, turret: bool, length: f64, width: f64 }
+pub struct VehShape { family: &'static str, tracked: bool, turret: bool, length: f64, width: f64, crew: u8 }
 
 /// Silhouette of a ground vehicle with a combat record: its class (a tank tracked, the others
 /// wheeled: the reconstructed base has no running gear), and for a
@@ -2214,14 +2215,17 @@ fn veh_shape(e: &Engine, id: UnitId) -> Option<VehShape> {
     let tracked = matches!(v.class, VClass::Tank { .. });
     let indirect = e.arsenal(id).map(|a| a.launchers.iter().filter_map(|l| e.weapon_model(l.weapon)).filter(|w| w.kind == WeaponKind::Indirect)
         .map(|w| w.range_max[2]).fold(0.0_f64, f64::max)).unwrap_or(0.0);
+    // Lot P20: a unit carried as persons (an infantry team or section) is no vehicle.
+    let infantry = e.lift().load.get(&id).is_some_and(|l| !l.vehicle);
     let family = match v.class {
+        _ if infantry => "infantry",
         VClass::Tank { .. } => "tank",
         VClass::Carrier => "ifv",
         VClass::Light if indirect > 40_000.0 => "mrl",
         VClass::Light if indirect > 0.0 => "spg",
         VClass::Light => "truck",
     };
-    Some(VehShape { family, tracked, turret: v.turret_h > 0.0, length: v.length, width: v.width })
+    Some(VehShape { family, tracked, turret: v.turret_h > 0.0, length: v.length, width: v.width, crew: v.crew })
 }
 
 /// Name of a sensor in the interface language: the sights of combat vehicles are named by the
