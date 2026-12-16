@@ -1993,6 +1993,14 @@ fn load_inner(text: &str, base: &Base, opts: LoadOptions, seed: Option<u64>, giv
     for u in f.unit.iter().filter(|u| u.disembark_at.is_some() || u.airdrop_at.is_some()) {
         let id = by_name.get(u.name.as_str()).map(|&id| UnitId(id)).ok_or_else(|| format!("unit {}: disembark_at and airdrop_at need a single unit", u.name))?;
         if u.disembark_at.is_some() && u.airdrop_at.is_some() { return Err(format!("unit {}: give disembark_at or airdrop_at, not both", u.name)); }
+        let wing = match e.unit(id).map(|x| x.motion) {
+            Some(storm_core::engine::Motion::Air(i)) => e.air_model(i).map(|m| m.wing),
+            _ => None,
+        };
+        if u.airdrop_at.is_some() && wing.is_none() { return Err(format!("unit {}: airdrop_at is for an aircraft (disembark_at for a vehicle or a ship)", u.name)); }
+        if u.disembark_at.is_some() && wing == Some(storm_core::flight::Wing::Fixed) {
+            return Err(format!("unit {}: disembark_at is not for a fixed-wing aircraft (airdrop_at)", u.name));
+        }
         if let Some([la, lo]) = u.disembark_at { e.schedule(Tick(0), Command::DisembarkAt { carrier: id, lat: la * DEG, lon: lo * DEG }); }
         if let Some([la, lo]) = u.airdrop_at { e.schedule(Tick(0), Command::Airdrop { carrier: id, lat: la * DEG, lon: lo * DEG }); }
     }

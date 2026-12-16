@@ -5013,3 +5013,19 @@ fn infantry_walks() {
     let d = motion::distance(54.0 * DEG, 14.0 * DEG, u.lat, u.lon);
     assert!(d > 600.0 && d < 1.6 * 600.0, "about 1.5 m/s for 10 min: {d}");
 }
+
+/// Lot P20: the search for land goes out to its limit (last ring at the limit itself).
+#[test]
+fn land_is_searched_out_to_the_limit() {
+    struct Sea;
+    impl crate::ground::Land for Sea {
+        fn elevation(&self, _: f64, _: f64) -> f64 { 0.0 }
+        fn cover(&self, lat: f64, _: f64) -> crate::ground::Cover { if lat > 54.0255 * DEG { crate::ground::Cover::Grass } else { crate::ground::Cover::Water } }
+    }
+    let mut e = Engine::new(1);
+    e.set_land(std::sync::Arc::new(Sea));
+    // Land begins 2.8 km north: beyond the 1.6 km ring, within the 3 km limit.
+    let p = e.land_near(54.0 * DEG, 14.0 * DEG, 3_000.0).expect("land within 3 km");
+    assert!(p.0 > 54.0255 * DEG);
+    assert!(e.land_near(54.0 * DEG, 14.0 * DEG, 2_000.0).is_none());
+}

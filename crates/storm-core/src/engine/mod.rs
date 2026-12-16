@@ -1559,6 +1559,8 @@ impl Engine {
         let n = ps.len();
         for (i, p) in ps.into_iter().enumerate() {
             let (la, lo) = if n == 1 { (lat, lon) } else { motion::destination(lat, lon, 2.0 * crate::math::PI * i as f64 / n as f64, spread) };
+            // A place of the circle in the water: the unit is set down at the centre, on land.
+            let (la, lo) = if self.not_water(la, lo) { (la, lo) } else { (lat, lon) };
             self.unlink_carried(p);
             self.place_on_ground(p, la, lo);
             self.log_carry(t, p, carrier, what);
@@ -1568,18 +1570,22 @@ impl Engine {
     /// The nearest point that is not water to (lat, lon) within `reach` m: the point itself, else
     /// rings of 16 bearings at 50, 100, 200 m… (no land data: the point itself).
     fn land_near(&self, lat: f64, lon: f64, reach: f64) -> Option<(f64, f64)> {
-        let Some(land) = self.world.get_resource::<LandData>().map(|l| l.0.clone()) else { return Some((lat, lon)) };
-        let dry = |la: f64, lo: f64| land.cover(la, lo) != crate::ground::Cover::Water;
-        if dry(lat, lon) { return Some((lat, lon)); }
-        let mut r = 50.0;
-        while r <= reach {
+        if self.not_water(lat, lon) { return Some((lat, lon)); }
+        // Rings of 50, 100, 200 m… and a last one at `reach` itself.
+        let mut r: f64 = 50.0_f64.min(reach);
+        loop {
             for i in 0..16 {
                 let (la, lo) = motion::destination(lat, lon, f64::from(i) * crate::math::PI / 8.0, r);
-                if dry(la, lo) { return Some((la, lo)); }
+                if self.not_water(la, lo) { return Some((la, lo)); }
             }
-            r *= 2.0;
+            if r >= reach { return None; }
+            r = (2.0 * r).min(reach);
         }
-        None
+    }
+
+    /// Whether a point is not water (no land data: every point).
+    fn not_water(&self, lat: f64, lon: f64) -> bool {
+        self.world.get_resource::<LandData>().is_none_or(|l| l.0.cover(lat, lon) != crate::ground::Cover::Water)
     }
 
     /// A unit set down: on the ground at (lat, lon), still, waiting for orders.

@@ -232,14 +232,16 @@ $DemoHash = '305f4e7f3e538c4d'
 # except frappe-antinavire, frappe-mixte, raid-baltique and the bench.
 # 16/12/2026: groupe-aeronaval read again from the committed scenario file; the previous value had been read
 # on P's PC with a local, uncommitted version of the file.
+# Lot P20.5 (16/12/2026): the infantry teams of tempete-baltique walk (1.5 m/s) instead of driving at 10 m/s;
+# fingerprints of tempete-baltique (with and without space) read on P's PC.
 $ScenarioHashes = [ordered]@{
   'crepuscule-baltique' = 'b6e7a49cb42a1815'; 'espace-baltique' = '46f9c0e192562fda'; 'frappe-antinavire' = '6a33437af247783a'; 'frappe-mixte' = 'a15ba8f50a8ed2b2'
   'groupe-aeronaval' = '9e3228da0f6164ef'; 'ia-kaliningrad' = '6877e515059b573a'; 'raid-baltique' = '2294db6f478870fc'
   'raid-sebastopol' = '5c7360f3e6d21410'; 'reseaux-baltique' = 'c9fe650348c721a8'; 'suwalki-bataillon' = 'c39ea2aaceb6d6a4'
-  'test-ia-contre-ia' = '7c1b54fd11a49905'; 'tempete-baltique' = '8507e61afc4d06fc'; 'crise-baltique' = '2954164ba8aee1e1'
+  'test-ia-contre-ia' = '7c1b54fd11a49905'; 'tempete-baltique' = '36dc47177141e703'; 'crise-baltique' = '2954164ba8aee1e1'
 }
 # Same check with space switched on (lot P11.2, STORM_SPACE=1).
-$SpaceHashes = [ordered]@{ 'crepuscule-baltique' = '8b2cce7cb91f7abf'; 'espace-baltique' = '4c7fa26e7cde47c7'; 'tempete-baltique' = '4f731ea7c6f21fea'; 'raid-sebastopol' = '4cb7e891321668da' }
+$SpaceHashes = [ordered]@{ 'crepuscule-baltique' = '8b2cce7cb91f7abf'; 'espace-baltique' = '4c7fa26e7cde47c7'; 'tempete-baltique' = '69da4cd177de9f30'; 'raid-sebastopol' = '4cb7e891321668da' }
 # Space intelligence (lot P11.4): a request of each side, 12 h of Suwałki (storm intel).
 $IntelHash = 'f17fddc6d67ff3e6'
 # GNSS jamming (lot P11.5.j): GBU-31 and GMLRS in and out of the Kaliningrad jamming, 8 seeds (storm gnss-demo).

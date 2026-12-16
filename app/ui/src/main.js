@@ -3633,7 +3633,7 @@ async function orderModel(map, point, lngLat, hit) {
     try {
       const lift = (await tauri.core.invoke('sim_roster', { ids })).filter((r) => r.alive && r.passengers > 0);
       const droppers = lift.filter((r) => r.domain === 'Air').map((r) => r.id);
-      const setters = lift.map((r) => r.id);
+      const setters = lift.filter((r) => !r.fixed_wing).map((r) => r.id);
       if (setters.length) setDownHere = { icon: '⤓', label: t('rad.disembark_at_n', setters.length), run: () => {
         const seq = ++SIM.seq;
         for (const unit of setters) tauri.core.invoke('sim_order', { seq, unit, kind: 'disembark_at', lat: lngLat.lat, lon: lngLat.lng }).catch((e) => report('order', e));
