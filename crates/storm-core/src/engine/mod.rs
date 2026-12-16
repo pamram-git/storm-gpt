@@ -25,6 +25,7 @@ pub mod combat;
 pub mod comms;
 pub mod logistics;
 pub mod missions;
+pub mod transport;
 pub mod landmis;
 pub mod navalops;
 pub mod navmissions;
@@ -601,6 +602,7 @@ impl Engine {
         world.insert_resource(ai::AiData::default());
         world.insert_resource(missions::Plans::default());
         world.insert_resource(strikes::StrikePlans::default());
+        world.insert_resource(transport::Carried::default());
         world.insert_resource(Stats::default());
         world.insert_resource(AirModels::default());
         world.insert_resource(SeaModels::default());
@@ -1272,6 +1274,15 @@ impl Engine {
     pub fn weather(&self) -> &crate::weather::Weather { &self.world.resource::<WeatherData>().0 }
 
     pub fn tick(&self) -> Tick { self.world.resource::<Clock>().tick }
+    /// Carried-units state (lot P20, micro-lot 1).
+    pub fn carried(&self) -> &transport::Carried { self.world.resource::<transport::Carried>() }
+    /// Whether a unit is currently carried by another unit.
+    pub fn is_carried(&self, unit: UnitId) -> bool { self.carried().is_carried(unit) }
+    /// Immediate carrier of a unit, if any.
+    pub fn carrier_of(&self, unit: UnitId) -> Option<UnitId> { self.carried().carrier_of(unit) }
+    /// Mutable access for the order handlers that manage carrying (used from micro-lot 3).
+    #[cfg_attr(not(test), allow(dead_code))]
+    pub(crate) fn carried_mut(&mut self) -> Mut<'_, transport::Carried> { self.world.resource_mut::<transport::Carried>() }
     pub fn seed(&self) -> u64 { self.world.resource::<Clock>().seed }
     pub fn stats(&self) -> Stats { *self.world.resource::<Stats>() }
     pub fn unit_count(&self) -> usize { self.index.len() }
