@@ -213,7 +213,9 @@ $BenchHash = '212722c3450212c3'
 # build.cmd -Check.
 # 10/12/2026 (night integration, branch nuit, save format 55, base format 27): 466df52e7b1978d4 ->
 # 7531791c07d76b5b (continuous = resume = replay, container, with orbits-dev.tle).
-$DemoHash = '305f4e7f3e538c4d'
+# 17/12/2026 (lot P20.2, nine infantry sections and five weapons added to the base): 305f4e7f3e538c4d ->
+# 86c5dd619e0fbc66, read by build.sh --check on P's Mac (continuous = resume = replay).
+$DemoHash = '86c5dd619e0fbc66'
 # Built-in scenarios at 5 min of simulated time (storm scenario <base> <file> 5).
 # 12/12/2026 (point 25.9, decision of P): an aircraft held on the ground and assigned to a mission
 # scrambles within 10 min (SCRAMBLE_S, was 15). Changed: tempete-baltique, crise-baltique, geo-demo
