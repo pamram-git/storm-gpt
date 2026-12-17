@@ -18,6 +18,13 @@ function loadingWorld(on) {
   if (on) loadsRunning += 1;
   else { loadsRunning = Math.max(0, loadsRunning - 1); loadQuietUntil = performance.now() + LOAD_QUIET_MS; }
 }
+/** Sends an order to the engine; the sound of the answer (accepted or refused) is played (lot P21). */
+function sendOrder(args) {
+  const p = tauri.core.invoke('sim_order', args);
+  SOUND.order(p);
+  return p;
+}
+
 function report(what, e) {
   const text = String((e && (e.message || e.reason)) || e);
   if ((loadsRunning > 0 || performance.now() < loadQuietUntil) && text.includes('engine did not answer')) {
@@ -1010,7 +1017,8 @@ async function startSim(map) {
       const f = decode(SIM.latest instanceof ArrayBuffer ? SIM.latest : new Uint8Array(SIM.latest).buffer);
       SIM.latest = null;
       SIM.frame = f;
-      if (!replay && !REPLAY.on) { checkStops(f); checkUntil(f); checkEnd(); }
+      if (!replay && !REPLAY.on) { checkStops(f); checkUntil(f); checkEnd(); SOUND.onFrame(f, soundView); }
+      else if (REPLAY.on) SOUND.onFrame(f, null, { silent: true });
       for (const [seq, t0] of SIM.sent) {
         if (f.lastSeq >= seq) { SIM.latency = performance.now() - t0; SIM.sent.delete(seq); }
       }
@@ -1063,7 +1071,11 @@ async function startSim(map) {
   stalkPointer(map);
   requestAnimationFrame(tick);
 
-  const control = (args) => tauri.core.invoke('sim_control', args).catch((e) => report('control', e));
+  const control = (args) => {
+    if (args.level != null) SOUND.play('speed', { level: args.level }); else if (args.paused != null) SOUND.play('pause');
+    if (args.paused === true) SOUND.setSpeed(0, true);
+    return tauri.core.invoke('sim_control', args).catch((e) => report('control', e));
+  };
   // Lot V0d: during the replay, the time controls drive the replay (play, speed).
   document.getElementById('play').onclick = () => (REPLAY.on ? REPLAY.toggle() : control({ paused: !(SIM.frame && SIM.frame.paused) }));
   document.getElementById('slower').onclick = () => (REPLAY.on ? REPLAY.step(-1) : SIM.frame && control({ level: Math.max(0, SIM.frame.level - 1) }));
@@ -1200,7 +1212,7 @@ async function startSim(map) {
       SIM.sent.set(seq, performance.now());
       for (const id of ids) {
         const u = pos.get(id);
-        tauri.core.invoke('sim_order', { seq, unit: id, kind: 'goto', lat: e.lngLat.lat + u.lat - c[0], lon: e.lngLat.lng + u.lon - c[1] }).catch((err) => report('order', err));
+        sendOrder({ seq, unit: id, kind: 'goto', lat: e.lngLat.lat + u.lat - c[0], lon: e.lngLat.lng + u.lon - c[1] }).catch((err) => report('order', err));
       }
       return;
     }
@@ -1208,13 +1220,13 @@ async function startSim(map) {
       const fm = SIM.formations.get(SIM.selFormation);
       if (!fm || fm.side !== 0) return;
       SIM.sent.set(seq, performance.now());
-      tauri.core.invoke('sim_order', { seq, unit: SIM.selFormation, kind: 'formation_goto', lat: e.lngLat.lat, lon: e.lngLat.lng })
+      sendOrder({ seq, unit: SIM.selFormation, kind: 'formation_goto', lat: e.lngLat.lat, lon: e.lngLat.lng })
         .catch((err) => report('order', err));
       return;
     }
     if (SIM.selected == null) return;
     SIM.sent.set(seq, performance.now());
-    tauri.core.invoke('sim_order', { seq, unit: SIM.selected, kind: 'goto', lat: e.lngLat.lat, lon: e.lngLat.lng })
+    sendOrder({ seq, unit: SIM.selected, kind: 'goto', lat: e.lngLat.lat, lon: e.lngLat.lng })
       .catch((err) => report('order', err));
   }
   SIM.moveSelection = moveSelection;
@@ -1331,6 +1343,7 @@ function selectGroup(map, ids) {
     selectFormation(map, f0); return;
   }
   SIM.selected = null; SIM.selFormation = null; SIM.group = ids;
+  SOUND.play('select');
   if (map.getLayer('fselected')) map.setFilter('fselected', ['==', ['get', 'fid'], -1]);
   if (map.getLayer('selected')) map.setFilter('selected', ['in', ['get', 'id'], ['literal', ids]]);
   showSelection(t('card.group', ids.length), 0, moveHint());
@@ -1388,6 +1401,7 @@ function select(map, id) {
   SIM.group = [];
   if (map.getLayer('fselected')) map.setFilter('fselected', ['==', ['get', 'fid'], -1]);
   SIM.selected = id;
+  if (id != null) SOUND.play('select');
   if (map.getLayer('selected')) map.setFilter('selected', ['==', ['get', 'id'], id ?? -1]);
   const m = id == null ? null : SIM.meta.get(id);
   showSelection(m ? m.name : '', m ? m.side : 0, m ? (m.side === 0 ? moveHint() : t('sel.hint_enemy')) : '');
@@ -2746,7 +2760,7 @@ async function createMission(spec, zone, extra) {
       lineLat: spec.lineLat ?? null, lineLon: spec.lineLon ?? null, depthM: spec.depthM ?? null, ratio: spec.ratio ?? null });
     const ids = spec.assign ? ownSelection() : [];
     // The mission exists once its order is applied (next tick): the units join just after.
-    if (ids.length) setTimeout(() => { const seq = ++SIM.seq; for (const unit of ids) tauri.core.invoke('sim_order', { seq, unit, kind: 'assign', mission: id }).catch(() => {}); }, 300);
+    if (ids.length) setTimeout(() => { const seq = ++SIM.seq; for (const unit of ids) sendOrder({ seq, unit, kind: 'assign', mission: id }).catch(() => {}); }, 300);
     notice(ids.length ? t('mission.created_assigned', ids.length) : t('mission.created'));
     refreshPlans();
   } catch (err) { report('mission', err); }
@@ -2820,12 +2834,45 @@ function startCard() {
   });
 }
 
+// ---- Sounds (lot P21): the camera as the sound engine sees it ------------------------------------
+/** Camera for the sounds of the map: position of a point on the screen, and the units near the centre
+ *  of the view that hum (nearest first; only those on screen). Built only when a family needs it. */
+function soundView() {
+  const map = SIM.map;
+  if (!map || !SOUND) return null;
+  const cv = map.getCanvas();
+  const w = cv.clientWidth, h = cv.clientHeight;
+  return {
+    w, h, zoom: map.getZoom(),
+    project: (lon, lat) => map.project([lon, lat]),
+    candidates() {
+      const b = map.getBounds(), c = map.getCenter();
+      const diag = Math.hypot(w, h) / 2 || 1, out = [];
+      for (const u of SIM.frame ? SIM.frame.units : []) {
+        if (!u.alive || u.aboard || u.lon < b.getWest() || u.lon > b.getEast() || u.lat < b.getSouth() || u.lat > b.getNorth()) continue;
+        const m = SIM.meta.get(u.id);
+        if (!m) continue;
+        out.push({ id: u.id, dom: m.domain, d: (u.lon - c.lng) ** 2 + (u.lat - c.lat) ** 2, lon: u.lon, lat: u.lat, moving: u.spd > 1 });
+      }
+      // Only the nearest few are projected (the projection of thousands of units would cost more than it is worth).
+      out.sort((a, z) => a.d - z.d);
+      return out.slice(0, 24).map((o) => {
+        const p = map.project([o.lon, o.lat]);
+        const near = Math.max(0, 1 - Math.hypot(p.x - w / 2, p.y - h / 2) / diag);
+        return { id: o.id, dom: o.dom, near, pan: (p.x - w / 2) / (w / 2), moving: o.moving };
+      });
+    },
+  };
+}
+
+
 // ---- Panel windows and menu (lots P9.1 and P9.1 bis) ------------------------------------------
 /** Opens the sheet of an object of the base in its window (lot D1–D2). */
 function openDbSheet(key) { OPTS.write('dbsheet', key); openPanel('dbsheet'); }
 
 function openPanel(name) {
   if (!tauri) return;
+  SOUND.play('window_open');
   tauri.core.invoke('open_panel', { name }).catch((e) => report('panel', e));
 }
 
@@ -3174,7 +3221,7 @@ const KBD = { mouse: null, track: false, labels: true, roeAll: false, gotoMode: 
 function kbdAction(id) {
   const map = SIM.map;
   if (!map) return true;
-  const each = (ids, args) => { const seq = ++SIM.seq; for (const unit of ids) tauri.core.invoke('sim_order', { seq, unit, ...args }).catch(() => {}); };
+  const each = (ids, args) => { const seq = ++SIM.seq; for (const unit of ids) sendOrder({ seq, unit, ...args }).catch(() => {}); };
   const own = () => (SIM.frame ? SIM.frame.units : []).filter((u) => u.alive && (SIM.meta.get(u.id) || {}).side === 0).map((u) => u.id);
   const sel = ownSelection();
   const card = (sec) => { openPanel('card'); for (const ms of [250, 900]) setTimeout(() => tauri.event.emitTo('panel-card', 'card_section', sec).catch(() => {}), ms); };
@@ -3487,6 +3534,7 @@ function startAlerts() {
 function notice(text) {
   const el = document.getElementById('alert');
   if (!el) return;
+  SOUND.play('message');
   el.textContent = text;
   clearTimeout(notice.timer);
   notice.timer = setTimeout(() => { el.textContent = ''; }, 4000);
@@ -3521,7 +3569,7 @@ const ownSelection = () => selectionIds().filter((id) => { const m = SIM.meta.ge
 /** Orders available at a point (lot P9.3 ter): one model for the right-click list and the
  *  radial menu. Sectors: { icon, label, run } or { icon, label, sub: [{ label, run }] }. */
 async function orderModel(map, point, lngLat, hit) {
-  const each = (ids, args) => { const seq = ++SIM.seq; for (const unit of ids) tauri.core.invoke('sim_order', { seq, unit, ...args }).catch(() => {}); };
+  const each = (ids, args) => { const seq = ++SIM.seq; for (const unit of ids) sendOrder({ seq, unit, ...args }).catch(() => {}); };
   if (hit.contact) {
     const c = hit.contact, ids = ownSelection();
     const sectors = [
@@ -3565,7 +3613,7 @@ async function orderModel(map, point, lngLat, hit) {
     const conduct = [
       ...[[0.25, '¼'], [0.5, '½'], [0.75, '¾'], [1, t('btn.max')]].map(([k, l]) => ({ label: `${t('card.ordered_speed')} ${l}`, run: () => each(alive, { kind: 'speed_share', speed: k }) })),
       ...(air.length ? [150, 1000, 3000, 6000, 9000].map((a) => ({ label: `${t('card.ordered_alt')} ${fmtAlt(a)}`, run: () => each(air, { kind: 'altitude', alt: a }) })) : []),
-      ...(subs.length ? [[0, t('btn.surface')], [null, t('btn.periscope')], [100, '100 m'], [200, '200 m']].map(([d, l]) => ({ label: `${t('card.ordered_depth')} ${l}`, run: () => { const seq = ++SIM.seq; for (const r of subRows) tauri.core.invoke('sim_order', { seq, unit: r.id, kind: 'altitude', alt: -(d ?? periscopeDepth(r.snorkel)) }).catch(() => {}); } })) : []),
+      ...(subs.length ? [[0, t('btn.surface')], [null, t('btn.periscope')], [100, '100 m'], [200, '200 m']].map(([d, l]) => ({ label: `${t('card.ordered_depth')} ${l}`, run: () => { const seq = ++SIM.seq; for (const r of subRows) sendOrder({ seq, unit: r.id, kind: 'altitude', alt: -(d ?? periscopeDepth(r.snorkel)) }).catch(() => {}); } })) : []),
       ...(ground.length ? [{ label: `${t('card.route')} : ${t('btn.roads')}`, run: () => each(ground, { kind: 'roads', level: 'on' }) }, { label: `${t('card.route')} : ${t('btn.off_road')}`, run: () => each(ground, { kind: 'roads', level: 'off' }) }] : []),
     ];
     // Lot M12: the other selected ships replenish from this one when it carries fuel cargo;
@@ -3621,7 +3669,7 @@ async function orderModel(map, point, lngLat, hit) {
       if (u && u.kind === 'ground') {
         const ti = await tauri.core.invoke('terrain_info', { lat: lngLat.lat, lon: lngLat.lng });
         if (ti && ti.road && ti.road.bridge && !ti.road.destroyed && ti.road.distance <= 300) demolish = { icon: '✕', label: t('rad.demolish'), run: () => {
-          tauri.core.invoke('sim_order', { seq: ++SIM.seq, unit: ids[0], kind: 'demolish_bridge', lat: lngLat.lat, lon: lngLat.lng })
+          sendOrder({ seq: ++SIM.seq, unit: ids[0], kind: 'demolish_bridge', lat: lngLat.lat, lon: lngLat.lng })
             .then(() => notice(t('bridge.demolish_sent', 15, 300))).catch((e) => report('order', e));
         } };
       }
@@ -3636,12 +3684,12 @@ async function orderModel(map, point, lngLat, hit) {
       const setters = lift.filter((r) => !r.fixed_wing).map((r) => r.id);
       if (setters.length) setDownHere = { icon: '⤓', label: t('rad.disembark_at_n', setters.length), run: () => {
         const seq = ++SIM.seq;
-        for (const unit of setters) tauri.core.invoke('sim_order', { seq, unit, kind: 'disembark_at', lat: lngLat.lat, lon: lngLat.lng }).catch((e) => report('order', e));
+        for (const unit of setters) sendOrder({ seq, unit, kind: 'disembark_at', lat: lngLat.lat, lon: lngLat.lng }).catch((e) => report('order', e));
         notice(t('order.disembark_at_sent', setters.length));
       } };
       if (droppers.length) airdrop = { icon: '⇣', label: t('rad.airdrop_n', droppers.length), run: () => {
         const seq = ++SIM.seq;
-        for (const unit of droppers) tauri.core.invoke('sim_order', { seq, unit, kind: 'airdrop', lat: lngLat.lat, lon: lngLat.lng }).catch((e) => report('order', e));
+        for (const unit of droppers) sendOrder({ seq, unit, kind: 'airdrop', lat: lngLat.lat, lon: lngLat.lng }).catch((e) => report('order', e));
         notice(t('order.airdrop_sent', droppers.length));
       } };
     } catch { /* none */ }
@@ -3698,7 +3746,7 @@ async function rearmItems(id, air) {
 async function missionItems(ids, rows) {
   let v = null;
   try { v = await tauri.core.invoke('sim_plans'); } catch { return []; }
-  const each = (args) => { const seq = ++SIM.seq; for (const unit of ids) tauri.core.invoke('sim_order', { seq, unit, ...args }).catch(() => {}); };
+  const each = (args) => { const seq = ++SIM.seq; for (const unit of ids) sendOrder({ seq, unit, ...args }).catch(() => {}); };
   const items = v.missions.filter((m) => m.state === 'active').map((m) => ({ label: `${m.name} · ${t(m.kind)} (${m.units.length})`, run: () => { each({ kind: 'assign', mission: m.id }); notice(t('mission.assigned', ids.length, m.name)); } }));
   if (rows.some((r) => r.mission)) items.push({ label: t('mission.leave'), run: () => each({ kind: 'leave' }) });
   if (!items.length) items.push({ label: t('mission.none_active'), disabled: true, run: () => {} });
@@ -3709,7 +3757,7 @@ async function missionItems(ids, rows) {
 async function missionHere(kind, ll, ids) {
   try {
     const id = await tauri.core.invoke('sim_mission_new', { seq: ++SIM.seq, kind, lat: ll.lat, lon: ll.lng, radiusKm: 20, alt: null, domains: null, lead: null, fallbackLat: null, fallbackLon: null, lineLat: null, lineLon: null, depthM: null, ratio: null });
-    if (ids.length) setTimeout(() => { const seq = ++SIM.seq; for (const unit of ids) tauri.core.invoke('sim_order', { seq, unit, kind: 'assign', mission: id }).catch(() => {}); }, 300);
+    if (ids.length) setTimeout(() => { const seq = ++SIM.seq; for (const unit of ids) sendOrder({ seq, unit, kind: 'assign', mission: id }).catch(() => {}); }, 300);
     notice(ids.length ? t('mission.created_assigned', ids.length) : t('mission.created'));
     refreshPlans();
   } catch (err) { report('mission', err); }
@@ -3717,7 +3765,7 @@ async function missionHere(kind, ll, ids) {
 
 /** Lay mines in a zone (lot M11). */
 function layMinesHere(unit, w, ll, radius, count) {
-  tauri.core.invoke('sim_order', { seq: ++SIM.seq, unit, kind: 'lay_mines', launcher: w.launcher, lat: ll.lat, lon: ll.lng, radius, salvo: count })
+  sendOrder({ seq: ++SIM.seq, unit, kind: 'lay_mines', launcher: w.launcher, lat: ll.lat, lon: ll.lng, radius, salvo: count })
     .then(() => { notice(t('mines.sent', count, fmtNum(radius / 1000, 1))); setTimeout(refreshPlans, 400); }).catch((err) => report('mines', err));
 }
 
@@ -3730,7 +3778,7 @@ function channelHere(a, b, width) {
 
 /** Dip a helicopter's sonar at a point (lot M12). */
 function dipHere(unit, ll) {
-  tauri.core.invoke('sim_order', { seq: ++SIM.seq, unit, kind: 'dip', lat: ll.lat, lon: ll.lng })
+  sendOrder({ seq: ++SIM.seq, unit, kind: 'dip', lat: ll.lat, lon: ll.lng })
     .then(() => notice(t('dip.sent'))).catch((err) => report('dip', err));
 }
 
@@ -3739,7 +3787,7 @@ function loiterHere(unit, w, ll, radius) {
   const u = SIM.frame && SIM.frame.units.find((x) => x.id === unit);
   const reach = Math.max(...w.range_km) * 1000;
   if (u && reach > 0 && haversineM({ lat: u.lat, lng: u.lon }, ll) > reach) { notice(t('loiter.too_far', fmtNum(reach / 1000, 0))); return; }
-  tauri.core.invoke('sim_order', { seq: ++SIM.seq, unit, kind: 'loiter', launcher: w.launcher, lat: ll.lat, lon: ll.lng, radius, salvo: 1 })
+  sendOrder({ seq: ++SIM.seq, unit, kind: 'loiter', launcher: w.launcher, lat: ll.lat, lon: ll.lng, radius, salvo: 1 })
     .then(() => { notice(t('loiter.sent', w.name, fmtNum(radius / 1000, 1))); setTimeout(refreshPlans, 400); }).catch((err) => report('loiter', err));
 }
 
@@ -3766,7 +3814,7 @@ function listItems(mdl, point) {
 /** End the attack orders of these units; they keep their route. */
 function cancelAttacks(ids) {
   const seq = ++SIM.seq;
-  for (const unit of ids) tauri.core.invoke('sim_order', { seq, unit, kind: 'cancel_attack' }).catch((err) => report('cancel', err));
+  for (const unit of ids) sendOrder({ seq, unit, kind: 'cancel_attack' }).catch((err) => report('cancel', err));
   notice(t('ctx.attack_cancelled', ids.length));
 }
 
@@ -3830,7 +3878,7 @@ async function attackWithItems(c, id) {
     }
     for (const n of [1, 2, 4].filter((k) => k <= Math.max(1, w.ready))) {
       items.push({ label: `${w.name}${reach} · ${t('ctx.salvo', n)}`, run: () => {
-        tauri.core.invoke('sim_order', { seq: ++SIM.seq, unit: id, kind: 'fire', launcher: w.launcher, contact: c.contact, salvo: n })
+        sendOrder({ seq: ++SIM.seq, unit: id, kind: 'fire', launcher: w.launcher, contact: c.contact, salvo: n })
           .then(() => notice(t('ctx.fire_sent', n, w.name))).catch((err) => report('fire', err));
       } });
     }
@@ -4013,7 +4061,7 @@ async function paletteEntries() {
   for (const a of MENUBAR.actions()) out.push({ key: `m:${a.id}`, label: a.label, hint: a.path + (a.key ? ` · ${a.key}` : ''), group: t('pal.menu'), run: () => doMenu(a.id) });
   const ids = ownSelection();
   if (ids.length) {
-    const each = (args) => { const seq = ++SIM.seq; for (const unit of ids) tauri.core.invoke('sim_order', { seq, unit, ...args }).catch(() => {}); };
+    const each = (args) => { const seq = ++SIM.seq; for (const unit of ids) sendOrder({ seq, unit, ...args }).catch(() => {}); };
     const g = t('pal.orders', ids.length);
     for (const [k, b] of [['free', 'btn.roe_free'], ['tight', 'btn.roe_tight'], ['hold', 'btn.roe_hold']]) out.push({ key: `o:roe:${k}`, label: `${t('card.roe')} : ${t(b)}`, group: g, run: () => each({ kind: 'roe', level: k }) });
     out.push({ key: 'o:stop', label: t('rad.stop'), group: g, run: () => each({ kind: 'stop' }) });
@@ -4225,6 +4273,8 @@ const EVENTS = { seen: null, check: 0 };
 function stopNow(h) {
   if (!STOPS.all || !STOPS.on[h.k] || !SIM.frame || SIM.frame.paused) return false;
   tauri.core.invoke('sim_control', { paused: true }).catch(() => {});
+  SOUND.play('stop');
+  SOUND.setSpeed(0, true);
   const el = document.getElementById('stopnote');
   if (!el) return true;
   el.innerHTML = `<span>${esc(t('stop.paused'))} · ${esc(h.text)}</span>${h.at ? `<button class="mini" data-go="1">${t('stop.goto')}</button>` : ''}<button class="mini" data-x="1">✕</button>`;
@@ -4252,6 +4302,7 @@ function checkEnd() {
     ENDS.seen = v.ended;
     UNTIL.tick = null;
     tauri.core.invoke('sim_control', { paused: true }).catch(() => {});
+    SOUND.play('end');
     showEnd(v);
     openPanel('debrief');
   }).catch(() => {}).finally(() => { ENDS.busy = false; });
@@ -4811,6 +4862,7 @@ function applyWorld(info) {
   STOPS.contacts = null; STOPS.alive = null; STOPS.inbound = new Set(); STOPS.missions = null; STOPS.fuel = null;
   UNTIL.tick = null;
   ENDS.seen = 'init';
+  SOUND.reset();
   { const n = document.getElementById('stopnote'); if (n) n.hidden = true; }
   if (info.scenario) status(t('status.scenario', info.scenario, info.units.length));
   showBanner();

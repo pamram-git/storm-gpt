@@ -5,7 +5,13 @@
 const tauri = window.STORM_TAURI;
 const { html, render, useState, useEffect, useRef } = window.htmPreact;
 const PANEL = window.STORM_PANEL || new URLSearchParams(location.search).get('p');
-const invoke = (cmd, args) => tauri.core.invoke(cmd, args);
+const invoke = (cmd, args) => {
+  const p = tauri.core.invoke(cmd, args);
+  if (cmd === 'sim_order' && SOUND) SOUND.order(p);   // lot P21: the sound of an order sent or refused
+  return p;
+};
+// Lot P21: a panel window closing makes the soft closing sound of the interface.
+window.addEventListener('pagehide', () => { if (SOUND) SOUND.play('window_close'); });
 const esc = escapeHtml;   // i18n.js (lot D1)
 
 // Lot M30a (point 27.10): "periscope" depth of a submarine (m, positive): its snorkel depth, the
@@ -1614,12 +1620,31 @@ function Options() {
     ${row('opt.time', seg('time', 'zulu', [['zulu', 'opt.time_zulu'], ['local', 'opt.time_local']]), t('opt.time_note'))}
     ${row('opt.lang', html`<span class="seg">${[['fr', 'Français'], ['en', 'English']].map(([l, lab]) => html`<button class=${I18N.lang === l ? 'on' : ''} onClick=${() => invoke('ui_lang', { lang: l }).catch((e) => report('lang', e))}>${lab}</button>`)}</span>`)}
     ${paths ? optFolders(paths, setPaths) : null}
+    <div class="lab sect">${t('opt.sound')}</div>
+    ${soundRows(row, redraw)}
     <div class="lab sect">${t('opt.keys')}<button class="mini" onClick=${() => { KEYS.reset(); tauri.event.emitTo('main', 'menu', 'opt:keys_changed').catch(() => {}); redraw(); }}>${t('opt.keys_reset')}</button></div>
     ${row('opt.keyset', html`<span class="seg">${[['wargame', 'opt.keyset_wargame'], ['storm', 'opt.keyset_storm']].map(([k, l]) => html`<button class=${KEYS.set_name === k ? 'on' : ''} onClick=${() => { KEYS.use(k); tauri.event.emitTo('main', 'menu', 'opt:keys_changed').catch(() => {}); redraw(); }}>${t(l)}</button>`)}</span>`, t('opt.keyset_note'))}
     <p class="note">${t('opt.keys_note')}</p>
     <div class="keys">${OPT_KEYS.map((id) => html`<div class="krow"><span>${t(`menu.${id.replace(/:/g, '.')}`)}</span>
       <button class=${grab === id ? 'grab' : ''} onClick=${() => setGrab(id)}>${grab === id ? t('opt.keys_press') : (KEYS.label(keys[id]) || t('opt.keys_none'))}</button></div>`)}</div>
   </div></div>`;
+}
+
+/** Lot P21: the « Sound » section of the options: master volume (0, 25, 50, 75, 100 %), then for each
+ *  family a switch, a volume and a button that plays a sample. Kept as storm.sound.* (the other windows
+ *  follow through the storage event). */
+function soundRows(row, redraw) {
+  if (!SOUND) return null;
+  const p = SOUND.prefs();
+  const pct = (v) => html`<b class="num">${v} %</b>`;
+  const master = row('opt.sound_master', html`<span class="seg">${[0, 25, 50, 75, 100].map((v) => html`<button class=${p.master === v ? 'on' : ''} onClick=${() => { SOUND.unlock(); SOUND.setMaster(v); redraw(); }}>${v} %</button>`)}</span>${p.master !== 0 && ![25, 50, 75, 100].includes(p.master) ? pct(p.master) : null}`, t('opt.sound_master_note'));
+  const fams = SOUND.SOUND_FAMILIES.map((f) => {
+    const q = p[f];
+    return row(`opt.sound_${f}`, html`<span class="seg"><button class=${q.on ? 'on' : ''} onClick=${() => { SOUND.unlock(); SOUND.setOn(f, true); redraw(); }}>${t('opt.on')}</button><button class=${q.on ? '' : 'on'} onClick=${() => { SOUND.setOn(f, false); redraw(); }}>${t('opt.off')}</button></span>
+      <input type="range" min="0" max="100" step="5" value=${q.vol} disabled=${!q.on} onInput=${(e) => { SOUND.setVolume(f, Number(e.target.value)); redraw(); }} />${pct(q.vol)}
+      <button class="mini" disabled=${!q.on || p.master === 0} onClick=${() => SOUND.preview(f)}>${t('opt.sound_test')}</button>`, t(`opt.sound_${f}_note`));
+  });
+  return html`${master}${fams}`;
 }
 
 /** Lot diffusion 2: the « Space » section of the options: the orbit file in use (CelesTrak of a

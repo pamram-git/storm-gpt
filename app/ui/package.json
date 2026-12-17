@@ -4,7 +4,8 @@
   "version": "0.0.192",
   "description": "STORM user interface (static files, libraries vendored for offline use)",
   "scripts": {
-    "build": "node build.mjs"
+    "build": "node build.mjs",
+    "test": "node --test test/sound.test.mjs"
   },
   "dependencies": {
     "@fontsource/ibm-plex-sans-condensed": "^5.3.0",

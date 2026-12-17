@@ -7,7 +7,7 @@ import * as maplibregl from './lib/maplibre-gl.mjs';
 maplibregl.setWorkerUrl(new URL('./lib/maplibre-gl-worker.mjs', import.meta.url).href);
 window.maplibregl = maplibregl;
 
-const SCRIPTS = ['lib/tauri.js', 'lib/milsymbol.js', 'lib/pmtiles.js', 'lib/basemaps.js', 'i18n.js', 'photos.js', 'themes.js', 'menubar.js', 'mapsearch.js', 'main.js', 'weather.js', 'packs.js', 'legend.js'];
+const SCRIPTS = ['lib/tauri.js', 'lib/milsymbol.js', 'lib/pmtiles.js', 'lib/basemaps.js', 'i18n.js', 'sound.js', 'photos.js', 'themes.js', 'menubar.js', 'mapsearch.js', 'main.js', 'weather.js', 'packs.js', 'legend.js'];
 for (const src of SCRIPTS) {
   const s = document.createElement('script');
   s.src = src;

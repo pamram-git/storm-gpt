@@ -1,6 +1,6 @@
 # 17. Les options
 
-Les réglages de STORM sont réunis dans une seule fenêtre, la fenêtre **Options**. On y choisit le niveau de réalisme des prochaines simulations, l'affichage de la carte, les arrêts automatiques, les unités de mesure, l'heure, la langue et les raccourcis clavier. Ce chapitre décrit cette fenêtre section par section, dans l'ordre où elle les présente, et dit pour chaque réglage à quel moment il prend effet.
+Les réglages de STORM sont réunis dans une seule fenêtre, la fenêtre **Options**. On y choisit le niveau de réalisme des prochaines simulations, l'affichage de la carte, les arrêts automatiques, les unités de mesure, l'heure, la langue, le son et les raccourcis clavier. Ce chapitre décrit cette fenêtre section par section, dans l'ordre où elle les présente, et dit pour chaque réglage à quel moment il prend effet.
 
 Seules les données géographiques ont leur propre fenêtre ; elle est présentée au chapitre 1 (section 1.3.3).
 
@@ -24,7 +24,7 @@ Quelle que soit la commande choisie, la fenêtre s'ouvre en entier : les section
 
 ### 17.1.2 Sa présentation
 
-La fenêtre comprend huit sections, toujours dans cet ordre :
+La fenêtre comprend neuf sections, toujours dans cet ordre :
 
 1. **Réalisme (prochaine simulation)** ;
 2. **Espace** ;
@@ -33,7 +33,8 @@ La fenêtre comprend huit sections, toujours dans cet ordre :
 5. **Fin de simulation** ;
 6. **Unités et heure** ;
 7. **Dossiers** ;
-8. **Raccourcis clavier**.
+8. **Son** ;
+9. **Raccourcis clavier**.
 
 Chaque réglage occupe une ligne : son libellé à gauche, ses choix à droite, sous la forme d'une rangée de boutons dont celui qui est allumé indique la valeur en vigueur. Un clic sur un autre bouton change la valeur ; il n'y a pas de bouton « Appliquer » ni « Valider ». Sous certains réglages, une petite note rappelle ce que fait chaque choix.
 
@@ -48,6 +49,7 @@ Chaque réglage occupe une ligne : son libellé à gauche, ses choix à droite, 
 | Fin de simulation | au lancement de la **prochaine** simulation |
 | Unités et heure | immédiatement, dans toutes les fenêtres |
 | Dossiers | au **prochain lancement** de STORM |
+| Son | immédiatement, dans toutes les fenêtres |
 | Raccourcis clavier | immédiatement ; les menus affichent aussitôt vos touches |
 
 Les réglages qui prennent effet immédiatement s'appliquent aussi aux fenêtres déjà ouvertes : vous voyez par exemple la fiche d'unité changer d'unités de mesure pendant que vous cliquez.
@@ -213,7 +215,41 @@ La commande **Options › Données géographiques…** ouvre une fenêtre à par
 
 La section **Dossiers** indique où STORM lit ses données géographiques et écrit ses journaux de diagnostic : pour chacun, tapez un dossier ou cliquez sur **Choisir…**, puis relancez STORM ; la ligne dit si des données géographiques y sont trouvées, et **Par défaut** revient au dossier d'origine (`geo` à côté de l'application, ou `Documents\STORM\geo` ; `Documents\STORM\journaux`).
 
-## 17.8 Où les options sont conservées
+## 17.8 Son
+
+STORM accompagne la simulation de sons discrets, fabriqués par le programme lui-même : aucun enregistrement n'est joué. Ils ne signalent que ce que votre camp sait : un contact que vos capteurs n'ont pas détecté, ou une munition adverse que personne n'a vue partir, reste silencieux (en mode Ares, tout s'entend, comme tout se voit). Pendant le rejeu, seuls les sons d'interface se font entendre.
+
+### 17.8.1 Les quatre familles
+
+| Famille | Ce que vous entendez |
+|---|---|
+| **Alertes** | un nouveau contact, un contact reconnu hostile, le départ d'une de vos munitions, une munition adverse détectée en vol (alerte grave), la perte d'une de vos unités, la destruction d'une unité adverse, un arrêt automatique, la fin de la simulation, un message de la bande d'information |
+| **Interface** | un ordre envoyé, un ordre refusé, une sélection, l'ouverture ou la fermeture d'une fenêtre, un changement de vitesse du temps, la pause |
+| **Carte** | le bourdonnement des unités qui sont à l'écran près du centre de la carte (moteurs et rotors des aéronefs, machines des navires, moteurs et chenilles des unités terrestres ; les sous-marins restent silencieux), et les impacts visibles à l'écran. Le son vient de la gauche ou de la droite selon la place de l'unité sur la carte ; il s'efface quand vous éloignez la vue et ne compte que huit voix à la fois |
+| **Ambiance** | un fond de salle d'opérations : ventilation, souffle des équipements, brefs bips radio sans paroles. Il devient plus présent quand le nombre de munitions en vol et de contacts hostiles augmente |
+
+### 17.8.2 Les réglages
+
+| Réglage | Choix | Par défaut |
+|---|---|---|
+| Volume général | 0, 25, 50, 75, 100 % | 60 % |
+| Alertes | marche ou arrêt, volume de 0 à 100 % | marche, 70 % |
+| Interface | marche ou arrêt, volume de 0 à 100 % | marche, 50 % |
+| Carte | marche ou arrêt, volume de 0 à 100 % | marche, 50 % |
+| Ambiance | marche ou arrêt, volume de 0 à 100 % | marche, 30 % |
+
+Le volume général à 0 % coupe tous les sons. Le bouton **Écouter** de chaque famille joue un échantillon pour régler son volume. Les réglages s'appliquent aussitôt.
+
+### 17.8.3 Quand le son se tait
+
+- **En pause**, l'ambiance et le bourdonnement des unités s'arrêtent.
+- **Aux fortes compressions du temps**, les sons de la carte sont coupés à partir de ×30 ; à partir de ×60, seules les alertes graves restent audibles (munition adverse détectée, perte d'une unité, arrêt automatique, fin de la simulation).
+- **Quand beaucoup d'événements arrivent en même temps**, par exemple une salve de missiles, STORM les regroupe en un seul son plus appuyé plutôt que d'en empiler cent.
+- **Un son désactivé ne consomme rien** : STORM ne calcule rien pour une famille à l'arrêt.
+
+Le son démarre au premier clic ou à la première touche pressée après le lancement de STORM.
+
+## 17.9 Où les options sont conservées
 
 STORM conserve vos options d'une session à l'autre : vous les retrouvez telles que vous les avez laissées au lancement suivant. Elles sont communes à toutes les fenêtres de l'application, et un changement fait dans la fenêtre Options atteint aussitôt la carte et les autres fenêtres ouvertes.
 

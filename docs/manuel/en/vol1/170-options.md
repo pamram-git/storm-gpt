@@ -1,6 +1,6 @@
 # 17. The options
 
-STORM's settings are gathered in a single window, the **Options** window. In it you choose the level of realism of the next simulations, the map display, the automatic stops, the units of measure, the time, the language and the keyboard shortcuts. This chapter describes this window section by section, in the order in which it presents them, and states for each setting when it takes effect.
+STORM's settings are gathered in a single window, the **Options** window. In it you choose the level of realism of the next simulations, the map display, the automatic stops, the units of measure, the time, the language, the sound and the keyboard shortcuts. This chapter describes this window section by section, in the order in which it presents them, and states for each setting when it takes effect.
 
 Only the geographic data have their own window; it is presented in chapter 1 (section 1.3.3).
 
@@ -24,7 +24,7 @@ Whichever command is chosen, the window opens in full: the sections follow one a
 
 ### 17.1.2 Its layout
 
-The window comprises eight sections, always in this order:
+The window comprises nine sections, always in this order:
 
 1. **Realism (next simulation)**;
 2. **Space**;
@@ -33,7 +33,8 @@ The window comprises eight sections, always in this order:
 5. **End of the simulation**;
 6. **Units and time**;
 7. **Folders**;
-8. **Keyboard shortcuts**.
+8. **Sound**;
+9. **Keyboard shortcuts**.
 
 Each setting occupies one line: its label on the left, its choices on the right, in the form of a row of buttons of which the lit one indicates the value in force. A click on another button changes the value; there is no “Apply” or “OK” button. Under some settings, a small note recalls what each choice does.
 
@@ -48,6 +49,7 @@ Each setting occupies one line: its label on the left, its choices on the right,
 | End of the simulation | when the **next** simulation starts |
 | Units and time | immediately, in all windows |
 | Folders | at the **next start** of STORM |
+| Sound | immediately, in all windows |
 | Keyboard shortcuts | immediately; the menus display your keys at once |
 
 Settings that take effect immediately also apply to windows that are already open: for example, you see the unit card change units of measure while you click.
@@ -213,7 +215,41 @@ The **Options › Geographic data…** command opens a separate window, in which
 
 The **Folders** section tells where STORM reads its geographic data and writes its diagnostic logs: for each, type a folder or click **Choose…**, then restart STORM; the line says whether geographic data are found there, and **Default** goes back to the original folder (`geo` next to the application, or `Documents\STORM\geo`; `Documents\STORM\journaux`).
 
-## 17.8 Where the options are kept
+## 17.8 Sound
+
+STORM accompanies the simulation with discreet sounds made by the program itself: no recording is played. They report only what your side knows: a contact your sensors have not detected, or a hostile munition nobody saw leave, stays silent (in Ares mode everything is heard, as everything is seen). During the replay, only the interface sounds are heard.
+
+### 17.8.1 The four families
+
+| Family | What you hear |
+|---|---|
+| **Alerts** | a new contact, a contact recognised as hostile, one of your munitions leaving, a hostile munition detected in flight (grave alert), the loss of one of your units, the destruction of an opposing unit, an automatic stop, the end of the simulation, a message on the information strip |
+| **Interface** | an order sent, an order refused, a selection, a window opening or closing, a change of time speed, the pause |
+| **Map** | the humming of the units that are on screen near the centre of the map (engines and rotors of aircraft, machinery of ships, engines and tracks of land units; submarines stay silent), and the impacts visible on screen. The sound comes from the left or the right according to the unit's place on the map; it fades as you zoom out and never counts more than eight voices at a time |
+| **Ambience** | an operations-room background: ventilation, the breath of equipment, brief radio blips without speech. It grows stronger as the number of munitions in flight and of hostile contacts rises |
+
+### 17.8.2 The settings
+
+| Setting | Choices | Default |
+|---|---|---|
+| Master volume | 0, 25, 50, 75, 100 % | 60 % |
+| Alerts | on or off, volume from 0 to 100 % | on, 70 % |
+| Interface | on or off, volume from 0 to 100 % | on, 50 % |
+| Map | on or off, volume from 0 to 100 % | on, 50 % |
+| Ambience | on or off, volume from 0 to 100 % | on, 30 % |
+
+A master volume of 0 % turns every sound off. The **Listen** button of each family plays a sample so that you can set its volume. Settings apply at once.
+
+### 17.8.3 When the sound goes quiet
+
+- **While paused**, the ambience and the humming of the units stop.
+- **At high time compression**, the sounds of the map are cut from ×30; from ×60, only the grave alerts remain audible (hostile munition detected, loss of a unit, automatic stop, end of the simulation).
+- **When many events arrive at once**, for example a salvo of missiles, STORM groups them into one stronger sound rather than stacking a hundred.
+- **A sound that is off costs nothing**: STORM computes nothing for a family that is switched off.
+
+Sound starts at the first click or key press after STORM is launched.
+
+## 17.9 Where the options are kept
 
 STORM keeps your options from one session to the next: you find them as you left them at the next launch. They are common to all the windows of the application, and a change made in the Options window reaches the map and the other open windows at once.
 
