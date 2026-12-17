@@ -1306,22 +1306,37 @@ fn ground_kits(root: &Path, platforms: &mut [Platform], physics: &BTreeMap<Strin
     // portable surface-to-air missile through the missile launches; no armour, no stabiliser,
     // the smallest size class; sights from the published launcher (laser rangefinder, thermal
     // generation), as for the vehicles.
+    // Infantry sections (lot P20.2): the same kit, plus their machine guns, which fire bursts
+    // (mg-burst-v1) from the load of mg-load-v1 (no published section load: median of the calibre
+    // class), as on the vehicles.
     for t in read_folder(root, "platforms/ground")? {
-        if s(&t, "category") != "infantry-team" { continue; }
+        let cat = s(&t, "category");
+        if !matches!(cat, "infantry-team" | "infantry-section") { continue; }
         let key = format!("dbs:ground:{}", s(&t, "key"));
         let Some(p) = platforms.iter_mut().find(|p| p.key == key) else { continue };
         let mut ammo = Vec::new();
         for st in physics.get(&key).map(|ph| ph.stores.as_slice()).unwrap_or_default() {
-            let Some(m) = munitions.get(&st.weapon) else { continue };
-            if s(m, "kind") != "anti-tank-missile" || traced(m, "penetration_shaped").is_none() { continue; }
-            ammo.push(GroundAmmo { mount: 0, weapon: st.weapon.clone(), he: 0, ap: 0, heat: st.count.value, sabot: 0 });
-            atgms.push(st.weapon.clone());
+            if let Some(m) = munitions.get(&st.weapon) {
+                if s(m, "kind") != "anti-tank-missile" || traced(m, "penetration_shaped").is_none() { continue; }
+                ammo.push(GroundAmmo { mount: 0, weapon: st.weapon.clone(), he: 0, ap: 0, heat: st.count.value, sabot: 0 });
+                atgms.push(st.weapon.clone());
+                continue;
+            }
+            let Some(cal) = guns.get(&st.weapon).and_then(|g| traced(g, "caliber")).map(|c| c.value) else { continue };
+            if cat != "infantry-section" || cal <= 0.0 || cal >= 0.02 { continue; }
+            let rounds = if st.count.value > 0 { st.count.value } else { mg_loads.median(cat, cal).unwrap_or(0) };
+            let n = rounds.div_ceil(MG_BURST);
+            let ap = n.div_ceil(2);
+            ammo.push(GroundAmmo { mount: 0, weapon: st.weapon.clone(), he: n - ap, ap, heat: 0, sabot: 0 });
+            direct.push(st.weapon.clone());
         }
         let laser = t.get("rangefinder").and_then(Value::as_table).and_then(|q| q.get("value")).and_then(Value::as_str) == Some("laser");
         let thermal = traced(&t, "thermal_generation").map(|g| g.value as u32).unwrap_or(0);
         let vision = match thermal { 0 => 0, 1 => 42, 2 => 47, _ => 52 };
-        lines.push(format!("- **{}** (groupe d'infanterie) : {} missiles antichars, caméra thermique {}.", p.name,
-            ammo.iter().map(|a| a.heat).sum::<u32>(), if thermal > 0 { format!("génération {thermal}") } else { "absente".into() }));
+        lines.push(format!("- **{}** ({}) : {} missiles antichars{}, caméra thermique {}.", p.name,
+            if cat == "infantry-section" { "section d'infanterie" } else { "groupe d'infanterie" },
+            ammo.iter().map(|a| a.heat).sum::<u32>(),
+            if cat == "infantry-section" { format!(", {} rafales de mitrailleuse", ammo.iter().map(|a| a.he + a.ap).sum::<u32>()) } else { String::new() }, if thermal > 0 { format!("génération {thermal}") } else { "absente".into() }));
         p.ground = Some(Traced::new(GroundKit {
             era_kind: None, era: [0; 7], aps: None, smoke: 0, rangefinder: if laser { Rangefinder::Laser } else { Rangefinder::Optical }, vision,
             fire_control: if laser { 70 } else { 40 }, stabiliser: 0, size: 1, amphibious: false, ammo, amphibious_speed: 0.0,

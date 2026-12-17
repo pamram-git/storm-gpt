@@ -234,30 +234,36 @@ $DemoHash = '305f4e7f3e538c4d'
 # on P's PC with a local, uncommitted version of the file.
 # Lot P20.5 (16/12/2026): the infantry teams of tempete-baltique walk (1.5 m/s) instead of driving at 10 m/s;
 # fingerprints of tempete-baltique (with and without space) read on P's PC.
+# Lot P20.2 (17/12/2026): nine infantry sections, two machine guns (PKM, Minimi) and three rocket launchers
+# (RPG-7, Carl-Gustaf, AT4) added to the base (platform numbering shifts; the 7.62 mm machine-gun template
+# and the shaped-charge calibre of five missiles move). Old fingerprints reproduced first in the container, then
+# the new ones read there. Unchanged: frappe-antinavire, frappe-mixte, groupe-aeronaval, raid-baltique and
+# the bench. The demo fingerprint is left as it was (2,000-unit demo not run in the container): to be read by
+# the -Check of P.
 $ScenarioHashes = [ordered]@{
-  'crepuscule-baltique' = 'b6e7a49cb42a1815'; 'espace-baltique' = '46f9c0e192562fda'; 'frappe-antinavire' = '6a33437af247783a'; 'frappe-mixte' = 'a15ba8f50a8ed2b2'
-  'groupe-aeronaval' = '9e3228da0f6164ef'; 'ia-kaliningrad' = '6877e515059b573a'; 'raid-baltique' = '2294db6f478870fc'
-  'raid-sebastopol' = '5c7360f3e6d21410'; 'reseaux-baltique' = 'c9fe650348c721a8'; 'suwalki-bataillon' = 'c39ea2aaceb6d6a4'
-  'test-ia-contre-ia' = '7c1b54fd11a49905'; 'tempete-baltique' = '36dc47177141e703'; 'crise-baltique' = '2954164ba8aee1e1'
+  'crepuscule-baltique' = '7ce8f5fbe55b5bc4'; 'espace-baltique' = '1576ee1b7d9399c1'; 'frappe-antinavire' = '6a33437af247783a'; 'frappe-mixte' = 'a15ba8f50a8ed2b2'
+  'groupe-aeronaval' = '9e3228da0f6164ef'; 'ia-kaliningrad' = '39113525e81f521d'; 'raid-baltique' = '2294db6f478870fc'
+  'raid-sebastopol' = '28063472a7716353'; 'reseaux-baltique' = 'c5c7783e8ac8e87e'; 'suwalki-bataillon' = 'b84236b7bf2acbf9'
+  'test-ia-contre-ia' = 'bdb8feb061397ac5'; 'tempete-baltique' = '4bc9415721033d52'; 'crise-baltique' = '95d05b96bee225d4'
 }
 # Same check with space switched on (lot P11.2, STORM_SPACE=1).
-$SpaceHashes = [ordered]@{ 'crepuscule-baltique' = '8b2cce7cb91f7abf'; 'espace-baltique' = '4c7fa26e7cde47c7'; 'tempete-baltique' = '69da4cd177de9f30'; 'raid-sebastopol' = '4cb7e891321668da' }
+$SpaceHashes = [ordered]@{ 'crepuscule-baltique' = '9c1f25d9118eb470'; 'espace-baltique' = 'f81a766cec22f209'; 'tempete-baltique' = 'c93af1a707f12eac'; 'raid-sebastopol' = '1bb54434dd866dbc' }
 # Space intelligence (lot P11.4): a request of each side, 12 h of Suwałki (storm intel).
-$IntelHash = 'f17fddc6d67ff3e6'
+$IntelHash = 'e6bb35dd9adb5dfd'
 # GNSS jamming (lot P11.5.j): GBU-31 and GMLRS in and out of the Kaliningrad jamming, 8 seeds (storm gnss-demo).
-$GnssHash = '2d7a75b047e73fae'
+$GnssHash = '393af340d9d7d72e'
 # Satellite communications jamming (lot P11.6.i): MQ-9A and three Magura against a Tirada-2 (storm satcom-demo).
-$SatcomHash = '9fb4d55e74c0fa7b'
+$SatcomHash = 'b46883f50d5ce19f'
 # Early warning of ballistic launches (lot P11.7): Iskander against a Patriot battery, 4 seeds (storm warning-demo).
-$WarningHash = '795948bad3e1130e'
+$WarningHash = 'f0b695f8660851cc'
 # Counter-space (lot P11.8): Nudol, Peresvet and Tirada-2S against blue imaging requests, three rules (storm counterspace-demo).
-$CounterHash = '3e0e83502370b996'
+$CounterHash = '57c009a5531a93f4'
 # End-of-lot demonstration of P11 (lot P11.10): scenario espace-baltique, space on and off (storm space-demo).
-$SpaceDemoHash = '86d58695d430c0ca'
+$SpaceDemoHash = '57fc426d58f8309b'
 # End-of-lot demonstration of P12 (lot P12.8): scenario crise-baltique, 8 h, scripted blue against the AI (storm geo-demo).
 # 07/12/2026 (lot V0a, merge of v0a-tests and v0a-behaviour): escalation judged on the aimed unit
 # (Event::Aimed) together with the aircraft that stay on the ground and the other behaviour fixes.
-$GeoDemoHash = '39fca4af15fb9874'
+$GeoDemoHash = '55587eec94a9b0aa'
 
 function Step($text) { Write-Host ''; Write-Host "=== $text" -ForegroundColor Cyan }
 # Lot D2: adds to %USERPROFILE%\.storm\paths.toml each developer's folder that exists and is not there yet

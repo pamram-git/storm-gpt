@@ -68,7 +68,7 @@ fn by_category(d: Domain, c: &str) -> Option<&'static str> {
         (Domain::Ground, "mortar") => "EWO---",
         (Domain::Ground, "ground-radar") => "ESR---",
         (Domain::Ground, "logistics-vehicle" | "drone-launcher") => "EVU---",
-        (Domain::Ground, "infantry-team") => "UCI---",
+        (Domain::Ground, "infantry-team" | "infantry-section") => "UCI---",
         (Domain::Ground, "coastal-defence" | "ballistic-missile") => "UCM---",
         (Domain::Ground, "ground-electronic-warfare") => "UUE---",
         (Domain::Facility, _) => "UH----",
@@ -227,6 +227,7 @@ mod tests {
         assert_eq!(sidc(&p(Domain::Ground, "short-range-air-defence"), false), "SFGPEWMA-------");
         assert_eq!(sidc(&p(Domain::Ground, "SP SAM"), false), "SFGPEWMA-------");
         assert_eq!(sidc(&p(Domain::Ground, "infantry-team"), false), "SFGPUCI--------");
+        assert_eq!(sidc(&p(Domain::Ground, "infantry-section"), false), "SFGPUCI--------");
         assert!(sidc(&p(Domain::Facility, "air-base"), false).len() == 15);
         assert_eq!(sidc(&p(Domain::Air, "unknown"), false), "SFAPMF---------");
         assert_eq!(category_key(&p(Domain::Ground, "main-battle-tank")), "cat.mbt");
