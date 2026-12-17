@@ -217,16 +217,20 @@ The **Folders** section tells where STORM reads its geographic data and writes i
 
 ## 17.8 Sound
 
-STORM accompanies the simulation with discreet sounds made by the program itself: no recording is played. They report only what your side knows: a contact your sensors have not detected, or a hostile munition nobody saw leave, stays silent (in Ares mode everything is heard, as everything is seen). During the replay, only the interface sounds are heard.
+STORM reports a few important events with short sounds, with no background or sound effects: these are command-post alerts made by the program itself (no recording is played). They concern only what your side knows: a contact your sensors have not detected, or a hostile munition nobody saw leave, stays silent (in Ares mode everything is heard, as everything is seen). During the replay, no sound is played.
 
-### 17.8.1 The four families
+### 17.8.1 The alerts
 
-| Family | What you hear |
+| Alert | When |
 |---|---|
-| **Alerts** | a new contact, a contact recognised as hostile, one of your munitions leaving, a hostile munition detected in flight (grave alert), the loss of one of your units, the destruction of an opposing unit, an automatic stop, the end of the simulation, a message on the information strip |
-| **Interface** | an order sent, an order refused, a selection, a window opening or closing, a change of time speed, the pause |
-| **Map** | the humming of the units that are on screen near the centre of the map (engines and rotors of aircraft, machinery of ships, engines and tracks of land units; submarines stay silent), and the impacts visible on screen. The sound comes from the left or the right according to the unit's place on the map; it fades as you zoom out and never counts more than eight voices at a time |
-| **Ambience** | an operations-room background: ventilation, the breath of equipment, brief radio blips without speech. It grows stronger as the number of munitions in flight and of hostile contacts rises |
+| **Incoming threat** | a hostile missile, rocket, shell or bomb is detected in flight; a hostile torpedo has a lower sound |
+| **Sonar contact** | a new underwater contact |
+| **Hostile contact** | a new hostile contact, or a contact identified as hostile |
+| **Loss** | one of your units is lost |
+| **Automatic stop** | the simulation stops by itself (chapter 17.4) |
+| **Message** | a message of the information strip |
+| **Order refused** | the simulation refuses an order |
+| **End** | the simulation is over |
 
 ### 17.8.2 The settings
 
@@ -234,20 +238,16 @@ STORM accompanies the simulation with discreet sounds made by the program itself
 |---|---|---|
 | Master volume | 0, 25, 50, 75, 100 % | 60 % |
 | Alerts | on or off, volume from 0 to 100 % | on, 70 % |
-| Interface | on or off, volume from 0 to 100 % | on, 50 % |
-| Map | on or off, volume from 0 to 100 % | on, 50 % |
-| Ambience | on or off, volume from 0 to 100 % | on, 30 % |
 
-A master volume of 0 % turns every sound off. The **Listen** button of each family plays a sample so that you can set its volume. Settings apply at once.
+A master volume of 0 % turns every sound off. The **Listen** button plays a sample alert to set the volume. Settings apply at once.
 
 ### 17.8.3 When the sound goes quiet
 
-- **While paused**, the ambience and the humming of the units stop.
-- **At high time compression**, the sounds of the map are cut from ×30; from ×60, only the grave alerts remain audible (hostile munition detected, loss of a unit, automatic stop, end of the simulation).
-- **When many events arrive at once**, for example a salvo of missiles, STORM groups them into one stronger sound rather than stacking a hundred.
-- **A sound that is off costs nothing**: STORM computes nothing for a family that is switched off.
+- **At high time compression**, from ×60, only the important alerts remain audible: incoming threat, sonar contact, loss, automatic stop, end.
+- **When many events come at once**, a salvo of missiles for example, the same alert sounds only once.
+- **A sound turned off costs nothing.**
 
-Sound starts at the first click or key press after STORM is launched.
+The sound starts with the first click or key press after STORM is launched.
 
 ## 17.9 Where the options are kept
 

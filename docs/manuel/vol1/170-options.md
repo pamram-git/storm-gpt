@@ -217,16 +217,20 @@ La section **Dossiers** indique où STORM lit ses données géographiques et éc
 
 ## 17.8 Son
 
-STORM accompagne la simulation de sons discrets, fabriqués par le programme lui-même : aucun enregistrement n'est joué. Ils ne signalent que ce que votre camp sait : un contact que vos capteurs n'ont pas détecté, ou une munition adverse que personne n'a vue partir, reste silencieux (en mode Ares, tout s'entend, comme tout se voit). Pendant le rejeu, seuls les sons d'interface se font entendre.
+STORM signale par de brefs sons quelques événements importants, sans fond sonore ni bruitage : ce sont des alertes de poste de commandement, fabriquées par le programme lui-même (aucun enregistrement n'est joué). Elles ne portent que sur ce que votre camp sait : un contact que vos capteurs n'ont pas détecté, ou une munition adverse que personne n'a vue partir, reste silencieux (en mode Ares, tout s'entend, comme tout se voit). Pendant le rejeu, aucun son n'est joué.
 
-### 17.8.1 Les quatre familles
+### 17.8.1 Les alertes
 
-| Famille | Ce que vous entendez |
+| Alerte | Quand |
 |---|---|
-| **Alertes** | un nouveau contact, un contact reconnu hostile, le départ d'une de vos munitions, une munition adverse détectée en vol (alerte grave), la perte d'une de vos unités, la destruction d'une unité adverse, un arrêt automatique, la fin de la simulation, un message de la bande d'information |
-| **Interface** | un ordre envoyé, un ordre refusé, une sélection, l'ouverture ou la fermeture d'une fenêtre, un changement de vitesse du temps, la pause |
-| **Carte** | le bourdonnement des unités qui sont à l'écran près du centre de la carte (moteurs et rotors des aéronefs, machines des navires, moteurs et chenilles des unités terrestres ; les sous-marins restent silencieux), et les impacts visibles à l'écran. Le son vient de la gauche ou de la droite selon la place de l'unité sur la carte ; il s'efface quand vous éloignez la vue et ne compte que huit voix à la fois |
-| **Ambiance** | un fond de salle d'opérations : ventilation, souffle des équipements, brefs bips radio sans paroles. Il devient plus présent quand le nombre de munitions en vol et de contacts hostiles augmente |
+| **Menace entrante** | un missile, une roquette, un obus ou une bombe adverses sont détectés en vol ; une torpille adverse a un son plus grave |
+| **Contact sonar** | un nouveau contact sous-marin |
+| **Contact hostile** | un nouveau contact hostile, ou un contact reconnu hostile |
+| **Perte** | une de vos unités est perdue |
+| **Arrêt automatique** | la simulation s'arrête d'elle-même (chapitre 17.4) |
+| **Message** | un message de la bande d'information |
+| **Ordre refusé** | la simulation refuse un ordre |
+| **Fin** | la simulation est terminée |
 
 ### 17.8.2 Les réglages
 
@@ -234,18 +238,14 @@ STORM accompagne la simulation de sons discrets, fabriqués par le programme lui
 |---|---|---|
 | Volume général | 0, 25, 50, 75, 100 % | 60 % |
 | Alertes | marche ou arrêt, volume de 0 à 100 % | marche, 70 % |
-| Interface | marche ou arrêt, volume de 0 à 100 % | marche, 50 % |
-| Carte | marche ou arrêt, volume de 0 à 100 % | marche, 50 % |
-| Ambiance | marche ou arrêt, volume de 0 à 100 % | marche, 30 % |
 
-Le volume général à 0 % coupe tous les sons. Le bouton **Écouter** de chaque famille joue un échantillon pour régler son volume. Les réglages s'appliquent aussitôt.
+Le volume général à 0 % coupe tous les sons. Le bouton **Écouter** joue un exemple d'alerte pour régler le volume. Les réglages s'appliquent aussitôt.
 
 ### 17.8.3 Quand le son se tait
 
-- **En pause**, l'ambiance et le bourdonnement des unités s'arrêtent.
-- **Aux fortes compressions du temps**, les sons de la carte sont coupés à partir de ×30 ; à partir de ×60, seules les alertes graves restent audibles (munition adverse détectée, perte d'une unité, arrêt automatique, fin de la simulation).
-- **Quand beaucoup d'événements arrivent en même temps**, par exemple une salve de missiles, STORM les regroupe en un seul son plus appuyé plutôt que d'en empiler cent.
-- **Un son désactivé ne consomme rien** : STORM ne calcule rien pour une famille à l'arrêt.
+- **Aux fortes compressions du temps**, à partir de ×60, seules les alertes graves restent audibles : menace entrante, contact sonar, perte, arrêt automatique, fin.
+- **Quand beaucoup d'événements arrivent en même temps**, par exemple une salve de missiles, une même alerte ne sonne qu'une fois.
+- **Un son désactivé ne consomme rien.**
 
 Le son démarre au premier clic ou à la première touche pressée après le lancement de STORM.
 

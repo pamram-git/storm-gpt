@@ -1017,7 +1017,7 @@ async function startSim(map) {
       const f = decode(SIM.latest instanceof ArrayBuffer ? SIM.latest : new Uint8Array(SIM.latest).buffer);
       SIM.latest = null;
       SIM.frame = f;
-      if (!replay && !REPLAY.on) { checkStops(f); checkUntil(f); checkEnd(); SOUND.onFrame(f, soundView); }
+      if (!replay && !REPLAY.on) { checkStops(f); checkUntil(f); checkEnd(); SOUND.onFrame(f, null); }
       else if (REPLAY.on) SOUND.onFrame(f, null, { silent: true });
       for (const [seq, t0] of SIM.sent) {
         if (f.lastSeq >= seq) { SIM.latency = performance.now() - t0; SIM.sent.delete(seq); }
@@ -1072,7 +1072,6 @@ async function startSim(map) {
   requestAnimationFrame(tick);
 
   const control = (args) => {
-    if (args.level != null) SOUND.play('speed', { level: args.level }); else if (args.paused != null) SOUND.play('pause');
     if (args.paused === true) SOUND.setSpeed(0, true);
     return tauri.core.invoke('sim_control', args).catch((e) => report('control', e));
   };
@@ -1343,7 +1342,6 @@ function selectGroup(map, ids) {
     selectFormation(map, f0); return;
   }
   SIM.selected = null; SIM.selFormation = null; SIM.group = ids;
-  SOUND.play('select');
   if (map.getLayer('fselected')) map.setFilter('fselected', ['==', ['get', 'fid'], -1]);
   if (map.getLayer('selected')) map.setFilter('selected', ['in', ['get', 'id'], ['literal', ids]]);
   showSelection(t('card.group', ids.length), 0, moveHint());
@@ -1401,7 +1399,6 @@ function select(map, id) {
   SIM.group = [];
   if (map.getLayer('fselected')) map.setFilter('fselected', ['==', ['get', 'fid'], -1]);
   SIM.selected = id;
-  if (id != null) SOUND.play('select');
   if (map.getLayer('selected')) map.setFilter('selected', ['==', ['get', 'id'], id ?? -1]);
   const m = id == null ? null : SIM.meta.get(id);
   showSelection(m ? m.name : '', m ? m.side : 0, m ? (m.side === 0 ? moveHint() : t('sel.hint_enemy')) : '');
@@ -2835,35 +2832,6 @@ function startCard() {
 }
 
 // ---- Sounds (lot P21): the camera as the sound engine sees it ------------------------------------
-/** Camera for the sounds of the map: position of a point on the screen, and the units near the centre
- *  of the view that hum (nearest first; only those on screen). Built only when a family needs it. */
-function soundView() {
-  const map = SIM.map;
-  if (!map || !SOUND) return null;
-  const cv = map.getCanvas();
-  const w = cv.clientWidth, h = cv.clientHeight;
-  return {
-    w, h, zoom: map.getZoom(),
-    project: (lon, lat) => map.project([lon, lat]),
-    candidates() {
-      const b = map.getBounds(), c = map.getCenter();
-      const diag = Math.hypot(w, h) / 2 || 1, out = [];
-      for (const u of SIM.frame ? SIM.frame.units : []) {
-        if (!u.alive || u.aboard || u.lon < b.getWest() || u.lon > b.getEast() || u.lat < b.getSouth() || u.lat > b.getNorth()) continue;
-        const m = SIM.meta.get(u.id);
-        if (!m) continue;
-        out.push({ id: u.id, dom: m.domain, d: (u.lon - c.lng) ** 2 + (u.lat - c.lat) ** 2, lon: u.lon, lat: u.lat, moving: u.spd > 1 });
-      }
-      // Only the nearest few are projected (the projection of thousands of units would cost more than it is worth).
-      out.sort((a, z) => a.d - z.d);
-      return out.slice(0, 24).map((o) => {
-        const p = map.project([o.lon, o.lat]);
-        const near = Math.max(0, 1 - Math.hypot(p.x - w / 2, p.y - h / 2) / diag);
-        return { id: o.id, dom: o.dom, near, pan: (p.x - w / 2) / (w / 2), moving: o.moving };
-      });
-    },
-  };
-}
 
 
 // ---- Panel windows and menu (lots P9.1 and P9.1 bis) ------------------------------------------
@@ -2872,7 +2840,6 @@ function openDbSheet(key) { OPTS.write('dbsheet', key); openPanel('dbsheet'); }
 
 function openPanel(name) {
   if (!tauri) return;
-  SOUND.play('window_open');
   tauri.core.invoke('open_panel', { name }).catch((e) => report('panel', e));
 }
 

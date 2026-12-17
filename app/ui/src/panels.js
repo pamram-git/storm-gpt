@@ -11,7 +11,6 @@ const invoke = (cmd, args) => {
   return p;
 };
 // Lot P21: a panel window closing makes the soft closing sound of the interface.
-window.addEventListener('pagehide', () => { if (SOUND) SOUND.play('window_close'); });
 const esc = escapeHtml;   // i18n.js (lot D1)
 
 // Lot M30a (point 27.10): "periscope" depth of a submarine (m, positive): its snorkel depth, the
@@ -1630,8 +1629,8 @@ function Options() {
   </div></div>`;
 }
 
-/** Lot P21: the « Sound » section of the options: master volume (0, 25, 50, 75, 100 %), then for each
- *  family a switch, a volume and a button that plays a sample. Kept as storm.sound.* (the other windows
+/** Lot P21: the « Sound » section of the options: master volume (0, 25, 50, 75, 100 %), then the
+ *  alerts: a switch, a volume and a button that plays a sample. Kept as storm.sound.* (the other windows
  *  follow through the storage event). */
 function soundRows(row, redraw) {
   if (!SOUND) return null;
@@ -1642,7 +1641,7 @@ function soundRows(row, redraw) {
     const q = p[f];
     return row(`opt.sound_${f}`, html`<span class="seg"><button class=${q.on ? 'on' : ''} onClick=${() => { SOUND.unlock(); SOUND.setOn(f, true); redraw(); }}>${t('opt.on')}</button><button class=${q.on ? '' : 'on'} onClick=${() => { SOUND.setOn(f, false); redraw(); }}>${t('opt.off')}</button></span>
       <input type="range" min="0" max="100" step="5" value=${q.vol} disabled=${!q.on} onInput=${(e) => { SOUND.setVolume(f, Number(e.target.value)); redraw(); }} />${pct(q.vol)}
-      <button class="mini" disabled=${!q.on || p.master === 0} onClick=${() => SOUND.preview(f)}>${t('opt.sound_test')}</button>`, t(`opt.sound_${f}_note`));
+      <button class="mini" disabled=${!q.on || p.master === 0} onClick=${() => SOUND.preview()}>${t('opt.sound_test')}</button>`, t(`opt.sound_${f}_note`));
   });
   return html`${master}${fams}`;
 }
