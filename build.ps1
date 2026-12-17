@@ -215,7 +215,9 @@ $BenchHash = '212722c3450212c3'
 # 7531791c07d76b5b (continuous = resume = replay, container, with orbits-dev.tle).
 # 17/12/2026 (lot P20.2, nine infantry sections and five weapons added to the base): 305f4e7f3e538c4d ->
 # 86c5dd619e0fbc66, read by build.sh --check on P's Mac (continuous = resume = replay).
-$DemoHash = '86c5dd619e0fbc66'
+# 17/12/2026 (registry 42.3, 19 Russian platforms and 10 munitions): 86c5dd619e0fbc66 -> d704222ab3e00516,
+# read by build.sh --check on P's Mac (continuous = resume = replay).
+$DemoHash = 'd704222ab3e00516'
 # Built-in scenarios at 5 min of simulated time (storm scenario <base> <file> 5).
 # 12/12/2026 (point 25.9, decision of P): an aircraft held on the ground and assigned to a mission
 # scrambles within 10 min (SCRAMBLE_S, was 15). Changed: tempete-baltique, crise-baltique, geo-demo
