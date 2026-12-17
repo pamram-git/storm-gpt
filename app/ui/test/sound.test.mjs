@@ -127,3 +127,22 @@ test('every alert of the catalogue plays with the fake audio', () => {
   const { s, advance } = engine();
   for (const name of Object.keys(SOUND_CATALOG)) { assert.equal(s.play(name, { torpedo: true }), 'played'); advance(5000); }
 });
+
+test('each alert has its own switch (storm.sound.<name>.on), on by default', () => {
+  const { s } = engine({ 'storm.sound.sonar.on': '0' });
+  assert.equal(s.prefs().sounds.sonar, false);
+  assert.equal(s.prefs().sounds.threat, true);
+  assert.equal(s.play('sonar'), 'off');
+  assert.equal(s.play('threat'), 'played');
+  s.setSoundOn('sonar', true);
+  assert.equal(s.play('sonar'), 'played');
+});
+
+test('Listen plays one alert at once; the threat plays the missile then the torpedo', () => {
+  const { s, log, advance } = engine();
+  assert.equal(s.preview('stop'), 'played');
+  s.preview('threat');
+  advance(1000);
+  assert.deepEqual(log, ['stop', 'threat', 'threat']);
+  assert.deepEqual(s.SOUND_ORDER.length, 8);
+});

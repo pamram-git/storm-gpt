@@ -238,8 +238,9 @@ STORM reports a few important events with short sounds, with no background or so
 |---|---|---|
 | Master volume | 0, 25, 50, 75, 100 % | 60 % |
 | Alerts | on or off, volume from 0 to 100 % | on, 70 % |
+| Each of the eight alerts | on or off, **Listen** button | on |
 
-A master volume of 0 % turns every sound off. The **Listen** button plays a sample alert to set the volume. Settings apply at once.
+A master volume of 0 % turns every sound off. Below the first two lines, the window lists the eight alerts of table 17.8.1, each with what sets it off, an on/off setting and a **Listen** button that plays it at once (for the incoming threat, the missile then the torpedo). Settings apply at once.
 
 ### 17.8.3 When the sound goes quiet
 

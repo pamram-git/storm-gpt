@@ -238,8 +238,9 @@ STORM signale par de brefs sons quelques événements importants, sans fond sono
 |---|---|---|
 | Volume général | 0, 25, 50, 75, 100 % | 60 % |
 | Alertes | marche ou arrêt, volume de 0 à 100 % | marche, 70 % |
+| Chacune des huit alertes | marche ou arrêt, bouton **Écouter** | marche |
 
-Le volume général à 0 % coupe tous les sons. Le bouton **Écouter** joue un exemple d'alerte pour régler le volume. Les réglages s'appliquent aussitôt.
+Le volume général à 0 % coupe tous les sons. Sous les deux premières lignes, la fenêtre présente la liste des huit alertes du tableau 17.8.1, avec pour chacune ce qui la déclenche, un réglage marche ou arrêt et un bouton **Écouter** qui la joue aussitôt (pour la menace entrante, le missile puis la torpille). Les réglages s'appliquent aussitôt.
 
 ### 17.8.3 Quand le son se tait
 

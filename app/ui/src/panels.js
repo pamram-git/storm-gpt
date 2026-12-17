@@ -1629,21 +1629,22 @@ function Options() {
   </div></div>`;
 }
 
-/** Lot P21: the « Sound » section of the options: master volume (0, 25, 50, 75, 100 %), then the
- *  alerts: a switch, a volume and a button that plays a sample. Kept as storm.sound.* (the other windows
- *  follow through the storage event). */
+/** Lot P21: the « Sound » section of the options: master volume (0, 25, 50, 75, 100 %), the volume of the
+ *  alerts, then one line per alert: its name, what makes it sound, on/off and a button that plays it.
+ *  Kept as storm.sound.* (the other windows follow through the storage event). */
 function soundRows(row, redraw) {
   if (!SOUND) return null;
   const p = SOUND.prefs();
   const pct = (v) => html`<b class="num">${v} %</b>`;
+  const onOff = (on, set) => html`<span class="seg"><button class=${on ? 'on' : ''} onClick=${() => { SOUND.unlock(); set(true); redraw(); }}>${t('opt.on')}</button><button class=${on ? '' : 'on'} onClick=${() => { set(false); redraw(); }}>${t('opt.off')}</button></span>`;
   const master = row('opt.sound_master', html`<span class="seg">${[0, 25, 50, 75, 100].map((v) => html`<button class=${p.master === v ? 'on' : ''} onClick=${() => { SOUND.unlock(); SOUND.setMaster(v); redraw(); }}>${v} %</button>`)}</span>${p.master !== 0 && ![25, 50, 75, 100].includes(p.master) ? pct(p.master) : null}`, t('opt.sound_master_note'));
-  const fams = SOUND.SOUND_FAMILIES.map((f) => {
-    const q = p[f];
-    return row(`opt.sound_${f}`, html`<span class="seg"><button class=${q.on ? 'on' : ''} onClick=${() => { SOUND.unlock(); SOUND.setOn(f, true); redraw(); }}>${t('opt.on')}</button><button class=${q.on ? '' : 'on'} onClick=${() => { SOUND.setOn(f, false); redraw(); }}>${t('opt.off')}</button></span>
-      <input type="range" min="0" max="100" step="5" value=${q.vol} disabled=${!q.on} onInput=${(e) => { SOUND.setVolume(f, Number(e.target.value)); redraw(); }} />${pct(q.vol)}
-      <button class="mini" disabled=${!q.on || p.master === 0} onClick=${() => SOUND.preview()}>${t('opt.sound_test')}</button>`, t(`opt.sound_${f}_note`));
-  });
-  return html`${master}${fams}`;
+  const q = p.alerts;
+  const alerts = row('opt.sound_alerts', html`${onOff(q.on, (on) => SOUND.setOn('alerts', on))}
+    <input type="range" min="0" max="100" step="5" value=${q.vol} disabled=${!q.on} onInput=${(e) => { SOUND.setVolume('alerts', Number(e.target.value)); redraw(); }} />${pct(q.vol)}`, t('opt.sound_alerts_note'));
+  const off = !q.on || p.master === 0;
+  const one = (name, preview) => row(`opt.snd_${name}`, html`${onOff(p.sounds[name] !== false, (on) => SOUND.setSoundOn(name, on))}
+    <button class="mini" disabled=${off || p.sounds[name] === false} onClick=${() => SOUND.preview(preview || name)}>${t('opt.sound_test')}</button>`, t(`opt.snd_${name}_note`));
+  return html`${master}${alerts}${SOUND.SOUND_ORDER.map((n) => one(n))}`;
 }
 
 /** Lot diffusion 2: the « Space » section of the options: the orbit file in use (CelesTrak of a

@@ -30,6 +30,9 @@ const SOUND_CATALOG = {
   end: { family: 'alerts', priority: 2, perSec: 1, gap: 3000 },             // end of the simulation
 };
 
+/** Order of the alerts in the Options window. */
+const SOUND_ORDER = ['threat', 'sonar', 'contact_hostile', 'loss_own', 'stop', 'message', 'order_refused', 'end'];
+
 /** Synthesis of each alert: short, plain, not musical. `k` is the kit of a running context. */
 const SOUND_VOICES = {
   threat: (k, o) => { const f = o.torpedo ? 520 : 880; for (let i = 0; i < 3; i++) k.tone(f, f, 0.09, 'square', 0.16, { ...o, at: i * 0.16 }); },
@@ -90,6 +93,9 @@ function createSound(env) {
   function loadPrefs() {
     const p = { master: readNum('master', SOUND_DEFAULTS.master) };
     for (const f of SOUND_FAMILIES) p[f] = { on: readOn(`${f}.on`), vol: readNum(`${f}.vol`, SOUND_DEFAULTS[f]) };
+    // Each alert can be turned off on its own (storm.sound.<name>.on, on by default).
+    p.sounds = {};
+    for (const n of SOUND_ORDER) p.sounds[n] = readOn(`${n}.on`);
     S.prefs = p;
     applyGains();
     return p;
@@ -139,7 +145,7 @@ function createSound(env) {
   /** Plays an alert now (after the limiter). Returns 'played', 'grouped', 'off', 'locked', 'fast' or 'busy'. */
   function play(name, o = {}) {
     const def = SOUND_CATALOG[name];
-    if (!def || !enabled(def.family)) return 'off';
+    if (!def || !enabled(def.family) || S.prefs.sounds[name] === false) return 'off';
     if (!S.ctx) return 'locked';   // before the first gesture of the player
     if (S.speed >= SOUND_FAST_MINOR && def.priority < 2) return 'fast';
     const now = env.now();
@@ -189,8 +195,16 @@ function createSound(env) {
     setMaster(v) { save('master', v); loadPrefs(); },
     setOn(fam, on) { save(`${fam}.on`, on ? '1' : '0'); loadPrefs(); },
     setVolume(fam, v) { save(`${fam}.vol`, v); loadPrefs(); },
-    /** Plays the sample of the alerts (button of the Options window). */
-    preview() { unlock(); play('contact_hostile'); },
+    setSoundOn(name, on) { save(`${name}.on`, on ? '1' : '0'); loadPrefs(); },
+    /** Plays one alert at once (button « Listen » of the Options window), whatever its switch and the limiter. */
+    preview(name = 'contact_hostile') {
+      unlock();
+      if (!S.ctx || !SOUND_VOICES[name] || S.prefs.master <= 0) return 'off';
+      // The threat plays the missile, then the torpedo (lower).
+      if (name === 'threat') env.setTimeout(() => voice('threat', { torpedo: true }), 800);
+      return voice(name, {});
+    },
+    SOUND_ORDER,
     setSpeed(x, paused) { S.speed = paused ? 0 : x; },
     flush() { for (const k of Object.keys(S.timers)) if (S.timers[k]) { env.clearTimeout(S.timers[k]); S.timers[k] = null; } },
   };
@@ -207,4 +221,4 @@ if (SOUND) {
   for (const ev of ['pointerdown', 'keydown']) window.addEventListener(ev, first, true);
   window.addEventListener('storage', (e) => { if (e.key && e.key.startsWith('storm.sound.')) SOUND.reload(); });
 }
-if (typeof module !== 'undefined') module.exports = { createSound, soundDiff, soundSnapshot, SOUND_CATALOG, SOUND_DEFAULTS, SOUND_FAMILIES };
+if (typeof module !== 'undefined') module.exports = { createSound, soundDiff, soundSnapshot, SOUND_CATALOG, SOUND_DEFAULTS, SOUND_FAMILIES, SOUND_ORDER };
