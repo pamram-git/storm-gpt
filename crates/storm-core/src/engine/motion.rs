@@ -59,7 +59,13 @@ pub struct Event { pub arrived: bool, pub crashed: bool }
 /// cruise row lies under its minimum speed at 6 600 m burnt 2.6 times the estimate and fell short).
 pub fn bingo_fuel(m: &AirModel, u: &Unit) -> f64 {
     let Some((hl, hn, _)) = u.home else { return 0.0 };
-    let d = distance(u.lat, u.lon, hl, hn);
+    bingo_fuel_over(m, u, distance(u.lat, u.lon, hl, hn))
+}
+
+/// Registry 46.3: the same estimate over a way home of `d` metres (by the egress points of a
+/// flight plan rather than the great circle).
+pub fn bingo_fuel_over(m: &AirModel, u: &Unit, d: f64) -> f64 {
+    if u.home.is_none() { return 0.0 }
     let at = m.at(u.alt);
     let v = at.v_cruise().clamp(0.6 * at.v_loiter(), at.v_max().max(0.6 * at.v_loiter())).max(1.0);
     let mass = m.mass(u.fuel.max(0.0));

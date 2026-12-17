@@ -588,6 +588,18 @@ impl Engine {
         true
     }
 
+    /// Registry 46.3: the way home (m) of an aircraft of a mission whose custom plan has egress
+    /// points: from where it is, by the egress points, then to its base; None without one.
+    pub(crate) fn egress_way_home(&self, m: &MissionRec, u: &Unit) -> Option<f64> {
+        let (hl, hn, _) = u.home?;
+        let p = self.custom_flight_plan(m.id).filter(|_| editable(&m.kind))?;
+        let eg = p.egress();
+        if eg.is_empty() { return None; }
+        let (mut d, mut at) = (0.0, (u.lat, u.lon));
+        for i in eg { let w = &p.wps[i]; d += super::motion::distance(at.0, at.1, w.lat, w.lon); at = (w.lat, w.lon); }
+        Some(d + super::motion::distance(at.0, at.1, hl, hn))
+    }
+
     /// An aircraft of a mission with a custom plan just sent home (`ReturnToBase` last in `out`):
     /// it flies the plan's egress points first.
     pub(crate) fn plan_egress(&self, m: &MissionRec, u: &Unit, leg: &mut Leg, out: &mut Vec<Command>) {

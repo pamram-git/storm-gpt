@@ -479,6 +479,10 @@ impl Engine {
     }
 }
 pub(crate) const AIR_PATROL: f64 = 220.0;
+/// Registry 46.2: an escort farther than this from its lead joins it (m), at the lead's speed plus
+/// this margin (m/s), at least the fast transit; closer, it holds the lead's speed.
+pub(crate) const ESCORT_CLOSE: f64 = 5000.0;
+pub(crate) const ESCORT_CATCH_UP: f64 = 60.0;
 const SEA_CRUISE: f64 = 9.0;
 const ASW_SPEED: f64 = 5.0;
 /// A waypoint is reached within this distance (m).
@@ -1161,11 +1165,19 @@ impl Engine {
         if leg.stage == 2 { return; }
         // Going home on its own (bingo of a patrol) or sent home: the leg ends.
         if air && u.task == Task::ReturnToBase { leg.stage = 2; return; }
-        if air && u.home.is_some() && let Motion::Air(i) = u.motion
-            && let Some(am) = self.world.resource::<super::AirModels>().0.get(i as usize) && u.fuel <= super::motion::bingo_fuel(am, u) * 1.05 {
-            out.push(Command::ReturnToBase { unit: u.id });
-            leg.stage = 2;
-            return;
+        // Registry 46.3: with egress points in its plan, the threshold counts the way home by them
+        // and the aircraft flies them (it went home on the great circle, across the neighbours'
+        // airspace); in its egress (stage 3) the engine's own bingo stays the safety net.
+        if air && leg.stage != 3 && u.home.is_some() && let Motion::Air(i) = u.motion
+            && let Some(am) = self.world.resource::<super::AirModels>().0.get(i as usize) {
+            let way = self.egress_way_home(m, u);
+            let need = way.map_or_else(|| super::motion::bingo_fuel(am, u), |d| super::motion::bingo_fuel_over(am, u, d).max(super::motion::bingo_fuel(am, u)));
+            if u.fuel <= need * 1.05 {
+                out.push(Command::ReturnToBase { unit: u.id });
+                leg.stage = 2;
+                if way.is_some() { self.plan_egress(m, u, leg, out); }
+                return;
+            }
         }
         // Point 7.12: a custom flight plan (or its egress) steers the aircraft.
         if air && (leg.stage == 3 || self.custom_flight_plan(m.id).is_some()) && self.follow_plan(m, u, leg, t, out) { return; }
@@ -1275,7 +1287,15 @@ impl Engine {
                 // flies its own derived plan (offset route) rather than with the aircraft.
                 if air && lead_unit.is_some() && self.escort_follow(m.id, *lead, u, leg, out) { return; }
                 match lead_unit {
-                    Some(l) => { go(out, l.lat, l.lon, u.max_speed * 0.9); out.push(Command::SetAltitude { unit: u.id, alt: l.alt + 1000.0 }); }
+                    Some(l) => {
+                        // Registry 46.2: the escort joins at a fast transit (a little quicker than its
+                        // lead), then holds its lead's speed; it flew at 90 % of its top speed, in
+                        // afterburner, and went home dry before escorting (a Su-30SM in 20 min).
+                        let d = super::motion::distance(u.lat, u.lon, l.lat, l.lon);
+                        let spd = if d > ESCORT_CLOSE { (l.spd + ESCORT_CATCH_UP).max(AIR_TRANSIT) } else { l.spd.max(AIR_PATROL) };
+                        go(out, l.lat, l.lon, spd.min(u.max_speed * 0.9));
+                        out.push(Command::SetAltitude { unit: u.id, alt: l.alt + 1000.0 });
+                    }
                     None if u.home.is_some() => { out.push(Command::ReturnToBase { unit: u.id }); leg.stage = 2; }
                     None => leg.stage = 2,
                 }
