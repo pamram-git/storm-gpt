@@ -1,0 +1,306 @@
+# STORM — Tutoriel 1 (lot P19, scénario T01) : police du ciel balte.
+# Le joueur commande la mission de police du ciel de l'OTAN en Estonie : des Typhoon allemands
+# d'alerte à Ämari, un radar TRML-4D estonien et un E-3 Sentry. Un Il-20M russe escorté de deux
+# Su-30SM longe l'espace aérien estonien depuis Kaliningrad ; à 1 h 30, trois MiG-31BM venus de
+# Saint-Pétersbourg entrent dans l'espace aérien estonien près de l'île de Vaindloo (comme le
+# 19 septembre 2025). Le joueur doit décoller, intercepter, identifier et raccompagner, sans tirer.
+# Rouge : vols écrits par le scénario (la doctrine russe ne crée pas ces vols d'elle-même), IA
+# russe recrue et prudente pour la réaction. Géopolitique : niveau de crise ; un tir sur un avion
+# russe est un dépassement qui fait passer la légitimité bleue sous le seuil : défaite politique.
+# Des événements guident le joueur pas à pas (consignes en français et en anglais).
+
+[scenario]
+name = "Tutoriel 1 : police du ciel balte"
+description = "Mars 2027 : décoller, intercepter, identifier et raccompagner des avions russes le long de l'espace aérien estonien, sans tirer ; premier tutoriel de STORM"
+start = "2027-03-10T09:00:00Z"
+seed = 20270310
+
+[end]
+hours = 3
+
+[weather]
+wind_from = 260
+wind_kt = 12
+cloud_cover = 0.3
+cloud_base_m = 1500
+cloud_top_m = 2500
+visibility_km = 25
+temperature_c = -2
+
+[[base]]
+name = "Ämari"
+lat = 59.260
+lon = 24.208
+elevation_m = 20
+[[base]]
+name = "Šiauliai"
+lat = 55.894
+lon = 23.395
+elevation_m = 135
+[[base]]
+name = "Tchkalovsk"
+lat = 54.766
+lon = 20.397
+elevation_m = 40
+
+[[route]]
+name = "Orbite AWACS"
+points = [[57.60, 24.60], [58.40, 25.60]]
+
+# Espace aérien estonien (approché : terre et eaux territoriales ; au nord, la limite laisse le
+# couloir international du golfe de Finlande).
+[[roe_zone]]
+side = "blue"
+name = "Zone d'engagement : tir interdit"
+roe = "tenues"
+zone = { polygon = [[59.40, 22.60], [59.50, 23.50], [59.73, 24.60], [59.86, 25.60], [59.98, 26.40], [59.75, 27.40], [59.47, 28.05], [57.52, 27.35], [57.55, 27.00], [57.85, 26.00], [57.85, 25.30], [57.60, 24.35], [57.75, 23.60], [57.75, 22.30], [57.70, 21.60], [58.30, 21.40], [58.90, 21.70], [59.20, 22.20]] }
+
+[[ai]]
+side = "red"
+doctrine = "russie"
+profile = "prudent"
+difficulty = "recrue"
+nations = ["RU"]
+
+[[objective]]
+side = "red"
+name = "Protéger l'avion de renseignement"
+kind = "proteger"
+units = ["Coot"]
+value = 5
+
+[[objective]]
+side = "blue"
+name = "Interdire l'espace aérien estonien"
+kind = "interdire"
+zone = { polygon = [[59.40, 22.60], [59.50, 23.50], [59.73, 24.60], [59.86, 25.60], [59.98, 26.40], [59.75, 27.40], [59.47, 28.05], [57.52, 27.35], [57.55, 27.00], [57.85, 26.00], [57.85, 25.30], [57.60, 24.35], [57.75, 23.60], [57.75, 22.30], [57.70, 21.60], [58.30, 21.40], [58.90, 21.70], [59.20, 22.20]] }
+domains = ["air"]
+value = 5
+[[objective]]
+side = "blue"
+name = "Protéger l'avion radar"
+kind = "proteger"
+units = ["Sentry"]
+value = 3
+
+# --- Rouge -----------------------------------------------------------------------------------------
+[[unit]]
+name = "Coot"
+platform = "dbs:aircraft:il-20m"     # Il-20M, renseignement électronique
+side = "red"
+base = "Tchkalovsk"
+alt_m = 8000
+roe = "tenues"
+[[unit]]
+name = "Flanker"
+platform = "dbs:aircraft:su-30sm"     # Su-30SM de la flotte de la Baltique
+side = "red"
+count = 2
+base = "Tchkalovsk"
+alt_m = 8000
+# MiG-31BM en transit de la région de Saint-Pétersbourg vers Kaliningrad (événement « Second passage »).
+[[unit]]
+name = "Foxhound"
+platform = "dbs:aircraft:mig-31bm"     # MiG-31BM
+side = "red"
+count = 3
+base = "Tchkalovsk"
+lat = 59.97
+lon = 28.60
+alt_m = 10000
+roe = "tenues"
+[[unit]]
+name = "Réaction"
+platform = "dbs:aircraft:su-30sm"
+side = "red"
+count = 2
+base = "Tchkalovsk"
+# Au sol : l'IA russe s'en sert pour sa réaction (patrouille au-dessus de Kaliningrad).
+goto = [54.766, 20.397]
+delay_min = 600
+alt_m = 9000
+
+[[mission]]
+side = "red"
+name = "Vol de renseignement"
+kind = "reconnaissance"
+units = ["Coot"]
+zone = { lat = 59.95, lon = 25.40, radius_km = 5 }
+alt = 8000
+waypoints = [
+  { lat = 57.40, lon = 20.60, alt_m = 8000 },
+  { lat = 58.40, lon = 20.90, alt_m = 8000 },
+  { lat = 59.10, lon = 21.50, alt_m = 8000 },
+  { lat = 59.55, lon = 22.50, alt_m = 8000 },
+  { lat = 59.70, lon = 23.60, alt_m = 8000 },
+  { lat = 59.80, lon = 24.60, alt_m = 8000 },
+  { lat = 59.78, lon = 24.00, alt_m = 8000, kind = "egress" },
+  { lat = 59.55, lon = 22.50, alt_m = 8000, kind = "egress" },
+  { lat = 59.00, lon = 21.20, alt_m = 8000, kind = "egress" },
+  { lat = 57.60, lon = 20.40, alt_m = 8000, kind = "egress" },
+]
+[[mission]]
+side = "red"
+name = "Escorte sur la Baltique"
+kind = "reconnaissance"
+units = ["Flanker 1", "Flanker 2"]
+zone = { lat = 58.40, lon = 20.30, radius_km = 10 }
+alt = 8000
+waypoints = [
+  { lat = 57.40, lon = 20.60, alt_m = 8000 },
+]
+
+[[mission]]
+side = "red"
+name = "Transit des MiG-31"
+kind = "reconnaissance"
+units = ["Foxhound 1", "Foxhound 2", "Foxhound 3"]
+zone = { lat = 58.60, lon = 20.70, radius_km = 10 }
+alt = 10000
+waypoints = [
+  { lat = 59.90, lon = 27.20, alt_m = 10000 },
+  { lat = 59.86, lon = 26.30, alt_m = 10000 },
+  { lat = 59.82, lon = 25.20, alt_m = 10000 },
+  { lat = 59.72, lon = 23.80, alt_m = 10000 },
+  { lat = 59.45, lon = 22.30, alt_m = 10000 },
+]
+
+# --- Bleu (joueur) ---------------------------------------------------------------------------------
+[[unit]]
+name = "Sentry"
+platform = "dbs:aircraft:e-3-sentry"     # E-3A de la NAEW&CF
+side = "blue"
+base = "Šiauliai"
+lat = 57.80
+lon = 24.80
+patrol = "Orbite AWACS"
+alt_m = 9000
+roe = "tenues"
+[[unit]]
+name = "Kellavere"
+platform = "dbs:ground:trml-4d"     # radar de veille aérienne estonien
+side = "blue"
+lat = 59.07
+lon = 26.24
+emcon = "actif"
+[[unit]]
+name = "Rambo"
+platform = "dbs:aircraft:eurofighter-typhoon"     # Typhoon de la Luftwaffe, alerte de police du ciel
+side = "blue"
+count = 4
+base = "Ämari"
+# Au sol en alerte : un ordre du joueur (Aller à, mission) les fait décoller ; sans ordre, ils
+# attendent (le départ différé au-delà de la fin du scénario ne sert qu'à les garer).
+goto = [59.260, 24.208]
+delay_min = 600
+nation = "DE"
+alt_m = 8000
+stores = [{ weapon = "dbs:munition:aim-120c", count = 4 }, { weapon = "dbs:munition:iris-t", count = 2 }]
+
+# --- Consignes pas à pas ---------------------------------------------------------------------------
+[[event]]
+name = "Bienvenue"
+trigger = { type = "time", after_min = 0.1 }
+[event.message]
+fr = "Bienvenue à Ämari. La partie est en pause : lisez le briefing, puis lancez le temps avec Espace (+ et − pour accélérer ou ralentir). Molette ou Page haut/bas pour zoomer. Vos quatre Typhoon « Rambo » sont au sol, en alerte ; le radar Kellavere et l'E-3 Sentry surveillent le ciel."
+en = "Welcome to Ämari. The game is paused: read the briefing, then start time with Space (+ and − to speed up or slow down). Mouse wheel or Page Up/Down to zoom. Your four Typhoons “Rambo” are on the ground on alert; the Kellavere radar and the E-3 Sentry watch the sky."
+
+[[event]]
+name = "Contact inconnu"
+trigger = { type = "zone", side = "red", domains = ["air"], zone = { lat = 58.40, lon = 20.90, radius_km = 120 } }
+[event.message]
+fr = "Le Sentry signale des contacts aériens inconnus qui remontent vers le nord à l'ouest de Saaremaa, sans plan de vol ni transpondeur. Ouvrez la fenêtre Contacts (F3). Sélectionnez deux Typhoon (clic sur Rambo 1, puis Maj+clic sur Rambo 2) et donnez l'ordre Aller à (Inser, puis clic) vers l'ouest de Hiiumaa : ils décollent d'eux-mêmes."
+en = "The Sentry reports unknown air contacts heading north west of Saaremaa, with no flight plan and no transponder. Open the Contacts window (F3). Select two Typhoons (click Rambo 1, then Shift+click Rambo 2) and give the Go to order (Insert, then click) west of Hiiumaa: they take off by themselves."
+
+[[event]]
+name = "Interception"
+trigger = { type = "zone", side = "blue", domains = ["air"], zone = { lat = 59.00, lon = 22.00, radius_km = 60 } }
+[event.message]
+fr = "Vos Typhoon approchent. Pour identifier un contact, il faut le voir : approchez-vous à quelques kilomètres (radar de bord dans l'axe, puis contact visuel). Un contact identifié change de symbole et son nom s'affiche ; cliquez dessus pour ouvrir sa fiche. Suivez-le ensuite avec Aller à, sans le dépasser. Ne tirez pas : l'Estonie est en crise, pas en guerre."
+en = "Your Typhoons are closing in. To identify a contact you must see it: close to a few kilometres (on-board radar on the nose, then visual contact). An identified contact changes symbol and shows its name; click it to open its card. Then shadow it with Go to, without overtaking it. Do not fire: Estonia is in a crisis, not at war."
+
+[[event]]
+name = "Règles d'engagement"
+trigger = { type = "time", after_min = 50 }
+[event.message]
+fr = "Rappel des règles : au-dessus de l'Estonie, la zone d'engagement interdit le tir (contour sur la carte), et le niveau de crise ne permet pas d'ouvrir le feu sur des avions russes. Un ordre de tir passerait outre : la légitimité de l'OTAN s'effondrerait et la mission échouerait. La touche A met une unité en tir tenu."
+en = "Rules reminder: over Estonia the engagement zone forbids fire (outline on the map), and the crisis level does not allow opening fire on Russian aircraft. A fire order would override this: NATO's legitimacy would collapse and the mission would fail. The A key puts a unit on weapons hold."
+
+[[event]]
+name = "Carburant"
+trigger = { type = "time", after_min = 75 }
+[event.message]
+fr = "Surveillez le carburant de vos Typhoon (fiche de l'unité, F2) : ils rentrent seuls à Ämari au seuil de retour. Gardez deux avions au sol pour la prochaine alerte : la police du ciel dure toute la journée."
+en = "Watch your Typhoons' fuel (unit card, F2): they return to Ämari on their own at the return threshold. Keep two aircraft on the ground for the next alert: air policing lasts all day."
+
+[[event]]
+name = "Second passage"
+trigger = { type = "time", after_min = 90 }
+reinforce = ["Foxhound"]
+activate = ["Transit des MiG-31"]
+[event.message]
+fr = "Le centre d'opérations signale le décollage de trois chasseurs depuis la région de Saint-Pétersbourg, cap à l'ouest le long du golfe de Finlande. Préparez une seconde interception."
+en = "The operations centre reports three fighters taking off from the Saint Petersburg area, heading west along the Gulf of Finland. Get ready for a second interception."
+
+[[event]]
+name = "Violation à Vaindloo"
+trigger = { type = "zone", side = "red", domains = ["air"], zone = { lat = 59.82, lon = 26.36, radius_km = 20 } }
+[event.message]
+fr = "Violation de l'espace aérien estonien près de l'île de Vaindloo ! Faites décoller la paire d'alerte, identifiez les intrus et raccompagnez-les hors de l'espace aérien. Toujours sans tirer : l'objectif « interdire » est atteint quand plus aucun avion russe n'est dans l'espace aérien."
+en = "Estonian airspace violation near Vaindloo island! Scramble the alert pair, identify the intruders and escort them out of the airspace. Still without firing: the “deny” objective is met when no Russian aircraft is left in the airspace."
+
+[[event]]
+name = "Fin de l'alerte"
+trigger = { type = "time", after_min = 170 }
+[event.message]
+fr = "Fin de l'alerte dans dix minutes. Le débriefing fera le point sur l'espace aérien, l'avion radar et la légitimité de l'OTAN."
+en = "The alert ends in ten minutes. The debriefing will review the airspace, the radar aircraft and NATO's legitimacy."
+
+# --- Géopolitique : crise ; un tir est un dépassement qui coûte la partie -------------------------
+[geopolitics]
+delay_h = 2
+
+[[geopolitics.side]]
+side = "blue"
+level = "crise"
+legitimacy = 55
+
+[[geopolitics.side]]
+side = "red"
+level = "crise"
+
+[[geopolitics.event]]
+name = "Tir sur un avion russe"
+side = "blue"
+gauge = "legitimite"
+below = 50
+end = "red"
+message = "Un Typhoon a ouvert le feu sur un avion russe en temps de crise : l'Alliance condamne l'incident et suspend la mission de police du ciel"
+
+[briefing.blue]
+fr = '''
+**Situation.** Mars 2027. La mission de police du ciel de l'OTAN dans les pays baltes est assurée depuis Ämari, en Estonie, par quatre Eurofighter Typhoon de la Luftwaffe. Les avions militaires russes qui relient Kaliningrad à Saint-Pétersbourg volent souvent sans plan de vol ni transpondeur, au ras de l'espace aérien estonien.
+
+**Vos moyens.** Quatre Typhoon « Rambo » en alerte au sol à Ämari (AIM-120C et IRIS-T), le radar estonien TRML-4D de Kellavere et un E-3 Sentry en orbite au-dessus de la Lettonie.
+
+**Mission.** Décoller sur alerte, intercepter et identifier tout appareil qui approche de l'espace aérien estonien, le suivre et le raccompagner s'il y entre. Gardez l'E-3 hors de danger.
+
+**Règles d'engagement.** Temps de crise : aucun tir. Au-dessus de l'Estonie, la zone d'engagement interdit le feu. Ouvrir le feu sur un avion russe ferait chuter la légitimité de l'OTAN et mettrait fin à la mission.
+
+**Ce que ce tutoriel apprend.** Le temps et la caméra, les fenêtres Contacts et Fiche, le décollage par un ordre, l'interception et l'identification, les règles et zones d'engagement, le carburant et le retour à la base. Des consignes s'affichent au fil de la partie.
+'''
+en = '''
+**Situation.** March 2027. NATO's Baltic air policing mission is flown from Ämari, Estonia, by four Luftwaffe Eurofighter Typhoons. Russian military aircraft flying between Kaliningrad and Saint Petersburg often fly with no flight plan and no transponder, along the edge of Estonian airspace.
+
+**Your forces.** Four Typhoons “Rambo” on ground alert at Ämari (AIM-120C and IRIS-T), the Estonian TRML-4D radar at Kellavere and an E-3 Sentry orbiting over Latvia.
+
+**Mission.** Scramble on alert, intercept and identify any aircraft approaching Estonian airspace, shadow it and escort it out if it enters. Keep the E-3 out of harm's way.
+
+**Rules of engagement.** Crisis: no firing. Over Estonia, the engagement zone forbids fire. Opening fire on a Russian aircraft would make NATO's legitimacy collapse and end the mission.
+
+**What this tutorial teaches.** Time and camera, the Contacts and Card windows, taking off by an order, interception and identification, rules and zones of engagement, fuel and return to base. Instructions appear as the game goes on.
+'''
+
+[briefing.red]
+fr = "Vols de renseignement et de transit le long de l'espace aérien estonien ; ne pas tirer sauf en légitime défense."
+en = "Intelligence and transit flights along Estonian airspace; do not fire except in self-defence."

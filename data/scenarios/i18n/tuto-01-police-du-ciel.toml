@@ -1,0 +1,26 @@
+# English texts of tuto-01-police-du-ciel.toml (lot ML1.5): reference text (French) = English text.
+# Texts absent from this file are shown as they are (call signs, place names).
+
+[en]
+"Tutoriel 1 : police du ciel balte" = "Tutorial 1: Baltic air policing"
+"Mars 2027 : décoller, intercepter, identifier et raccompagner des avions russes le long de l'espace aérien estonien, sans tirer ; premier tutoriel de STORM" = "March 2027: scramble, intercept, identify and escort Russian aircraft along Estonian airspace, without firing; STORM's first tutorial"
+"Tchkalovsk" = "Chkalovsk"
+"Orbite AWACS" = "AWACS orbit"
+"Zone d'engagement : tir interdit" = "Engagement zone: weapons hold"
+"Protéger l'avion de renseignement" = "Protect the intelligence aircraft"
+"Interdire l'espace aérien estonien" = "Deny Estonian airspace"
+"Protéger l'avion radar" = "Protect the radar aircraft"
+"Réaction" = "Reaction"
+"Vol de renseignement" = "Intelligence flight"
+"Escorte sur la Baltique" = "Escort over the Baltic"
+"Transit des MiG-31" = "MiG-31 transit"
+"Bienvenue" = "Welcome"
+"Contact inconnu" = "Unknown contact"
+"Interception" = "Interception"
+"Règles d'engagement" = "Rules of engagement"
+"Carburant" = "Fuel"
+"Second passage" = "Second pass"
+"Violation à Vaindloo" = "Violation at Vaindloo"
+"Fin de l'alerte" = "End of the alert"
+"Tir sur un avion russe" = "Shot at a Russian aircraft"
+"Un Typhoon a ouvert le feu sur un avion russe en temps de crise : l'Alliance condamne l'incident et suspend la mission de police du ciel" = "A Typhoon opened fire on a Russian aircraft in a crisis: the Alliance condemns the incident and suspends the air policing mission"

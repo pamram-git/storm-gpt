@@ -1089,6 +1089,12 @@ fn scenario_run(args: &[String]) -> Result<(), String> {
     let mut by: std::collections::BTreeMap<&str, usize> = std::collections::BTreeMap::new();
     for x in &lines { *by.entry(x.kind).or_default() += 1; }
     println!("engagements: {by:?}");
+    // P19 (recette des tutoriels) : les événements de scénario déclenchés, avec leur heure.
+    if std::env::var("STORM_EVENTS").is_ok() {
+        for ev in &e.scenario_events().events {
+            println!("  event {:<28} {}", ev.name, ev.fired.map_or("—".to_string(), |t| format!("T+{:.1} min", t.0 as f64 * TICK_S / 60.0)));
+        }
+    }
     // AI decisions (lot P8): the whole log with STORM_AI_LOG=1, else a count.
     if !e.ai_sides().is_empty() {
         if std::env::var("STORM_AI_LOG").is_ok() {

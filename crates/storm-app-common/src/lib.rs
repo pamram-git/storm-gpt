@@ -20,7 +20,7 @@ pub mod places;
 pub const BASE_OSINT: &[u8] = include_bytes!("../../../data/base/storm-base-osint.bin");
 
 /// Scenarios built into the applications (lot P9.8): id, TOML text. The first is the default.
-pub const BUILTIN: [(&str, &str); 13] = [
+pub const BUILTIN: [(&str, &str); 14] = [
     ("suwalki", include_str!("../../../data/scenarios/suwalki-bataillon.toml")),
     ("ia", include_str!("../../../data/scenarios/ia-kaliningrad.toml")),
     ("raid", include_str!("../../../data/scenarios/raid-baltique.toml")),
@@ -34,6 +34,8 @@ pub const BUILTIN: [(&str, &str); 13] = [
     ("espace-baltique", include_str!("../../../data/scenarios/espace-baltique.toml")),
     ("crise-baltique", include_str!("../../../data/scenarios/crise-baltique.toml")),
     ("raid-sebastopol", include_str!("../../../data/scenarios/raid-sebastopol.toml")),
+    // Lot P19: first tutorial (T01).
+    ("tuto-01-police-du-ciel", include_str!("../../../data/scenarios/tuto-01-police-du-ciel.toml")),
 ];
 
 /// Words of the interface as the calling application gives them: names of the base in the
