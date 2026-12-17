@@ -189,10 +189,8 @@ platform = "dbs:aircraft:eurofighter-typhoon"     # Typhoon de la Luftwaffe, ale
 side = "blue"
 count = 4
 base = "Ämari"
-# Au sol en alerte : un ordre du joueur (Aller à, mission) les fait décoller ; sans ordre, ils
-# attendent (le départ différé au-delà de la fin du scénario ne sert qu'à les garer).
-goto = [59.260, 24.208]
-delay_min = 600
+# Au sol en alerte : ils attendent un ordre du joueur (Aller à, décoller, mission).
+alert = true
 nation = "DE"
 alt_m = 8000
 stores = [{ weapon = "dbs:munition:aim-120c", count = 4 }, { weapon = "dbs:munition:iris-t", count = 2 }]

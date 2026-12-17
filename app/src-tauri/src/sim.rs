@@ -2276,6 +2276,8 @@ pub fn sim_unit(sim: tauri::State<'_, Sim>, id: u32) -> Result<Option<UnitCard>,
             Task::Patrol { route, leg, .. } => t("task.patrol", &[&(route + 1).to_string(), &(leg + 1).to_string()]),
             Task::ReturnToBase => t("task.rtb", &[]),
             Task::Evade { .. } => t("task.evade", &[]),
+            // Lot P19: an aircraft kept on the ground for an order (ground alert, flight deck, parked squadron).
+            Task::Grounded { until } if until == storm_core::engine::decks::AWAITING => t("task.awaiting", &[]),
             Task::Grounded { until } => t("task.grounded", &[&format!("{}", (until.0.saturating_sub(e.tick().0) as f64 * TICK_S / 60.0).ceil())]),
         };
         // Mission of the unit (lot P8.2), when it has one.
@@ -2757,6 +2759,7 @@ pub fn sim_roster(sim: tauri::State<'_, Sim>, ids: Option<Vec<u32>>) -> Result<V
                 Task::Patrol { .. } => "task.patrol_short",
                 Task::ReturnToBase => "task.rtb",
                 Task::Evade { .. } => "task.evade",
+                Task::Grounded { until } if until == storm_core::engine::decks::AWAITING => "task.awaiting_short",
                 Task::Grounded { .. } => "task.grounded_short",
             };
             // Rounds of offensive weapons: launchers with their reserves and stores, and the
@@ -3586,6 +3589,7 @@ pub fn sim_why(sim: tauri::State<'_, Sim>, id: u32) -> Result<Vec<WhyLine>, Stri
                 say("info", if low && electric(e, &u) { "why.rtb_battery" } else if low { "why.rtb_fuel" } else { "why.rtb" }, &[]);
             }
             Task::Evade { .. } => say("warn", "why.evade", &[]),
+            Task::Grounded { until } if until == storm_core::engine::decks::AWAITING => say("info", "why.awaiting", &[]),
             Task::Grounded { until } => say("info", "why.grounded", &[&format!("{:.0}", (until.0.saturating_sub(e.tick().0) as f64 * TICK_S / 60.0).ceil())]),
             _ => {}
         }

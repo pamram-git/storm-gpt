@@ -1412,6 +1412,11 @@ pub struct UnitFileSpec {
     /// of its formation, else the platform's nation most present on its side.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub nation: Option<String>,
+    /// Lot P19 (tutorial T01): an aircraft of a base on ground alert (`alerte` accepted): it waits
+    /// on the ground at its base for an order of the player (Go to, take off, mission), as the
+    /// squadrons parked on a base (lot P16.6); not with `lat`/`lon`, `patrol`, `route` or `goto`.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not", alias = "alerte")]
+    pub alert: bool,
 }
 fn one() -> u32 { 1 }
 
@@ -1694,7 +1699,7 @@ fn load_inner(text: &str, base: &Base, opts: LoadOptions, seed: Option<u64>, giv
                 base: fs.base.clone(), patrol: None, route: None, alt_m: if air { fs.alt_m.or(if parked { None } else { Some(6000.0) }) } else { None },
                 depth_m: None, speed_kt: fs.speed_kt, lat, lon,
                 goto: None, delay_min: 0.0, emcon: fs.emcon.clone(), loadout: None, roe: fs.roe.clone(), stores: None, ship: fs.ship.clone(), stock: Vec::new(), supply: Vec::new(), embarked_in: None, disembark_at: None, airdrop_at: None,
-                heading: Some(fs.heading), nation: vehicle_nation(base, fs, key, &mut warnings) });
+                heading: Some(fs.heading), nation: vehicle_nation(base, fs, key, &mut warnings), alert: false });
         }
         if fs.base.is_some() { hold.extend(first..specs.len()); }
         groups.push((first, specs.len(), fs));
@@ -1870,6 +1875,12 @@ fn load_inner(text: &str, base: &Base, opts: LoadOptions, seed: Option<u64>, giv
             // fuel for the whole delay (P: the MiG-31BM of reseaux-baltique, 1.4 t in 10 min).
             let parked = p.domain == Domain::Air && home.is_some() && (u.patrol.is_some() || u.goto.is_some() || u.route.is_some()) && u.delay_min > 0.0;
             if parked { e.schedule(Tick(0), Command::HoldOnGround { unit: id, until: at }); }
+            else if u.alert {
+                if p.domain != Domain::Air || home.is_none() || u.lat.is_some() || u.patrol.is_some() || u.route.is_some() || u.goto.is_some() {
+                    return Err(format!("unit {}: alert is for an aircraft at its base, with no position, patrol, route or goto", u.name));
+                }
+                e.schedule(Tick(0), Command::HoldOnGround { unit: id, until: storm_core::engine::decks::AWAITING });
+            }
             else if hold.contains(&si) { e.schedule(Tick(0), Command::HoldOnGround { unit: id, until: storm_core::engine::decks::AWAITING }); }
             // Lot 123 ter: an embarked aircraft waits on the deck for its order (its mission is set
             // at once and flown once it is launched); without one, until the player gives one.
@@ -3070,7 +3081,7 @@ delay_min = 20
         assert_eq!(formation_nation(&b, &fs("dbs:formation:2")), None);
         let spec = |nation: Option<String>, count: u32| UnitFileSpec { name: "u".into(), platform: "dbs:aircraft:1".into(), side: "blue".into(), count,
             base: None, patrol: None, route: None, alt_m: None, depth_m: None, speed_kt: None, lat: Some(55.0), lon: Some(18.0), goto: None, delay_min: 0.0,
-            emcon: None, loadout: None, roe: None, stores: None, ship: None, stock: Vec::new(), supply: Vec::new(), embarked_in: None, disembark_at: None, airdrop_at: None, heading: None, nation };
+            emcon: None, loadout: None, roe: None, stores: None, ship: None, stock: Vec::new(), supply: Vec::new(), embarked_in: None, disembark_at: None, airdrop_at: None, heading: None, nation, alert: false };
         // Five German units make DE the side's most present nation.
         let specs = vec![spec(Some("DE".into()), 5), spec(formation_nation(&b, &fs("dbs:formation:1")), 1), spec(formation_nation(&b, &fs("dbs:formation:2")), 1)];
         let w = nation_weights(&b, &specs);
@@ -3086,7 +3097,7 @@ delay_min = 20
         b.platforms[0].nations = vec!["DE".into(), "GB".into()];
         let spec = |side: &str, nation: Option<&str>, count: u32| UnitFileSpec { name: "u".into(), platform: "dbs:aircraft:1".into(), side: side.into(), count,
             base: None, patrol: None, route: None, alt_m: None, depth_m: None, speed_kt: None, lat: Some(55.0), lon: Some(18.0), goto: None, delay_min: 0.0,
-            emcon: None, loadout: None, roe: None, stores: None, ship: None, stock: Vec::new(), supply: Vec::new(), embarked_in: None, disembark_at: None, airdrop_at: None, heading: None, nation: nation.map(String::from) };
+            emcon: None, loadout: None, roe: None, stores: None, ship: None, stock: Vec::new(), supply: Vec::new(), embarked_in: None, disembark_at: None, airdrop_at: None, heading: None, nation: nation.map(String::from), alert: false };
         let specs = vec![spec("blue", Some("GB"), 3), spec("blue", None, 1), spec("red", None, 1)];
         let w = nation_weights(&b, &specs);
         let p = &b.platforms[0];
