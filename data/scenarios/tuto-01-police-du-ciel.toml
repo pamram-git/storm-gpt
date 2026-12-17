@@ -194,7 +194,8 @@ base = "Ämari"
 alert = true
 nation = "DE"
 alt_m = 8000
-stores = [{ weapon = "dbs:munition:aim-120c", count = 4 }, { weapon = "dbs:munition:iris-t", count = 2 }]
+# Registre 46.1 : deux réservoirs largables de 1 000 l, comme en alerte réelle.
+stores = [{ weapon = "dbs:munition:aim-120c", count = 4 }, { weapon = "dbs:munition:iris-t", count = 2 }, { weapon = "dbs:munition:fuel-tank-1000l-eurofighter", count = 2 }]
 
 # Installations de la base d'Ämari : visibles sur la carte et dans l'ordre de bataille.
 [[unit]]
@@ -308,7 +309,7 @@ message = "Un Typhoon a ouvert le feu sur un avion russe en temps de crise : l'A
 fr = '''
 **Situation.** Mars 2027. La mission de police du ciel de l'OTAN dans les pays baltes est assurée depuis Ämari, en Estonie, par quatre Eurofighter Typhoon de la Luftwaffe. Les avions militaires russes qui relient Kaliningrad à Saint-Pétersbourg volent souvent sans plan de vol ni transpondeur, au ras de l'espace aérien estonien.
 
-**Vos moyens.** Quatre Typhoon « Rambo » en alerte au sol à Ämari (AIM-120C et IRIS-T), le radar estonien TRML-4D de Kellavere et un E-3 Sentry en orbite au-dessus de la Lettonie.
+**Vos moyens.** Quatre Typhoon « Rambo » en alerte au sol à Ämari (AIM-120C, IRIS-T et deux réservoirs largables), le radar estonien TRML-4D de Kellavere et un E-3 Sentry en orbite au-dessus de la Lettonie.
 
 **Mission.** Décoller sur alerte, intercepter et identifier tout appareil qui approche de l'espace aérien estonien, le suivre et le raccompagner s'il y entre. Gardez l'E-3 hors de danger.
 
@@ -319,7 +320,7 @@ fr = '''
 en = '''
 **Situation.** March 2027. NATO's Baltic air policing mission is flown from Ämari, Estonia, by four Luftwaffe Eurofighter Typhoons. Russian military aircraft flying between Kaliningrad and Saint Petersburg often fly with no flight plan and no transponder, along the edge of Estonian airspace.
 
-**Your forces.** Four Typhoons “Rambo” on ground alert at Ämari (AIM-120C and IRIS-T), the Estonian TRML-4D radar at Kellavere and an E-3 Sentry orbiting over Latvia.
+**Your forces.** Four Typhoons “Rambo” on ground alert at Ämari (AIM-120C, IRIS-T and two drop tanks), the Estonian TRML-4D radar at Kellavere and an E-3 Sentry orbiting over Latvia.
 
 **Mission.** Scramble on alert, intercept and identify any aircraft approaching Estonian airspace, shadow it and escort it out if it enters. Keep the E-3 out of harm's way.
 

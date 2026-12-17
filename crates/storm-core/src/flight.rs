@@ -222,6 +222,8 @@ impl At<'_> {
         let v = v.max(1.0);
         a * self.rho * sq(v) + b * sq(n) * sq(m / self.m_ref) / (self.rho * sq(v))
     }
+    /// Parasite part of the drag (N) at speed `v` (registry 46.1: the base of the drop tanks' drag).
+    pub fn parasite(&self, v: f64) -> f64 { self.blend(|b| b.a) * self.rho * sq(v.max(1.0)) }
     /// Highest load factor that thrust `t` sustains at speed `v` and mass `m` (≥ 1).
     pub fn sustained_n(&self, v: f64, m: f64, t: f64) -> f64 {
         let (a, b) = (self.blend(|b| b.a), self.blend(|b| b.b));
@@ -305,11 +307,24 @@ pub fn track(gv: (f64, f64)) -> (f64, f64) { (math::wrap_tau(atan2(gv.0, gv.1)),
 
 /// One step of `dt` seconds. A pure function of the previous state.
 pub fn step(m: &AirModel, s: &AirState, c: &AirControl, dt: f64) -> (AirState, StepInfo) {
-    match m.wing { Wing::Fixed => step_fixed(m, s, c, dt), Wing::Rotary => step_rotary(m, s, c, dt) }
+    step_with(m, s, c, Carried::NONE, dt)
 }
 
-fn step_fixed(m: &AirModel, s: &AirState, c: &AirControl, dt: f64) -> (AirState, StepInfo) {
-    let mass = m.mass(s.fuel.max(0.0));
+/// Registry 46.1: what an aircraft carries outside its clean airframe that the tables do not
+/// include: drop tanks (mass empty, kg; extra parasite drag as a fraction of the clean one). Their
+/// fuel is in the aircraft's fuel, burnt first.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct Carried { pub mass: f64, pub drag: f64 }
+
+impl Carried { pub const NONE: Carried = Carried { mass: 0.0, drag: 0.0 }; }
+
+/// One step with external stores (registry 46.1); a helicopter is stepped clean.
+pub fn step_with(m: &AirModel, s: &AirState, c: &AirControl, x: Carried, dt: f64) -> (AirState, StepInfo) {
+    match m.wing { Wing::Fixed => step_fixed(m, s, c, x, dt), Wing::Rotary => step_rotary(m, s, c, dt) }
+}
+
+fn step_fixed(m: &AirModel, s: &AirState, c: &AirControl, x: Carried, dt: f64) -> (AirState, StepInfo) {
+    let mass = m.mass(s.fuel.max(0.0)) + x.mass;
     let w = mass * G;
     let v = s.v.max(1.0);
     let at = m.at(s.h);
@@ -331,7 +346,7 @@ fn step_fixed(m: &AirModel, s: &AirState, c: &AirControl, dt: f64) -> (AirState,
     let speed_c = c.speed.clamp(v_min, vmax);
     let boost = speed_c > at.v_mil() * 1.01;
     let t_max = if s.fuel > 0.0 { at.thrust_max(boost) } else { 0.0 };
-    let d = at.drag(v, n, mass);
+    let d = at.drag(v, n, mass) + x.drag * at.parasite(v);
     let acc_c = ((speed_c - v) / 5.0).clamp(-0.5 * G, 0.5 * G);
     let t = (d + mass * acc_c + w * vs_c / v).clamp(0.0, t_max);
     let excess = (t - d) * v;

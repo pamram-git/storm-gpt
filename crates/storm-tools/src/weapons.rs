@@ -180,6 +180,22 @@ pub fn munition(t: &Table, traced: &dyn Fn(&str) -> Option<Traced<f64>>, tpl: &T
             w.explosive_mass.as_ref().map(|e| format!("{:.0}", e.value)).unwrap_or_else(|| "?".into()));
         return (w, line);
     }
+    // Registry 46.1: a drop tank carries fuel on a pylon and is never fired: its fuel rides in
+    // `range_max` (kg) and its mass full (empty plus fuel) in `mass` (see `WeaponClass::DropTank`).
+    if kind == "drop-tank" {
+        let fuel = traced("fuel_capacity");
+        let empty = traced("mass");
+        let full = match (&fuel, &empty) {
+            (Some(f), Some(m)) => Some(Traced::new(f.value + m.value, storm_data::Source::Reconstructed { class: 'C', origin: "drop-tank-fuel-v1".into() },
+                if matches!(m.confidence, storm_data::Confidence::Estimated) || matches!(f.confidence, storm_data::Confidence::Estimated) { storm_data::Confidence::Estimated } else { m.confidence })),
+            _ => None,
+        };
+        let line = format!("réservoir largable : {} kg de carburant, {} kg à vide",
+            fuel.as_ref().map(|f| format!("{:.0}", f.value)).unwrap_or_else(|| "?".into()), empty.as_ref().map(|m| format!("{:.0}", m.value)).unwrap_or_else(|| "?".into()));
+        let w = WeaponPhysics { warhead_mass: None, explosive_mass: None, class: fuel.as_ref().map(|_| WeaponClass::DropTank), guidance: None, targets: [false; 4],
+            range_max: fuel, range_min: None, speed: None, rate_of_fire: None, kinematics: None, seeker_range: None, cep: None, mass: full, endurance: None, single_shot_pk: None };
+        return (w, line);
+    }
     if kind == "naval-mine" {
         let w = WeaponPhysics { warhead_mass: traced("warhead_mass"), explosive_mass: None, class: None, guidance: None, targets: [false; 4],
             range_max: None, range_min: None, speed: None, rate_of_fire: None, kinematics: None, seeker_range: None, cep: None, mass: traced("mass"), endurance: None, single_shot_pk: None };

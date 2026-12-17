@@ -1275,10 +1275,18 @@ impl Engine {
         if let Some(w) = a.launchers.iter().map(|l| l.weapon).chain(a.stores.iter().map(|s| s.weapon)).find(|w| *w as usize >= n) {
             return Err(format!("unit {}: unknown weapon model {w}", unit.0));
         }
+        // Registry 46.1: an aircraft fitted (at the start of a scenario) with drop tanks has them
+        // full: its fuel is its internal tanks plus theirs.
+        let tanks = weapons::drop_tanks(Some(&a), &self.world.resource::<weapons::WeaponModels>().0).0;
         self.world.resource_mut::<weapons::Arsenals>().0.insert(unit, a);
+        if tanks > 0.0 && let Some(&e) = self.index.get(&unit) && let Some(u) = self.world.get::<Unit>(e).copied() && let Motion::Air(i) = u.motion
+            && let Some(m) = self.world.resource::<AirModels>().0.get(i as usize).filter(|m| m.store_mass != 0.0).cloned()
+            && let Some(mut x) = self.world.get_mut::<Unit>(e) { x.fuel = m.fuel_max + tanks; }
         Ok(())
     }
     pub fn arsenal(&self, unit: UnitId) -> Option<&weapons::Arsenal> { self.world.resource::<weapons::Arsenals>().0.get(&unit) }
+    /// Registry 46.1: fuel (kg) the drop tanks fitted to a unit hold full.
+    pub fn drop_tank_fuel(&self, unit: UnitId) -> f64 { weapons::drop_tanks(self.arsenal(unit), &self.world.resource::<weapons::WeaponModels>().0).0 }
     /// Munitions in flight, in id order.
     pub fn munitions(&self) -> Vec<weapons::Munition> { self.world.resource::<weapons::Munitions>().live.values().copied().collect() }
     /// Hits taken by a unit (lot P5.5).

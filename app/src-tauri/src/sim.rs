@@ -2250,7 +2250,8 @@ pub fn sim_unit(sim: tauri::State<'_, Sim>, id: u32) -> Result<Option<UnitCard>,
     sim.inspect(move |e| {
         let u = e.unit(UnitId(id))?;
         let (kind, fuel_max, battery_max, bingo) = match u.motion {
-            Motion::Air(i) => e.air_model(i).map(|m| ("air", m.fuel_max, 0.0, storm_core::engine::motion::bingo_fuel(m, &u))).unwrap_or(("air", 0.0, 0.0, 0.0)),
+            // Registry 46.1: the gauge counts the drop tanks fitted.
+            Motion::Air(i) => e.air_model(i).map(|m| ("air", m.fuel_max + e.drop_tank_fuel(u.id), 0.0, storm_core::engine::motion::bingo_fuel(m, &u))).unwrap_or(("air", 0.0, 0.0, 0.0)),
             Motion::Sea(i) => e.sea_model(i).map(|m| ("sea", m.fuel_max, m.battery_max, 0.0)).unwrap_or(("sea", 0.0, 0.0, 0.0)),
             Motion::Ground(i) => e.ground_model(i).map(|m| ("ground", m.fuel_max, 0.0, 0.0)).unwrap_or(("ground", 0.0, 0.0, 0.0)),
             Motion::Kinematic => ("kinematic", 0.0, 0.0, 0.0),
@@ -2746,7 +2747,7 @@ pub fn sim_roster(sim: tauri::State<'_, Sim>, ids: Option<Vec<u32>>) -> Result<V
         e.units().iter().filter(|u| u.side == PLAYER_SIDE && wanted.as_ref().is_none_or(|w| w.contains(&u.id.0))).map(|u| {
             let p = base.platforms.get(u.platform as usize);
             let (fuel_max, bingo) = match u.motion {
-                Motion::Air(i) => e.air_model(i).map(|m| (m.fuel_max, storm_core::engine::motion::bingo_fuel(m, u))).unwrap_or((0.0, 0.0)),
+                Motion::Air(i) => e.air_model(i).map(|m| (m.fuel_max + e.drop_tank_fuel(u.id), storm_core::engine::motion::bingo_fuel(m, u))).unwrap_or((0.0, 0.0)),
                 Motion::Sea(i) => e.sea_model(i).map(|m| (m.fuel_max, 0.2 * m.fuel_max)).unwrap_or((0.0, 0.0)),
                 Motion::Ground(i) => e.ground_model(i).map(|m| (m.fuel_max, 0.2 * m.fuel_max)).unwrap_or((0.0, 0.0)),
                 Motion::Kinematic => (0.0, 0.0),

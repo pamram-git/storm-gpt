@@ -1779,7 +1779,9 @@ pub fn compile(root: &Path) -> Result<(Base, String), String> {
             Some(x) => format!("explosif {} kg", (x.value * 10.0).round() / 10.0),
             None => "explosif inconnu : pas de dégâts de souffle".to_string(),
         };
-        weapon_lines.push(format!("- **{}** : {line} ; {fill}.", s(&t, "name")));
+        // Registry 46.1: a drop tank has no charge to report.
+        if w.class == Some(storm_data::WeaponClass::DropTank) { weapon_lines.push(format!("- **{}** : {line}.", s(&t, "name"))); }
+        else { weapon_lines.push(format!("- **{}** : {line} ; {fill}.", s(&t, "name"))); }
         weapon_physics.insert(format!("dbs:munition:{}", s(&t, "key")), w);
     }
     let guns: BTreeMap<String, Table> = read_folder(root, "weapons")?.into_iter().map(|t| (format!("dbs:weapon:{}", s(&t, "key")), t)).collect();

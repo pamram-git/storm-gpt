@@ -85,6 +85,9 @@ const IDLE_TURN: f64 = 0.5;
 pub fn advance_air(u: &Unit, m: &AirModel, env: &Env) -> (Unit, Event) {
     let mut n = *u;
     let mut ev = Event::default();
+    // Registry 46.1: drop tanks fitted (fuel full, mass empty, number); they are carried while the
+    // fuel is above the internal tanks, filled at take-off and burnt first.
+    let tanks = if m.store_mass != 0.0 { super::weapons::drop_tanks(env.arsenals.0.get(&u.id), &env.weapon_models.0) } else { (0.0, 0.0, 0) };
     // On the ground: wait for the end of the turnaround, then take off with full tanks.
     if let Task::Grounded { until } = u.task {
         if env.tick < until { return (n, ev); }
@@ -102,7 +105,7 @@ pub fn advance_air(u: &Unit, m: &AirModel, env: &Env) -> (Unit, Event) {
         if !runway || (!fuel && u.fuel < 0.5 * m.fuel_max) { return (n, ev); }
         // Lot M12: no take-off from a flight deck in too heavy a sea.
         if !env.decks.sea_allows(u, env.air, env.weather, env.tick) { return (n, ev); }
-        if fuel { n.fuel = m.fuel_max; }
+        if fuel { n.fuel = m.fuel_max + tanks.0; }
         // Registry 27.6: from a deck without catapult, a limited take-off mass (on the fuel).
         if env.decks.ski_jump(u, env.air) { n.fuel = n.fuel.min(super::decks::ski_jump_fuel(m)); }
         n.alt = u.alt + 300.0;
@@ -222,7 +225,12 @@ pub fn advance_air(u: &Unit, m: &AirModel, env: &Env) -> (Unit, Event) {
     // Registry 27.6: outside a low-level profile, never ordered below the minimum safe height
     // over the ground (an aircraft at a constant altitude crossed the relief).
     if !low_level && let Some(floor) = super::airtactics::safety_floor(env.land, u) { alt_c = alt_c.max(floor); }
-    let (ns, _) = flight::step(m, &s, &AirControl { speed: speed.min(u.max_speed.max(at.v_max())), alt: alt_c, hdg: hdg_c, n: load }, DT);
+    // Registry 46.1: tanks carried while the fuel is above the internal tanks; an evading aircraft
+    // drops them, full or not (their fuel goes with them).
+    let mut s = s;
+    if tanks.2 > 0 && matches!(n.task, Task::Evade { .. }) && s.fuel > m.fuel_max { s.fuel = m.fuel_max; }
+    let carried = if tanks.2 > 0 && s.fuel > m.fuel_max { flight::Carried { mass: tanks.1, drag: super::weapons::DROP_TANK_DRAG * f64::from(tanks.2) } } else { flight::Carried::NONE };
+    let (ns, _) = flight::step_with(m, &s, &AirControl { speed: speed.min(u.max_speed.max(at.v_max())), alt: alt_c, hdg: hdg_c, n: load }, carried, DT);
     let (course, gs) = flight::track(flight::ground_velocity(ns.v, ns.hdg, ns.vs, w));
     let step = gs * DT;
     match (n.task, target) {
@@ -474,6 +482,9 @@ pub struct Env<'a> {
     pub airlog: &'a super::airlog::AirLogistics,
     /// Units of the missions (registry 27.3: an aircraft of a mission takes off after its turnaround).
     pub assigned: &'a std::collections::BTreeMap<super::UnitId, u32>,
+    /// Registry 46.1: arsenals and weapon models (drop tanks).
+    pub arsenals: &'a super::weapons::Arsenals,
+    pub weapon_models: &'a super::weapons::WeaponModels,
 }
 
 /// Clearance a submarine keeps above the sea floor (m, hypothesis H): 15 % of its length, about
@@ -566,6 +577,8 @@ pub struct EnvRes<'w> {
     tactics: Res<'w, super::airtactics::AirTactics>,
     airlog: Res<'w, super::airlog::AirLogistics>,
     plans: Res<'w, super::missions::Plans>,
+    arsenals: Res<'w, super::weapons::Arsenals>,
+    weapon_models: Res<'w, super::weapons::WeaponModels>,
 }
 
 pub fn move_fast(q: Query<(Entity, &mut Unit), Without<super::transport::Aboard>>, stats: ResMut<Stats>, env: EnvRes) { move_units(false, q, stats, env); }
@@ -575,7 +588,7 @@ fn move_units(slow_rate: bool, mut q: Query<(Entity, &mut Unit), Without<super::
     // References, not copies (lot P10.78): the units are read in place, then written back.
     let mut before: Vec<(Entity, &Unit)> = q.iter().filter(|(_, u)| slow(u) == slow_rate).collect();
     before.sort_unstable_by_key(|(_, u)| u.id);
-    let env = Env { tick: r.clock.tick, routes: &r.routes, air: &r.air, sea_models: &r.sea_models, ground: &r.ground, land: &*r.land.0, weather: &r.weather.0, drives: &r.drives, halts: &r.bf.halts, closures: &r.closures, decks: &r.decks, acoustics: &r.acoustics, epoch: &r.epoch, tactics: &r.tactics, airlog: &r.airlog, assigned: &r.plans.assigned };
+    let env = Env { tick: r.clock.tick, routes: &r.routes, air: &r.air, sea_models: &r.sea_models, ground: &r.ground, land: &*r.land.0, weather: &r.weather.0, drives: &r.drives, halts: &r.bf.halts, closures: &r.closures, decks: &r.decks, acoustics: &r.acoustics, epoch: &r.epoch, tactics: &r.tactics, airlog: &r.airlog, assigned: &r.plans.assigned, arsenals: &r.arsenals, weapon_models: &r.weapon_models };
     let after: Vec<(Unit, Event)> = before.par_iter().map(|(_, u)| advance(u, &env)).collect();
     let ents: Vec<Entity> = before.into_iter().map(|(e, _)| e).collect();
     // Each write targets its own entity: the order of the writes cannot change the result.

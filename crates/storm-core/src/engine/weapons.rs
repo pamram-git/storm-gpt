@@ -45,7 +45,11 @@ pub enum WeaponKind { Missile, Gun, Rocket, Bomb, Torpedo, Decoy, Other,
     /// Naval mine (lot M11), laid on the sea floor and fired by a ship's signature (`navalops`).
     /// It engages nothing by fire: `range_max` is nil; `range_min` holds the laying depths
     /// (min, max, m), `speed` the top laying speed of a surface ship, `cep[0]` that of a submarine.
-    Mine }
+    Mine,
+    /// Drop tank (registry 46.1, appended last): fuel carried on a pylon, never fired. `cep` holds
+    /// [fuel (kg), mass empty (kg)]; `range_max` is nil. The aircraft burns it first and drops the
+    /// tank once empty, or full when it evades (`motion::advance_air`).
+    DropTank }
 
 /// Distance between a contact-charge unit and its target at which it touches the hull and blows
 /// up (m, lot P10.103 ter). Game hypothesis: positions are hull centres, and a boat steered on a
@@ -839,6 +843,25 @@ pub struct Arsenal {
     pub stores: Vec<Store>,
     /// Fire-control channels for weapons that need one (illumination, command guidance).
     pub channels: u32,
+}
+
+/// Registry 46.1 (drop-tank-drag-v1, hypothesis H): extra parasite drag of one drop tank, as a
+/// fraction of the clean aircraft's (a pair of 1 400 l tanks adds about a fifth to a fighter's
+/// zero-lift drag).
+pub const DROP_TANK_DRAG: f64 = 0.10;
+
+/// Registry 46.1: the drop tanks fitted to an aircraft: fuel they hold full (kg), mass empty (kg)
+/// and their number. A tank stays fitted in the arsenal; it is carried while the aircraft's fuel
+/// is above its internal tanks (`motion::advance_air`).
+pub fn drop_tanks(a: Option<&Arsenal>, models: &[WeaponModel]) -> (f64, f64, u32) {
+    let Some(a) = a else { return (0.0, 0.0, 0) };
+    let mut out = (0.0, 0.0, 0u32);
+    let mut add = |w: u32, n: u32| if n > 0 && let Some(m) = models.get(w as usize).filter(|m| m.kind == WeaponKind::DropTank) {
+        out.0 += m.cep[0] * f64::from(n); out.1 += m.cep[1] * f64::from(n); out.2 += n;
+    };
+    for l in &a.launchers { add(l.weapon, l.ready + l.reserve); }
+    for s in &a.stores { add(s.weapon, s.count); }
+    out
 }
 
 impl Arsenal {

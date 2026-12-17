@@ -644,7 +644,7 @@ pub(crate) fn repairs(mut q: Query<&mut Unit>, clock: Res<Clock>, mut st: ResMut
         let mut units: Vec<Mut<Unit>> = q.iter_mut().collect();
         units.sort_by_key(|u| u.id);
         airbases(&mut units, clock.tick, clock.seed, &st, &mut ab, &mut arsenals, &mut harms, &mut log, &models, &decks);
-        refuel(&mut units, &st, &mut ab, &air);
+        refuel(&mut units, &st, &mut ab, &air, &arsenals, &models);
     }
     let t = clock.tick;
     let due: Vec<UnitId> = st.out.iter().filter(|(_, o)| t >= o.until).map(|(id, _)| *id).collect();
@@ -747,9 +747,11 @@ fn near(a: (f64, f64), b: (f64, f64)) -> bool { super::motion::distance(a.0, a.1
 /// its stock); a stock without fuel gets `DEFAULT_FUEL_LOADS` loads of the aircraft based there
 /// when the first is refuelled. Electric aircraft (a battery) are left out. Bases without a stock
 /// refuel freely at take-off, as before.
-fn refuel(units: &mut [Mut<Unit>], st: &Structures, ab: &mut Airbases, air: &super::AirModels) {
+fn refuel(units: &mut [Mut<Unit>], st: &Structures, ab: &mut Airbases, air: &super::AirModels, arsenals: &Arsenals, models: &super::weapons::WeaponModels) {
     if ab.stocks.is_empty() { return; }
-    let tank = |u: &Unit| match u.motion { super::Motion::Air(i) => air.0.get(i as usize).filter(|m| m.store_mass != 0.0).map(|m| m.fuel_max), _ => None };
+    // Registry 46.1: the drop tanks fitted are filled too.
+    let tank = |u: &Unit| match u.motion { super::Motion::Air(i) => air.0.get(i as usize).filter(|m| m.store_mass != 0.0)
+        .map(|m| m.fuel_max + super::weapons::drop_tanks(arsenals.0.get(&u.id), &models.0).0), _ => None };
     for i in 0..units.len() {
         let u = &units[i];
         if !(u.alive && matches!(u.task, super::Task::Grounded { .. })) { continue; }

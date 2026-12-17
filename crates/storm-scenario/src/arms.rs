@@ -26,11 +26,12 @@ pub fn weapon_model_phys(name: &str, w: &storm_data::WeaponPhysics) -> Option<We
         WeaponClass::Indirect => WeaponKind::Indirect,
         WeaponClass::Contact => WeaponKind::Contact,
         WeaponClass::Mine => WeaponKind::Mine,
+        WeaponClass::DropTank => WeaponKind::DropTank,
     };
     let is_decoy = matches!(w.class?, WeaponClass::Chaff | WeaponClass::Flare | WeaponClass::AcousticDecoy);
     // A decoy is released at the dispensing unit: no envelope.
     // A contact charge reaches what its carrier touches (lot P10.103 ter).
-    let range = if is_decoy { 1.0 } else if kind == WeaponKind::Contact { storm_core::engine::weapons::RAM_RADIUS }
+    let range = if is_decoy || kind == WeaponKind::DropTank { 1.0 } else if kind == WeaponKind::Contact { storm_core::engine::weapons::RAM_RADIUS }
         else { w.range_max.as_ref().map(|r| r.value).filter(|r| *r > 0.0)? };
     let rmin = w.range_min.as_ref().map(|r| r.value).unwrap_or(0.0);
     let pick = |on: bool, v: f64| if on { v } else { 0.0 };
@@ -38,6 +39,12 @@ pub fn weapon_model_phys(name: &str, w: &storm_data::WeaponPhysics) -> Option<We
     let mut range_min = [pick(w.targets[0], rmin), pick(w.targets[1], rmin), pick(w.targets[2], rmin), pick(w.targets[3], rmin)];
     // Lot M11: a mine engages nothing by fire; its laying depths ride in `range_min` (see WeaponKind::Mine).
     if kind == WeaponKind::Mine { range_max = [0.0; 4]; range_min = [rmin, range, 0.0, 0.0]; }
+    // Registry 46.1: a drop tank engages nothing; its fuel and empty mass ride in `cep`.
+    let tank = (kind == WeaponKind::DropTank).then(|| {
+        let fuel = w.range_max.as_ref().map(|r| r.value).unwrap_or(0.0).max(0.0);
+        [fuel, (w.mass.as_ref().map(|m| m.value).unwrap_or(fuel) - fuel).max(0.0)]
+    });
+    if tank.is_some() { range_max = [0.0; 4]; range_min = [0.0; 4]; }
     let speed = w.speed.as_ref().map(|v| v.value).unwrap_or(300.0);
     let explosive = w.explosive_mass.as_ref().map(|x| x.value).unwrap_or(0.0);
     let seeker = w.seeker_range.as_ref().and_then(|r| {
@@ -70,6 +77,7 @@ pub fn weapon_model_phys(name: &str, w: &storm_data::WeaponPhysics) -> Option<We
         } else if kind == WeaponKind::Missile {
             // A guided munition's published CEP on a land target (lot P10.90).
             [w.cep.as_ref().map(|c| c.value).filter(|c| *c > 0.0).unwrap_or(0.0), 0.0]
+        } else if let Some(t) = tank { t
         } else if kind == WeaponKind::Mine {
             // Lot M11: top laying speed of a submarine (m/s).
             [w.cep.as_ref().map(|c| c.value).filter(|c| *c > 0.0).unwrap_or(speed), 0.0]

@@ -937,7 +937,11 @@ pub enum WeaponClass { Missile, Gun, Rocket, Bomb, Torpedo, Chaff, Flare, Acoust
     /// Naval mine laid on the sea floor (lot M11): appended so that bases of format 19 still read.
     /// For a mine, `range_min` / `range_max` hold the published laying depths (m), `speed` the top
     /// laying speed of a surface ship and `cep` that of a submarine (m/s).
-    Mine }
+    Mine,
+    /// Drop tank (registry 46.1): carried on a pylon, never fired; appended so that bases of
+    /// format 28 still read. For a tank, `range_max` holds the fuel it carries (kg) and `mass` its
+    /// mass full (kg: empty plus fuel), as weighed against the aircraft payload.
+    DropTank }
 
 /// Terminal guidance of a weapon of the reconstructed base.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]

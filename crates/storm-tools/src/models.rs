@@ -15,7 +15,7 @@ pub struct Model {
     pub doc: &'static str,
 }
 
-pub const MODELS: [Model; 68] = [
+pub const MODELS: [Model; 70] = [
     Model {
         id: "radar-range-norm-v1",
         doc: "Detection range of a radar against a 1 m2 target, from a published range against a reference \
@@ -561,6 +561,17 @@ pub const MODELS: [Model; 68] = [
               the report does not name it). Gives Gotland about 16 m2, Astute about 115 m2, an SSBN about \
               1 000 m2 at broadside.",
     },
+    Model {
+        id: "drop-tank-fuel-v1",
+        doc: "Fuel mass a drop tank holds (registry 46.1): published volume x 0.80 kg/l, the usual density \
+              of jet fuel (JP-8, F-34, Jet A-1, 0.775 to 0.840 kg/l at 15 °C). Version 1: no temperature.",
+    },
+    Model {
+        id: "drop-tank-mass-v1",
+        doc: "Mass empty of a drop tank whose mass is not published (registry 46.1, hypothesis H): 12 % of \
+              the fuel it holds, the ratio of the published 370 US gal tank of the F-16 (about 136 kg empty \
+              for 1 140 kg of fuel). Version 1: one ratio for every tank.",
+    },
 ];
 
 /// Drone categories of endurance-range-v1 (lot P10.88).
@@ -1095,6 +1106,22 @@ pub fn tnt_factor(t: &Table, gun: bool) -> Option<Computed> {
         }
     };
     Some(Computed { text: None, field: "tnt_factor", value: f, unit: "1", model: MODELS[22].id, inputs: vec!["kind"], note: why.into() })
+}
+
+/// Registry 46.1, drop-tank-fuel-v1: fuel of a drop tank from its published volume (m3).
+pub fn drop_tank_fuel(t: &Table) -> Option<Computed> {
+    if t.get("kind").and_then(Value::as_str) != Some("drop-tank") || !open_field(t, "fuel_capacity") { return None; }
+    let v = num(t, "fuel_volume")?;
+    Some(Computed { text: None, field: "fuel_capacity", value: round_sig(v * 800.0), unit: "kg", model: "drop-tank-fuel-v1", inputs: vec!["fuel_volume"],
+        note: format!("{} l × 0,80 kg/l (carburéacteur)", format!("{:.0}", v * 1000.0)) })
+}
+
+/// Registry 46.1, drop-tank-mass-v1: mass empty of a drop tank from the fuel it holds.
+pub fn drop_tank_mass(t: &Table) -> Option<Computed> {
+    if t.get("kind").and_then(Value::as_str) != Some("drop-tank") || !open_field(t, "mass") { return None; }
+    let f = num(t, "fuel_capacity")?;
+    Some(Computed { text: None, field: "mass", value: round_sig(f * 0.12), unit: "kg", model: "drop-tank-mass-v1", inputs: vec!["fuel_capacity"],
+        note: "12 % du carburant contenu (rapport du réservoir de 370 gallons du F-16)".into() })
 }
 
 /// sonar-ts-v1: target strength of a submarine.
@@ -2152,8 +2179,9 @@ pub fn apply(root: &Path) -> Result<(usize, usize), String> {
             computed.extend(rocket_dispersion(&t));
             computed.extend(seeker_aperture(&t, &ctx));
             computed.extend(asm_min_range(&t, &ctx));
-            for step in [0, 1, 2] {
-                let c = match step { 0 => torpedo_mass(&t, &rho), 1 => warhead_fill(&t, &wf), _ => explosive_fill(&t, &fr) };
+            for step in [0, 1, 2, 3, 4] {
+                // Registry 46.1: a drop tank's fuel from its volume, then its mass empty from its fuel.
+                let c = match step { 0 => torpedo_mass(&t, &rho), 1 => warhead_fill(&t, &wf), 2 => explosive_fill(&t, &fr), 3 => drop_tank_fuel(&t), _ => drop_tank_mass(&t) };
                 if let Some(c) = c {
                     let mut q = Table::new();
                     q.insert("value".into(), Value::Float(c.value));
