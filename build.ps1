@@ -242,30 +242,34 @@ $DemoHash = '86c5dd619e0fbc66'
 # the new ones read there. Unchanged: frappe-antinavire, frappe-mixte, groupe-aeronaval, raid-baltique and
 # the bench. The demo fingerprint is left as it was (2,000-unit demo not run in the container): to be read by
 # the -Check of P.
+# Registry 42.3 and 42.5 (17/12/2026): Zircon at 740 km and Mach 5.5 (no fingerprint changes alone), then
+# 19 Russian platforms (Kirov, Borei, Delta IV, MiG-31K, Krasukha-4, Murmansk-BN, Borisoglebsk-2, Iskander-K,
+# S-350, S-300V4, S-500) and 10 munitions added (platform numbering shifts): every scenario and demo changes,
+# read in the container after reproducing the previous values. Bench unchanged. Demo to be read by the -Check of P.
 $ScenarioHashes = [ordered]@{
-  'crepuscule-baltique' = '7ce8f5fbe55b5bc4'; 'espace-baltique' = '1576ee1b7d9399c1'; 'frappe-antinavire' = '6a33437af247783a'; 'frappe-mixte' = 'a15ba8f50a8ed2b2'
-  'groupe-aeronaval' = '9e3228da0f6164ef'; 'ia-kaliningrad' = '39113525e81f521d'; 'raid-baltique' = '2294db6f478870fc'
-  'raid-sebastopol' = '28063472a7716353'; 'reseaux-baltique' = 'c5c7783e8ac8e87e'; 'suwalki-bataillon' = 'b84236b7bf2acbf9'
-  'test-ia-contre-ia' = 'bdb8feb061397ac5'; 'tempete-baltique' = '4bc9415721033d52'; 'crise-baltique' = '95d05b96bee225d4'
+  'crepuscule-baltique' = '79b6792e0015c5ae'; 'espace-baltique' = 'd9486011e9246902'; 'frappe-antinavire' = '5b8824a1d855cd2c'; 'frappe-mixte' = '36c3ea07c364a155'
+  'groupe-aeronaval' = 'de6de83b0920a422'; 'ia-kaliningrad' = '31c6dc5b8c6912ed'; 'raid-baltique' = 'ba0798624050f06e'
+  'raid-sebastopol' = '11ade6cea618f7f5'; 'reseaux-baltique' = 'dd5934bfdb62ffc8'; 'suwalki-bataillon' = '2751dce6e3a9bdcb'
+  'test-ia-contre-ia' = '7e9bda4eb9825cc8'; 'tempete-baltique' = '57aec199e1e0eec2'; 'crise-baltique' = '7ec4a447fc6824d5'
 }
 # Same check with space switched on (lot P11.2, STORM_SPACE=1).
-$SpaceHashes = [ordered]@{ 'crepuscule-baltique' = '9c1f25d9118eb470'; 'espace-baltique' = 'f81a766cec22f209'; 'tempete-baltique' = 'c93af1a707f12eac'; 'raid-sebastopol' = '1bb54434dd866dbc' }
+$SpaceHashes = [ordered]@{ 'crepuscule-baltique' = '67d188ed8946a3a8'; 'espace-baltique' = 'd1f2efaf1a6a91b9'; 'tempete-baltique' = '5b20882f315522f8'; 'raid-sebastopol' = 'fa6dbc07afc83e78' }
 # Space intelligence (lot P11.4): a request of each side, 12 h of Suwałki (storm intel).
-$IntelHash = 'e6bb35dd9adb5dfd'
+$IntelHash = '51985409fc2751da'
 # GNSS jamming (lot P11.5.j): GBU-31 and GMLRS in and out of the Kaliningrad jamming, 8 seeds (storm gnss-demo).
-$GnssHash = '393af340d9d7d72e'
+$GnssHash = '0f58eb7a307f68ff'
 # Satellite communications jamming (lot P11.6.i): MQ-9A and three Magura against a Tirada-2 (storm satcom-demo).
-$SatcomHash = 'b46883f50d5ce19f'
+$SatcomHash = '59a501d7fba3be88'
 # Early warning of ballistic launches (lot P11.7): Iskander against a Patriot battery, 4 seeds (storm warning-demo).
-$WarningHash = 'f0b695f8660851cc'
+$WarningHash = '970399e9e059fc0c'
 # Counter-space (lot P11.8): Nudol, Peresvet and Tirada-2S against blue imaging requests, three rules (storm counterspace-demo).
-$CounterHash = '57c009a5531a93f4'
+$CounterHash = 'f611abffd7197296'
 # End-of-lot demonstration of P11 (lot P11.10): scenario espace-baltique, space on and off (storm space-demo).
-$SpaceDemoHash = '57fc426d58f8309b'
+$SpaceDemoHash = '4c8524053e2e4149'
 # End-of-lot demonstration of P12 (lot P12.8): scenario crise-baltique, 8 h, scripted blue against the AI (storm geo-demo).
 # 07/12/2026 (lot V0a, merge of v0a-tests and v0a-behaviour): escalation judged on the aimed unit
 # (Event::Aimed) together with the aircraft that stay on the ground and the other behaviour fixes.
-$GeoDemoHash = '55587eec94a9b0aa'
+$GeoDemoHash = 'f7b325e5f39440fd'
 
 function Step($text) { Write-Host ''; Write-Host "=== $text" -ForegroundColor Cyan }
 # Lot D2: adds to %USERPROFILE%\.storm\paths.toml each developer's folder that exists and is not there yet
