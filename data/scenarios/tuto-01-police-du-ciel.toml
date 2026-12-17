@@ -32,6 +32,7 @@ name = "Ämari"
 lat = 59.260
 lon = 24.208
 elevation_m = 20
+stock = [{ weapon = "dbs:munition:aim-120c", count = 24 }, { weapon = "dbs:munition:iris-t", count = 12 }]
 [[base]]
 name = "Šiauliai"
 lat = 55.894
@@ -194,6 +195,34 @@ alert = true
 nation = "DE"
 alt_m = 8000
 stores = [{ weapon = "dbs:munition:aim-120c", count = 4 }, { weapon = "dbs:munition:iris-t", count = 2 }]
+
+# Installations de la base d'Ämari : visibles sur la carte et dans l'ordre de bataille.
+[[unit]]
+name = "Piste Ämari"
+platform = "dbs:facility:runway"
+side = "blue"
+lat = 59.260
+lon = 24.208
+[[unit]]
+name = "Abris Ämari"
+platform = "dbs:facility:aircraft-shelter"
+side = "blue"
+count = 4
+lat = 59.265
+lon = 24.196
+[[unit]]
+name = "Cuve Ämari"
+platform = "dbs:facility:fuel-tank"
+side = "blue"
+count = 2
+lat = 59.256
+lon = 24.190
+[[unit]]
+name = "Dépôt Ämari"
+platform = "dbs:facility:warehouse"
+side = "blue"
+lat = 59.263
+lon = 24.226
 
 # --- Consignes pas à pas ---------------------------------------------------------------------------
 [[event]]

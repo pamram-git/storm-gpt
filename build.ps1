@@ -248,13 +248,13 @@ $DemoHash = 'd704222ab3e00516'
 # 19 Russian platforms (Kirov, Borei, Delta IV, MiG-31K, Krasukha-4, Murmansk-BN, Borisoglebsk-2, Iskander-K,
 # S-350, S-300V4, S-500) and 10 munitions added (platform numbering shifts): every scenario and demo changes,
 # read in the container after reproducing the previous values. Bench unchanged. Demo to be read by the -Check of P.
-# Lot P19 (17/12/2026): first tutorial tuto-01-police-du-ciel added, Typhoons on ground alert (read in the container); the others unchanged.
+# Lot P19 (17/12/2026): first tutorial tuto-01-police-du-ciel added, Typhoons on ground alert, Ämari facilities (read in the container); the others unchanged.
 $ScenarioHashes = [ordered]@{
   'crepuscule-baltique' = '79b6792e0015c5ae'; 'espace-baltique' = 'd9486011e9246902'; 'frappe-antinavire' = '5b8824a1d855cd2c'; 'frappe-mixte' = '36c3ea07c364a155'
   'groupe-aeronaval' = 'de6de83b0920a422'; 'ia-kaliningrad' = '31c6dc5b8c6912ed'; 'raid-baltique' = 'ba0798624050f06e'
   'raid-sebastopol' = '11ade6cea618f7f5'; 'reseaux-baltique' = 'dd5934bfdb62ffc8'; 'suwalki-bataillon' = '2751dce6e3a9bdcb'
   'test-ia-contre-ia' = '7e9bda4eb9825cc8'; 'tempete-baltique' = '57aec199e1e0eec2'; 'crise-baltique' = '7ec4a447fc6824d5'
-  'tuto-01-police-du-ciel' = '54533dc3849467b2'
+  'tuto-01-police-du-ciel' = '73b48399bd71236c'
 }
 # Same check with space switched on (lot P11.2, STORM_SPACE=1).
 $SpaceHashes = [ordered]@{ 'crepuscule-baltique' = '67d188ed8946a3a8'; 'espace-baltique' = 'd1f2efaf1a6a91b9'; 'tempete-baltique' = '5b20882f315522f8'; 'raid-sebastopol' = 'fa6dbc07afc83e78' }
