@@ -243,8 +243,8 @@ en = "The Sentry reports unknown air contacts heading north west of Saaremaa, wi
 name = "Interception"
 trigger = { type = "zone", side = "blue", domains = ["air"], zone = { lat = 59.00, lon = 22.00, radius_km = 60 } }
 [event.message]
-fr = "Vos Typhoon approchent. Pour identifier un contact, il faut le voir : approchez-vous à quelques kilomètres (radar de bord dans l'axe, puis contact visuel). Un contact identifié change de symbole et son nom s'affiche ; cliquez dessus pour ouvrir sa fiche. Suivez-le ensuite avec Aller à, sans le dépasser. Ne tirez pas : l'Estonie est en crise, pas en guerre."
-en = "Your Typhoons are closing in. To identify a contact you must see it: close to a few kilometres (on-board radar on the nose, then visual contact). An identified contact changes symbol and shows its name; click it to open its card. Then shadow it with Go to, without overtaking it. Do not fire: Estonia is in a crisis, not at war."
+fr = "Vos Typhoon approchent. Pour identifier un contact, il faut le voir : approchez-vous à quelques kilomètres (radar de bord dans l'axe, puis contact visuel). Un contact identifié change de symbole et son nom s'affiche ; cliquez dessus pour ouvrir sa fiche. Suivez-le ensuite avec Aller à, sans le dépasser. Ne tirez pas : l'Estonie est en crise, pas en guerre. Gardez une vitesse de croisière : la postcombustion vide les réservoirs d'un Typhoon en un quart d'heure."
+en = "Your Typhoons are closing in. To identify a contact you must see it: close to a few kilometres (on-board radar on the nose, then visual contact). An identified contact changes symbol and shows its name; click it to open its card. Then shadow it with Go to, without overtaking it. Do not fire: Estonia is in a crisis, not at war. Keep to cruise speed: afterburner empties a Typhoon's tanks in a quarter of an hour."
 
 [[event]]
 name = "Règles d'engagement"
