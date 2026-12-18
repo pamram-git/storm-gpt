@@ -2917,12 +2917,14 @@ pub fn sim_contacts(sim: tauri::State<'_, Sim>) -> Result<Vec<ContactRow>, Strin
     })
 }
 
-/// What the player knows of an identified contact (request of P, 02/12/2026): the unit behind it
-/// (its platform, fit and state are shown by the card), and the track's estimated position,
-/// speed, heading, age and error. `None` when the contact is gone or not identified.
+/// What the player knows of a contact (request of P, 02/12/2026): for an identified one, the unit
+/// behind it (its platform, fit and state are shown by the card); for any confirmed one (request of
+/// P, 18/12/2026: a click on a contact not yet identified showed nothing), its state (`cls`: 0
+/// detected, 1 classified, 2 identified), its domain once classified, and the track's estimated
+/// position, speed, heading, age and error. `None` when the contact is gone.
 #[derive(serde::Serialize)]
 pub struct ContactCard {
-    contact: u32, unit: u32, lat: f64, lon: f64, alt: f64, spd: f64, hdg: f64, age: f64, error: f64, by: u8, passive: bool,
+    contact: u32, unit: Option<u32>, cls: u8, domain: Option<&'static str>, lat: f64, lon: f64, alt: f64, spd: f64, hdg: f64, age: f64, error: f64, by: u8, passive: bool,
     /// Damage seen by the player's side (request of P, 02/12/2026): "none", "hit", "damaged",
     /// "destroyed", and the systems its fire was seen to hit (name, group, destroyed).
     seen: &'static str,
@@ -2945,7 +2947,17 @@ pub fn sim_contact_card(sim: tauri::State<'_, Sim>, contact: u32) -> Result<Opti
         let now = e.tick().0;
         use storm_core::engine::damage::SysKind;
         let pic = e.picture(PLAYER_SIDE);
-        let t = pic.confirmed().find(|t| t.contact == contact && t.class == Class::Identified)?;
+        let t = pic.confirmed().find(|t| t.contact == contact)?;
+        let identified = t.class == Class::Identified;
+        let cls = match t.class { Class::Detected => 0, Class::Classified => 1, Class::Identified => 2 };
+        use storm_core::engine::sense::{AIR, SURFACE, SUBSURFACE, LAND};
+        let domain = (t.class != Class::Detected).then(|| match t.domain { AIR => "dom.air", SURFACE => "dom.surface", SUBSURFACE => "dom.subsurface", LAND => "dom.ground", _ => "dom.facility" });
+        // Nothing of the unit behind a contact not identified (its type is not known).
+        if !identified {
+            return Some(ContactCard { contact, unit: None, cls, domain, lat: t.lat / DEG, lon: t.lon / DEG, alt: t.alt, spd: t.spd, hdg: (t.hdg / DEG).rem_euclid(360.0),
+                age: now.saturating_sub(t.last.0) as f64 * TICK_S, error: t.error, by: t.by, passive: !t.solved, seen: "none", seen_systems: Vec::new(), veh: None,
+                posture: e.posture(PLAYER_SIDE, contact).map(|p| p.key()) });
+        }
         let (seen, seen_systems) = match BDA_CACHE.lock() {
             Ok(mut c) => {
                 bda_read(e, &mut c);
@@ -2960,7 +2972,7 @@ pub fn sim_contact_card(sim: tauri::State<'_, Sim>, contact: u32) -> Result<Opti
             Err(_) => ("none", Vec::new()),
         };
         Some(ContactCard {
-            contact, unit: t.src.0, lat: t.lat / DEG, lon: t.lon / DEG, alt: t.alt, spd: t.spd, hdg: (t.hdg / DEG).rem_euclid(360.0),
+            contact, unit: Some(t.src.0), cls, domain, lat: t.lat / DEG, lon: t.lon / DEG, alt: t.alt, spd: t.spd, hdg: (t.hdg / DEG).rem_euclid(360.0),
             age: now.saturating_sub(t.last.0) as f64 * TICK_S, error: t.error, by: t.by, passive: !t.solved, seen, seen_systems,
             veh: base.as_deref().and_then(|_| veh_shape(e, t.src)),
             posture: e.posture(PLAYER_SIDE, contact).map(|p| p.key()),

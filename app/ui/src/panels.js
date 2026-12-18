@@ -28,7 +28,7 @@ const CLASS_KEYS = ['cls.detected', 'cls.classified', 'cls.identified'];
 const SENSOR_KEYS = ['sensor.radar', 'sensor.esm', 'sensor.visual', 'sensor.ir', 'sensor.sonar_passive', 'sensor.sonar_active'];
 const DOMAIN_KEYS = { 1: 'dom.air', 2: 'dom.surface', 4: 'dom.subsurface', 8: 'dom.ground' };
 const cls = (c) => (CLASS_KEYS[c] ? t(CLASS_KEYS[c]) : '');
-const side = (n) => t(n === 1 ? 'side.red' : n >= 2 ? 'side.neutral' : 'side.blue');
+const side = (n) => t(n === 1 ? 'side.red' : n === 3 ? 'lg.unknown' : n >= 2 ? 'side.neutral' : 'side.blue');
 const n0 = (x) => fmtNum(x, 0);
 
 function report(what, e) { console.error(what, e); diagLog('error', `${what}: ${(e && (e.stack || e.message)) || e}`); document.title = `STORM · ${t('ui.error')} ${what}`; }
@@ -3860,6 +3860,24 @@ async function contactCard(el, cid) {
   const c = await invoke('sim_contact_card', { contact: cid });
   CARD.last = null;
   if (!c) { el.innerHTML = `<div class="empty">${t('card.contact_lost')}</div>`; return; }
+  // Request of P (18/12/2026): a contact not yet identified gets a short card (its state, what the
+  // track says of it, how to identify it) instead of nothing.
+  if (c.unit == null) {
+    const rows = [];
+    const row = (k, v) => rows.push(`<tr><th>${k}</th><td>${v}</td></tr>`);
+    row(t('card.contact'), `C${c.contact} · ${esc(t(c.cls === 1 ? 'cls.classified' : 'cls.detected'))}${c.domain ? ' · ' + esc(t(c.domain)) : ''}`);
+    row(t('card.contact_seen'), `${t('card.contact_age', Math.round(c.age))}${c.error > 0 ? ` · ± ${fmtDist(c.error)}` : ''}`);
+    row(t('col.posture'), `<select class="posture" data-posture="${c.contact}"><option value="none"${c.posture ? '' : ' selected'}>${esc(t('posture.none'))}</option>${POSTURE_KEYS.map((k) => `<option value="${k}"${c.posture === k ? ' selected' : ''}>${esc(t(`posture.${k}`))}</option>`).join('')}</select>`);
+    row(t('card.position'), `${fmtNum(c.lat, 3)}° N ${fmtNum(c.lon, 3)}° E`);
+    if (c.domain === 'dom.air') row(t('card.altitude'), `${fmtAlt(c.alt)} · FL${String(Math.max(0, Math.round(c.alt / 30.48))).padStart(3, '0')}`);
+    if (!c.passive) {
+      row(t('card.speed'), OPTS.units === 'mixed' ? `${Math.round(c.spd * 1.94384)} kt · ${Math.round(c.spd * 3.6)} km/h` : fmtSpd(c.spd, c.domain === 'dom.ground'));
+      row(t('card.heading'), `${String(Math.round(c.hdg) % 360).padStart(3, '0')}°`);
+    }
+    if (CARD.sliding) return;
+    setCard(el, ident(c.domain ? t(c.domain) : t('cls.detected'), t('card.unidentified_contact'), c.cls === 1 ? 1 : 3, ''), '', `<table>${rows.join('')}</table><p class="hint">${esc(t('card.how_identify'))}</p>`);
+    return;
+  }
   const u = await invoke('sim_unit', { id: c.unit });
   if (!u) { el.innerHTML = `<div class="empty">${t('card.contact_lost')}</div>`; return; }
   const rows = [];

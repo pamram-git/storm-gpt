@@ -44,6 +44,9 @@ body.panel button.mini:hover{border-color:var(--act)}
 #card .sym.s1{border-color:var(--ho);background:var(--hoBg);width:26px;height:26px;transform:rotate(45deg);margin:0 7px}
 #card .sidelab{margin-left:auto;font-size:13px;font-weight:600;color:var(--frT)}
 #card .sidelab.s1{color:var(--hoT)}
+#card .sym.s3{border-color:var(--un);background:var(--unBg);width:26px;height:26px;transform:rotate(45deg);margin:0 7px}
+#card .sidelab.s3{color:var(--unT)}
+#card p.hint{margin:8px 6px;color:var(--t3);font-size:12px}
 #card table{border-collapse:collapse;width:100%}
 #card th{width:118px;padding:6px 10px 6px 6px;text-align:left;font-weight:400;color:var(--t4);vertical-align:top;white-space:nowrap}
 #card td{padding:6px 6px 6px 0;color:var(--t1)}

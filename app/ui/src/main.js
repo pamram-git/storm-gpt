@@ -1172,7 +1172,8 @@ async function startSim(map) {
     if (ch) {
       const c = SIM.frame && SIM.frame.contacts.find((x) => x.contact === ch.properties.contact);
       const pm = c && c.platform != null && SIM.info && SIM.info.platforms ? SIM.info.platforms[c.platform] : null;
-      if (c && c.cls === 2 && pm && pm.key) {
+      // Request of P (18/12/2026): every contact opens the card, a short one until identified.
+      if (c && (c.cls !== 2 || (pm && pm.key))) {
         // The unit card shows the contact (request of P, 02/12/2026), like a click on a unit.
         CARD.pub = JSON.stringify([[], null]);
         select(map, null);
