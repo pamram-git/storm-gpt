@@ -62,6 +62,13 @@ body.panel button.mini:hover{border-color:var(--act)}
 #card .fuel small{display:block;margin:5px 6px 0;font-size:13px;color:var(--t4)}
 #card .fuel small.low,#card .fuel small.warn{color:var(--unT)}
 #card .ctl{display:flex;flex-direction:column;gap:6px;padding:0 6px}
+/* Tabs of the unit card (request of P, 19/12/2026). */
+#card .ctabs{display:flex;gap:2px;margin:6px 6px 4px;border-bottom:1px solid var(--line2)}
+#card .ctabs button{flex:1;background:none;border:0;border-bottom:2px solid transparent;color:var(--t3);padding:5px 4px;font:inherit;font-weight:600;cursor:pointer}
+#card .ctabs button:hover{color:var(--t0)}
+#card .ctabs button.on{color:var(--t0);border-bottom-color:var(--act)}
+#card .cpane[hidden]{display:none}
+#card .cpane > .ctl:first-child .lab:first-child{margin-top:4px}
 #card .ctl .lab{margin:10px 0 0}
 #card .note{color:var(--unT);font-size:13px;margin:2px 0}
 #card .hint{color:var(--t4);font-size:13px;margin:4px 0}

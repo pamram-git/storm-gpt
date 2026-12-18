@@ -3467,7 +3467,12 @@ function Help() {
 }
 
 // ---- Unit card (moved from the map window; rebuilt with the doctrine panel in P9.3) ---------------
-const CARD = { timer: null, pending: new Map(), last: null, focus: null };
+const CARD = { timer: null, pending: new Map(), last: null, focus: null, tab: 'infos', tabUnit: null };
+/** Shows the card's tab `CARD.tab` (request of P, 19/12/2026), without waiting for a redraw. */
+function showCardTab(el) {
+  for (const b of el.querySelectorAll('[data-ctab]')) { const on = b.dataset.ctab === CARD.tab; b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on)); }
+  for (const p of el.querySelectorAll('[data-cpane]')) p.hidden = p.dataset.cpane !== CARD.tab;
+}
 
 // Platform picture of the card (lot P10.107): thumbnail beside the name, larger below; a click on
 // either opens the enlarged view (photos.js).
@@ -3932,8 +3937,13 @@ async function refreshCard() {
     const u = await invoke('sim_unit', { id });
     const m = ST.meta.get(id);
     if (!u || !m) { el.innerHTML = `<div class="empty">${t('card.unknown_unit')}</div>`; return; }
-    const kt = u.spd * 1.94384, rows = [];
+    const kt = u.spd * 1.94384, rows = [], rowsC = [], rowsT = [];
     const row = (k, v) => rows.push(`<tr><th>${k}</th><td>${v}</td></tr>`);
+    // Request of P (19/12/2026): the card in three tabs, Infos (all but what follows), Controls
+    // (fuel, conduct) and Tactic (emissions, rules, tactics); rows of the last two kept apart.
+    const rowC = (k, v) => rowsC.push(`<tr><th>${k}</th><td>${v}</td></tr>`);
+    const rowT = (k, v) => rowsT.push(`<tr><th>${k}</th><td>${v}</td></tr>`);
+    if (CARD.tabUnit !== id) { CARD.tabUnit = id; CARD.tab = 'infos'; }
     row(t('col.type'), `${dbLink(u.category, u.platform_key)}${u.nations ? ' · ' + esc(u.nations) : ''}`);
     // Point 7.7: a unit given to the AI (delegation, allies).
     if (u.ai_cmd) row(t('deleg.card'), `<span class="warn">${esc(t('deleg.card_value'))}</span>`);
@@ -3961,13 +3971,13 @@ async function refreshCard() {
         + `<div class="gauge ${gc}">${Array.from({ length: 20 }, (_, i) => `<i class="${i < lit ? 'on' : ''}"></i>`).join('')}${b > 0 ? `<b style="left:${(100 * b).toFixed(1)}%" title="bingo"></b>` : ''}</div>`
         + `<small class="${gc}">${Math.round(100 * f)} %${b > 0 ? ` · bingo ${qty(u.bingo)}` : ''}</small></div>`;
     }
-    if (u.battery_max > 0) row(t('card.battery'), `${Math.round(100 * u.battery / u.battery_max)} % · ${fmtEnergy(u.battery, u.battery_max, false)} / ${fmtEnergy(u.battery_max)}`);
+    if (u.battery_max > 0) rowC(t('card.battery'), `${Math.round(100 * u.battery / u.battery_max)} % · ${fmtEnergy(u.battery, u.battery_max, false)} / ${fmtEnergy(u.battery_max)}`);
     // Registry 27.9: air-independent reserve of a conventional submarine, and what it still lasts
     // at the plant's top speed.
     if (u.aip_max > 0) {
       const days = (u.aip_left || 0) / 86400;
       const left = days >= 1 ? t('card.aip_days', fmtNum(days, 1)) : t('card.aip_hours', fmtNum((u.aip_left || 0) / 3600, 1));
-      row(t('card.aip'), `${Math.round(100 * Math.max(0, u.aip) / u.aip_max)} % · ${fmtEnergy(Math.max(0, u.aip), u.aip_max, false)} / ${fmtEnergy(u.aip_max)} · ${t('card.aip_left', left, fmtSpd(u.aip_speed))}`);
+      rowC(t('card.aip'), `${Math.round(100 * Math.max(0, u.aip) / u.aip_max)} % · ${fmtEnergy(Math.max(0, u.aip), u.aip_max, false)} / ${fmtEnergy(u.aip_max)} · ${t('card.aip_left', left, fmtSpd(u.aip_speed))}`);
     }
     // Lots M11-M12: fuel cargo, dipping sonar, minelaying.
     if (u.cargo_t != null) row(t('card.cargo'), `${n0(u.cargo_t)} t`);
@@ -4006,7 +4016,7 @@ async function refreshCard() {
       // Lot P9.3: the posture its levels ask for, and where it comes from.
       const want = u.emcon_want ? `<span class="from">${esc(t('card.emcon_want', t(u.emcon_want), u.emcon_from || ''))}</span>` : '';
       emcon = own ? `<div class="lab">${t('card.emissions')}${want}</div><div class="seg">${LEVELS.map(([k, key, b]) => `<button data-emcon="${k}" class="${pending === k ? 'pending' : !pending && u.emcon === key ? 'on' : ''}">${t(b)}</button>`).join('')}</div>${note}` : '';
-      if (!emcon) row(t('card.emissions'), esc(t(u.emcon)));
+      if (!emcon) rowT(t('card.emissions'), esc(t(u.emcon)));
       row(t('col.sensors'), `<ul class="sensors">${u.sensors.map((x) => `<li class="${x.on ? (x.emits ? 'emit' : 'on') : 'off'}" title="${esc(t(x.kind))} · ${Math.round(x.range_km)} km">${dbLink(x.name, x.key)} <i>${esc(t(x.kind))}</i></li>`).join('')}</ul>`);
     }
     let roe = '';
@@ -4014,7 +4024,7 @@ async function refreshCard() {
       // Lot P9.5: where the rules come from, and a way back to the inherited rules.
       roe = own ? `<div class="lab">${t('card.roe')}<span class="from">${esc(u.roe_from || '')}</span></div><div class="seg">${ROE_BUTTONS.map(([k, key, b]) => `<button data-roe="${k}" class="${u.roe === key ? 'on' : ''}">${t(b)}</button>`).join('')}`
         + `${u.roe_own ? `<button data-clearroe="1" title="${t('doc.inherit_hint')}">${t('doc.inherit')}</button>` : ''}</div>` : '';
-      if (!own) row(t('card.roe'), esc(t(u.roe)));
+      if (!own) rowT(t('card.roe'), esc(t(u.roe)));
       // Lot P9.5: the rules in force by domain of contact, and the unit's own domain settings.
       if (own && u.roe_dom) {
         const opts = (code) => [['inherit', 'doc.inherit', 0], ['free', 'btn.roe_free', 1], ['tight', 'btn.roe_tight', 2], ['hold', 'btn.roe_hold', 3]]
@@ -4050,8 +4060,8 @@ async function refreshCard() {
     if (u.formation) row(t('card.formation'), `${esc(u.formation[1])} <button class="mini" data-selform="${u.formation[0]}">${t('btn.select')}</button>`);
     // Lot P9.3: the rest of the doctrine in force (mission, reflexes, automatic return).
     if (u.mission) row(t('card.mission'), esc(u.mission[1]));
-    if (own) row(t('card.reflexes'), t(u.reflexes ? 'card.reflexes_on' : 'card.reflexes_off'));
-    if (own && u.kind === 'air') row(t('card.auto_rtb'), u.auto_rtb ? t('card.auto_rtb_on', n0(u.bingo)) : t('card.auto_rtb_none'));
+    if (own) rowT(t('card.reflexes'), t(u.reflexes ? 'card.reflexes_on' : 'card.reflexes_off'));
+    if (own && u.kind === 'air') rowC(t('card.auto_rtb'), u.auto_rtb ? t('card.auto_rtb_on', n0(u.bingo)) : t('card.auto_rtb_none'));
     if (u.vehicle) vehicleRows(u.vehicle, own, row);
     if (u.comms) {
       const c = u.comms;
@@ -4068,9 +4078,9 @@ async function refreshCard() {
     // Lot M30a (point 27.22): one switch per kind of jammer when the unit carries several.
     const jams = u.jammers || [];
     if (jams.length > 1 && own) {
-      row(t('card.jamming'), `<button class="mini" data-jam="${u.jamming ? 'off' : 'on'}">${t(u.jamming ? 'btn.jam_stop_all' : 'btn.jam_start_all')}</button>`);
-      for (const [k, on] of jams) row(`&nbsp;· ${t(`jam.kind${k}`)}`, `<button class="mini" data-jamk="${k}" data-jamon="${on ? 'off' : 'on'}">${t(on ? 'btn.jam_stop' : 'btn.jam_start')}</button>`);
-    } else if (u.jamming != null) row(t('card.jamming'), own ? `<button class="mini" data-jam="${u.jamming ? 'off' : 'on'}">${t(u.jamming ? 'btn.jam_stop' : 'btn.jam_start')}</button>` : t(u.jamming ? 'card.jam_on' : 'card.jam_off'));
+      rowT(t('card.jamming'), `<button class="mini" data-jam="${u.jamming ? 'off' : 'on'}">${t(u.jamming ? 'btn.jam_stop_all' : 'btn.jam_start_all')}</button>`);
+      for (const [k, on] of jams) rowT(`&nbsp;· ${t(`jam.kind${k}`)}`, `<button class="mini" data-jamk="${k}" data-jamon="${on ? 'off' : 'on'}">${t(on ? 'btn.jam_stop' : 'btn.jam_start')}</button>`);
+    } else if (u.jamming != null) rowT(t('card.jamming'), own ? `<button class="mini" data-jam="${u.jamming ? 'off' : 'on'}">${t(u.jamming ? 'btn.jam_stop' : 'btn.jam_start')}</button>` : t(u.jamming ? 'card.jam_on' : 'card.jam_off'));
     // Lot P9.6 bis: the damage state is a block of its own (below).
     if (u.weapons && u.weapons.length) {
       const km = (r) => { const m2 = Math.max(...r); return m2 > 0 ? `${Math.round(m2)} km` : ''; };
@@ -4088,7 +4098,7 @@ async function refreshCard() {
       const pick = r.choices.find((c) => c.i === r.order);
       const wait = r.order != null && r.ok == null ? `<div class="hint">${t(r.grounded ? 'rearm.now' : 'rearm.next')}</div>` : '';
       const said = r.outcome ? `<div class="${r.ok ? 'hint' : 'note'}">${esc(r.outcome)}</div>` : '';
-      row(t('card.rearm'), `<select data-rearm>${opts}</select>${pick ? `<div class="hint">${esc(pick.stores)}</div>` : ''}${wait}${said}`);
+      rowC(t('card.rearm'), `<select data-rearm>${opts}</select>${pick ? `<div class="hint">${esc(pick.stores)}</div>` : ''}${wait}${said}`);
     }
     CARD.last = u;
     const state = stateBlock(u);
@@ -4107,10 +4117,25 @@ async function refreshCard() {
     // A slider being dragged is not redrawn under the pointer.
     if (CARD.sliding) return;
     const ph = photo(u.platform_key);
-    setCard(el, ident(m.name, m.platform || '', m.side, ph.thumb), ph.figure, `<table>${rows.join('')}</table>${gauge}${state}<div class="ctl">${why}${atk}${conduct}${roe}${emcon}</div>`);
-    // Lot P9.7: F5/F8 (weapons), F9 (sensors), F10 (state) open the card on that block.
+    const tbl = (r2) => (r2.length ? `<table>${r2.join('')}</table>` : '');
+    let body;
+    if (!own) body = `${tbl([...rows, ...rowsC, ...rowsT])}${gauge}${state}<div class="ctl">${roe}${emcon}</div>`;
+    else {
+      // The three tabs are all drawn (the card is redrawn twice a second), the others hidden.
+      const panes = [
+        ['infos', `<div class="ctl">${why}</div>${tbl(rows)}${state}`],
+        ['controls', `${gauge}${tbl(rowsC)}<div class="ctl">${atk}${conduct}</div>`],
+        ['tactic', `<div class="ctl">${emcon}${roe}</div>${tbl(rowsT)}`],
+      ];
+      if (!panes.some(([k]) => k === CARD.tab)) CARD.tab = 'infos';
+      body = `<div class="ctabs" role="tablist">${panes.map(([k]) => `<button role="tab" data-ctab="${k}" class="${CARD.tab === k ? 'on' : ''}" aria-selected="${CARD.tab === k}">${t(`card.tab_${k}`)}</button>`).join('')}</div>`
+        + panes.map(([k, h]) => `<div class="cpane" data-cpane="${k}"${CARD.tab === k ? '' : ' hidden'}>${h}</div>`).join('');
+    }
+    setCard(el, ident(m.name, m.platform || '', m.side, ph.thumb), ph.figure, body);
+    // Lot P9.7: F5/F8 (weapons), F9 (sensors), F10 (state) open the card on that block (Infos tab).
     if (CARD.focus) {
       const want = CARD.focus; CARD.focus = null;
+      if (own && CARD.tab !== 'infos') { CARD.tab = 'infos'; showCardTab(el); }
       const th = (key) => [...el.querySelectorAll('th')].find((x) => x.textContent === t(key));
       const target = want === 'state' ? (el.querySelector('.parts') || th('card.state')) : th(want === 'weapons' ? 'card.weapons' : 'col.sensors');
       const row = target && (target.closest('tr') || target);
@@ -4760,6 +4785,8 @@ function startCard() {
   // pointerdown, not click: the card is redrawn twice a second.
   card.addEventListener('pointerdown', (ev) => {
     const s = ST.ui, b = (sel) => ev.target.closest(sel);
+    const tb = b('button[data-ctab]');
+    if (tb) { ev.preventDefault(); CARD.tab = tb.dataset.ctab; showCardTab(card); return; }
     const fr = b('button[data-froe]'), fs = b('button[data-fstop]'), fk = b('button[data-fsmoke]'), fd = b('button[data-froads]');
     if (fr || fs || fk || fd) {
       ev.preventDefault();
