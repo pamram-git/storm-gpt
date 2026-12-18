@@ -1485,7 +1485,20 @@ pub fn sim_order(sim: tauri::State<'_, Sim>, seq: u32, unit: u32, kind: String, 
         "jam_one" => Command::SetJammer { unit: id, kind: launcher.ok_or("kind")?.min(255) as u8, on: level.as_deref() == Some("on") },
         // Lot P7.8: radio silence ("on") or transmit again ("off").
         "radio" => Command::SetRadioSilence { unit: id, on: level.as_deref() == Some("on") },
-        "goto" => Command::Goto { unit: id, lat: lat.ok_or("lat")? * DEG, lon: lon.ok_or("lon")? * DEG, speed: speed.unwrap_or(f64::INFINITY) },
+        "goto" => {
+            // Registry 46.9 (P, 18/12/2026): a Go to with no speed kept nothing of the speed the
+            // player had set, and an aircraft took it as its top speed (full afterburner, so wide
+            // turns and an empty tank). An aircraft now keeps its ordered speed, or flies at
+            // cruise speed without one; other units still go at their top speed.
+            let speed = match speed {
+                Some(v) => v,
+                None => sim.inspect(move |e| e.unit(id).and_then(|u| match u.motion {
+                    Motion::Air(i) => e.air_model(i).map(|m| if u.cmd_spd.is_finite() && u.cmd_spd > 0.0 && u.alt > 0.0 { u.cmd_spd } else { m.v_cruise(u.alt.max(u.cmd_alt)) }),
+                    _ => None,
+                }))?.unwrap_or(f64::INFINITY),
+            };
+            Command::Goto { unit: id, lat: lat.ok_or("lat")? * DEG, lon: lon.ok_or("lon")? * DEG, speed }
+        }
         "stop" => Command::Stop { unit: id },
         // Registry 27.3: an aircraft stays on the ground at its base, or takes off (after its turnaround).
         "stay_ground" => Command::StayOnGround { unit: id },
