@@ -1171,9 +1171,9 @@ async function startSim(map) {
     const ch = map.getLayer('contacts') && map.queryRenderedFeatures(e.point, { layers: ['contacts'] })[0];
     if (ch) {
       const c = SIM.frame && SIM.frame.contacts.find((x) => x.contact === ch.properties.contact);
-      const pm = c && c.platform != null && SIM.info && SIM.info.platforms ? SIM.info.platforms[c.platform] : null;
-      // Request of P (18/12/2026): every contact opens the card, a short one until identified.
-      if (c && (c.cls !== 2 || (pm && pm.key))) {
+      // Request of P (18/12/2026): every contact opens the card, a short one until identified
+      // (registry 46.8: an identified contact whose platform the map lacks opens it too).
+      if (c) {
         // The unit card shows the contact (request of P, 02/12/2026), like a click on a unit.
         CARD.pub = JSON.stringify([[], null]);
         select(map, null);

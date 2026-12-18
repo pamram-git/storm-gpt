@@ -182,7 +182,10 @@ fn weapon_names(engine: &Engine) -> Vec<String> {
 }
 
 fn platform_metas(base: &Base, engine: &Engine) -> BTreeMap<u32, PlatformMeta> {
-    engine.units().iter().map(|u| {
+    // The units held in reserve by the scenario's events too (registry 46.8: the tutorial's MiG-31,
+    // brought in by an event, had no platform on the map: no name, no card once identified).
+    let reserve = engine.scenario_events().reserve.iter().map(|h| &h.unit);
+    engine.units().iter().chain(reserve).map(|u| {
         let p = &base.platforms[u.platform as usize];
         (u.platform, PlatformMeta { name: p.name.clone(), domain: format!("{:?}", p.domain), sidc_hostile: storm_data::app6::sidc(p, true), sidc_friend: storm_data::app6::sidc(p, false), key: p.key.clone() })
     }).collect()
