@@ -204,6 +204,19 @@ pub fn advance_air(u: &Unit, m: &AirModel, env: &Env) -> (Unit, Event) {
         let (d, brg) = distance_bearing(u.lat, u.lon, lat, lon);
         dist = d;
         hdg_c = flight::wind_correction(brg, u.spd, w);
+        // Registry 46.7 (P, 18/12/2026: two Typhoons at Mach 1.45 circled 10 km off the point they
+        // were sent to): a fixed-wing aircraft whose point lies inside its circle of turn (radius
+        // at a routine turn) cannot reach it by turning: it flies straight on until the point is
+        // out of that circle, then turns back to it.
+        if m.wing == flight::Wing::Fixed && u.spd > 0.0 {
+            let r = flight::nav_turn_radius(m, u.alt, u.spd, u.fuel);
+            let off = math::wrap_pi(brg - u.hdg);
+            // Centre of the turn on the side of the point; the point inside it: unreachable.
+            let side = if off >= 0.0 { 1.0 } else { -1.0 };
+            let (cx, cy) = (r * math::sin(u.hdg + side * 0.5 * math::PI), r * math::cos(u.hdg + side * 0.5 * math::PI));
+            let (px, py) = (d * math::sin(brg), d * math::cos(brg));
+            if math::sqrt(sq(px - cx) + sq(py - cy)) < r { hdg_c = u.hdg; }
+        }
     }
     // Speed 0 (stop) means loiter: an aircraft cannot hover (helicopters can: the model allows 0).
     let at = m.at(u.alt);

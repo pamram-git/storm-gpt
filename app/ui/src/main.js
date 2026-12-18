@@ -3543,6 +3543,14 @@ async function orderModel(map, point, lngLat, hit) {
     const sectors = [
       { icon: '⌖', label: ids.length ? t('rad.attack_n', ids.length) : t('rad.attack'), disabled: !ids.length, run: () => attack(c, ids) },
       { icon: '◎', label: t('rad.centre'), run: () => map.flyTo({ center: [c.lon, c.lat], duration: 500 }) },
+      // Request of P (18/12/2026): the contact's card from its menu too (a short one until it is
+      // identified); the menu had none, so a right-click with an aircraft selected showed no card.
+      { icon: 'ℹ', label: t('rad.contact_card'), run: () => {
+        CARD.pub = JSON.stringify([[], null]);
+        select(map, null);
+        tauri.core.invoke('ui_select_contact', { contact: c.contact }).catch((err) => report('select', err));
+        openPanel('card');
+      } },
       // F-34: the player's posture on the contact, for the decision to open fire on the units' own.
       { icon: '⚑', label: t('rad.posture'), sub: ['hostile', 'neutral', 'friend', 'ignore', 'none'].map((k) => ({
         label: `${c.posture === k || (k === 'none' && !c.posture) ? '✓ ' : ''}${t(`posture.${k}`)}`,

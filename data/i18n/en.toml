@@ -947,6 +947,7 @@
 "rad.attack" = "Attack"
 "rad.attack_n" = "Attack ({0})"
 "rad.attack_with" = "Attack with…"
+"rad.contact_card" = "Contact card"
 "rad.centre" = "Centre"
 "rad.select" = "Select"
 "rad.similar" = "Similar units"

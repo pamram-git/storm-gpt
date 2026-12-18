@@ -319,6 +319,21 @@ pub struct Carried { pub mass: f64, pub drag: f64 }
 impl Carried { pub const NONE: Carried = Carried { mass: 0.0, drag: 0.0 }; }
 
 /// One step with external stores (registry 46.1); a helicopter is stepped clean.
+/// Registry 46.7: load factor of a routine turn at speed `v`: what the thrust in use sustains
+/// (reheat above the speed military thrust holds), at least 1.15, at most `N_NAV`.
+fn nav_load_at(at: &At<'_>, v: f64, mass: f64, x: Carried) -> f64 {
+    let reheat = at.drag(v, 1.0, mass) + x.drag * at.parasite(v) > at.thrust_max(false);
+    at.sustained_n(v, mass, at.thrust_max(reheat)).max(1.15).min(N_NAV)
+}
+
+/// Registry 46.7: radius (m) of a routine turn of a fixed-wing aircraft at altitude `h`, speed
+/// `v` and fuel `fuel` (external stores aside).
+pub fn nav_turn_radius(m: &AirModel, h: f64, v: f64, fuel: f64) -> f64 {
+    let at = m.at(h);
+    let n = nav_load_at(&at, v, m.mass(fuel.max(0.0)), Carried::NONE);
+    sq(v) / (G * sqrt((sq(n) - 1.0).max(1e-6)))
+}
+
 pub fn step_with(m: &AirModel, s: &AirState, c: &AirControl, x: Carried, dt: f64) -> (AirState, StepInfo) {
     match m.wing { Wing::Fixed => step_fixed(m, s, c, x, dt), Wing::Rotary => step_rotary(m, s, c, dt) }
 }
@@ -335,7 +350,10 @@ fn step_fixed(m: &AirModel, s: &AirState, c: &AirControl, x: Carried, dt: f64) -
     // routine (navigation) turn is also kept within what military thrust sustains, so that the
     // aircraft does not bleed its speed away.
     let mut n_lim = m.n_max.min(c.n).min(sq(v / v_stall)).max(1.0);
-    if c.n <= N_NAV && s.fuel > 0.0 && angle_diff(s.hdg, c.hdg).abs() > 1e-4 { n_lim = n_lim.min(at.sustained_n(v, mass, at.thrust_max(false)).max(1.15)); }
+    // Registry 46.7 (P, 18/12/2026: two Typhoons at Mach 1.45 told to turn back flew a 40 km circle
+    // into Finland): above the speed military thrust holds, the aircraft is in reheat, and its
+    // routine turn is what reheat sustains; it took the military figure (about 1.2 g there).
+    if c.n <= N_NAV && s.fuel > 0.0 && angle_diff(s.hdg, c.hdg).abs() > 1e-4 { n_lim = n_lim.min(nav_load_at(&at, v, mass, x)); }
     let w_max = G * sqrt(sq(n_lim) - 1.0) / v;
     let turn = (0.5 * angle_diff(s.hdg, c.hdg)).clamp(-w_max, w_max);
     let n = sqrt(1.0 + sq(turn * v / G));

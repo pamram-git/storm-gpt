@@ -947,6 +947,7 @@
 "rad.attack" = "Attaquer"
 "rad.attack_n" = "Attaquer ({0})"
 "rad.attack_with" = "Attaquer avec…"
+"rad.contact_card" = "Fiche du contact"
 "rad.centre" = "Centrer"
 "rad.select" = "Sélectionner"
 "rad.similar" = "Semblables"
