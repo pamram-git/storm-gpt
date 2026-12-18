@@ -207,8 +207,9 @@ pub fn advance_air(u: &Unit, m: &AirModel, env: &Env) -> (Unit, Event) {
         // Registry 46.7 (P, 18/12/2026: two Typhoons at Mach 1.45 circled 10 km off the point they
         // were sent to): a fixed-wing aircraft whose point lies inside its circle of turn (radius
         // at a routine turn) cannot reach it by turning: it flies straight on until the point is
-        // out of that circle, then turns back to it.
-        if m.wing == flight::Wing::Fixed && u.spd > 0.0 {
+        // out of that circle, then turns back to it (a point given by an order; a tanker, a route
+        // or the way home keep their own steering).
+        if m.wing == flight::Wing::Fixed && u.spd > 0.0 && matches!(n.task, Task::Goto { .. }) && !refuelling {
             let r = flight::nav_turn_radius(m, u.alt, u.spd, u.fuel);
             let off = math::wrap_pi(brg - u.hdg);
             // Centre of the turn on the side of the point; the point inside it: unreachable.

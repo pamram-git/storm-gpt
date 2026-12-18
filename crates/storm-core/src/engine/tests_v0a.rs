@@ -151,12 +151,14 @@ fn a_strike_back_without_a_shot_has_failed() {
     assert_eq!(e.missions()[&1].state, missions::MissionState::Failed, "after {t} s");
 
     // The same with a bomb released on the way: done.
+    // (Registry 46.7: released over the zone, reached at about 4 min; the aircraft no longer circles
+    // it for minutes before turning home.)
     let mut e = strike(1);
-    e.run_until(Tick(100 * 600));
+    e.run_until(Tick(100 * 240));
     let t = e.tick();
     e.world.resource_mut::<weapons::EngageLog>().push(weapons::Event::Launch { t, munition: 999, shooter: UnitId(1), weapon: 0,
         aim: weapons::Aim::Point { lat: 55.5 * DEG, lon: 18.0 * DEG, alt: 0.0 } });
-    let mut s = 600;
+    let mut s = 240;
     while e.missions()[&1].state == missions::MissionState::Active && s < 3 * 3600 { s += 30; e.run_until(Tick(s * 100)); }
     assert_eq!(e.missions()[&1].state, missions::MissionState::Done, "after {s} s");
 }
@@ -279,3 +281,4 @@ fn a_sead_aircraft_fires_at_the_radar_first() {
     let first = e.engagements().iter().find_map(|x| match x { weapons::Event::Launch { shooter: UnitId(1), aim, .. } => Some(*aim), _ => None });
     assert_eq!(first, Some(weapons::Aim::Contact(radar)), "{:?}", e.engagements());
 }
+
