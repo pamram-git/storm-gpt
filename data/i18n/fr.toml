@@ -296,6 +296,7 @@
 "wk.indirect" = "tir indirect"
 "wk.contact" = "charge de contact"
 "wk.mine" = "mine"
+"wk.droptank" = "réservoir largable"
 "dmg.immobilised" = "immobilisé"
 "dmg.weapons_out" = "armement hors service"
 "dmg.optics_out" = "optique hors service"

@@ -296,6 +296,7 @@
 "wk.indirect" = "indirect fire"
 "wk.contact" = "contact charge"
 "wk.mine" = "mine"
+"wk.droptank" = "drop tank"
 "dmg.immobilised" = "immobilised"
 "dmg.weapons_out" = "weapons out of action"
 "dmg.optics_out" = "optics out of action"
