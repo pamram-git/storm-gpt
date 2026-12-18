@@ -12,7 +12,8 @@
 //!    compatible domain; none within the gate makes a new contact. Nothing tells the association
 //!    which object a measurement comes from: two aircraft in close formation make one contact,
 //!    and a contact can pass from one object to another. Only the sensors' own track continuity
-//!    is used: the contact fed by the same sensor track in the last half-minute is taken first when the
+//!    is used: the contact fed by the same sensor track lately (two minutes for an aircraft, registry
+//!    46.5; half a minute otherwise) is taken first when the
 //!    measurement falls well inside its gate.
 //! 4. A fix updates the track by an alpha-beta filter (position and velocity).
 //! 5. A bearing alone corrects a recently fixed track across the line of sight; otherwise the
@@ -351,7 +352,7 @@ fn associate_all(pic: &mut Picture, groups: &[Group], t: Tick) {
     // Confirmed contacts only, the one with most hits when two were fed by the same object.
     let mut fed: BTreeMap<UnitId, (u32, u32)> = BTreeMap::new();
     for (c, tr) in &pic.tracks {
-        if tr.hits >= 3 && tr.last.0 + 3000 >= t.0 && fed.get(&tr.src).is_none_or(|&(h, _)| tr.hits > h) { fed.insert(tr.src, (tr.hits, *c)); }
+        if tr.hits >= 3 && tr.last.0 + continuity(tr.sensed) >= t.0 && fed.get(&tr.src).is_none_or(|&(h, _)| tr.hits > h) { fed.insert(tr.src, (tr.hits, *c)); }
     }
     let fed: BTreeMap<UnitId, u32> = fed.into_iter().map(|(k, (_, c))| (k, c)).collect();
     // Association against the picture as predicted for this second, in parallel (read-only).
@@ -412,6 +413,16 @@ fn associate_all(pic: &mut Picture, groups: &[Group], t: Tick) {
     let mut work: Vec<(&mut Track, &Vec<usize>)> = pic.tracks.iter_mut().filter_map(|(c, tr)| by_contact.get(c).map(|v| (tr, v))).collect();
     work.par_iter_mut().for_each(|(tr, ks)| { for &k in ks.iter() { apply(tr, &groups[k], t); } });
 }
+
+/// How long (ticks) a sensor keeps its own track of an object between two detections, so that the
+/// contact it fed takes the next detection first (step 3). Registry 46.5 (request of P,
+/// 18/12/2026: a fighter at the edge of an AWACS's range came back under a new number every few
+/// minutes): an air-search radar coasts its tracks over several missed sweeps, two minutes for an
+/// aircraft (hypothesis H); half a minute for the other domains, as before.
+fn continuity(domain: u8) -> u64 { ((if domain == super::sense::AIR { AIR_CONTINUITY_S } else { COAST_S }) / TICK_S) as u64 }
+
+/// Registry 46.5: track continuity of an air-search radar between missed sweeps (s), hypothesis H.
+const AIR_CONTINUITY_S: f64 = 120.0;
 
 /// A ground object seen by optical or thermal sights this second: told apart from its neighbours.
 fn resolved(g: &Group) -> bool {

@@ -253,8 +253,8 @@ $ScenarioHashes = [ordered]@{
   'crepuscule-baltique' = '79b6792e0015c5ae'; 'espace-baltique' = 'd9486011e9246902'; 'frappe-antinavire' = '5b8824a1d855cd2c'; 'frappe-mixte' = '36c3ea07c364a155'
   'groupe-aeronaval' = 'de6de83b0920a422'; 'ia-kaliningrad' = '31c6dc5b8c6912ed'; 'raid-baltique' = 'ba0798624050f06e'
   'raid-sebastopol' = '11ade6cea618f7f5'; 'reseaux-baltique' = 'dd5934bfdb62ffc8'; 'suwalki-bataillon' = '2751dce6e3a9bdcb'
-  'test-ia-contre-ia' = '7e9bda4eb9825cc8'; 'tempete-baltique' = '57aec199e1e0eec2'; 'crise-baltique' = '7ec4a447fc6824d5'
-  'tuto-01-police-du-ciel' = '04e37a1fae410f0d'
+  'test-ia-contre-ia' = '767668e2a65393b6'; 'tempete-baltique' = '57aec199e1e0eec2'; 'crise-baltique' = '7ec4a447fc6824d5'
+  'tuto-01-police-du-ciel' = '36b69ac2921cf214'
 }
 # Same check with space switched on (lot P11.2, STORM_SPACE=1).
 $SpaceHashes = [ordered]@{ 'crepuscule-baltique' = '67d188ed8946a3a8'; 'espace-baltique' = 'd1f2efaf1a6a91b9'; 'tempete-baltique' = '5b20882f315522f8'; 'raid-sebastopol' = 'fa6dbc07afc83e78' }
@@ -273,9 +273,10 @@ $SpaceDemoHash = '4c8524053e2e4149'
 # End-of-lot demonstration of P12 (lot P12.8): scenario crise-baltique, 8 h, scripted blue against the AI (storm geo-demo).
 # 07/12/2026 (lot V0a, merge of v0a-tests and v0a-behaviour): escalation judged on the aimed unit
 # (Event::Aimed) together with the aircraft that stay on the ground and the other behaviour fixes.
+# Registry 46.5 (18/12/2026): air track continuity of two minutes: test-ia-contre-ia, tuto-01 and geo-demo change.
 # Registry 46.1 to 46.3 (18/12/2026): escort speed, bingo by the egress points, drop tanks: geo-demo changes
 # (read in the container); the 5 min scenarios, bench and the other demos unchanged; tuto-01 with its tanks.
-$GeoDemoHash = '5f4cc5c19ecc308f'
+$GeoDemoHash = '7e584b6b1dfbfa4c'
 
 function Step($text) { Write-Host ''; Write-Host "=== $text" -ForegroundColor Cyan }
 # Lot D2: adds to %USERPROFILE%\.storm\paths.toml each developer's folder that exists and is not there yet
