@@ -757,10 +757,14 @@ function fmtClock(tick) {
 }
 
 const TIMEASK = { want: null, at: 0 };
+const setText = (el, v) => { if (el && el.textContent !== v) el.textContent = v; };
 function showTime(f) {
   const asked = TIMEASK.want != null && performance.now() - TIMEASK.at < 2000 && f.paused !== TIMEASK.want;
-  document.getElementById('play').textContent = (asked ? TIMEASK.want : f.paused) ? '▶' : '❚❚';
-  document.getElementById('level').textContent = SIM.levels[f.level] || '?';
+  // Registry 46.22 (P, 19/12/2026, Mac): the texts are written only when they change. Rewritten at
+  // every frame, the play button lost its text node between press and release, and WebKit then
+  // fires no click (the button did nothing with the mouse, only with Space).
+  setText(document.getElementById('play'), (asked ? TIMEASK.want : f.paused) ? '▶' : '❚❚');
+  setText(document.getElementById('level'), SIM.levels[f.level] || '?');
   const clock = document.getElementById('clock');
   clock.textContent = fmtClock(f.tick);
   const sub = clock.nextElementSibling;
@@ -770,7 +774,7 @@ function showTime(f) {
     sec.textContent = ':' + String(Math.floor(SIM.info.start + f.tick / 100) % 60).padStart(2, '0');
     clock.appendChild(sec);
   }
-  document.getElementById('held').textContent = f.paused ? t('time.paused') : t('time.held', f.achieved < 10 ? fmtNum(f.achieved, 1) : Math.round(f.achieved));
+  setText(document.getElementById('held'), f.paused ? t('time.paused') : t('time.held', f.achieved < 10 ? fmtNum(f.achieved, 1) : Math.round(f.achieved)));
   document.getElementById('speed').textContent = t('time.engine', fmtNum(f.stepMs, 1)) + (SIM.drawMs != null ? ` · ${t('time.map', fmtNum(SIM.drawMs, 1), Math.round(SIM.fps || 0))}` : '');
   // Compression gauge: one segment per level, lit up to the chosen one.
   const g = document.getElementById('rategauge'), n = SIM.levels.length || 1;
