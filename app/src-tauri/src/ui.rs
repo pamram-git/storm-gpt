@@ -102,7 +102,10 @@ pub async fn open_panel(app: AppHandle, name: String) -> Result<(), String> {
     }
     let mut b = WebviewWindowBuilder::new(&app, &label, WebviewUrl::App(format!("panel.html?p={key}").into()))
         .initialization_script(format!("window.STORM_PANEL = '{key}';"))
-        .title(format!("STORM · {}", t(&format!("panel.{key}"), &[]))).inner_size(w, h).min_inner_size(260.0, 160.0).resizable(true);
+        .title(format!("STORM · {}", t(&format!("panel.{key}"), &[]))).inner_size(w, h).min_inner_size(260.0, 160.0).resizable(true)
+        // Registry 46.20 (P, 19/12/2026, Mac): the first click in a panel that is not in front acts
+        // at once (macOS otherwise only brings the window forward).
+        .accept_first_mouse(true);
     // Owned by the map window: on Windows an owned window stays above its owner, so going back
     // to the map from another application brings every panel back with it, and minimising the
     // map hides them (lot P10.107).

@@ -891,7 +891,7 @@
 "oob.search" = "Search a unit or a type"
 "oob.alive_only" = "living only"
 "oob.none" = "No unit"
-"oob.hint" = "Click: select · double click: centre the map"
+"oob.hint" = "Click: select · Shift+click or ⌘+click: add or remove · double click: centre the map"
 "table.none" = "Select units on the map (Shift + drag, Ctrl + click) or in the order of battle"
 "table.attacking" = "attacking C{0}"
 "todo.damage" = "damage · {0} lost"

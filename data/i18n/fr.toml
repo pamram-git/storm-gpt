@@ -891,7 +891,7 @@
 "oob.search" = "Rechercher une unité ou un type"
 "oob.alive_only" = "vivantes seulement"
 "oob.none" = "Aucune unité"
-"oob.hint" = "Clic : sélectionner · double clic : centrer la carte"
+"oob.hint" = "Clic : sélectionner · Maj+clic ou ⌘+clic : ajouter ou retirer · double clic : centrer la carte"
 "table.none" = "Sélectionnez des unités sur la carte (Maj + glisser, Ctrl + clic) ou dans l'ordre de bataille"
 "table.attacking" = "attaque C{0}"
 "todo.damage" = "avarie · {0} de dégâts"

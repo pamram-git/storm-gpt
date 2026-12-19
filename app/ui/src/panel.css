@@ -162,7 +162,7 @@ body.panel .tools input[type=search]:focus{outline:none;border-color:var(--act)}
 body.panel .tools label{display:flex;align-items:center;gap:6px;color:var(--t3);font-size:13px;white-space:nowrap}
 body.panel .tools .lab{color:var(--t4);font-size:13px}
 #oob .tree{padding:4px 0}
-#oob .node{display:flex;align-items:center;gap:8px;height:28px;padding:0 12px;cursor:pointer;white-space:nowrap}
+#oob .node{display:flex;align-items:center;gap:8px;height:28px;padding:0 12px;cursor:pointer;white-space:nowrap;user-select:none;-webkit-user-select:none}
 #oob .node:hover{background:var(--raised)}
 #oob .node.sel{background:var(--raised);box-shadow:inset 3px 0 0 var(--fr)}
 #oob .node.dom{margin-top:6px;color:var(--t0);font-weight:600}
