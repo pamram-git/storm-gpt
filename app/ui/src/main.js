@@ -756,8 +756,10 @@ function fmtClock(tick) {
   return `${t('time.day', d)} ${hh}:${mm}:${String(s % 60).padStart(2, '0')}`;
 }
 
+const TIMEASK = { want: null, at: 0 };
 function showTime(f) {
-  document.getElementById('play').textContent = f.paused ? '▶' : '❚❚';
+  const asked = TIMEASK.want != null && performance.now() - TIMEASK.at < 2000 && f.paused !== TIMEASK.want;
+  document.getElementById('play').textContent = (asked ? TIMEASK.want : f.paused) ? '▶' : '❚❚';
   document.getElementById('level').textContent = SIM.levels[f.level] || '?';
   const clock = document.getElementById('clock');
   clock.textContent = fmtClock(f.tick);
@@ -1076,7 +1078,19 @@ async function startSim(map) {
     return tauri.core.invoke('sim_control', args).catch((e) => report('control', e));
   };
   // Lot V0d: during the replay, the time controls drive the replay (play, speed).
-  document.getElementById('play').onclick = () => (REPLAY.on ? REPLAY.toggle() : control({ paused: !(SIM.frame && SIM.frame.paused) }));
+  // Registry 46.19 (P, 19/12/2026, Mac: Space « slow or not working »): the press is judged on the
+  // last request when the frames have not shown it yet (two quick presses alternate), the button
+  // shows it at once, and the press goes into the log to time the engine's answer.
+  document.getElementById('play').onclick = () => {
+    if (REPLAY.on) { REPLAY.toggle(); return; }
+    const shown = !!(SIM.frame && SIM.frame.paused), now = performance.now();
+    const cur = TIMEASK.want != null && now - TIMEASK.at < 2000 && shown !== TIMEASK.want ? TIMEASK.want : shown;
+    const p = !cur;
+    TIMEASK.want = p; TIMEASK.at = now;
+    document.getElementById('play').textContent = p ? '▶' : '❚❚';
+    diagLog('time', `${p ? 'pause' : 'run'} asked at tick ${SIM.frame ? SIM.frame.tick : '?'} (frame ${shown ? 'paused' : 'running'})`);
+    control({ paused: p });
+  };
   document.getElementById('slower').onclick = () => (REPLAY.on ? REPLAY.step(-1) : SIM.frame && control({ level: Math.max(0, SIM.frame.level - 1) }));
   document.getElementById('faster').onclick = () => (REPLAY.on ? REPLAY.step(1) : SIM.frame && control({ level: Math.min(SIM.levels.length - 1, SIM.frame.level + 1) }));
   // Save and load (lot P2, end-of-lot demonstration): STORMSAV files in Documents\STORM\sauvegardes.

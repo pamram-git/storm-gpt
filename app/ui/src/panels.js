@@ -190,9 +190,16 @@ function Oob() {
   const needle = q.trim().toLowerCase();
   const keep = (r) => (!alive || r.alive) && (!needle || r.name.toLowerCase().includes(needle) || r.platform.toLowerCase().includes(needle));
   const sel = new Set(ST.ui.selected);
+  // Registry 46.18 (P, 19/12/2026, tutorial 1): Shift+click (or Cmd/Ctrl+click) adds a unit to the
+  // selection or takes it out, as on the map.
+  const addTo = (e, id) => {
+    if (!(e.shiftKey || e.metaKey || e.ctrlKey)) return [id];
+    const n = new Set(sel); if (n.has(id)) n.delete(id); else n.add(id);
+    return [...n];
+  };
   const toggle = (k) => { const n = new Set(shut); if (n.has(k)) n.delete(k); else n.add(k); setShut(n); };
   const unitRow = (r, depth) => html`<div key=${`u${r.id}`} class=${`node unit d${depth}${sel.has(r.id) ? ' sel' : ''}${r.alive ? '' : ' dead'}`}
-      onClick=${() => selectUnits([r.id])} onDblClick=${() => { selectUnits([r.id]); centre([r.id]); }}>
+      onClick=${(e) => selectUnits(addTo(e, r.id))} onDblClick=${() => { selectUnits([r.id]); centre([r.id]); }}>
       <span class="nm">${r.name}</span><span class="pl">${r.name.includes(r.platform) ? '' : r.platform}</span>${r.alive ? '' : html`<span class="tag">${t('task.destroyed')}</span>`}</div>`;
   const groups = DOM_ORDER.map((d) => [d, rows.filter((r) => r.domain === d)]).filter(([, l]) => l.length);
   const out = [];

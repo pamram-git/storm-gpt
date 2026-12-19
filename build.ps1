@@ -261,12 +261,13 @@ $DemoHash = '993d0d8b5ed9bbe2'
 # speed takes all its thrust climbs at cruise speed: frappe-mixte, ia-kaliningrad, reseaux-baltique,
 # test-ia-contre-ia, tempete-baltique (with and without space), crise-baltique, tuto-01, space-demo and
 # geo-demo change (container); bench unchanged.
+# Registry 46.18 (19/12/2026): tutorial 1 text of the « Contact inconnu » event (Typhoons selected in the order of battle): tuto-01 changes (the messages count); the others unchanged.
 $ScenarioHashes = [ordered]@{
   'crepuscule-baltique' = '79b6792e0015c5ae'; 'espace-baltique' = 'd9486011e9246902'; 'frappe-antinavire' = '5b8824a1d855cd2c'; 'frappe-mixte' = '51abcc235db2e942'
   'groupe-aeronaval' = 'de6de83b0920a422'; 'ia-kaliningrad' = '12b447bd16db8ab0'; 'raid-baltique' = 'ba0798624050f06e'
   'raid-sebastopol' = '566fe7a89ad2934c'; 'reseaux-baltique' = 'd263d0ebac040eda'; 'suwalki-bataillon' = '2751dce6e3a9bdcb'
   'test-ia-contre-ia' = 'a6a7911a3056104b'; 'tempete-baltique' = 'ab2cc8cd196030ed'; 'crise-baltique' = '92f3873afa3808ee'
-  'tuto-01-police-du-ciel' = '671efe02fa63e20c'
+  'tuto-01-police-du-ciel' = '5b318ffbd4277b69'
 }
 # Same check with space switched on (lot P11.2, STORM_SPACE=1).
 $SpaceHashes = [ordered]@{ 'crepuscule-baltique' = '67d188ed8946a3a8'; 'espace-baltique' = 'd1f2efaf1a6a91b9'; 'tempete-baltique' = 'bc6cdc8955ab9d94'; 'raid-sebastopol' = '73fe5c2c0b9e7574' }

@@ -237,8 +237,8 @@ en = "Welcome to Ämari. The game is paused: read the briefing, then start time 
 name = "Contact inconnu"
 trigger = { type = "zone", side = "red", domains = ["air"], zone = { lat = 58.40, lon = 20.90, radius_km = 120 } }
 [event.message]
-fr = "Le Sentry signale des contacts aériens inconnus qui remontent vers le nord à l'ouest de Saaremaa, sans plan de vol ni transpondeur. Ouvrez la fenêtre Contacts (F3). Sélectionnez deux Typhoon (clic sur Rambo 1, puis Maj+clic sur Rambo 2) et donnez l'ordre Aller à (Inser, puis clic) vers l'ouest de Hiiumaa : ils décollent d'eux-mêmes."
-en = "The Sentry reports unknown air contacts heading north west of Saaremaa, with no flight plan and no transponder. Open the Contacts window (F3). Select two Typhoons (click Rambo 1, then Shift+click Rambo 2) and give the Go to order (Insert, then click) west of Hiiumaa: they take off by themselves."
+fr = "Le Sentry signale des contacts aériens inconnus qui remontent vers le nord à l'ouest de Saaremaa, sans plan de vol ni transpondeur. La fenêtre Contacts (F3) les liste. Sélectionnez ensuite deux Typhoon dans l'ordre de bataille (F6) ou sur la carte à Ämari : clic sur Rambo 1, puis Maj+clic sur Rambo 2. Donnez-leur l'ordre Aller à (Inser, puis clic) vers l'ouest de Hiiumaa : ils décollent d'eux-mêmes."
+en = "The Sentry reports unknown air contacts heading north west of Saaremaa, with no flight plan and no transponder. The Contacts window (F3) lists them. Then select two Typhoons in the order of battle (F6) or on the map at Ämari: click Rambo 1, then Shift+click Rambo 2. Give them the Go to order (Insert, then click) west of Hiiumaa: they take off by themselves."
 
 [[event]]
 name = "Interception"

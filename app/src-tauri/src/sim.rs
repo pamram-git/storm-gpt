@@ -497,7 +497,11 @@ fn run(mut engine: Engine, rx: Receiver<Ctl>) {
         for c in rx.try_iter() {
             match c {
                 Ctl::Subscribe(ch) => subscribers.push(ch),
-                Ctl::Pause(p) => { if tc.paused != p { crate::diag::log("time", &format!("{} at tick {}", if p { "pause" } else { "run" }, engine.tick().0)); } tc.paused = p }
+                Ctl::Pause(p) => {
+                    // Registry 46.19: the new state is published at once (play button, time bar).
+                    if tc.paused != p { crate::diag::log("time", &format!("{} at tick {}", if p { "pause" } else { "run" }, engine.tick().0)); published_seq = u32::MAX; }
+                    tc.paused = p
+                }
                 Ctl::Level(i) => { crate::diag::log("time", &format!("level {i} at tick {}", engine.tick().0)); tc.set_level(i) }
                 Ctl::Order(seq, cmd) => {
                     // Point 3.20: an order without a speed of its own keeps the unit's ordered speed (`inf` in the engine).
