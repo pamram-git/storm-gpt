@@ -62,13 +62,43 @@ body.panel button.mini:hover{border-color:var(--act)}
 #card .fuel small{display:block;margin:5px 6px 0;font-size:13px;color:var(--t4)}
 #card .fuel small.low,#card .fuel small.warn{color:var(--unT)}
 #card .ctl{display:flex;flex-direction:column;gap:6px;padding:0 6px}
-/* Tabs of the unit card (request of P, 19/12/2026). */
-#card .ctabs{display:flex;gap:2px;margin:6px 6px 4px;border-bottom:1px solid var(--line2)}
-#card .ctabs button{flex:1;background:none;border:0;border-bottom:2px solid transparent;color:var(--t3);padding:5px 4px;font:inherit;font-weight:600;cursor:pointer}
+/* Unit card, option B (P, 19/12/2026): status band, four tabs, a width that does not move from one
+   tab to the next (room of the scroll bar kept, long names cut). */
+body.panel .pane:has(> #card){scrollbar-gutter:stable}
+#card table{table-layout:fixed}
+#card td{overflow-wrap:anywhere}
+#card ul.sensors li{white-space:normal;min-width:0}
+#card .ctask{display:flex;align-items:baseline;gap:8px;padding:7px 12px;background:var(--panel);border:1px solid var(--line2);border-top:0;margin-top:-6px;font-size:13px;color:var(--t2);min-width:0}
+#card .ctask .k,#card .cband .k{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--t4)}
+#card .ctask b{font-weight:600;color:var(--t0);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+#card .ctask .m{margin-left:auto;color:var(--t3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+#card .cband{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--panel);border:1px solid var(--line2);border-top:0}
+#card .cband > div{padding:6px 8px;border-right:1px solid var(--line);min-width:0}
+#card .cband > div:nth-child(4){border-right:0}
+#card .cband .k{display:block}
+#card .cband .v{display:block;font-size:15px;font-weight:600;color:var(--t0);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#card .cband .s{display:block;min-height:14px;font-size:11px;color:var(--t3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#card .cband .bfuel{grid-column:1/-1;padding:6px 10px 8px 8px;border-top:1px solid var(--line);border-right:0}
+#card .bfuel .top{display:flex;justify-content:space-between;gap:8px;font-size:11px;color:var(--t3)}
+#card .bfuel .top b{color:var(--t0);font-weight:600}
+#card .bfuel.warn .top,#card .bfuel.low .top{color:var(--unT)}
+#card .bfuel .bg{position:relative;height:6px;margin-top:4px;background:var(--line2)}
+#card .bfuel .bg i{position:absolute;left:0;top:0;bottom:0;background:var(--t3)}
+#card .bfuel.warn .bg i,#card .bfuel.low .bg i{background:var(--un)}
+#card .bfuel .bg u{position:absolute;top:-3px;width:2px;height:12px;background:var(--ho)}
+#card .ctabs{display:flex;margin:8px 0 2px;border-bottom:1px solid var(--line2)}
+#card .ctabs button{flex:1;min-width:0;height:34px;background:none;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;color:var(--t3);padding:0 4px;font:inherit;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #card .ctabs button:hover{color:var(--t0)}
 #card .ctabs button.on{color:var(--t0);border-bottom-color:var(--act)}
-#card .cpane[hidden]{display:none}
-#card .cpane > .ctl:first-child .lab:first-child{margin-top:4px}
+#card .ctabs .cn{margin-left:3px;font-size:10px;color:var(--un);vertical-align:2px}
+#card .cpane[hidden],#card .c-fig[hidden]{display:none}
+#card .cpane > .ctl:first-child .lab:first-child{margin-top:6px}
+#card .csec{display:flex;align-items:center;gap:8px;margin:12px 6px 4px;font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--t3)}
+#card .csec::after{content:'';flex:1;border-top:1px solid var(--line2)}
+#card .cpane .lab{margin:14px 6px 6px;font-size:11px;font-weight:400;letter-spacing:.09em;text-transform:uppercase;color:var(--t3)}
+#card .cpane .lab span{font-size:11px;letter-spacing:0;text-transform:none;color:var(--t4)}
+#card .cpane .ctl .lab{margin:12px 0 2px}
+#card tr.full td{padding:4px 6px}
 #card .ctl .lab{margin:10px 0 0}
 #card .note{color:var(--unT);font-size:13px;margin:2px 0}
 #card .hint{color:var(--t4);font-size:13px;margin:4px 0}

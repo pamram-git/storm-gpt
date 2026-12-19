@@ -3467,11 +3467,52 @@ function Help() {
 }
 
 // ---- Unit card (moved from the map window; rebuilt with the doctrine panel in P9.3) ---------------
-const CARD = { timer: null, pending: new Map(), last: null, focus: null, tab: 'infos', tabUnit: null };
-/** Shows the card's tab `CARD.tab` (request of P, 19/12/2026), without waiting for a redraw. */
+const CARD = { timer: null, pending: new Map(), last: null, focus: null, tab: 'situation' };
+/** Shows the card's tab `CARD.tab` without waiting for a redraw. The tab chosen is kept from one
+ *  unit to the next (P, 19/12/2026); a card without it (a group has no Platform tab) shows its
+ *  first tab. The photo block (`.c-fig`) shows on the Platform tab only. */
 function showCardTab(el) {
-  for (const b of el.querySelectorAll('[data-ctab]')) { const on = b.dataset.ctab === CARD.tab; b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on)); }
-  for (const p of el.querySelectorAll('[data-cpane]')) p.hidden = p.dataset.cpane !== CARD.tab;
+  const all = [...el.querySelectorAll('[data-ctab]')].map((b) => b.dataset.ctab);
+  const cur = all.includes(CARD.tab) ? CARD.tab : all[0];
+  for (const b of el.querySelectorAll('[data-ctab]')) { const on = b.dataset.ctab === cur; b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on)); }
+  for (const p of el.querySelectorAll('[data-cpane]')) p.hidden = p.dataset.cpane !== cur;
+  const fig = el.querySelector(':scope > .c-fig');
+  if (fig) fig.hidden = all.length > 0 && cur !== 'platform';
+}
+
+/** Status band of the unit card (option B, P 19/12/2026): task and mission, then four values by
+ *  kind of unit (altitude, depth or integrity; speed; heading; main weapons) and the fuel with its
+ *  bingo. */
+function cardBand(u) {
+  const cell = (k, v, sub = '') => `<div><span class="k">${k}</span><span class="v">${v}</span><span class="s">${sub}</span></div>`;
+  const vd = u.vdamage;
+  const integ = u.damage ? 1 - u.damage.lost : vd ? 1 - Math.max(vd.crew ? vd.crew_lost / vd.crew : 0, vd.immobilised || vd.weapons_out ? 0.5 : 0) : 1;
+  const ground = u.kind === 'ground';
+  const spd = OPTS.units === 'mixed' ? (ground ? `${Math.round(u.spd * 3.6)} km/h` : `${Math.round(u.spd * KT)} kt`) : fmtSpd(u.spd, ground);
+  const cells = [];
+  if (u.kind === 'air') cells.push(cell(t('card.altitude'), fmtAlt(u.alt), `FL${String(Math.max(0, Math.round(u.alt / 30.48))).padStart(3, '0')}${Math.abs(u.vs) > 1 ? (u.vs > 0 ? ' ↑' : ' ↓') : ''}`));
+  else if (u.kind === 'sea' && u.alt < -1) cells.push(cell(t('card.depth'), fmtAlt(-u.alt)));
+  else cells.push(cell(t('card.band_state'), `${Math.round(100 * integ)} %`, u.alive && u.status === 'out' ? t('state.out') : ''));
+  cells.push(cell(t('card.speed'), spd));
+  cells.push(cell(t('card.heading'), `${String(Math.round(u.hdg) % 360).padStart(3, '0')}°`));
+  // Main weapons: the two longest-reaching kinds still loaded, or the vehicle's main gun.
+  const reach = (w) => Math.max(0, ...(w.range_km || [0]));
+  const ws = (u.weapons || []).filter((w) => w.kind !== 'wk.decoy' && w.kind !== 'wk.droptank' && !w.out && w.ready + (w.reserve || 0) > 0)
+    .sort((a, b) => reach(b) - reach(a)).slice(0, 2);
+  const gun = u.vehicle && u.vehicle.guns && u.vehicle.guns[0];
+  if (ws.length) cells.push(cell(t('card.weapons'), ws.map((w) => w.ready).join(' · '), esc(ws.map((w) => w.name).join(' · '))));
+  else if (gun) cells.push(cell(t('card.band_gun'), String(gun.he + gun.ap + gun.heat + gun.sabot), esc(gun.name)));
+  else cells.push(cell(t('card.weapons'), '—'));
+  let fuel = '';
+  if (u.fuel_max > 0) {
+    const f = Math.max(0, Math.min(1, u.fuel / u.fuel_max)), b = u.bingo > 0 ? Math.min(1, u.bingo / u.fuel_max) : 0;
+    const qty = u.electric ? fmtEnergy(u.fuel, u.fuel_max, false) : `${n0(u.fuel)} / ${n0(u.fuel_max)} kg`;
+    const bingo = b > 0 ? `<span>bingo ${u.electric ? fmtEnergy(u.bingo, u.fuel_max) : `${n0(u.bingo)} kg`}</span>` : '';
+    fuel = `<div class="bfuel ${b > 0 && f <= b ? 'low' : f < 0.25 ? 'warn' : ''}"><div class="top"><span>${t(u.electric ? 'card.battery' : 'card.fuel')} <b>${qty}</b> · ${Math.round(100 * f)} %</span>${bingo}</div>`
+      + `<div class="bg"><i style="width:${(100 * f).toFixed(1)}%"></i>${b > 0 ? `<u style="left:${(100 * b).toFixed(1)}%"></u>` : ''}</div></div>`;
+  }
+  const mission = u.mission ? `<span class="m">${esc(u.mission[1])}</span>` : '';
+  return `<div class="ctask"><span class="k">${t('card.task')}</span><b>${esc(u.task)}</b>${mission}</div><div class="cband">${cells.join('')}${fuel}</div>`;
 }
 
 // Platform picture of the card (lot P10.107): thumbnail beside the name, larger below; a click on
@@ -3600,14 +3641,32 @@ async function formationCard(el) {
     list = [...by].map(([k, r]) => `<li class="${r.alive ? 'on' : 'off'}">${esc(k)} <i>${r.alive}/${r.n}${hurt.get(k) ? ` · ${t('loss.damaged_n', hurt.get(k))}` : ''}</i></li>`).join('');
   }
   const roadShare = (off) => { const n = ground.filter((r) => r.off_road === off).length; return !ground.length || !n ? '' : n === ground.length ? 'on' : 'part'; };
-  const orders = own ? `<div class="ctl"><div class="lab">${t('card.roe')}</div><div class="seg">${ROE_BUTTONS.map(([k, key, b]) => `<button data-froe="${k}" class="${share((r) => r.roe === key)}">${t(b)}</button>`).join('')}</div>`
-    + `<div class="seg"><button data-fstop="1">${t('btn.stop')}</button><button data-fsmoke="1">${t('btn.smoke')}</button></div>`
-    + (ground.length ? `<div class="lab">${t('card.route')}</div><div class="seg"><button data-froads="on" class="${roadShare(false)}">${t('btn.roads')}</button><button data-froads="off" class="${roadShare(true)}">${t('btn.off_road')}</button></div>` : '') + '</div>'
-    + `<div class="hint">${moveHint('card')}</div>` : '';
-  el.innerHTML = ident(fm.name, t(fm.echelon), fm.side) + orders + (own ? groupConduct(fm, rows) + groupAdmin(fm, rows) : '')
-    + `<table><tr><th>${t(estimated ? 'card.vehicles_seen' : 'card.vehicles')}</th><td>${alive} / ${fm.units.length}${moving ? ` · ${t('card.moving', moving)}` : ''}</td></tr>`
+  const roeSeg = `<div class="lab">${t('card.roe')}</div><div class="seg">${ROE_BUTTONS.map(([k, key, b]) => `<button data-froe="${k}" class="${share((r) => r.roe === key)}">${t(b)}</button>`).join('')}</div>`;
+  const routeSeg = ground.length ? `<div class="lab">${t('card.route')}</div><div class="seg"><button data-froads="on" class="${roadShare(false)}">${t('btn.roads')}</button><button data-froads="off" class="${roadShare(true)}">${t('btn.off_road')}</button></div>` : '';
+  const strength = `<table><tr><th>${t(estimated ? 'card.vehicles_seen' : 'card.vehicles')}</th><td>${alive} / ${fm.units.length}${moving ? ` · ${t('card.moving', moving)}` : ''}</td></tr>`
     + `<tr><th>${t('card.composition')}</th><td><ul class="sensors">${list}</ul></td></tr></table>`
     + (estimated ? `<div class="note">${t('card.vehicles_seen_note')}</div>` : '');
+  if (!own) { el.innerHTML = ident(fm.name, t(fm.echelon), fm.side) + strength; return; }
+  // Option B (P, 19/12/2026): a company, a battalion or a group of units has the unit card's
+  // band and tabs, Situation, Controls and Tactic (no Platform tab).
+  const mov = rows.filter((r) => r.spd > 0.5);
+  const sx = mov.reduce((a, r) => a + Math.sin(r.hdg * Math.PI / 180), 0), cy = mov.reduce((a, r) => a + Math.cos(r.hdg * Math.PI / 180), 0);
+  const allGround = rows.length > 0 && rows.every((r) => r.domain === 'Ground');
+  const meanSpd = mov.length ? mov.reduce((a, r) => a + r.spd, 0) / mov.length : 0;
+  const cell = (k, v, sub = '') => `<div><span class="k">${k}</span><span class="v">${v}</span><span class="s">${sub}</span></div>`;
+  const band = `<div class="cband">${cell(t('card.band_strength'), `${alive} / ${fm.units.length}`, t('card.band_types', by.size))}`
+    + cell(t('card.band_moving'), String(mov.length), t('card.band_of', rows.length))
+    + cell(t('card.speed'), mov.length ? (allGround ? `${Math.round(meanSpd * 3.6)} km/h` : `${Math.round(meanSpd * KT)} kt`) : '—', mov.length ? t('card.band_mean') : '')
+    + cell(t('card.heading'), mov.length ? `${String(Math.round(((Math.atan2(sx, cy) * 180 / Math.PI) + 360) % 360)).padStart(3, '0')}°` : '—', mov.length ? t('card.band_mean') : '') + '</div>';
+  const panes = [
+    ['situation', `<div class="csec">${t('card.sec_strength')}</div>${strength}`],
+    ['controls', `${groupConduct(fm, rows) || `<div class="ctl"><div class="seg"><button data-fstop="1">${t('btn.stop')}</button></div></div>`}${groupAdmin(fm, rows)}<div class="ctl"><div class="hint">${moveHint('card')}</div></div>`],
+    ['tactic', `<div class="ctl">${roeSeg}${routeSeg}<div class="lab">${t('card.smoke')}</div><div class="seg"><button data-fsmoke="1">${t('btn.smoke')}</button></div></div>`],
+  ];
+  el.innerHTML = ident(fm.name, t(fm.echelon), fm.side) + band
+    + `<div class="ctabs" role="tablist">${panes.map(([k]) => `<button role="tab" data-ctab="${k}">${t(`card.tab_${k}`)}</button>`).join('')}</div>`
+    + panes.map(([k, h]) => `<div class="cpane" data-cpane="${k}">${h}</div>`).join('');
+  showCardTab(el);
 }
 
 /** Lot V0d (F-24): medium of a unit row for the groups (0 air, 1 sea, 2 land). */
@@ -3943,8 +4002,16 @@ async function refreshCard() {
     // (fuel, conduct) and Tactic (emissions, rules, tactics); rows of the last two kept apart.
     const rowC = (k, v) => rowsC.push(`<tr><th>${k}</th><td>${v}</td></tr>`);
     const rowT = (k, v) => rowsT.push(`<tr><th>${k}</th><td>${v}</td></tr>`);
-    if (CARD.tabUnit !== id) { CARD.tabUnit = id; CARD.tab = 'infos'; }
-    row(t('col.type'), `${dbLink(u.category, u.platform_key)}${u.nations ? ' · ' + esc(u.nations) : ''}`);
+    // Option B (P, 19/12/2026): Situation, Controls, Tactic (weapons first), Platform; the rows
+    // the status band shows (task, altitude, speed, heading) only on a card without tabs.
+    const rowsW = [], rowsP = [], rowsX = [];
+    // The weapon list takes the whole width of the Engagement section (it carries its own names).
+    const rowW = (k, v) => rowsW.push(k === t('card.weapons') ? `<tr class="full"><td colspan="2">${v}</td></tr>` : `<tr><th>${k}</th><td>${v}</td></tr>`);
+    const rowP = (k, v) => rowsP.push(`<tr><th>${k}</th><td>${v}</td></tr>`);
+    const rowX = (k, v) => rowsX.push(`<tr><th>${k}</th><td>${v}</td></tr>`);
+    // Vehicle rows: armour and fit to Platform, ammunition and smoke to Tactic, the rest to Situation.
+    const rowV = (k, v) => ([t('card.direct_fire'), t('card.smoke')].includes(k) ? rowW : [t('card.crew'), t('card.state')].includes(k) ? row : rowP)(k, v);
+    rowP(t('col.type'), `${dbLink(u.category, u.platform_key)}${u.nations ? ' · ' + esc(u.nations) : ''}`);
     // Point 7.7: a unit given to the AI (delegation, allies).
     if (u.ai_cmd) row(t('deleg.card'), `<span class="warn">${esc(t('deleg.card_value'))}</span>`);
     // Registry 26.42: a ship with a flight deck opens the card of its embarked air base.
@@ -3952,12 +4019,12 @@ async function refreshCard() {
       const deck = (await invoke('sim_bases', { god: !!ST.ui.ares }).catch(() => [])).find((x) => x.ship === id);
       if (deck) row(t('base.deck'), `<button class="mini" data-selbase="${deck.index}">${esc(t('base.open'))}</button> <i>${esc(t('base.ac_count', deck.aircraft.length))}${deck.fuel_kg != null ? ` · ${n0(deck.fuel_kg)} kg` : ''}</i>`);
     }
-    row(t('card.task'), esc(u.task));
+    rowX(t('card.task'), esc(u.task));
     row(t('card.position'), `${fmtNum(u.lat, 3)}° N ${fmtNum(u.lon, 3)}° E`);
-    if (u.kind === 'air') row(t('card.altitude'), `${fmtAlt(u.alt)} · FL${String(Math.max(0, Math.round(u.alt / 30.48))).padStart(3, '0')}${Math.abs(u.vs) > 1 ? ` · ${u.vs > 0 ? '↑' : '↓'} ${Math.round(Math.abs(u.vs) * 196.85)} ft/min` : ''}`);
-    else if (u.kind === 'sea' && u.alt < -1) row(t('card.depth'), fmtAlt(-u.alt));
-    row(t('card.speed'), OPTS.units === 'mixed' ? `${Math.round(kt)} kt · ${Math.round(u.spd * 3.6)} km/h` : fmtSpd(u.spd, u.kind === 'ground'));
-    row(t('card.heading'), `${String(Math.round(u.hdg) % 360).padStart(3, '0')}°`);
+    if (u.kind === 'air') rowX(t('card.altitude'), `${fmtAlt(u.alt)} · FL${String(Math.max(0, Math.round(u.alt / 30.48))).padStart(3, '0')}${Math.abs(u.vs) > 1 ? ` · ${u.vs > 0 ? '↑' : '↓'} ${Math.round(Math.abs(u.vs) * 196.85)} ft/min` : ''}`);
+    else if (u.kind === 'sea' && u.alt < -1) rowX(t('card.depth'), fmtAlt(-u.alt));
+    rowX(t('card.speed'), OPTS.units === 'mixed' ? `${Math.round(kt)} kt · ${Math.round(u.spd * 3.6)} km/h` : fmtSpd(u.spd, u.kind === 'ground'));
+    rowX(t('card.heading'), `${String(Math.round(u.hdg) % 360).padStart(3, '0')}°`);
     let gauge = '';
     if (u.fuel_max > 0) {
       const f = Math.max(0, Math.min(1, u.fuel / u.fuel_max)), b = u.bingo > 0 ? Math.min(1, u.bingo / u.fuel_max) : 0;
@@ -4017,7 +4084,7 @@ async function refreshCard() {
       const want = u.emcon_want ? `<span class="from">${esc(t('card.emcon_want', t(u.emcon_want), u.emcon_from || ''))}</span>` : '';
       emcon = own ? `<div class="lab">${t('card.emissions')}${want}</div><div class="seg">${LEVELS.map(([k, key, b]) => `<button data-emcon="${k}" class="${pending === k ? 'pending' : !pending && u.emcon === key ? 'on' : ''}">${t(b)}</button>`).join('')}</div>${note}` : '';
       if (!emcon) rowT(t('card.emissions'), esc(t(u.emcon)));
-      row(t('col.sensors'), `<ul class="sensors">${u.sensors.map((x) => `<li class="${x.on ? (x.emits ? 'emit' : 'on') : 'off'}" title="${esc(t(x.kind))} · ${Math.round(x.range_km)} km">${dbLink(x.name, x.key)} <i>${esc(t(x.kind))}</i></li>`).join('')}</ul>`);
+      rowT(t('col.sensors'), `<ul class="sensors">${u.sensors.map((x) => `<li class="${x.on ? (x.emits ? 'emit' : 'on') : 'off'}" title="${esc(t(x.kind))} · ${Math.round(x.range_km)} km">${dbLink(x.name, x.key)} <i>${esc(t(x.kind))}</i></li>`).join('')}</ul>`);
     }
     let roe = '';
     if ((u.weapons && u.weapons.length) || (u.vehicle && u.vehicle.guns.length)) {
@@ -4059,10 +4126,10 @@ async function refreshCard() {
     }
     if (u.formation) row(t('card.formation'), `${esc(u.formation[1])} <button class="mini" data-selform="${u.formation[0]}">${t('btn.select')}</button>`);
     // Lot P9.3: the rest of the doctrine in force (mission, reflexes, automatic return).
-    if (u.mission) row(t('card.mission'), esc(u.mission[1]));
+    if (u.mission) rowX(t('card.mission'), esc(u.mission[1]));
     if (own) rowT(t('card.reflexes'), t(u.reflexes ? 'card.reflexes_on' : 'card.reflexes_off'));
     if (own && u.kind === 'air') rowC(t('card.auto_rtb'), u.auto_rtb ? t('card.auto_rtb_on', n0(u.bingo)) : t('card.auto_rtb_none'));
-    if (u.vehicle) vehicleRows(u.vehicle, own, row);
+    if (u.vehicle) vehicleRows(u.vehicle, own, rowV);
     if (u.comms) {
       const c = u.comms;
       const st = c.state === 'net.linked' ? (c.is_root ? t('card.net_root') : t('card.net_linked', esc(c.quality), Math.round(c.delay_s)) + (c.via ? ` · ${t('card.net_via', esc(c.via))}` : '')) : esc(t(c.state));
@@ -4070,7 +4137,7 @@ async function refreshCard() {
       if (c.delays !== 'delays.none') row(t('card.order_delays'), esc(t(c.delays)));
       const km = (r) => r > 0 ? `${Math.round(r)} km` : t('card.no_limit');
       const means = c.means.filter((x) => x.role !== 'means.weapon_link').map((x) => `<li class="on" title="${esc(t(x.role))} · ${km(x.range_km)} · ${esc(x.quality)} · ${t('card.per_relay', Math.round(x.delay_s))}${x.jam_resistant ? ` · ${t('card.jam_resistant')}` : ''}${x.relay ? ` · ${t('card.relay')}` : ''}">${dbLink(x.name, x.key)} <i>${esc(t(x.role))}${x.relay ? ` · ${t('card.relay')}` : ''}</i></li>`).join('');
-      if (means) row(t('card.comms'), `<ul class="sensors">${means}</ul>`);
+      if (means) rowP(t('card.comms'), `<ul class="sensors">${means}</ul>`);
     }
     // Lot P11.5.g: satellite navigation (drones, ships, units under jamming).
     if (u.gnss) row(t('card.gnss'), esc(u.gnss));
@@ -4088,7 +4155,7 @@ async function refreshCard() {
         const canFire = own && !w.out && w.ready > 0 && w.kind !== 'wk.decoy' && Math.max(...w.range_km) > 0;
         return `<li class="${w.out ? 'off' : w.ready > 0 ? 'on' : 'off'}" title="${esc(t(w.kind))} · ${km(w.range_km)}">${dbLink(w.name, w.key)} <i>${w.ready}${w.reserve ? `+${w.reserve}` : ''}${w.busy ? ` · ${t('card.salvo_busy')}` : ''}${w.out ? ` · ${t('card.out_of_action')}` : ''}</i>${canFire ? `<span class="cut fire">${w.loiter ? `<button data-loiter="${w.launcher}" title="${esc(t('loiter.hint'))}">${t('btn.loiter')}</button> ` : ''}<button data-fire="${w.launcher}">${t('btn.fire')}</button></span>` : ''}</li>`;
       }).join('');
-      row(t('card.weapons'), `<ul class="sensors weapons">${list}</ul>`);
+      rowW(t('card.weapons'), `<ul class="sensors weapons">${list}</ul>`);
     }
     // Lot P18.2b: the configuration the aircraft takes at its rearmings, and why it was refused.
     if (own && u.rearm) {
@@ -4118,24 +4185,33 @@ async function refreshCard() {
     if (CARD.sliding) return;
     const ph = photo(u.platform_key);
     const tbl = (r2) => (r2.length ? `<table>${r2.join('')}</table>` : '');
-    let body;
-    if (!own) body = `${tbl([...rows, ...rowsC, ...rowsT])}${gauge}${state}<div class="ctl">${roe}${emcon}</div>`;
-    else {
-      // The three tabs are all drawn (the card is redrawn twice a second), the others hidden.
+    const head = ident(m.name, m.platform || '', m.side, ph.thumb);
+    if (!own) {
+      setCard(el, head, ph.figure, `${tbl([...rowsX, ...rows, ...rowsW, ...rowsC, ...rowsT, ...rowsP])}${gauge}${state}<div class="ctl">${roe}${emcon}</div>`);
+      el.querySelector(':scope > .c-fig').hidden = false;
+    } else {
+      // Option B (P, 19/12/2026): all four tabs drawn (the card is redrawn twice a second), the
+      // others hidden; the photo, general information and sources (kept apart, not redrawn) show
+      // on the Platform tab only. A mark on a tab: a warning of the unit's reasoning (Tactic), the
+      // fuel near its bingo (Controls).
+      const sec = (k) => `<div class="csec">${t(k)}</div>`;
+      const warn = (CARD.why && CARD.why.id === id ? CARD.why.w : []).some((x) => x.level === 'warn');
+      const alert = { tactic: warn, controls: u.fuel_max > 0 && u.bingo > 0 && u.fuel <= 1.25 * u.bingo };
       const panes = [
-        ['infos', `<div class="ctl">${why}</div>${tbl(rows)}${state}`],
-        ['controls', `${gauge}${tbl(rowsC)}<div class="ctl">${atk}${conduct}</div>`],
-        ['tactic', `<div class="ctl">${emcon}${roe}</div>${tbl(rowsT)}`],
+        ['situation', `<div class="ctl">${why}</div>${rows.length ? sec('card.sec_situation') + tbl(rows) : ''}${state}`],
+        // The fuel and its bingo are in the band, above every tab (no second gauge here).
+        ['controls', `${tbl(rowsC)}<div class="ctl">${conduct}</div>`],
+        ['tactic', `<div class="ctl">${atk}</div>${rowsW.length ? sec('card.sec_engagement') + tbl(rowsW) : ''}<div class="ctl">${roe}${emcon}</div>${tbl(rowsT)}`],
+        ['platform', tbl(rowsP)],
       ];
-      if (!panes.some(([k]) => k === CARD.tab)) CARD.tab = 'infos';
-      body = `<div class="ctabs" role="tablist">${panes.map(([k]) => `<button role="tab" data-ctab="${k}" class="${CARD.tab === k ? 'on' : ''}" aria-selected="${CARD.tab === k}">${t(`card.tab_${k}`)}</button>`).join('')}</div>`
-        + panes.map(([k, h]) => `<div class="cpane" data-cpane="${k}"${CARD.tab === k ? '' : ' hidden'}>${h}</div>`).join('');
+      const tabs = `<div class="ctabs" role="tablist">${panes.map(([k]) => `<button role="tab" data-ctab="${k}">${t(`card.tab_${k}`)}${alert[k] ? '<span class="cn">●</span>' : ''}</button>`).join('')}</div>`;
+      setCard(el, head + cardBand(u) + tabs, ph.figure, panes.map(([k, h]) => `<div class="cpane" data-cpane="${k}">${h}</div>`).join(''));
+      showCardTab(el);
     }
-    setCard(el, ident(m.name, m.platform || '', m.side, ph.thumb), ph.figure, body);
-    // Lot P9.7: F5/F8 (weapons), F9 (sensors), F10 (state) open the card on that block (Infos tab).
+    // Lot P9.7: F5/F8 (weapons), F9 (sensors), F10 (state) open the card on that block (its tab).
     if (CARD.focus) {
       const want = CARD.focus; CARD.focus = null;
-      if (own && CARD.tab !== 'infos') { CARD.tab = 'infos'; showCardTab(el); }
+      if (own) { CARD.tab = want === 'state' ? 'situation' : 'tactic'; showCardTab(el); }
       const th = (key) => [...el.querySelectorAll('th')].find((x) => x.textContent === t(key));
       const target = want === 'state' ? (el.querySelector('.parts') || th('card.state')) : th(want === 'weapons' ? 'card.weapons' : 'col.sensors');
       const row = target && (target.closest('tr') || target);
