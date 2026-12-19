@@ -245,6 +245,11 @@ body[data-theme=jour] #home .hm-mark img{filter:drop-shadow(0 1px 1px rgba(0,0,0
 #home .hm-list{width:330px;flex:none;overflow-y:auto;padding:18px 0;border-right:1px solid var(--line)}
 #home .hm-list h3{margin:14px 22px 6px;font-size:13px;font-weight:500;color:var(--t4)}
 #home .hm-list h3:first-child{margin-top:4px}
+#home .hm-tabs{display:flex;margin:0 14px 10px;border-bottom:1px solid var(--line)}
+#home .hm-tab{flex:1;padding:7px 4px 8px;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;background:none;color:var(--t3);font:inherit;font-size:13px;cursor:pointer;white-space:nowrap}
+#home .hm-tab small{margin-left:5px;color:var(--t4);font-size:11px}
+#home .hm-tab:hover,#home .hm-tab:focus-visible{color:var(--t0);outline:none}
+#home .hm-tab.on{color:var(--t0);border-bottom-color:var(--act);font-weight:600}
 #home .hm-row{display:block;width:100%;text-align:left;padding:8px 22px;border:0;border-left:3px solid transparent;background:none;color:var(--t1);font:inherit;cursor:pointer}
 #home .hm-row b{display:block;font-weight:600;font-size:15px}
 #home .hm-row small{color:var(--t4);font-size:12px}

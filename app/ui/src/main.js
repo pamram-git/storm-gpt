@@ -4867,7 +4867,7 @@ function fmtStart(sec) {
 }
 
 const HOME = {
-  el: null, list: null, pick: null, busy: false,
+  el: null, list: null, pick: null, tab: null, busy: false,
   start() {
     if (!tauri) return;
     // Lot P18.6: started by STORM Editor on a scenario (`--scenario <file>`): no home screen, the
@@ -4913,18 +4913,29 @@ const HOME = {
     let body = `<section class="hm-intro"><p>${esc(t('home.intro'))}</p></section>`;
     if (view === 'scenarios' && this.list) {
       const entries = this.list.entries;
-      if (this.pick == null || !entries.some((e) => e.id === this.pick)) this.pick = (entries.find((e) => e.id === this.list.current) || entries[0] || {}).id;
+      // Registry 46.17 (P, 19/12/2026): three categories in tabs, the built-in scenarios of the
+      // game, the tutorials (built-in ids `tuto-…`) and the player's files; the open tab is kept.
+      const cat = (e) => (!e.builtin ? 'files' : e.id.startsWith('tuto-') ? 'tutorials' : 'game');
+      const cur = entries.find((e) => e.id === this.list.current);
+      if (!this.tab) { try { this.tab = localStorage.getItem('storm.hometab'); } catch { /* none */ } }
+      if (!['game', 'tutorials', 'files'].includes(this.tab)) this.tab = cur ? cat(cur) : 'game';
+      const shown = entries.filter((e) => cat(e) === this.tab);
+      if (this.pick == null || !shown.some((e) => e.id === this.pick)) this.pick = ((cur && cat(cur) === this.tab ? cur : shown[0]) || {}).id;
       const row = (e) => {
         const s = e.summary;
         return `<button class="hm-row ${e.id === this.pick ? 'on' : ''} ${s ? '' : 'bad'}" data-id="${esc(e.id)}">
           <b>${esc(s ? s.name : e.file)}</b><small>${s ? esc(fmtStart(s.start)) : esc(t('home.unreadable'))}</small></button>`;
       };
-      const built = entries.filter((e) => e.builtin), files = entries.filter((e) => !e.builtin);
-      const sel = entries.find((e) => e.id === this.pick);
+      const tabs = [['game', 'home.cat_game'], ['tutorials', 'home.cat_tutorials'], ['files', 'home.cat_files']].map(([k, key]) => {
+        const n = entries.filter((e) => cat(e) === k).length;
+        return `<button class="hm-tab ${k === this.tab ? 'on' : ''}" data-tab="${k}">${esc(t(key))}<small>${n}</small></button>`;
+      }).join('');
+      const sel = shown.find((e) => e.id === this.pick);
+      const empty = this.tab === 'files' ? t('home.no_files') : t('home.cat_empty');
       body = `<section class="hm-list">
-          <h3>${esc(t('home.builtin'))}</h3>${built.map(row).join('')}
-          <h3>${esc(t('home.files'))}</h3>${files.length ? files.map(row).join('') : `<p class="hm-empty">${esc(t('home.no_files'))}</p>`}
-          <p class="hm-folder">${esc(t('home.folder', this.list.folder))}</p>
+          <div class="hm-tabs" role="tablist">${tabs}</div>
+          ${shown.length ? shown.map(row).join('') : `<p class="hm-empty">${esc(empty)}</p>`}
+          ${this.tab === 'files' ? `<p class="hm-folder">${esc(t('home.folder', this.list.folder))}</p>` : ''}
         </section>
         <section class="hm-detail">${sel ? this.detail(sel) : ''}</section>`;
     }
@@ -4933,6 +4944,11 @@ const HOME = {
     const ed = this.el.querySelector('.hm-edit');
     if (ed) ed.onclick = () => this.edit(ed.dataset.id);
     this.el.querySelectorAll('.hm-menu button').forEach((b) => { b.onclick = () => this.act(b.dataset.a); });
+    this.el.querySelectorAll('.hm-tab').forEach((b) => { b.onclick = () => {
+      this.tab = b.dataset.tab; this.pick = null;
+      try { localStorage.setItem('storm.hometab', this.tab); } catch { /* storage unavailable */ }
+      this.render('scenarios');
+    }; });
     this.el.querySelectorAll('.hm-row').forEach((b) => { b.onclick = () => { this.pick = b.dataset.id; this.render('scenarios'); }; b.ondblclick = () => this.launch(b.dataset.id); });
     const go = this.el.querySelector('.hm-go');
     if (go) go.onclick = () => this.launch(go.dataset.id);
