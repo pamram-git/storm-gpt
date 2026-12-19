@@ -639,7 +639,38 @@ impl Engine {
             leg.wp = (c + 2) as u8;
             fly(u, &p, c + 1, out);
         } else if u.task == Task::Idle { fly(u, &p, c, out); }
+        // Registry 46.13 (P, 18/12/2026): the escort keeps pace with its package on the derived
+        // plan. It flew it at its own transit speed (250 m/s for a Su-30SM against 177 m/s for the
+        // Il-20M it escorted), reached the target point some 20 min ahead, ran down to its bingo
+        // waiting there and went home before the package arrived. Ahead of the package's aircraft
+        // in transit (a point further on the plan, or nearer its own point by more than
+        // `ESCORT_CLOSE`), it slows to 85 % of their speed; level with it, it holds that speed;
+        // behind, it catches up.
+        if let Some(v) = self.escort_pace(lead, u, c, &p) {
+            let v = v.min(u.max_speed);
+            if (v - u.cmd_spd).abs() > 2.0 || !u.cmd_spd.is_finite() {
+                let w = p.wps[c];
+                out.push(Command::Goto { unit: u.id, lat: w.lat, lon: w.lon, speed: v });
+            }
+        }
         true
+    }
+
+    /// Registry 46.13: the speed at which an escort heading for point `c` of its derived plan `p`
+    /// keeps pace with the aircraft of mission `lead` in transit on the package's plan (the derived
+    /// plan follows it point for point); `None` without such an aircraft.
+    fn escort_pace(&self, lead: u32, u: &Unit, c: usize, p: &FlightPlan) -> Option<f64> {
+        let lp = self.custom_flight_plan(lead)?;
+        let l = self.world.resource::<Plans>().missions.get(&lead)?;
+        let (lu, lw) = l.legs.iter().filter(|(_, x)| x.stage == 0 && x.wp > 0)
+            .find_map(|(i, x)| self.unit(*i).filter(|v| v.alive && v.task != Task::ReturnToBase).map(|v| (v, x.wp as usize - 1)))?;
+        let (lc, ec) = (lw.min(lp.wps.len() - 1), c.min(p.wps.len() - 1));
+        let left_e = super::motion::distance(u.lat, u.lon, p.wps[ec].lat, p.wps[ec].lon);
+        let left_l = super::motion::distance(lu.lat, lu.lon, lp.wps[lc].lat, lp.wps[lc].lon);
+        let ahead = ec > lc || (ec == lc && left_e < left_l - super::missions::ESCORT_CLOSE);
+        let behind = ec < lc || (ec == lc && left_e > left_l + super::missions::ESCORT_CLOSE);
+        let base = lu.spd.max(1.0);
+        Some(if ahead { 0.85 * base } else if behind { (base + super::missions::ESCORT_CATCH_UP).max(super::missions::AIR_TRANSIT) } else { base })
     }
 
     /// `Command::SetEscortJam`: the jamming option of an escort mission (active or waiting).

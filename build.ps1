@@ -220,7 +220,9 @@ $BenchHash = '212722c3450212c3'
 # 18/12/2026 (registry 46.5, air track continuity): d704222ab3e00516 -> 6046b02c8c9eb561 (read on P's Mac and in the
 # container; omitted from the 46.5 patch). Registry 46.7 (turn to an ordered point): -> 871c41046e1d6194 (container,
 # continuous = resume = replay).
-$DemoHash = '871c41046e1d6194'
+# 19/12/2026 (registry 46.13 escort pace, 46.14 climb at cruise speed): -> 993d0d8b5ed9bbe2 (container,
+# continuous = resume = replay).
+$DemoHash = '993d0d8b5ed9bbe2'
 # Built-in scenarios at 5 min of simulated time (storm scenario <base> <file> 5).
 # 12/12/2026 (point 25.9, decision of P): an aircraft held on the ground and assigned to a mission
 # scrambles within 10 min (SCRAMBLE_S, was 15). Changed: tempete-baltique, crise-baltique, geo-demo
@@ -255,15 +257,19 @@ $DemoHash = '871c41046e1d6194'
 # Registry 46.7 (18/12/2026): an aircraft turns to an ordered point with reheat when it must and flies on when the point
 # lies inside its turn circle: frappe-mixte, ia-kaliningrad, raid-sebastopol, reseaux-baltique, test-ia-contre-ia,
 # crise-baltique, raid-sebastopol with space, intel, space-demo and geo-demo change (container); bench unchanged.
+# Registry 46.13 and 46.14 (19/12/2026): an escort keeps pace with its package; an aircraft whose ordered
+# speed takes all its thrust climbs at cruise speed: frappe-mixte, ia-kaliningrad, reseaux-baltique,
+# test-ia-contre-ia, tempete-baltique (with and without space), crise-baltique, tuto-01, space-demo and
+# geo-demo change (container); bench unchanged.
 $ScenarioHashes = [ordered]@{
-  'crepuscule-baltique' = '79b6792e0015c5ae'; 'espace-baltique' = 'd9486011e9246902'; 'frappe-antinavire' = '5b8824a1d855cd2c'; 'frappe-mixte' = '488bd2178cea0007'
-  'groupe-aeronaval' = 'de6de83b0920a422'; 'ia-kaliningrad' = '23982683e9243e1e'; 'raid-baltique' = 'ba0798624050f06e'
-  'raid-sebastopol' = '566fe7a89ad2934c'; 'reseaux-baltique' = '69f3f5007ec30127'; 'suwalki-bataillon' = '2751dce6e3a9bdcb'
-  'test-ia-contre-ia' = 'ef3892e9fae45513'; 'tempete-baltique' = '57aec199e1e0eec2'; 'crise-baltique' = '82e737242e9f704d'
-  'tuto-01-police-du-ciel' = '36b69ac2921cf214'
+  'crepuscule-baltique' = '79b6792e0015c5ae'; 'espace-baltique' = 'd9486011e9246902'; 'frappe-antinavire' = '5b8824a1d855cd2c'; 'frappe-mixte' = '51abcc235db2e942'
+  'groupe-aeronaval' = 'de6de83b0920a422'; 'ia-kaliningrad' = '12b447bd16db8ab0'; 'raid-baltique' = 'ba0798624050f06e'
+  'raid-sebastopol' = '566fe7a89ad2934c'; 'reseaux-baltique' = 'd263d0ebac040eda'; 'suwalki-bataillon' = '2751dce6e3a9bdcb'
+  'test-ia-contre-ia' = 'a6a7911a3056104b'; 'tempete-baltique' = 'ab2cc8cd196030ed'; 'crise-baltique' = '92f3873afa3808ee'
+  'tuto-01-police-du-ciel' = '671efe02fa63e20c'
 }
 # Same check with space switched on (lot P11.2, STORM_SPACE=1).
-$SpaceHashes = [ordered]@{ 'crepuscule-baltique' = '67d188ed8946a3a8'; 'espace-baltique' = 'd1f2efaf1a6a91b9'; 'tempete-baltique' = '5b20882f315522f8'; 'raid-sebastopol' = '73fe5c2c0b9e7574' }
+$SpaceHashes = [ordered]@{ 'crepuscule-baltique' = '67d188ed8946a3a8'; 'espace-baltique' = 'd1f2efaf1a6a91b9'; 'tempete-baltique' = 'bc6cdc8955ab9d94'; 'raid-sebastopol' = '73fe5c2c0b9e7574' }
 # Space intelligence (lot P11.4): a request of each side, 12 h of Suwałki (storm intel).
 $IntelHash = 'f44c956392d7c2e4'
 # GNSS jamming (lot P11.5.j): GBU-31 and GMLRS in and out of the Kaliningrad jamming, 8 seeds (storm gnss-demo).
@@ -275,14 +281,14 @@ $WarningHash = '970399e9e059fc0c'
 # Counter-space (lot P11.8): Nudol, Peresvet and Tirada-2S against blue imaging requests, three rules (storm counterspace-demo).
 $CounterHash = 'f611abffd7197296'
 # End-of-lot demonstration of P11 (lot P11.10): scenario espace-baltique, space on and off (storm space-demo).
-$SpaceDemoHash = '6a88291a1de2db3c'
+$SpaceDemoHash = 'ecd8d270afe13495'
 # End-of-lot demonstration of P12 (lot P12.8): scenario crise-baltique, 8 h, scripted blue against the AI (storm geo-demo).
 # 07/12/2026 (lot V0a, merge of v0a-tests and v0a-behaviour): escalation judged on the aimed unit
 # (Event::Aimed) together with the aircraft that stay on the ground and the other behaviour fixes.
 # Registry 46.5 (18/12/2026): air track continuity of two minutes: test-ia-contre-ia, tuto-01 and geo-demo change.
 # Registry 46.1 to 46.3 (18/12/2026): escort speed, bingo by the egress points, drop tanks: geo-demo changes
 # (read in the container); the 5 min scenarios, bench and the other demos unchanged; tuto-01 with its tanks.
-$GeoDemoHash = '847201e1b2cbb451'
+$GeoDemoHash = '7eea25007dbd62e7'
 
 function Step($text) { Write-Host ''; Write-Host "=== $text" -ForegroundColor Cyan }
 # Lot D2: adds to %USERPROFILE%\.storm\paths.toml each developer's folder that exists and is not there yet

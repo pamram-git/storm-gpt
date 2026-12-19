@@ -361,7 +361,16 @@ fn step_fixed(m: &AirModel, s: &AirState, c: &AirControl, x: Carried, dt: f64) -
     let mut vs_c = (0.05 * (c.alt.min(m.ceiling) - s.h)).clamp(-0.25 * v, 0.6 * v);
     if s.h >= m.ceiling && vs_c > 0.0 { vs_c = 0.0; }
     // Thrust: what holds the commanded speed and climb, within the available maximum.
-    let speed_c = c.speed.clamp(v_min, vmax);
+    let mut speed_c = c.speed.clamp(v_min, vmax);
+    // Registry 46.14 (seen 19/12/2026): an aircraft told to climb well above where it is, whose
+    // ordered speed takes all its thrust, climbs at its cruise speed and speeds up once there; it
+    // gave the climb nothing (speed first, below) and an Il-20M ordered to 8 000 m at its top
+    // level speed flew its 1 000 km transit at 340 m.
+    if vs_c > 0.0 && c.alt.min(m.ceiling) - s.h > 300.0 && s.fuel > 0.0 {
+        let boost0 = speed_c > at.v_mil() * 1.01;
+        let level = at.drag(speed_c, 1.0, mass) + x.drag * at.parasite(speed_c);
+        if level >= 0.9 * at.thrust_max(boost0) { speed_c = speed_c.min(at.v_cruise().max(v_min)); }
+    }
     let boost = speed_c > at.v_mil() * 1.01;
     let t_max = if s.fuel > 0.0 { at.thrust_max(boost) } else { 0.0 };
     let d = at.drag(v, n, mass) + x.drag * at.parasite(v);
