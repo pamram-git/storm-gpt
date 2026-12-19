@@ -55,6 +55,8 @@ const AIR_CATCH_UP: f64 = 60.0;
 const SEA_CATCH_UP: f64 = 6.0;
 /// A contact taken up again under another number must be this near its last position (m).
 const REACQUIRE: f64 = 30_000.0;
+/// Registry 46.6: how fast (m/s) that distance widens while the target stays lost.
+const REACQUIRE_SPEED: f64 = 300.0;
 /// Where a target is as an escort knows it: latitude, longitude (rad), altitude (m), heading
 /// (rad), speed (m/s).
 type Seen = (f64, f64, f64, f64, f64);
@@ -76,6 +78,11 @@ impl Engine {
                 .map(|x| ((x.lat, x.lon, x.alt, x.hdg, x.spd), o.target)),
             FollowTarget::Contact(c) => {
                 let pic = self.world.resource::<sense::Pictures>().0.get(&u.side)?;
+                // Registry 46.6: the longer it has been lost, the farther it may be found again (the
+                // picture may merge a contact lost a while into the one it was found again under,
+                // some way off): `REACQUIRE`, plus what an aircraft flies meanwhile.
+                let lost_s = o.lost.map_or(0.0, |l| self.tick().0.saturating_sub(l.0) as f64 * crate::time::TICK_S);
+                let reach = REACQUIRE + REACQUIRE_SPEED * lost_s;
                 // The contact it was given, or once dropped the nearest confirmed contact of the
                 // same domain within `REACQUIRE` of where it was.
                 let dom = |d: u8| if d & sense::AIR != 0 { 1 } else if d & sense::SUBSURFACE != 0 { 2 } else { 3 };
@@ -83,7 +90,7 @@ impl Engine {
                 let tr = pic.tracks.get(&c).filter(|tr| tr.hits >= 3).or_else(|| {
                     pic.confirmed().filter(|tr| dom(if tr.domain != 0 { tr.domain } else { tr.sensed }) == want || !matches!(u.motion, Motion::Air(_)))
                         .map(|tr| (motion::distance(tr.lat, tr.lon, o.last.0, o.last.1), tr))
-                        .filter(|(d, _)| *d < REACQUIRE)
+                        .filter(|(d, _)| *d < reach)
                         .min_by(|a, b| a.0.total_cmp(&b.0).then(a.1.contact.cmp(&b.1.contact))).map(|(_, tr)| tr)
                 })?;
                 Some(((tr.lat, tr.lon, tr.alt, tr.hdg, tr.spd), FollowTarget::Contact(tr.contact)))

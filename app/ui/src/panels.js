@@ -156,7 +156,7 @@ function Contacts() {
   const focus = (c) => tauri.event.emit('focus', { lon: c.lon, lat: c.lat });
   const cols = [
     { key: 'contact', label: t('col.number'), sort: (c) => c.contact, cell: (c) => `C${c.contact}` },
-    { key: 'type', label: t('col.type'), cell: (c) => (c.platform || (c.cls > 0 && c.domain ? (DOMAIN_KEYS[c.domain] ? t(DOMAIN_KEYS[c.domain]) : '?') : t('contact.unknown'))) + (c.neutral ? ` (${t('side.neutral')})` : '') },
+    { key: 'type', label: t('col.type'), cell: (c) => (c.platform || (c.cls > 0 && c.domain ? (DOMAIN_KEYS[c.domain] ? t(DOMAIN_KEYS[c.domain]) : '?') : t('contact.unknown'))) + (c.neutral ? ` (${t('side.neutral')})` : '') + raidText(c) },
     { key: 'cls', label: t('col.class'), sort: (c) => -c.cls, cell: (c) => cls(c.cls) },
     { key: 'kin', label: t('col.speed_heading'), cell: (c) => (c.passive || c.spd < 0.5 ? '—' : `${fmtSpd(c.spd, c.domain === 8)} · ${String(Math.round(c.hdg) % 360).padStart(3, '0')}°`) },
     { key: 'error', label: t('col.error'), sort: (c) => c.error, cell: (c) => (c.passive ? t('contact.bearing_only') : fmtDist(c.error)) },
@@ -3954,7 +3954,7 @@ async function contactCard(el, cid) {
     row(t('card.contact'), `C${c.contact} · ${esc(t(c.cls === 1 ? 'cls.classified' : 'cls.detected'))}${c.domain ? ' · ' + esc(t(c.domain)) : ''}`);
     row(t('card.position'), `${fmtNum(c.lat, 3)}° N ${fmtNum(c.lon, 3)}° E`);
     if (CARD.sliding) return;
-    setCard(el, ident(c.domain ? t(c.domain) : t('cls.detected'), t('card.unidentified_contact'), c.cls === 1 ? 1 : 3, '') + contactBand(c, c.domain === 'dom.air', c.domain === 'dom.ground'), '', `<table>${rows.join('')}</table><p class="hint">${esc(t('card.how_identify'))}</p>`);
+    setCard(el, ident(c.domain ? t(c.domain) : t('cls.detected'), t('card.unidentified_contact') + raidText(c), c.cls === 1 ? 1 : 3, '') + contactBand(c, c.domain === 'dom.air', c.domain === 'dom.ground'), '', `<table>${rows.join('')}</table><p class="hint">${esc(t('card.how_identify'))}</p>`);
     el.querySelector(':scope > .c-fig').hidden = false;
     return;
   }
@@ -3984,13 +3984,17 @@ async function contactCard(el, cid) {
   const ph = photo(u.platform_key);
   const m = ST.meta.get(c.unit);
   c.depth = u.kind === 'sea' && c.alt < -1;
-  setCard(el, ident((m && m.platform) || u.category, t('card.identified_contact'), 1, ph.thumb) + contactBand(c, u.kind === 'air', u.kind === 'ground'), ph.figure, `<table>${rows.join('')}</table>${seenBlock(c)}`);
+  setCard(el, ident((m && m.platform) || u.category, t('card.identified_contact') + raidText(c), 1, ph.thumb) + contactBand(c, u.kind === 'air', u.kind === 'ground'), ph.figure, `<table>${rows.join('')}</table>${seenBlock(c)}`);
   el.querySelector(':scope > .c-fig').hidden = false;
 }
 
 /** Registry 46.12 (P, 19/12/2026): the band of a contact's card, read-only: altitude or depth
  *  (or its class), speed and heading as the track gives them (none for a bearing-only track),
  *  and how good the track is (error, age). */
+/** Registry 46.6: the number of aircraft in a contact (a raid of aircraft the sensors do not
+ *  tell apart), after the kind of contact. */
+function raidText(c) { return c.count > 1 ? ` · ${t('contact.raid', c.count >= 4 ? '4+' : String(c.count))}` : ''; }
+
 function contactBand(c, air, ground) {
   const cell = (k, v, sub = '') => `<div><span class="k">${k}</span><span class="v">${v}</span><span class="s">${sub}</span></div>`;
   const first = air ? cell(t('card.altitude'), fmtAlt(c.alt), `FL${String(Math.max(0, Math.round(c.alt / 30.48))).padStart(3, '0')}`)

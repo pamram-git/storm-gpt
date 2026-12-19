@@ -1067,6 +1067,16 @@ impl Engine {
     pub fn emcon(&self, unit: UnitId) -> sense::Emcon { sense::emcon_of(self.fits(unit), &self.world.resource::<sense::SensorModels>().0) }
     /// The tactical picture of a side (empty if it has detected nothing yet).
     pub fn picture(&self, side: u8) -> sense::Picture { self.world.resource::<sense::Pictures>().0.get(&side).cloned().unwrap_or_default() }
+    /// Registry 46.6: how many aircraft an air contact holds (a raid: aircraft closer together
+    /// than the sensors resolve are one contact): those it covers that are alive and still with
+    /// its object; 1 for any other contact.
+    pub fn raid_count(&self, tr: &sense::Track) -> u32 {
+        let Some(o) = self.unit(tr.src) else { return 1 };
+        if tr.sensed != sense::AIR || tr.covered.len() < 2 { return 1; }
+        let n = tr.covered.iter().filter_map(|id| self.unit(*id))
+            .filter(|u| u.alive && motion::distance(u.lat, u.lon, o.lat, o.lon) <= 2.0 * fusion::RAID_KEEP).count();
+        n.max(1) as u32
+    }
 
     /// Register a weapon type; returns its index for `weapons::Launcher::weapon`.
     pub fn add_weapon_model(&mut self, m: weapons::WeaponModel) -> u32 {

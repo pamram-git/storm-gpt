@@ -717,7 +717,9 @@ pub fn encode_view(engine: &Engine, frame: u32, paused: bool, level: u8, downgra
         // F-34: bits 3 to 5, the player's posture on the contact (0 none, 1 hostile, 2 neutral,
         // 3 assumed friend, 4 ignored).
         let posture = engine.posture(PLAYER_SIDE, t.contact).map_or(0u8, posture_code);
-        let flags = u8::from(!t.solved) | (u8::from(iff) << 1) | (u8::from(neutral && t.class == Class::Identified) << 2) | (posture << 3);
+        // Registry 46.6: bits 6 and 7, the aircraft in the contact less one (a raid; 3: four or more).
+        let raid = (engine.raid_count(t).clamp(1, 4) - 1) as u8;
+        let flags = u8::from(!t.solved) | (u8::from(iff) << 1) | (u8::from(neutral && t.class == Class::Identified) << 2) | (posture << 3) | (raid << 6);
         b.extend_from_slice(&[t.domain, t.class as u8, t.by, flags]);
         for v in [t.lat / DEG, t.lon / DEG, t.alt, t.spd] { b.extend_from_slice(&(v as f32).to_le_bytes()); }
         b.extend_from_slice(&(((t.hdg / DEG).rem_euclid(360.0) * 100.0) as u16).to_le_bytes());
@@ -2944,7 +2946,9 @@ pub struct ContactRow { contact: u32, platform: Option<String>, domain: u8, cls:
     /// Point 26.33: an identified neutral.
     neutral: bool,
     /// F-34: the player's posture on the contact ("hostile", "neutral", "friend", "ignore").
-    posture: Option<&'static str> }
+    posture: Option<&'static str>,
+    /// Registry 46.6: aircraft in the contact (a raid), 1 otherwise.
+    count: u32 }
 
 /// The player's confirmed contacts (lot P9.1: the contacts window), as in the map frame.
 #[tauri::command(async)]
@@ -2960,6 +2964,7 @@ pub fn sim_contacts(sim: tauri::State<'_, Sim>) -> Result<Vec<ContactRow>, Strin
             hdg: (t.hdg / DEG).rem_euclid(360.0), age: now.saturating_sub(t.last.0) as f64 * TICK_S, error: t.error,
             neutral: t.class == Class::Identified && e.neutral_track(t),
             posture: e.posture(PLAYER_SIDE, t.contact).map(|p| p.key()),
+            count: e.raid_count(t),
         }).collect()
     })
 }
@@ -2981,6 +2986,8 @@ pub struct ContactCard {
     veh: Option<VehShape>,
     /// F-34: the player's posture on the contact.
     posture: Option<&'static str>,
+    /// Registry 46.6: aircraft in the contact (a raid), 1 otherwise.
+    count: u32,
 }
 
 #[derive(serde::Serialize)]
@@ -3003,7 +3010,7 @@ pub fn sim_contact_card(sim: tauri::State<'_, Sim>, contact: u32) -> Result<Opti
         if !identified {
             return Some(ContactCard { contact, unit: None, cls, domain, lat: t.lat / DEG, lon: t.lon / DEG, alt: t.alt, spd: t.spd, hdg: (t.hdg / DEG).rem_euclid(360.0),
                 age: now.saturating_sub(t.last.0) as f64 * TICK_S, error: t.error, by: t.by, passive: !t.solved, seen: "none", seen_systems: Vec::new(), veh: None,
-                posture: e.posture(PLAYER_SIDE, contact).map(|p| p.key()) });
+                posture: e.posture(PLAYER_SIDE, contact).map(|p| p.key()), count: e.raid_count(t) });
         }
         let (seen, seen_systems) = match BDA_CACHE.lock() {
             Ok(mut c) => {
@@ -3023,6 +3030,7 @@ pub fn sim_contact_card(sim: tauri::State<'_, Sim>, contact: u32) -> Result<Opti
             age: now.saturating_sub(t.last.0) as f64 * TICK_S, error: t.error, by: t.by, passive: !t.solved, seen, seen_systems,
             veh: base.as_deref().and_then(|_| veh_shape(e, t.src)),
             posture: e.posture(PLAYER_SIDE, contact).map(|p| p.key()),
+            count: e.raid_count(t),
         })
     })
 }

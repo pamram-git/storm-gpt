@@ -725,6 +725,7 @@
 "contact.no_sensor" = "aucun capteur à l'instant"
 "contact.none" = "Aucun contact"
 "contact.unknown" = "inconnu"
+"contact.raid" = "{0} avions"
 "contact.title" = "Contact C{0}"
 "contact.passive" = "relèvement {0}° seul : position inconnue, l'observateur doit manœuvrer"
 "contact.track" = "erreur ± {0} · {1} · cap {2}°"

@@ -74,6 +74,9 @@ struct Group {
     fix: Option<(f64, f64, f64, f64)>,
     bearings: Vec<Bearing>,
     reach: f64,
+    /// Registry 46.6: the objects measured as one (a raid: aircraft closer together than the
+    /// sensors resolve), `src` first; `src` alone otherwise.
+    members: Vec<UnitId>,
 }
 
 /// Local plane (m, east and north) around a point.
@@ -103,7 +106,7 @@ fn cell(lat: f64, lon: f64) -> (i32, i32) { ((lat / CELL).floor() as i32, (lon /
 /// domain and platform. Never shown to a side: only used to keep a contact on the objects it
 /// already covers.
 #[derive(Clone, Copy, Debug)]
-pub(crate) struct Obj { pub alive: bool, pub side: u8, pub lat: f64, pub lon: f64, pub domain: u8, pub platform: u32 }
+pub(crate) struct Obj { pub alive: bool, pub side: u8, pub lat: f64, pub lon: f64, pub alt: f64, pub domain: u8, pub platform: u32 }
 
 pub(crate) fn update(pics: &mut Pictures, mut seen: Vec<Seen>, t: Tick, objs: &BTreeMap<UnitId, Obj>) {
     // 2. Groups: by side and object, sensors in a fixed order.
@@ -115,7 +118,7 @@ pub(crate) fn update(pics: &mut Pictures, mut seen: Vec<Seen>, t: Tick, objs: &B
         let new = groups.last().is_none_or(|g| (g.side, g.src) != (x.side, x.target));
         if new {
             close_fix(groups.last_mut(), &mut fixes);
-            groups.push(Group { side: x.side, src: x.target, domain: x.domain, kinds: 0, class: Class::Detected, fix: None, bearings: Vec::new(), reach: 0.0 });
+            groups.push(Group { side: x.side, src: x.target, domain: x.domain, kinds: 0, class: Class::Detected, fix: None, bearings: Vec::new(), reach: 0.0, members: vec![x.target] });
         }
         let g = groups.last_mut().expect("pushed");
         g.kinds |= x.kind.bit();
@@ -135,9 +138,81 @@ pub(crate) fn update(pics: &mut Pictures, mut seen: Vec<Seen>, t: Tick, objs: &B
     for side in by_side.keys() { pics.0.entry(*side).or_default(); }
     pics.0.par_iter_mut().for_each(|(side, pic)| {
         predict(pic, *side, t, objs);
-        if let Some(gs) = by_side.get(side) { associate_all(pic, gs, t); }
-        merge_duplicates(pic, t);
+        if let Some(gs) = by_side.get(side) {
+            let gs = raids(pic, gs, objs);
+            associate_all(pic, &gs, t);
+        }
+        merge_duplicates(pic, t, objs);
     });
+}
+
+/// Registry 46.6 (P, 19/12/2026, tutorial 1: aircraft flying close together made contacts that
+/// split, merged and changed numbers, and ghosts): aircraft closer together than the sensors
+/// resolve are one contact, a raid, with the number of aircraft in it. Two aircraft seen by a side
+/// in the same second, both located, are measured as one when less than `RAID_JOIN` apart, or less
+/// than `RAID_KEEP` when they were already in the same contact (hysteresis: a pair at the edge does
+/// not split and join every second). The raid's fix is the inverse-variance mean of theirs; its
+/// object (`src`) the lowest id; its class the best of theirs.
+pub(crate) const RAID_JOIN: f64 = 1_500.0;
+pub(crate) const RAID_KEEP: f64 = 3_000.0;
+
+fn raids(pic: &Picture, groups: &[Group], objs: &BTreeMap<UnitId, Obj>) -> Vec<Group> {
+    let air = |g: &Group| g.domain == super::sense::AIR && g.fix.is_some() && objs.contains_key(&g.src);
+    let cand: Vec<usize> = (0..groups.len()).filter(|&k| air(&groups[k])).collect();
+    if cand.len() < 2 { return groups.iter().map(copy_group).collect(); }
+    // The contact each object fed last (its covered set), for the hysteresis.
+    let mut was: BTreeMap<UnitId, u32> = BTreeMap::new();
+    for (c, tr) in &pic.tracks { if tr.sensed == super::sense::AIR { for id in &tr.covered { was.insert(*id, *c); } } }
+    // Objects by cell of the grid; pairs within `RAID_KEEP` (cells are much larger).
+    let mut grid: BTreeMap<(i32, i32), Vec<usize>> = BTreeMap::new();
+    for &k in &cand { let o = &objs[&groups[k].src]; grid.entry(cell(o.lat, o.lon)).or_default().push(k); }
+    let mut parent: Vec<usize> = (0..groups.len()).collect();
+    fn root(p: &mut [usize], mut k: usize) -> usize { while p[k] != k { p[k] = p[p[k]]; k = p[k]; } k }
+    for &k in &cand {
+        let a = &objs[&groups[k].src];
+        let (ca, cb) = cell(a.lat, a.lon);
+        for da in -1..=1 {
+            for db in -1..=1 {
+                for &j in grid.get(&(ca + da, cb + db)).into_iter().flatten() {
+                    if j <= k { continue; }
+                    let b = &objs[&groups[j].src];
+                    let d = sqrt(sq(dist(a.lat, a.lon, b.lat, b.lon)) + sq(a.alt - b.alt));
+                    let together = was.get(&groups[k].src).is_some_and(|c| was.get(&groups[j].src) == Some(c));
+                    if d <= RAID_JOIN || (together && d <= RAID_KEEP) {
+                        let (ra, rb) = (root(&mut parent, k), root(&mut parent, j));
+                        if ra != rb { parent[ra.max(rb)] = ra.min(rb); }
+                    }
+                }
+            }
+        }
+    }
+    // One group per raid, at the place of its first member (groups are in object order).
+    let mut out: Vec<Group> = Vec::with_capacity(groups.len());
+    let mut at: BTreeMap<usize, usize> = BTreeMap::new();
+    for (k, g) in groups.iter().enumerate() {
+        let r = root(&mut parent, k);
+        match at.get(&r) {
+            None => { at.insert(r, out.len()); out.push(copy_group(g)); }
+            Some(&i) => {
+                let h = &mut out[i];
+                if let (Some((la, lo, al, sa)), Some((lb, lb2, ab, sb))) = (h.fix, g.fix) {
+                    let (wa, wb) = (1.0 / sq(sa), 1.0 / sq(sb));
+                    let w = wa + wb;
+                    h.fix = Some(((wa * la + wb * lb) / w, lo + wb * math::wrap_pi(lb2 - lo) / w, (wa * al + wb * ab) / w, sqrt(1.0 / w)));
+                }
+                h.kinds |= g.kinds;
+                if g.class > h.class { h.class = g.class; }
+                h.bearings.extend(g.bearings.iter().copied());
+                h.reach = h.reach.max(g.reach);
+                h.members.push(g.src);
+            }
+        }
+    }
+    out
+}
+
+fn copy_group(g: &Group) -> Group {
+    Group { side: g.side, src: g.src, domain: g.domain, kinds: g.kinds, class: g.class, fix: g.fix, bearings: g.bearings.clone(), reach: g.reach, members: g.members.clone() }
 }
 
 /// Two located contacts closer than this many standard deviations of their errors together,
@@ -151,6 +226,11 @@ const MERGE_DV_SHARE: f64 = 0.25;
 /// association gate (lot P10.108 bis). Shorter gaps are normal (a vehicle masked by the ground, a
 /// radar between two looks) and keep the 2-sigma gate.
 const MERGE_STALE_S: f64 = COAST_S;
+/// Registry 46.6: largest error (m) of a coasting contact merged into a fed one (out to about
+/// five minutes of coasting for an aircraft).
+const GHOST_ERROR_MAX: f64 = 60_000.0;
+/// Registry 46.6: hits below which the velocity of an air contact is not yet settled.
+const MERGE_YOUNG_HITS: u32 = 10;
 
 /// Step 6 (lot P10.107): duplicate contacts merged. A fix that falls just outside a contact's
 /// gate opens a second contact on the same object; the wider gate of the newer one then draws
@@ -168,7 +248,7 @@ const MERGE_STALE_S: f64 = COAST_S;
 /// gate (`GATE`, 4 sigma), where any fix of the same object would have been accepted. The
 /// number with more hits stays, but the position and velocity are those of the contact updated
 /// last.
-fn merge_duplicates(pic: &mut Picture, t: Tick) {
+fn merge_duplicates(pic: &mut Picture, t: Tick, objs: &BTreeMap<UnitId, Obj>) {
     let stale = (MERGE_STALE_S / TICK_S) as u64;
     let is_stale = |tr: &Track| t.0.saturating_sub(tr.last.0) > stale;
     let mut grid: BTreeMap<(i32, i32), Vec<u32>> = BTreeMap::new();
@@ -195,8 +275,12 @@ fn merge_duplicates(pic: &mut Picture, t: Tick) {
                     let ground = tr.sensed == super::sense::LAND || u.sensed == super::sense::LAND;
                     let gate = if is_stale(tr) || is_stale(u) { GATE } else if ground { continue } else { MERGE_GATE };
                     if d > gate * sqrt(sq(0.5 * tr.error) + sq(0.5 * u.error)) { continue; }
+                    // Registry 46.6: the velocity of a coasting contact fades (`predict`), so it tells
+                    // nothing against the contact now fed: only the position counts then.
                     let dv = sqrt(sq(tr.vn - u.vn) + sq(tr.ve - u.ve));
-                    if dv > MERGE_DV.max(MERGE_DV_SHARE * tr.spd.max(u.spd)) { continue; }
+                    // Nor does that of a contact a few hits old, still settling (`young`).
+                    let young = |x: &Track| x.hits < MERGE_YOUNG_HITS && x.sensed == super::sense::AIR;
+                    if !(is_stale(tr) || is_stale(u) || young(tr) || young(u)) && dv > MERGE_DV.max(MERGE_DV_SHARE * tr.spd.max(u.spd)) { continue; }
                     out.push(o);
                 }
             }
@@ -217,10 +301,50 @@ fn merge_duplicates(pic: &mut Picture, t: Tick) {
             into.push((keep, drop));
         }
     }
+    // Registry 46.6 (P, 19/12/2026, tutorial 1: a MiG-31 lost for a few minutes came back under a
+    // new number while its old contact drifted on, so the picture showed twice as many aircraft):
+    // a contact coasting with a wide error (out of the grid above) is the same object as the
+    // nearest contact opened since it was last fed and fed in the last half-minute. Ghosts in number
+    // order, each fed contact taking one ghost a second, nearest first (lower number on a tie).
+    // Its velocity faded while it coasted (`predict`), so it fell behind its object: it is
+    // compared from where it would be had it kept its course and speed when last fed (`ahead`),
+    // within two standard deviations.
+    let ahead = |tr: &Track| {
+        let k = (t.0.saturating_sub(tr.last.0) as f64 * TICK_S - COAST_S).max(0.0);
+        let lost = tr.spd.min(top_speed(tr.sensed)) * (k - (1.0 - math::pow(0.98, k)) / 0.02);
+        super::motion::destination(tr.lat, tr.lon, tr.hdg, lost.max(0.0))
+    };
+    let ghosts: Vec<u32> = order.iter()
+        .filter(|(c, tr)| !gone.contains(c) && tr.solved && !tr.planned() && is_stale(tr) && tr.error > GRID_ERROR_MAX && tr.error <= GHOST_ERROR_MAX)
+        .map(|(c, _)| *c).collect();
+    if !ghosts.is_empty() {
+        let mut taken: BTreeSet<u32> = BTreeSet::new();
+        for g in ghosts {
+            let tr = &pic.tracks[&g];
+            let (la, lo) = ahead(tr);
+            let best = order.iter()
+                .filter(|(o, u)| *o != g && !gone.contains(o) && !taken.contains(o) && u.solved && !u.planned() && !is_stale(u) && u.error <= GRID_ERROR_MAX
+                    && u.first >= tr.last
+                    && (tr.sensed == 0 || u.sensed == 0 || tr.sensed == u.sensed))
+                .map(|(o, u)| (dist(la, lo, u.lat, u.lon) / (MERGE_GATE * sqrt(sq(0.5 * tr.error) + sq(0.5 * u.error))), *o))
+                .filter(|(x, _)| *x <= 1.0)
+                .min_by(|a, b| a.0.total_cmp(&b.0).then(a.1.cmp(&b.1)));
+            if let Some((_, o)) = best {
+                let u = &pic.tracks[&o];
+                let (keep, drop) = if u.hits > tr.hits { (o, g) } else { (g, o) };
+                taken.insert(o);
+                gone.insert(drop);
+                into.push((keep, drop));
+            }
+        }
+    }
     for (keep, drop) in into {
         let Some(d) = pic.tracks.remove(&drop) else { continue };
         if let Some(k) = pic.tracks.get_mut(&keep) {
-            if d.last > k.last {
+            // Registry 46.6: types of the objects that fed each contact last.
+            let (kind_k, kind_d) = (objs.get(&k.src).map(|o| o.platform), objs.get(&d.src).map(|o| o.platform));
+            let newer = d.last > k.last;
+            if newer {
                 // The dropped contact is the one being fed: its state goes on under the kept number.
                 k.last = d.last;
                 k.fix = d.fix;
@@ -231,7 +355,9 @@ fn merge_duplicates(pic: &mut Picture, t: Tick) {
                 k.src = d.src;
                 k.bearings = d.bearings;
             }
-            if d.class > k.class { k.class = d.class; }
+            // Registry 46.6: an identification goes over only between objects of the same type
+            // (as in `reattach`); otherwise the contact keeps what the object now feeding it had.
+            if kind_k == kind_d { if d.class > k.class { k.class = d.class; } } else if newer { k.class = d.class; }
             // Registry 24.39: the kept contact covers the objects of both (up to `COVER_MAX`).
             for id in d.covered { cover(k, id); }
             k.by |= d.by;
@@ -362,15 +488,19 @@ fn associate_all(pic: &mut Picture, groups: &[Group], t: Tick) {
     // per second (a radar image still lumps a column together).
     // When two ground groups pick the same contact, the nearer in units of the gate keeps it
     // (the lower group on a tie) and the others open contacts of their own.
-    let mut owner: BTreeMap<u32, (f64, usize)> = BTreeMap::new();
+    // Registry 46.6: likewise a located air group (one aircraft, or a raid of aircraft the
+    // sensors do not resolve, `raids`): the group with more aircraft keeps the contact (a raid
+    // keeps its number when one of its aircraft leaves it), then the nearer.
+    let mut owner: BTreeMap<u32, (usize, f64, usize)> = BTreeMap::new();
     for (k, (g, f)) in groups.iter().zip(&found).enumerate() {
         let Some(c) = *f else { continue };
-        if !resolved(g) { continue; }
+        if !distinct(g) { continue; }
         let x = score(&pic.tracks[&c], g).unwrap_or(f64::INFINITY);
-        if owner.get(&c).is_none_or(|&(bx, _)| x < bx) { owner.insert(c, (x, k)); }
+        let n = g.members.len();
+        if owner.get(&c).is_none_or(|&(bn, bx, _)| n > bn || (n == bn && x < bx)) { owner.insert(c, (n, x, k)); }
     }
     for (k, (g, f)) in groups.iter().zip(found.iter_mut()).enumerate() {
-        if resolved(g) && let Some(c) = *f && owner.get(&c).is_some_and(|&(_, o)| o != k) { *f = None; }
+        if distinct(g) && let Some(c) = *f && owner.get(&c).is_some_and(|&(_, _, o)| o != k) { *f = None; }
     }
     // New contacts, in group order: a group left without a contact may join one opened earlier
     // in the same second (two sensors' fixes of one new object fall in separate groups only if
@@ -382,7 +512,7 @@ fn associate_all(pic: &mut Picture, groups: &[Group], t: Tick) {
             Some(c) => c,
             None => {
                 // A ground vehicle never joins a contact opened by another object this second.
-                let near = if resolved(g) { None } else {
+                let near = if distinct(g) { None } else {
                     fresh.iter().filter_map(|&c| score(&pic.tracks[&c], g).filter(|x| *x < 1.0).map(|x| (x, c))).min_by(|a, b| a.0.total_cmp(&b.0))
                 };
                 match near {
@@ -401,7 +531,7 @@ fn associate_all(pic: &mut Picture, groups: &[Group], t: Tick) {
     }
     // Registry 24.39: an object whose measurement goes to a contact is no longer covered by the
     // others (one object per side has one group a second, so `latest` has one contact per object).
-    let latest: BTreeMap<UnitId, u32> = groups.iter().zip(&assign).map(|(g, c)| (g.src, *c)).collect();
+    let latest: BTreeMap<UnitId, u32> = groups.iter().zip(&assign).flat_map(|(g, c)| g.members.iter().map(move |id| (*id, *c))).collect();
     pic.tracks.par_iter_mut().for_each(|(c, tr)| {
         let other = |id: &UnitId| latest.get(id).is_some_and(|k| k != c);
         if tr.covered.iter().any(other) { tr.covered.retain(|id| !other(id)); }
@@ -423,6 +553,10 @@ fn continuity(domain: u8) -> u64 { ((if domain == super::sense::AIR { AIR_CONTIN
 
 /// Registry 46.5: track continuity of an air-search radar between missed sweeps (s), hypothesis H.
 const AIR_CONTINUITY_S: f64 = 120.0;
+
+/// A group that is one object (or one raid) of its own: a ground vehicle seen by sights
+/// (`resolved`), or a located air group (registry 46.6).
+fn distinct(g: &Group) -> bool { resolved(g) || (g.domain == super::sense::AIR && g.fix.is_some()) }
 
 /// A ground object seen by optical or thermal sights this second: told apart from its neighbours.
 fn resolved(g: &Group) -> bool {
@@ -535,7 +669,7 @@ fn apply(tr: &mut Track, g: &Group, t: Tick) {
     // Registry 26.28 (c): what a lone bearing must not change on a located contact (below).
     let before = (tr.last, tr.src, tr.class, tr.domain, tr.covered.clone());
     tr.src = g.src;
-    cover(tr, g.src);
+    for id in &g.members { cover(tr, *id); }
     tr.last = t;
     tr.hits += 1;
     tr.by |= g.kinds;
@@ -800,7 +934,7 @@ mod merge_tests {
         let mut pic = Picture::default();
         pic.tracks.insert(2, track(2, lat, lon + off, 610.0, Tick(t.0 - 9_200), 329));
         pic.tracks.insert(3, track(3, lat, lon, 42.0, t, 91));
-        merge_duplicates(&mut pic, t);
+        merge_duplicates(&mut pic, t, &BTreeMap::new());
         assert_eq!(pic.tracks.len(), 1);
         let k = &pic.tracks[&2];
         assert_eq!(k.last, t);
@@ -817,7 +951,7 @@ mod merge_tests {
         let mut pic = Picture::default();
         pic.tracks.insert(2, track(2, lat, lon + off, 610.0, t, 329));
         pic.tracks.insert(3, track(3, lat, lon, 42.0, t, 91));
-        merge_duplicates(&mut pic, t);
+        merge_duplicates(&mut pic, t, &BTreeMap::new());
         assert_eq!(pic.tracks.len(), 2);
     }
 }
@@ -833,7 +967,7 @@ mod cover_tests {
     /// Latitude offset of `m` metres north.
     fn north(m: f64) -> f64 { LAT + m / R_EARTH }
 
-    fn obj(lat: f64, alive: bool) -> Obj { Obj { alive, side: 1, lat, lon: LON, domain: LAND, platform: 7 } }
+    fn obj(lat: f64, alive: bool) -> Obj { Obj { alive, side: 1, lat, lon: LON, alt: 0.0, domain: LAND, platform: 7 } }
     fn fix(id: u32, lat: f64) -> Seen {
         Seen { side: 0, observer: UnitId(1), target: UnitId(id), kind: SensorKind::Radar, domain: LAND, class: Class::Detected,
                meas: Meas::Fix { lat, lon: LON, alt: 0.0, sigma: 100.0 } }

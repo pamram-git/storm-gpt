@@ -725,6 +725,7 @@
 "contact.no_sensor" = "no sensor at the moment"
 "contact.none" = "No contact"
 "contact.unknown" = "unknown"
+"contact.raid" = "{0} aircraft"
 "contact.title" = "Contact C{0}"
 "contact.passive" = "bearing {0}° only: position unknown, the observer must manoeuvre"
 "contact.track" = "error ± {0} · {1} · heading {2}°"

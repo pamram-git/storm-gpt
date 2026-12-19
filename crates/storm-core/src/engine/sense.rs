@@ -1786,7 +1786,7 @@ pub(crate) fn detect(q: Query<&Unit, Without<super::transport::Aboard>>, clock: 
     // Lot P7.3: through the networks of the sides (delays, local memories).
     let seen = super::comms::route(&mut comms, seen, t);
     let objs: BTreeMap<UnitId, super::fusion::Obj> = units.iter().zip(&doms)
-        .map(|(u, &domain)| (u.id, super::fusion::Obj { alive: u.alive, side: u.side, lat: u.lat, lon: u.lon, domain, platform: u.platform })).collect();
+        .map(|(u, &domain)| (u.id, super::fusion::Obj { alive: u.alive, side: u.side, lat: u.lat, lon: u.lon, alt: u.alt, domain, platform: u.platform })).collect();
     super::fusion::update(&mut pics, seen, t, &objs);
 }
 
