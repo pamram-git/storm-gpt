@@ -75,6 +75,7 @@ body.panel .pane:has(> #card){scrollbar-gutter:stable}
 #card .cband{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--panel);border:1px solid var(--line2);border-top:0}
 #card .cband > div{padding:6px 8px;border-right:1px solid var(--line);min-width:0}
 #card .cband > div:nth-child(4){border-right:0}
+#card .ident + .cband{margin-top:-6px}
 #card .cband .k{display:block}
 #card .cband .v{display:block;font-size:15px;font-weight:600;color:var(--t0);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #card .cband .s{display:block;min-height:14px;font-size:11px;color:var(--t3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

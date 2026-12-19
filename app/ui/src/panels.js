@@ -3929,33 +3929,26 @@ async function contactCard(el, cid) {
   if (c.unit == null) {
     const rows = [];
     const row = (k, v) => rows.push(`<tr><th>${k}</th><td>${v}</td></tr>`);
-    row(t('card.contact'), `C${c.contact} · ${esc(t(c.cls === 1 ? 'cls.classified' : 'cls.detected'))}${c.domain ? ' · ' + esc(t(c.domain)) : ''}`);
-    row(t('card.contact_seen'), `${t('card.contact_age', Math.round(c.age))}${c.error > 0 ? ` · ± ${fmtDist(c.error)}` : ''}`);
+    // Registry 46.12 (P, 19/12/2026): the track in a read-only band, the posture first.
     row(t('col.posture'), `<select class="posture" data-posture="${c.contact}"><option value="none"${c.posture ? '' : ' selected'}>${esc(t('posture.none'))}</option>${POSTURE_KEYS.map((k) => `<option value="${k}"${c.posture === k ? ' selected' : ''}>${esc(t(`posture.${k}`))}</option>`).join('')}</select>`);
+    row(t('card.contact'), `C${c.contact} · ${esc(t(c.cls === 1 ? 'cls.classified' : 'cls.detected'))}${c.domain ? ' · ' + esc(t(c.domain)) : ''}`);
     row(t('card.position'), `${fmtNum(c.lat, 3)}° N ${fmtNum(c.lon, 3)}° E`);
-    if (c.domain === 'dom.air') row(t('card.altitude'), `${fmtAlt(c.alt)} · FL${String(Math.max(0, Math.round(c.alt / 30.48))).padStart(3, '0')}`);
-    if (!c.passive) {
-      row(t('card.speed'), OPTS.units === 'mixed' ? `${Math.round(c.spd * 1.94384)} kt · ${Math.round(c.spd * 3.6)} km/h` : fmtSpd(c.spd, c.domain === 'dom.ground'));
-      row(t('card.heading'), `${String(Math.round(c.hdg) % 360).padStart(3, '0')}°`);
-    }
     if (CARD.sliding) return;
-    setCard(el, ident(c.domain ? t(c.domain) : t('cls.detected'), t('card.unidentified_contact'), c.cls === 1 ? 1 : 3, ''), '', `<table>${rows.join('')}</table><p class="hint">${esc(t('card.how_identify'))}</p>`);
+    setCard(el, ident(c.domain ? t(c.domain) : t('cls.detected'), t('card.unidentified_contact'), c.cls === 1 ? 1 : 3, '') + contactBand(c, c.domain === 'dom.air', c.domain === 'dom.ground'), '', `<table>${rows.join('')}</table><p class="hint">${esc(t('card.how_identify'))}</p>`);
+    el.querySelector(':scope > .c-fig').hidden = false;
     return;
   }
   const u = await invoke('sim_unit', { id: c.unit });
   if (!u) { el.innerHTML = `<div class="empty">${t('card.contact_lost')}</div>`; return; }
   const rows = [];
   const row = (k, v) => rows.push(`<tr><th>${k}</th><td>${v}</td></tr>`);
+  // F-34: the player's posture on the contact, changed here too; first (registry 46.12, P
+  // 19/12/2026), the track itself in a read-only band above.
+  row(t('col.posture'), `<select class="posture" data-posture="${c.contact}"><option value="none"${c.posture ? '' : ' selected'}>${esc(t('posture.none'))}</option>${POSTURE_KEYS.map((k) => `<option value="${k}"${c.posture === k ? ' selected' : ''}>${esc(t(`posture.${k}`))}</option>`).join('')}</select>`);
   row(t('col.type'), `${dbLink(u.category, u.platform_key)}${u.nations ? ' · ' + esc(u.nations) : ''}`);
   if (u.vehicle && u.vehicle.class) row(t('card.class'), esc(u.vehicle.class));
-  row(t('card.contact'), `C${c.contact} · ${t('card.contact_age', Math.round(c.age))}${c.error > 0 ? ` · ± ${fmtDist(c.error)}` : ''}`);
-  // F-34: the player's posture on the contact, changed here too.
-  row(t('col.posture'), `<select class="posture" data-posture="${c.contact}"><option value="none"${c.posture ? '' : ' selected'}>${esc(t('posture.none'))}</option>${POSTURE_KEYS.map((k) => `<option value="${k}"${c.posture === k ? ' selected' : ''}>${esc(t(`posture.${k}`))}</option>`).join('')}</select>`);
+  row(t('card.contact'), `C${c.contact}`);
   row(t('card.position'), `${fmtNum(c.lat, 3)}° N ${fmtNum(c.lon, 3)}° E`);
-  if (u.kind === 'air') row(t('card.altitude'), `${fmtAlt(c.alt)} · FL${String(Math.max(0, Math.round(c.alt / 30.48))).padStart(3, '0')}`);
-  else if (u.kind === 'sea' && c.alt < -1) row(t('card.depth'), fmtAlt(-c.alt));
-  row(t('card.speed'), OPTS.units === 'mixed' ? `${Math.round(c.spd * 1.94384)} kt · ${Math.round(c.spd * 3.6)} km/h` : fmtSpd(c.spd, u.kind === 'ground'));
-  row(t('card.heading'), `${String(Math.round(c.hdg) % 360).padStart(3, '0')}°`);
   if (u.sensors.length) row(t('col.sensors'), `<ul class="sensors">${u.sensors.map((x) => `<li class="on" title="${esc(t(x.kind))} · ${Math.round(x.range_km)} km">${dbLink(x.name, x.key)} <i>${esc(t(x.kind))}</i></li>`).join('')}</ul>`);
   if (u.weapons && u.weapons.length) {
     const seen = new Set();
@@ -3970,7 +3963,22 @@ async function contactCard(el, cid) {
   if (CARD.sliding) return;
   const ph = photo(u.platform_key);
   const m = ST.meta.get(c.unit);
-  setCard(el, ident((m && m.platform) || u.category, t('card.identified_contact'), 1, ph.thumb), ph.figure, `<table>${rows.join('')}</table>${seenBlock(c)}`);
+  c.depth = u.kind === 'sea' && c.alt < -1;
+  setCard(el, ident((m && m.platform) || u.category, t('card.identified_contact'), 1, ph.thumb) + contactBand(c, u.kind === 'air', u.kind === 'ground'), ph.figure, `<table>${rows.join('')}</table>${seenBlock(c)}`);
+  el.querySelector(':scope > .c-fig').hidden = false;
+}
+
+/** Registry 46.12 (P, 19/12/2026): the band of a contact's card, read-only: altitude or depth
+ *  (or its class), speed and heading as the track gives them (none for a bearing-only track),
+ *  and how good the track is (error, age). */
+function contactBand(c, air, ground) {
+  const cell = (k, v, sub = '') => `<div><span class="k">${k}</span><span class="v">${v}</span><span class="s">${sub}</span></div>`;
+  const first = air ? cell(t('card.altitude'), fmtAlt(c.alt), `FL${String(Math.max(0, Math.round(c.alt / 30.48))).padStart(3, '0')}`)
+    : c.depth ? cell(t('card.depth'), fmtAlt(-c.alt)) : cell(t('card.band_class'), esc(t(c.cls === 2 ? 'cls.identified' : c.cls === 1 ? 'cls.classified' : 'cls.detected')));
+  const spd = c.passive ? '—' : OPTS.units === 'mixed' ? (ground ? `${Math.round(c.spd * 3.6)} km/h` : `${Math.round(c.spd * KT)} kt`) : fmtSpd(c.spd, ground);
+  return `<div class="cband">${first}${cell(t('card.speed'), spd, c.passive ? t('card.band_bearing') : '')}`
+    + cell(t('card.heading'), c.passive ? '—' : `${String(Math.round(c.hdg) % 360).padStart(3, '0')}°`)
+    + cell(t('card.band_track'), c.error > 0 ? `± ${fmtDist(c.error)}` : '—', t('card.contact_age', Math.round(c.age))) + '</div>';
 }
 
 async function refreshCard() {
@@ -4235,6 +4243,13 @@ function conductBlock(u) {
   h += `<div class="crow"><span class="k">${t('card.ordered_speed')}</span><b data-out="spd">${n0(u.cmd_spd * f)} ${unit}</b>`
     + `<input type="range" data-slider="spd" min="0" max="${top}" step="${ground ? 1 : 5}" value="${Math.round(u.cmd_spd * f)}" data-f="${f}" data-unit="${unit}" aria-label="${t('card.ordered_speed')}">`
     + now(u.spd * f, u.cmd_spd * f, t('card.actual', `${n0(u.spd * f)} ${unit}`)) + '</div>';
+  // Registry 46.11 (P, 19/12/2026): the unit's typical speeds, from its own model (aircraft:
+  // loiter, cruise, military, max; ships: economic, max; submarines: silent, AIP; ground: off
+  // road, road), one button each.
+  const marks = u.speed_marks || [];
+  if (marks.length) {
+    h += `<div class="crow more"><span class="seg">${marks.map(([k, v]) => `<button data-spdset="${v}" class="${Math.abs(u.cmd_spd - v) < 1 ? 'on' : ''}" title="${n0(v * f)} ${unit}">${t(`spd.${k}`)}</button>`).join('')}</span></div>`;
+  }
   if (air) {
     const ceil = u.ceiling > 0 ? u.ceiling : 15000;
     const presets = [150, 1000, 3000, 6000, 9000].filter((a) => a < ceil - 200);
@@ -4728,6 +4743,7 @@ function conductOrder(b, u) {
   if (b.dataset.roads) return { kind: 'roads', level: b.dataset.roads };
   if (b.dataset.spd) return { kind: 'speed', speed: Math.min(u.max_spd, Math.max(0, u.cmd_spd + Number(b.dataset.spd))) };
   if (b.dataset.spdmax) return { kind: 'speed', speed: u.max_spd };
+  if (b.dataset.spdset) return { kind: 'speed', speed: Math.min(u.max_spd, Number(b.dataset.spdset)) };
   if (b.dataset.alt) return { kind: 'altitude', alt: Number(b.dataset.alt) };
   if (b.dataset.altd) {
     const lo = u.max_depth < 0 ? u.max_depth : 30, hi = u.max_depth < 0 ? 0 : (u.ceiling || 15000);
@@ -4930,7 +4946,7 @@ function startCard() {
     if (id == null) return;
     if (b('button[data-smoke]')) { order(id, { kind: 'smoke' }, 'smoke'); return; }
     if (b('button[data-clearroe]')) { order(id, { kind: 'clear_roe' }, 'roe'); return; }
-    const cb = b('button[data-spd],button[data-spdmax],button[data-alt],button[data-altd],button[data-hdg],button[data-cancelatk],button[data-roads]');
+    const cb = b('button[data-spd],button[data-spdmax],button[data-spdset],button[data-alt],button[data-altd],button[data-hdg],button[data-cancelatk],button[data-roads]');
     if (cb && CARD.last) { const args = conductOrder(cb, CARD.last); if (args) order(id, args, 'conduct'); return; }
     const jk = b('button[data-jamk]');
     if (jk) { order(id, { kind: 'jam_one', launcher: Number(jk.dataset.jamk), level: jk.dataset.jamon }, 'jam'); return; }

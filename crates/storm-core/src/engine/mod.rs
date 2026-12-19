@@ -761,6 +761,61 @@ impl Engine {
         if v.0.len() <= i { v.0.resize(i + 1, 0); }
         v.0[i] = generation;
     }
+    /// Registry 46.11 (P, 19/12/2026): the typical speeds (m/s) of a unit, for the speed buttons of
+    /// its card, slowest first, each named by a key: from its own model, never a fixed value.
+    /// Aircraft (flight model at its altitude): `loiter` (least drag), `cruise`, `military` (top
+    /// speed without reheat) and `max` when reheat adds to it. Ships: `economic` (least fuel per
+    /// distance on the engine table), `max`. Submarines: `silent` (machinery floor reached by flow
+    /// noise, 5.9 kn, or cavitation inception of a nuclear boat at its depth), `aip` (top speed on
+    /// the air-independent plant), `economic`, `max`. Ground vehicles: `economic`, `off_road` (road
+    /// speed on open ground), `road` (top road speed); infantry: `walk`.
+    pub fn speed_marks(&self, u: &Unit) -> Vec<(&'static str, f64)> {
+        // Least fuel per metre on a (speed, flow) table, the stationary rows left out.
+        fn economic(rows: &[(f64, f64)]) -> Option<f64> {
+            rows.iter().filter(|r| r.0 > 0.5 && r.1 > 0.0).min_by(|a, b| (a.1 / a.0).total_cmp(&(b.1 / b.0))).map(|r| r.0)
+        }
+        let mut out: Vec<(&'static str, f64)> = Vec::new();
+        match u.motion {
+            Motion::Air(i) => if let Some(m) = self.air_model(i) {
+                let h = u.alt.max(0.0);
+                let mil = m.v_mil(h);
+                out.extend([("loiter", m.v_loiter(h)), ("cruise", m.v_cruise(h)), ("military", mil)]);
+                if m.v_max(h) > mil + 5.0 { out.push(("max", m.v_max(h))); }
+            },
+            Motion::Sea(i) => if let Some(m) = self.sea_model(i) {
+                use crate::naval::Store;
+                let h = u.alt;
+                if m.submarine {
+                    let nuclear = m.plants.iter().any(|p| p.store == Store::Unlimited);
+                    out.push(("silent", if nuclear { sense::cavitation_speed(self.noise_generation(i), -h) } else { sense::SUB_FLOW_KNEE }));
+                    if let Some(p) = m.plants.iter().find(|p| p.store == Store::Aip) { out.push(("aip", p.v_max(h.min(-20.0)))); }
+                }
+                let eco = m.plants.iter().filter(|p| p.store == Store::Fuel && p.works_at(h)).filter_map(|p| economic(&p.band(h).rows)).reduce(f64::min);
+                if let Some(v) = eco { out.push(("economic", v)); }
+                out.push(("max", u.max_speed));
+            },
+            Motion::Ground(i) => if let Some(m) = self.ground_model(i) {
+                if m.is_foot() { out.push(("walk", m.road_speed)); } else {
+                    if let Some(v) = economic(&m.rows) { out.push(("economic", v)); }
+                    out.push(("off_road", m.road_speed * crate::ground::Cover::Grass.factor(m.tracked)));
+                    out.push(("road", m.road_speed));
+                }
+            },
+            Motion::Kinematic => {}
+        }
+        // Within the unit's top speed, slowest first, one button per speed (2 m/s apart at least).
+        let top = u.max_speed;
+        let mut marks: Vec<(&'static str, f64)> = out.into_iter().filter(|(_, v)| v.is_finite() && *v > 0.0).map(|(k, v)| (k, v.min(top))).collect();
+        marks.sort_by(|a, b| a.1.total_cmp(&b.1));
+        let mut kept: Vec<(&'static str, f64)> = Vec::new();
+        for (k, v) in marks {
+            match kept.last_mut() {
+                Some(last) if v - last.1 < 2.0 => { if k == "max" || k == "road" || k == "military" { *last = (k, v); } }
+                _ => kept.push((k, v)),
+            }
+        }
+        kept
+    }
     /// Acoustic generation of sea model `i` (0: unspecified).
     pub fn noise_generation(&self, i: u32) -> u8 { self.world.resource::<SubNoise>().0.get(i as usize).copied().unwrap_or(0) }
     /// Deepest depth a submarine may hold where it is because of the sea floor (m, negative) and
