@@ -24,8 +24,9 @@ fn typhoons_escort_a_hostile_contact_until_ordered_away() {
         t += 60;
         assert!(t < 4 * 3600, "no confirmed track of the Il-20M");
         e.run_until(Tick(t * 100));
-        // Within 300 km of Ämari, where the Typhoons wait on alert.
-        let near = |tr: &&storm_core::engine::sense::Track| storm_core::engine::motion::distance(tr.lat, tr.lon, 59.26_f64.to_radians(), 24.21_f64.to_radians()) < 300_000.0;
+        // Within 200 km of Ämari, where the Typhoons wait on alert, well inside the radar cover
+        // (registry 46.6: farther out the Il-20M may leave it and its contact be lost).
+        let near = |tr: &&storm_core::engine::sense::Track| storm_core::engine::motion::distance(tr.lat, tr.lon, 59.26_f64.to_radians(), 24.21_f64.to_radians()) < 200_000.0;
         if let Some(c) = e.picture(0).confirmed().filter(near).find(|tr| tr.src == coot).map(|tr| tr.contact) { break c; }
     };
     for u in [r1, r2] { e.submit(Command::Follow { unit: u, target: FollowTarget::Contact(contact) }); }

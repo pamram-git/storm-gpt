@@ -97,6 +97,13 @@ fn bearing_to(lat1: f64, lon1: f64, lat2: f64, lon2: f64) -> f64 {
 }
 /// Manoeuvre acceleration (m/s², one sigma) and top speed (m/s) assumed for a domain.
 fn accel(domain: u8) -> f64 { if domain == super::sense::AIR { 15.0 } else if domain == super::sense::LAND { 1.5 } else { 0.3 } }
+/// Registry 46.6 (P, 19/12/2026, tutorial 1: three MiG-31 turning at 1,500 km/h between two radar
+/// looks left their contacts behind, and new ones were opened): a fast aircraft manoeuvres harder,
+/// so its contact allows twice the acceleration of the domain above 400 m/s (from 200 m/s up).
+fn accel_of(tr: &Track) -> f64 {
+    let a = accel(tr.sensed);
+    if tr.sensed == super::sense::AIR { a * (1.0 + ((tr.spd - 200.0) / 200.0).clamp(0.0, 1.0)) } else { a }
+}
 /// Highest speed (m/s) an estimate may reach in a domain.
 fn max_speed(domain: u8) -> f64 { if domain == super::sense::AIR { 650.0 } else if domain == super::sense::LAND { 30.0 } else { 20.0 } }
 fn top_speed(domain: u8) -> f64 { if domain == super::sense::AIR { 300.0 } else if domain == super::sense::LAND { 20.0 } else { 15.0 } }
@@ -155,6 +162,9 @@ pub(crate) fn update(pics: &mut Pictures, mut seen: Vec<Seen>, t: Tick, objs: &B
 /// object (`src`) the lowest id; its class the best of theirs.
 pub(crate) const RAID_JOIN: f64 = 1_500.0;
 pub(crate) const RAID_KEEP: f64 = 3_000.0;
+/// Registry 46.6: an air contact is held by one aircraft (or raid) only while its error is below
+/// this (m); a wider one is shared by what falls in its gate, as before.
+const OWN_ERROR_MAX: f64 = 5_000.0;
 
 fn raids(pic: &Picture, groups: &[Group], objs: &BTreeMap<UnitId, Obj>) -> Vec<Group> {
     let air = |g: &Group| g.domain == super::sense::AIR && g.fix.is_some() && objs.contains_key(&g.src);
@@ -396,7 +406,7 @@ fn predict(pic: &mut Picture, side: u8, t: Tick, objs: &BTreeMap<UnitId, Obj>) {
             tr.lon += tr.ve / (R_EARTH * math::cos(tr.lat)).max(1.0);
             if tr.solved {
                 // Kalman prediction over one second, white-noise acceleration of the domain.
-                let q = sq(accel(tr.sensed));
+                let q = sq(accel_of(tr));
                 let ppp = sq(0.5 * tr.error) + 2.0 * tr.cpv + tr.cvv + q / 3.0;
                 tr.cpv += tr.cvv + q / 2.0;
                 tr.cvv += q;
@@ -495,12 +505,15 @@ fn associate_all(pic: &mut Picture, groups: &[Group], t: Tick) {
     for (k, (g, f)) in groups.iter().zip(&found).enumerate() {
         let Some(c) = *f else { continue };
         if !distinct(g) { continue; }
+        // A located air contact too uncertain to tell aircraft apart is shared, as before.
+        if g.domain == super::sense::AIR && !resolved(g) && pic.tracks[&c].error > OWN_ERROR_MAX { continue; }
         let x = score(&pic.tracks[&c], g).unwrap_or(f64::INFINITY);
         let n = g.members.len();
         if owner.get(&c).is_none_or(|&(bn, bx, _)| n > bn || (n == bn && x < bx)) { owner.insert(c, (n, x, k)); }
     }
     for (k, (g, f)) in groups.iter().zip(found.iter_mut()).enumerate() {
-        if distinct(g) && let Some(c) = *f && owner.get(&c).is_some_and(|&(_, _, o)| o != k) { *f = None; }
+        if distinct(g) && let Some(c) = *f && owner.get(&c).is_some_and(|&(_, _, o)| o != k)
+            && !(g.domain == super::sense::AIR && !resolved(g) && pic.tracks[&c].error > OWN_ERROR_MAX) { *f = None; }
     }
     // New contacts, in group order: a group left without a contact may join one opened earlier
     // in the same second (two sensors' fixes of one new object fall in separate groups only if
@@ -747,6 +760,13 @@ fn apply(tr: &mut Track, g: &Group, t: Tick) {
                 tr.lat = nlat;
                 tr.lon = nlon;
             }
+        } else if tr.solved && pushed && tma(&tr.bearings, t, (tr.lat, tr.lon), g.reach)
+            .is_none_or(|x| dist(x.0, x.1, tr.lat, tr.lon) > GATE * sqrt(sq(0.5 * x.4) + sq(0.5 * tr.error))) {
+            // Registry 46.6 (P, 19/12/2026, tutorial 1): on a located contact, a motion analysis
+            // that falls outside its gate (a fast aircraft seen by an ESM between two radar looks)
+            // neither moves nor refreshes it: an old contact refreshed by such bearings drifted
+            // tens of kilometres off its aircraft, which the radar then found under new numbers.
+            (tr.last, tr.src, tr.class, tr.domain, tr.covered) = before;
         } else if !pushed && tr.solved {
             // Nothing new for the motion analysis: the solution runs on (prediction).
             // Registry 26.28 (c): such a bearing says nothing of where the object is, and may come
