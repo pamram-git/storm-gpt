@@ -4267,6 +4267,7 @@ function conductBlock(u) {
   // loiter, cruise, military, max; ships: economic, max; submarines: silent, AIP; ground: off
   // road, road), one button each.
   const marks = u.speed_marks || [];
+  if (u.escort) h += `<div class="hint">${t('card.escort_speed', esc(u.escort))}</div>`;
   if (marks.length) {
     h += `<div class="crow more"><span class="seg">${marks.map(([k, v]) => `<button data-spdset="${v}" class="${Math.abs(u.cmd_spd - v) < 1 ? 'on' : ''}" title="${n0(v * f)} ${unit}">${t(`spd.${k}`)}</button>`).join('')}</span></div>`;
   }

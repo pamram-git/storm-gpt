@@ -1767,6 +1767,8 @@ pub struct UnitCard {
     max_spd: f64,
     /// Registry 46.11: typical speeds of the unit (key, m/s), slowest first, for the speed buttons.
     speed_marks: Vec<(&'static str, f64)>,
+    /// Registry 46.23: what the unit escorts (C22, a unit's name), if it has an escort order.
+    escort: Option<String>,
     ceiling: f64,
     max_depth: f64,
     snorkel: f64,
@@ -2398,6 +2400,10 @@ pub fn sim_unit(sim: tauri::State<'_, Sim>, id: u32) -> Result<Option<UnitCard>,
                         gnss: storm_scenario::gnss_view::unit_state(e, u.id, u.side == PLAYER_SIDE).map(|k| t(k, &[])),
                         satlink: storm_scenario::gnss_view::sat_state(e, u.id).map(|k| t(k, &[])),
                         cmd_spd: if u.cmd_spd.is_finite() { u.cmd_spd } else { u.max_speed }, cmd_alt: u.cmd_alt, max_spd: u.max_speed, speed_marks: e.speed_marks(&u),
+                        escort: e.follow_of(u.id).map(|f| match f {
+                            storm_core::engine::follow::FollowTarget::Contact(c) => format!("C{c}"),
+                            storm_core::engine::follow::FollowTarget::Unit(x) => names.get(&x.0).cloned().unwrap_or_else(|| format!("#{}", x.0)),
+                        }),
                         ceiling: match u.motion { Motion::Air(i) => e.air_model(i).map_or(0.0, |m| m.ceiling), _ => 0.0 },
                         max_depth: match u.motion { Motion::Sea(i) => e.sea_model(i).filter(|m| m.submarine).map_or(0.0, |m| m.max_depth), _ => 0.0 },
                         snorkel: match u.motion { Motion::Sea(i) => e.sea_model(i).filter(|m| m.submarine).map_or(0.0, |m| m.snorkel), _ => 0.0 },

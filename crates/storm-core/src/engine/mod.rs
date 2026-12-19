@@ -2492,8 +2492,10 @@ impl Engine {
             let mut ops = self.world.resource_mut::<navalops::NavalOps>();
             if !ops.quiet() { let u = c.unit(); ops.lays.remove(&u); ops.ras.remove(&u); ops.dips.remove(&u); }
         }
-        // Registry 46.16: an order of route, attack or mission ends an escort order.
-        if matches!(c, Command::Goto { .. } | Command::Stop { .. } | Command::Patrol { .. } | Command::ReturnToBase { .. } | Command::Attack { .. } | Command::AssignMission { .. }) {
+        // Registry 46.16: an order of route, attack or mission ends an escort order. Registry 46.23
+        // (P, 19/12/2026): so does an order of speed or heading, which the escort would otherwise
+        // overwrite at once (the order seemed refused).
+        if matches!(c, Command::Goto { .. } | Command::SetSpeed { .. } | Command::SetHeading { .. } | Command::Stop { .. } | Command::Patrol { .. } | Command::ReturnToBase { .. } | Command::Attack { .. } | Command::AssignMission { .. }) {
             self.world.resource_mut::<follow::Follows>().0.remove(&c.unit());
         }
         if let Command::Follow { unit, target } = c {
