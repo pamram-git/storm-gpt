@@ -1455,6 +1455,12 @@ pub fn sim_order(sim: tauri::State<'_, Sim>, seq: u32, unit: u32, kind: String, 
         "smoke" => Command::PopSmoke { unit: id },
         // Lot P9.3: attack a contact with whatever reaches it, closing in if needed; cancel it.
         "attack" => Command::Attack { unit: id, contact: contact.ok_or("contact")? },
+        // Registry 46.16 (P, 19/12/2026): escort a contact (`contact`) or a unit of the side (`target`).
+        "follow" => {
+            use storm_core::engine::follow::FollowTarget;
+            let target = match (contact, target) { (Some(c), _) => FollowTarget::Contact(c), (None, Some(u)) => FollowTarget::Unit(UnitId(u)), _ => return Err("target".into()) };
+            Command::Follow { unit: id, target }
+        }
         "cancel_attack" => Command::CancelAttack { unit: id },
         // Lot P9.5: the unit drops its own rules and inherits them again.
         "clear_roe" => Command::ClearRoe { unit: id },
@@ -2287,6 +2293,16 @@ pub fn sim_unit(sim: tauri::State<'_, Sim>, id: u32) -> Result<Option<UnitCard>,
         let task = match u.task {
             _ if !u.alive => t("task.destroyed", &[]),
             Task::Idle => t("task.idle", &[]),
+            // Registry 46.16: an escort order shows what it escorts.
+            Task::Goto { .. } if e.follow_of(u.id).is_some() => {
+                use storm_core::engine::follow::FollowTarget;
+                let what = match e.follow_of(u.id) {
+                    Some(FollowTarget::Contact(c)) => format!("C{c}"),
+                    Some(FollowTarget::Unit(x)) => names.get(&x.0).cloned().unwrap_or_else(|| format!("#{}", x.0)),
+                    None => String::new(),
+                };
+                t("task.escort", &[&what])
+            }
             Task::Goto { .. } => t("task.goto", &[]),
             Task::Drive { leg, .. } => match e.drive(u.id).and_then(|w| w.get(leg as usize)) {
                 Some(p) if p.road.is_some() => t("task.on_road", &[&road_fr(p.road)]),

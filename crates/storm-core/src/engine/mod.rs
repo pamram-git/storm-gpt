@@ -20,6 +20,7 @@ pub mod damage;
 pub mod decks;
 pub mod ends;
 pub mod flightplan;
+pub mod follow;
 mod fusion;
 pub mod combat;
 pub mod comms;
@@ -431,6 +432,10 @@ pub enum Command {
     /// after its delay (decision D4), then takes its task up again: a set-down at a point of its
     /// route. Not for a fixed-wing aircraft (`Airdrop`). Appended last.
     DisembarkAt { carrier: UnitId, lat: f64, lon: f64 },
+    /// Registry 46.16 (P, 19/12/2026): `unit` (an aircraft, a ship or a submarine) escorts `target`,
+    /// a unit of its side or a contact of its side's picture, keeping station on it until the
+    /// target is lost, it goes home, or another order of route, attack or mission. Appended last.
+    Follow { unit: UnitId, target: follow::FollowTarget },
 }
 
 /// Kinds of jammers of `Command::SetJammer` (lot M30a, point 27.22).
@@ -460,7 +465,7 @@ impl Command {
             | Command::Fire { unit, .. } | Command::SetJamming { unit, .. } | Command::SetRoe { unit, .. } | Command::PopSmoke { unit } | Command::FireAt { unit, .. }
             | Command::SetRadioSilence { unit, .. } | Command::AssignMission { unit, .. } | Command::LeaveMission { unit } | Command::Attack { unit, .. } | Command::CancelAttack { unit } | Command::SetRoads { unit, .. } | Command::ClearRoe { unit }
             | Command::LayMines { unit, .. } | Command::Replenish { unit, .. } | Command::Dip { unit, .. } | Command::AsatTarget { unit, .. } | Command::SetJammer { unit, .. } | Command::DemolishBridge { unit, .. } | Command::AirRefuel { unit, .. }
-            | Command::StayOnGround { unit } | Command::TakeOff { unit } | Command::LaunchUuv { unit } | Command::RecoverUuv { unit } | Command::SetUnitLoadout { unit, .. } | Command::Embark { unit, .. } => unit,
+            | Command::StayOnGround { unit } | Command::TakeOff { unit } | Command::LaunchUuv { unit } | Command::RecoverUuv { unit } | Command::SetUnitLoadout { unit, .. } | Command::Embark { unit, .. } | Command::Follow { unit, .. } => unit,
             Command::Disembark { carrier } | Command::Airdrop { carrier, .. } | Command::DisembarkAt { carrier, .. } => carrier,
             Command::SetDomainRoe { level: weapons::Level::Unit, unit, .. } => unit,
             Command::SetDomainRoe { .. } | Command::SetLevelEmcon { .. } | Command::DefineObjective { .. } | Command::RemoveObjective { .. } => UnitId(u32::MAX),
@@ -703,6 +708,7 @@ impl Engine {
         world.insert_resource(ends::Ends::default());
         world.insert_resource(weapons::Roe::default());
         world.insert_resource(weapons::Attacks::default());
+        world.insert_resource(follow::Follows::default());
         world.insert_resource(weapons::Doctrine::default());
         world.insert_resource(weapons::DomainRoe::default());
         world.insert_resource(weapons::WeaponDoctrine::default());
@@ -1791,6 +1797,8 @@ impl Engine {
         // Lot M31d (point 26.10): escort jamming, every second.
         self.run_escort_jam(t);
         self.run_attacks(t);
+        // Registry 46.16: escort orders, once a second.
+        self.run_follows(t);
         self.run_rams(t);
         self.run_space(t);
         // Registry 27.7a: drones that lost their operator link hold, then return, every second.
@@ -2180,7 +2188,7 @@ impl Engine {
             | Command::Patrol { .. } | Command::ReturnToBase { .. } | Command::HoldOnGround { .. } | Command::Fire { .. } | Command::FireAt { .. }
             | Command::Attack { .. } | Command::PopSmoke { .. } | Command::LayMines { .. } | Command::Replenish { .. } | Command::Dip { .. }
             | Command::AsatTarget { .. } | Command::DemolishBridge { .. } | Command::AirRefuel { .. } | Command::TakeOff { .. }
-            | Command::LaunchUuv { .. } | Command::RecoverUuv { .. } | Command::SetJamming { .. } | Command::SetJammer { .. }) {
+            | Command::LaunchUuv { .. } | Command::RecoverUuv { .. } | Command::SetJamming { .. } | Command::SetJammer { .. } | Command::Follow { .. }) {
             return false;
         }
         // Registry 27.7b: a fibre drone's move order stops at the end of its fibre.
@@ -2483,6 +2491,21 @@ impl Engine {
             self.drop_itinerary(c.unit());
             let mut ops = self.world.resource_mut::<navalops::NavalOps>();
             if !ops.quiet() { let u = c.unit(); ops.lays.remove(&u); ops.ras.remove(&u); ops.dips.remove(&u); }
+        }
+        // Registry 46.16: an order of route, attack or mission ends an escort order.
+        if matches!(c, Command::Goto { .. } | Command::Stop { .. } | Command::Patrol { .. } | Command::ReturnToBase { .. } | Command::Attack { .. } | Command::AssignMission { .. }) {
+            self.world.resource_mut::<follow::Follows>().0.remove(&c.unit());
+        }
+        if let Command::Follow { unit, target } = c {
+            let Some(o) = self.follow_order(unit, target) else { return false };
+            // An aircraft on the ground (on alert, or after its turnaround) takes off for the target
+            // as for an order of route; the escort takes over once it is airborne.
+            if self.unit(unit).is_some_and(|u| matches!(u.task, Task::Grounded { .. })) {
+                self.exec(t, Command::Goto { unit, lat: o.last.0, lon: o.last.1, speed: f64::INFINITY });
+            }
+            self.world.resource_mut::<weapons::Attacks>().0.remove(&unit);
+            self.world.resource_mut::<follow::Follows>().0.insert(unit, o);
+            return true;
         }
         if let Command::CancelAttack { unit } = c {
             return self.world.resource_mut::<weapons::Attacks>().0.remove(&unit).is_some();
@@ -3032,6 +3055,11 @@ impl Engine {
           for (k, e) in &d.formations { f.add(u64::from(*k) | 12 << 40); f.add(*e as u64); } }
         // Attack orders (lot P9.3), only when there are some.
         for (u, c) in &self.world.resource::<weapons::Attacks>().0 { f.add(u64::from(u.0)); f.add(u64::from(*c)); }
+        // Escort orders (registry 46.16), only when there are some.
+        for (u, o) in &self.world.resource::<follow::Follows>().0 {
+            f.add(u64::from(u.0) | 14 << 40);
+            f.add(match o.target { follow::FollowTarget::Unit(x) => u64::from(x.0), follow::FollowTarget::Contact(c) => u64::from(c) | 1 << 32 });
+        }
         // Flight decks (lot 123 ter), only when there are some.
         { let d = self.world.resource::<decks::Decks>();
           if !d.decks.is_empty() { for b in bincode::serialize(d).expect("decks serialise") { f.add(u64::from(b) | 13 << 40); } } }
@@ -3080,7 +3108,7 @@ fn apply(u: &mut Unit, c: Command) {
         | Command::LayMines { .. } | Command::Replenish { .. } | Command::Dip { .. }
         | Command::SpaceRequest { .. } | Command::SpaceCancel { .. } | Command::SetSpaceRoe { .. } | Command::AsatTarget { .. } | Command::AsatCancel { .. }
         | Command::RequestEscalation { .. } | Command::RequestDeescalation { .. } | Command::GeoDecision { .. }
-        | Command::CyberStart { .. } | Command::CyberCancel { .. } | Command::SetCyberPosture { .. } | Command::SetWeaponDoctrine { .. } | Command::SetMissionLinks { .. } | Command::DefineCoordGroup { .. }
+        | Command::CyberStart { .. } | Command::CyberCancel { .. } | Command::SetCyberPosture { .. } | Command::SetWeaponDoctrine { .. } | Command::SetMissionLinks { .. } | Command::DefineCoordGroup { .. } | Command::Follow { .. }
         | Command::SetStrikePlan { .. } | Command::SetGroupTot { .. } | Command::SetAirTactic { .. } | Command::SetAirLogistics { .. } | Command::SetMissionLoadout { .. } | Command::SetSubReflex { .. } | Command::EditFlightPlan { .. } | Command::DemolishBridge { .. }
         | Command::DelegateUnit { .. } | Command::Delegate { .. } | Command::DeclareChannel { .. } | Command::RetaskMission { .. }
         | Command::SetShootScoot { .. } | Command::SetEscortJam { .. } | Command::AirRefuel { .. }

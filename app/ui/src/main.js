@@ -3540,7 +3540,14 @@ async function orderModel(map, point, lngLat, hit) {
   const each = (ids, args) => { const seq = ++SIM.seq; for (const unit of ids) sendOrder({ seq, unit, ...args }).catch(() => {}); };
   if (hit.contact) {
     const c = hit.contact, ids = ownSelection();
+    // Registry 46.16 (P, 19/12/2026): aircraft, ships and submarines of the selection escort the
+    // contact (an intercepted aircraft seen out of the airspace, a ship shadowed).
+    const escorts = ids.filter((x) => { const m = SIM.meta.get(x); return m && ['Air', 'Surface', 'Subsurface'].includes(m.domain); });
     const sectors = [
+      { icon: '⇉', label: escorts.length ? t('rad.escort_n', escorts.length) : t('rad.escort'), disabled: !escorts.length, run: () => {
+        each(escorts, { kind: 'follow', contact: c.contact });
+        notice(t('order.escort_sent', escorts.length, `C${c.contact}`));
+      } },
       { icon: '⌖', label: ids.length ? t('rad.attack_n', ids.length) : t('rad.attack'), disabled: !ids.length, run: () => attack(c, ids) },
       { icon: '◎', label: t('rad.centre'), run: () => map.flyTo({ center: [c.lon, c.lat], duration: 500 }) },
       // Request of P (18/12/2026): the contact's card from its menu too (a short one until it is
@@ -3597,6 +3604,7 @@ async function orderModel(map, point, lngLat, hit) {
     let cargo = null;
     try { const card = await tauri.core.invoke('sim_unit', { id }); cargo = card && card.alive && (card.cargo_t > 0 || card.stores > 0) ? (card.cargo_t || 0) : null; } catch { /* none */ }
     const receivers = rows.filter((r) => r.alive && r.id !== id && r.domain === 'Surface').map((r) => r.id);
+    const escortOf = rows.filter((r) => r.alive && r.id !== id && ['Air', 'Surface', 'Subsurface'].includes(r.domain)).map((r) => r.id);
     const sectors = [
       ...(cargo != null && m.side === 0 ? [{ icon: '⛽', label: t('rad.replenish_n', receivers.length), disabled: !receivers.length,
         run: () => { each(receivers, { kind: 'replenish', target: id }); notice(t('replenish.sent', receivers.length, m.name)); } }] : []),
@@ -3606,6 +3614,11 @@ async function orderModel(map, point, lngLat, hit) {
       { icon: '⇡', label: t('rad.conduct'), disabled: !alive.length, sub: conduct },
       { icon: '⚑', label: t('rad.mission'), disabled: !alive.length, sub: await missionItems(alive, rows) },
       { icon: '■', label: t('rad.stop'), disabled: !alive.length, run: () => each(alive, { kind: 'stop' }) },
+      // Registry 46.16: the other selected aircraft, ships and submarines escort the clicked unit.
+      ...(escortOf.length ? [{ icon: '⇉', label: t('rad.escort_unit', escortOf.length, m.name), run: () => {
+        each(escortOf, { kind: 'follow', target: id });
+        notice(t('order.escort_sent', escortOf.length, m.name));
+      } }] : []),
       // Registry 27.3: aircraft stay on the ground at their base, or take off (after their turnaround).
       // Registry 29.1: "Return / land on deck": back to its base or ship, then resumes its mission.
       ...(air.length ? [{ icon: '⇵', label: t('rad.ground_air'), sub: [
