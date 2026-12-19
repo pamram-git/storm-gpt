@@ -222,7 +222,8 @@ $BenchHash = '212722c3450212c3'
 # continuous = resume = replay).
 # 19/12/2026 (registry 46.13 escort pace, 46.14 climb at cruise speed): -> 993d0d8b5ed9bbe2 (container,
 # continuous = resume = replay).
-$DemoHash = '993d0d8b5ed9bbe2'
+# Registry 46.6 (19/12/2026): aircraft closer together than the sensors resolve are one contact (raids), ghost contacts merged: the demo, the scenarios with aircraft tracked by radar, intel and geo-demo change (read on P's Mac); bench, frappe-*, crepuscule, espace, raid-sebastopol and the other demos unchanged.
+$DemoHash = '2eea7580aebee635'
 # Built-in scenarios at 5 min of simulated time (storm scenario <base> <file> 5).
 # 12/12/2026 (point 25.9, decision of P): an aircraft held on the ground and assigned to a mission
 # scrambles within 10 min (SCRAMBLE_S, was 15). Changed: tempete-baltique, crise-baltique, geo-demo
@@ -262,17 +263,19 @@ $DemoHash = '993d0d8b5ed9bbe2'
 # test-ia-contre-ia, tempete-baltique (with and without space), crise-baltique, tuto-01, space-demo and
 # geo-demo change (container); bench unchanged.
 # Registry 46.18 (19/12/2026): tutorial 1 text of the « Contact inconnu » event (Typhoons selected in the order of battle): tuto-01 changes (the messages count); the others unchanged.
+# Registry 46.6 (19/12/2026): aircraft closer together than the sensors resolve are one contact (raids), ghost contacts merged: the demo, the scenarios with aircraft tracked by radar, intel and geo-demo change (read on P's Mac); bench, frappe-*, crepuscule, espace, raid-sebastopol and the other demos unchanged.
 $ScenarioHashes = [ordered]@{
   'crepuscule-baltique' = '79b6792e0015c5ae'; 'espace-baltique' = 'd9486011e9246902'; 'frappe-antinavire' = '5b8824a1d855cd2c'; 'frappe-mixte' = '51abcc235db2e942'
-  'groupe-aeronaval' = 'de6de83b0920a422'; 'ia-kaliningrad' = '12b447bd16db8ab0'; 'raid-baltique' = 'ba0798624050f06e'
-  'raid-sebastopol' = '566fe7a89ad2934c'; 'reseaux-baltique' = 'd263d0ebac040eda'; 'suwalki-bataillon' = '2751dce6e3a9bdcb'
-  'test-ia-contre-ia' = 'a6a7911a3056104b'; 'tempete-baltique' = 'ab2cc8cd196030ed'; 'crise-baltique' = '92f3873afa3808ee'
-  'tuto-01-police-du-ciel' = '5b318ffbd4277b69'
+  'groupe-aeronaval' = '9066919807935788'; 'ia-kaliningrad' = 'c96025006c2bce6e'; 'raid-baltique' = 'cff964ddb712e0f1'
+  'raid-sebastopol' = '566fe7a89ad2934c'; 'reseaux-baltique' = 'f7cad5314f6b55db'; 'suwalki-bataillon' = '052c3e1b6b875c4c'
+  'test-ia-contre-ia' = '6b61146b66fff459'; 'tempete-baltique' = '3c7e1159f704545e'; 'crise-baltique' = 'c3f6dd8352fd0820'
+  'tuto-01-police-du-ciel' = '9db0f0b6078cb2ef'
 }
 # Same check with space switched on (lot P11.2, STORM_SPACE=1).
-$SpaceHashes = [ordered]@{ 'crepuscule-baltique' = '67d188ed8946a3a8'; 'espace-baltique' = 'd1f2efaf1a6a91b9'; 'tempete-baltique' = 'bc6cdc8955ab9d94'; 'raid-sebastopol' = '73fe5c2c0b9e7574' }
+$SpaceHashes = [ordered]@{ 'crepuscule-baltique' = '67d188ed8946a3a8'; 'espace-baltique' = 'd1f2efaf1a6a91b9'; 'tempete-baltique' = '42100181aa497fba'; 'raid-sebastopol' = '73fe5c2c0b9e7574' }
 # Space intelligence (lot P11.4): a request of each side, 12 h of Suwałki (storm intel).
-$IntelHash = 'f44c956392d7c2e4'
+# Registry 46.6 (19/12/2026): aircraft closer together than the sensors resolve are one contact (raids), ghost contacts merged: the demo, the scenarios with aircraft tracked by radar, intel and geo-demo change (read on P's Mac); bench, frappe-*, crepuscule, espace, raid-sebastopol and the other demos unchanged.
+$IntelHash = '85380428d034d401'
 # GNSS jamming (lot P11.5.j): GBU-31 and GMLRS in and out of the Kaliningrad jamming, 8 seeds (storm gnss-demo).
 $GnssHash = '0f58eb7a307f68ff'
 # Satellite communications jamming (lot P11.6.i): MQ-9A and three Magura against a Tirada-2 (storm satcom-demo).
@@ -289,7 +292,8 @@ $SpaceDemoHash = 'ecd8d270afe13495'
 # Registry 46.5 (18/12/2026): air track continuity of two minutes: test-ia-contre-ia, tuto-01 and geo-demo change.
 # Registry 46.1 to 46.3 (18/12/2026): escort speed, bingo by the egress points, drop tanks: geo-demo changes
 # (read in the container); the 5 min scenarios, bench and the other demos unchanged; tuto-01 with its tanks.
-$GeoDemoHash = '7eea25007dbd62e7'
+# Registry 46.6 (19/12/2026): aircraft closer together than the sensors resolve are one contact (raids), ghost contacts merged: the demo, the scenarios with aircraft tracked by radar, intel and geo-demo change (read on P's Mac); bench, frappe-*, crepuscule, espace, raid-sebastopol and the other demos unchanged.
+$GeoDemoHash = 'f7c8943c7f0ae3d9'
 
 function Step($text) { Write-Host ''; Write-Host "=== $text" -ForegroundColor Cyan }
 # Lot D2: adds to %USERPROFILE%\.storm\paths.toml each developer's folder that exists and is not there yet
