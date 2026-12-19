@@ -323,7 +323,7 @@ impl Carried { pub const NONE: Carried = Carried { mass: 0.0, drag: 0.0 }; }
 /// (reheat above the speed military thrust holds), at least 1.15, at most `N_NAV`.
 fn nav_load_at(at: &At<'_>, v: f64, mass: f64, x: Carried) -> f64 {
     let reheat = at.drag(v, 1.0, mass) + x.drag * at.parasite(v) > at.thrust_max(false);
-    at.sustained_n(v, mass, at.thrust_max(reheat)).max(1.15).min(N_NAV)
+    at.sustained_n(v, mass, at.thrust_max(reheat)).clamp(1.15, N_NAV)
 }
 
 /// Registry 46.7: radius (m) of a routine turn of a fixed-wing aircraft at altitude `h`, speed

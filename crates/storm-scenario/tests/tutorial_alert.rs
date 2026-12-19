@@ -21,7 +21,7 @@ fn alert_aircraft_wait_for_an_order_then_take_off() {
         let u = e.unit(id).unwrap();
         assert!(matches!(u.task, Task::Grounded { .. }) && u.spd == 0.0, "{u:?}");
     }
-    let r1 = e.unit(ids[0]).unwrap().clone();
+    let r1 = e.unit(ids[0]).unwrap();
     e.submit(Command::Goto { unit: ids[0], lat: r1.lat + 0.5_f64.to_radians(), lon: r1.lon - 1.0_f64.to_radians(), speed: 250.0 });
     e.run_until(Tick(100 * 1500));
     let u = e.unit(ids[0]).unwrap();
