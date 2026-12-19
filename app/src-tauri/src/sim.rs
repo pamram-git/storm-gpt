@@ -2769,6 +2769,8 @@ pub struct RosterRow {
     can_board: bool,
     /// Lot P20: a fixed-wing aircraft (it drops its units, it does not set them down).
     fixed_wing: bool,
+    /// Registry 46.21: the unit's typical speeds (m/s), as on its card (group conduct).
+    speed_marks: Vec<(&'static str, f64)>,
 }
 
 /// The player's units, or those of `ids` (lot P9.3: order of battle, table view, "To do").
@@ -2844,6 +2846,7 @@ pub fn sim_roster(sim: tauri::State<'_, Sim>, ids: Option<Vec<u32>>) -> Result<V
                 can_carry: e.lift().cap.contains_key(&u.id),
                 can_board: e.lift().load.contains_key(&u.id),
                 fixed_wing: matches!(u.motion, Motion::Air(i) if e.air_model(i).is_some_and(|m| m.wing == storm_core::flight::Wing::Fixed)),
+                speed_marks: e.speed_marks(u),
                 fuel: (fuel_max > 0.0).then(|| (u.fuel / fuel_max).clamp(0.0, 1.0)),
                 fuel_low: u.alive && fuel_max > 0.0 && u.fuel <= bingo,
                 electric: electric(e, u),

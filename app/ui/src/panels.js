@@ -3748,10 +3748,23 @@ function groupConduct(fm, rows) {
     + `<div class="crow"><span class="k">${t('card.speed')}</span><input type="range" data-gslider="1" data-f="${f}" min="0" max="${Math.round(slow.max_spd * f)}" step="1" value="${Math.round(GROUP.spd * f)}">`
     + `<b data-gout="1">${n0(GROUP.spd * f)} ${unit}</b></div>`
     + `<div class="hint">${t('card.slowest', esc(slow.name), `${n0(slow.max_spd * f)} ${unit}`)}</div>`
+    + groupMarks(movers, slow, f, unit)
     + `<div class="crow"><span class="k">${t('card.heading')}</span><div class="seg">${hdgs.slice(0, 3).map((d) => `<button data-ghdg="${d}">${d}°</button>`).join('')}`
     + `<button class="on" disabled>${String(GROUP.hdg).padStart(3, '0')}°</button>${hdgs.slice(3).map((d) => `<button data-ghdg="${d}">+${d}°</button>`).join('')}</div></div>`
     + groupLevels(movers)
     + `<div class="seg"><button data-gmove="1">${t('card.move_off')}</button><button data-fstop="1">${t('btn.stop')}</button></div></div>`;
+}
+
+/** Registry 46.21 (P, 19/12/2026): the typical speeds of the group (loiter, cruise, military, max
+ *  for aircraft…): those of its slowest unit, each at the lowest value among the units that have
+ *  it, so that the group stays together. */
+function groupMarks(movers, slow, f, unit) {
+  const marks = (slow.speed_marks || []).map(([k, v]) => {
+    const vs = movers.map((r) => (r.speed_marks || []).find((m) => m[0] === k)).filter(Boolean).map((m) => m[1]);
+    return [k, Math.min(v, slow.max_spd, ...vs)];
+  });
+  if (!marks.length) return '';
+  return `<div class="crow more"><span class="seg">${marks.map(([k, v]) => `<button data-gspdset="${v}" class="${Math.abs(GROUP.spd - v) < 1 ? 'on' : ''}" title="${n0(v * f)} ${unit}">${t(`spd.${k}`)}</button>`).join('')}</span></div>`;
 }
 
 /** Altitude of the group's aircraft (up to the lowest ceiling) and depth of its submarines
@@ -4935,6 +4948,12 @@ function startCard() {
     }
     const gh = b('button[data-ghdg]');
     if (gh) { ev.preventDefault(); GROUP.hdg = (GROUP.hdg + Number(gh.dataset.ghdg) + 360) % 360; groupMove(); refreshCard(); return; }
+    const gsp = b('button[data-gspdset]');
+    if (gsp) {
+      ev.preventDefault(); GROUP.spd = Number(gsp.dataset.gspdset);
+      for (const u of GROUP.rows) invoke('sim_order', { seq: 0, unit: u.id, kind: 'speed', speed: GROUP.spd }).catch(() => {});
+      refreshCard(); return;
+    }
     if (b('button[data-gmove]')) { ev.preventDefault(); groupMove(); return; }
     const ga = b('button[data-galtp]'), gd = b('button[data-gdepthp]');
     if (ga) { ev.preventDefault(); groupAltitude(Number(ga.dataset.galtp)); refreshCard(); return; }
