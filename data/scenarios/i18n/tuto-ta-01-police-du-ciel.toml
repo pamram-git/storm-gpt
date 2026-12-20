@@ -1,8 +1,8 @@
-# English texts of tuto-01-police-du-ciel.toml (lot ML1.5): reference text (French) = English text.
+# English texts of tuto-ta-01-police-du-ciel.toml (lot ML1.5): reference text (French) = English text.
 # Texts absent from this file are shown as they are (call signs, place names).
 
 [en]
-"Tutoriel 1 : police du ciel balte" = "Tutorial 1: Baltic air policing"
+"Aérien 1 : police du ciel balte" = "Aerial 1: Baltic air policing"
 "Mars 2027 : décoller, intercepter, identifier et raccompagner des avions russes le long de l'espace aérien estonien, sans tirer ; premier tutoriel de STORM" = "March 2027: scramble, intercept, identify and escort Russian aircraft along Estonian airspace, without firing; STORM's first tutorial"
 "Tchkalovsk" = "Chkalovsk"
 "Orbite AWACS" = "AWACS orbit"

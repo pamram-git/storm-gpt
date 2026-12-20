@@ -13,7 +13,7 @@ fn base() -> storm_data::Base {
 
 #[test]
 fn typhoons_escort_a_hostile_contact_until_ordered_away() {
-    let text = include_str!("../../../data/scenarios/tuto-01-police-du-ciel.toml");
+    let text = include_str!("../../../data/scenarios/tuto-ta-01-police-du-ciel.toml");
     let l = storm_scenario::file::load(text, &base()).expect("scenario");
     let id = |n: &str| UnitId(l.names.iter().find(|(_, x)| x.as_str() == n).map(|(i, _)| *i).expect("unit"));
     let (r1, r2, coot) = (id("Rambo 1"), id("Rambo 2"), id("Coot"));

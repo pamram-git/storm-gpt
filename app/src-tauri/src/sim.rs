@@ -232,7 +232,7 @@ pub(crate) const BUILTIN_TEXTS: [(&str, &str); 14] = [
     ("espace-baltique", include_str!("../../../data/scenarios/i18n/espace-baltique.toml")),
     ("crise-baltique", include_str!("../../../data/scenarios/i18n/crise-baltique.toml")),
     ("raid-sebastopol", include_str!("../../../data/scenarios/i18n/raid-sebastopol.toml")),
-    ("tuto-01-police-du-ciel", include_str!("../../../data/scenarios/i18n/tuto-01-police-du-ciel.toml")),
+    ("tuto-ta-01-police-du-ciel", include_str!("../../../data/scenarios/i18n/tuto-ta-01-police-du-ciel.toml")),
 ];
 
 /// Translations of a scenario's texts (lot ML1.5): built in, or `i18n/<file>` beside a scenario
@@ -761,7 +761,7 @@ pub fn encode_view(engine: &Engine, frame: u32, paused: bool, level: u8, downgra
         let posture = engine.posture(PLAYER_SIDE, t.contact).map_or(0u8, posture_code);
         // Registry 46.6: bits 6 and 7, the aircraft in the contact less one (a raid; 3: four or more).
         let raid = (engine.raid_count(t).clamp(1, 4) - 1) as u8;
-        let flags = u8::from(!t.solved) | (u8::from(iff) << 1) | (u8::from(neutral && t.class == Class::Identified) << 2) | (posture << 3) | (raid << 6);
+        let flags = u8::from(t.estimated(storm_core::time::Tick(now))) | (u8::from(iff) << 1) | (u8::from(neutral && t.class == Class::Identified) << 2) | (posture << 3) | (raid << 6);
         b.extend_from_slice(&[t.domain, t.class as u8, t.by, flags]);
         for v in [t.lat / DEG, t.lon / DEG, t.alt, t.spd] { b.extend_from_slice(&(v as f32).to_le_bytes()); }
         b.extend_from_slice(&(((t.hdg / DEG).rem_euclid(360.0) * 100.0) as u16).to_le_bytes());
@@ -3016,7 +3016,7 @@ pub fn sim_contacts(sim: tauri::State<'_, Sim>) -> Result<Vec<ContactRow>, Strin
         e.picture(PLAYER_SIDE).confirmed().map(|t| ContactRow {
             contact: t.contact,
             platform: if t.class == Class::Identified { e.unit(t.src).and_then(|u| base.platforms.get(u.platform as usize)).map(|p| crate::names::tx(&p.name)) } else { None },
-            domain: t.domain, cls: t.class as u8, by: t.by, passive: !t.solved, lat: t.lat / DEG, lon: t.lon / DEG, alt: t.alt, spd: t.spd,
+            domain: t.domain, cls: t.class as u8, by: t.by, passive: t.estimated(storm_core::time::Tick(now)), lat: t.lat / DEG, lon: t.lon / DEG, alt: t.alt, spd: t.spd,
             hdg: (t.hdg / DEG).rem_euclid(360.0), age: now.saturating_sub(t.last.0) as f64 * TICK_S, error: t.error,
             neutral: t.class == Class::Identified && e.neutral_track(t),
             posture: e.posture(PLAYER_SIDE, t.contact).map(|p| p.key()),
@@ -3065,7 +3065,7 @@ pub fn sim_contact_card(sim: tauri::State<'_, Sim>, contact: u32) -> Result<Opti
         // Nothing of the unit behind a contact not identified (its type is not known).
         if !identified {
             return Some(ContactCard { contact, unit: None, cls, domain, lat: t.lat / DEG, lon: t.lon / DEG, alt: t.alt, spd: t.spd, hdg: (t.hdg / DEG).rem_euclid(360.0),
-                age: now.saturating_sub(t.last.0) as f64 * TICK_S, error: t.error, by: t.by, passive: !t.solved, seen: "none", seen_systems: Vec::new(), veh: None,
+                age: now.saturating_sub(t.last.0) as f64 * TICK_S, error: t.error, by: t.by, passive: t.estimated(storm_core::time::Tick(now)), seen: "none", seen_systems: Vec::new(), veh: None,
                 posture: e.posture(PLAYER_SIDE, contact).map(|p| p.key()), count: e.raid_count(t) });
         }
         let (seen, seen_systems) = match BDA_CACHE.lock() {
@@ -3083,7 +3083,7 @@ pub fn sim_contact_card(sim: tauri::State<'_, Sim>, contact: u32) -> Result<Opti
         };
         Some(ContactCard {
             contact, unit: Some(t.src.0), cls, domain, lat: t.lat / DEG, lon: t.lon / DEG, alt: t.alt, spd: t.spd, hdg: (t.hdg / DEG).rem_euclid(360.0),
-            age: now.saturating_sub(t.last.0) as f64 * TICK_S, error: t.error, by: t.by, passive: !t.solved, seen, seen_systems,
+            age: now.saturating_sub(t.last.0) as f64 * TICK_S, error: t.error, by: t.by, passive: t.estimated(storm_core::time::Tick(now)), seen, seen_systems,
             veh: base.as_deref().and_then(|_| veh_shape(e, t.src)),
             posture: e.posture(PLAYER_SIDE, contact).map(|p| p.key()),
             count: e.raid_count(t),

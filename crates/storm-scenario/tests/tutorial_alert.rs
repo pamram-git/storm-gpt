@@ -11,7 +11,7 @@ fn base() -> storm_data::Base {
 
 #[test]
 fn alert_aircraft_wait_for_an_order_then_take_off() {
-    let text = include_str!("../../../data/scenarios/tuto-01-police-du-ciel.toml");
+    let text = include_str!("../../../data/scenarios/tuto-ta-01-police-du-ciel.toml");
     let l = storm_scenario::file::load(text, &base()).expect("scenario");
     let ids: Vec<UnitId> = l.names.iter().filter(|(_, n)| n.starts_with("Rambo")).map(|(i, _)| UnitId(*i)).collect();
     assert_eq!(ids.len(), 4);

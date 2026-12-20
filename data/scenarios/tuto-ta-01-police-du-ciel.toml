@@ -1,4 +1,4 @@
-# STORM — Tutoriel 1 (lot P19, scénario T01) : police du ciel balte.
+# STORM — Aérien 1 (série TA, TA-01) : police du ciel balte.
 # Le joueur commande la mission de police du ciel de l'OTAN en Estonie : des Typhoon allemands
 # d'alerte à Ämari, un radar TRML-4D estonien et un E-3 Sentry. Un Il-20M russe escorté de deux
 # Su-30SM longe l'espace aérien estonien depuis Kaliningrad ; à 1 h 30, trois MiG-31BM venus de
@@ -10,7 +10,7 @@
 # Des événements guident le joueur pas à pas (consignes en français et en anglais).
 
 [scenario]
-name = "Tutoriel 1 : police du ciel balte"
+name = "Aérien 1 : police du ciel balte"
 description = "Mars 2027 : décoller, intercepter, identifier et raccompagner des avions russes le long de l'espace aérien estonien, sans tirer ; premier tutoriel de STORM"
 start = "2027-03-10T09:00:00Z"
 seed = 20270310

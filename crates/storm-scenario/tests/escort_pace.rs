@@ -13,7 +13,7 @@ fn base() -> storm_data::Base {
 
 #[test]
 fn an_escort_keeps_pace_with_its_package_up_to_the_target() {
-    let text = include_str!("../../../data/scenarios/tuto-01-police-du-ciel.toml");
+    let text = include_str!("../../../data/scenarios/tuto-ta-01-police-du-ciel.toml");
     let a = "name = \"Escorte sur la Baltique\"\nkind = \"reconnaissance\"\nunits = [\"Flanker 1\", \"Flanker 2\"]\nzone = { lat = 58.40, lon = 20.30, radius_km = 10 }\nalt = 8000\nwaypoints = [\n  { lat = 57.40, lon = 20.60, alt_m = 8000 },\n]";
     assert!(text.contains(a), "the tutorial's escort mission changed");
     let text = text.replace(a, "name = \"Escorte sur la Baltique\"\nkind = \"escorte\"\nlead = \"Vol de renseignement\"\nunits = [\"Flanker 1\", \"Flanker 2\"]");

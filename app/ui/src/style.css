@@ -378,9 +378,9 @@ img.photo-open{cursor:zoom-in}
 #loading .ld-box::after{bottom:-1px;right:-1px;border-bottom-width:1px;border-right-width:1px}
 #loading .ld-box small{display:block;font-size:max(11px,1.2vh);letter-spacing:.08em;color:#8c98a4;text-transform:uppercase}
 #loading .ld-dtg{left:3.2vw;width:17vw;min-width:200px}
-#loading .ld-dtg b{display:block;margin-top:.5vh;font-size:max(22px,3.1vh);font-weight:500;letter-spacing:.02em;color:#f1f4f7;font-variant-numeric:tabular-nums}
+#loading .ld-dtg b{display:block;margin-top:.5vh;font-size:max(18px,2.5vh);font-weight:500;letter-spacing:.02em;color:#f1f4f7;font-variant-numeric:tabular-nums}
 #loading .ld-prog{left:33.4vw;right:33.4vw}
-#loading .ld-row{display:flex;justify-content:space-between;align-items:baseline;margin-top:.4vh;font-size:max(14px,1.9vh);color:#e3e8ed}
+#loading .ld-row{display:flex;justify-content:space-between;align-items:baseline;margin-top:.4vh;font-size:max(12px,1.6vh);color:#e3e8ed}
 #loading .ld-row b{font-weight:600;font-variant-numeric:tabular-nums}
 #loading #ld-bar{display:flex;gap:3px;margin-top:1vh;height:max(8px,1.05vh)}
 #loading #ld-bar i{flex:1;background:rgba(150,165,180,.22)}
@@ -389,7 +389,7 @@ img.photo-open{cursor:zoom-in}
 @keyframes ld-blink{50%{opacity:.35}}
 #loading.err .ld-row span{color:#e0806e}
 #loading .ld-leg{right:3.2vw;width:17vw;min-width:220px}
-#loading .ld-keys{margin-top:0;font-size:max(12px,1.6vh)}
+#loading .ld-keys{margin-top:0;font-size:max(11px,1.35vh)}
 #loading .ld-keys span{display:inline-flex;align-items:center;gap:.4vw}
 #loading .ld-keys em{font-style:normal;color:#c9d1d9}
 #loading .ld-keys i{display:inline-block;width:max(9px,1.1vh);height:max(9px,1.1vh)}

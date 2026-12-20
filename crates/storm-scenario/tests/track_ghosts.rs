@@ -10,7 +10,7 @@ fn base() -> storm_data::Base {
 
 #[test]
 fn close_aircraft_are_one_contact_and_a_lost_one_is_not_shown_twice() {
-    let text = include_str!("../../../data/scenarios/tuto-01-police-du-ciel.toml");
+    let text = include_str!("../../../data/scenarios/tuto-ta-01-police-du-ciel.toml");
     let l = storm_scenario::file::load(text, &base()).expect("scenario");
     let mut e = l.engine;
     let air = storm_core::engine::sense::AIR;

@@ -410,7 +410,18 @@ impl TrackCover {
     }
 }
 
+/// P, 20/12/2026: how long a measured position (radar, optics, fix) keeps a contact located (s).
+pub const LOCATED_S: f64 = 30.0;
+
 impl Track {
+    /// P, 20/12/2026: the contact's position comes from a measurement less than `LOCATED_S` old,
+    /// not from bearings only (motion analysis, or the last bearing at a guessed range): only such
+    /// a contact may be shot at with an air-to-air missile, and it is shown as located.
+    pub fn located(&self, t: Tick) -> bool { self.solved && self.fix.0 > 0 && (t.0.saturating_sub(self.fix.0) as f64) * crate::time::TICK_S <= LOCATED_S }
+    /// What the player is shown as an estimated position: a contact on bearings only, and an air
+    /// contact not `located` (P, 20/12/2026: such contacts sat 10 to 20 km off their aircraft).
+    pub fn estimated(&self, t: Tick) -> bool { !self.solved || ((if self.domain != 0 { self.domain } else { self.sensed }) == AIR && !self.located(t)) }
+
     /// A planned target (see `PLANNED_HITS`).
     pub fn planned(&self) -> bool { self.hits >= PLANNED_HITS }
     /// Position fixed within `IFF_FRESH_S` of `t` (iff-v1): an air contact is fixed by a radar, or

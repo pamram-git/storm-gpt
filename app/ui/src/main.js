@@ -567,12 +567,107 @@ function airborne3d(alt) {
 function unitFeatures(f) {
   const hide = formationsShown();
   // Lot P20.10: a unit aboard another is not drawn; a carrier with units aboard is marked « ▣ ».
-  return { type: 'FeatureCollection', features: f.units.filter((u) => u.alive && !u.aboard && !(hide && SIM.memberOf.has(u.id))).map((u) => {
+  const feats = f.units.filter((u) => u.alive && !u.aboard && !(hide && SIM.memberOf.has(u.id))).map((u) => {
     const m = SIM.meta.get(u.id) || { sidc: 'SUGP------', name: `#${u.id}`, domain: 'Ground', side: u.side };
     const up = m.domain === 'Air' && airborne3d(u.alt) ? 1 : 0;
-    return { type: 'Feature', id: u.id, properties: { id: u.id, s: iconOf(m), n: u.carrying ? `${m.name} ▣` : m.name, spd: Math.round(u.spd * 3.6), hdg: u.hdg, up, alt: u.alt, side: m.side },
+    return { type: 'Feature', id: u.id, properties: { id: u.id, s: iconOf(m), n: u.carrying ? `${m.name} ▣` : m.name, spd: Math.round(u.spd * 3.6), hdg: u.hdg, up, alt: u.alt, side: m.side, k: 1, hid: 0, rs: 0, b: '', ox: [0, 0], z: 0 },
       geometry: { type: 'Point', coordinates: [u.lon, u.lat] } };
-  }) };
+  });
+  stackUnits(feats);
+  return { type: 'FeatureCollection', features: feats };
+}
+
+/** P, 20/12/2026: units of one side whose symbols overlap on the screen at this zoom make one
+ *  stack: one symbol is drawn, with a badge « ×3 » (or « 2/3 » when part of it is selected) and the
+ *  name of the group (its mission when they share one, else the stem of their names); the others are
+ *  hidden. The stack is ringed when any of its units is selected. Recomputed with each picture. */
+const STACK_PX = 14;
+/** Units drawn staggered under the top one, and the step between them (icon pixels). P, 20/12/2026:
+ *  NTDS shows a tight stagger (maquette A: two symbols 3 px behind, badge « ×5 »); APP-6 one symbol
+ *  with a counter disc (maquette D), nothing staggered. */
+const stackShown = () => (SYMBOLOGY === 'ntds' ? 2 : 0);
+const STACK_STEP = 3;
+function stackUnits(feats) {
+  const map = SIM.map;
+  const sel = new Set(selectionIds());
+  for (const ft of feats) ft.properties.rs = sel.has(ft.properties.id) ? 1 : 0;
+  if (!map || feats.length < 2) return;
+  const cells = new Map(), pts = feats.map((ft) => { const q = map.project(ft.geometry.coordinates); return [q.x, q.y]; });
+  feats.forEach((ft, i) => {
+    if (ft.properties.up) return;   // drawn in the air by the 3D overlay
+    const key = `${ft.properties.side}:${Math.floor(pts[i][0] / STACK_PX)}:${Math.floor(pts[i][1] / STACK_PX)}`;
+    if (!cells.has(key)) cells.set(key, []);
+    cells.get(key).push(i);
+  });
+  const done = new Set();
+  const order = feats.map((_, i) => i).sort((a, b) => feats[a].properties.id - feats[b].properties.id);
+  for (const i of order) {
+    if (done.has(i) || feats[i].properties.up) continue;
+    const p = feats[i].properties, cx = Math.floor(pts[i][0] / STACK_PX), cy = Math.floor(pts[i][1] / STACK_PX);
+    const group = [i];
+    done.add(i);
+    for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) {
+      for (const j of cells.get(`${p.side}:${cx + dx}:${cy + dy}`) || []) {
+        if (done.has(j)) continue;
+        if (Math.hypot(pts[j][0] - pts[i][0], pts[j][1] - pts[i][1]) <= STACK_PX) { group.push(j); done.add(j); }
+      }
+    }
+    if (group.length < 2) continue;
+    // The symbol shown: a selected unit of the stack if there is one, else the lowest number.
+    const top = group.find((j) => sel.has(feats[j].properties.id)) ?? i;
+    const nsel = group.filter((j) => sel.has(feats[j].properties.id)).length;
+    // P, 20/12/2026: the units under the top one are drawn staggered behind it (up to four, the
+    // others hidden), so that a stack reads as a group at a glance; only the top one is named.
+    let rank = 0;
+    const shown = stackShown();
+    for (const j of group) {
+      const q = feats[j].properties;
+      if (j === top) { q.z = 10; continue; }
+      rank += 1;
+      q.hid = rank <= shown ? 2 : 1;
+      q.ox = [STACK_STEP * rank, -STACK_STEP * rank];
+      q.z = 10 - rank;
+    }
+    const tp = feats[top].properties;
+    tp.k = group.length;
+    tp.rs = nsel > 0 ? 1 : 0;
+    const count = SYMBOLOGY === 'ntds' ? `×${group.length}` : `${group.length}`;
+    tp.b = nsel > 0 && nsel < group.length ? `${nsel}/${group.length}` : count;
+    // P, 20/12/2026: the course leader of a stack follows the mean course of its moving units
+    // (circular mean), at their mean speed; a stack at rest has none.
+    let sx = 0, sy = 0, sv = 0, nm = 0;
+    for (const j of group) {
+      const q = feats[j].properties;
+      if (!(q.spd > 1)) continue;
+      const a = (q.hdg || 0) * Math.PI / 180;
+      sx += Math.sin(a); sy += Math.cos(a); sv += q.spd; nm += 1;
+    }
+    if (nm > 0) { tp.hdg = (Math.atan2(sx, sy) * 180 / Math.PI + 360) % 360; tp.spd = Math.round(sv / nm); } else tp.spd = 0;
+    tp.n = stackName(group.map((j) => feats[j].properties.id));
+    tp.ids = group.map((j) => feats[j].properties.id).join(',');
+  }
+}
+
+/** The units of a clicked symbol: its whole stack, or itself. */
+const stackIds = (ft) => (ft.properties.ids ? String(ft.properties.ids).split(',').map(Number) : [ft.properties.id]);
+
+/** Name of a stack: « CAP-2 · Jastrząb » when its units share a mission, else the common stem of
+ *  their names (« Jastrząb »), else the number of units. */
+function stackName(ids) {
+  const ms = (PLANS.last && PLANS.last.missions) || [];
+  const mission = (id) => { const m = ms.find((x) => (x.units || []).includes(id)); return m ? m.name : null; };
+  const m0 = mission(ids[0]);
+  const same = m0 && ids.every((id) => mission(id) === m0);
+  const names = ids.map((id) => ((SIM.meta.get(id) || {}).name || '').replace(/[\s\d#-]+$/u, ''));
+  const stem = names[0] && names.every((n) => n === names[0]) ? names[0] : '';
+  if (same) return stem ? `${m0} · ${stem}` : m0;
+  return stem || t('map.stack_units', ids.length);
+}
+
+/** The selection changed: the rings (and stacks) are drawn again from the unit features. */
+function refreshUnitRings(map) {
+  const src = map.getSource('units');
+  if (src && SIM.frame) src.setData(unitFeatures(SIM.frame));
 }
 
 // ---- Contacts of the player's side (lot P4.10) ---------------------------------------------
@@ -702,6 +797,9 @@ function setSymbology(map, value) {
   SYMBOLOGY = value;
   try { localStorage.setItem('storm.symbology', value); } catch { /* storage unavailable */ }
   if (map.getLayer('leaders')) map.setLayoutProperty('leaders', 'visibility', value === 'ntds' ? 'visible' : 'none');
+  // P, 20/12/2026: stack badge « ×5 » in NTDS, counter disc in APP-6.
+  if (map.getLayer('ustack')) map.setLayoutProperty('ustack', 'visibility', value === 'ntds' ? 'visible' : 'none');
+  for (const l of ['ustackd', 'ustackn']) if (map.getLayer(l)) map.setLayoutProperty(l, 'visibility', value === 'ntds' ? 'none' : 'visible');
   const src = map.getSource('units');
   if (src && SIM.frame) src.setData(unitFeatures(SIM.frame));
   const cs = map.getSource('contacts');
@@ -726,19 +824,34 @@ function addUnits(map, theme) {
       'text-field': ['step', ['zoom'], '', 6, ['get', 'n']], 'text-font': ['Noto Sans Regular'], 'text-size': 11, 'text-offset': [0, 1.7], 'text-anchor': 'top', 'text-optional': true,
       'text-transform': theme.unitText.upper ? 'uppercase' : 'none', 'text-letter-spacing': theme.unitText.spacing || 0 },
     paint: { 'icon-opacity': ['case', ['==', ['get', 'up'], 1], 0, 1], 'text-opacity': ['case', ['==', ['get', 'up'], 1], 0, 1], 'text-color': theme.unitText.color, ...HALO(theme) } });
-  map.addLayer({ id: 'selected', type: 'circle', source: 'units', filter: ['==', ['get', 'id'], SIM.selected ?? -1],
+  map.addLayer({ id: 'selected', type: 'circle', source: 'units', filter: ['all', ['==', ['get', 'rs'], 1], ['==', ['get', 'hid'], 0]],
     paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 4, 7, 7, 11, 10, 17], 'circle-color': 'rgba(0,0,0,0)', 'circle-stroke-color': TAC().select, 'circle-stroke-width': 2, 'circle-stroke-opacity': ['case', ['==', ['get', 'up'], 1], 0, 1] } });
-  map.addLayer({ id: 'leaders', type: 'symbol', source: 'units', filter: ['all', ['>', ['get', 'spd'], 1], ['!=', ['get', 'up'], 1]],
+  map.addLayer({ id: 'leaders', type: 'symbol', source: 'units', filter: ['all', ['>', ['get', 'spd'], 1], ['!=', ['get', 'up'], 1], ['==', ['get', 'hid'], 0]],
     layout: { 'icon-image': 'leader', 'icon-rotate': ['get', 'hdg'], 'icon-rotation-alignment': 'map',
       'icon-allow-overlap': true, 'icon-ignore-placement': true, visibility: SYMBOLOGY === 'ntds' ? 'visible' : 'none',
       'icon-size': ['interpolate', ['linear'], ['zoom'], 4, 0.35, 7, 0.6, 10, 1] } });
-  map.addLayer({ id: 'units', type: 'symbol', source: 'units',
-    layout: { 'icon-image': ['get', 's'], 'icon-allow-overlap': true, 'icon-ignore-placement': true,
+  map.addLayer({ id: 'units', type: 'symbol', source: 'units', filter: ['!=', ['get', 'hid'], 1],
+    layout: { 'icon-image': ['get', 's'], 'icon-offset': ['get', 'ox'], 'symbol-sort-key': ['get', 'z'], 'icon-allow-overlap': true, 'icon-ignore-placement': true,
       'icon-size': ['interpolate', ['linear'], ['zoom'], 4, 0.35, 7, 0.6, 10, 1],
-      'text-field': ['step', ['zoom'], '', 8, ['get', 'n']], 
+      'text-field': ['step', ['zoom'], '', 8, ['case', ['==', ['get', 'hid'], 2], '', ['get', 'n']]], 
       'text-font': ['Noto Sans Regular'], 'text-size': 11, 'text-offset': [0, 1.5], 'text-anchor': 'top', 'text-optional': true,
       'text-transform': theme.unitText.upper ? 'uppercase' : 'none', 'text-letter-spacing': theme.unitText.spacing || 0 },
-    paint: { 'icon-opacity': ['case', ['==', ['get', 'up'], 1], 0, 1], 'text-opacity': ['case', ['==', ['get', 'up'], 1], 0, 1], 'text-color': theme.unitText.color, ...HALO(theme) } });
+    paint: { 'icon-opacity': ['case', ['==', ['get', 'up'], 1], 0, ['==', ['get', 'hid'], 2], 0.75, 1], 'text-opacity': ['case', ['==', ['get', 'up'], 1], 0, 1], 'text-color': theme.unitText.color, ...HALO(theme) } });
+  // P, 20/12/2026: the badge of a stack of units (« ×3 », « 2/3 » when part of it is selected).
+  map.addLayer({ id: 'ustack', type: 'symbol', source: 'units', filter: ['all', ['>', ['get', 'k'], 1], ['==', ['get', 'hid'], 0], ['!=', ['get', 'up'], 1]],
+    layout: { 'text-field': ['get', 'b'], 'text-font': ['Noto Sans Regular'], 'text-size': 12, 'text-anchor': 'bottom-left', 'text-offset': [0.9, -0.6],
+      'text-allow-overlap': true, 'text-ignore-placement': true, visibility: SYMBOLOGY === 'ntds' ? 'visible' : 'none' },
+    paint: { 'text-color': TAC().select, ...HALO(theme) } });
+  // APP-6 (maquette D, P, 20/12/2026): a disc in the selection colour at the upper right, with the
+  // number of units (« 2/5 » when part of the stack is selected).
+  const stackFilter = ['all', ['>', ['get', 'k'], 1], ['==', ['get', 'hid'], 0], ['!=', ['get', 'up'], 1]];
+  map.addLayer({ id: 'ustackd', type: 'circle', source: 'units', filter: stackFilter,
+    layout: { visibility: SYMBOLOGY === 'ntds' ? 'none' : 'visible' },
+    paint: { 'circle-radius': ['case', ['>', ['length', ['get', 'b']], 2], 10, 7], 'circle-color': TAC().select, 'circle-translate': [13, -13] } });
+  map.addLayer({ id: 'ustackn', type: 'symbol', source: 'units', filter: stackFilter,
+    layout: { 'text-field': ['get', 'b'], 'text-font': ['Noto Sans Regular'], 'text-size': 10, 'text-offset': [1.3, -1.3],
+      'text-allow-overlap': true, 'text-ignore-placement': true, visibility: SYMBOLOGY === 'ntds' ? 'none' : 'visible' },
+    paint: { 'text-color': '#1b1508' } });
 }
 
 function fmtClock(tick) {
@@ -1177,12 +1290,18 @@ async function startSim(map) {
     const fh = map.getLayer('formations') && map.queryRenderedFeatures(e.point, { layers: ['formations'] })[0];
     if (ctrl && (hit || fh)) {
       // Ctrl + click: add to the selection, or take out what is already in it.
-      const cur = selectionIds(), add = hit ? [hit.properties.id] : SIM.formations.get(fh.properties.fid).units;
+      const cur = selectionIds(), add = hit ? stackIds(hit) : SIM.formations.get(fh.properties.fid).units;
       const inside = add.every((id) => cur.includes(id));
       selectGroup(map, inside ? cur.filter((id) => !add.includes(id)) : [...cur, ...add]);
       return;
     }
-    if (hit) { select(map, hit.properties.id); return; }
+    if (hit) {
+      // P, 20/12/2026: a click on a stack of our units selects them all; a second click, the one on top.
+      const ids = stackIds(hit);
+      const whole = SIM.group.length === ids.length && ids.every((id) => SIM.group.includes(id));
+      if (ids.length > 1 && hit.properties.side === 0 && !whole) { selectGroup(map, ids); return; }
+      select(map, hit.properties.id); return;
+    }
     if (fh) { selectFormation(map, fh.properties.fid); return; }
     // Lot D2: a click on an identified contact shows it in the unit card; a click on any contact
     // is never a move order.
@@ -1362,7 +1481,7 @@ function selectGroup(map, ids) {
   }
   SIM.selected = null; SIM.selFormation = null; SIM.group = ids;
   if (map.getLayer('fselected')) map.setFilter('fselected', ['==', ['get', 'fid'], -1]);
-  if (map.getLayer('selected')) map.setFilter('selected', ['in', ['get', 'id'], ['literal', ids]]);
+  refreshUnitRings(map);
   showSelection(t('card.group', ids.length), 0, moveHint());
   refreshCard();
 }
@@ -1406,7 +1525,7 @@ function selectFormation(map, fid) {
   SIM.selFormation = fid;
   // Its vehicles are ringed when zoomed in (the formation symbol when zoomed out).
   const members = fid == null ? [] : (SIM.formations.get(fid) || { units: [] }).units;
-  if (map.getLayer('selected')) map.setFilter('selected', ['in', ['get', 'id'], ['literal', members]]);
+  refreshUnitRings(map);
   if (map.getLayer('fselected')) map.setFilter('fselected', ['==', ['get', 'fid'], fid ?? -1]);
   const fm = fid == null ? null : SIM.formations.get(fid);
   showSelection(fm ? `${fm.name} · ${t('card.vehicles_n', fm.units.length)}` : '', fm ? fm.side : 0, fm ? (fm.side === 0 ? moveHint() : t('sel.hint_enemy')) : '');
@@ -1418,7 +1537,7 @@ function select(map, id) {
   SIM.group = [];
   if (map.getLayer('fselected')) map.setFilter('fselected', ['==', ['get', 'fid'], -1]);
   SIM.selected = id;
-  if (map.getLayer('selected')) map.setFilter('selected', ['==', ['get', 'id'], id ?? -1]);
+  refreshUnitRings(map);
   const m = id == null ? null : SIM.meta.get(id);
   showSelection(m ? m.name : '', m ? m.side : 0, m ? (m.side === 0 ? moveHint() : t('sel.hint_enemy')) : '');
   refreshCard();

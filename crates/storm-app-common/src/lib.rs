@@ -35,7 +35,7 @@ pub const BUILTIN: [(&str, &str); 14] = [
     ("crise-baltique", include_str!("../../../data/scenarios/crise-baltique.toml")),
     ("raid-sebastopol", include_str!("../../../data/scenarios/raid-sebastopol.toml")),
     // Lot P19: first tutorial (T01).
-    ("tuto-01-police-du-ciel", include_str!("../../../data/scenarios/tuto-01-police-du-ciel.toml")),
+    ("tuto-ta-01-police-du-ciel", include_str!("../../../data/scenarios/tuto-ta-01-police-du-ciel.toml")),
 ];
 
 /// Words of the interface as the calling application gives them: names of the base in the

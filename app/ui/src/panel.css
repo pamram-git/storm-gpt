@@ -56,8 +56,9 @@ body.panel button.mini:hover{border-color:var(--act)}
 #card .fuel{padding:0 0 2px}
 #card .gauge{position:relative;display:flex;gap:2px;margin:0 6px}
 #card .gauge i{flex:1;height:8px;background:var(--line2)}
-#card .gauge i.on{background:var(--t3)}
-#card .gauge.warn i.on,#card .gauge.low i.on{background:var(--un)}
+#card .gauge i.on{background:var(--un)}
+#card .gauge.warn i.on{background:#e8902e}
+#card .gauge.low i.on{background:var(--ho)}
 #card .gauge b{position:absolute;top:-4px;width:2px;height:16px;background:var(--ho)}
 #card .fuel small{display:block;margin:5px 6px 0;font-size:13px;color:var(--t4)}
 #card .fuel small.low,#card .fuel small.warn{color:var(--unT)}
@@ -84,8 +85,10 @@ body.panel .pane:has(> #card){scrollbar-gutter:stable}
 #card .bfuel .top b{color:var(--t0);font-weight:600}
 #card .bfuel.warn .top,#card .bfuel.low .top{color:var(--unT)}
 #card .bfuel .bg{position:relative;height:6px;margin-top:4px;background:var(--line2)}
-#card .bfuel .bg i{position:absolute;left:0;top:0;bottom:0;background:var(--t3)}
-#card .bfuel.warn .bg i,#card .bfuel.low .bg i{background:var(--un)}
+/* P, 20/12/2026: the fuel bar is yellow, orange under a quarter, red at bingo */
+#card .bfuel .bg i{position:absolute;left:0;top:0;bottom:0;background:var(--un)}
+#card .bfuel.warn .bg i{background:#e8902e}
+#card .bfuel.low .bg i{background:var(--ho)}
 #card .bfuel .bg u{position:absolute;top:-3px;width:2px;height:12px;background:var(--ho)}
 #card .ctabs{display:flex;margin:8px 0 2px;border-bottom:1px solid var(--line2)}
 #card .ctabs button{flex:1;min-width:0;height:34px;background:none;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;color:var(--t3);padding:0 4px;font:inherit;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
