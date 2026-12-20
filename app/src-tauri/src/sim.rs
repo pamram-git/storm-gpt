@@ -3047,7 +3047,7 @@ pub fn sim_contact_card(sim: tauri::State<'_, Sim>, contact: u32) -> Result<Opti
         let identified = t.class == Class::Identified;
         let cls = match t.class { Class::Detected => 0, Class::Classified => 1, Class::Identified => 2 };
         use storm_core::engine::sense::{AIR, SURFACE, SUBSURFACE, LAND};
-        let domain = (t.class != Class::Detected).then(|| match t.domain { AIR => "dom.air", SURFACE => "dom.surface", SUBSURFACE => "dom.subsurface", LAND => "dom.ground", _ => "dom.facility" });
+        let domain = (t.class != Class::Detected).then_some(match t.domain { AIR => "dom.air", SURFACE => "dom.surface", SUBSURFACE => "dom.subsurface", LAND => "dom.ground", _ => "dom.facility" });
         // Nothing of the unit behind a contact not identified (its type is not known).
         if !identified {
             return Some(ContactCard { contact, unit: None, cls, domain, lat: t.lat / DEG, lon: t.lon / DEG, alt: t.alt, spd: t.spd, hdg: (t.hdg / DEG).rem_euclid(360.0),

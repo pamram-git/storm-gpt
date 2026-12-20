@@ -1113,7 +1113,7 @@ pub fn drop_tank_fuel(t: &Table) -> Option<Computed> {
     if t.get("kind").and_then(Value::as_str) != Some("drop-tank") || !open_field(t, "fuel_capacity") { return None; }
     let v = num(t, "fuel_volume")?;
     Some(Computed { text: None, field: "fuel_capacity", value: round_sig(v * 800.0), unit: "kg", model: "drop-tank-fuel-v1", inputs: vec!["fuel_volume"],
-        note: format!("{} l × 0,80 kg/l (carburéacteur)", format!("{:.0}", v * 1000.0)) })
+        note: format!("{:.0} l × 0,80 kg/l (carburéacteur)", v * 1000.0) })
 }
 
 /// Registry 46.1, drop-tank-mass-v1: mass empty of a drop tank from the fuel it holds.
