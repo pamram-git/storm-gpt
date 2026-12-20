@@ -227,9 +227,10 @@ pub const DEFAULT_ROUNDS: [u8; 4] = [1, 1, 1, 1];
 pub const DEFAULT_RANGE_PCT: [u8; 4] = [60, 60, 90, 90];
 /// STORM hypothesis, P's decision of 20/12/2026 (TA-02: a third of the air-to-air missiles ran
 /// out of energy, fired at aircraft turning away): an aircraft fires an air-to-air missile within
-/// 75 % of its computed reach at a target coming on, 40 % at a target going away.
-pub const AIR_SHARE_CLOSING: f64 = 0.75;
-pub const AIR_SHARE_OPENING: f64 = 0.40;
+/// 60 % of its computed reach at a target coming on, 30 % at a target going away (75 / 40 first,
+/// lowered by P the same evening: half the missiles still ran out of energy).
+pub const AIR_SHARE_CLOSING: f64 = 0.60;
+pub const AIR_SHARE_OPENING: f64 = 0.30;
 /// STORM hypotheses, P's decision of 20/12/2026 (a missile in two should kill): an air-to-air
 /// missile fired by an aircraft searches a cone this many times wider than its seeker's, sees a
 /// target in the Doppler notch with this share of its usual chance, and loses a lock in the notch
@@ -237,6 +238,9 @@ pub const AIR_SHARE_OPENING: f64 = 0.40;
 pub const AIR_SEARCH_WIDEN: f64 = 1.5;
 pub const AIR_NOTCH_SEEN: f64 = 0.7;
 pub const AIR_NOTCH_LOSS: f64 = 0.15;
+/// STORM hypothesis, P's decision of 20/12/2026: the automatic fire waits until an air contact
+/// has existed this long (s), so that a contact born of a kill or a chaff cloud does not draw a salvo.
+pub const AIR_CONTACT_MIN_AGE_S: f64 = 5.0;
 /// Bounds of a setting: 1 to 8 rounds, 30 to 100 % of the reach.
 pub const MAX_ROUNDS: u8 = 8;
 pub const RANGE_PCT_BOUNDS: (u8, u8) = (30, 100);
@@ -256,8 +260,9 @@ impl WeaponDoctrine {
         f64::from(self.pick(side, unit, d, |e| e.range_pct[d]).unwrap_or(DEFAULT_RANGE_PCT[d.min(3)])) / 100.0
     }
     /// Share of the reach at which an aircraft fires at an aircraft closing at `closing` m/s
-    /// (negative when it opens): the doctrine's share (75 % by default) against a target coming
-    /// on, cut in the ratio 40 / 75 against one going away, which turns and runs the missile out.
+    /// (negative when it opens): the doctrine's share (`AIR_SHARE_CLOSING` by default) against a
+    /// target coming on, cut in the ratio `AIR_SHARE_OPENING` / `AIR_SHARE_CLOSING` against one
+    /// going away, which turns and runs the missile out.
     pub fn air_to_air_share(&self, side: u8, unit: UnitId, closing: f64) -> f64 {
         let base = self.pick(side, unit, 0, |e| e.range_pct[0]).map_or(AIR_SHARE_CLOSING, |v| f64::from(v) / 100.0);
         if closing >= 0.0 { base } else { base * AIR_SHARE_OPENING / AIR_SHARE_CLOSING }
@@ -2527,6 +2532,10 @@ pub(crate) fn auto_engage(q: Query<&Unit, Without<super::transport::Aboard>>, cl
             let forced = Some(tr.contact) == ordered;
             let dom = if tr.domain != 0 { tr.domain } else { tr.sensed };
             let Some(d) = domain_index(dom) else { continue };
+            // P, 20/12/2026 (TA-02): no automatic shot at an air contact younger than
+            // `AIR_CONTACT_MIN_AGE_S` (an attack order still fires at once): six missiles went at
+            // contacts born and gone within the second after a kill.
+            if !forced && d == 0 && (t.0.saturating_sub(tr.first.0) as f64) * crate::time::TICK_S < AIR_CONTACT_MIN_AGE_S { continue; }
             let small = d == 1 && hulls.0.get(&tr.src).is_some_and(|h| h.dp_max < SMALL_CRAFT_DP);
             // Lot P7.3: a contact seen by the unit itself, or received over a tactical picture
             // (an attack order carries the contact with it).
@@ -2537,6 +2546,12 @@ pub(crate) fn auto_engage(q: Query<&Unit, Without<super::transport::Aboard>>, cl
             // Two rounds against an aircraft, a salvo of four against a ship (to saturate its
             // defences), one against anything else.
             let (dh, brg) = super::motion::distance_bearing(u.lat, u.lon, tr.lat, tr.lon);
+            // P, 20/12/2026 (STORM hypothesis): an aircraft judges a shot at an aircraft on the
+            // aircraft behind the contact (range, aspect, height), as its missile is steered to it
+            // by datalink: tracks 10 to 24 km off had it fire at aircraft far beyond its reach.
+            let truth = if d == 0 && tr.solved && sense::domain_of(u) == AIR { units.get(&tr.src).copied().filter(|o| o.alive) } else { None };
+            let (dh, brg) = match truth { Some(o) => super::motion::distance_bearing(u.lat, u.lon, o.lat, o.lon), None => (dh, brg) };
+            let talt = truth.map_or(tr.alt, |o| o.alt);
             // On bearings only, a pair of torpedoes, and only when the estimate puts the target
             // within 10 km (the estimate along the bearing is poor beyond).
             if !tr.solved && dh > BEARING_SHOT { continue; }
@@ -2544,7 +2559,7 @@ pub(crate) fn auto_engage(q: Query<&Unit, Without<super::transport::Aboard>>, cl
             let want = if !tr.solved { 2 } else { wdoc.rounds(u.side, id, d) };
             let key = (u.side, if forced { SHARED } else { pools.group(id) }, Aim2::Contact(tr.contact));
             // Closing speed of the target along the line of sight (negative when it opens).
-            let closing = tr.spd * math::cos(tr.hdg - brg - math::PI);
+            let closing = match truth { Some(o) => o.spd * math::cos(o.hdg - brg - math::PI), None => tr.spd * math::cos(tr.hdg - brg - math::PI) };
             // A contact without a position (bearings only) can only take a homing torpedo, fired
             // at the estimated position to search there.
             let aim = if tr.solved { Aim::Contact(tr.contact) } else { Aim::Point { lat: tr.lat, lon: tr.lon, alt: if d == 3 { -50.0 } else { 0.0 } } };
@@ -2586,7 +2601,7 @@ pub(crate) fn auto_engage(q: Query<&Unit, Without<super::transport::Aboard>>, cl
                 let h = pools.free(id, a.channels) && fire_control;
                 // An aircraft at an aircraft: share of the reach by aspect (P, 20/12/2026).
                 let share = if d == 0 && sense::domain_of(u) == AIR { wdoc.air_to_air_share(u.side, id, closing) } else { wdoc.range_share(u.side, id, d) };
-                let Some(li) = pick(a, h, d, dh, brg, false, tr.alt, closing, share, small) else { break };
+                let Some(li) = pick(a, h, d, dh, brg, false, talt, closing, share, small) else { break };
                 let l = a.launchers[li];
                 if arty(l.weapon) && (mission_over || danger()) { break; }
                 let goal = if arty(l.weapon) { ARTY_SALVO.max(want) } else { want };
@@ -2749,9 +2764,9 @@ mod tests {
     #[test]
     fn an_aircraft_fires_closer_at_an_aircraft_going_away() {
         let d = WeaponDoctrine::default();
-        assert!((d.air_to_air_share(0, UnitId(1), 100.0) - 0.75).abs() < 1e-12);
-        assert!((d.air_to_air_share(0, UnitId(1), 0.0) - 0.75).abs() < 1e-12);
-        assert!((d.air_to_air_share(0, UnitId(1), -100.0) - 0.40).abs() < 1e-12);
+        assert!((d.air_to_air_share(0, UnitId(1), 100.0) - AIR_SHARE_CLOSING).abs() < 1e-12);
+        assert!((d.air_to_air_share(0, UnitId(1), 0.0) - AIR_SHARE_CLOSING).abs() < 1e-12);
+        assert!((d.air_to_air_share(0, UnitId(1), -100.0) - AIR_SHARE_OPENING).abs() < 1e-12);
     }
 
     #[test]

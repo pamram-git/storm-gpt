@@ -477,6 +477,9 @@ fn reattach(pic: &mut Picture, side: u8, objs: &BTreeMap<UnitId, Obj>) {
     }
 }
 
+/// P, 20/12/2026: whether a bearing-only group comes from objects the contact does not cover.
+fn objs_differ(covered: &BTreeSet<UnitId>, g: &Group) -> bool { !g.members.iter().any(|id| covered.contains(id)) }
+
 /// Registry 24.39: counts an object among those a contact covers, while there is room
 /// (`COVER_MAX`).
 fn cover(tr: &mut Track, id: UnitId) {
@@ -754,7 +757,13 @@ fn apply(tr: &mut Track, g: &Group, t: Tick) {
         tr.solved = true;
     } else if !g.bearings.is_empty() {
         let held = tr.solved && tr.fix.0 > 0 && (t.0 - tr.fix.0) as f64 * TICK_S < FIX_HOLD_S;
-        if held {
+        if held && g.src != before.1 && objs_differ(&before.4, g) {
+            // P, 20/12/2026 (TA-02): bearings of another emitter on a located contact (a Su-35
+            // behind the Su-34 the contact holds) neither move it nor give it their object: the
+            // contact kept its position and took the emitter 10 to 24 km away as its aircraft, and
+            // missiles were fired at it on a range that was not the aircraft's.
+            (tr.last, tr.src, tr.class, tr.domain, tr.covered) = before;
+        } else if held {
             // Correction across the line of sight only.
             for b in &g.bearings {
                 let r = dist(b.lat, b.lon, tr.lat, tr.lon).max(1.0);
