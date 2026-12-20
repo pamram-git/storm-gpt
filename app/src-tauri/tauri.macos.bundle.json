@@ -7,6 +7,7 @@
     "longDescription": "Theater-level joint military simulation: space, air, land, sea and undersea, computed from physics and a sourced equipment database.",
     "resources": {
       "../../target/release/images": "images",
+      "../../data/musique": "musique",
       "../../LICENSE": "LICENSE.txt",
       "../../CREDITS.md": "CREDITS.md",
       "../../target/release/THIRD-PARTY-NOTICES.txt": "THIRD-PARTY-NOTICES.txt"

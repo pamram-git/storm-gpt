@@ -146,3 +146,15 @@ test('Listen plays one alert at once; the threat plays the missile then the torp
   assert.deepEqual(log, ['stop', 'threat', 'threat']);
   assert.deepEqual(s.SOUND_ORDER.length, 8);
 });
+
+test('background music: on by default at a discreet 15 %, its own switch and volume, under the master', () => {
+  const { s } = engine();
+  assert.deepEqual(s.prefs().ambience, { on: true, vol: 15 });
+  s.setAmbienceVolume(30);
+  s.setAmbienceOn(false);
+  assert.deepEqual(s.prefs().ambience, { on: false, vol: 30 });
+  // Without a file loader (panel windows, tests) nothing is loaded nor played.
+  s.setAmbienceOn(true);
+  s.unlock();
+  assert.equal(s.ambienceState(), 'off');
+});

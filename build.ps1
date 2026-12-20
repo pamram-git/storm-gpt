@@ -447,6 +447,13 @@ try {
     if (Test-Path $img) { Remove-Item $img -Recurse -Force }
     Run (Join-Path $bin 'storm-tools.exe') @('dbs-images', $dbs, $img)
   } else { Write-Host "Pas de dossier images dans $dbs : photos non exportées" -ForegroundColor Yellow }
+  # Background music (P, 20/12/2026): shipped beside the executables, never built into them; the
+  # player's own file in Documents\STORM\musique comes first.
+  Step "Musique d'ambiance (data\musique)"
+  $mus = Join-Path $bin 'musique'
+  if (Test-Path $mus) { Remove-Item $mus -Recurse -Force }
+  New-Item -ItemType Directory -Force -Path $mus | Out-Null
+  Copy-Item (Join-Path $Root 'data\musique\*') $mus -Force
   # Lot diffusion 2: the public orbital elements are no longer in the base nor the executable.
   # The checks fly the satellites on the 2026-11-28 download kept in storm-dbs (orbit file of
   # the developer, read by the loader through STORM_ORBITS), as the fingerprints were taken.
@@ -634,6 +641,7 @@ try {
       Write-Host "  $exe"
     }
     if (Test-Path (Join-Path $bin 'images')) { Copy-Item (Join-Path $bin 'images') $dest -Recurse -Force; Write-Host '  images\' }
+    if (Test-Path (Join-Path $bin 'musique')) { Copy-Item (Join-Path $bin 'musique') $dest -Recurse -Force; Write-Host '  musique\' }
     foreach ($f in 'LICENSE.txt', 'CREDITS.md', 'THIRD-PARTY-NOTICES.txt') {
       if (Test-Path (Join-Path $bin $f)) { Copy-Item (Join-Path $bin $f) $dest -Force; Write-Host "  $f" }
     }

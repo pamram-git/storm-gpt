@@ -1,16 +1,23 @@
 // STORM — sound alerts of the interface (lot P21, sober version decided by P on 17/12/2026).
-// A simulator, not a game: eight short alerts only, no map sounds, no ambience, no interface clicks.
-// Everything is made by Web Audio from oscillators, filtered white noise and envelopes: no audio
+// A simulator, not a game: eight short alerts, no map sounds, no interface clicks, and a discreet background music (below).
+// The alerts are made by Web Audio from oscillators, filtered white noise and envelopes: no audio
 // file, no third-party licence. The alerts are derived from the pictures of the world the map already
 // receives (which hold only what the player's side knows, and everything in Ares mode); the engine,
 // the saves and the replay are untouched.
 //
 // One family (`alerts`) with an on/off switch and a volume, and a master volume (localStorage
 // `storm.sound.*`). Nothing is computed while the sound is off.
+//
+// Background music (P, 20/12/2026): an audio file looped very low in the map window, never in the
+// executable: the player's own file in `Documents/STORM/musique` first, otherwise the one shipped in
+// `musique` beside the application (`ambience_track`). On/off and volume of its own
+// (`storm.sound.ambience.*`), under the master volume.
 'use strict';
 
 const SOUND_FAMILIES = ['alerts'];
-const SOUND_DEFAULTS = { master: 60, alerts: 70 };
+const SOUND_DEFAULTS = { master: 60, alerts: 70, ambience: 15 };
+/** Fade of the background music in and out (time constant, s). */
+const SOUND_AMB_FADE = 1.2;
 /** Time compression (achieved speed factor) from which only the important alerts remain. */
 const SOUND_FAST_MINOR = 60;
 /** Contact domain bit of a submarine (frame of the map: 1 air, 2 surface, 4 subsurface, 8 ground). */
@@ -86,7 +93,8 @@ function soundDiff(prev, f) {
 /** env: AudioContext (constructor), storage, now() in ms, setTimeout/clearTimeout. */
 function createSound(env) {
   const store = env.storage || { getItem: () => null, setItem: () => {} };
-  const S = { ctx: null, master: null, bus: {}, prefs: null, hist: {}, last: {}, grouped: {}, timers: {}, speed: 1, snap: null, voices: 0 };
+  const S = { ctx: null, master: null, bus: {}, prefs: null, hist: {}, last: {}, grouped: {}, timers: {}, speed: 1, snap: null, voices: 0,
+    amb: { gain: null, src: null, buf: null, loading: false, failed: false } };
 
   const readNum = (k, d) => { let v = null; try { v = store.getItem(`storm.sound.${k}`); } catch { /* storage unavailable */ } const n = Number(v); return v == null || v === '' || !Number.isFinite(n) ? d : Math.max(0, Math.min(100, n)); };
   const readOn = (k) => { let v = null; try { v = store.getItem(`storm.sound.${k}`); } catch { /* storage unavailable */ } return v !== '0'; };
@@ -96,6 +104,7 @@ function createSound(env) {
     // Each alert can be turned off on its own (storm.sound.<name>.on, on by default).
     p.sounds = {};
     for (const n of SOUND_ORDER) p.sounds[n] = readOn(`${n}.on`);
+    p.ambience = { on: readOn('ambience.on'), vol: readNum('ambience.vol', SOUND_DEFAULTS.ambience) };
     S.prefs = p;
     applyGains();
     return p;
@@ -107,6 +116,40 @@ function createSound(env) {
     if (!S.ctx) return;
     S.master.gain.value = S.prefs.master / 100;
     for (const f of SOUND_FAMILIES) S.bus[f].gain.value = enabled(f) ? S.prefs[f].vol / 100 : 0;
+    syncAmbience();
+  }
+
+  // ---- Background music (map window only: `env.loadAmbience` is given there) ----
+  const ambienceOn = () => !!S.prefs && S.prefs.master > 0 && S.prefs.ambience.on && S.prefs.ambience.vol > 0;
+  function startAmbience() {
+    const a = S.amb, ctx = S.ctx;
+    if (!a.buf || a.src || !ambienceOn()) return;
+    const src = ctx.createBufferSource();
+    src.buffer = a.buf; src.loop = true;
+    src.connect(a.gain); src.start();
+    a.src = src;
+    a.gain.gain.setTargetAtTime(S.prefs.ambience.vol / 100, ctx.currentTime, SOUND_AMB_FADE);
+  }
+  /** Brings the music in line with the preferences: loads the file once, fades in or out. */
+  function syncAmbience() {
+    const a = S.amb, ctx = S.ctx;
+    if (!ctx || !a.gain || !env.loadAmbience) return;
+    if (!ambienceOn()) {
+      if (a.src) {
+        const src = a.src; a.src = null;
+        a.gain.gain.setTargetAtTime(0, ctx.currentTime, SOUND_AMB_FADE / 3);
+        try { src.stop(ctx.currentTime + SOUND_AMB_FADE * 3); } catch { /* already stopped */ }
+      }
+      return;
+    }
+    if (a.src) { a.gain.gain.setTargetAtTime(S.prefs.ambience.vol / 100, ctx.currentTime, SOUND_AMB_FADE / 3); return; }
+    if (a.buf) { startAmbience(); return; }
+    if (a.loading || a.failed) return;
+    a.loading = true;
+    Promise.resolve().then(() => env.loadAmbience())
+      .then((bytes) => ctx.decodeAudioData(bytes))
+      .then((buf) => { a.buf = buf; a.loading = false; startAmbience(); })
+      .catch((e) => { a.loading = false; a.failed = true; if (env.warn) env.warn(`background music: ${e}`); });
   }
 
   /** Creates the context (once), at the first gesture of the player: browsers refuse before. */
@@ -119,6 +162,7 @@ function createSound(env) {
       const lim = ctx.createDynamicsCompressor();
       S.master.connect(lim); lim.connect(ctx.destination);
       for (const f of SOUND_FAMILIES) { S.bus[f] = ctx.createGain(); S.bus[f].connect(S.master); }
+      S.amb.gain = ctx.createGain(); S.amb.gain.gain.value = 0; S.amb.gain.connect(S.master);
       applyGains();
       if (ctx.state === 'suspended' && ctx.resume) ctx.resume();
       return true;
@@ -196,6 +240,10 @@ function createSound(env) {
     setOn(fam, on) { save(`${fam}.on`, on ? '1' : '0'); loadPrefs(); },
     setVolume(fam, v) { save(`${fam}.vol`, v); loadPrefs(); },
     setSoundOn(name, on) { save(`${name}.on`, on ? '1' : '0'); loadPrefs(); },
+    setAmbienceOn(on) { save('ambience.on', on ? '1' : '0'); loadPrefs(); },
+    setAmbienceVolume(v) { save('ambience.vol', v); loadPrefs(); },
+    /** The music of this window: 'playing', 'loading', 'failed' or 'off'. */
+    ambienceState() { const a = S.amb; return a.src ? 'playing' : a.loading ? 'loading' : a.failed ? 'failed' : 'off'; },
     /** Plays one alert at once (button « Listen » of the Options window), whatever its switch and the limiter. */
     preview(name = 'contact_hostile') {
       unlock();
@@ -214,7 +262,10 @@ function createSound(env) {
 // windows through the `storage` event.
 const SOUND = (typeof window !== 'undefined' && typeof document !== 'undefined')
   ? createSound({ AudioContext: window.AudioContext || window.webkitAudioContext, storage: window.localStorage, now: () => performance.now(),
-    setTimeout: (f, ms) => window.setTimeout(f, ms), clearTimeout: (h) => window.clearTimeout(h) })
+    setTimeout: (f, ms) => window.setTimeout(f, ms), clearTimeout: (h) => window.clearTimeout(h),
+    // The music plays in the map window only (the panel windows are panel.html?p=…).
+    loadAmbience: /panel\.html$/.test(window.location.pathname) ? null : () => window.STORM_TAURI.core.invoke('ambience_track'),
+    warn: (m) => { try { window.STORM_TAURI.core.invoke('ui_log', { level: 'warn', window: 'main', text: m }); } catch { /* no log */ } } })
   : null;
 if (SOUND) {
   const first = () => { if (SOUND.unlock()) for (const ev of ['pointerdown', 'keydown']) window.removeEventListener(ev, first, true); };

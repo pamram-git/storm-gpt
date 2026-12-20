@@ -141,6 +141,10 @@ if [ -d "$DBS/images" ]; then
   rm -rf "$BIN/images"
   run "$BIN/storm-tools" dbs-images "$DBS" "$BIN/images"
 else warn "Pas de dossier images dans $DBS : photos non exportées"; fi
+# Background music (P, 20/12/2026): shipped beside the executables, never built into them; the
+# player's own file in Documents/STORM/musique comes first.
+step "Musique d'ambiance (data/musique)"
+rm -rf "$BIN/musique" && mkdir -p "$BIN/musique" && cp "$ROOT"/data/musique/* "$BIN/musique/" || warn "musique d'ambiance non copiée"
 ORBITS="$BIN/orbits-dev.tle"
 if [ -d "$DBS/orbits/2026-11-28" ]; then
   step "Fichier d'orbites de développement (storm-tools dbs-orbits)"

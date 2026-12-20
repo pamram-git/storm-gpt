@@ -1654,7 +1654,19 @@ function soundRows(row, redraw) {
   const off = !q.on || p.master === 0;
   const one = (name, preview) => row(`opt.snd_${name}`, html`${onOff(p.sounds[name] !== false, (on) => SOUND.setSoundOn(name, on))}
     <button class="mini" disabled=${off || p.sounds[name] === false} onClick=${() => SOUND.preview(preview || name)}>${t('opt.sound_test')}</button>`, t(`opt.snd_${name}_note`));
-  return html`${master}${alerts}${SOUND.SOUND_ORDER.map((n) => one(n))}`;
+  // P, 20/12/2026: background music, looped very low by the map window (its own file, never in the executable).
+  const m = p.ambience;
+  const ambience = row('opt.sound_ambience', html`${onOff(m.on, (on) => SOUND.setAmbienceOn(on))}
+    <input type="range" min="0" max="100" step="5" value=${m.vol} disabled=${!m.on} onInput=${(e) => { SOUND.setAmbienceVolume(Number(e.target.value)); redraw(); }} />${pct(m.vol)}`, html`<${AmbienceNote} />`);
+  return html`${master}${ambience}${alerts}${SOUND.SOUND_ORDER.map((n) => one(n))}`;
+}
+
+/** Which music plays, and where the player puts his own (P, 20/12/2026). */
+function AmbienceNote() {
+  const [i, setI] = useState(null);
+  useEffect(() => { invoke('ambience_info').then(setI).catch(() => {}); }, []);
+  if (!i) return t('opt.sound_ambience_note', '…', '…');
+  return i.file ? t(i.own ? 'opt.sound_ambience_own' : 'opt.sound_ambience_note', i.file, i.folder) : t('opt.sound_ambience_none', i.folder);
 }
 
 /** Lot diffusion 2: the « Space » section of the options: the orbit file in use (CelesTrak of a
