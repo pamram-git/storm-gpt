@@ -810,6 +810,8 @@ impl Engine {
             // P, 20/12/2026 (TA-02): an aircraft does not hold, delay or screen ground (three F-16
             // were put on a ground defence and stayed there): the order is refused.
             if ground_hold && matches!(u.motion, Motion::Air(_)) { return false; }
+            // P, 20/12/2026 (TA-02): only a tanker flies a tanker mission (an E-3 was given one).
+            if self.missions().get(&mid).is_some_and(|m| matches!(m.kind, MissionKind::Tanker { .. })) && !self.is_tanker(unit) { return false; }
             waiting = m == MissionState::Waiting;
         }
         // An aircraft held on the ground scrambles: ready within `SCRAMBLE_S` at most.

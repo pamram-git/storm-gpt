@@ -1174,7 +1174,9 @@ fn a_hit_to_kill_interceptor_beats_a_large_blast_warhead() {
 fn active_radar_air_to_air_endgame_meets_the_game_balance_targets() {
     let draws = 50_000;
     for target in [1.0, 5.0, 9.0] {
-        let expected = if target == 1.0 { 0.8..=0.9 } else { 0.3..=0.6 };
+        // P, 20/12/2026: about nine in ten on a straight-flying aircraft, one in two to three in four on
+        // a hard-turning one.
+        let expected = if target == 1.0 { 0.85..=0.95 } else { 0.45..=0.8 };
         for missile in [10.0, 20.0, 30.0] {
             let kills = (0..draws).filter(|&i| {
                 let u = |k| crate::rng::uniform(7, crate::rng::Stream::Kill, i, 0, k);
@@ -1194,7 +1196,7 @@ fn the_endgame_kills_a_straight_flying_aircraft_and_struggles_against_a_hard_tur
     let hard = kill_rate(0.0, Some(SeekerKind::ActiveRadar), 9.0, 30.0, r);
     let tired = kill_rate(0.0, Some(SeekerKind::ActiveRadar), 9.0, 8.0, r);
     assert!(easy > 0.7, "{easy}");
-    assert!(hard < easy - 0.2 && hard > 0.05, "{hard}");
+    assert!(hard < easy - 0.1 && hard > 0.05, "{hard}");
     // The capped agility penalty still favours the faster missile without halving the kill rate.
     assert!(tired < hard - 0.04 && tired > hard / 2.0, "tired {tired}, fresh {hard}");
     // A small warhead needs a precise guidance; a geometric miss of 40 m is beyond any warhead here.

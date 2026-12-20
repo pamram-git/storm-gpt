@@ -228,6 +228,7 @@ body.panel .tools .lab{color:var(--t4);font-size:13px}
 #missions .mission.failed .st,#missions .objective.failed .st{color:var(--hoT)}
 #missions .mission.cancelled{opacity:.6}
 #missions .mission .body{padding:0 10px 10px;border-top:1px solid var(--line)}
+#missions .hint.refused{color:var(--hoT)}
 #missions .mission ul{margin:6px 0;padding:0;list-style:none}
 #missions .mission li{padding:3px 0;color:var(--t1);cursor:pointer}
 #missions .mission li:hover{color:var(--t0);text-decoration:underline}

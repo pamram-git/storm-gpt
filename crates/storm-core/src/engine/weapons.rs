@@ -230,6 +230,13 @@ pub const DEFAULT_RANGE_PCT: [u8; 4] = [60, 60, 90, 90];
 /// 75 % of its computed reach at a target coming on, 40 % at a target going away.
 pub const AIR_SHARE_CLOSING: f64 = 0.75;
 pub const AIR_SHARE_OPENING: f64 = 0.40;
+/// STORM hypotheses, P's decision of 20/12/2026 (a missile in two should kill): an air-to-air
+/// missile fired by an aircraft searches a cone this many times wider than its seeker's, sees a
+/// target in the Doppler notch with this share of its usual chance, and loses a lock in the notch
+/// at this rate a second (instead of `airtactics::SEEKER_NOTCH_LOSS`).
+pub const AIR_SEARCH_WIDEN: f64 = 1.5;
+pub const AIR_NOTCH_SEEN: f64 = 0.7;
+pub const AIR_NOTCH_LOSS: f64 = 0.15;
 /// Bounds of a setting: 1 to 8 rounds, 30 to 100 % of the reach.
 pub const MAX_ROUNDS: u8 = 8;
 pub const RANGE_PCT_BOUNDS: (u8, u8) = (30, 100);
@@ -634,8 +641,9 @@ impl DecoyKind {
 }
 
 /// STORM hypothesis, game balance, P's decision of 20/12/2026.
-/// One fixed probability per radar missile and visible aircraft chaff release.
-pub const AIR_CHAFF_SEDUCTION: f64 = 0.25;
+/// One fixed probability per radar missile and visible aircraft chaff release (25 % first,
+/// lowered to 15 % by P the same day for a more effective air combat).
+pub const AIR_CHAFF_SEDUCTION: f64 = 0.15;
 // The stored full strength identifies aircraft chaff even after its owner is gone.
 const AIR_CHAFF_STRENGTH: f64 = 50.0;
 
@@ -752,8 +760,9 @@ fn noise_mul(wm: &WeaponModel) -> f64 {
 
 // STORM hypothesis, game balance, P's decision of 20/12/2026.
 // For active radar air-to-air shots, halve the total error and cap the linear agility
-// penalty. With an 8 m lethal radius this gives 83% at 1 g and 32–59% at 5–9 g.
-const AIR_RADAR_ERROR_SCALE: f64 = 0.5;
+// penalty. With an 8 m lethal radius this gives about 91 % at 1 g and 49–74 % at 5–9 g (scale
+// 0.5 first, 0.35 after P's choice of an air combat where one missile in two kills).
+const AIR_RADAR_ERROR_SCALE: f64 = 0.35;
 const AIR_RADAR_AGILITY_CAP: f64 = 1.25;
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -1493,7 +1502,16 @@ pub(crate) fn step(q: Query<&Unit, Without<super::transport::Aboard>>, clock: Re
         // Point 7.2: a radar-guided air-to-air missile of an aircraft gets its course updates only
         // while the shooter's radar holds the target (antenna limit, range, Doppler notch).
         let updated = updated && (m.domain != 0 || !super::airtactics::needs_support(wm, m) || airborne_support(m, &units, &pics, &fits, &smodels));
-        if updated && let Some((la, lo, al, _)) = aim_point(m.aim, m.side, &units, &pics, t, &mpos, &threats) { m.aim_point = (la, lo, al); }
+        // P, 20/12/2026 (STORM hypothesis): an air-to-air missile of an aircraft fired at a contact
+        // is steered by datalink to the aircraft behind that contact, not to the contact's estimate
+        // (tracks 10 to 20 km off sent missiles to an empty point).
+        let behind = match m.aim {
+            Aim::Contact(c) if m.domain == 0 && wm.seeker.is_some() && units.get(&m.shooter).is_some_and(|s| sense::domain_of(s) == AIR) =>
+                pics.0.get(&m.side).and_then(|p| p.tracks.get(&c)).and_then(|tr| units.get(&tr.src)).filter(|u| u.alive).map(|u| (u.lat, u.lon, u.alt)),
+            _ => None,
+        };
+        if updated && let Some(p) = behind { m.aim_point = p; }
+        else if updated && let Some((la, lo, al, _)) = aim_point(m.aim, m.side, &units, &pics, t, &mpos, &threats) { m.aim_point = (la, lo, al); }
         let (mut la, mut lo, mut al) = m.aim_point;
         // Homing (lot P5.4): a locked seeker steers onto the unit it sees; otherwise it searches
         // around the aim point once within reach.
@@ -2079,6 +2097,11 @@ impl SeekerEnv<'_> {
         matches!(sk.kind, SeekerKind::ActiveRadar | SeekerKind::SemiActive) && super::airtactics::seeker_notched(m, u)
     }
 
+    /// An air-to-air missile fired by an aircraft (P, 20/12/2026: the tolerances of its seeker).
+    fn air_to_air(&self, m: &Munition) -> bool {
+        m.domain == 0 && self.units.get(&m.shooter).is_some_and(|s| sense::domain_of(s) == AIR)
+    }
+
     /// The unit still seen by a locked seeker, if any.
     fn keep_lock<'u>(&'u self, sk: &Seeker, m: &Munition, id: UnitId, t: Tick) -> Option<&'u Unit> {
         let u = *self.units.get(&id)?;
@@ -2089,7 +2112,8 @@ impl SeekerEnv<'_> {
         if r < 100.0 { return Some(u); }
         // In the notch, the lock is lost with `SEEKER_NOTCH_LOSS` a second (one draw a step).
         if m.domain == 0 && Self::notched(sk, m, u) {
-            let p = 1.0 - math::pow(1.0 - super::airtactics::SEEKER_NOTCH_LOSS, DT);
+            let loss = if self.air_to_air(m) { AIR_NOTCH_LOSS } else { super::airtactics::SEEKER_NOTCH_LOSS };
+            let p = 1.0 - math::pow(1.0 - loss, DT);
             if crate::rng::uniform(self.seed, crate::rng::Stream::Notch, m.id as u64, t.0, u.id.0 as u64) < p { return None; }
         }
         (off <= 1.5 * sk.half_fov && r <= 1.3 * self.acquisition(sk, m, u)).then_some(u)
@@ -2104,14 +2128,18 @@ impl SeekerEnv<'_> {
         let reach = 3.0 * sk.range;
         let dlat = reach / math::R_EARTH;
         let mut best: Option<(f64, &Unit)> = None;
+        let a2a = self.air_to_air(m);
+        let fov = if a2a { AIR_SEARCH_WIDEN * sk.half_fov } else { sk.half_fov };
         for u in self.units.values() {
             if !u.alive || u.side == m.side || sense::domain_of(u) & bit == 0 || (u.lat - m.lat).abs() > dlat { continue; }
             let (off, r) = Self::geometry(m, u);
-            if off > sk.half_fov || r > reach { continue; }
-            // Point 7.2: nothing to see in the Doppler notch, nor what the shooter does not illuminate.
-            if m.domain == 0 && (Self::notched(sk, m, u) || (sk.kind == SeekerKind::SemiActive && !self.illuminated(m, u))) { continue; }
+            if off > fov || r > reach { continue; }
+            // Point 7.2: nothing to see in the Doppler notch, nor what the shooter does not illuminate
+            // (an air-to-air missile of an aircraft still sees a notched target, less often).
+            let notched = m.domain == 0 && Self::notched(sk, m, u);
+            if (notched && !a2a) || (m.domain == 0 && sk.kind == SeekerKind::SemiActive && !self.illuminated(m, u)) { continue; }
             let ratio = self.acquisition(sk, m, u) / r;
-            let p = ((ratio - 0.9) / 0.3).clamp(0.0, 1.0);
+            let p = ((ratio - 0.9) / 0.3).clamp(0.0, 1.0) * if notched { AIR_NOTCH_SEEN } else { 1.0 };
             if p <= 0.0 || crate::rng::uniform(self.seed, crate::rng::Stream::Seeker, m.id as u64, t.0, u.id.0 as u64) >= p { continue; }
             if best.is_none_or(|(b, bu)| ratio > b || (ratio == b && u.id < bu.id)) { best = Some((ratio, u)); }
         }
@@ -2395,7 +2423,13 @@ pub(crate) fn auto_engage(q: Query<&Unit, Without<super::transport::Aboard>>, cl
                 // speed, target altitude), not the range published at its best launch.
                 let limit = match &m.kin {
                     // Against a ballistic missile (lot P11.7) the published range is cut too.
-                    Some(p) => (if margin <= BALLISTIC_MARGIN { margin * m.range_max[d] } else { m.range_max[d] }).min(margin * reach_from(&mut reach.borrow_mut(), l.weapon, m, p, u, d, target_alt, closing)),
+                    Some(p) => {
+                        let r = reach_from(&mut reach.borrow_mut(), l.weapon, m, p, u, d, target_alt, closing);
+                        // P, 20/12/2026 (TA-02): an aircraft at an aircraft takes its share of the
+                        // shorter of the published range and the reach (shots at 92 km went out).
+                        if d == 0 && margin > BALLISTIC_MARGIN && sense::domain_of(u) == AIR { margin * m.range_max[d].min(r) }
+                        else { (if margin <= BALLISTIC_MARGIN { margin * m.range_max[d] } else { m.range_max[d] }).min(margin * r) }
+                    }
                     // A torpedo without a wire runs to where the target was: fired close, at a
                     // third of its run, so that its seeker finds the target there.
                     None if m.kind == WeaponKind::Torpedo && !m.wire => m.range_max[d] * margin.min(TORPEDO_FREE_SHOT),
@@ -2688,7 +2722,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn aircraft_chaff_seduces_a_quarter_of_radar_missiles_once_per_pair() {
+    fn aircraft_chaff_seduces_its_share_of_radar_missiles_once_per_pair() {
         let mut chaff = Decoy { id: 0, kind: DecoyKind::Chaff, owner: UnitId(2), side: 1,
             lat: 0.0, lon: 0.0, alt: 6000.0, born: Tick(0), bloom: 1.0, life: 20.0, strength: 50.0 };
         let mut count = 0;
@@ -2698,7 +2732,7 @@ mod tests {
                 let won = chaff.seduces(7, mid, SeekerKind::ActiveRadar, 5.0, Tick(100));
                 count += u32::from(won);
                 let draw = crate::rng::uniform(7, crate::rng::Stream::Decoy, mid.into(), did.into(), 0);
-                assert_eq!(won, draw < 0.25);
+                assert_eq!(won, draw < AIR_CHAFF_SEDUCTION);
                 // Neither a later look, a different target nor the radar kind changes the draw.
                 for kind in [SeekerKind::ActiveRadar, SeekerKind::SemiActive, SeekerKind::HitToKill] {
                     assert_eq!(won, chaff.seduces(7, mid, kind, 0.1, Tick(0)));
@@ -2709,7 +2743,7 @@ mod tests {
             }
         }
         let rate = f64::from(count) / 65536.0;
-        assert!((rate - 0.25).abs() < 0.01, "{rate}");
+        assert!((rate - AIR_CHAFF_SEDUCTION).abs() < 0.01, "{rate}");
     }
 
     #[test]

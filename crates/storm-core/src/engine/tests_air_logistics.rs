@@ -308,3 +308,19 @@ fn an_aircraft_is_refused_a_ground_holding_mission() {
     run_s(&mut e, 2);
     assert_eq!(e.mission_of(UnitId(1)), Some(2));
 }
+
+/// P, 20/12/2026 (TA-02): only a tanker flies a tanker mission (an E-3 had been given one).
+#[test]
+fn only_a_tanker_joins_a_tanker_mission() {
+    let mut e = Engine::new(6);
+    let f = e.add_air_model(crate::flight::test_fighter());
+    e.spawn(jet(1, 55.0, 18.0, 8_000.0, 3_000.0, f)).unwrap();
+    e.spawn(jet(2, 55.1, 18.0, 8_000.0, 3_000.0, f)).unwrap();
+    e.set_tanker(UnitId(2), 0.0);
+    e.define_mission(1, 0, "AAR-1", MissionKind::Tanker { zone: zone(55.0, 18.0, 20.0), alt: 8_000.0 }).unwrap();
+    e.submit(Command::AssignMission { unit: UnitId(1), mission: 1 });
+    e.submit(Command::AssignMission { unit: UnitId(2), mission: 1 });
+    run_s(&mut e, 2);
+    assert_eq!(e.mission_of(UnitId(1)), None);
+    assert_eq!(e.mission_of(UnitId(2)), Some(1));
+}

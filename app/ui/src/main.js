@@ -2776,7 +2776,7 @@ async function createMission(spec, zone, extra) {
       lineLat: spec.lineLat ?? null, lineLon: spec.lineLon ?? null, depthM: spec.depthM ?? null, ratio: spec.ratio ?? null });
     const ids = spec.assign ? ownSelection() : [];
     // The mission exists once its order is applied (next tick): the units join just after.
-    if (ids.length) setTimeout(() => { const seq = ++SIM.seq; for (const unit of ids) sendOrder({ seq, unit, kind: 'assign', mission: id }).catch(() => {}); }, 300);
+    if (ids.length) setTimeout(() => { const seq = ++SIM.seq; for (const unit of ids) sendOrder({ seq, unit, kind: 'assign', mission: id }).catch((e) => notice(String(e))); }, 300);
     notice(ids.length ? t('mission.created_assigned', ids.length) : t('mission.created'));
     refreshPlans();
   } catch (err) { report('mission', err); }
@@ -3764,7 +3764,7 @@ async function missionItems(ids, rows) {
 async function missionHere(kind, ll, ids) {
   try {
     const id = await tauri.core.invoke('sim_mission_new', { seq: ++SIM.seq, kind, lat: ll.lat, lon: ll.lng, radiusKm: 20, alt: null, domains: null, lead: null, fallbackLat: null, fallbackLon: null, lineLat: null, lineLon: null, depthM: null, ratio: null });
-    if (ids.length) setTimeout(() => { const seq = ++SIM.seq; for (const unit of ids) sendOrder({ seq, unit, kind: 'assign', mission: id }).catch(() => {}); }, 300);
+    if (ids.length) setTimeout(() => { const seq = ++SIM.seq; for (const unit of ids) sendOrder({ seq, unit, kind: 'assign', mission: id }).catch((e) => notice(String(e))); }, 300);
     notice(ids.length ? t('mission.created_assigned', ids.length) : t('mission.created'));
     refreshPlans();
   } catch (err) { report('mission', err); }

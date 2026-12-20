@@ -1514,7 +1514,21 @@ pub fn sim_order(sim: tauri::State<'_, Sim>, seq: u32, unit: u32, kind: String, 
         "clear_roe" => Command::ClearRoe { unit: id },
         "roads" => Command::SetRoads { unit: id, roads: level.as_deref() != Some("off") },
         // Lot P9.4: join a mission of its side, or leave its mission.
-        "assign" => Command::AssignMission { unit: id, mission: mission.ok_or("mission")? },
+        "assign" => {
+            let mid = mission.ok_or("mission")?;
+            // P, 20/12/2026 (TA-02): say why the simulation would refuse it (it was silent).
+            let why = sim.inspect(move |e| {
+                use storm_core::engine::{missions::MissionKind, Motion};
+                let air = e.unit(id).is_some_and(|u| matches!(u.motion, Motion::Air(_)));
+                match e.missions().get(&mid).map(|m| &m.kind) {
+                    Some(MissionKind::GroundDefend { .. } | MissionKind::GroundDelay { .. } | MissionKind::Screen { .. }) if air => Some("order.air_ground_mission"),
+                    Some(MissionKind::Tanker { .. }) if !e.is_tanker(id) => Some("order.not_tanker"),
+                    _ => None,
+                }
+            })?;
+            if let Some(k) = why { return Err(t(k, &[])); }
+            Command::AssignMission { unit: id, mission: mid }
+        }
         "leave" => Command::LeaveMission { unit: id },
         // Lot P9.3 bis: ordered speed (m/s), or a share of the unit's top speed; altitude (m,
         // negative: depth of a submarine).

@@ -595,6 +595,8 @@ function Missions() {
   const v = usePoll('sim_plans', () => ({}), 1500);
   // P, 20/12/2026: a mission ordered while paused only exists at the next tick; say so.
   const clock = usePoll('sim_clock', () => ({}), 1000);
+  const [refused, setRefused] = useState('');
+  useEffect(() => { if (!refused) return undefined; const h = setTimeout(() => setRefused(''), 8000); return () => clearTimeout(h); }, [refused]);
   const [kind, setKind] = useState('air_patrol');
   const [alt, setAlt] = useState(6000);
   const [dom, setDom] = useState({ surface: true, land: true });
@@ -691,7 +693,8 @@ function Missions() {
     move(e);
     window.addEventListener('mousemove', move); window.addEventListener('mouseup', up);
   };
-  const each = (ids, args) => { for (const unit of ids) invoke('sim_order', { seq: 0, unit, ...args }).catch(() => {}); };
+  // P, 20/12/2026: an order the simulation refuses says why (ground mission to an aircraft…).
+  const each = (ids, args) => { for (const unit of ids) invoke('sim_order', { seq: 0, unit, ...args }).catch((e) => setRefused(String(e))); };
   const name = (id) => { const m = ST.meta.get(id); return m ? m.name : `#${id}`; };
   const list = v.missions.filter((m) => showOld || live(m));
   function resupplyForm() {
@@ -757,6 +760,7 @@ function Missions() {
       ${sel.slice(0, 6).map((id) => html`<span class="chip" onMouseDown=${(e) => dragIds(e, [id])}>${name(id)}</span>`)}${sel.length > 6 ? html`<span class="k">+${sel.length - 6}</span>` : ''}</div>` : ''}
     <div class="lab sect">${t('mission.list')}<label class="old"><input type="checkbox" checked=${showOld} onChange=${(e) => setShowOld(e.target.checked)} /> ${t('mission.show_ended')}</label></div>
     ${clock && clock.paused ? html`<div class="row"><span class="hint">${t('mission.paused_hint')}</span></div>` : ''}
+    ${refused ? html`<div class="row"><span class="hint refused">${refused}</span></div>` : ''}
     ${list.length ? list.map((m) => html`<div key=${m.id} class=${`mission ${m.state}${m.units.length || m.state === 'waiting' ? '' : ' empty'}${over === m.id ? ' dropping' : ''}`} data-mid=${m.id}>
         <div class="top" onClick=${() => setOpen(open === m.id ? null : m.id)}>
           <b>${m.name}</b><span class="kind">${t(m.kind)}${m.alt != null ? ` · ${fmtAlt(m.alt)}` : ''}${m.lead != null ? ` · ${(v.missions.find((x) => x.id === m.lead) || {}).name || ''}` : ''}${m.ew ? ewText(m.ew) : ''}</span>

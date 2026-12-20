@@ -1051,6 +1051,8 @@
 "mission.draw_cancelled" = "Mission drawing given up"
 "mission.radius" = "Radius {0} km"
 "mission.created" = "Mission created"
+"order.air_ground_mission" = "Order refused: an aircraft cannot hold, delay or screen ground (ground mission)."
+"order.not_tanker" = "Order refused: this aircraft is not a tanker; only a tanker can fly an air-to-air refuelling mission."
 "mission.paused_hint" = "Simulation paused: a mission you order appears in this list once time runs again."
 "mission.created_assigned" = "Mission created, {0} unit(s) assigned"
 "mission.assigned" = "{0} unit(s) assigned to {1}"

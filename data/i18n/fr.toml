@@ -1051,6 +1051,8 @@
 "mission.draw_cancelled" = "Tracé de mission abandonné"
 "mission.radius" = "Rayon {0} km"
 "mission.created" = "Mission créée"
+"order.air_ground_mission" = "Ordre refusé : un aéronef ne peut pas tenir, retarder ou couvrir le terrain (mission terrestre)."
+"order.not_tanker" = "Ordre refusé : cet appareil n'est pas un ravitailleur ; seul un ravitailleur (Pégase, A330 MRTT…) peut tenir une mission de ravitaillement en vol."
 "mission.paused_hint" = "Simulation en pause : une mission ordonnée apparaît dans cette liste à la reprise du temps."
 "mission.created_assigned" = "Mission créée, {0} unité(s) affectée(s)"
 "mission.assigned" = "{0} unité(s) affectée(s) à {1}"

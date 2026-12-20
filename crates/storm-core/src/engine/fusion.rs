@@ -49,6 +49,8 @@ const LOST_ERROR: f64 = 100_000.0;
 /// Association gate, in standard deviations of the measurement and the track together (a
 /// fix falls outside it once in about three thousand).
 const GATE: f64 = 4.0;
+/// Smallest gate (m) within which an air contact passes to an aircraft it covers (P, 20/12/2026).
+const AIR_COVER_GATE_MIN: f64 = 3_000.0;
 /// A fix older than this (s) no longer holds the position of a track that is now only heard.
 const FIX_HOLD_S: f64 = 120.0;
 /// Bearings kept for the motion analysis: at most this many, over at most this long (s), one per
@@ -449,8 +451,13 @@ fn reattach(pic: &mut Picture, side: u8, objs: &BTreeMap<UnitId, Obj>) {
         let usable = |id: &UnitId, o: &Obj| o.alive && o.side != side && !held.contains(id) && (tr.sensed == 0 || o.domain & tr.sensed != 0);
         let nearest = |a: &(f64, UnitId, u32), b: &(f64, UnitId, u32)| a.0.total_cmp(&b.0).then(a.1.cmp(&b.1));
         // Registry 24.39: one of the objects it covers.
+        // P, 20/12/2026 (TA-02): an air contact passes only to a covered aircraft still within its
+        // gate; an aircraft that left the raid long ago is not taken back (the contact kept its
+        // estimate 10 to 20 km from the aircraft it named, and missiles flew to an empty point).
+        let air_gate = (tr.sensed == super::sense::AIR).then_some((GATE * 0.5 * tr.error).max(AIR_COVER_GATE_MIN));
         let mut best = tr.covered.iter()
             .filter_map(|id| objs.get(id).filter(|o| usable(id, o)).map(|o| (dist(tr.lat, tr.lon, o.lat, o.lon), *id, o.platform)))
+            .filter(|(d, _, _)| air_gate.is_none_or(|g| *d <= g))
             .min_by(nearest);
         // Point 24.31: the nearest object within the gate of a located contact.
         if best.is_none() && tr.solved && tr.error <= GRID_ERROR_MAX {
