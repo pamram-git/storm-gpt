@@ -485,7 +485,7 @@ fn run(mut engine: Engine, rx: Receiver<Ctl>) {
     let mut published_seq = 0u32;
     let mut god = false;
     // Diagnostic log (P, 21/11/2026): AI decisions and losses as they come, a status a minute.
-    let (mut seen_ai, mut seen_events) = (engine.decisions().len(), engine.engagements().len());
+    let (mut seen_ai, mut seen_events, mut seen_fired) = (engine.decisions().len(), engine.engagements().len(), engine.scenario_events().log.len());
     let (mut last_diag, mut last_status) = (wall(), wall());
     // Registry V0b: automatic save every AUTOSAVE_TICKS simulated, counted from this tick; the
     // engine stopped on an error (no more steps until a save is loaded or a new game started).
@@ -530,7 +530,7 @@ fn run(mut engine: Engine, rx: Receiver<Ctl>) {
                     halted = false;
                     autosave_from = engine.tick().0;
                     published_seq = u32::MAX;      // publish the loaded state at once
-                    (seen_ai, seen_events) = (engine.decisions().len(), engine.engagements().len());
+                    (seen_ai, seen_events, seen_fired) = (engine.decisions().len(), engine.engagements().len(), engine.scenario_events().log.len());
                     crate::diag::log("world", &format!("new world: {} units, tick {}, fingerprint {:016x}", engine.unit_count(), engine.tick().0, engine.fingerprint()));
                 }
             }
@@ -594,7 +594,7 @@ fn run(mut engine: Engine, rx: Receiver<Ctl>) {
         window_ticks += done;
         if last_diag.elapsed() >= Duration::from_secs(1) {
             last_diag = wall();
-            diag_events(&engine, &mut seen_ai, &mut seen_events);
+            diag_events(&engine, &mut seen_ai, &mut seen_events, &mut seen_fired);
             // Registry V0b: a corrupt terrain file is ignored (coarser level), and the player told.
             for f in storm_geo::terrain::take_faults() { alert("terrain", t("alert.terrain", &[&f])); }
             if last_status.elapsed() >= Duration::from_secs(60) {
@@ -628,7 +628,16 @@ fn run(mut engine: Engine, rx: Receiver<Ctl>) {
 }
 
 /// New AI decisions and new losses since the last call, into the diagnostic log.
-fn diag_events(e: &Engine, seen_ai: &mut usize, seen_events: &mut usize) {
+fn diag_events(e: &Engine, seen_ai: &mut usize, seen_events: &mut usize, seen_fired: &mut usize) {
+    // Scenario events fired since the last call (name, and the rules of engagement they set).
+    let se = e.scenario_events();
+    for f in se.log.iter().skip(*seen_fired) {
+        if let Some(ev) = se.events.get(f.event as usize) {
+            let roe = ev.actions.roe.map(|(side, level)| format!(", rules of engagement of side {side}: {level:?}")).unwrap_or_default();
+            crate::diag::log("event", &format!("tick {} « {} »{roe}", f.tick.0, ev.name));
+        }
+    }
+    *seen_fired = se.log.len();
     let ds = e.decisions();
     if ds.len() > *seen_ai {
         for d in &ds[*seen_ai..] {
