@@ -1,0 +1,329 @@
+# STORM — Tutoriel aérien TA-02 (série TA, aérien 2) : patrouille de chasse et guet aérien sur la Mazurie.
+# Le joueur commande l'escadre de F-16C polonais de Łask, l'E-3 de l'OTAN et un ravitailleur A330 MRTT
+# de la flotte multinationale. Il crée lui-même la patrouille de chasse et la mission du ravitailleur,
+# avec la patrouille continue, puis tient la Mazurie pendant que des avions russes sondent la
+# frontière depuis Kaliningrad. Vers 2 h 45, un raid de Su-34 escortés de Su-35S décolle de Tchkalovsk
+# contre la base de Malbork : les règles d'engagement passent en tir libre et le joueur tire ses
+# premiers missiles au-delà de la portée visuelle.
+# Rouge : vols écrits par le scénario (sondes, raid et son escorte), IA russe recrue et prudente pour la
+# réaction. Pas de géopolitique : les règles d'engagement des deux camps changent par événement.
+# Des événements guident le joueur pas à pas (consignes en français et en anglais).
+
+[scenario]
+name = "Aérien 2 : patrouille de chasse sur la Mazurie"
+description = "Avril 2027 : créer une patrouille de chasse continue et un ravitailleur, tenir le ciel de la Mazurie face aux sondes russes, puis arrêter un raid contre la base de Malbork ; deuxième tutoriel aérien"
+start = "2027-04-14T07:00:00Z"
+seed = 20270414
+
+[end]
+hours = 6
+
+[weather]
+wind_from = 240
+wind_kt = 14
+cloud_cover = 0.4
+cloud_base_m = 1800
+cloud_top_m = 3000
+visibility_km = 30
+temperature_c = 9
+
+[[base]]
+name = "Łask"
+lat = 51.551
+lon = 19.182
+elevation_m = 193
+stock = [{ weapon = "dbs:munition:aim-120c", count = 48 }, { weapon = "dbs:munition:fuel-tank-370gal", count = 16 }]
+[[base]]
+name = "Powidz"
+lat = 52.379
+lon = 17.854
+elevation_m = 108
+[[base]]
+name = "Malbork"
+lat = 54.027
+lon = 19.134
+elevation_m = 16
+[[base]]
+name = "Tchkalovsk"
+lat = 54.766
+lon = 20.397
+elevation_m = 40
+
+[[route]]
+name = "Orbite AWACS"
+points = [[52.90, 19.30], [53.20, 20.50]]
+
+[[ai]]
+side = "red"
+doctrine = "russie"
+profile = "prudent"
+difficulty = "recrue"
+nations = ["RU"]
+
+[[objective]]
+side = "red"
+name = "Protéger l'avion de renseignement"
+kind = "proteger"
+units = ["Coot"]
+value = 3
+
+[[objective]]
+side = "blue"
+name = "Protéger la base de Malbork"
+kind = "proteger"
+units = ["Piste Malbork", "Abris Malbork 1", "Abris Malbork 2", "Abris Malbork 3", "Abris Malbork 4", "Cuve Malbork 1", "Cuve Malbork 2"]
+value = 5
+[[objective]]
+side = "blue"
+name = "Protéger l'avion radar et le ravitailleur"
+kind = "proteger"
+units = ["Sentry", "Pégase"]
+value = 3
+
+# --- Rouge -----------------------------------------------------------------------------------------
+[[unit]]
+name = "Coot"
+platform = "dbs:aircraft:il-20m"     # Il-20M, renseignement électronique
+side = "red"
+base = "Tchkalovsk"
+alt_m = 8000
+roe = "tenues"
+[[unit]]
+name = "Flanker"
+platform = "dbs:aircraft:su-30sm"     # Su-30SM de la flotte de la Baltique, vols de présence le long de la frontière
+side = "red"
+count = 2
+base = "Tchkalovsk"
+alt_m = 7000
+roe = "tenues"
+stores = [{ weapon = "dbs:munition:r-77-1", count = 4 }, { weapon = "dbs:munition:r-73", count = 2 }]
+[[unit]]
+name = "Réaction"
+platform = "dbs:aircraft:su-30sm"
+side = "red"
+count = 2
+base = "Tchkalovsk"
+# Au sol : l'IA russe s'en sert pour sa réaction.
+goto = [54.766, 20.397]
+delay_min = 600
+alt_m = 9000
+# Raid de l'événement « Décollage à Tchkalovsk » : absents jusque-là (renforts).
+[[unit]]
+name = "Fullback"
+platform = "dbs:aircraft:su-34"     # Su-34, bombes planantes FAB-500 UMPK
+side = "red"
+count = 2
+base = "Tchkalovsk"
+alt_m = 6000
+stores = [{ weapon = "dbs:munition:fab-500-umpk", count = 4 }, { weapon = "dbs:munition:fuel-tank-ptb-3000", count = 1 }]
+[[unit]]
+name = "Flanker-E"
+platform = "dbs:aircraft:su-35s"     # Su-35S, escorte du raid
+side = "red"
+count = 2
+base = "Tchkalovsk"
+alt_m = 9000
+stores = [{ weapon = "dbs:munition:r-77-1", count = 6 }, { weapon = "dbs:munition:r-73", count = 2 }]
+
+[[mission]]
+side = "red"
+name = "Vol de renseignement"
+kind = "reconnaissance"
+units = ["Coot"]
+zone = { lat = 54.80, lon = 18.90, radius_km = 8 }
+alt = 8000
+delay_min = 35
+waypoints = [
+  { lat = 54.95, lon = 19.60, alt_m = 8000 },
+  { lat = 54.85, lon = 19.10, alt_m = 8000 },
+  { lat = 54.95, lon = 19.60, alt_m = 8000, kind = "egress" },
+]
+[[mission]]
+side = "red"
+name = "Sonde de la frontière"
+kind = "reconnaissance"
+units = ["Flanker 1", "Flanker 2"]
+zone = { lat = 54.50, lon = 21.40, radius_km = 8 }
+alt = 7000
+delay_min = 60
+waypoints = [
+  { lat = 54.50, lon = 19.90, alt_m = 7000 },
+  { lat = 54.48, lon = 20.70, alt_m = 7000 },
+]
+[[mission]]
+side = "red"
+name = "Raid sur Malbork"
+kind = "frappe"
+units = ["Fullback 1", "Fullback 2"]
+zone = { lat = 54.027, lon = 19.134, radius_km = 4 }
+domains = ["terre"]
+alt = 6000
+[[mission]]
+side = "red"
+name = "Escorte du raid"
+kind = "escorte"
+lead = "Raid sur Malbork"
+units = ["Flanker-E 1", "Flanker-E 2"]
+
+# --- Bleu (joueur) ---------------------------------------------------------------------------------
+[[unit]]
+name = "Sentry"
+platform = "dbs:aircraft:e-3-sentry"     # E-3A de la NAEW&CF
+side = "blue"
+base = "Powidz"
+lat = 53.00
+lon = 19.80
+patrol = "Orbite AWACS"
+alt_m = 9000
+roe = "tenues"
+[[unit]]
+name = "Pégase"
+platform = "dbs:aircraft:a330-mrtt"     # A330 MRTT de la flotte multinationale (MMF), détaché à Powidz
+side = "blue"
+base = "Powidz"
+nation = "NL"
+# Au sol, prêt : il décolle dès que le joueur lui donne une mission.
+alert = true
+alt_m = 8000
+[[unit]]
+name = "Jastrząb"
+platform = "dbs:aircraft:f-16c-block-52"     # F-16C Block 52 de la 32e base aérienne de Łask
+side = "blue"
+count = 8
+base = "Łask"
+nation = "PL"
+alert = true
+alt_m = 8000
+stores = [{ weapon = "dbs:munition:aim-120c", count = 6 }, { weapon = "dbs:munition:fuel-tank-370gal", count = 2 }]
+[[unit]]
+name = "Radar Mazury"
+platform = "dbs:ground:trs-15c"     # radar de veille aérienne polonais TRS-15C Odra
+side = "blue"
+lat = 53.78
+lon = 20.47
+emcon = "actif"
+
+# Installations de la base de Malbork (objectif du raid).
+[[unit]]
+name = "Piste Malbork"
+platform = "dbs:facility:runway"
+side = "blue"
+lat = 54.027
+lon = 19.134
+[[unit]]
+name = "Abris Malbork"
+platform = "dbs:facility:aircraft-shelter"
+side = "blue"
+count = 4
+lat = 54.032
+lon = 19.124
+[[unit]]
+name = "Cuve Malbork"
+platform = "dbs:facility:fuel-tank"
+side = "blue"
+count = 2
+lat = 54.022
+lon = 19.146
+
+# --- Consignes pas à pas ---------------------------------------------------------------------------
+[[event]]
+name = "Règles du matin"
+trigger = { type = "time", after_min = 0.05 }
+roe = { side = "blue", level = "tenues" }
+[[event]]
+name = "Retenue russe"
+trigger = { type = "time", after_min = 0.05 }
+roe = { side = "red", level = "tenues" }
+
+[[event]]
+name = "Bienvenue"
+trigger = { type = "time", after_min = 0.1 }
+[event.message]
+fr = "Bienvenue à Łask. Vos huit F-16 « Jastrząb » sont au sol, prêts ; l'E-3 Sentry tourne au-dessus de la Pologne centrale et le radar de Mazurie veille. Première tâche : créer une patrouille de chasse. Sélectionnez deux F-16 dans l'ordre de bataille (F6 : clic sur Jastrząb 1, Maj+clic sur Jastrząb 2), puis ouvrez Commandement > Nouvelle mission. Choisissez « patrouille aérienne » et 6 000 m, cochez « y affecter la sélection (2) », cliquez « Tracer la zone sur la carte », puis appuyez sur la carte entre Elbląg et Olsztyn et glissez jusqu'à un rayon d'environ 35 km. Les F-16 décollent d'eux-mêmes."
+en = "Welcome to Łask. Your eight F-16s “Jastrząb” are on the ground, ready; the E-3 Sentry orbits over central Poland and the Masuria radar is watching. First task: create a combat air patrol. Select two F-16s in the order of battle (F6: click Jastrząb 1, Shift+click Jastrząb 2), then open Command > New mission. Choose “combat air patrol” and 6,000 m, tick “assign the selection to it (2)”, click “Draw the zone on the map”, then press on the map between Elbląg and Olsztyn and drag to a radius of about 35 km. The F-16s take off by themselves."
+
+[[event]]
+name = "Patrouille en place"
+trigger = { type = "zone", side = "blue", domains = ["air"], zone = { lat = 54.00, lon = 19.90, radius_km = 60 } }
+[event.message]
+fr = "Votre patrouille arrive sur la Mazurie. Seule, elle ne tiendra qu'une heure : il faut la relever et la ravitailler. Dans la fenêtre Missions et objectifs, ouvrez votre mission (clic sur son nom) et cochez « Patrouille continue » : la moitié des avions tient la station, les autres attendent au sol et décollent à temps pour les relever. Affectez-lui deux F-16 de plus (glissez-les sur la mission). Créez ensuite le ravitailleur : sélectionnez Pégase (à Powidz), nouvelle mission « ravitaillement en vol » à 8 000 m, zone tracée au sud de la patrouille, vers Działdowo, rayon 20 km. « Ravitaillement en vol » est coché par défaut sur la patrouille : un F-16 à court de carburant rejoint Pégase au lieu de rentrer."
+en = "Your patrol is arriving over Masuria. Alone, it will hold for an hour only: it must be relieved and refuelled. In the Missions and objectives window, open your mission (click its name) and tick “Continuous patrol”: half the aircraft hold the station, the others wait on the ground and take off in time to relieve them. Assign two more F-16s to it (drag them onto the mission). Then create the tanker: select Pégase (at Powidz), new mission “air-to-air refuelling” at 8,000 m, zone drawn south of the patrol, towards Działdowo, radius 20 km. “Air-to-air refuelling” is ticked by default on the patrol: an F-16 short of fuel joins Pégase instead of going home."
+
+[[event]]
+name = "Avion de renseignement"
+trigger = { type = "zone", side = "red", domains = ["air"], zone = { lat = 54.85, lon = 19.30, radius_km = 40 } }
+[event.message]
+fr = "Le Sentry suit un contact qui longe la côte au-dessus de la baie de Gdańsk, dans l'espace aérien international. Un appareil de renseignement, sans doute. Il ne viole rien : laissez-le passer, mais gardez un œil sur lui (fenêtre Contacts, F3). Les règles d'engagement sont tenues : vos F-16 ne tireront pas."
+en = "The Sentry is tracking a contact along the coast over the Bay of Gdańsk, in international airspace. An intelligence aircraft, most likely. It violates nothing: let it pass, but keep an eye on it (Contacts window, F3). The rules of engagement are on hold: your F-16s will not fire."
+
+[[event]]
+name = "Sonde"
+trigger = { type = "zone", side = "red", domains = ["air"], zone = { lat = 54.48, lon = 20.30, radius_km = 20 } }
+condition = [{ type = "time", after_min = 55 }]
+[event.message]
+fr = "Deux chasseurs russes longent la frontière de Kaliningrad, au plus près de votre patrouille : ils sondent votre réaction et le temps qu'il vous faut pour arriver. Envoyez deux F-16 de la patrouille les identifier (ordre Aller à, à leur altitude), sans franchir la frontière. Un contact identifié s'ouvre au clic ; « Escorter » dans son menu (clic droit) fait coller vos F-16 à son aile."
+en = "Two Russian fighters are flying along the Kaliningrad border, as close as they can get to your patrol: they are probing your reaction and how long you take to get there. Send two F-16s of the patrol to identify them (Go to order, at their altitude), without crossing the border. An identified contact opens with a click; “Escort” in its menu (right click) keeps your F-16s on its wing."
+
+[[event]]
+name = "Carburant"
+trigger = { type = "time", after_min = 100 }
+[event.message]
+fr = "Point carburant : dans la fiche d'un F-16 (F2, onglet Commandes), la jauge montre ce qui reste et le seuil de retour. Les réservoirs largables donnent une demi-heure de plus ; vides, ils restent sous l'aile. Un F-16 au seuil rejoint Pégase et fait le plein (son état l'indique), puis reprend la station. Sans ravitailleur ni relève, la patrouille se viderait."
+en = "Fuel check: in an F-16's card (F2, Controls tab), the gauge shows what is left and the return threshold. The drop tanks give half an hour more; empty, they stay under the wing. An F-16 at the threshold joins Pégase and refuels (its state says so), then returns to station. Without a tanker or relief, the patrol would empty."
+
+[[event]]
+name = "Décollage à Tchkalovsk"
+trigger = { type = "time", after_min = 165 }
+reinforce = ["Fullback", "Flanker-E"]
+activate = ["Raid sur Malbork", "Escorte du raid"]
+roe = { side = "red", level = "libres" }
+[event.message]
+fr = "Alerte du centre d'opérations : deux chasseurs-bombardiers et deux chasseurs décollent de Tchkalovsk, cap au sud-ouest. Ce n'est plus une sonde. Faites décoller tous les F-16 restés à Łask : sélectionnez-les dans l'ordre de bataille et donnez-leur l'ordre Aller à au nord de Malbork, à 8 000 m. Gardez l'E-3 et le ravitailleur au sud, loin de la frontière."
+en = "Alert from the operations centre: two fighter-bombers and two fighters are taking off from Chkalovsk, heading south-west. This is no longer a probe. Scramble every F-16 still at Łask: select them in the order of battle and give them the Go to order north of Malbork, at 8,000 m. Keep the E-3 and the tanker in the south, away from the border."
+
+[[event]]
+name = "Raid"
+trigger = { type = "zone", side = "red", domains = ["air"], zone = { lat = 54.35, lon = 19.70, radius_km = 45 } }
+condition = [{ type = "time", after_min = 160 }]
+roe = { side = "blue", level = "libres" }
+[event.message]
+fr = "Le raid franchit la frontière vers Malbork : le commandement autorise le tir. Les règles d'engagement passent en tir libre. Vos F-16 tirent d'eux-mêmes leurs AIM-120 sur les avions hostiles à portée, au-delà de la portée visuelle ; F1 sur un contact force une attaque. Les cercles de portée (calque des portées) montrent où chacun peut tirer. Visez d'abord les Su-34, qui portent les bombes : leurs bombes planantes partent à plus de 40 km de la base."
+en = "The raid is crossing the border towards Malbork: command authorises firing. The rules of engagement are now weapons free. Your F-16s fire their AIM-120s by themselves at hostile aircraft in range, beyond visual range; F1 on a contact forces an attack. The range circles (ranges layer) show where each can fire. Go for the Su-34s first, which carry the bombs: their glide bombs are released more than 40 km from the base."
+
+[[event]]
+name = "Raid stoppé"
+trigger = { type = "units_lost", units = ["Fullback"], count = 2 }
+[event.message]
+fr = "Les deux Su-34 sont abattus : le raid est brisé. Vérifiez vos munitions (fiche, onglet Plateforme) ; un F-16 sans missile rentre réarmer à Łask, puis reprend la patrouille."
+en = "Both Su-34s shot down: the raid is broken. Check your weapons (card, Platform tab); an F-16 without missiles goes home to rearm at Łask, then returns to the patrol."
+
+[[event]]
+name = "Fin de la patrouille"
+trigger = { type = "time", after_min = 350 }
+[event.message]
+fr = "Fin de la patrouille dans dix minutes. Le débriefing fera le point sur la base de Malbork, l'E-3 et le ravitailleur."
+en = "The patrol ends in ten minutes. The debriefing will review Malbork air base, the E-3 and the tanker."
+
+[briefing.blue]
+fr = '''
+**Situation.** Avril 2027. La tension monte autour de Kaliningrad : depuis une semaine, des avions russes longent la frontière polonaise et la baie de Gdańsk. L'OTAN renforce la défense aérienne du nord-est de la Pologne.
+
+**Vos moyens.** Huit F-16C Block 52 « Jastrząb » de la 32e base aérienne de Łask (six AIM-120C et deux réservoirs largables chacun), l'E-3 Sentry de l'OTAN en orbite au-dessus de la Pologne centrale, le ravitailleur A330 MRTT « Pégase » de la flotte multinationale à Powidz et le radar TRS-15C de Mazurie.
+
+**Mission.** Tenir une patrouille de chasse permanente au-dessus de la Mazurie, entre Kaliningrad et la base de Malbork, avec relève et ravitaillement en vol. Protéger la base de Malbork, l'E-3 et le ravitailleur.
+
+**Règles d'engagement.** Tir tenu au départ : on identifie, on ne tire pas. Elles peuvent changer selon la situation.
+
+**Ce que ce tutoriel apprend.** Créer une mission de patrouille de chasse et un ravitailleur, la patrouille continue, le guet aérien, le ravitaillement en vol, les réservoirs largables et le seuil de retour, puis le premier tir au-delà de la portée visuelle quand les règles passent en tir libre. Des consignes s'affichent au fil de la partie.
+'''
+en = '''
+**Situation.** April 2027. Tension is rising around Kaliningrad: for a week, Russian aircraft have been flying along the Polish border and the Bay of Gdańsk. NATO is reinforcing the air defence of north-eastern Poland.
+
+**Your forces.** Eight F-16C Block 52 “Jastrząb” of the 32nd Air Base at Łask (six AIM-120C and two drop tanks each), NATO's E-3 Sentry orbiting over central Poland, the A330 MRTT tanker “Pégase” of the Multinational fleet at Powidz and the TRS-15C radar in Masuria.
+
+**Mission.** Hold a permanent combat air patrol over Masuria, between Kaliningrad and Malbork air base, with relief and air-to-air refuelling. Protect Malbork air base, the E-3 and the tanker.
+
+**Rules of engagement.** Weapons hold at first: identify, do not fire. They may change with the situation.
+
+**What this tutorial teaches.** Creating a combat air patrol mission and a tanker, the continuous patrol, airborne early warning, air-to-air refuelling, drop tanks and the return threshold, then the first shot beyond visual range when the rules become weapons free. Instructions appear as the game goes on.
+'''
