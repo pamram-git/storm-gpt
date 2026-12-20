@@ -805,8 +805,11 @@ impl Engine {
         // Point 7.4: a unit may join a waiting mission; it is then held until the mission starts.
         let mut waiting = false;
         if let Some(mid) = mission {
-            let Some(m) = self.world.resource::<Plans>().missions.get(&mid).filter(|m| m.side == u.side).map(|m| m.state) else { return false };
+            let Some((m, ground_hold)) = self.world.resource::<Plans>().missions.get(&mid).filter(|m| m.side == u.side).map(|m| (m.state, matches!(m.kind, MissionKind::GroundDefend { .. } | MissionKind::GroundDelay { .. } | MissionKind::Screen { .. }))) else { return false };
             if !matches!(m, MissionState::Active | MissionState::Waiting) { return false; }
+            // P, 20/12/2026 (TA-02): an aircraft does not hold, delay or screen ground (three F-16
+            // were put on a ground defence and stayed there): the order is refused.
+            if ground_hold && matches!(u.motion, Motion::Air(_)) { return false; }
             waiting = m == MissionState::Waiting;
         }
         // An aircraft held on the ground scrambles: ready within `SCRAMBLE_S` at most.

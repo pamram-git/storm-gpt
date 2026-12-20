@@ -291,3 +291,20 @@ fn a_tanker_refuels_two_receivers_at_a_time() {
     }
     assert_eq!(most, 2, "two receivers in contact at once: {:?}", e.decisions());
 }
+
+/// P, 20/12/2026 (TA-02): an aircraft cannot be put on a ground defence, delay or screen; it can
+/// still join an air mission.
+#[test]
+fn an_aircraft_is_refused_a_ground_holding_mission() {
+    let mut e = Engine::new(5);
+    let f = e.add_air_model(crate::flight::test_fighter());
+    e.spawn(jet(1, 55.0, 18.0, 6_000.0, 3_000.0, f)).unwrap();
+    e.define_mission(1, 0, "DEF-1", MissionKind::GroundDefend { zone: zone(55.0, 18.0, 15.0) }).unwrap();
+    e.define_mission(2, 0, "CAP-2", MissionKind::AirPatrol { zone: zone(55.0, 18.0, 30.0), alt: 6_000.0 }).unwrap();
+    e.submit(Command::AssignMission { unit: UnitId(1), mission: 1 });
+    run_s(&mut e, 2);
+    assert_eq!(e.mission_of(UnitId(1)), None);
+    e.submit(Command::AssignMission { unit: UnitId(1), mission: 2 });
+    run_s(&mut e, 2);
+    assert_eq!(e.mission_of(UnitId(1)), Some(2));
+}

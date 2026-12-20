@@ -659,8 +659,27 @@ fn diag_events(e: &Engine, seen_ai: &mut usize, seen_events: &mut usize, seen_fi
             // Each missile's story (launch, lock, loss, effect), to check engagements after a session.
             let side = |u: &storm_core::engine::UnitId| e.unit(*u).map_or(9, |x| x.side);
             let line = match x {
-                Event::Launch { t, munition, shooter, weapon, aim } => Some(format!("tick {} m{munition} launch {} by unit {} (side {}) at {aim:?}", t.0,
-                    e.weapon_model(*weapon).map_or("?", |w| w.name.as_str()), shooter.0, side(shooter))),
+                Event::Launch { t, munition, shooter, weapon, aim } => {
+                    // P, 20/12/2026: what stands behind the contact fired at (the truth, for the log
+                    // only): the unit, its altitude, how far off and how old the track is.
+                    let behind = match aim {
+                        storm_core::engine::weapons::Aim::Contact(c) => e.unit(*shooter).and_then(|s| {
+                            let pic = e.picture(s.side);
+                            pic.tracks.get(c).map(|tr| {
+                                let age = t.0.saturating_sub(tr.last.0) / 100;
+                                match e.unit(tr.src) {
+                                    Some(u) if u.alive => format!(" [unit {} alt {:.0} m, track alt {:.0} m, off {:.0} m, error {:.0} m, age {age} s; shooter alt {:.0} m, range {:.1} km]",
+                                        u.id.0, u.alt, tr.alt, storm_core::engine::motion::distance(tr.lat, tr.lon, u.lat, u.lon), tr.error,
+                                        s.alt, storm_core::engine::motion::distance(s.lat, s.lon, u.lat, u.lon) / 1000.0),
+                                    _ => format!(" [unit {} gone, track age {age} s]", tr.src.0),
+                                }
+                            })
+                        }).unwrap_or_else(|| " [contact unknown]".into()),
+                        _ => String::new(),
+                    };
+                    Some(format!("tick {} m{munition} launch {} by unit {} (side {}) at {aim:?}{behind}", t.0,
+                        e.weapon_model(*weapon).map_or("?", |w| w.name.as_str()), shooter.0, side(shooter)))
+                }
                 Event::Lock { t, munition, target } => Some(format!("tick {} m{munition} lock unit {} (side {})", t.0, target.0, side(target))),
                 Event::LockLost { t, munition } => Some(format!("tick {} m{munition} lock lost", t.0)),
                 Event::Seduced { t, munition, decoy } => Some(format!("tick {} m{munition} seduced by decoy {decoy}", t.0)),

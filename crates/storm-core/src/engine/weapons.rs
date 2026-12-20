@@ -225,6 +225,11 @@ pub struct Employ { pub rounds: [u8; 4], pub range_pct: [u8; 4] }
 /// Rounds per target and firing distance (% of the reach) without doctrine.
 pub const DEFAULT_ROUNDS: [u8; 4] = [1, 1, 1, 1];
 pub const DEFAULT_RANGE_PCT: [u8; 4] = [60, 60, 90, 90];
+/// STORM hypothesis, P's decision of 20/12/2026 (TA-02: a third of the air-to-air missiles ran
+/// out of energy, fired at aircraft turning away): an aircraft fires an air-to-air missile within
+/// 75 % of its computed reach at a target coming on, 40 % at a target going away.
+pub const AIR_SHARE_CLOSING: f64 = 0.75;
+pub const AIR_SHARE_OPENING: f64 = 0.40;
 /// Bounds of a setting: 1 to 8 rounds, 30 to 100 % of the reach.
 pub const MAX_ROUNDS: u8 = 8;
 pub const RANGE_PCT_BOUNDS: (u8, u8) = (30, 100);
@@ -242,6 +247,13 @@ impl WeaponDoctrine {
     /// Share of a weapon's reach at which the unit fires at a target of domain `d`.
     pub fn range_share(&self, side: u8, unit: UnitId, d: usize) -> f64 {
         f64::from(self.pick(side, unit, d, |e| e.range_pct[d]).unwrap_or(DEFAULT_RANGE_PCT[d.min(3)])) / 100.0
+    }
+    /// Share of the reach at which an aircraft fires at an aircraft closing at `closing` m/s
+    /// (negative when it opens): the doctrine's share (75 % by default) against a target coming
+    /// on, cut in the ratio 40 / 75 against one going away, which turns and runs the missile out.
+    pub fn air_to_air_share(&self, side: u8, unit: UnitId, closing: f64) -> f64 {
+        let base = self.pick(side, unit, 0, |e| e.range_pct[0]).map_or(AIR_SHARE_CLOSING, |v| f64::from(v) / 100.0);
+        if closing >= 0.0 { base } else { base * AIR_SHARE_OPENING / AIR_SHARE_CLOSING }
     }
     /// The doctrine a side or a unit has (all zeros when it inherits everything).
     pub fn of(&self, side: Option<u8>, unit: UnitId) -> Employ {
@@ -1351,6 +1363,13 @@ pub(crate) fn step(q: Query<&Unit, Without<super::transport::Aboard>>, clock: Re
             let Some((la, lo, al, dom)) = aim_point(sv.aim, u.side, &units, &pics, t, &mpos, &threats) else { a.launchers[li].salvo = None; continue };
             let Some(d) = domain_for(dom, m) else { a.launchers[li].salvo = None; continue };
             let (dist0, brg) = super::motion::distance_bearing(u.lat, u.lon, la, lo);
+            // P, 20/12/2026 (TA-02): a round without a flight model (gun, placeholder weapon) is not
+            // fired at an aim already beyond its range: the rest of a gun salvo went on after the
+            // target had flown out of reach (three 30 mm rounds lost out of range).
+            if m.kin.is_none() && m.torpedo.is_none() && m.kind != WeaponKind::Indirect && !loiter.0.contains_key(&w) && dist0 > m.range_max[d] {
+                a.launchers[li].salvo = None;
+                continue;
+            }
             // Lot P10.93: a free-fall bomb is released only once its arc reaches the aim from the
             // aircraft's height and speed: the salvo waits (it fell 1.5 km short of a battery when
             // dropped as soon as ordered).
@@ -2531,7 +2550,9 @@ pub(crate) fn auto_engage(q: Query<&Unit, Without<super::transport::Aboard>>, cl
                 let done = committed.get(&key).copied().unwrap_or(0);
                 if done >= cap { break; }
                 let h = pools.free(id, a.channels) && fire_control;
-                let Some(li) = pick(a, h, d, dh, brg, false, tr.alt, closing, wdoc.range_share(u.side, id, d), small) else { break };
+                // An aircraft at an aircraft: share of the reach by aspect (P, 20/12/2026).
+                let share = if d == 0 && sense::domain_of(u) == AIR { wdoc.air_to_air_share(u.side, id, closing) } else { wdoc.range_share(u.side, id, d) };
+                let Some(li) = pick(a, h, d, dh, brg, false, tr.alt, closing, share, small) else { break };
                 let l = a.launchers[li];
                 if arty(l.weapon) && (mission_over || danger()) { break; }
                 let goal = if arty(l.weapon) { ARTY_SALVO.max(want) } else { want };
@@ -2689,6 +2710,14 @@ mod tests {
         }
         let rate = f64::from(count) / 65536.0;
         assert!((rate - 0.25).abs() < 0.01, "{rate}");
+    }
+
+    #[test]
+    fn an_aircraft_fires_closer_at_an_aircraft_going_away() {
+        let d = WeaponDoctrine::default();
+        assert!((d.air_to_air_share(0, UnitId(1), 100.0) - 0.75).abs() < 1e-12);
+        assert!((d.air_to_air_share(0, UnitId(1), 0.0) - 0.75).abs() < 1e-12);
+        assert!((d.air_to_air_share(0, UnitId(1), -100.0) - 0.40).abs() < 1e-12);
     }
 
     #[test]
