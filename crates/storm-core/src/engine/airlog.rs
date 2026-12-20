@@ -360,6 +360,12 @@ fn mission_alt(kind: &MissionKind) -> Option<f64> {
 }
 
 impl Engine {
+    /// What an aircraft's tanks hold full: internal tanks, plus the drop tanks it still carries
+    /// (they stay under the wing once empty and are filled again, as at the base, motion.rs).
+    pub(crate) fn fuel_capacity(&self, id: UnitId, m: &crate::flight::AirModel) -> f64 {
+        m.fuel_max + if m.store_mass != 0.0 { self.drop_tank_fuel(id) } else { 0.0 }
+    }
+
     /// Set behaviour `k` on, off or back to inherited (`None`) for a side or one of its missions.
     pub(crate) fn set_air_logistics(&mut self, side: u8, mission: Option<u32>, k: usize, on: Option<bool>) -> bool {
         if k >= OPTIONS { return false; }
@@ -928,11 +934,13 @@ impl Engine {
                 let Some(m) = models.get(i as usize) else { continue };
                 let rate = self.world.resource::<AirLogistics>().tankers.get(&r.tanker).copied().unwrap_or(AAR_RATE);
                 // Fuel flows within `AAR_CONTACT` only (point 26.20).
-                let kg = if d <= AAR_CONTACT { (rate * 100.0 * TICK_S).min((m.fuel_max - u.fuel).max(0.0)).min(self.transferable(&k)) } else { 0.0 };
+                // Drop tanks still carried are filled too (P, 20/12/2026: an F-16 left the tanker at 60 %).
+                let cap = self.fuel_capacity(uid, m);
+                let kg = if d <= AAR_CONTACT { (rate * 100.0 * TICK_S).min((cap - u.fuel).max(0.0)).min(self.transferable(&k)) } else { 0.0 };
                 if let Some(&e) = self.index.get(&uid) && let Some(mut x) = self.world.get_mut::<Unit>(e) { x.fuel += kg; }
                 if let Some(&e) = self.index.get(&r.tanker) && let Some(mut x) = self.world.get_mut::<Unit>(e) { x.fuel -= kg; }
                 r.received += kg;
-                if u.fuel + kg >= AAR_FULL * m.fuel_max || self.transferable(&k) - kg <= 0.0 {
+                if u.fuel + kg >= AAR_FULL * cap || self.transferable(&k) - kg <= 0.0 {
                     self.world.resource_mut::<AirLogistics>().refuel.remove(&uid);
                     if let Some(v) = busy.get_mut(&r.tanker) { v.retain(|x| *x != uid); }
                     if r.mission == HOME { self.exec(t, Command::ReturnToBase { unit: uid }); } else { self.resume(t, uid, r.mission); }
@@ -1015,7 +1023,7 @@ impl Engine {
         let Motion::Air(i) = u.motion else { return None };
         if !u.alive || self.is_tanker(u.id) || self.world.resource::<AirLogistics>().refuel.contains_key(&u.id) { return None; }
         let am = self.world.resource::<super::AirModels>().0.get(i as usize)?;
-        if u.fuel >= AAR_FULL * am.fuel_max { return None; }
+        if u.fuel >= AAR_FULL * self.fuel_capacity(u.id, am) { return None; }
         let m = self.missions().get(&mission).filter(|m| m.side == u.side && m.state == MissionState::Active && matches!(m.kind, MissionKind::Tanker { .. }))?;
         m.legs.iter().filter(|(_, l)| l.stage == 1).filter_map(|(k, _)| self.unit(*k))
             .filter(|k| k.alive && self.is_tanker(k.id) && !matches!(k.task, Task::Grounded { .. } | Task::ReturnToBase) && self.transferable(k) >= AAR_MIN)

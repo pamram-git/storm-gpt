@@ -255,6 +255,15 @@ body.panel .tools .lab{color:var(--t4);font-size:13px}
 #missions .splan .lab{margin:4px 0 2px;font-size:13px}
 #missions .splan .row{margin-top:6px;flex-wrap:wrap}
 #missions .fplan{margin-top:10px;padding-top:6px;border-top:1px solid var(--line)}
+/* P, 20/12/2026: air logistics of a mission, one option per line (name, state, choice) */
+#missions .airlog{margin-top:10px;padding-top:6px;border-top:1px solid var(--line)}
+#missions .airlog .lab{margin:4px 0 2px;font-size:13px}
+#missions .airlog .ddom{display:flex;flex-direction:column;gap:4px;margin:4px 0}
+#missions .airlog .ddom label{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--t2)}
+#missions .airlog .ddom label span{flex:1}
+#missions .airlog .ddom label.own span{color:var(--unT)}
+#missions .airlog .ddom label b{width:64px;font-weight:600;color:var(--t1)}
+#missions .airlog .ddom select{height:22px;min-width:96px;background:var(--panel);color:var(--t1);border:1px solid var(--line2);font:inherit;font-size:12px}
 #missions .fplan .lab{margin:4px 0 2px;font-size:13px}
 #missions .fplan .row{margin-top:6px;flex-wrap:wrap}
 #missions .fpt{width:100%;border-collapse:collapse;font-size:12px}
