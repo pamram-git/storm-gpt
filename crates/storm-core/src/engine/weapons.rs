@@ -26,6 +26,13 @@ use std::collections::BTreeMap;
 
 /// Step of the munition update (s): the 10 Hz schedule.
 pub const DT: f64 = 0.1;
+
+/// Seeker work (search, decoy check, loitering target choice) runs every 5th weapon step (0.5 s),
+/// phased by munition id. Weapons run at 10 Hz, so `t.0` is always a multiple of 10 there: the
+/// phase is taken on the step index, not on the tick (on the tick, 4 rounds in 5 never searched).
+fn seeker_turn(t: Tick, id: u64) -> bool {
+    (t.0 / super::Rate::Hz10.period_phase().0 + id).is_multiple_of(5)
+}
 /// Distance (m) within which a unit counts as reached when a munition arrives at its aim point
 /// (placeholder: the basket a seeker would search, until P5.4 and P5.5).
 pub const ARRIVAL_RADIUS: f64 = 500.0;
@@ -1443,7 +1450,7 @@ pub(crate) fn step(q: Query<&Unit, Without<super::transport::Aboard>>, clock: Re
                     Some(u) => {
                         (la, lo, al) = (u.lat, u.lon, u.alt);
                         // Decoys in view compete with the target (lot P5.6), checked at the search rate.
-                        if (t.0 + mid as u64).is_multiple_of(5) && let Some(d) = env.seduction(&sk, m, u, &mun_decoys, t) {
+                        if seeker_turn(t, mid as u64) && let Some(d) = env.seduction(&sk, m, u, &mun_decoys, t) {
                             m.decoy = Some(d.id);
                             (la, lo, al) = (d.lat, d.lon, d.alt);
                             seeker_events.push(Event::Seduced { t, munition: mid, decoy: d.id });
@@ -1451,7 +1458,7 @@ pub(crate) fn step(q: Query<&Unit, Without<super::transport::Aboard>>, clock: Re
                     }
                     None => { m.lock = None; seeker_events.push(Event::LockLost { t, munition: mid }); }
                 }
-            } else if (t.0 + mid as u64).is_multiple_of(5) {
+            } else if seeker_turn(t, mid as u64) {
                 let dist = super::motion::distance(m.lat, m.lon, la, lo);
                 // A torpedo searches all along its run (it may pass its aim point and run on).
                 if (dist <= SEEKER_START * sk.range * 3.0 || wm.kind == WeaponKind::Torpedo) && let Some(u) = env.search(&sk, m, t, dist) {
@@ -1787,7 +1794,7 @@ fn loiter_step(m: &mut Munition, wm: &WeaponModel, zone: (f64, f64, f64), env: &
     if m.range_left <= 0.0 { return Some(Err(Loss::Spent)); }
     let link = env.units.get(&m.shooter).is_some_and(|s| s.alive && super::motion::distance(s.lat, s.lon, m.lat, m.lon) <= wm.range_max[2].max(wm.range_max[1]));
     let sk = wm.seeker?;
-    if !link || !(t.0 + m.id as u64).is_multiple_of(5) { return None; }
+    if !link || !seeker_turn(t, m.id as u64) { return None; }
     // The best target told so far is kept in `lock` and the time since the first one in `t_flight`.
     if m.lock.is_some() { m.t_flight += 5.0 * DT; }
     let mut best: Option<((u8, f64), UnitId)> = m.lock.and_then(|id| env.units.get(&id)).filter(|u| u.alive).map(|u| {

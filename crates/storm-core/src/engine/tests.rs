@@ -1091,6 +1091,29 @@ fn an_active_seeker_finds_the_aircraft_a_bad_track_misses() {
 }
 
 #[test]
+fn every_round_of_a_volley_searches_whatever_its_number() {
+    // Ten shooters side by side, one round each: munitions 0 to 9 cover every phase of the
+    // seeker schedule. Each is aimed 2 km beside the aircraft and must lock it on its own.
+    let mut e = Engine::new(31);
+    let wi = e.add_weapon_model(amraam_with(Some(ACTIVE)));
+    e.spawn(mover(2, 1, 55.36, 18.0, 10_000.0, 180.0, 220.0)).unwrap();
+    let (la, lo) = motion::destination(55.36 * DEG, 18.0 * DEG, 0.5 * crate::math::PI, 2_000.0);
+    for k in 0..10u32 {
+        let id = UnitId(10 + k);
+        e.spawn(mover(10 + k, 0, 55.0, 18.0 + 0.002 * f64::from(k), 10_000.0, 0.0, 250.0)).unwrap();
+        e.fit_weapons(id, Arsenal { launchers: vec![launcher(wi, 1, 0, 1, 1)], stores: vec![], channels: 0 }).unwrap();
+        e.submit(Command::Fire { unit: id, launcher: 0, aim: Aim::Point { lat: la, lon: lo, alt: 10_000.0 }, salvo: 1 });
+    }
+    e.run_until(Tick(100 * 200));
+    let ev = e.engagements();
+    let launched: Vec<u32> = ev.iter().filter_map(|x| match x { Event::Launch { munition, .. } => Some(*munition), _ => None }).collect();
+    assert_eq!(launched.len(), 10, "{ev:?}");
+    for m in launched {
+        assert!(ev.iter().any(|x| matches!(x, Event::Lock { munition, target: UnitId(2), .. } if *munition == m)), "round {m} never locked: {ev:?}");
+    }
+}
+
+#[test]
 fn a_seeker_locks_one_aircraft_of_a_tight_pair() {
     let e = fire_at_offset(amraam_with(Some(ACTIVE)), 150.0, true);
     let locks: Vec<UnitId> = e.engagements().iter().filter_map(|x| match x { Event::Lock { target, .. } => Some(*target), _ => None }).collect();

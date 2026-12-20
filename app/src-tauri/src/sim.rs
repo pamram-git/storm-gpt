@@ -647,6 +647,20 @@ fn diag_events(e: &Engine, seen_ai: &mut usize, seen_events: &mut usize) {
                 Event::Sunk { unit, t } => kills.push((t.0, *unit)),
                 _ => {}
             }
+            // Each missile's story (launch, lock, loss, effect), to check engagements after a session.
+            let side = |u: &storm_core::engine::UnitId| e.unit(*u).map_or(9, |x| x.side);
+            let line = match x {
+                Event::Launch { t, munition, shooter, weapon, aim } => Some(format!("tick {} m{munition} launch {} by unit {} (side {}) at {aim:?}", t.0,
+                    e.weapon_model(*weapon).map_or("?", |w| w.name.as_str()), shooter.0, side(shooter))),
+                Event::Lock { t, munition, target } => Some(format!("tick {} m{munition} lock unit {} (side {})", t.0, target.0, side(target))),
+                Event::LockLost { t, munition } => Some(format!("tick {} m{munition} lock lost", t.0)),
+                Event::Seduced { t, munition, decoy } => Some(format!("tick {} m{munition} seduced by decoy {decoy}", t.0)),
+                Event::Lost { t, munition, why } => Some(format!("tick {} m{munition} lost: {why:?}", t.0)),
+                Event::Arrival { t, munition, target, miss } => Some(format!("tick {} m{munition} arrival on unit {} miss {miss:.1} m", t.0, target.0)),
+                Event::Effect { t, munition, target, miss, outcome, .. } => Some(format!("tick {} m{munition} effect on unit {} miss {miss:.1} m: {outcome:?}", t.0, target.0)),
+                _ => None,
+            };
+            if let Some(l) = line { crate::diag::log("shot", &l); }
         }
         for (t, u) in kills {
             let side = e.unit(u).map_or(9, |x| x.side);
