@@ -621,7 +621,13 @@ impl DecoyKind {
     }
 }
 
-/// Seeker discrimination against decoys: the decoy must look this many times stronger than the
+/// STORM hypothesis, game balance, P's decision of 20/12/2026.
+/// One fixed probability per radar missile and visible aircraft chaff release.
+pub const AIR_CHAFF_SEDUCTION: f64 = 0.25;
+// The stored full strength identifies aircraft chaff even after its owner is gone.
+const AIR_CHAFF_STRENGTH: f64 = 50.0;
+
+/// Seeker discrimination against other decoys: the decoy must look this many times stronger than the
 /// target to win half the time (Doppler and kinematic rejection of radar seekers, two-colour
 /// and imaging infrared rejection of flares are not modelled one by one).
 fn discrimination(k: SeekerKind) -> f64 {
@@ -629,6 +635,18 @@ fn discrimination(k: SeekerKind) -> f64 {
 }
 
 impl Decoy {
+    /// Called only for a compatible decoy in view. Repeated looks use the same draw.
+    fn seduces(&self, seed: u64, munition: u32, seeker: SeekerKind, s_t: f64, t: Tick) -> bool {
+        let p = if self.kind == DecoyKind::Chaff && self.strength == AIR_CHAFF_STRENGTH {
+            AIR_CHAFF_SEDUCTION
+        } else {
+            // Ship chaff is an absolute cross-section. Other decoys scale with the target.
+            let s_d = if self.kind == DecoyKind::Chaff { self.strength_at(t) } else { self.strength_at(t) * s_t };
+            s_d / (s_d + discrimination(seeker) * s_t)
+        };
+        crate::rng::uniform(seed, crate::rng::Stream::Decoy, munition as u64, self.id as u64, 0) < p
+    }
+
     /// Strength now (bloom, then a linear fade over the last half of its life).
     fn strength_at(&self, t: Tick) -> f64 {
         let age = (t.0.saturating_sub(self.born.0)) as f64 * crate::time::TICK_S;
@@ -720,22 +738,44 @@ fn noise_mul(wm: &WeaponModel) -> f64 {
     if wm.seeker.is_none() && wm.kin.is_some() && wm.pok[0] > 0.0 { command_noise(wm.pok[0], wm.lethal_radius) / seeker_noise(None) } else { 1.0 }
 }
 
+// STORM hypothesis, game balance, P's decision of 20/12/2026.
+// For active radar air-to-air shots, halve the total error and cap the linear agility
+// penalty. With an 8 m lethal radius this gives 83% at 1 g and 32–59% at 5–9 g.
+const AIR_RADAR_ERROR_SCALE: f64 = 0.5;
+const AIR_RADAR_AGILITY_CAP: f64 = 1.25;
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Engagement { AirToAir, AirDefence, Surface }
+
 /// Endgame of a round (lot P5.5, decision 2): the geometric closest approach `cpa` combined
 /// with a homing error drawn from the seeker noise and the target's manoeuvre (load factor
 /// `n_target`, g) against the load factor the missile still has (`n_missile`); then the effect:
 /// against an aircraft, kill probability exp(-(miss/R)²) with R the lethal radius and damage up
 /// to twice that radius; against a ship or ground target, a direct hit within `hit_radius`.
 /// `noise_mul` scales the seeker noise (2 when homing on a jammer: angles only, lot P5.6).
+/// `air` selects air-to-air combat. Air defence uses its own calibration in `endgame_for`.
 /// `u1`, `u2` are uniform draws. Returns the miss distance and the outcome.
 #[allow(clippy::too_many_arguments)]
 pub fn endgame(cpa: f64, seeker: Option<SeekerKind>, noise_mul: f64, n_target: f64, n_missile: f64, lethal: f64, air: bool, hit_radius: f64, u1: f64, u2: f64) -> (f64, Outcome) {
+    let engagement = if air { Engagement::AirToAir } else { Engagement::Surface };
+    endgame_for(cpa, seeker, noise_mul, n_target, n_missile, lethal, engagement, hit_radius, u1, u2)
+}
+
+#[allow(clippy::too_many_arguments)]
+fn endgame_for(cpa: f64, seeker: Option<SeekerKind>, noise_mul: f64, n_target: f64, n_missile: f64, lethal: f64, engagement: Engagement, hit_radius: f64, u1: f64, u2: f64) -> (f64, Outcome) {
     const TAU: f64 = 0.3;
     let agility = if n_missile > 0.0 { (3.0 * n_target / n_missile).max(1.0) } else { 10.0 };
     let divert = if seeker == Some(SeekerKind::HitToKill) { HTK_DIVERT } else { 1.0 };
-    let sigma = seeker_noise(seeker) * noise_mul + 1.25 * n_target * missile::G * TAU * TAU * agility * agility * divert;
+    let noise = seeker_noise(seeker) * noise_mul;
+    let manoeuvre = 1.25 * n_target * missile::G * TAU * TAU;
+    let sigma = if engagement == Engagement::AirToAir && seeker == Some(SeekerKind::ActiveRadar) {
+        AIR_RADAR_ERROR_SCALE * (noise + manoeuvre * agility.min(AIR_RADAR_AGILITY_CAP))
+    } else {
+        noise + manoeuvre * agility * agility * divert
+    };
     let r = sigma * math::sqrt(-2.0 * math::ln(u1.max(1e-12)));
     let miss = math::sqrt(cpa * cpa + r * r);
-    let out = if air {
+    let out = if engagement != Engagement::Surface {
         let pk = math::exp(-(miss / lethal.max(0.5)) * (miss / lethal.max(0.5)));
         let pd = math::exp(-(miss / (2.0 * lethal.max(0.5))) * (miss / (2.0 * lethal.max(0.5))));
         if u2 < pk { Outcome::Killed } else if u2 < pd { Outcome::Damaged } else { Outcome::Unharmed }
@@ -1568,7 +1608,7 @@ pub(crate) fn step(q: Query<&Unit, Without<super::transport::Aboard>>, clock: Re
                 (Some(p), _) => {
                     let (_, rho) = missile::atmosphere(m.alt);
                     let n_m = p.n_available(0.5 * rho * m.spd * m.spd, p.mass(m.t_flight));
-                    let (miss, o) = endgame(cpa, wm.seeker.map(|s| s.kind), noise_mul(wm), MUNITION_WEAVE, n_m, wm.lethal_radius, true, 0.0, draw(0), draw(1));
+                    let (miss, o) = endgame_for(cpa, wm.seeker.map(|s| s.kind), noise_mul(wm), MUNITION_WEAVE, n_m, wm.lethal_radius, Engagement::AirDefence, 0.0, draw(0), draw(1));
                     (miss, o == Outcome::Killed)
                 }
                 (None, WeaponKind::Gun) => {
@@ -1681,10 +1721,13 @@ pub(crate) fn step(q: Query<&Unit, Without<super::transport::Aboard>>, clock: Re
                 }
                 _ => (1.0, 0.0),
             };
+            let engagement = if !is_air { Engagement::Surface }
+                else if wm.kind == WeaponKind::Missile && units.get(&m.shooter).is_some_and(|s| sense::domain_of(s) == AIR) { Engagement::AirToAir }
+                else { Engagement::AirDefence };
             let (miss, o) = if gf == 1.0 && bias == 0.0 {
-                endgame(cpa, wm.seeker.map(|s| s.kind), noise_mul(wm) * if hoj { 2.0 } else { 1.0 }, n_target, n_m, wm.lethal_radius, is_air, hit_r, draw(0), draw(1))
+                endgame_for(cpa, wm.seeker.map(|s| s.kind), noise_mul(wm) * if hoj { 2.0 } else { 1.0 }, n_target, n_m, wm.lethal_radius, engagement, hit_r, draw(0), draw(1))
             } else {
-                endgame(cpa + bias, wm.seeker.map(|s| s.kind), noise_mul(wm) * if hoj { 2.0 } else { 1.0 } * gf, n_target, n_m, wm.lethal_radius, is_air, hit_r, draw(0), draw(1))
+                endgame_for(cpa + bias, wm.seeker.map(|s| s.kind), noise_mul(wm) * if hoj { 2.0 } else { 1.0 } * gf, n_target, n_m, wm.lethal_radius, engagement, hit_r, draw(0), draw(1))
             };
             (miss, o, None, 1)
         } else {
@@ -1981,9 +2024,8 @@ impl SeekerEnv<'_> {
     }
 
     /// A decoy that draws the seeker off the unit `u` it is locked on (lot P5.6): each decoy of
-    /// another side in view that counters this seeker wins with the probability
-    /// S_d / (S_d + D·S_t), signatures seen by the seeker and D its discrimination; one draw per
-    /// munition and decoy, so a decoy that grows stronger may win later.
+    /// another side in view that counters this seeker gets one draw per munition. Aircraft
+    /// chaff has a fixed chance. Other decoys may win later as their strength grows.
     fn seduction<'d>(&self, sk: &Seeker, m: &Munition, u: &Unit, decoys: &'d BTreeMap<u32, Decoy>, t: Tick) -> Option<&'d Decoy> {
         let s_t = match sk.kind {
             SeekerKind::ActiveRadar | SeekerKind::SemiActive | SeekerKind::HitToKill => {
@@ -1997,10 +2039,7 @@ impl SeekerEnv<'_> {
             if d.side == m.side || !d.kind.counters(sk.kind) { continue; }
             let (off, r) = Self::geometry_to(m, d.lat, d.lon, d.alt);
             if off > sk.half_fov || r > 1.3 * sk.range { continue; }
-            // Chaff is an absolute cross-section; the others scale with what they protect.
-            let s_d = match d.kind { DecoyKind::Chaff => d.strength_at(t), _ => d.strength_at(t) * s_t };
-            let p = s_d / (s_d + discrimination(sk.kind) * s_t);
-            if crate::rng::uniform(self.seed, crate::rng::Stream::Decoy, m.id as u64, d.id as u64, 0) < p { return Some(d); }
+            if d.seduces(self.seed, m.id, sk.kind, s_t, t) { return Some(d); }
         }
         None
     }
@@ -2188,7 +2227,7 @@ fn dispense(t: Tick, units: &BTreeMap<UnitId, &Unit>, models: &WeaponModels, ars
         l.next = Tick(t.0 + l.cycle.max(1));
         let air = sense::domain_of(u) == AIR;
         let (bloom, life, strength) = match k {
-            DecoyKind::Chaff if air => (1.0, 20.0, 50.0),
+            DecoyKind::Chaff if air => (1.0, 20.0, AIR_CHAFF_STRENGTH),
             DecoyKind::Chaff => (10.0, 240.0, 3000.0),
             DecoyKind::Flare => (0.3, 5.0, 3.0),
             DecoyKind::Towed => (0.0, 1e9, 4.0),
@@ -2621,4 +2660,50 @@ fn reach_from(cache: &mut BTreeMap<(u32, u8, i32, i32, i32, i32), f64>, w: u32, 
     let r = if d == 0 { missile::kinematic_range(p, &r0) } else { missile::reach(p, &r0, &prof) };
     cache.insert(key, r);
     r
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn aircraft_chaff_seduces_a_quarter_of_radar_missiles_once_per_pair() {
+        let mut chaff = Decoy { id: 0, kind: DecoyKind::Chaff, owner: UnitId(2), side: 1,
+            lat: 0.0, lon: 0.0, alt: 6000.0, born: Tick(0), bloom: 1.0, life: 20.0, strength: 50.0 };
+        let mut count = 0;
+        for mid in 0..256 {
+            for did in 0..256 {
+                chaff.id = did;
+                let won = chaff.seduces(7, mid, SeekerKind::ActiveRadar, 5.0, Tick(100));
+                count += u32::from(won);
+                let draw = crate::rng::uniform(7, crate::rng::Stream::Decoy, mid.into(), did.into(), 0);
+                assert_eq!(won, draw < 0.25);
+                // Neither a later look, a different target nor the radar kind changes the draw.
+                for kind in [SeekerKind::ActiveRadar, SeekerKind::SemiActive, SeekerKind::HitToKill] {
+                    assert_eq!(won, chaff.seduces(7, mid, kind, 0.1, Tick(0)));
+                    assert_eq!(won, chaff.seduces(7, mid, kind, 1000.0, Tick(1900)));
+                }
+                let ship = Decoy { strength: 3000.0, bloom: 10.0, life: 240.0, ..chaff };
+                assert_eq!(ship.seduces(7, mid, SeekerKind::ActiveRadar, 1000.0, Tick(1000)), draw < 0.5);
+            }
+        }
+        let rate = f64::from(count) / 65536.0;
+        assert!((rate - 0.25).abs() < 0.01, "{rate}");
+    }
+
+    #[test]
+    fn air_defence_endgame_keeps_its_original_dispersion() {
+        let manoeuvre = 1.25 * 9.0 * missile::G * 0.3 * 0.3;
+        let agility = 27.0 / 10.0;
+        for (seeker, noise, divert) in [(Some(SeekerKind::ActiveRadar), 4.0, 1.0),
+            (Some(SeekerKind::SemiActive), 6.0, 1.0), (Some(SeekerKind::HitToKill), HTK_NOISE, HTK_DIVERT),
+            (None, 8.0, 1.0)] {
+            let expected = (noise + manoeuvre * agility * agility * divert) * math::sqrt(-2.0 * math::ln(0.5));
+            let (miss, _) = endgame_for(0.0, seeker, 1.0, 9.0, 10.0, 8.0, Engagement::AirDefence, 0.0, 0.5, 0.5);
+            assert!((miss - expected).abs() < 1e-10, "{seeker:?} {miss}");
+            if seeker != Some(SeekerKind::ActiveRadar) {
+                assert_eq!(endgame(0.0, seeker, 1.0, 9.0, 10.0, 8.0, true, 0.0, 0.5, 0.5).0, miss);
+            }
+        }
+    }
 }
