@@ -697,6 +697,7 @@ impl Engine {
             };
             let mut orders = Vec::new();
             let mut legs: Vec<(u32, UnitId, Leg)> = Vec::new();
+            let mut departures: Vec<(u8, String)> = Vec::new();
             for (k, id, d, v) in ready {
                 let m = &ms[k];
                 let (zone, alt, domains) = match &m.kind {
@@ -710,7 +711,10 @@ impl Engine {
                 orders.push(Command::Goto { unit: id, lat: zone.lat, lon: zone.lon, speed: spd });
                 let wp = m.legs[&id].wp;
                 legs.push((m.id, id, Leg { stage: 1, since: t, wp, rounds: self.rounds_for(id, domains) }));
+                // P, 21/12/2026 (TA-04): the departure, with the group's time on target, in the AI log.
+                departures.push((m.side, note_msg("mis.strike_go_group", &[&id.0, &m.name, &((d / 1000.0).round() as i64), &((tot / 60.0).round() as i64)])));
             }
+            for (side, text) in departures { self.note_mission(t, side, text); }
             {
                 let mut p = self.world.resource_mut::<Plans>();
                 for (mid, id, l) in legs { if let Some(x) = p.missions.get_mut(&mid).and_then(|m| m.legs.get_mut(&id)) { *x = l; } }
@@ -1041,6 +1045,8 @@ impl Engine {
                 self.steer(&m, &u, leg, t, &mut orders);
             }
             self.tot_trim(&m, &legs, t, &mut orders);
+            // P, 21/12/2026 (TA-04): departures and returns of a strike's aircraft go to the AI log.
+            self.note_strike_legs(&m, &legs, t);
         }
         if !ground.is_empty() && !m.kind.naval() && !m.kind.land() { self.steer_ground(&m, &ground, &mut legs, t, &mut orders); }
         // Registry 27.7a: a drone without its operator link takes no order from its mission.
@@ -1075,6 +1081,11 @@ impl Engine {
                 .filter(|u| state.is_some() || !p.missions[&id].legs.contains_key(u)).collect();
             for u in gone { p.assigned.remove(&u); }
         }
+        // P, 21/12/2026 (TA-04): how a strike or SEAD ended, in the AI log.
+        if let Some(st) = state && matches!(m.kind, MissionKind::Strike { .. } | MissionKind::Sead { .. }) {
+            let key = if st == MissionState::Done { "mis.strike_done" } else if m.had > 0 && released.is_empty() { "mis.strike_lost" } else { "mis.strike_failed" };
+            self.note_mission(t, m.side, note_msg(key, &[&m.name]));
+        }
         if matches!(m.kind, MissionKind::EwSupport { .. }) && state.is_some() { for u in &released { self.ew_release(*u, id); } }
         if let Some(key) = ew_over { self.ew_note_end(t, &m, key); }
         if lead_over || ew_over.is_some() { for u in &released { self.release(*u); } }
@@ -1087,6 +1098,39 @@ impl Engine {
             self.world.resource_mut::<Plans>().events.push(MissionEvent { tick: t, mission: id, kind: ev });
             self.naval_end(id, &released);
         }
+    }
+
+    /// P, 21/12/2026 (TA-04): a decision of a mission, in the AI log (operational level).
+    fn note_mission(&mut self, t: Tick, side: u8, text: String) {
+        self.world.resource_mut::<super::ai::AiData>().log.push(super::ai::Decision { tick: t, side, level: super::ai::Level::Operational, text });
+    }
+
+    /// P, 21/12/2026 (TA-04): the aircraft of a strike or SEAD that start their transit or go home
+    /// in this second, in the AI log, with why they go home (rounds spent, 5 min in the zone
+    /// without a shot at its targets, or fuel and recall), their rounds left and their altitude.
+    fn note_strike_legs(&mut self, m: &MissionRec, legs: &BTreeMap<UnitId, Leg>, t: Tick) {
+        let (zone, domains) = match &m.kind {
+            MissionKind::Strike { zone, domains, .. } => (*zone, *domains),
+            MissionKind::Sead { zone, .. } => (*zone, SURFACE | LAND),
+            _ => return,
+        };
+        let mut notes = Vec::new();
+        for (uid, leg) in legs {
+            let before = m.legs.get(uid).map_or(0, |l| l.stage);
+            if before == leg.stage { continue; }
+            let Some(u) = self.unit(*uid) else { continue };
+            if !matches!(u.motion, Motion::Air(_)) { continue; }
+            if before == 0 && leg.stage == 1 {
+                let km = ((zone.dist(u.lat, u.lon) - zone.radius).max(0.0) / 1000.0).round() as i64;
+                notes.push(note_msg("mis.strike_go", &[&uid.0, &m.name, &km]));
+            } else if leg.stage == 2 {
+                let over = self.in_zone(self.world.resource::<super::shapes::Shapes>().missions.get(&m.id), &zone, u.lat, u.lon);
+                let left = self.rounds_for(*uid, domains);
+                let key = if left == 0 { "mis.strike_spent" } else if over { "mis.strike_idle" } else { "mis.strike_home" };
+                notes.push(note_msg(key, &[&uid.0, &m.name, &left, &(u.alt.round() as i64)]));
+            }
+        }
+        for text in notes { self.note_mission(t, m.side, text); }
     }
 
     /// Registry 27.4: whether a strike or SEAD ends without one round fired at its targets by its
@@ -1390,4 +1434,11 @@ impl Engine {
             _ => set(legs, 2),
         }
     }
+}
+
+/// A text of the AI log: an i18n key and its arguments (`@key|a|b`), as in `airtactics`.
+fn note_msg(key: &str, args: &[&dyn std::fmt::Display]) -> String {
+    let mut s = format!("@{key}");
+    for a in args { s.push('|'); s.push_str(&a.to_string().replace('|', "/")); }
+    s
 }
