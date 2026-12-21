@@ -1326,7 +1326,19 @@ impl Engine {
                     return;
                 }
                 // (Not in the second its coordinated transit was ordered, point 7.3: the unit is still idle then.)
-                if u.task == Task::Idle && leg.since != t { let (l, o) = zone.at(u.hdg, zone.radius * 0.5); go(out, l, o, u.max_speed * 0.7); }
+                // P, 21/12/2026 (TA-04): idle outside its zone (after a fight on the way in), it heads
+                // for the zone's centre again, rather than for a point ahead of it from the centre.
+                if u.task == Task::Idle && leg.since != t {
+                    let (l, o) = if over { zone.at(u.hdg, zone.radius * 0.5) } else { (zone.lat, zone.lon) };
+                    go(out, l, o, u.max_speed * 0.7);
+                }
+                // P, 21/12/2026 (TA-04): the 5 min without a shot count from the zone's edge, not from
+                // the departure: after a transit of more than 5 min, a strike went home in the second
+                // it entered its zone, 11 km short of its targets, without one bomb dropped. The clock
+                // stays at zero on the way in (outside the zone, heading for its centre); the turns
+                // that take the aircraft out of the zone once there do not reset it.
+                let inbound = matches!(u.task, Task::Goto { lat, lon, .. } if lat == zone.lat && lon == zone.lon);
+                if !over && inbound { leg.since = t; }
             }
             MissionKind::Escort { lead } => {
                 let p = self.world.resource::<Plans>();

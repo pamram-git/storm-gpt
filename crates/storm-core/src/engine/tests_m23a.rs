@@ -204,3 +204,35 @@ fn the_timeline_reads_the_tankers_racetrack_time() {
     assert!(k.until.is_some_and(|u| u > e.tick()) && k.from.is_some_and(|f| f <= e.tick()), "{k:?}");
     assert!(e.tanker_schedule(1).is_none());
 }
+
+/// P, 21/12/2026 (TA-04): the 5 min without a shot of a strike count from the edge of its zone, not
+/// from its departure; after a transit of more than 5 min, the aircraft went home in the second it
+/// entered the zone, without reaching its targets.
+#[test]
+fn a_strike_after_a_long_transit_stays_5_min_in_its_zone() {
+    let mut e = world(5);
+    // Two land-attack rounds (a strike without rounds goes home at once), as in `tests_m31h`.
+    let w = e.add_weapon_model(weapons::WeaponModel { name: "test bomb".into(), kind: weapons::WeaponKind::Missile, range_min: [0.0; 4],
+        range_max: [0.0, 0.0, 20_000.0, 0.0], speed: 300.0, explosive: 100.0, pok: [0.0; 4], needs_channel: false, kin: None,
+        profile: crate::missile::Profile { cruise_alt: 0.0, terminal_alt: 0.0, terminal_range: 0.0 }, stage: None, seeker: None,
+        lethal_radius: 10.0, decoy: None, cep: [10.0, 0.0], rounds: 1, torpedo: None, wire: false, damage: 100.0, rcs: 0.1 });
+    e.fit_weapons(UnitId(1), weapons::Arsenal { launchers: vec![super::tests::launcher(w, 2, 0, 2, 2)], stores: vec![], channels: 0 }).unwrap();
+    e.define_mission(1, 0, "STK-1", MissionKind::Strike { zone: zone(57.0, 18.0, 10.0), domains: sense::LAND, alt: 7000.0 }).unwrap();
+    e.submit(Command::AssignMission { unit: UnitId(1), mission: 1 });
+    let mut entered = None;
+    for s in 0..2000u64 {
+        run_s(&mut e, 1);
+        if dist_km(&e, 1, 57.0, 18.0) <= 10.0 { entered = Some(s); break; }
+    }
+    let entered = entered.unwrap_or_else(|| panic!("the aircraft reached its zone ({:.0} km, {:?})", dist_km(&e, 1, 57.0, 18.0), e.unit(UnitId(1)).unwrap().task));
+    assert!(entered > 300, "a transit of more than 5 min ({entered} s)");
+    run_s(&mut e, 60);
+    assert_eq!(e.missions()[&1].state, missions::MissionState::Active, "still over its zone a minute after entering it");
+    assert_ne!(e.unit(UnitId(1)).unwrap().task, Task::ReturnToBase);
+    // No target: home about 5 min after entering the zone, the strike failed.
+    for _ in 0..400 {
+        run_s(&mut e, 1);
+        if e.missions()[&1].state != missions::MissionState::Active { break; }
+    }
+    assert_eq!(e.missions()[&1].state, missions::MissionState::Failed);
+}

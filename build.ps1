@@ -229,6 +229,7 @@ $BenchHash = '212722c3450212c3'
 # Registry 21/12/2026 (P, v0.0.195, third reading): flat-rule missiles locked from the launch on the aircraft the contact names: test-ia-contre-ia, tempete-baltique (with and without space) and the demo change (read on P's Mac); the others unchanged.
 # Registry 21/12/2026 (P, v0.0.197): air-to-air error limit 5 km, radar lit to fire kept (hysteresis), AIM-120D in the base: test-ia-contre-ia, tempete-baltique (with and without space), geo-demo and the demo change (read on P's Mac); bench and the others unchanged.
 # storm-dbs 21/12/2026 (TA-04): published F-35A loadouts « Frappe en soute » (rearming catalog): crepuscule-baltique, test-ia-contre-ia, tempete-baltique (crepuscule and tempete also with space) change (read on P's Mac); bench, demo and the others unchanged.
+# P, 21/12/2026 (TA-04): a strike's 5 min without a shot count from its zone's edge, not from its departure (it went home as it entered its zone after a long transit): ia-kaliningrad, tempete-baltique and crise-baltique change (container); space checks, intel, the demos and geo-demo to be read on P's Mac.
 $DemoHash = '33edc9bf801b5c0c'
 # Built-in scenarios at 5 min of simulated time (storm scenario <base> <file> 5).
 # 12/12/2026 (point 25.9, decision of P): an aircraft held on the ground and assigned to a mission
@@ -273,9 +274,9 @@ $DemoHash = '33edc9bf801b5c0c'
 # Registry 46.6 bis (19/12/2026): fast aircraft's contacts, ESM motion analysis outside the gate: the demo, ten scenarios (crepuscule and tempete also with space), intel and geo-demo change (read on P's Mac); bench, espace, frappe-antinavire, raid-sebastopol, suwalki and the other demos unchanged.
 $ScenarioHashes = [ordered]@{
   'crepuscule-baltique' = '76b1600ac5fa5158'; 'espace-baltique' = 'd9486011e9246902'; 'frappe-antinavire' = 'f796b8360b0284ed'; 'frappe-mixte' = 'd5aef074faddb488'
-  'groupe-aeronaval' = '3f969f5ed26700b3'; 'ia-kaliningrad' = '658f955f07f68c99'; 'raid-baltique' = '52b77049f7f3c1e1'
+  'groupe-aeronaval' = '3f969f5ed26700b3'; 'ia-kaliningrad' = '1355edb8988c9945'; 'raid-baltique' = '52b77049f7f3c1e1'
   'raid-sebastopol' = '31f22d48aef45ae3'; 'reseaux-baltique' = '06da80cdbe72498a'; 'suwalki-bataillon' = '35fc0bb89cd62828'
-  'test-ia-contre-ia' = 'ca4c60cfdfb68703'; 'tempete-baltique' = 'de077ca5f4886c12'; 'crise-baltique' = '4fe9e73ef47ce67c'
+  'test-ia-contre-ia' = 'ca4c60cfdfb68703'; 'tempete-baltique' = '65a87539b8c011bd'; 'crise-baltique' = 'f1997f4825087005'
   'tuto-ta-01-police-du-ciel' = '689add934b87a93f'
 }
 # Same check with space switched on (lot P11.2, STORM_SPACE=1).
