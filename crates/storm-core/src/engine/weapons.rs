@@ -237,6 +237,11 @@ pub const AIR_SHARE_OPENING: f64 = 0.25;
 /// contact whose position error is at most this (m): in TA-02, contacts with 2.5 to 5 km of error
 /// sat 11 to 22 km off the aircraft they stood for (raids), and their missiles ran out of energy.
 pub const AIR_SHOT_MAX_ERROR: f64 = 2_000.0;
+/// STORM hypothesis, P's decision of 21/12/2026: an aircraft fires at a ship or a ground target on
+/// its own initiative only at a contact whose position error is at most this (m); an attack order
+/// is the player's choice. In TA-02 two FAB-500 went 73 to 75 km at a contact with 12 km of error,
+/// 72 km off the radar it stood for.
+pub const AIR_GROUND_MAX_ERROR: f64 = 1_000.0;
 /// STORM hypotheses, P's decision of 20/12/2026 (a missile in two should kill): an air-to-air
 /// missile fired by an aircraft searches a cone this many times wider than its seeker's, sees a
 /// target in the Doppler notch with this share of its usual chance, and loses a lock in the notch
@@ -879,6 +884,15 @@ pub enum SeekerKind { ActiveRadar, SemiActive, Infrared, Optical, AntiRadiation,
 /// A homing seeker: acquisition range against the reference target, half field of view.
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Seeker { pub kind: SeekerKind, pub range: f64, pub half_fov: f64 }
+
+/// P, 20 and 21/12/2026 (STORM hypothesis, flat rule): a guided missile fired at an air contact
+/// by an aircraft, or by a ship or ground unit with a radar seeker (active, semi-active or
+/// hit-to-kill), homes on the aircraft behind the contact and ends with `AIR_FLAT_PK` /
+/// `AIR_FLAT_PD`, decoys, notch and manoeuvre included.
+fn flat_rule(wm: &WeaponModel, shooter_domain: u8) -> bool {
+    let Some(sk) = wm.seeker else { return false };
+    shooter_domain == AIR || matches!(sk.kind, SeekerKind::ActiveRadar | SeekerKind::SemiActive | SeekerKind::HitToKill)
+}
 
 /// Reference target of seeker ranges: 5 m² radar cross-section; infrared signature whose
 /// clear-air detection range (imported signature) is 20 km.
@@ -1530,17 +1544,21 @@ pub(crate) fn step(q: Query<&Unit, Without<super::transport::Aboard>>, clock: Re
         else if updated && let Some((la, lo, al, _)) = aim_point(m.aim, m.side, &units, &pics, t, &mpos, &threats) { m.aim_point = (la, lo, al); }
         let (mut la, mut lo, mut al) = m.aim_point;
         // P, 20/12/2026 (STORM hypothesis, flat rule): an air-to-air missile of an aircraft fired at
-        // a contact homes on the aircraft behind it as soon as its seeker could see it, and keeps
+        // a contact homes on the aircraft behind it (from the launch since 21/12/2026), and keeps
         // it: no decoy, no notch, no lost lock (they are in `AIR_FLAT_PK`).
-        let flat = matches!(m.aim, Aim::Contact(_)) && m.domain == 0 && wm.seeker.is_some()
-            && units.get(&m.shooter).is_some_and(|s| sense::domain_of(s) == AIR);
+        // 21/12/2026: also the radar-guided missiles of ships and ground units (`flat_rule`).
+        let flat = matches!(m.aim, Aim::Contact(_)) && m.domain == 0
+            && units.get(&m.shooter).is_some_and(|s| flat_rule(wm, sense::domain_of(s)));
         let flat_unit = if flat {
             m.lock.or_else(|| match m.aim { Aim::Contact(c) => pics.0.get(&m.side).and_then(|p| p.tracks.get(&c)).map(|tr| tr.src), _ => None })
                 .and_then(|id| units.get(&id).copied()).filter(|u| u.alive)
         } else { None };
         if let Some(u) = flat_unit {
             (la, lo, al) = (u.lat, u.lon, u.alt);
-            if m.lock != Some(u.id) && let Some(sk) = wm.seeker && super::motion::distance(m.lat, m.lon, u.lat, u.lon) <= SEEKER_START * sk.range * 3.0 {
+            // P, 21/12/2026: locked from the launch on the aircraft the contact names then, and kept
+            // (a contact over a group passed from one aircraft to another, and six R-77 chased it
+            // without ever locking).
+            if m.lock != Some(u.id) {
                 m.lock = Some(u.id);
                 m.decoy = None;
                 seeker_events.push(Event::Lock { t, munition: mid, target: u.id });
@@ -1797,7 +1815,8 @@ pub(crate) fn step(q: Query<&Unit, Without<super::transport::Aboard>>, clock: Re
             // P, 20/12/2026 (STORM hypothesis, flat rule): an air-to-air missile of an aircraft that
             // reaches the aircraft it homed on kills it with `AIR_FLAT_PK`, damages it with
             // `AIR_FLAT_PD`; decoys, notch and manoeuvre are in these figures.
-            let flat = engagement == Engagement::AirToAir && m.lock == Some(id) && matches!(m.aim, Aim::Contact(_));
+            let flat = engagement != Engagement::Surface && m.lock == Some(id) && matches!(m.aim, Aim::Contact(_))
+                && wm.kind == WeaponKind::Missile && units.get(&m.shooter).is_some_and(|s| flat_rule(wm, sense::domain_of(s)));
             let (miss, o) = if flat {
                 let u2 = draw(1);
                 (cpa.min(wm.lethal_radius), if u2 < AIR_FLAT_PK { Outcome::Killed } else if u2 < AIR_FLAT_PK + AIR_FLAT_PD { Outcome::Damaged } else { Outcome::Unharmed })
@@ -2196,7 +2215,7 @@ pub(crate) fn apply_effects(mut q: Query<&mut Unit, Without<super::transport::Ab
                             mut hulls: ResMut<super::damage::Hulls>, mut fits: ResMut<sense::Fits>, smodels: Res<sense::SensorModels>,
                             mut arsenals: ResMut<Arsenals>, mut log: ResMut<EngageLog>, mut vehicles: ResMut<super::combat::Vehicles>,
                             mut structs: ResMut<super::damage::Structures>, mut bases: ResMut<super::damage::Airbases>, comms: Res<super::comms::Comms>,
-                            places: Res<super::damage::SensorPlaces>) {
+                            places: Res<super::damage::SensorPlaces>, mut attacks: ResMut<Attacks>) {
     if pending.0.is_empty() { return; }
     let mut list = std::mem::take(&mut pending.0);
     list.sort_by_key(|h| h.target);
@@ -2251,6 +2270,8 @@ pub(crate) fn apply_effects(mut q: Query<&mut Unit, Without<super::transport::Ab
                 Outcome::Killed => { u.alive = false; u.spd = 0.0; }
                 Outcome::Damaged => {
                     h.aborted = true;
+                    // P, 21/12/2026: the hit ends a standing attack order (the player may give it again).
+                    attacks.0.remove(&uid);
                     if u.home.is_some() && !matches!(u.task, super::Task::Grounded { .. }) { u.task = super::Task::ReturnToBase; }
                 }
                 Outcome::Impact => {
@@ -2341,7 +2362,7 @@ pub const BALLISTIC_MARGIN: f64 = 0.4;
 #[allow(clippy::too_many_arguments, clippy::type_complexity)]
 pub(crate) fn auto_engage(q: Query<&Unit, Without<super::transport::Aboard>>, clock: Res<Clock>, models: Res<WeaponModels>, pics: Res<Pictures>, threats: Res<sense::Threats>,
                           roe: Res<Roe>, mun: Res<Munitions>, bats: Res<Batteries>, fits: Res<sense::Fits>, smodels: Res<sense::SensorModels>,
-                          mut arsenals: ResMut<Arsenals>, mut reach: ResMut<ReachCache>, comms: Res<super::comms::Comms>,
+                          mut arsenals: ResMut<Arsenals>, mut reach: ResMut<ReachCache>, comms: Res<super::comms::Comms>, harms: Res<Harms>,
                           (attacks, doc, dr, log, loiter, hulls, ew, (geo, grid, plans, st, wdoc, rx)): (Res<Attacks>, Res<Doctrine>, Res<DomainRoe>, Res<EngageLog>, Res<Loiterers>, Res<super::damage::Hulls>, Res<super::early_warning::EarlyWarning>,
                               (Res<super::geopol::Geopolitics>, Res<super::geopol::GeoGrid>, Res<super::missions::Plans>, Res<super::damage::Structures>, Res<WeaponDoctrine>, Res<RoeExt>))) {
     use super::comms::{Q_AAW, Q_PICTURE};
@@ -2399,6 +2420,15 @@ pub(crate) fn auto_engage(q: Query<&Unit, Without<super::transport::Aboard>>, cl
 	
 	
 	
+    // P, 21/12/2026: aircraft each side's air-to-air missiles in flight go to (the unit they lock,
+    // else the one behind the contact they were fired at): one missile at a time per aircraft.
+    let mut air_homing: std::collections::BTreeSet<(u8, UnitId)> = mun.live.values()
+        .filter(|m| m.domain == 0 && is_missile(m.weapon))
+        .filter_map(|m| m.lock.or_else(|| match m.aim {
+            Aim::Contact(c) => pics.0.get(&m.side).and_then(|p| p.tracks.get(&c)).map(|tr| tr.src),
+            _ => None,
+        }).map(|id| (m.side, id)))
+        .collect();
     // Lot P10.69: unguided indirect rounds each side fired at each contact within the mission
     // window (from the engagement log, newest first).
     let arty_w = |w: u32| models.0.get(w as usize).is_some_and(|m| m.kind == WeaponKind::Indirect && m.cep[1] > 0.0);
@@ -2441,6 +2471,9 @@ pub(crate) fn auto_engage(q: Query<&Unit, Without<super::transport::Aboard>>, cl
         let Some(u) = units.get(&id).copied() else { continue };
         // Point 26.33: neutral units do not fire, not even in self-defence (decision of P).
         if !u.alive || u.neutral() { continue; }
+        // P, 21/12/2026: a damaged aircraft (it aborts its mission) no longer fires on its own; an
+        // attack order given after the hit still fires.
+        if sense::domain_of(u) == AIR && harms.0.get(&id).is_some_and(|h| h.aborted) && !attacks.0.contains_key(&id) { continue; }
         // Lot P9.5: rules by domain of the contact; open for at least one, or nothing on its own.
         // Point 27.19: "tight" means the same as in direct fire: the identified contacts (and the
         // air contacts held by radar that do not answer the IFF, as for a fire order) are engaged
@@ -2577,6 +2610,7 @@ pub(crate) fn auto_engage(q: Query<&Unit, Without<super::transport::Aboard>>, cl
             // P, 21/12/2026: nor at one whose position error exceeds `AIR_SHOT_MAX_ERROR`; the
             // aircraft waits for a better track.
             if d == 0 && sense::domain_of(u) == AIR && (!tr.located(t) || tr.error > AIR_SHOT_MAX_ERROR) { continue; }
+            if !forced && (d == 1 || d == 2) && sense::domain_of(u) == AIR && tr.error > AIR_GROUND_MAX_ERROR { continue; }
             let small = d == 1 && hulls.0.get(&tr.src).is_some_and(|h| h.dp_max < SMALL_CRAFT_DP);
             // Lot P7.3: a contact seen by the unit itself, or received over a tactical picture
             // (an attack order carries the contact with it).
@@ -2593,6 +2627,10 @@ pub(crate) fn auto_engage(q: Query<&Unit, Without<super::transport::Aboard>>, cl
             let truth = if d == 0 && tr.solved && sense::domain_of(u) == AIR { units.get(&tr.src).copied().filter(|o| o.alive) } else { None };
             let (dh, brg) = match truth { Some(o) => super::motion::distance_bearing(u.lat, u.lon, o.lat, o.lon), None => (dh, brg) };
             let talt = truth.map_or(tr.alt, |o| o.alt);
+            // P, 21/12/2026 (TA-02: three missiles in a row at one Su-34 through two of its
+            // contacts): no automatic air-to-air shot at an aircraft another missile of the side
+            // already flies to, whatever contact that missile was fired at.
+            if !forced && let Some(o) = truth && air_homing.contains(&(u.side, o.id)) { continue; }
             // On bearings only, a pair of torpedoes, and only when the estimate puts the target
             // within 10 km (the estimate along the bearing is poor beyond).
             if !tr.solved && dh > BEARING_SHOT { continue; }
@@ -2704,6 +2742,7 @@ pub(crate) fn auto_engage(q: Query<&Unit, Without<super::transport::Aboard>>, cl
                 {
                     observe.insert((id, k));
                 }
+                if missile && let Some(o) = truth { air_homing.insert((u.side, o.id)); }
 			
 
 

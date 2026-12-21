@@ -6,7 +6,10 @@
 const PERISCOPE_DEFAULT_M = 18;
 const periscopeDepth = (snorkel) => (snorkel < -1 ? -snorkel : PERISCOPE_DEFAULT_M);
 const tauri = window.STORM_TAURI;
-const BASE = location.href.replace(/[^/]*$/, '');
+// Registry 9 (P, 21/12/2026): on macOS the page is « tauri://localhost » with no path, and the
+// old « everything up to the last slash » gave « tauri:// »: the map asked for its fonts at
+// tauri://fonts/…, which the CSP refused (labels without their glyphs). The folder of the page.
+const BASE = new URL('./', location.href).href;
 const status = (t) => { document.getElementById('status').textContent = t; };
 // Errors are counted in the header (the developer tools are not open in normal use).
 let errors = 0, lastError = '';

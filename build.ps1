@@ -225,7 +225,9 @@ $BenchHash = '212722c3450212c3'
 # Registry 46.6 (19/12/2026): aircraft closer together than the sensors resolve are one contact (raids), ghost contacts merged: the demo, the scenarios with aircraft tracked by radar, intel and geo-demo change (read on P's Mac); bench, frappe-*, crepuscule, espace, raid-sebastopol and the other demos unchanged.
 # Registry 46.6 bis (19/12/2026): fast aircraft's contacts, ESM motion analysis outside the gate: the demo, ten scenarios (crepuscule and tempete also with space), intel and geo-demo change (read on P's Mac); bench, espace, frappe-antinavire, raid-sebastopol, suwalki and the other demos unchanged.
 # Registry 21/12/2026 (P, TA-02, v0.0.194): air-to-air shots at 45/25 %, 2 km error limit, missiles of a merged contact passed on: the demo changes too (read on P's Mac).
-$DemoHash = 'b90b08b6fc5294ad'
+# Registry 21/12/2026 (P, v0.0.195, second reading): a damaged aircraft no longer fires on its own; flat rule extended to the radar-guided missiles of ships and ground units: raid-baltique, raid-sebastopol (with and without space), reseaux-baltique, test-ia-contre-ia, tempete-baltique (with and without space), intel (suwalki) and the demo change (read on P's Mac); bench, geo-demo and the others unchanged.
+# Registry 21/12/2026 (P, v0.0.195, third reading): flat-rule missiles locked from the launch on the aircraft the contact names: test-ia-contre-ia, tempete-baltique (with and without space) and the demo change (read on P's Mac); the others unchanged.
+$DemoHash = '021a3f1e1e7ae28c'
 # Built-in scenarios at 5 min of simulated time (storm scenario <base> <file> 5).
 # 12/12/2026 (point 25.9, decision of P): an aircraft held on the ground and assigned to a mission
 # scrambles within 10 min (SCRAMBLE_S, was 15). Changed: tempete-baltique, crise-baltique, geo-demo
@@ -269,17 +271,17 @@ $DemoHash = 'b90b08b6fc5294ad'
 # Registry 46.6 bis (19/12/2026): fast aircraft's contacts, ESM motion analysis outside the gate: the demo, ten scenarios (crepuscule and tempete also with space), intel and geo-demo change (read on P's Mac); bench, espace, frappe-antinavire, raid-sebastopol, suwalki and the other demos unchanged.
 $ScenarioHashes = [ordered]@{
   'crepuscule-baltique' = '597d94297f8b4f1d'; 'espace-baltique' = 'd9486011e9246902'; 'frappe-antinavire' = 'f796b8360b0284ed'; 'frappe-mixte' = 'd5aef074faddb488'
-  'groupe-aeronaval' = '3f969f5ed26700b3'; 'ia-kaliningrad' = '658f955f07f68c99'; 'raid-baltique' = '286a53982d9a304b'
-  'raid-sebastopol' = '3d1f4fc19284488c'; 'reseaux-baltique' = '880ba884c2e8e0e6'; 'suwalki-bataillon' = '35fc0bb89cd62828'
-  'test-ia-contre-ia' = '0abae53d2b4ecc4f'; 'tempete-baltique' = '628cb42190a5fc7b'; 'crise-baltique' = '4fe9e73ef47ce67c'
+  'groupe-aeronaval' = '3f969f5ed26700b3'; 'ia-kaliningrad' = '658f955f07f68c99'; 'raid-baltique' = '52b77049f7f3c1e1'
+  'raid-sebastopol' = '31f22d48aef45ae3'; 'reseaux-baltique' = '06da80cdbe72498a'; 'suwalki-bataillon' = '35fc0bb89cd62828'
+  'test-ia-contre-ia' = '3344aeb1f5e586f5'; 'tempete-baltique' = 'b09b81920f6cbc24'; 'crise-baltique' = '4fe9e73ef47ce67c'
   'tuto-ta-01-police-du-ciel' = '689add934b87a93f'
 }
 # Same check with space switched on (lot P11.2, STORM_SPACE=1).
-$SpaceHashes = [ordered]@{ 'crepuscule-baltique' = 'd120ba4ddb46f2de'; 'espace-baltique' = 'd1f2efaf1a6a91b9'; 'tempete-baltique' = 'de493d7557ba4741'; 'raid-sebastopol' = 'd57276d867c536f1' }
+$SpaceHashes = [ordered]@{ 'crepuscule-baltique' = 'd120ba4ddb46f2de'; 'espace-baltique' = 'd1f2efaf1a6a91b9'; 'tempete-baltique' = 'd6bdacc35d525f4d'; 'raid-sebastopol' = '4af649b377bcf56e' }
 # Space intelligence (lot P11.4): a request of each side, 12 h of Suwałki (storm intel).
 # Registry 46.6 (19/12/2026): aircraft closer together than the sensors resolve are one contact (raids), ghost contacts merged: the demo, the scenarios with aircraft tracked by radar, intel and geo-demo change (read on P's Mac); bench, frappe-*, crepuscule, espace, raid-sebastopol and the other demos unchanged.
 # Registry 46.6 bis (19/12/2026): fast aircraft's contacts, ESM motion analysis outside the gate: the demo, ten scenarios (crepuscule and tempete also with space), intel and geo-demo change (read on P's Mac); bench, espace, frappe-antinavire, raid-sebastopol, suwalki and the other demos unchanged.
-$IntelHash = 'f3f8aeec569c08fb'
+$IntelHash = '1964be69aa51e787'
 # GNSS jamming (lot P11.5.j): GBU-31 and GMLRS in and out of the Kaliningrad jamming, 8 seeds (storm gnss-demo).
 $GnssHash = '0f58eb7a307f68ff'
 # Satellite communications jamming (lot P11.6.i): MQ-9A and three Magura against a Tirada-2 (storm satcom-demo).
@@ -299,7 +301,8 @@ $SpaceDemoHash = 'ecd8d270afe13495'
 # Registry 46.6 (19/12/2026): aircraft closer together than the sensors resolve are one contact (raids), ghost contacts merged: the demo, the scenarios with aircraft tracked by radar, intel and geo-demo change (read on P's Mac); bench, frappe-*, crepuscule, espace, raid-sebastopol and the other demos unchanged.
 # Registry 46.6 bis (19/12/2026): fast aircraft's contacts, ESM motion analysis outside the gate: the demo, ten scenarios (crepuscule and tempete also with space), intel and geo-demo change (read on P's Mac); bench, espace, frappe-antinavire, raid-sebastopol, suwalki and the other demos unchanged.
 # Registry 21/12/2026 (P, TA-02): air-to-air shots at 45/25 % of the reach, none at a contact with more than 2 km of error, missiles of a merged contact passed to the kept one: raid-baltique, tempete-baltique (with and without space), geo-demo and the demo change (read on P's Mac); bench and the others unchanged.
-$GeoDemoHash = 'fa239416afca3abe'
+# Registry 21/12/2026 (P, v0.0.195): one air-to-air missile at a time per enemy aircraft for a side, no air-to-ground shot of an aircraft at a contact with more than 1 km of error: tempete-baltique (with and without space), geo-demo and the demo change (read on P's Mac); bench and the others unchanged.
+$GeoDemoHash = '37dece3358cd2ba2'
 
 function Step($text) { Write-Host ''; Write-Host "=== $text" -ForegroundColor Cyan }
 # Lot D2: adds to %USERPROFILE%\.storm\paths.toml each developer's folder that exists and is not there yet
