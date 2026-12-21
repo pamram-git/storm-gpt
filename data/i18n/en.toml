@@ -866,6 +866,8 @@
 
 "banner.exercise" = "EXERCISE — {0} — UNCLASSIFIED"
 "time.dtg" = "date-time group, Zulu"
+"time.elapsed" = "T+{0}"
+"time.elapsed_days" = "{0} d {1}"
 "sel.hint" = "click on the map to send it there, Esc to deselect"
 "sel.hint_enemy" = "unit outside your command"
 "time.held" = "held ×{0}"

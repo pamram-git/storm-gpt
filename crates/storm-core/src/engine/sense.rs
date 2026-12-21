@@ -1562,7 +1562,8 @@ type CommEmitters = BTreeMap<UnitId, Vec<(Emitter, (f64, f64))>>;
 pub(crate) fn detect(q: Query<&Unit, Without<super::transport::Aboard>>, clock: Res<Clock>, models: Res<SensorModels>, fits: Res<Fits>, sigs: Res<Signatures>,
                      weather: Res<super::WeatherData>, epoch: Res<super::Epoch>, land: Res<super::LandData>, acoustics: Res<Acoustics>, los: Res<LosMemo>,
                      jammers: Res<Jammers>, (bf, vehicles): (Res<super::combat::Battlefield>, Res<super::combat::Vehicles>), mut pics: ResMut<Pictures>, mut comms: ResMut<super::comms::Comms>,
-                     (air, sea, hulls, sub_noise): (Res<super::AirModels>, Res<super::SeaModels>, Res<super::damage::Hulls>, Res<super::SubNoise>), gjam: Res<super::gnss::GnssJam>) {
+                     (air, sea, hulls, sub_noise): (Res<super::AirModels>, Res<super::SeaModels>, Res<super::damage::Hulls>, Res<super::SubNoise>),
+                     (gjam, mut mun): (Res<super::gnss::GnssJam>, ResMut<super::weapons::Munitions>)) {
     let t = clock.tick;
     let second = t.0 / 100;
     // Units in id order, with their domain; a grid of the alive ones.
@@ -1798,7 +1799,18 @@ pub(crate) fn detect(q: Query<&Unit, Without<super::transport::Aboard>>, clock: 
     let seen = super::comms::route(&mut comms, seen, t);
     let objs: BTreeMap<UnitId, super::fusion::Obj> = units.iter().zip(&doms)
         .map(|(u, &domain)| (u.id, super::fusion::Obj { alive: u.alive, side: u.side, lat: u.lat, lon: u.lon, alt: u.alt, domain, platform: u.platform })).collect();
-    super::fusion::update(&mut pics, seen, t, &objs);
+    let merged = super::fusion::update(&mut pics, seen, t, &objs);
+    // P, 21/12/2026 (TA-02: an aircraft in the notch came back under new numbers, and the missiles
+    // fired at those were left without a target): a missile aimed at a contact merged into another
+    // now aims at the contact kept.
+    if !merged.is_empty() {
+        for m in mun.live.values_mut() {
+            if let super::weapons::Aim::Contact(c) = m.aim
+                && let Some(&(_, keep, _)) = merged.iter().find(|&&(s, _, d)| s == m.side && d == c) {
+                m.aim = super::weapons::Aim::Contact(keep);
+            }
+        }
+    }
 }
 
 /// Munitions in flight seen by each side's radars (lot P5.9): munition id → last tick seen.

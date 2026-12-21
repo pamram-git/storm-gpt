@@ -117,7 +117,9 @@ fn cell(lat: f64, lon: f64) -> (i32, i32) { ((lat / CELL).floor() as i32, (lon /
 #[derive(Clone, Copy, Debug)]
 pub(crate) struct Obj { pub alive: bool, pub side: u8, pub lat: f64, pub lon: f64, pub alt: f64, pub domain: u8, pub platform: u32 }
 
-pub(crate) fn update(pics: &mut Pictures, mut seen: Vec<Seen>, t: Tick, objs: &BTreeMap<UnitId, Obj>) {
+/// Returns the contacts merged into another this step, as (side, kept number, dropped number):
+/// P, 21/12/2026, the missiles aimed at a dropped contact go over to the kept one.
+pub(crate) fn update(pics: &mut Pictures, mut seen: Vec<Seen>, t: Tick, objs: &BTreeMap<UnitId, Obj>) -> Vec<(u8, u32, u32)> {
     // 2. Groups: by side and object, sensors in a fixed order.
     // Stable sort, in parallel (lot R4): the same order as the sequential stable sort.
     seen.par_sort_by_key(|x| (x.side, x.target, x.kind as u8));
@@ -145,14 +147,16 @@ pub(crate) fn update(pics: &mut Pictures, mut seen: Vec<Seen>, t: Tick, objs: &B
     let mut by_side: BTreeMap<u8, Vec<Group>> = BTreeMap::new();
     for g in groups { by_side.entry(g.side).or_default().push(g); }
     for side in by_side.keys() { pics.0.entry(*side).or_default(); }
-    pics.0.par_iter_mut().for_each(|(side, pic)| {
+    let mut merged: Vec<(u8, u32, u32)> = pics.0.par_iter_mut().map(|(side, pic)| {
         predict(pic, *side, t, objs);
         if let Some(gs) = by_side.get(side) {
             let gs = raids(pic, gs, objs);
             associate_all(pic, &gs, t);
         }
-        merge_duplicates(pic, t, objs);
-    });
+        merge_duplicates(pic, t, objs).into_iter().map(|(k, d)| (*side, k, d)).collect::<Vec<_>>()
+    }).flatten().collect();
+    merged.sort_unstable();
+    merged
 }
 
 /// Registry 46.6 (P, 19/12/2026, tutorial 1: aircraft flying close together made contacts that
@@ -260,7 +264,7 @@ const MERGE_YOUNG_HITS: u32 = 10;
 /// gate (`GATE`, 4 sigma), where any fix of the same object would have been accepted. The
 /// number with more hits stays, but the position and velocity are those of the contact updated
 /// last.
-fn merge_duplicates(pic: &mut Picture, t: Tick, objs: &BTreeMap<UnitId, Obj>) {
+fn merge_duplicates(pic: &mut Picture, t: Tick, objs: &BTreeMap<UnitId, Obj>) -> Vec<(u32, u32)> {
     let stale = (MERGE_STALE_S / TICK_S) as u64;
     let is_stale = |tr: &Track| t.0.saturating_sub(tr.last.0) > stale;
     let mut grid: BTreeMap<(i32, i32), Vec<u32>> = BTreeMap::new();
@@ -350,8 +354,10 @@ fn merge_duplicates(pic: &mut Picture, t: Tick, objs: &BTreeMap<UnitId, Obj>) {
             }
         }
     }
+    let mut done = Vec::with_capacity(into.len());
     for (keep, drop) in into {
         let Some(d) = pic.tracks.remove(&drop) else { continue };
+        done.push((keep, drop));
         if let Some(k) = pic.tracks.get_mut(&keep) {
             // Registry 46.6: types of the objects that fed each contact last.
             let (kind_k, kind_d) = (objs.get(&k.src).map(|o| o.platform), objs.get(&d.src).map(|o| o.platform));
@@ -377,6 +383,7 @@ fn merge_duplicates(pic: &mut Picture, t: Tick, objs: &BTreeMap<UnitId, Obj>) {
             if d.first < k.first { k.first = d.first; }
         }
     }
+    done
 }
 
 /// Step 1: prediction and ageing of the tracks of one side.
@@ -970,7 +977,8 @@ mod merge_tests {
         let mut pic = Picture::default();
         pic.tracks.insert(2, track(2, lat, lon + off, 610.0, Tick(t.0 - 9_200), 329));
         pic.tracks.insert(3, track(3, lat, lon, 42.0, t, 91));
-        merge_duplicates(&mut pic, t, &BTreeMap::new());
+        // P, 21/12/2026: the merge is reported (kept, dropped), for the missiles aimed at 3.
+        assert_eq!(merge_duplicates(&mut pic, t, &BTreeMap::new()), vec![(2, 3)]);
         assert_eq!(pic.tracks.len(), 1);
         let k = &pic.tracks[&2];
         assert_eq!(k.last, t);

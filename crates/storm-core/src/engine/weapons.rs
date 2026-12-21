@@ -228,9 +228,15 @@ pub const DEFAULT_RANGE_PCT: [u8; 4] = [60, 60, 90, 90];
 /// STORM hypothesis, P's decision of 20/12/2026 (TA-02: a third of the air-to-air missiles ran
 /// out of energy, fired at aircraft turning away): an aircraft fires an air-to-air missile within
 /// 60 % of its computed reach at a target coming on, 30 % at a target going away (75 / 40 first,
-/// lowered by P the same evening: half the missiles still ran out of energy).
-pub const AIR_SHARE_CLOSING: f64 = 0.60;
-pub const AIR_SHARE_OPENING: f64 = 0.30;
+/// lowered by P the same evening: half the missiles still ran out of energy; 45 / 25 on 21/12/2026:
+/// TA-02 under the flat rule, 15 AIM-120 out of 25 spent, four of them on tracks within 1 km of
+/// their aircraft at 31 to 44 km).
+pub const AIR_SHARE_CLOSING: f64 = 0.45;
+pub const AIR_SHARE_OPENING: f64 = 0.25;
+/// STORM hypothesis, P's decision of 21/12/2026: an aircraft fires an air-to-air missile only at a
+/// contact whose position error is at most this (m): in TA-02, contacts with 2.5 to 5 km of error
+/// sat 11 to 22 km off the aircraft they stood for (raids), and their missiles ran out of energy.
+pub const AIR_SHOT_MAX_ERROR: f64 = 2_000.0;
 /// STORM hypotheses, P's decision of 20/12/2026 (a missile in two should kill): an air-to-air
 /// missile fired by an aircraft searches a cone this many times wider than its seeker's, sees a
 /// target in the Doppler notch with this share of its usual chance, and loses a lock in the notch
@@ -2568,7 +2574,9 @@ pub(crate) fn auto_engage(q: Query<&Unit, Without<super::transport::Aboard>>, cl
             // P, 20/12/2026: an aircraft fires an air-to-air missile only at a contact whose position
             // is measured (`Track::located`), even on an attack order: contacts on bearings only sat
             // 10 to 20 km off their aircraft.
-            if d == 0 && sense::domain_of(u) == AIR && !tr.located(t) { continue; }
+            // P, 21/12/2026: nor at one whose position error exceeds `AIR_SHOT_MAX_ERROR`; the
+            // aircraft waits for a better track.
+            if d == 0 && sense::domain_of(u) == AIR && (!tr.located(t) || tr.error > AIR_SHOT_MAX_ERROR) { continue; }
             let small = d == 1 && hulls.0.get(&tr.src).is_some_and(|h| h.dp_max < SMALL_CRAFT_DP);
             // Lot P7.3: a contact seen by the unit itself, or received over a tactical picture
             // (an attack order carries the contact with it).

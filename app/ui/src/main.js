@@ -881,7 +881,13 @@ function showTime(f) {
   const clock = document.getElementById('clock');
   clock.textContent = fmtClock(f.tick);
   const sub = clock.nextElementSibling;
-  if (sub) { const k = OPTS.time === 'local' ? 'time.dtg_local' : 'time.dtg'; if (sub.dataset.i18n !== k) { sub.dataset.i18n = k; sub.textContent = t(k); } }
+  // P, 21/12/2026: under the date-time group, the time elapsed since the start of the scenario
+  // (« T+05:42:10 », « T+1 j 02:03:04 » past a day) instead of its caption.
+  if (sub) {
+    const s = Math.floor(f.tick / 100), d = Math.floor(s / 86400), p2 = (n) => String(n).padStart(2, '0');
+    const hms = `${p2(Math.floor(s / 3600) % 24)}:${p2(Math.floor(s / 60) % 60)}:${p2(s % 60)}`;
+    setText(sub, t('time.elapsed', d > 0 ? t('time.elapsed_days', d, hms) : hms));
+  }
   if (SIM.info && SIM.info.start > 0) {
     const sec = document.createElement('small');
     sec.textContent = ':' + String(Math.floor(SIM.info.start + f.tick / 100) % 60).padStart(2, '0');

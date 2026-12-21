@@ -866,6 +866,8 @@
 
 "banner.exercise" = "EXERCICE — {0} — NON CLASSIFIÉ"
 "time.dtg" = "groupe date-heure, Zulu"
+"time.elapsed" = "T+{0}"
+"time.elapsed_days" = "{0} j {1}"
 "sel.hint" = "cliquer sur la carte pour l'y envoyer, Échap pour désélectionner"
 "sel.hint_enemy" = "unité hors de votre commandement"
 "time.held" = "tenu ×{0}"
