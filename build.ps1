@@ -228,6 +228,7 @@ $BenchHash = '212722c3450212c3'
 # Registry 21/12/2026 (P, v0.0.195, second reading): a damaged aircraft no longer fires on its own; flat rule extended to the radar-guided missiles of ships and ground units: raid-baltique, raid-sebastopol (with and without space), reseaux-baltique, test-ia-contre-ia, tempete-baltique (with and without space), intel (suwalki) and the demo change (read on P's Mac); bench, geo-demo and the others unchanged.
 # Registry 21/12/2026 (P, v0.0.195, third reading): flat-rule missiles locked from the launch on the aircraft the contact names: test-ia-contre-ia, tempete-baltique (with and without space) and the demo change (read on P's Mac); the others unchanged.
 # Registry 21/12/2026 (P, v0.0.197): air-to-air error limit 5 km, radar lit to fire kept (hysteresis), AIM-120D in the base: test-ia-contre-ia, tempete-baltique (with and without space), geo-demo and the demo change (read on P's Mac); bench and the others unchanged.
+# storm-dbs 21/12/2026 (TA-04): published F-35A loadouts « Frappe en soute » (rearming catalog): crepuscule-baltique, test-ia-contre-ia, tempete-baltique (crepuscule and tempete also with space) change (read on P's Mac); bench, demo and the others unchanged.
 $DemoHash = '33edc9bf801b5c0c'
 # Built-in scenarios at 5 min of simulated time (storm scenario <base> <file> 5).
 # 12/12/2026 (point 25.9, decision of P): an aircraft held on the ground and assigned to a mission
@@ -271,14 +272,14 @@ $DemoHash = '33edc9bf801b5c0c'
 # Registry 46.6 (19/12/2026): aircraft closer together than the sensors resolve are one contact (raids), ghost contacts merged: the demo, the scenarios with aircraft tracked by radar, intel and geo-demo change (read on P's Mac); bench, frappe-*, crepuscule, espace, raid-sebastopol and the other demos unchanged.
 # Registry 46.6 bis (19/12/2026): fast aircraft's contacts, ESM motion analysis outside the gate: the demo, ten scenarios (crepuscule and tempete also with space), intel and geo-demo change (read on P's Mac); bench, espace, frappe-antinavire, raid-sebastopol, suwalki and the other demos unchanged.
 $ScenarioHashes = [ordered]@{
-  'crepuscule-baltique' = '597d94297f8b4f1d'; 'espace-baltique' = 'd9486011e9246902'; 'frappe-antinavire' = 'f796b8360b0284ed'; 'frappe-mixte' = 'd5aef074faddb488'
+  'crepuscule-baltique' = '76b1600ac5fa5158'; 'espace-baltique' = 'd9486011e9246902'; 'frappe-antinavire' = 'f796b8360b0284ed'; 'frappe-mixte' = 'd5aef074faddb488'
   'groupe-aeronaval' = '3f969f5ed26700b3'; 'ia-kaliningrad' = '658f955f07f68c99'; 'raid-baltique' = '52b77049f7f3c1e1'
   'raid-sebastopol' = '31f22d48aef45ae3'; 'reseaux-baltique' = '06da80cdbe72498a'; 'suwalki-bataillon' = '35fc0bb89cd62828'
-  'test-ia-contre-ia' = 'cebfe027f31584ac'; 'tempete-baltique' = 'ad046d72bfff1adf'; 'crise-baltique' = '4fe9e73ef47ce67c'
+  'test-ia-contre-ia' = 'ca4c60cfdfb68703'; 'tempete-baltique' = 'de077ca5f4886c12'; 'crise-baltique' = '4fe9e73ef47ce67c'
   'tuto-ta-01-police-du-ciel' = '689add934b87a93f'
 }
 # Same check with space switched on (lot P11.2, STORM_SPACE=1).
-$SpaceHashes = [ordered]@{ 'crepuscule-baltique' = 'd120ba4ddb46f2de'; 'espace-baltique' = 'd1f2efaf1a6a91b9'; 'tempete-baltique' = 'dc3c6bde744128df'; 'raid-sebastopol' = '4af649b377bcf56e' }
+$SpaceHashes = [ordered]@{ 'crepuscule-baltique' = '4653ce9db493c01d'; 'espace-baltique' = 'd1f2efaf1a6a91b9'; 'tempete-baltique' = '534c38990de38a3d'; 'raid-sebastopol' = '4af649b377bcf56e' }
 # Space intelligence (lot P11.4): a request of each side, 12 h of Suwałki (storm intel).
 # Registry 46.6 (19/12/2026): aircraft closer together than the sensors resolve are one contact (raids), ghost contacts merged: the demo, the scenarios with aircraft tracked by radar, intel and geo-demo change (read on P's Mac); bench, frappe-*, crepuscule, espace, raid-sebastopol and the other demos unchanged.
 # Registry 46.6 bis (19/12/2026): fast aircraft's contacts, ESM motion analysis outside the gate: the demo, ten scenarios (crepuscule and tempete also with space), intel and geo-demo change (read on P's Mac); bench, espace, frappe-antinavire, raid-sebastopol, suwalki and the other demos unchanged.
