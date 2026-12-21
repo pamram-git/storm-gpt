@@ -1130,6 +1130,8 @@
 "why.no_rounds" = "Out of rounds: cannot fire any more."
 "why.none_in_reach_nearest" = "No contact within reach of its weapons; the nearest, C{0}, is {1} km away."
 "why.none_in_reach" = "No known contact its weapons can reach."
+"why.air_vague" = "{0} air contact(s) within firing distance but too imprecise (error above {1} km): waiting for a better track."
+"why.air_nearest" = "Fires at an aircraft at {2} km ({3} % of its missiles' reach); the nearest contact, C{0}, is at {1} km."
 "why.free_engages" = "Weapons free: engages the {0} contact(s) within reach."
 "why.channels_busy" = "Its {1} fire-control channels are already guiding rounds ({0} in flight): the next shot waits for a free channel."
 "why.no_channel" = "Its missiles need fire control (illumination) and no channel is available (fire-control radar off or destroyed)."

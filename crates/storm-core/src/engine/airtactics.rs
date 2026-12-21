@@ -101,6 +101,9 @@ pub const EMCON_HOLD: [f64; 3] = [900.0, 600.0, 900.0];
 /// A silenced aircraft switches its radars on when a hostile air contact comes within this share
 /// of the reach of its air-to-air weapons (H): a few seconds before the shot, for a firing track.
 pub const FIRE_LEAD: f64 = 1.15;
+/// P, 21/12/2026: a radar lit to fire stays on while a target is within this many times the
+/// distance that lit it (hysteresis against switching on and off every second).
+pub const EMCON_FIRE_HOLD: f64 = 1.5;
 /// Margin added to the reach of a known air defence (m, H).
 pub const THREAT_MARGIN: f64 = 20_000.0;
 /// Registry 29.2: a silenced aircraft keeps its radars off until it is this much farther from the
@@ -531,6 +534,11 @@ impl Engine {
                 // lead over the distance at which an aircraft now fires at an aircraft
                 // (`weapons::AIR_SHARE_CLOSING` of its reach), not over the published range.
                 let reach = FIRE_LEAD * super::weapons::AIR_SHARE_CLOSING * self.weapon_reach(u.id, 0);
+                // P, 21/12/2026 (TA-03: F-35A radars on and off every few seconds, the contact's
+                // estimate moving across the threshold): once lit to fire, the radar stays on as
+                // long as a target is within `EMCON_FIRE_HOLD` times that distance.
+                let lit = state.is_some_and(|s| s.lit) && self.air_radar_on(u.id);
+                let reach = if lit { reach * EMCON_FIRE_HOLD } else { reach };
                 let free = self.world.resource::<super::weapons::Roe>().of_domain(u, self.world.resource::<super::weapons::Doctrine>(), self.world.resource::<super::weapons::DomainRoe>(), AIR) == super::weapons::RoeLevel::Free;
                 let ordered = self.attack_of(u.id);
                 th.air.iter().find(|a| near(a.0, a.1) <= reach && (free || ordered == Some(a.2))).map(|a| a.2)

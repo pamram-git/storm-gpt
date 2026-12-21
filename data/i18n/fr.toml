@@ -1130,6 +1130,8 @@
 "why.no_rounds" = "Munitions épuisées : ne peut plus tirer."
 "why.none_in_reach_nearest" = "Aucun contact à portée de ses armes ; le plus proche, C{0}, est à {1} km."
 "why.none_in_reach" = "Aucun contact connu que ses armes puissent atteindre."
+"why.air_vague" = "{0} contact(s) aérien(s) à distance de tir mais trop imprécis (erreur supérieure à {1} km) : attend une meilleure piste."
+"why.air_nearest" = "Tire sur un aéronef à {2} km ({3} % de la portée de ses missiles) ; le contact le plus proche, C{0}, est à {1} km."
 "why.free_engages" = "Armes libres : engage les {0} contact(s) à portée."
 "why.channels_busy" = "Ses {1} canaux de conduite de tir guident déjà des munitions ({0} en vol) : le tir suivant attend qu'un canal se libère."
 "why.no_channel" = "Ses missiles demandent une conduite de tir (illumination) et aucun canal n'est disponible (radar de conduite éteint ou détruit)."

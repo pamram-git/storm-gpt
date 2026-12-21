@@ -3749,19 +3749,32 @@ pub fn sim_why(sim: tauri::State<'_, Sim>, id: u32) -> Result<Vec<WhyLine>, Stri
                 // Lot P9.5: each contact judged by the rules for its domain.
                 let mut near: Option<(f64, u32)> = None;
                 let (mut free, mut tight, mut tight_id, mut hold) = (0usize, 0usize, 0usize, 0usize);
+                // P, 21/12/2026: an aircraft against an air contact is judged by the rules of its
+                // automatic fire: within `AIR_SHARE_CLOSING` of its reach, and a contact precise
+                // enough (`AIR_SHOT_MAX_ERROR`); the window said « engages 4 contacts » of F-35As
+                // that could not fire.
+                let flying = storm_core::engine::sense::domain_of(&u) == storm_core::engine::sense::AIR;
+                let share = storm_core::engine::weapons::AIR_SHARE_CLOSING;
+                let max_err = storm_core::engine::weapons::AIR_SHOT_MAX_ERROR;
+                let mut vague = 0usize;
                 for tr in pic.confirmed() {
                     let dom = if tr.domain != 0 { tr.domain } else { tr.sensed };
                     let Some(d) = domain_index(dom) else { continue };
                     let dist = storm_core::engine::motion::distance_bearing(u.lat, u.lon, tr.lat, tr.lon).0;
+                    let reach = if flying && d == 0 { reaches[d] * share } else { reaches[d] };
                     if reaches[d] > 0.0 && near.is_none_or(|(x, _)| dist < x) { near = Some((dist, tr.contact)); }
-                    if dist > reaches[d] { continue; }
+                    if dist > reach { continue; }
+                    if flying && d == 0 && tr.error > max_err { vague += 1; continue; }
                     match e.roe_against(u.id, tr.domain).unwrap_or_default() {
                         RoeLevel::Free => free += 1,
                         RoeLevel::Tight => { tight += 1; if tr.class == Class::Identified { tight_id += 1; } }
                         RoeLevel::Hold => hold += 1,
                     }
                 }
-                if free + tight + hold == 0 {
+                if vague > 0 { say("warn", "why.air_vague", &[&vague.to_string(), &km(max_err)]); }
+                if free + tight + hold == 0 && vague == 0 && flying && reaches[0] > 0.0 && let Some((dist, c)) = near {
+                    say("info", "why.air_nearest", &[&c.to_string(), &km(dist), &km(reaches[0] * share), &format!("{:.0}", share * 100.0)]);
+                } else if free + tight + hold == 0 && vague == 0 {
                     match near {
                         Some((dist, c)) => say("info", "why.none_in_reach_nearest", &[&c.to_string(), &km(dist)]),
                         None => say("info", "why.none_in_reach", &[]),

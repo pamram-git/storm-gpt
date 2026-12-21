@@ -236,7 +236,9 @@ pub const AIR_SHARE_OPENING: f64 = 0.25;
 /// STORM hypothesis, P's decision of 21/12/2026: an aircraft fires an air-to-air missile only at a
 /// contact whose position error is at most this (m): in TA-02, contacts with 2.5 to 5 km of error
 /// sat 11 to 22 km off the aircraft they stood for (raids), and their missiles ran out of energy.
-pub const AIR_SHOT_MAX_ERROR: f64 = 2_000.0;
+/// Raised to 5 km on 21/12/2026 (TA-03): flat-rule missiles lock from the launch on the aircraft
+/// behind the contact, and the E-3's tracks at 250 km had 2.3 to 2.5 km of error, so no F-35A fired.
+pub const AIR_SHOT_MAX_ERROR: f64 = 5_000.0;
 /// STORM hypothesis, P's decision of 21/12/2026: an aircraft fires at a ship or a ground target on
 /// its own initiative only at a contact whose position error is at most this (m); an attack order
 /// is the player's choice. In TA-02 two FAB-500 went 73 to 75 km at a contact with 12 km of error,
