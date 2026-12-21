@@ -5061,11 +5061,16 @@ const HOME = {
       const entries = this.list.entries;
       // Registry 46.17 (P, 19/12/2026): three categories in tabs, the built-in scenarios of the
       // game, the tutorials (built-in ids `tuto-…`) and the player's files; the open tab is kept.
-      const cat = (e) => (!e.builtin ? 'files' : e.id.startsWith('tuto-') ? 'tutorials' : 'game');
+      // P, 21/12/2026: a tutorial delivered as a player's file (`tuto-…` file name, TA-02 and TA-03
+      // in Documents/STORM/scenarios) is listed with the built-in ones, in the order of their names
+      // (tuto-ta-01, tuto-ta-02, …).
+      const key = (e) => (e.builtin ? e.id : (e.file || '')).toLowerCase();
+      const cat = (e) => (key(e).startsWith('tuto-') ? 'tutorials' : !e.builtin ? 'files' : 'game');
       const cur = entries.find((e) => e.id === this.list.current);
       if (!this.tab) { try { this.tab = localStorage.getItem('storm.hometab'); } catch { /* none */ } }
       if (!['game', 'tutorials', 'files'].includes(this.tab)) this.tab = cur ? cat(cur) : 'game';
       const shown = entries.filter((e) => cat(e) === this.tab);
+      if (this.tab === 'tutorials') shown.sort((x, y) => key(x).localeCompare(key(y)));
       if (this.pick == null || !shown.some((e) => e.id === this.pick)) this.pick = ((cur && cat(cur) === this.tab ? cur : shown[0]) || {}).id;
       const row = (e) => {
         const s = e.summary;
