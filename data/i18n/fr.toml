@@ -1301,6 +1301,7 @@
 "home.no_objective" = "Aucun objectif fixé par le scénario"
 "home.start" = "Lancer la simulation"
 "home.starting" = "Préparation…"
+"home.start_failed" = "Le scénario n'a pas pu démarrer : {0}"
 "home.paused_note" = "La simulation s'ouvre en pause sur le briefing. Espace lance le temps."
 "home.started" = "Nouvelle simulation : {0} (en pause)"
 "brief.forces" = "Vos forces"

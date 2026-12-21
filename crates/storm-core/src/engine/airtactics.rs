@@ -527,7 +527,10 @@ impl Engine {
             let in_threat = enabled && why.is_some() && !self.needs_radar(u);
             // Radars needed to fire: a hostile air contact within reach, weapons free or attacked.
             let fire = if in_threat && self.rounds_for(u.id, AIR) > 0 {
-                let reach = FIRE_LEAD * self.weapon_reach(u.id, 0);
+                // P, 21/12/2026 (TA-03: F-35As lit their radars at over 100 km and never fired): the
+                // lead over the distance at which an aircraft now fires at an aircraft
+                // (`weapons::AIR_SHARE_CLOSING` of its reach), not over the published range.
+                let reach = FIRE_LEAD * super::weapons::AIR_SHARE_CLOSING * self.weapon_reach(u.id, 0);
                 let free = self.world.resource::<super::weapons::Roe>().of_domain(u, self.world.resource::<super::weapons::Doctrine>(), self.world.resource::<super::weapons::DomainRoe>(), AIR) == super::weapons::RoeLevel::Free;
                 let ordered = self.attack_of(u.id);
                 th.air.iter().find(|a| near(a.0, a.1) <= reach && (free || ordered == Some(a.2))).map(|a| a.2)

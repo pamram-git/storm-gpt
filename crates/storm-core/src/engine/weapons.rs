@@ -2471,6 +2471,9 @@ pub(crate) fn auto_engage(q: Query<&Unit, Without<super::transport::Aboard>>, cl
         let Some(u) = units.get(&id).copied() else { continue };
         // Point 26.33: neutral units do not fire, not even in self-defence (decision of P).
         if !u.alive || u.neutral() { continue; }
+        // P, 21/12/2026 (TA-03: a MiG-31BM on the runway fired an R-37M at a contact 14 km off): an
+        // aircraft on the ground fires no air-to-air missile (nor anything else on its own).
+        if matches!(u.task, super::Task::Grounded { .. }) && matches!(u.motion, super::Motion::Air(_)) { continue; }
         // P, 21/12/2026: a damaged aircraft (it aborts its mission) no longer fires on its own; an
         // attack order given after the hit still fires.
         if sense::domain_of(u) == AIR && harms.0.get(&id).is_some_and(|h| h.aborted) && !attacks.0.contains_key(&id) { continue; }

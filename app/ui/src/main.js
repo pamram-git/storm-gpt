@@ -5125,6 +5125,7 @@ const HOME = {
         <small>${esc(t('home.seed_note', String(s.seed)))}</small></div>
       <div class="hm-acts"><button class="hm-go" data-id="${esc(e.id)}" ${this.busy ? 'disabled' : ''}>${esc(t(this.busy ? 'home.starting' : 'home.start'))}</button>
         <button class="hm-edit" data-id="${esc(e.id)}">${esc(t(e.builtin ? 'home.edit_copy' : 'home.edit'))}</button></div>
+      ${this.failed && this.failed.id === e.id ? `<p class="hm-err">${esc(t('home.start_failed', this.failed.text))}</p>` : ''}
       <p class="hm-note">${esc(t('home.paused_note'))}</p>`;
   },
   act(a) {
@@ -5150,7 +5151,7 @@ const HOME = {
   async launch(id) {
     const entry = this.list && this.list.entries.find((e) => e.id === id);
     if (this.busy || !entry || !entry.summary) return;
-    this.busy = true; this.render('scenarios');
+    this.busy = true; this.failed = null; this.render('scenarios');
     try {
       // Realism chosen in the options (lot P9.9), fixed for the whole simulation.
       const delays = OPTS.read('realism.delays', 'scenario');
@@ -5181,7 +5182,13 @@ const HOME = {
       // Point 25.6: what the load corrected rather than refused stays longer on screen.
       const warn = (info.warnings || []).map((w) => tm(w));
       const al = document.getElementById('alert'); al.textContent = [t('home.started', info.scenario), ...warn].join(' — '); setTimeout(() => { al.textContent = ''; }, warn.length ? 20000 : 5000);
-    } catch (e) { report('new simulation', e); LOADER.finish(0); this.busy = false; this.show('scenarios'); return; }
+    } catch (e) {
+      report('new simulation', e); LOADER.finish(0); this.busy = false;
+      // P, 21/12/2026: the reason of a refused load is shown under the button (the list came back
+      // without a word, the reason only in the log).
+      this.failed = { id, text: String((e && (e.message || e.reason)) || e) };
+      this.show('scenarios'); return;
+    }
     this.busy = false;
     if (!this.el.hidden) this.render('scenarios');
   },

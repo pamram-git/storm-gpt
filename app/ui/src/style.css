@@ -276,6 +276,7 @@ body[data-theme=jour] #home .hm-mark img{filter:drop-shadow(0 1px 1px rgba(0,0,0
 #home .hm-close{position:absolute;top:8px;right:10px;width:30px;height:30px;border:0;background:none;color:var(--t3);font-size:16px;cursor:pointer}
 #home .hm-close:hover,#home .hm-close:focus-visible{background:var(--raised);color:var(--t0);outline:none}
 #home .hm-note{margin:8px 0 0;font-size:12px;color:var(--t4)}
+#home .hm-err{margin:8px 0 0;font-size:12px;color:#e0806e;user-select:text}
 #home .hm-err{color:var(--hoT);white-space:pre-wrap;font-size:13px}
 @media (prefers-reduced-motion:no-preference){#home .hm-box{animation:hm-in .18s ease-out}}
 @keyframes hm-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}

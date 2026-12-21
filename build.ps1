@@ -273,11 +273,11 @@ $ScenarioHashes = [ordered]@{
   'crepuscule-baltique' = '597d94297f8b4f1d'; 'espace-baltique' = 'd9486011e9246902'; 'frappe-antinavire' = 'f796b8360b0284ed'; 'frappe-mixte' = 'd5aef074faddb488'
   'groupe-aeronaval' = '3f969f5ed26700b3'; 'ia-kaliningrad' = '658f955f07f68c99'; 'raid-baltique' = '52b77049f7f3c1e1'
   'raid-sebastopol' = '31f22d48aef45ae3'; 'reseaux-baltique' = '06da80cdbe72498a'; 'suwalki-bataillon' = '35fc0bb89cd62828'
-  'test-ia-contre-ia' = '3344aeb1f5e586f5'; 'tempete-baltique' = 'b09b81920f6cbc24'; 'crise-baltique' = '4fe9e73ef47ce67c'
+  'test-ia-contre-ia' = '3344aeb1f5e586f5'; 'tempete-baltique' = 'd742283128d8bbc2'; 'crise-baltique' = '4fe9e73ef47ce67c'
   'tuto-ta-01-police-du-ciel' = '689add934b87a93f'
 }
 # Same check with space switched on (lot P11.2, STORM_SPACE=1).
-$SpaceHashes = [ordered]@{ 'crepuscule-baltique' = 'd120ba4ddb46f2de'; 'espace-baltique' = 'd1f2efaf1a6a91b9'; 'tempete-baltique' = 'd6bdacc35d525f4d'; 'raid-sebastopol' = '4af649b377bcf56e' }
+$SpaceHashes = [ordered]@{ 'crepuscule-baltique' = 'd120ba4ddb46f2de'; 'espace-baltique' = 'd1f2efaf1a6a91b9'; 'tempete-baltique' = 'b89faade3f0335a2'; 'raid-sebastopol' = '4af649b377bcf56e' }
 # Space intelligence (lot P11.4): a request of each side, 12 h of Suwałki (storm intel).
 # Registry 46.6 (19/12/2026): aircraft closer together than the sensors resolve are one contact (raids), ghost contacts merged: the demo, the scenarios with aircraft tracked by radar, intel and geo-demo change (read on P's Mac); bench, frappe-*, crepuscule, espace, raid-sebastopol and the other demos unchanged.
 # Registry 46.6 bis (19/12/2026): fast aircraft's contacts, ESM motion analysis outside the gate: the demo, ten scenarios (crepuscule and tempete also with space), intel and geo-demo change (read on P's Mac); bench, espace, frappe-antinavire, raid-sebastopol, suwalki and the other demos unchanged.
@@ -302,6 +302,7 @@ $SpaceDemoHash = 'ecd8d270afe13495'
 # Registry 46.6 bis (19/12/2026): fast aircraft's contacts, ESM motion analysis outside the gate: the demo, ten scenarios (crepuscule and tempete also with space), intel and geo-demo change (read on P's Mac); bench, espace, frappe-antinavire, raid-sebastopol, suwalki and the other demos unchanged.
 # Registry 21/12/2026 (P, TA-02): air-to-air shots at 45/25 % of the reach, none at a contact with more than 2 km of error, missiles of a merged contact passed to the kept one: raid-baltique, tempete-baltique (with and without space), geo-demo and the demo change (read on P's Mac); bench and the others unchanged.
 # Registry 21/12/2026 (P, v0.0.195): one air-to-air missile at a time per enemy aircraft for a side, no air-to-ground shot of an aircraft at a contact with more than 1 km of error: tempete-baltique (with and without space), geo-demo and the demo change (read on P's Mac); bench and the others unchanged.
+# Registry 21/12/2026 (P, v0.0.196): radars of a silent aircraft lit at 115 % of its air-to-air firing distance, no fire from an aircraft on the ground: tempete-baltique (with and without space) changes (read on P's Mac); bench, demo and the others unchanged.
 $GeoDemoHash = '37dece3358cd2ba2'
 
 function Step($text) { Write-Host ''; Write-Host "=== $text" -ForegroundColor Cyan }

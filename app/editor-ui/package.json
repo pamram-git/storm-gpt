@@ -1,7 +1,7 @@
 {
   "name": "storm-editor-ui",
   "private": true,
-  "version": "0.0.195",
+  "version": "0.0.196",
   "description": "STORM Editor user interface (lot P18). No dependencies of its own: the libraries and the shared modules come from ../ui (run npm install there first).",
   "scripts": {
     "build": "node build.mjs",
