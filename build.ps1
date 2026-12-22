@@ -230,7 +230,7 @@ $BenchHash = '212722c3450212c3'
 # Registry 21/12/2026 (P, v0.0.197): air-to-air error limit 5 km, radar lit to fire kept (hysteresis), AIM-120D in the base: test-ia-contre-ia, tempete-baltique (with and without space), geo-demo and the demo change (read on P's Mac); bench and the others unchanged.
 # storm-dbs 21/12/2026 (TA-04): published F-35A loadouts « Frappe en soute » (rearming catalog): crepuscule-baltique, test-ia-contre-ia, tempete-baltique (crepuscule and tempete also with space) change (read on P's Mac); bench, demo and the others unchanged.
 # P, 21/12/2026 (TA-04): a strike's 5 min without a shot count from its zone's edge, not from its departure (it went home as it entered its zone after a long transit): ia-kaliningrad, tempete-baltique (with and without space), crise-baltique and geo-demo change (read on P's Mac); bench, intel, the other demos and the demo unchanged.
-$DemoHash = '33edc9bf801b5c0c'
+$DemoHash = '05e525c687714e0f'
 # Built-in scenarios at 5 min of simulated time (storm scenario <base> <file> 5).
 # 12/12/2026 (point 25.9, decision of P): an aircraft held on the ground and assigned to a mission
 # scrambles within 10 min (SCRAMBLE_S, was 15). Changed: tempete-baltique, crise-baltique, geo-demo
