@@ -90,6 +90,7 @@ fn main() {
         Some("dbs-check") if args.len() == 3 => {
             let c = dbs::check(Path::new(&args[2]));
             for e in &c.errors { eprintln!("{e}"); }
+            for w in &c.warnings { eprintln!("warning: {w}"); }
             print!("{}", dbs::report(&c));
             if c.errors.is_empty() { Ok(()) } else { Err(format!("{} error(s)", c.errors.len())) }
         }

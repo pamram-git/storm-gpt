@@ -292,7 +292,8 @@ pub fn sensor_model(s: &storm_data::Sensor) -> Option<SensorModel> {
 pub fn radar_model_phys(s: &storm_data::Sensor) -> Option<SensorModel> {
     use storm_core::math::{log10, DEG, PI};
     let k = s.kind.as_str();
-    if !k.starts_with("radar") { return None; }
+    // A radar jammer (lot P24) is no radar, even without its jamming parameters.
+    if !k.starts_with("radar") || k.starts_with("radar-jammer") { return None; }
     let range = s.range_max.as_ref().map(|r| r.value).filter(|r| *r > 0.0)?;
     let airborne = k.contains("airborne-fire-control") || k.contains("airborne-multimode");
     // A ground air-search radar (air defence: Patriot, S-400, SAMP/T…) sees aircraft and
@@ -582,8 +583,11 @@ pub fn gnss_jammer(s: &storm_data::Sensor) -> Option<storm_core::engine::gnss::G
 }
 
 /// An ECM set that jams communications rather than radars (lot P7.5): named so in the imported source, or
-/// working below 2.6 GHz.
+/// working below 2.6 GHz. Lot P24: a jammer of storm-dbs goes by its kind (`comms-jammer`,
+/// `hf-comms-jammer`, `radar-jammer`) whatever its band.
 pub fn is_comm_jammer(s: &storm_data::Sensor) -> bool {
+    if s.kind.starts_with("comms-jammer") || s.kind.starts_with("hf-comms-jammer") { return true; }
+    if s.kind.starts_with("radar-jammer") { return false; }
     let n = s.name.to_lowercase();
     n.contains("comms jammer") || n.contains("communications jammer") || n.contains("comm jammer") || n.contains("quick fix") || n.contains("low-band")
         || s.frequency.as_ref().is_some_and(|f| f.value.1 > 0.0 && f.value.1 <= 2.6e9)
@@ -722,6 +726,20 @@ pub fn jammer(x: storm_data::EcmParams) -> storm_core::engine::sense::Jammer {
 mod tests {
     use super::*;
     use storm_data::*;
+
+    /// Lot P24 (registry 44.1): jammers of storm-dbs go by their kind, and an ecm-v1 radar jammer
+    /// puts 10 W in a radar receiver for 1 kW, 10 dB over 1 GHz (stored as 1e6 kHz).
+    #[test]
+    fn dbs_jammers_go_by_their_kind() {
+        let j = |kind: &str, f: (f64, f64)| Sensor { key: "k".into(), name: "J".into(), kind: kind.into(), range_max: None, peak_power: None,
+            frequency: Some(Traced::new(f, Source::Default, Confidence::Estimated)), detail: None, reference_range: None };
+        assert!(is_comm_jammer(&j("comms-jammer", (3e6, 3e9))), "above 2.6 GHz but a communications jammer");
+        assert!(is_comm_jammer(&j("hf-comms-jammer", (3e6, 3e7))));
+        assert!(!is_comm_jammer(&j("radar-jammer", (1e9, 2e9))), "an L-band radar jammer");
+        assert!(radar_model_phys(&Sensor { range_max: Some(Traced::new(3e5, Source::Default, Confidence::Estimated)), ..j("radar-jammer", (8e9, 18e9)) }).is_none());
+        let x = jammer(EcmParams { gain_db: 10.0, peak_power: 1_000.0, bandwidth: 1e6, targets: 1, pok_reduction: 0.0 });
+        assert!((x.erp_in_band() - 10.0).abs() < 1e-9);
+    }
 
     #[test]
     fn uuvs_carry_a_side_scan_sonar_of_their_size() {

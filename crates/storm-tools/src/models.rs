@@ -15,7 +15,7 @@ pub struct Model {
     pub doc: &'static str,
 }
 
-pub const MODELS: [Model; 70] = [
+pub const MODELS: [Model; 71] = [
     Model {
         id: "radar-range-norm-v1",
         doc: "Detection range of a radar against a 1 m2 target, from a published range against a reference \
@@ -572,6 +572,17 @@ pub const MODELS: [Model; 70] = [
               the fuel it holds, the ratio of the published 370 US gal tank of the F-16 (about 136 kg empty \
               for 1 140 kg of fuel). Version 1: one ratio for every tank.",
     },
+    Model {
+        id: "ecm-v1",
+        doc: "Jamming parameters of a dedicated noise jammer (registry 44.1, lot P24), declared in the sensor \
+              file by class of jammer because transmitter powers are almost never published (hypotheses H, \
+              validated by P): a radar jammer (kind radar-jammer) gives its peak power jam_peak_power (W), its \
+              antenna gain jam_gain (dB) and its noise bandwidth jam_bandwidth (Hz); the engine spreads the \
+              radiated power P x 10^(G/10) over that bandwidth and a radar receiver (1 MHz) takes its share. A \
+              communications jammer (kinds comms-jammer, hf-comms-jammer) gives its effective radiated power \
+              jam_erp (W) over its band frequency_min to frequency_max. A rule of STORM applied by declaration: \
+              dbs-compute keeps these values as written.",
+    },
 ];
 
 /// Drone categories of endurance-range-v1 (lot P10.88).
@@ -608,7 +619,7 @@ pub fn known(id: &str) -> bool { MODELS.iter().any(|m| m.id == id) }
 
 /// Models that are rules of STORM applied in the object files by declaration, not derived by
 /// `dbs-compute` from other values: their class C tables are kept as written (lot 128 bis).
-pub const RULES: [&str; 1] = ["main-gun-bow-v1"];
+pub const RULES: [&str; 2] = ["main-gun-bow-v1", "ecm-v1"];
 
 /// One computed value, ready to be written as a traced table.
 #[derive(Debug, Clone, PartialEq)]

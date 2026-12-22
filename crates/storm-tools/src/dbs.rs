@@ -39,6 +39,8 @@ const SOURCE_KINDS: [&str; 5] = ["official", "manufacturer", "publication", "enc
 #[derive(Default)]
 pub struct Check {
     pub errors: Vec<String>,
+    /// Coverage warnings: the repository is valid, but a value the engine needs is missing.
+    pub warnings: Vec<String>,
     pub objects: usize,
     /// Class counts by folder: P, C, E, I.
     pub classes: BTreeMap<String, [usize; 4]>,
@@ -195,6 +197,31 @@ fn traced(t: &Table, at: &str, ctx: &mut Ctx, counts: &mut [usize; 4]) {
     let _ = ctx.keys;
 }
 
+/// Jamming fields of a noise jammer (registry 44.1, lot P24, model ecm-v1), with their units: a
+/// `radar-jammer` needs `jam_peak_power` (W), `jam_gain` (dB) and `jam_bandwidth` (Hz), a
+/// `comms-jammer` or `hf-comms-jammer` needs `jam_erp` (W). A field in the wrong unit is an
+/// error; a jammer lacking its fields compiles inert (no effect in simulation): a warning.
+const JAM_FIELDS: [(&str, &str); 4] = [("jam_peak_power", "W"), ("jam_gain", "dB"), ("jam_bandwidth", "Hz"), ("jam_erp", "W")];
+
+fn jammer(t: &Table, at: &str, errors: &mut Vec<String>, warnings: &mut Vec<String>) {
+    for (f, unit) in JAM_FIELDS {
+        if let Some(u) = t.get(f).and_then(|q| q.get("unit")).and_then(Value::as_str) && u != unit {
+            errors.push(format!("{at}.{f}: unit {unit:?} expected, not {u:?}"));
+        }
+    }
+    let need: &[&str] = match t.get("kind").and_then(Value::as_str) {
+        Some("radar-jammer") => &["jam_peak_power", "jam_gain", "jam_bandwidth"],
+        Some("comms-jammer" | "hf-comms-jammer") => &["jam_erp"],
+        _ => return,
+    };
+    // A class I table carries no value: the jammer is as inert as without the field.
+    let has = |f: &str| t.get(f).and_then(|q| q.get("value")).is_some_and(|v| v.is_float() || v.is_integer());
+    let missing: Vec<&str> = need.iter().copied().filter(|f| !has(f)).collect();
+    if !missing.is_empty() {
+        warnings.push(format!("{at}: jammer without {} (ecm-v1): inert in simulation", missing.join(", ")));
+    }
+}
+
 /// A navy (registry 26.79): its key is its ISO 3166 code in lower case; its damage-control quality,
 /// when given, is a positive number without dimension.
 fn country(t: &Table, at: &str, errors: &mut Vec<String>) {
@@ -298,6 +325,7 @@ pub fn check(root: &Path) -> Check {
         }
         if folder == "countries" { country(t, &at, &mut ctx.errors); }
         if folder == "sites" { site(t, &at, ctx.sources, &mut ctx.errors); }
+        if folder == "sensors" { jammer(t, &at, &mut ctx.errors, &mut out.warnings); }
         control_link(t, &at, &mut ctx.errors);
         store_groups(t, &at, &mut ctx.errors);
         loadouts(t, &at, ctx.sources, &mut ctx.errors);
@@ -631,6 +659,10 @@ pub fn report(c: &Check) -> String {
         if !t.stale.is_empty() { o += &format!("\n{} traduction(s) de note périmée(s) (texte français modifié depuis) :\n\n{}\n", t.stale.len(), t.stale.iter().map(|s| format!("- {s}")).collect::<Vec<_>>().join("\n")); }
         if !t.untranslated.is_empty() { o += &format!("\n{} nom(s) d'allure française sans traduction anglaise :\n\n{}\n", t.untranslated.len(), t.untranslated.iter().map(|s| format!("- {s}")).collect::<Vec<_>>().join("\n")); }
     }
+    if !c.warnings.is_empty() {
+        o += &format!("\n## Avertissements\n\n{} avertissement(s) (base valide, valeur manquante pour le moteur) :\n\n{}\n", c.warnings.len(),
+            c.warnings.iter().map(|w| format!("- {w}")).collect::<Vec<_>>().join("\n"));
+    }
     if !c.errors.is_empty() { o += &format!("\n{} erreur(s) de contrôle : la base n'est pas valide.\n", c.errors.len()); }
     o
 }
@@ -708,6 +740,25 @@ mod tests {
         write(&root, "platforms/air/test-ship.toml", &bad);
         let all = check(&root).errors.join("\n");
         assert!(all.contains("`default` must be one of its members") && all.contains("carries no `count`"), "{all}");
+        let _ = std::fs::remove_dir_all(&root);
+    }
+
+    /// Lot P24 (registry 44.1): jamming fields of the jammers, model ecm-v1.
+    #[test]
+    fn jammers_are_checked() {
+        let root = fixture("jam");
+        let q = |f: &str, v: f64, u: &str| format!("[{f}]\nvalue = {v:e}\nunit = \"{u}\"\nclass = \"C\"\nmodel = \"ecm-v1\"\ninputs = []\n");
+        let radar = format!("key = \"k\"\nname = \"K\"\nkind = \"radar-jammer\"\n{}{}{}", q("jam_peak_power", 1e3, "W"), q("jam_gain", 10.0, "dB"), q("jam_bandwidth", 1e9, "Hz"));
+        write(&root, "sensors/k.toml", &radar);
+        write(&root, "sensors/b.toml", &format!("key = \"b\"\nname = \"B\"\nkind = \"comms-jammer\"\n{}", q("jam_erp", 312.5, "W")));
+        let c = check(&root);
+        assert!(c.errors.is_empty() && c.warnings.is_empty(), "{:?} {:?}", c.errors, c.warnings);
+        write(&root, "sensors/b.toml", "key = \"b\"\nname = \"B\"\nkind = \"hf-comms-jammer\"\n[jam_erp]\nclass = \"I\"\n");
+        write(&root, "sensors/k.toml", &radar.replace("unit = \"Hz\"", "unit = \"W\""));
+        let c = check(&root);
+        assert!(c.errors.len() == 1 && c.errors[0].contains("jam_bandwidth: unit \"Hz\" expected"), "{:?}", c.errors);
+        assert!(c.warnings.len() == 1 && c.warnings[0].contains("without jam_erp"), "{:?}", c.warnings);
+        assert!(report(&c).contains("## Avertissements"));
         let _ = std::fs::remove_dir_all(&root);
     }
 

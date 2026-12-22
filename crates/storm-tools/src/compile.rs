@@ -956,6 +956,35 @@ fn pod_zoom(t: &Table, ch: &str) -> Option<f64> {
     (fov > 0.0 && px > 0.0).then(|| storm_core::math::sq(EYE_ACUITY / (fov / px)))
 }
 
+/// Type code of a noise jammer's detail (no engine sensor model: the scenario loader fits it as a
+/// jammer from its `ecm` parameters).
+pub const ECM_CODE: u32 = 3101;
+
+/// Jamming parameters of a radar or communications jammer of storm-dbs (ecm-v1), with the field
+/// that traces them; `None` when the file lacks them.
+/// - `radar-jammer`: `jam_peak_power` (W), `jam_gain` (dB), `jam_bandwidth` (Hz, stored in kHz as
+///   the engine's `jammer()` reads it);
+/// - `comms-jammer`, `hf-comms-jammer`: `jam_erp` (W) as the peak power with no gain, the band
+///   from `frequency_min`/`frequency_max` (kHz).
+pub fn ecm_params(t: &Table, kind: &str) -> Option<(EcmParams, Traced<f64>)> {
+    match kind {
+        "radar-jammer" => {
+            let p = traced(t, "jam_peak_power")?;
+            let (g, b) = (traced(t, "jam_gain")?, traced(t, "jam_bandwidth")?);
+            Some((EcmParams { gain_db: g.value, peak_power: p.value, bandwidth: b.value / 1e3, targets: 1, pok_reduction: 0.0 }, p))
+        }
+        "comms-jammer" | "hf-comms-jammer" => {
+            let e = traced(t, "jam_erp")?;
+            let band = match (traced(t, "frequency_min"), traced(t, "frequency_max")) {
+                (Some(a), Some(b)) => (b.value - a.value).max(0.0) / 1e3,
+                _ => 0.0,
+            };
+            Some((EcmParams { gain_db: 0.0, peak_power: e.value, bandwidth: band, targets: 1, pok_reduction: 0.0 }, e))
+        }
+        _ => None,
+    }
+}
+
 fn blank_detail(type_code: u32) -> SensorDetail {
     SensorDetail {
         type_code, role: 0, generation: 0, range_min: 0.0, altitude_min: 0.0, altitude_max: 0.0, altitude_min_asl: 0.0, altitude_max_asl: 0.0,
@@ -1105,6 +1134,19 @@ fn sensors_of(t: &Table) -> (Vec<Sensor>, Vec<String>) {
                     detail: Some(Traced::new(ir, c(), Confidence::Estimated)) };
                 twins.push(tw.key.clone());
                 extra.push(tw);
+            }
+        }
+        // Registry 44.1 (lot P24): noise jammers of radars and of communications (ecm-v1). Their
+        // band comes from frequency_min/max; without their jamming fields they stay inert.
+        "radar-jammer" | "comms-jammer" | "hf-comms-jammer" => {
+            let (lo, hi) = (tr("frequency_min"), tr("frequency_max"));
+            if base.frequency.is_none() && let (Some(a), Some(b)) = (&lo, &hi) {
+                base.frequency = Some(Traced::new((a.value, b.value), a.source.clone(), Confidence::Manufacturer));
+            }
+            if let Some((ecm, from)) = ecm_params(t, &kind) {
+                let mut d = blank_detail(ECM_CODE);
+                d.ecm = Some(ecm);
+                base.detail = Some(kit(d, Some(&from)));
             }
         }
         "illuminator" => {
@@ -2265,6 +2307,28 @@ mod tests {
         let (list, twins) = sensors_of(&t);
         assert!(list[0].detail.is_none(), "the radar itself keeps its physical model");
         assert_eq!((twins.len(), list[1].detail.as_ref().unwrap().value.max_contacts[3]), (1, 16));
+    }
+
+    #[test]
+    fn jammers_carry_their_ecm_parameters() {
+        let q = |f: &str, v: f64, u: &str| format!("[{f}]\nvalue = {v:e}\nunit = \"{u}\"\nclass = \"C\"\nmodel = \"ecm-v1\"\ninputs = []\n");
+        let t: Table = format!("key = \"k\"\nname = \"K\"\nkind = \"radar-jammer\"\n{}{}{}{}{}", q("frequency_min", 8e9, "Hz"), q("frequency_max", 18e9, "Hz"),
+            q("jam_peak_power", 1000.0, "W"), q("jam_gain", 10.0, "dB"), q("jam_bandwidth", 1e9, "Hz")).parse().unwrap();
+        let s = &sensors_of(&t).0[0];
+        let d = &s.detail.as_ref().unwrap().value;
+        assert_eq!(d.type_code, ECM_CODE);
+        assert_eq!(d.ecm, Some(EcmParams { gain_db: 10.0, peak_power: 1000.0, bandwidth: 1e6, targets: 1, pok_reduction: 0.0 }));
+        assert_eq!(s.frequency.as_ref().unwrap().value, (8e9, 18e9));
+        assert_eq!(s.detail.as_ref().unwrap().source, Source::Reconstructed { class: 'C', origin: "ecm-v1".into() });
+        let t: Table = format!("key = \"b\"\nname = \"B\"\nkind = \"comms-jammer\"\n{}{}{}", q("frequency_min", 3e6, "Hz"), q("frequency_max", 3e9, "Hz"),
+            q("jam_erp", 312.5, "W")).parse().unwrap();
+        let s = &sensors_of(&t).0[0];
+        let e = s.detail.as_ref().unwrap().value.ecm.unwrap();
+        assert_eq!((e.peak_power, e.gain_db, e.bandwidth), (312.5, 0.0, (3e9 - 3e6) / 1e3));
+        assert_eq!(s.frequency.as_ref().unwrap().value, (3e6, 3e9));
+        // Without its jamming fields a jammer stays inert (no ecm), as before lot P24.
+        let t: Table = format!("key = \"h\"\nname = \"H\"\nkind = \"hf-comms-jammer\"\n{}", q("frequency_max", 3e7, "Hz")).parse().unwrap();
+        assert!(sensors_of(&t).0[0].detail.is_none());
     }
 
     #[test]

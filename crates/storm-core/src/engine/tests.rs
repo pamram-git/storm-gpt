@@ -1309,6 +1309,38 @@ fn a_self_protection_jammer_hides_its_aircraft_down_to_the_burn_through_range() 
     assert!(jammed_radar_sees(0.5 * bt, true));
 }
 
+/// Lot P24 (registry 44.1): a ground surveillance radar (100 kW, 30 dBi, 50 % per scan on 5 m² at
+/// 340 km) and a 5 m² aircraft `range` m north of it; a stand-off jammer 100 km north on the same
+/// bearing (main lobe) radiating 1 kW, 10 dB over 1 GHz (10 W in a 1 MHz receiver, the jammer the
+/// scenario loader builds from an ecm-v1 radar-jammer), switched on or not. Track after 30 s?
+fn standoff_jammed_radar_sees(range: f64, jamming: bool) -> bool {
+    let mut e = Engine::new(52);
+    let mut m = test_sensor(SensorKind::Radar, AIR, 400_000.0, 1.0);
+    m.emitter = Some(Emitter { peak_power: 100_000.0, gain_dbi: 30.0, frequency: 3e9, sector: crate::math::PI });
+    m.radar = Some(RadarPhys { r50_5m2: 340_000.0, doppler: false, frequency: 3e9 });
+    let radar = e.add_sensor_model(m);
+    e.spawn(mover(1, 0, 55.0, 18.0, 20.0, 0.0, 0.0)).unwrap();
+    let at = |id: u32, d: f64, alt: f64| { let (la, _) = motion::destination(55.0 * DEG, 18.0 * DEG, 0.0, d); let mut u = mover(id, 1, 55.0, 18.0, alt, 180.0, 0.0); u.lat = la; u };
+    e.spawn(at(2, range, 10_000.0)).unwrap();
+    e.spawn(at(3, 100_000.0, 9_000.0)).unwrap();
+    e.fit_sensors(UnitId(1), vec![Fit { model: radar, on: true }]).unwrap();
+    let j = Jammer { power: 1_000.0, gain_db: 10.0, bandwidth: 1e9, on: false };
+    assert!((j.erp_in_band() - 10.0).abs() < 1e-9);
+    e.fit_jammers(UnitId(3), vec![j]).unwrap();
+    if jamming { e.submit(Command::SetJamming { unit: UnitId(3), on: true }); }
+    e.run_until(Tick(100 * 30));
+    e.picture(0).track_of(UnitId(2)).is_some()
+}
+
+#[test]
+fn a_standoff_jammer_shortens_a_ground_radars_detection() {
+    // Without jamming: SNR 3.4 x SNR50 at 250 km, 81 % per scan. Jammed in the main lobe:
+    // J/S about 100 at 250 km (nothing), about 0.06 at 40 km (43 % per scan).
+    assert!(standoff_jammed_radar_sees(250_000.0, false));
+    assert!(!standoff_jammed_radar_sees(250_000.0, true));
+    assert!(standoff_jammed_radar_sees(40_000.0, true));
+}
+
 /// A launcher of decoys.
 fn decoys(e: &mut Engine, kind: DecoyKind, n: u32) -> Launcher {
     let w = e.add_weapon_model(WeaponModel { name: format!("{kind:?}"), kind: WeaponKind::Decoy, range_min: [0.0; 4], range_max: [0.0; 4], speed: 0.0,
@@ -2398,6 +2430,37 @@ fn a_jammer_cuts_a_radio_link_and_frequency_hopping_holds_longer() {
     // Out of the jammer's band: untouched.
     let uhf = jammed_link(CommModel { band: (6e8, 3e9), ..voice }, true).expect("other band");
     assert_eq!(uhf.delay, quiet.delay);
+}
+
+/// Lot P24 (registry 44.1): two blue units 10 km apart on a V/UHF voice radio (50 W), and a
+/// Borisoglebsk-2 class jammer (ERP 312.5 W over 3 MHz-3 GHz, ecm-v1) `dj` m beyond the second,
+/// switched on. All at 40 m so that the horizon (61 km) never decides. Returns the reach of unit 2.
+fn borisoglebsk_link(dj: Option<f64>) -> Option<super::comms::Reach> {
+    let mut e = Engine::new(75);
+    let r = e.add_comm_model(comm(CommRole::Voice, 1, 185_000.0, 1, 2));
+    let at = |id: u32, side: u8, d: f64| { let (la, _) = motion::destination(55.0 * DEG, 20.0 * DEG, 0.0, d); let mut u = mover(id, side, 55.0, 20.0, 40.0, 0.0, 0.0); u.lat = la; u };
+    e.spawn(at(1, 0, 0.0)).unwrap();
+    e.spawn(at(2, 0, 10_000.0)).unwrap();
+    e.fit_comms(UnitId(1), vec![fit(r)]).unwrap();
+    e.fit_comms(UnitId(2), vec![fit(r)]).unwrap();
+    if let Some(dj) = dj {
+        e.spawn(at(3, 1, 10_000.0 + dj)).unwrap();
+        e.fit_comm_jammers(UnitId(3), vec![CommJammer { erp: 312.5, band: (3e6, 3e9), on: false }]).unwrap();
+        e.submit(Command::SetJamming { unit: UnitId(3), on: true });
+    }
+    e.run_until(Tick(100 * 6));
+    e.comms().reach(0, UnitId(2)).copied()
+}
+
+#[test]
+fn a_borisoglebsk_class_jammer_cuts_a_vuhf_link_within_25_km() {
+    // J/S = ERP d² / (P dj²): exactly 1 (cut) at 25 km for 312.5 W against 50 W over 10 km.
+    assert!((jam_margin(312.5 / 25_000.0_f64 / 25_000.0, 50.0, 1.0, 10_000.0) - 1.0).abs() < 1e-12);
+    let quiet = borisoglebsk_link(None).expect("linked without jamming");
+    assert!(borisoglebsk_link(Some(24_000.0)).is_none(), "cut at 24 km");
+    // At 40 km: J/S 0.39, degraded (delay doubled) but held.
+    let far = borisoglebsk_link(Some(40_000.0)).expect("held at 40 km");
+    assert!((far.delay - 2.0 * quiet.delay).abs() < 1e-9, "{} vs {}", far.delay, quiet.delay);
 }
 
 /// Lot P17, point 24.19: a blue ship carrying a voice radio (the operator's side) and a drone

@@ -136,7 +136,8 @@ pub struct EsmParams {
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
 pub struct EcmParams {
     pub gain_db: f64,
-    /// Peak power (W), bandwidth (Hz).
+    /// Peak power (W), bandwidth (kHz, as the imported source gave it; the scenario loader's
+    /// `jammer()` converts it to Hz).
     pub peak_power: f64,
     pub bandwidth: f64,
     pub targets: u32,
