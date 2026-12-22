@@ -900,6 +900,14 @@ pub struct MissionFileSpec {
     /// Series 1 (point 7.14): chosen time on target, in minutes from the start (strike and SEAD).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub tot_min: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub standoff: Option<bool>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub release_distance_km: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub release_policy: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub munition_transit_min: Option<f64>,
     /// Point 7.4 (IA2.4): air logistics of the mission, over its side's: choice of the loadout at
     /// rearming (`auto_loadout`), continuous patrol (`continuous`), refuelling from tankers
     /// (`refuel`); `loadout` imposes a published configuration (its key or part of its name) on
@@ -2331,6 +2339,19 @@ fn load_inner(text: &str, base: &Base, opts: LoadOptions, seed: Option<u64>, giv
                 let o = e.objectives().iter().find(|o| o.side == side && o.name == *n).map(|o| o.id)
                     .ok_or_else(|| format!("{what}: no objective named {n:?} of its side"))?;
                 e.set_mission_objective(id, Some(o), stop).map_err(|x| ctx(&what, x))?;
+            }
+            if m.standoff == Some(true) {
+                let km = m.release_distance_km.ok_or_else(|| format!("{what}: missing release_distance_km"))?;
+                let transit = m.munition_transit_min.unwrap_or(0.0);
+                if m.release_policy.as_deref().unwrap_or("strict") != "strict" {
+                    return Err(format!("{what}: only strict release_policy is supported"));
+                }
+                if !transit.is_finite() || transit < 0.0 || transit * 6000.0 >= u64::MAX as f64 {
+                    return Err(format!("{what}: invalid munition_transit_min"));
+                }
+                e.set_release_line(id, km * 1000.0, tick_of_min(transit)).map_err(|x| ctx(&what, x))?;
+            } else if m.release_distance_km.is_some() || m.release_policy.is_some() || m.munition_transit_min.is_some() {
+                return Err(format!("{what}: release settings require standoff = true"));
             }
             // Series 1: flights, launch threshold, time on target.
             if let Some(x) = m.tot_min && x < 0.0 { return Err(format!("{what}: tot_min must not be negative")); }

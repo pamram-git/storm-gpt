@@ -23,6 +23,10 @@
 //! Everything lives in the `StrikePlans` resource (save format 39); it enters the state
 //! fingerprint only once it is not empty, so scenarios that use none of this keep theirs.
 //!
+//! Standoff (H): an optional player-defined release circle centred on the mission zone.
+//! The declared transit duration is a planning allowance only. Neither setting is derived
+//! from the equipment catalogue or from enemy positions.
+//!
 //! TA-05 (H): allow 500 m for track error around a strike circle or polygon. The planned
 //! targets of the side take priority over other contacts in that area.
 //!
@@ -36,6 +40,30 @@ use super::{Command, Engine, Motion, Task, Tick, Unit, UnitId};
 use crate::time::TICK_S;
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
+
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+pub struct ReleaseLine {
+    pub radius_m: f64,
+    pub transit: Tick,
+}
+
+#[derive(bevy_ecs::prelude::Resource, Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct ReleaseLines(pub BTreeMap<u32, ReleaseLine>);
+
+impl Engine {
+    pub fn set_release_line(&mut self, id: u32, radius_m: f64, transit: Tick) -> Result<(), String> {
+        if !matches!(self.missions().get(&id).map(|m| &m.kind), Some(MissionKind::Strike { .. })) {
+            return Err("standoff requires a strike mission".into());
+        }
+        if !radius_m.is_finite() || radius_m <= 0.0 { return Err("invalid release distance".into()); }
+        self.world.resource_mut::<ReleaseLines>().0.insert(id, ReleaseLine { radius_m, transit });
+        Ok(())
+    }
+
+    pub fn release_line(&self, id: u32) -> Option<ReleaseLine> {
+        self.world.resource::<ReleaseLines>().0.get(&id).copied()
+    }
+}
 
 /// Shortest reach (m) against the mission's domains that makes a ship, submarine or ground unit
 /// a launcher of a strike (H): artillery rockets (GMLRS 70 km) and beyond.
