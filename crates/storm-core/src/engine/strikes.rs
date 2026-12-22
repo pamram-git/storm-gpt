@@ -63,6 +63,17 @@ impl Engine {
         Ok(())
     }
 
+    pub(super) fn air_leg(&self, mid: u32, mut zone: Zone) -> (Zone, f64) {
+        if let Some(line) = self.release_line(mid) {
+            zone.radius = line.radius_m;
+            (zone, secs(line.transit))
+        } else { (zone, 0.0) }
+    }
+
+    pub(super) fn release_time(&self, mid: u32) -> Option<Tick> {
+        self.chosen_tot(mid).map(|t| Tick(t.0.saturating_sub(self.release_line(mid).map_or(0, |l| l.transit.0))))
+    }
+
     pub fn release_line(&self, id: u32) -> Option<ReleaseLine> {
         self.world.resource::<ReleaseLines>().0.get(&id).copied()
     }
@@ -385,6 +396,7 @@ impl Engine {
                 let left = actual(u);
                 if let Some(x) = left { depart = Some(depart.map_or(x, |y| y.min(x))); }
                 let Some(z) = zone else { continue };
+                let (z, allowance) = self.air_leg(id, z);
                 let d = (z.dist(u.lat, u.lon) - z.radius).max(0.0);
                 let v = transit(u);
                 let grounded = matches!(u.task, Task::Grounded { .. });
@@ -392,15 +404,17 @@ impl Engine {
                 // Lot M31d (point 26.24): an aircraft on the ground with a custom plan, the plan's time.
                 let way = if grounded { self.plan_transit_s(m, u) } else { None };
                 let (go, go_dep) = way.map_or((d / v, d / (DEPART_SHARE * v)), |w| (w, w));
-                let dep = match chosen { Some(x) => Tick(x.0.saturating_sub(ticks(go_dep + if grounded { TAKEOFF_S } else { 0.0 }))).max(ready), None => ready };
+                let dep = match chosen { Some(x) => Tick(x.0.saturating_sub(ticks(go_dep + allowance + if grounded { TAKEOFF_S } else { 0.0 }))).max(ready), None => ready };
                 let dep = left.map_or(dep, |x| x.min(t));
                 if left.is_none() && missing == 0 { depart = Some(depart.map_or(dep, |x| x.min(dep))); }
-                let arr = match chosen { Some(x) => Tick(x.0.max(t.0 + ticks(go))), None => Tick(dep.0.max(t.0) + ticks(go + if grounded { TAKEOFF_S } else { 0.0 })) };
+                let arr = match chosen { Some(x) => Tick(x.0.max(t.0.saturating_add(ticks(go + allowance)))), None => Tick(dep.0.max(t.0).saturating_add(ticks(go + allowance + if grounded { TAKEOFF_S } else { 0.0 }))) };
                 let arr = if missing > 0 && left.is_none() { None } else { Some(arr) };
                 if let Some(a) = arr {
                     arrive = Some(arrive.map_or(a, |x| x.max(a)));
                     let home = u.home.map_or(0.0, |(la, lo, _)| (z.dist(la, lo) - z.radius).max(0.0));
-                    let b = Tick(a.0 + ticks(STATION_S + home / v));
+                    let b = if self.release_line(id).is_some() {
+                        Tick(a.0.saturating_sub(ticks(allowance)).saturating_add(ticks(home / v)))
+                    } else { Tick(a.0 + ticks(STATION_S + home / v)) };
                     back = Some(back.map_or(b, |x| x.max(b)));
                 }
             }
@@ -490,8 +504,8 @@ impl Engine {
     fn plan_mission(&mut self, id: u32, t: Tick) {
         let m = self.world.resource::<Plans>().missions[&id].clone();
         let plan = self.strike_plan(id);
-        let tot = self.chosen_tot(id);
-        let zone = m.kind.zone();
+        let tot = self.release_time(id);
+        let zone = m.kind.zone().map(|z| self.air_leg(id, z).0);
         let members: Vec<Unit> = m.legs.iter().filter(|(_, l)| l.stage == 0).filter_map(|(u, _)| self.unit(*u))
             .filter(|u| u.alive && matches!(u.motion, Motion::Air(_)) && u.task != Task::ReturnToBase).collect();
         let mut st = self.world.resource::<StrikePlans>().state.get(&id).cloned().unwrap_or_default();
@@ -582,7 +596,8 @@ impl Engine {
     /// speed once a second (60 % to 100 % of transit speed) to reach the zone's edge on time.
     pub(crate) fn tot_trim(&self, m: &MissionRec, legs: &BTreeMap<UnitId, Leg>, t: Tick, out: &mut Vec<Command>) {
         let Some((zone, _)) = strike_zone(&m.kind) else { return };
-        let Some(x) = self.chosen_tot(m.id) else { return };
+        let Some(x) = self.release_time(m.id) else { return };
+        let zone = self.air_leg(m.id, zone).0;
         if t >= x || self.custom_flight_plan(m.id).is_some() { return; }
         let rem = secs(Tick(x.0 - t.0));
         for (uid, _) in legs.iter().filter(|(_, l)| l.stage == 1) {
