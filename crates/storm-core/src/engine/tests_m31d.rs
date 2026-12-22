@@ -274,3 +274,22 @@ fn an_escort_jams_while_its_package_is_inside_a_known_air_defence() {
     for _ in 0..300 { second(&mut f); }
     assert!(!jammer_on(&f));
 }
+
+#[test]
+fn ta05_escort_jams_until_the_last_round_of_the_package_arrives() {
+    let mut e = jam_world(6, true);
+    for _ in 0..600 {
+        second(&mut e);
+        let u = e.unit(UnitId(1)).unwrap();
+        if motion::distance(u.lat, u.lon, 55.95 * DEG, 18.0 * DEG) < 15_000.0 { break; }
+    }
+    assert!(jammer_on(&e));
+    e.submit(Command::Fire { unit: UnitId(1), launcher: 0, aim: weapons::Aim::Unit(UnitId(999)), salvo: 2 });
+    for _ in 0..10 { second(&mut e); }
+    assert_eq!(e.missions()[&3].state, missions::MissionState::Done);
+    assert!(!e.munitions().is_empty());
+    assert!(jammer_on(&e), "the escort stopped when the aircraft turned home");
+    run_s(&mut e, 80);
+    assert!(e.munitions().is_empty());
+    assert!(!jammer_on(&e));
+}

@@ -55,7 +55,9 @@
 //!   stay free all along (it engages the threats it meets, as before); the plan re-orders a leg
 //!   only at a waypoint or when the aircraft is idle, so that an engagement is not cut. Option `PlanExt::escort_jam` (point 26.10): the escort's
 //!   aircraft switch their radar jammers on while an aircraft of the package is within a known air
-//!   defence (reach and `airtactics::THREAT_MARGIN`), off once out of it.
+//!   defence (reach and `airtactics::THREAT_MARGIN`). TA-05 (H): an escort already jamming
+//!   covers the package's surface and land rounds until the last one leaves flight, even
+//!   on the way home. Landing, reassignment or cancellation ends that cover.
 //!
 //! Simulation hypotheses (H): `IP_DIST`, `NEAR_HOME`, `MAX_WPS`, the speed and altitude bounds,
 //! straight home at bingo, custom speeds over the coordinated times on target, `REFUEL_S`,
@@ -695,8 +697,7 @@ impl Engine {
 
     /// Lot M31d (point 26.10), once a second (phase 82): the aircraft of the escort missions that
     /// jam switch their radar jammers on while an airborne aircraft of their package is within a
-    /// known air defence, off once none is; those switched on by it and no longer in such a mission
-    /// are switched off. Each switch goes to the decision log (level tactical).
+    /// known air defence, then cover the rounds still in flight. Each switch is logged.
     pub(crate) fn run_escort_jam(&mut self, t: Tick) {
         if t.0 % 100 != 82 { return; }
         let (list, jamming) = {
@@ -709,15 +710,28 @@ impl Engine {
         for id in list {
             let Some(m) = self.missions().get(&id).cloned() else { continue };
             let MissionKind::Escort { lead } = m.kind else { continue };
-            if m.state != super::missions::MissionState::Active { continue; }
-            let pts: Vec<(f64, f64)> = self.missions().get(&lead).map(|l| l.legs.keys().filter_map(|u| self.unit(*u))
-                .filter(|u| u.alive && matches!(u.motion, Motion::Air(_)) && !matches!(u.task, Task::Grounded { .. })).map(|u| (u.lat, u.lon)).collect()).unwrap_or_default();
+            use super::missions::MissionState;
+            if !matches!(m.state, MissionState::Active | MissionState::Done) { continue; }
+            let Some(package) = self.missions().get(&lead) else { continue };
+            if package.state == MissionState::Cancelled { continue; }
+            // Completed missions release their legs but retain their last roster. Bound the
+            // launch time too, so another sortie by the same aircraft cannot extend cover.
+            let in_flight = !jamming.is_empty() && self.world.resource::<super::weapons::Munitions>().live.values().any(|round| {
+                matches!(round.domain, 1 | 2) && package.started.is_some_and(|start| start <= round.launched)
+                    && package.ended.is_none_or(|end| round.launched <= end)
+                    && (package.legs.contains_key(&round.shooter) || package.last_units.contains(&round.shooter))
+            });
+            if m.state == MissionState::Done && !in_flight { continue; }
+            let pts: Vec<_> = package.legs.keys().filter_map(|u| self.unit(*u))
+                .filter(|u| u.alive && matches!(u.motion, Motion::Air(_)) && !matches!(u.task, Task::Grounded { .. })).map(|u| (u.lat, u.lon)).collect();
             let threat = self.known_air_defence(m.side, &pts);
-            for uid in m.legs.keys() {
+            for uid in m.legs.keys().chain(&m.last_units) {
+                if m.state == MissionState::Done && (!jamming.contains(uid) || self.mission_of(*uid).is_some()) { continue; }
                 let Some(u) = self.unit(*uid).filter(|u| u.alive && matches!(u.motion, Motion::Air(_))) else { continue };
                 if !self.world.resource::<super::sense::Jammers>().0.contains_key(uid) { continue; }
-                let airborne = !matches!(u.task, Task::Grounded { .. } | Task::ReturnToBase);
-                want.insert(*uid, (threat.is_some() && airborne, m.side, id, threat));
+                let on = !matches!(u.task, Task::Grounded { .. }) && ((in_flight && jamming.contains(uid))
+                    || (threat.is_some() && u.task != Task::ReturnToBase));
+                want.insert(*uid, (on, m.side, id, threat));
             }
         }
         for uid in &jamming { if !want.contains_key(uid) { want.insert(*uid, (false, self.unit(*uid).map_or(0, |u| u.side), u32::MAX, None)); } }
