@@ -229,7 +229,7 @@ $BenchHash = '212722c3450212c3'
 # Registry 21/12/2026 (P, v0.0.195, third reading): flat-rule missiles locked from the launch on the aircraft the contact names: test-ia-contre-ia, tempete-baltique (with and without space) and the demo change (read on P's Mac); the others unchanged.
 # Registry 21/12/2026 (P, v0.0.197): air-to-air error limit 5 km, radar lit to fire kept (hysteresis), AIM-120D in the base: test-ia-contre-ia, tempete-baltique (with and without space), geo-demo and the demo change (read on P's Mac); bench and the others unchanged.
 # storm-dbs 21/12/2026 (TA-04): published F-35A loadouts « Frappe en soute » (rearming catalog): crepuscule-baltique, test-ia-contre-ia, tempete-baltique (crepuscule and tempete also with space) change (read on P's Mac); bench, demo and the others unchanged.
-# P, 21/12/2026 (TA-04): a strike's 5 min without a shot count from its zone's edge, not from its departure (it went home as it entered its zone after a long transit): ia-kaliningrad, tempete-baltique and crise-baltique change (container); space checks, intel, the demos and geo-demo to be read on P's Mac.
+# P, 21/12/2026 (TA-04): a strike's 5 min without a shot count from its zone's edge, not from its departure (it went home as it entered its zone after a long transit): ia-kaliningrad, tempete-baltique (with and without space), crise-baltique and geo-demo change (read on P's Mac); bench, intel, the other demos and the demo unchanged.
 $DemoHash = '33edc9bf801b5c0c'
 # Built-in scenarios at 5 min of simulated time (storm scenario <base> <file> 5).
 # 12/12/2026 (point 25.9, decision of P): an aircraft held on the ground and assigned to a mission
@@ -280,7 +280,7 @@ $ScenarioHashes = [ordered]@{
   'tuto-ta-01-police-du-ciel' = '689add934b87a93f'
 }
 # Same check with space switched on (lot P11.2, STORM_SPACE=1).
-$SpaceHashes = [ordered]@{ 'crepuscule-baltique' = '4653ce9db493c01d'; 'espace-baltique' = 'd1f2efaf1a6a91b9'; 'tempete-baltique' = '534c38990de38a3d'; 'raid-sebastopol' = '4af649b377bcf56e' }
+$SpaceHashes = [ordered]@{ 'crepuscule-baltique' = '4653ce9db493c01d'; 'espace-baltique' = 'd1f2efaf1a6a91b9'; 'tempete-baltique' = '986cdf13c0655196'; 'raid-sebastopol' = '4af649b377bcf56e' }
 # Space intelligence (lot P11.4): a request of each side, 12 h of Suwałki (storm intel).
 # Registry 46.6 (19/12/2026): aircraft closer together than the sensors resolve are one contact (raids), ghost contacts merged: the demo, the scenarios with aircraft tracked by radar, intel and geo-demo change (read on P's Mac); bench, frappe-*, crepuscule, espace, raid-sebastopol and the other demos unchanged.
 # Registry 46.6 bis (19/12/2026): fast aircraft's contacts, ESM motion analysis outside the gate: the demo, ten scenarios (crepuscule and tempete also with space), intel and geo-demo change (read on P's Mac); bench, espace, frappe-antinavire, raid-sebastopol, suwalki and the other demos unchanged.
@@ -306,7 +306,7 @@ $SpaceDemoHash = 'ecd8d270afe13495'
 # Registry 21/12/2026 (P, TA-02): air-to-air shots at 45/25 % of the reach, none at a contact with more than 2 km of error, missiles of a merged contact passed to the kept one: raid-baltique, tempete-baltique (with and without space), geo-demo and the demo change (read on P's Mac); bench and the others unchanged.
 # Registry 21/12/2026 (P, v0.0.195): one air-to-air missile at a time per enemy aircraft for a side, no air-to-ground shot of an aircraft at a contact with more than 1 km of error: tempete-baltique (with and without space), geo-demo and the demo change (read on P's Mac); bench and the others unchanged.
 # Registry 21/12/2026 (P, v0.0.196): radars of a silent aircraft lit at 115 % of its air-to-air firing distance, no fire from an aircraft on the ground: tempete-baltique (with and without space) changes (read on P's Mac); bench, demo and the others unchanged.
-$GeoDemoHash = '65dce422e312c587'
+$GeoDemoHash = 'a1b076da1494eb1d'
 
 function Step($text) { Write-Host ''; Write-Host "=== $text" -ForegroundColor Cyan }
 # Lot D2: adds to %USERPROFILE%\.storm\paths.toml each developer's folder that exists and is not there yet
