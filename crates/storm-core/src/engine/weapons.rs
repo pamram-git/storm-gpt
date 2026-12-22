@@ -1,5 +1,9 @@
 //! Engagements (lot P5.2): weapons fitted to units, fire orders, munitions in flight.
 //!
+//! - TA-05 (H): an emitting radar covering air out to at least 80 km stands for area air
+//!   defence (the sensor catalogue has no fire-control role). SEAD assigns one ARM per emitter
+//!   in the mission area before reusing a target, area defence first, then distance and unit id.
+//!   The seeker may lose its designated emitter, but cannot divert to another one.
 //! - A unit carries an `Arsenal`: launchers (one per mount and weapon type, with ready rounds,
 //!   a reserve in the mount, a cycle time and a reload time), magazines, and fire-control
 //!   channels for the weapons that need illumination.
@@ -1591,7 +1595,7 @@ pub(crate) fn step(q: Query<&Unit, Without<super::transport::Aboard>>, clock: Re
             } else if seeker_turn(t, mid as u64) {
                 let dist = super::motion::distance(m.lat, m.lon, la, lo);
                 // A torpedo searches all along its run (it may pass its aim point and run on).
-                if (dist <= SEEKER_START * sk.range * 3.0 || wm.kind == WeaponKind::Torpedo) && let Some(u) = env.search(&sk, m, t, dist) {
+                if (dist <= SEEKER_START * sk.range * 3.0 || wm.kind == WeaponKind::Torpedo) && let Some(u) = env.search(&sk, m, t) {
                     m.lock = Some(u.id);
                     (la, lo, al) = (u.lat, u.lon, u.alt);
                     seeker_events.push(Event::Lock { t, munition: mid, target: u.id });
@@ -1753,6 +1757,7 @@ pub(crate) fn step(q: Query<&Unit, Without<super::transport::Aboard>>, clock: Re
                 if r <= reach { Some((r, id)) } else { log.push(Event::Lost { t, munition: mid, why: Loss::Decoyed }); continue }
             }
             (Some(id), Some(cpa)) => Some((cpa, id)),
+            _ if matches!(m.aim, Aim::Unit(_)) && models.0.get(m.weapon as usize).is_some_and(anti_radiation) => None,
             _ if designated.is_some() => designated.map(|id| (0.0, id)),
             _ => {
                 let bit = [AIR, SURFACE, LAND, SUBSURFACE][m.domain as usize];
@@ -2085,7 +2090,7 @@ impl SeekerEnv<'_> {
             }
             SeekerKind::Optical => (sk.range * sig.map(|s| sense::aspect(&s.visual, rel, elev)).unwrap_or(SEEKER_REF_IR) / SEEKER_REF_IR).min(cap),
             SeekerKind::AntiRadiation => {
-                let emitting = self.fits.0.get(&u.id).is_some_and(|v| v.iter().any(|f| f.on && self.smodels.0.get(f.model as usize).is_some_and(|x| x.emitter.is_some())));
+                let emitting = emitting_radar(u.id, self.fits, self.smodels).is_some();
                 if emitting { sk.range } else { 0.0 }
             }
             // Acoustic homing (lot P5.7): the seeker's range in spherical spreading with 3 dB/km
@@ -2183,7 +2188,7 @@ impl SeekerEnv<'_> {
     /// Search the field of view for the strongest unit of another side in the aimed domain; each
     /// candidate is seen with a probability rising from 0 at 90 % to 1 at 120 % of the range
     /// ratio (acquisition range over range).
-    fn search<'u>(&'u self, sk: &Seeker, m: &Munition, t: Tick, aim_dist: f64) -> Option<&'u Unit> {
+    fn search<'u>(&'u self, sk: &Seeker, m: &Munition, t: Tick) -> Option<&'u Unit> {
         if sk.kind == SeekerKind::SemiActive && !self.units.get(&m.shooter).is_some_and(|s| s.alive) { return None; }
         let bit = [AIR, SURFACE, LAND, SUBSURFACE][m.domain as usize];
         let reach = 3.0 * sk.range;
@@ -2193,6 +2198,7 @@ impl SeekerEnv<'_> {
         let fov = if a2a { AIR_SEARCH_WIDEN * sk.half_fov } else { sk.half_fov };
         for u in self.units.values() {
             if !u.alive || u.side == m.side || sense::domain_of(u) & bit == 0 || (u.lat - m.lat).abs() > dlat { continue; }
+            if sk.kind == SeekerKind::AntiRadiation && let Aim::Unit(id) = m.aim && id != u.id { continue; }
             let (off, r) = Self::geometry(m, u);
             if off > fov || r > reach { continue; }
             // Point 7.2: nothing to see in the Doppler notch, nor what the shooter does not illuminate
@@ -2204,7 +2210,6 @@ impl SeekerEnv<'_> {
             if p <= 0.0 || crate::rng::uniform(self.seed, crate::rng::Stream::Seeker, m.id as u64, t.0, u.id.0 as u64) >= p { continue; }
             if best.is_none_or(|(b, bu)| ratio > b || (ratio == b && u.id < bu.id)) { best = Some((ratio, u)); }
         }
-        let _ = aim_dist;
         best.map(|(_, u)| u)
     }
 }
@@ -2350,6 +2355,17 @@ fn dispense(t: Tick, units: &BTreeMap<UnitId, &Unit>, models: &WeaponModels, ars
     }
 }
 
+fn anti_radiation(w: &WeaponModel) -> bool {
+    w.seeker.is_some_and(|s| s.kind == SeekerKind::AntiRadiation)
+}
+
+/// None for a silent site, otherwise whether it covers area air defence (TA-05).
+fn emitting_radar(id: UnitId, fits: &sense::Fits, models: &sense::SensorModels) -> Option<bool> {
+    fits.0.get(&id)?.iter().filter(|f| f.on).filter_map(|f| models.0.get(f.model as usize))
+        .filter(|s| s.kind == sense::SensorKind::Radar && s.emitter.is_some())
+        .map(|s| s.domains & AIR != 0 && s.range_max >= 80_000.0).max()
+}
+
 /// Share of an interceptor's reach used against a ballistic missile (lot P11.7, playful value).
 pub const BALLISTIC_MARGIN: f64 = 0.4;
 
@@ -2365,8 +2381,8 @@ pub const BALLISTIC_MARGIN: f64 = 0.4;
 pub(crate) fn auto_engage(q: Query<&Unit, Without<super::transport::Aboard>>, clock: Res<Clock>, models: Res<WeaponModels>, pics: Res<Pictures>, threats: Res<sense::Threats>,
                           roe: Res<Roe>, mun: Res<Munitions>, bats: Res<Batteries>, fits: Res<sense::Fits>, smodels: Res<sense::SensorModels>,
                           mut arsenals: ResMut<Arsenals>, mut reach: ResMut<ReachCache>, comms: Res<super::comms::Comms>, harms: Res<Harms>,
-                          (attacks, doc, dr, log, loiter, hulls, ew, (geo, grid, plans, st, wdoc, rx)): (Res<Attacks>, Res<Doctrine>, Res<DomainRoe>, Res<EngageLog>, Res<Loiterers>, Res<super::damage::Hulls>, Res<super::early_warning::EarlyWarning>,
-                              (Res<super::geopol::Geopolitics>, Res<super::geopol::GeoGrid>, Res<super::missions::Plans>, Res<super::damage::Structures>, Res<WeaponDoctrine>, Res<RoeExt>))) {
+                          (attacks, doc, dr, log, loiter, hulls, ew, (geo, grid, plans, st, wdoc, rx, shapes)): (Res<Attacks>, Res<Doctrine>, Res<DomainRoe>, Res<EngageLog>, Res<Loiterers>, Res<super::damage::Hulls>, Res<super::early_warning::EarlyWarning>,
+                              (Res<super::geopol::Geopolitics>, Res<super::geopol::GeoGrid>, Res<super::missions::Plans>, Res<super::damage::Structures>, Res<WeaponDoctrine>, Res<RoeExt>, Res<super::shapes::Shapes>))) {
     use super::comms::{Q_AAW, Q_PICTURE};
     let reach = std::cell::RefCell::new(&mut reach.0);
     if arsenals.0.is_empty() { return; }
@@ -2399,8 +2415,16 @@ pub(crate) fn auto_engage(q: Query<&Unit, Without<super::transport::Aboard>>, cl
     let mut observe: std::collections::BTreeSet<(UnitId, ObserveKey)> =
         std::collections::BTreeSet::new();
 
+    // Count by site even if two contacts or two fire-control groups name the same radar.
+    let mut arm_homing = std::collections::BTreeSet::new();
+    let mut count_arm = |side, weapon: u32, aim| {
+        if let Aim::Unit(uid) = aim && models.0.get(weapon as usize).is_some_and(anti_radiation) {
+            arm_homing.insert((side, uid));
+        }
+    };
     // Missiles already in flight.
     for m in mun.live.values() {
+        count_arm(m.side, m.weapon, m.aim);
         if is_missile(m.weapon)
             && let Some(k) = ObserveKey::of(m.aim) {
                 observe.insert((m.shooter, k));
@@ -2410,6 +2434,7 @@ pub(crate) fn auto_engage(q: Query<&Unit, Without<super::transport::Aboard>>, cl
     // Missiles still queued in automatic or manual salvoes.
     for (&unit_id, a) in arsenals.0.iter() {
         for l in &a.launchers {
+            if let Some(sv) = l.salvo && let Some(u) = units.get(&unit_id) { count_arm(u.side, l.weapon, sv.aim); }
             if let Some(sv) = l.salvo
                 && is_missile(l.weapon)
                     && let Some(k) = ObserveKey::of(sv.aim) {
@@ -2488,12 +2513,13 @@ pub(crate) fn auto_engage(q: Query<&Unit, Without<super::transport::Aboard>>, cl
         // Choose a free launcher covering a point at `dist` (3D) on bearing `brg` in domain `d`.
         // `target_alt`: altitude of what is engaged; `margin`: share of the reach used.
         // `small`: a small craft (lot P10.104), left to guns, rockets and light missiles.
-        let pick = |a: &Arsenal, free: bool, d: usize, dist: f64, brg: f64, defence: bool, target_alt: f64, closing: f64, margin: f64, small: bool| -> Option<usize> {
+        let pick = |a: &Arsenal, free: bool, d: usize, dist: f64, brg: f64, defence: bool, target_alt: f64, closing: f64, margin: f64, small: bool, allow_arm: bool| -> Option<usize> {
             let mut best: Option<(f64, usize)> = None;
             for (li, l) in a.launchers.iter().enumerate() {
                 if l.salvo.is_some() || l.ready == 0 { continue; }
                 let Some(m) = models.0.get(l.weapon as usize) else { continue };
                 if m.decoy.is_some() || !matches!(m.kind, WeaponKind::Missile | WeaponKind::Gun | WeaponKind::Torpedo | WeaponKind::Rocket | WeaponKind::Indirect) { continue; }
+                if !allow_arm && anti_radiation(m) { continue; }
                 if defence && !matches!(m.kind, WeaponKind::Missile | WeaponKind::Gun) { continue; }
                 if small && d == 1 && (m.kind == WeaponKind::Torpedo || (m.kind == WeaponKind::Missile && m.range_max[0] <= 0.0 && m.explosive > SMALL_CRAFT_HEAVY)) { continue; }
                 if m.range_max[d] <= 0.0 || dist < m.range_min[d] || !in_arcs(l.arcs, u, brg) { continue; }
@@ -2550,7 +2576,7 @@ pub(crate) fn auto_engage(q: Query<&Unit, Without<super::transport::Aboard>>, cl
                 // Lot P11.7: against a ballistic missile the shot waits for half the reach (a long
                 // shot at a target falling at several kilometres a second misses).
                 let ballistic = mun.live.get(&mid).is_some_and(|m| ew.ballistic.contains(&m.weapon));
-                let Some(li) = pick(a, h, 0, dist, brg, true, talt, closing, if ballistic { BALLISTIC_MARGIN } else { 0.9 }, false) else { continue };
+                let Some(li) = pick(a, h, 0, dist, brg, true, talt, closing, if ballistic { BALLISTIC_MARGIN } else { 0.9 }, false, false) else { continue };
                 a.launchers[li].salvo = Some(Salvo { aim: Aim::Munition(mid), left: 1, auto: true });
                 *committed.entry(key).or_default() += 1;
                 if models.0.get(a.launchers[li].weapon as usize).is_some_and(|m| m.needs_channel) { pools.take(id); }
@@ -2591,14 +2617,26 @@ pub(crate) fn auto_engage(q: Query<&Unit, Without<super::transport::Aboard>>, cl
             // Point 26.33: a neutral is never engaged on the unit's own, only by an attack order
             // (hypothesis H: its transponders and AIS tell it apart before any fire decision).
             && units.get(&tr.src).is_none_or(|o| !o.neutral()));
-        // Registry 27.5: a unit of a SEAD mission takes the radars first (contacts heard by ESM,
-        // or identified with a radar), the others after, each group in contact order.
-        let sead = plans.assigned.get(&id).and_then(|m| plans.missions.get(m)).is_some_and(|m| matches!(m.kind, super::missions::MissionKind::Sead { .. }));
-        let rest: Box<dyn Iterator<Item = &sense::Track>> = if sead {
-            let radar = |tr: &sense::Track| tr.by & sense::SensorKind::Esm.bit() != 0
-                || (tr.class == sense::Class::Identified && fits.0.get(&tr.src).is_some_and(|v| v.iter().any(|f| smodels.0.get(f.model as usize).is_some_and(|m| m.kind == sense::SensorKind::Radar))));
+        let mission = plans.assigned.get(&id).and_then(|m| plans.missions.get(m));
+        let sead = mission.and_then(|m| match m.kind {
+            super::missions::MissionKind::Sead { zone, .. } => Some((m.id, zone)), _ => None,
+        });
+        let radar = |tr: &sense::Track| {
+            if let Some((mid, zone)) = sead
+                && (!zone.contains(tr.lat, tr.lon) || shapes.missions.get(&mid).is_some_and(|p| !super::shapes::in_polygon(p, tr.lat, tr.lon))) {
+                return None;
+            }
+            if !units.get(&tr.src).is_some_and(|x| x.alive) { return None; }
+            emitting_radar(tr.src, &fits, &smodels)
+        };
+        let carries_arm = a.launchers.iter().any(|l| l.ready > 0 && models.0.get(l.weapon as usize).is_some_and(anti_radiation));
+        let rest: Box<dyn Iterator<Item = &sense::Track>> = if sead.is_some() || carries_arm {
             let mut v: Vec<&sense::Track> = rest.collect();
-            v.sort_by_key(|tr| !radar(tr));
+            v.sort_by_cached_key(|tr| {
+                let rank = match radar(tr) { Some(true) => 0, Some(false) => 1, None => 2 };
+                let distance = super::motion::distance(u.lat, u.lon, tr.lat, tr.lon);
+                (rank, distance.to_bits(), tr.src, tr.contact)
+            });
             Box::new(v.into_iter())
         } else { Box::new(rest) };
         for tr in first.into_iter().chain(rest) {
@@ -2685,7 +2723,8 @@ pub(crate) fn auto_engage(q: Query<&Unit, Without<super::transport::Aboard>>, cl
                 let h = pools.free(id, a.channels) && fire_control;
                 // An aircraft at an aircraft: share of the reach by aspect (P, 20/12/2026).
                 let share = if d == 0 && sense::domain_of(u) == AIR { wdoc.air_to_air_share(u.side, id, closing) } else { wdoc.range_share(u.side, id, d) };
-                let Some(li) = pick(a, h, d, dh, brg, false, talt, closing, share, small) else { break };
+                let allow_arm = forced || (carries_arm && tr.solved && radar(tr).is_some() && !arm_homing.contains(&(u.side, tr.src)));
+                let Some(li) = pick(a, h, d, dh, brg, false, talt, closing, share, small, allow_arm) else { break };
                 let l = a.launchers[li];
                 if arty(l.weapon) && (mission_over || danger()) { break; }
                 let goal = if arty(l.weapon) { ARTY_SALVO.max(want) } else { want };
@@ -2722,7 +2761,8 @@ pub(crate) fn auto_engage(q: Query<&Unit, Without<super::transport::Aboard>>, cl
                 // by its own fire control, on the target itself.
                 let direct = models.0.get(l.weapon as usize).is_some_and(|m| matches!(m.kind, WeaponKind::Gun | WeaponKind::Rocket));
                 
-                let final_aim = if direct && tr.solved && comms.networked.contains(&u.side) && comms.saw(id, tr.src, t) {
+                let arm = anti_radiation(&models.0[l.weapon as usize]);
+                let final_aim = if tr.solved && (arm || (direct && comms.networked.contains(&u.side) && comms.saw(id, tr.src, t))) {
                     Aim::Unit(tr.src)
                 } else {
                     aim
@@ -2747,6 +2787,7 @@ pub(crate) fn auto_engage(q: Query<&Unit, Without<super::transport::Aboard>>, cl
                 {
                     observe.insert((id, k));
                 }
+                if arm { arm_homing.insert((u.side, tr.src)); }
                 if missile && let Some(o) = truth { air_homing.insert((u.side, o.id)); }
 			
 

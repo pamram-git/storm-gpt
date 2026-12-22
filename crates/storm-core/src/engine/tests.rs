@@ -1080,7 +1080,7 @@ fn a_free_fall_bomb_hits_within_its_arc_and_waits_for_it_beyond() {
 
 use super::weapons::{Seeker, SeekerKind};
 
-fn amraam_with(seeker: Option<Seeker>) -> WeaponModel {
+pub(super) fn amraam_with(seeker: Option<Seeker>) -> WeaponModel {
     let spec = Spec { mass0: 161.5, diameter: 0.178, motor: Motor::Rocket, burn: Some(7.75), table: bands([1620.0, 1770.0, 2180.0, 2500.0]),
         target_range: 120_000.0, reference: Reference { h_launch: 10_000.0, v_launch: 250.0, gamma0: 0.0, h_target: 10_000.0, v_target: 250.0 }, profile: NONE };
     let (mut w, _) = calibrated("AMRAAM", &spec, 0, NONE);

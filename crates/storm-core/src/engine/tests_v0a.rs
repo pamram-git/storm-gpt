@@ -282,3 +282,39 @@ fn a_sead_aircraft_fires_at_the_radar_first() {
     assert_eq!(first, Some(weapons::Aim::Contact(radar)), "{:?}", e.engagements());
 }
 
+
+/// Two aircraft, one guided round each. Contacts are planned in the order supplied.
+fn ta05_flight(kind: missions::MissionKind, seeker: weapons::SeekerKind, sites: &[(u32, f64, f64)]) -> Engine {
+    let mut e = Engine::new(2755);
+    let mut w = super::tests::amraam_with(Some(weapons::Seeker { kind: seeker, range: 60_000.0, half_fov: 45.0 * DEG }));
+    w.range_max = [0.0, 100_000.0, 100_000.0, 0.0];
+    let weapon = e.add_weapon_model(w);
+    e.define_mission(1, 0, "TA-05", kind).unwrap();
+    for id in 1..=2 {
+        airborne(&mut e, id, 55.0, 18.0);
+        e.fit_weapons(UnitId(id), weapons::Arsenal { launchers: vec![launcher(weapon, 1, 1)], stores: vec![], channels: 0 }).unwrap();
+        e.submit(Command::AssignMission { unit: UnitId(id), mission: 1 });
+    }
+    for &(id, lat, range) in sites {
+        e.spawn(UnitSpec { id: UnitId(id), side: 1, platform: 3, lat: lat * DEG, lon: 18.0 * DEG, alt: 0.0, hdg: 0.0,
+            max_speed: 0.0, motion: Motion::Kinematic, spd: 0.0, fuel: 0.0, home: None }).unwrap();
+        let r = e.add_sensor_model(super::tests::test_sensor(sense::SensorKind::Radar, sense::AIR, range, 10.0));
+        e.fit_sensors(UnitId(id), vec![sense::Fit { model: r, on: true }]).unwrap();
+        e.add_planned_target(0, UnitId(id)).unwrap();
+    }
+    e
+}
+
+#[test]
+fn ta05_arms_share_area_radars_in_zone_and_ignore_emitters_on_the_way() {
+    let zone = missions::Zone { lat: 55.115 * DEG, lon: 18.0 * DEG, radius: 3_500.0 };
+    // Outside, point defence, then three area radars in reverse range order.
+    let mut e = ta05_flight(missions::MissionKind::Sead { zone, alt: 6_000.0 }, weapons::SeekerKind::AntiRadiation,
+        &[(10, 55.06, 150_000.0), (11, 55.09, 30_000.0), (12, 55.14, 120_000.0), (13, 55.13, 120_000.0), (14, 55.12, 120_000.0)]);
+    e.run_until(Tick(100 * 100));
+    let mut locks: Vec<_> = e.engagements().iter().filter_map(|ev| match ev {
+        weapons::Event::Lock { munition, target, .. } => Some((*munition, target.0)), _ => None,
+    }).collect();
+    locks.sort_unstable();
+    assert_eq!(locks, [(0, 14), (1, 13)], "{:?}", e.engagements());
+}
