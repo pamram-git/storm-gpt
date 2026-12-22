@@ -351,37 +351,49 @@ function linkBadges(m, all) {
   return html`${next.map((x) => html`<span class="lk next" title=${t('link.tip_next')}>→ ${x.name}</span>`)}${m.coord ? html`<span class="lk grp" title=${t('link.tip_group')}>⇄ ${m.coord}</span>` : ''}${m.cancel_with != null ? html`<span class="lk cw" title=${t('link.tip_cancel')}>${t('link.badge_cancel', cw ? cw.name : `#${m.cancel_with}`)}</span>` : ''}`;
 }
 
-/** Point 7.4: link editing of one of the player's missions (chain, linked cancellation, group). */
+/** Lot P22: debounced sending of a field still being typed; a pending send is not lost when the
+ *  form goes away (another mission selected). */
+function useDebounced(ms = 600) {
+  const ref = useRef({ timer: null, fn: null });
+  const flush = () => { const r = ref.current; clearTimeout(r.timer); const f = r.fn; r.fn = null; if (f) f(); };
+  useEffect(() => flush, []);
+  return (fn, now = false) => { const r = ref.current; clearTimeout(r.timer); r.fn = fn; if (now) flush(); else r.timer = setTimeout(flush, ms); };
+}
+
+/** Point 7.4: link editing of one of the player's missions (chain, linked cancellation, group);
+ *  lot P22: each change is sent at once (the delay once typing stops). */
 function LinkEdit({ m, all, groups }) {
-  const [after, setAfter] = useState(m.after ? m.after.mission : null);
-  const [on, setOn] = useState(m.after ? m.after.on : 'done');
-  const [delay, setDelay] = useState(m.after ? m.after.delay_min : 0);
-  const [take, setTake] = useState(m.after ? m.after.take_units : false);
-  const [cw, setCw] = useState(m.cancel_with);
-  const [coord, setCoord] = useState(m.coord || '');
+  const of = () => ({ after: m.after ? m.after.mission : null, on: m.after ? m.after.on : 'done', delay: m.after ? m.after.delay_min : 0,
+    take: m.after ? m.after.take_units : false, cw: m.cancel_with, coord: m.coord || '' });
+  const [f, setF] = useState(of);
   const [err, setErr] = useState('');
+  const debounce = useDebounced();
   // A mission under way that has or had units cannot start waiting for another (engine rule).
   const fixed = m.state === 'active' && (m.units.length > 0 || m.had > 0);
-  const others = all.filter((x) => x.id !== m.id && (live(x) || x.id === after || x.id === cw));
+  const others = all.filter((x) => x.id !== m.id && (live(x) || x.id === f.after || x.id === f.cw));
   const send = (links) => invoke('sim_mission_links', { seq: 0, id: m.id, ...links })
-    .then(() => setErr(t('link.applied', m.name))).catch((e) => setErr(String(e)));
-  const apply = () => send({ after: fixed ? (m.after ? m.after.mission : null) : after, on: fixed ? (m.after ? m.after.on : null) : on, delayMin: fixed ? (m.after ? m.after.delay_min : 0) : delay,
-    takeUnits: fixed ? (m.after ? m.after.take_units : false) : take, cancelWith: cw, coord: coord.trim() || null });
-  const clear = () => { setAfter(null); setCw(null); setCoord(''); send({ after: null, on: null, delayMin: null, takeUnits: null, cancelWith: null, coord: null }); };
+    .then(() => setErr(t('link.applied', m.name))).catch((e) => { setErr(String(e)); setF(of()); });
+  const change = (patch, later = false) => {
+    const n = { ...f, ...patch };
+    setF(n);
+    debounce(() => send({ after: fixed ? (m.after ? m.after.mission : null) : n.after, on: fixed ? (m.after ? m.after.on : null) : n.on, delayMin: fixed ? (m.after ? m.after.delay_min : 0) : n.delay,
+      takeUnits: fixed ? (m.after ? m.after.take_units : false) : n.take, cancelWith: n.cw, coord: n.coord.trim() || null }), !later);
+  };
+  const clear = () => { setF({ ...f, after: null, cw: null, coord: '' }); debounce(() => send({ after: null, on: null, delayMin: null, takeUnits: null, cancelWith: null, coord: null }), true); };
   const opt = (x) => html`<option value=${x.id}>${x.name}${x.state === 'active' || x.state === 'waiting' ? '' : ` (${t(STATE_KEY[x.state])})`}</option>`;
   const dl = `lkg${m.id}`;
   return html`<div class="links"><div class="lab">${t('link.title')}</div>
-    <div class="row"><span class="k">${t('link.after')}</span><select disabled=${fixed} value=${after ?? ''} onChange=${(e) => setAfter(e.target.value === '' ? null : Number(e.target.value))}>
+    <div class="row"><span class="k">${t('link.after')}</span><select disabled=${fixed} value=${f.after ?? ''} onChange=${(e) => change({ after: e.target.value === '' ? null : Number(e.target.value) })}>
       <option value="">${t('link.none')}</option>${others.map(opt)}</select></div>
-    ${after != null ? html`<div class="row"><span class="k">${t('link.on')}</span><span class="seg">${LINK_ONS.map((k) => html`<button disabled=${fixed} class=${on === k ? 'on' : ''} title=${t(`link.on.${k}`)} onClick=${() => setOn(k)}>${t(`link.on.${k}`).replace(/ \(.*\)$/, '')}</button>`)}</span></div>
-      <div class="row"><span class="k">${t('link.delay')}</span><input type="number" min="0" step="5" disabled=${fixed} value=${delay} onInput=${(e) => setDelay(Math.max(0, Number(e.target.value) || 0))} /></div>
-      <div class="row"><label><input type="checkbox" disabled=${fixed} checked=${take} onChange=${(e) => setTake(e.target.checked)} /> ${t('link.take_units')}</label></div>` : ''}
-    <div class="row"><span class="k" title=${t('link.cancel_hint')}>${t('link.cancel_with')}</span><select value=${cw ?? ''} onChange=${(e) => setCw(e.target.value === '' ? null : Number(e.target.value))}>
+    ${f.after != null ? html`<div class="row"><span class="k">${t('link.on')}</span><span class="seg">${LINK_ONS.map((k) => html`<button disabled=${fixed} class=${f.on === k ? 'on' : ''} title=${t(`link.on.${k}`)} onClick=${() => change({ on: k })}>${t(`link.on.${k}`).replace(/ \(.*\)$/, '')}</button>`)}</span></div>
+      <div class="row"><span class="k">${t('link.delay')}</span><input type="number" min="0" step="5" disabled=${fixed} value=${f.delay} onInput=${(e) => change({ delay: Math.max(0, Number(e.target.value) || 0) }, true)} /></div>
+      <div class="row"><label><input type="checkbox" disabled=${fixed} checked=${f.take} onChange=${(e) => change({ take: e.target.checked })} /> ${t('link.take_units')}</label></div>` : ''}
+    <div class="row"><span class="k" title=${t('link.cancel_hint')}>${t('link.cancel_with')}</span><select value=${f.cw ?? ''} onChange=${(e) => change({ cw: e.target.value === '' ? null : Number(e.target.value) })}>
       <option value="">${t('link.none')}</option>${others.map(opt)}</select></div>
-    <div class="row"><span class="k" title=${t('link.coord_hint')}>${t('link.coord')}</span><input list=${dl} value=${coord} placeholder=${t('link.none')} onInput=${(e) => setCoord(e.target.value)} />
+    <div class="row"><span class="k" title=${t('link.coord_hint')}>${t('link.coord')}</span><input list=${dl} value=${f.coord} placeholder=${t('link.none')} onInput=${(e) => setF({ ...f, coord: e.target.value })} onChange=${(e) => change({ coord: e.target.value })} />
       <datalist id=${dl}>${(groups || []).map((g) => html`<option value=${g} />`)}</datalist></div>
     ${fixed ? html`<div class="row"><span class="hint">${t('link.active_note')}</span></div>` : ''}
-    <div class="row"><span class="seg"><button onClick=${apply}>${t('link.apply')}</button><button onClick=${clear}>${t('link.clear')}</button></span>${err ? html`<span class="hint">${err}</span>` : ''}</div></div>`;
+    <div class="row"><span class="seg"><button onClick=${clear}>${t('link.clear')}</button></span>${err ? html`<span class="hint">${err}</span>` : ''}</div></div>`;
 }
 // ---- Series 1: strike planning (points 7.14, 7.15, 7.16) ------------------------------------------
 const p2 = (n) => String(n).padStart(2, '0');
@@ -410,9 +422,20 @@ const AIR_MK = /^mk\.(air_patrol|sweep|strike|sead|escort|recon|aew|tanker|ew_su
 // Point 26.12: air logistics options (engine names, dictionary keys, default), in the engine's order.
 const AIR_LOG = [['loadout', 'al.loadout', true], ['relief', 'al.relief', false], ['aar', 'al.aar', true], ['relief_pool', 'al.relief_pool', false]];
 
+/** The configuration imposed on a platform of a mission's aircraft. */
+function LoadoutSelect({ p, onPick }) {
+  return html`<select value=${p.imposed == null ? '' : String(p.imposed)} onChange=${(e) => onPick(e.target.value)}>
+    <option value="">${t('al.free')}</option>${p.loadouts.map((n, i) => {
+      // Point 26.15: a configuration of another nation is greyed out (barred to every aircraft of
+      // the platform in the mission) or marked (barred to some of them).
+      const b = (p.barred || [])[i] || 0;
+      return html`<option value=${String(i)} disabled=${b === 2 && p.imposed !== i} title=${b ? t(b === 2 ? 'al.barred_all' : 'al.barred_some') : ''}>${n}${b === 2 ? ` (${t('al.barred_tag')})` : b === 1 ? ` (${t('al.barred_some_tag')})` : ''}</option>`;
+    })}</select>`;
+}
+
 /** Point 26.12: air logistics of one of the player's missions: options inherit/on/off with the
  *  state in force, and the published configuration imposed per platform of its aircraft. */
-function AirLogEdit({ m }) {
+function AirLogEdit({ m, noLoadouts = false }) {
   const a = m.airlog;
   const [msg, setMsg] = useState('');
   const setOpt = (option, on) => invoke('sim_air_logistics', { seq: 0, scope: 'mission', id: m.id, option, on }).then(() => setMsg(t('al.applied', m.name))).catch((e) => setMsg(String(e)));
@@ -423,14 +446,8 @@ function AirLogEdit({ m }) {
       <select value=${['inherit', 'on', 'off'][a.own[i]]} onChange=${(e) => setOpt(k, e.target.value)}>
         <option value="inherit">${t('al.inherit')}</option><option value="on">${t('tac.on')}</option><option value="off">${t('tac.off')}</option></select></label>`)}</div>
     ${a.standing && a.planned != null ? html`<div class="row"><span class="hint">${t('al.planned', a.planned, a.on_station)}</span></div>` : ''}
-    ${a.platforms.length ? html`<div class="lab">${t('al.imposed')}</div>${a.platforms.map((p) => html`<div class="row"><span class="k">${p.name}</span>
-      <select value=${p.imposed == null ? '' : String(p.imposed)} onChange=${(e) => setLo(p.platform, e.target.value)}>
-        <option value="">${t('al.free')}</option>${p.loadouts.map((n, i) => {
-          // Point 26.15: a configuration of another nation is greyed out (barred to every
-          // aircraft of the platform in the mission) or marked (barred to some of them).
-          const b = (p.barred || [])[i] || 0;
-          return html`<option value=${String(i)} disabled=${b === 2 && p.imposed !== i} title=${b ? t(b === 2 ? 'al.barred_all' : 'al.barred_some') : ''}>${n}${b === 2 ? ` (${t('al.barred_tag')})` : b === 1 ? ` (${t('al.barred_some_tag')})` : ''}</option>`;
-        })}</select></div>`)}`
+    ${noLoadouts ? '' : a.platforms.length ? html`<div class="lab">${t('al.imposed')}</div>${a.platforms.map((p) => html`<div class="row"><span class="k">${p.name}</span>
+      <${LoadoutSelect} p=${p} onPick=${(v) => setLo(p.platform, v)} /></div>`)}`
       : html`<div class="row"><span class="hint">${t('al.no_catalog')}</span></div>`}
     ${msg ? html`<div class="row"><span class="hint">${msg}</span></div>` : ''}</div>`;
 }
@@ -549,22 +566,29 @@ function StrikePlanEdit({ m, v }) {
   const now = v.tick || 0;
   const air = AIR_MK.test(m.kind);
   const send = (args) => invoke('sim_strike_plan', { seq: 0, id: m.id, ...args }).then(() => setMsg(t('sp.applied', m.name))).catch((e) => setMsg(String(e)));
-  const apply = () => send({ flightSize: fs, minLaunch: ml, tot: m.strike ? tot : null });
-  const clear = () => { setFs(0); setMl(0); setTot(null); send({ flightSize: 0, minLaunch: 0, tot: null }); };
+  // Lot P22: no Apply button; a change is sent once typing stops.
+  const own = useDebounced(), group = useDebounced();
+  const change = (patch) => {
+    const n = { flightSize: fs, minLaunch: ml, tot, ...patch };
+    setFs(n.flightSize); setMl(n.minLaunch); setTot(n.tot);
+    own(() => send({ flightSize: n.flightSize, minLaunch: n.minLaunch, tot: m.strike ? n.tot : null }));
+  };
+  const clear = () => { setFs(0); setMl(0); setTot(null); own(() => send({ flightSize: 0, minLaunch: 0, tot: null }), true); };
   const sendGroup = (x) => invoke('sim_group_tot', { seq: 0, group: m.coord, tot: x }).then(() => setMsg(t('sp.group_applied', m.coord))).catch((e) => setMsg(String(e)));
+  const changeGroup = (x) => { setGtot(x); group(() => sendGroup(x)); };
   const name = (id) => { const u = ST.meta.get(id); return u ? u.name : `#${id}`; };
   const byUnit = new Map();
   for (const l of m.launches || []) { if (!byUnit.has(l.unit)) byUnit.set(l.unit, []); byUnit.get(l.unit).push(l); }
   const launchers = [...new Set([...(m.launcher_units || []), ...byUnit.keys()])];
   return html`<div class="splan"><div class="lab">${t('sp.title')}</div>
-    ${air ? html`<div class="row"><span class="k" title=${t('sp.flight_hint')}>${t('sp.flight_size')}</span><input type="number" min="0" max="48" step="1" value=${fs} onInput=${(e) => setFs(Math.max(0, Math.min(48, Math.round(Number(e.target.value) || 0))))} /><span class="hint">${fs > 0 ? '' : t('sp.flight_hint')}</span></div>
-      <div class="row"><span class="k" title=${t('sp.min_hint')}>${t('sp.min_launch')}</span><input type="number" min="0" max="96" step="1" value=${ml} onInput=${(e) => setMl(Math.max(0, Math.min(96, Math.round(Number(e.target.value) || 0))))} /><span class="hint">${ml > 0 ? '' : t('sp.min_hint')}</span></div>` : ''}
-    ${m.strike ? html`<div class="row"><span class="k" title=${t('sp.tot_hint')}>${t('sp.tot')}</span><${TotPicker} value=${tot} now=${now} onChange=${setTot} /></div>` : ''}
+    ${air ? html`<div class="row"><span class="k" title=${t('sp.flight_hint')}>${t('sp.flight_size')}</span><input type="number" min="0" max="48" step="1" value=${fs} onInput=${(e) => change({ flightSize: Math.max(0, Math.min(48, Math.round(Number(e.target.value) || 0))) })} /><span class="hint">${fs > 0 ? '' : t('sp.flight_hint')}</span></div>
+      <div class="row"><span class="k" title=${t('sp.min_hint')}>${t('sp.min_launch')}</span><input type="number" min="0" max="96" step="1" value=${ml} onInput=${(e) => change({ minLaunch: Math.max(0, Math.min(96, Math.round(Number(e.target.value) || 0))) })} /><span class="hint">${ml > 0 ? '' : t('sp.min_hint')}</span></div>` : ''}
+    ${m.strike ? html`<div class="row"><span class="k" title=${t('sp.tot_hint')}>${t('sp.tot')}</span><${TotPicker} value=${tot} now=${now} onChange=${(x) => change({ tot: x })} /></div>` : ''}
     ${m.strike ? html`<div class="row"><span class="k"></span><span class="hint">${p.tot_force != null ? t('sp.in_force', fmtDtg(p.tot_force), t(p.tot_chosen ? 'sp.chosen' : 'sp.computed')) : t('sp.none_yet')}</span>
       ${p.late != null ? html`<span class="lk late" title=${t('sp.late_tip')}>⚠ ${t('sp.late', fmtLate(p.late))}</span>` : ''}</div>` : ''}
-    <div class="row"><span class="seg"><button onClick=${apply}>${t('sp.apply')}</button><button onClick=${clear}>${t('sp.clear')}</button></span></div>
-    ${m.strike && m.coord ? html`<div class="row"><span class="k" title=${t('sp.group_hint')}>${t('sp.group_tot', m.coord)}</span><${TotPicker} value=${gtot} now=${now} onChange=${setGtot} /></div>
-      <div class="row"><span class="k"></span><span class="seg"><button onClick=${() => sendGroup(gtot)}>${t('sp.apply')}</button><button onClick=${() => { setGtot(null); sendGroup(null); }}>${t('sp.clear')}</button></span><span class="hint">${t('sp.group_hint')}</span></div>` : ''}
+    <div class="row"><span class="seg"><button onClick=${clear}>${t('sp.clear')}</button></span></div>
+    ${m.strike && m.coord ? html`<div class="row"><span class="k" title=${t('sp.group_hint')}>${t('sp.group_tot', m.coord)}</span><${TotPicker} value=${gtot} now=${now} onChange=${changeGroup} /></div>
+      <div class="row"><span class="k"></span><span class="seg"><button onClick=${() => { setGtot(null); group(() => sendGroup(null), true); }}>${t('sp.clear')}</button></span><span class="hint">${t('sp.group_hint')}</span></div>` : ''}
     ${msg ? html`<div class="row"><span class="hint">${msg}</span></div>` : ''}
     ${launchers.length ? html`<div class="lab">${t('sp.launchers')}</div><ul class="lchs">${launchers.map((u) => {
       const ls = byUnit.get(u) || [];
@@ -590,20 +614,92 @@ function ObjectiveEdit({ m, objectives }) {
 }
 const OBJ_STATUS = { pending: 'obj.pending', achieved: 'obj.achieved', failed: 'obj.failed' };
 
+// ---- Missions and objectives window (lot P22): objectives | missions | the selected mission ------
+const MW = { key: null };                    // shortcuts of the window, set while it is drawn
+const MW_PENDING = 'storm.mw.pending';       // hand-off from the map window
+const MW_AIR = ['air', 'any', 'log'];
+const mkKey = (m) => m.kind.replace(/^mk\./, '');
+const mkDomain = (kind) => (MISSION_KINDS.find((k) => k[0] === kind) || [])[1];
+/** Does a mission kind pass the header filter (all, air, sea, ground)? */
+const inDomain = (kind, f) => { const d = mkDomain(kind); return f === 'all' || d === 'any' || d === f || (d === 'log' && f === 'air'); };
+/** "F-35A" out of "F-35A Lightning II"; a name without a digit is kept whole. */
+const shortPlatform = (p) => { const w = String(p || '').split(' ')[0]; return /\d/.test(w) ? w : String(p || ''); };
+function unitsText(ids) {
+  const p = new Set(ids.map((id) => (ST.meta.get(id) || {}).platform));
+  const one = p.size === 1 ? shortPlatform([...p][0]) : '';
+  return one && one.length <= 12 ? `${ids.length} ${one}` : t('mission.units', ids.length);
+}
+/** Small drawing of a family of missions. */
+function mkIcon(kind) {
+  const d = mkDomain(kind);
+  const shape = kind === 'strike' || kind === 'sead' ? html`<path d="M7 1L13 7L7 13L1 7Z" /><circle cx="7" cy="7" r="1.4" />`
+    : kind === 'recon' ? html`<path d="M1 7C4 2 10 2 13 7C10 12 4 12 1 7Z" /><circle cx="7" cy="7" r="1.6" />`
+    : kind === 'aew' || kind === 'tanker' || kind === 'ew_support' ? html`<path d="M2 10A6 6 0 0 1 12 10M7 10V4" />`
+    : kind.startsWith('mine_') ? html`<circle cx="7" cy="7" r="3.5" /><path d="M7 1v2.5M7 10.5V13M1 7h2.5M10.5 7H13" />`
+    : d === 'sea' ? html`<path d="M1 8H13L11 12H3ZM7 8V2L11 6H7" />`
+    : d === 'ground' ? html`<path d="M1.5 3.5h11v7h-11zM1.5 3.5l11 7M12.5 3.5l-11 7" />`
+    : d === 'log' ? html`<path d="M2 4h10v8H2zM2 7h10" />`
+    : html`<ellipse cx="7" cy="7" rx="6" ry="3.5" />`;
+  return html`<svg class="mw-ic" width="13" height="13" viewBox="0 0 14 14" aria-hidden="true">${shape}</svg>`;
+}
+const lockIcon = () => html`<svg class="mw-lock" width="10" height="11" viewBox="0 0 11 12" role="img" aria-label=${t('mw.scenario_obj')}><rect x="1" y="5" width="9" height="6.5" rx="1.5" /><path d="M3 5V3.5a2.5 2.5 0 0 1 5 0V5" /></svg>`;
+const focusAt = (lat, lon) => tauri.event.emit('focus', { lat, lon }).catch(() => {});
+const abortMission = (m) => { if (window.confirm(t('mission.cancel_confirm', m.name))) invoke('sim_mission_cancel', { seq: 0, id: m.id }).catch((e) => report('cancel', e)); };
+/** A `sim_mission_new` of the window itself (no zone drawn on the map): every argument named. */
+const missionNew = (args) => invoke('sim_mission_new', { seq: 0, lat: 0, lon: 0, radiusKm: 1, alt: null, domains: null, lead: null, fallbackLat: null, fallbackLon: null,
+  lineLat: null, lineLon: null, depthM: null, ratio: null, ...args });
+function readPending(raw) {
+  try {
+    const p = JSON.parse(raw);
+    return p && p.action && Date.now() - p.t < 10000 ? p : null;
+  } catch { return null; }
+}
+function kmBetween(a, b) {
+  const R = Math.PI / 180, dl = (b[0] - a[0]) * R, dn = (b[1] - a[1]) * R;
+  const h = Math.sin(dl / 2) ** 2 + Math.cos(a[0] * R) * Math.cos(b[0] * R) * Math.sin(dn / 2) ** 2;
+  return 12742 * Math.asin(Math.sqrt(h));
+}
+
+/** What is wrong with a mission, in words (empty: nothing). */
+function missionAlerts(m, all) {
+  const out = [];
+  if (!live(m)) return out;
+  if (m.plan && m.plan.late != null) out.push(t('sp.late', fmtLate(m.plan.late)));
+  if (m.plan && m.plan.missing > 0) out.push(t('sp.missing', m.plan.missing));
+  if (m.state === 'waiting' && !m.can_fire) out.push(waitText(m, all));
+  if (m.state === 'active' && !m.units.length) out.push(t('mission.no_units'));
+  return out;
+}
+
 function Missions() {
   useTick(1000);
   const v = usePoll('sim_plans', () => ({}), 1500);
   // P, 20/12/2026: a mission ordered while paused only exists at the next tick; say so.
   const clock = usePoll('sim_clock', () => ({}), 1000);
+  const roster = usePoll('sim_roster', () => ({}), 2000);
+  const bases = usePoll('sim_bases', () => ({ god: false }), 3000);
   const [refused, setRefused] = useState('');
   useEffect(() => { if (!refused) return undefined; const h = setTimeout(() => setRefused(''), 8000); return () => clearTimeout(h); }, [refused]);
+  // The window: search, domain filter, objective filter, selected mission, popover ('m' or 'o').
+  const [q, setQ] = useState('');
+  const [fdom, setFdom] = useState('all');
+  const [fobj, setFobj] = useState(null);
+  const [chosen, setChosen] = useState(null);
+  const [pop, setPop] = useState(null);
+  const [showOld, setShowOld] = useState(false);
+  const [phases, setPhases] = useState({});
+  const [status, setStatus] = useState(false);
+  const [pending, setPending] = useState(null);
+  const scroll = useRef(false);
+  const linkNext = useRef(null);             // objective to attach the next mission drawn to
+  // Mission creation.
   const [kind, setKind] = useState('air_patrol');
+  const [forObj, setForObj] = useState(null);
   const [alt, setAlt] = useState(6000);
   const [dom, setDom] = useState({ surface: true, land: true });
   const [assign, setAssign] = useState(true);
-  const [showOld, setShowOld] = useState(false);
-  const [open, setOpen] = useState(null);
   const [lead, setLead] = useState(null);
+  // Objective creation.
   const [okind, setOkind] = useState('hold');
   const [oval, setOval] = useState(100);
   const [ophase, setOphase] = useState(0);
@@ -629,176 +725,400 @@ function Missions() {
   const [sdepth, setSdepth] = useState(2000);
   const [sratio, setSratio] = useState(3);
   const [sup, setSup] = useState(null);
-  if (!v) return html`<div class="pane"></div>`;
-  const air = (MISSION_KINDS.find((k) => k[0] === kind) || [])[1] === 'air' && kind !== 'escort';
+
   const sel = ST.ui.selected.filter((id) => { const m = ST.meta.get(id); return m && m.side === 0; });
-  const draw = () => {
-    const spec = { kind, assign, alt: air ? alt : null, domains: kind === 'strike' ? Object.keys(dom).filter((k) => dom[k]) : null,
-      count: kind === 'mine_lay' ? mcount : null, spacing: kind === 'mine_lay' ? mspace : null, speedKt: kind === 'convoy' ? cspeed : null, lossPct: kind === 'convoy' ? closs : null,
-      depthM: kind === 'screen' ? sdepth : null, ratio: kind === 'screen' ? sratio : null };
-    if (kind === 'ew_support') {
-      const num = (x) => (x === '' || !Number.isFinite(Number(x)) ? null : Number(x));
-      Object.assign(spec, { axis: ewAxis, speedKt: num(ewSpeed), startInMin: num(ewStart), endInMin: num(ewEnd) });
-    }
-    tauri.event.emitTo('main', 'draw_mission', spec).catch((e) => report('draw', e));
+  // Domains of the selected units: only the kinds they can fly or carry out are offered when the
+  // selection is to be assigned (nothing selected: all).
+  const selDomains = new Set(sel.map((id) => ({ Air: 'air', Surface: 'sea', Subsurface: 'sea', Ground: 'ground' })[ST.meta.get(id).domain]).filter(Boolean));
+  const fits = (k) => {
+    const d = mkDomain(k);
+    if (!assign || !selDomains.size || d === 'any') return true;
+    if (selDomains.has('air') && (MW_AIR.includes(d) || k === 'mine_lay')) return true;   // aircraft carry mines too
+    return selDomains.has(d);
   };
-  // Escort (lot P9.4): no zone, it follows the aircraft of the mission it escorts.
-  const leads = v.missions.filter((m) => m.state === 'active' && m.lead == null && /^mk\.(air_patrol|sweep|strike|sead|recon|aew|tanker|ew_support)$/.test(m.kind));
-  const escort = async () => {
-    const l = lead ?? (leads[0] && leads[0].id);
-    if (l == null) return;
+  // Point 27.58: the altitude a mission is given is the one lit (a strike goes in at 300 m by default).
+  const pickKind = (k) => { setKind(k); if (k === 'aew' || k === 'ew_support') setAlt(9000); else if (k === 'strike') setAlt(300); else if (alt === 300) setAlt(6000); };
+  const kindNow = fits(kind) ? kind : MISSION_KINDS.map((k) => k[0]).find(fits) || kind;
+  const openMission = (k = null, obj = null) => {
+    linkNext.current = null;
+    pickKind(k && fits(k) ? k : MISSION_KINDS.map((x) => x[0]).find((x) => (k ? x === k : fits(x))) || kindNow);
+    if (k && !fits(k)) setAssign(false);
+    setForObj(obj); setPop('m');
+  };
+  const openObjective = () => { setOphase(v ? v.phase : 0); setPop('o'); };
+
+  MW.key = (e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return false;
+    if (e.key === 'Escape') { if (!pop) return false; setPop(null); return true; }
+    const k = e.key.toLowerCase();
+    if (k === 'n') { openMission(); return true; }
+    if (k === 'o') { openObjective(); return true; }
+    return false;
+  };
+  useEffect(() => () => { MW.key = null; }, []);
+
+  const select = (id) => { setChosen(id); setStatus(false); };
+  const reveal = (id) => { setQ(''); setFdom('all'); setFobj(null); select(id); scroll.current = true; };
+
+  // Hand-off from the map window (lot P22).
+  useEffect(() => {
+    const take = (raw) => { const p = raw && readPending(raw); if (p) setPending(p); };
+    try { take(localStorage.getItem(MW_PENDING)); } catch { /* storage unavailable */ }
+    const f = (e) => { if (e.key === MW_PENDING) take(e.newValue); };
+    window.addEventListener('storage', f);
+    return () => window.removeEventListener('storage', f);
+  }, []);
+
+  /** A new strike on the zone of a mission (or at the point given); the engine names it. */
+  const reattack = async (m, lat, lon) => {
+    const la = lat ?? (m && m.lat), lo = lon ?? (m && m.lon);
+    if (la == null || lo == null) return;
     try {
-      const id = await invoke('sim_mission_new', { seq: 0, kind: 'escort', lat: 0, lon: 0, radiusKm: 1, alt: null, domains: null, lead: l, fallbackLat: null, fallbackLon: null,
-        lineLat: null, lineLon: null, depthM: null, ratio: null });
-      if (assign && sel.length) setTimeout(() => each(sel, { kind: 'assign', mission: id }), 300);
-    } catch (e) { report('mission', e); }
+      const id = await missionNew({ kind: 'strike', lat: la, lon: lo, radiusKm: (m && m.radius_km) || 20, alt: m && m.alt != null ? m.alt : null });
+      if (m && m.objective != null) await invoke('sim_mission_objective', { seq: 0, id, objective: m.objective, stop: m.objective_stop });
+      reveal(id);
+    } catch (e) { setRefused(String(e)); report('mission', e); }
   };
-  // Requirement F-31: a fire support follows a mission of the side (not another support).
-  const supported = v.missions.filter((m) => (m.state === 'active' || m.state === 'waiting') && m.kind !== 'mk.support');
-  const support = async () => {
-    const l = sup ?? (supported[0] && supported[0].id);
-    if (l == null) return;
-    try {
-      const id = await invoke('sim_mission_new', { seq: 0, kind: 'support', lat: 0, lon: 0, radiusKm: 1, alt: null, domains: null, lead: l, fallbackLat: null, fallbackLon: null,
-        lineLat: null, lineLon: null, depthM: null, ratio: null });
-      if (assign && sel.length) setTimeout(() => each(sel, { kind: 'assign', mission: id }), 300);
-    } catch (e) { report('mission', e); }
-  };
-  // Objectives (lot P9.4): a zone drawn on the map, the selection to protect, or a duration.
-  const zoneObj = (PLAYER_OBJ_KINDS.find((k) => k[0] === okind) || [])[1];
-  const newObjective = () => {
-    const base = { seq: 0, kind: okind, value: oval, phase: ophase, domains: okind === 'deny' ? Object.keys(odom).filter((k) => odom[k]) : null };
-    if (zoneObj) { tauri.event.emitTo('main', 'draw_objective', { objective: okind, value: oval, phase: ophase, domains: base.domains }).catch((e) => report('draw', e)); return; }
-    if (okind === 'protect') { for (const unit of sel) invoke('sim_objective_new', { ...base, lat: null, lon: null, radiusKm: null, unit, minutes: null }).catch((e) => report('objective', e)); return; }
-    invoke('sim_objective_new', { ...base, lat: null, lon: null, radiusKm: null, unit: null, minutes: omin }).catch((e) => report('objective', e));
-  };
-  // Drag and drop (lot P9.4): a unit of the selection, or the whole selection, onto a mission.
-  // Pointer events rather than HTML drag and drop, which the web views of Windows and Linux treat
-  // differently: press on a chip, move over a mission, release.
+
+  useEffect(() => {
+    if (!pending || !v) return;
+    const p = pending, m = p.id != null ? v.missions.find((x) => x.id === p.id) : null;
+    setPending(null);
+    if (p.action === 'edit' && p.id != null) { if (m && !live(m)) setShowOld(true); setPop(null); reveal(p.id); }
+    else if (p.action === 'reattack') reattack(m, p.lat, p.lon);
+    else if (p.action === 'new_mission') openMission(p.kind);
+    else if (p.action === 'new_objective') openObjective();
+    try { localStorage.removeItem(MW_PENDING); } catch { /* storage unavailable */ }
+  }, [pending, v]);
+
+  // "Plan mission": the mission drawn on the map is attached to the objective once it exists (a
+  // strike drawn away from the objective's zone, or too long after, is left alone).
+  useEffect(() => {
+    const l = linkNext.current;
+    if (!l || !v) return;
+    if (Date.now() - l.at > 300000) { linkNext.current = null; return; }
+    const o = v.objectives.find((x) => x.id === l.obj);
+    const m = v.missions.find((x) => !l.known.has(x.id) && x.kind === `mk.${l.kind}` && x.objective == null
+      && (!o || !o.zone || kmBetween([x.lat, x.lon], o.zone) <= o.zone[2] + x.radius_km + 20));
+    if (!m) return;
+    linkNext.current = null;
+    invoke('sim_mission_objective', { seq: 0, id: m.id, objective: l.obj, stop: false }).catch((e) => setRefused(String(e)));
+    reveal(m.id);
+  }, [v]);
+
+  const missions = v ? v.missions : [];
+  const current = missions.find((m) => m.id === chosen) || missions.find(live) || null;
+  // The mission shown stays shown when others are created.
+  useEffect(() => { if (chosen == null && current) setChosen(current.id); }, [chosen, current && current.id]);
+  useEffect(() => {
+    if (!scroll.current) return;
+    const el = document.querySelector(`#missions .mw-row[data-mid="${chosen}"]`);
+    if (el) { el.scrollIntoView({ block: 'nearest' }); scroll.current = false; }
+  });
+
+  if (!v) return html`<div class="pane" id="missions"></div>`;
+  const name = (id) => { const m = ST.meta.get(id); return m ? m.name : `#${id}`; };
+  // P, 20/12/2026: an order the simulation refuses says why (ground mission to an aircraft…).
+  const each = (ids, args) => { for (const unit of ids) invoke('sim_order', { seq: 0, unit, ...args }).catch((e) => setRefused(String(e))); };
+  // Drag and drop (lot P9.4): units onto a mission. Pointer events rather than HTML drag and drop,
+  // which the web views of Windows and Linux treat differently: press on a chip, move over a
+  // mission, release. A press without a move selects the units.
   const dragIds = (e, ids) => {
     if (e.button !== 0) return;
     e.preventDefault();
-    const ghost = document.createElement('div');
-    ghost.className = 'dragghost'; ghost.textContent = ids.length > 1 ? t('mission.drag_all', ids.length) : name(ids[0]);
-    document.body.appendChild(ghost);
+    const x0 = e.clientX, y0 = e.clientY;
+    let moved = false, ghost = null;
     const at = (ev) => { const el = document.elementFromPoint(ev.clientX, ev.clientY); const m = el && el.closest('[data-mid]'); return m ? Number(m.dataset.mid) : null; };
-    const move = (ev) => { ghost.style.left = `${ev.clientX + 12}px`; ghost.style.top = `${ev.clientY + 8}px`; setOver(at(ev)); };
+    const move = (ev) => {
+      if (!moved && Math.hypot(ev.clientX - x0, ev.clientY - y0) < 4) return;
+      moved = true;
+      if (!ghost) { ghost = document.createElement('div'); ghost.className = 'dragghost'; ghost.textContent = ids.length > 1 ? t('mission.drag_all', ids.length) : name(ids[0]); document.body.appendChild(ghost); }
+      ghost.style.left = `${ev.clientX + 12}px`; ghost.style.top = `${ev.clientY + 8}px`; setOver(at(ev));
+    };
     const up = (ev) => {
       window.removeEventListener('mousemove', move); window.removeEventListener('mouseup', up);
-      ghost.remove(); setOver(null);
+      if (ghost) ghost.remove();
+      setOver(null);
+      if (!moved) { selectUnits(ids); return; }
       const mid = at(ev);
       const m = mid != null && v.missions.find((x) => x.id === mid);
-      if (m && live(m)) each(ids, { kind: 'assign', mission: mid });
+      if (m && live(m)) { each(ids, { kind: 'assign', mission: mid }); select(mid); }
     };
-    move(e);
     window.addEventListener('mousemove', move); window.addEventListener('mouseup', up);
   };
-  // P, 20/12/2026: an order the simulation refuses says why (ground mission to an aircraft…).
-  const each = (ids, args) => { for (const unit of ids) invoke('sim_order', { seq: 0, unit, ...args }).catch((e) => setRefused(String(e))); };
-  const name = (id) => { const m = ST.meta.get(id); return m ? m.name : `#${id}`; };
-  const list = v.missions.filter((m) => showOld || live(m));
-  function resupplyForm() {
-    const bases = v.bases || [];
-    if (bases.length < 2) return html`<div class="row"><span class="hint">${t('log.need_two_bases')}</span></div>`;
-    const from = rfrom ?? bases[0].index, to = rto ?? (bases.find((b) => b.index !== from) || bases[0]).index;
-    const src = bases.find((b) => b.index === from) || { stock: [] };
-    const items = Object.entries(rload).map(([w, n]) => [Number(w), n]).filter(([w, n]) => n > 0 && src.stock.some((r) => r.weapon === w));
-    const create = async () => {
-      try {
-        const id = await invoke('sim_resupply_new', { seq: 0, from, to, items, repeat: rrep });
-        if (assign && sel.length) setTimeout(() => each(sel, { kind: 'assign', mission: id }), 300);
-        setRload({});
-      } catch (e) { report('resupply', e); }
-    };
-    const pick = (set) => (e) => { set(Number(e.target.value)); setRload({}); };
-    return html`<div class="row"><span class="k">${t('log.from')}</span><select value=${from} onChange=${pick(setRfrom)}>${bases.map((b) => html`<option value=${b.index}>${b.name}</option>`)}</select>
-        <span class="k">${t('log.to')}</span><select value=${to} onChange=${(e) => setRto(Number(e.target.value))}>${bases.filter((b) => b.index !== from).map((b) => html`<option value=${b.index}>${b.name}</option>`)}</select></div>
+  const assignLater = (id) => { if (assign && sel.length) setTimeout(() => each(sel, { kind: 'assign', mission: id }), 300); };
+  const created = async (id) => {
+    assignLater(id);
+    if (forObj != null) await invoke('sim_mission_objective', { seq: 0, id, objective: forObj, stop: false }).catch((e) => setRefused(String(e)));
+    setPop(null); reveal(id);
+  };
+
+  // ---- creation of a mission ----
+  const air = mkDomain(kindNow) === 'air' && kindNow !== 'escort';
+  const draw = () => {
+    const k = kindNow;
+    const spec = { kind: k, assign, alt: air ? alt : null, domains: k === 'strike' ? Object.keys(dom).filter((d) => dom[d]) : null,
+      count: k === 'mine_lay' ? mcount : null, spacing: k === 'mine_lay' ? mspace : null, speedKt: k === 'convoy' ? cspeed : null, lossPct: k === 'convoy' ? closs : null,
+      depthM: k === 'screen' ? sdepth : null, ratio: k === 'screen' ? sratio : null };
+    if (k === 'ew_support') {
+      const num = (x) => (x === '' || !Number.isFinite(Number(x)) ? null : Number(x));
+      Object.assign(spec, { axis: ewAxis, speedKt: num(ewSpeed), startInMin: num(ewStart), endInMin: num(ewEnd) });
+    }
+    linkNext.current = forObj == null ? null : { obj: forObj, kind: k, known: new Set(v.missions.map((m) => m.id)), at: Date.now() };
+    tauri.event.emitTo('main', 'draw_mission', spec).catch((e) => report('draw', e));
+    setPop(null);
+  };
+  // Escort (lot P9.4): no zone, it follows the aircraft of the mission it escorts.
+  const leads = v.missions.filter((m) => m.state === 'active' && m.lead == null && /^mk\.(air_patrol|sweep|strike|sead|recon|aew|tanker|ew_support)$/.test(m.kind));
+  // Requirement F-31: a fire support follows a mission of the side (not another support).
+  const supported = v.missions.filter((m) => live(m) && m.kind !== 'mk.support');
+  const follow = async (k, l) => {
+    if (l == null) return;
+    try { await created(await missionNew({ kind: k, lead: l })); } catch (e) { setRefused(String(e)); report('mission', e); }
+  };
+  // Lot P10.98: resupply.
+  const rbases = v.bases || [];
+  const from = rfrom ?? (rbases[0] && rbases[0].index);
+  const to = rto != null && rto !== from ? rto : (rbases.find((b) => b.index !== from) || {}).index;
+  const src = rbases.find((b) => b.index === from) || { stock: [] };
+  const items = Object.entries(rload).map(([w, n]) => [Number(w), n]).filter(([w, n]) => n > 0 && src.stock.some((r) => r.weapon === w));
+  const resupply = async () => {
+    try {
+      const id = await invoke('sim_resupply_new', { seq: 0, from, to, items, repeat: rrep });
+      setRload({});
+      await created(id);
+    } catch (e) { setRefused(String(e)); report('resupply', e); }
+  };
+  const resupplyForm = () => {
+    if (rbases.length < 2) return html`<div class="row"><span class="hint">${t('log.need_two_bases')}</span></div>`;
+    return html`<div class="row"><span class="k">${t('log.from')}</span><select value=${from} onChange=${(e) => { setRfrom(Number(e.target.value)); setRload({}); }}>${rbases.map((b) => html`<option value=${b.index}>${b.name}</option>`)}</select>
+        <span class="k">${t('log.to')}</span><select value=${to} onChange=${(e) => setRto(Number(e.target.value))}>${rbases.filter((b) => b.index !== from).map((b) => html`<option value=${b.index}>${b.name}</option>`)}</select></div>
       ${src.stock.length ? html`<table class="stock">${src.stock.map((r) => html`<tr><td>${r.name}</td><td class="n">${n0(r.count)}</td>
           <td><input type="number" min="0" max=${r.count} step="1" value=${rload[r.weapon] || 0} onInput=${(e) => setRload({ ...rload, [r.weapon]: Math.max(0, Math.min(r.count, Number(e.target.value) || 0)) })} /></td></tr>`)}</table>`
         : html`<div class="row"><span class="hint">${t('log.empty_stock')}</span></div>`}
       <div class="row"><label><input type="checkbox" checked=${rrep} onChange=${(e) => setRrep(e.target.checked)} /> ${t('log.repeat')}</label></div>
-      <div class="row"><span class="cut"><button disabled=${!items.length || items.length > 4} onClick=${create}>${t('log.create')}</button></span><span class="hint">${t('log.how')}</span></div>`;
-  }
-  return html`<div class="pane" id="missions">
-    <div class="hd"><b>${t('panel.missions')}</b><span>${t('mission.phase', v.phase)}</span></div>
-    <div class="newm">
-      <div class="lab">${t('mission.new')}</div>
-      <div class="kinds">${MISSION_KINDS.map(([k]) => html`<button class=${kind === k ? 'on' : ''} onClick=${() => {
-        // Point 27.58: the altitude a mission is given is the one lit (a strike goes in at 300 m by default).
-        setKind(k); if (k === 'aew' || k === 'ew_support') setAlt(9000); else if (k === 'strike') setAlt(300); else if (alt === 300) setAlt(6000);
-      }}>${t(`mk.${k}`)}</button>`)}</div>
-      ${air ? html`<div class="row"><span class="k">${t('card.ordered_alt')}</span><span class="seg">${(kind === 'strike' ? STRIKE_ALTS : AIR_ALTS).map((a) => html`<button class=${alt === a ? 'on' : ''} onClick=${() => setAlt(a)}>${n0(a)}\u00a0m</button>`)}</span></div>` : ''}
-      ${kind === 'strike' ? html`<div class="row"><span class="k">${t('mission.targets')}</span>
+      <div class="row"><span class="hint">${t('log.how')}</span></div>`;
+  };
+  const kindForm = () => {
+    const k = kindNow;
+    return html`
+      ${air ? html`<div class="row"><span class="k">${t('card.ordered_alt')}</span><span class="seg">${(k === 'strike' ? STRIKE_ALTS : AIR_ALTS).map((a) => html`<button class=${alt === a ? 'on' : ''} onClick=${() => setAlt(a)}>${n0(a)}\u00a0m</button>`)}</span></div>` : ''}
+      ${k === 'strike' ? html`<div class="row"><span class="k">${t('mission.targets')}</span>
         <label><input type="checkbox" checked=${dom.surface} onChange=${(e) => setDom({ ...dom, surface: e.target.checked })} /> ${t('dom.surface')}</label>
         <label><input type="checkbox" checked=${dom.land} onChange=${(e) => setDom({ ...dom, land: e.target.checked })} /> ${t('dom.ground')}</label></div>` : ''}
-      ${kind === 'mine_lay' ? html`<div class="row"><span class="k">${t('nav.count')}</span><input type="number" min="1" max="500" step="1" value=${mcount} onInput=${(e) => setMcount(Math.max(1, Math.min(500, Number(e.target.value) || 1)))} />
+      ${k === 'mine_lay' ? html`<div class="row"><span class="k">${t('nav.count')}</span><input type="number" min="1" max="500" step="1" value=${mcount} onInput=${(e) => setMcount(Math.max(1, Math.min(500, Number(e.target.value) || 1)))} />
         <span class="k">${t('nav.spacing')}</span><input type="number" min="50" max="2000" step="50" value=${mspace} onInput=${(e) => setMspace(Math.max(50, Math.min(2000, Number(e.target.value) || 150)))} /></div>` : ''}
-      ${kind === 'convoy' ? html`<div class="row"><span class="k">${t('nav.speed')}</span><input type="number" min="1" max="40" step="1" value=${cspeed} onInput=${(e) => setCspeed(Math.max(1, Math.min(40, Number(e.target.value) || 10)))} />
+      ${k === 'convoy' ? html`<div class="row"><span class="k">${t('nav.speed')}</span><input type="number" min="1" max="40" step="1" value=${cspeed} onInput=${(e) => setCspeed(Math.max(1, Math.min(40, Number(e.target.value) || 10)))} />
         <span class="k" title=${t('nav.loss_hint')}>${t('nav.loss')}</span><input type="number" min="0" max="100" step="5" value=${closs} onInput=${(e) => setCloss(Math.max(0, Math.min(100, Number(e.target.value) || 0)))} /></div>` : ''}
-      ${kind === 'mine_hunt' || kind === 'mine_sweep' || kind === 'convoy' || kind === 'mine_lay' ? html`<div class="row"><span class="hint">${t(`nav.how_${kind}`)}</span></div>` : ''}
-      ${kind === 'ew_support' ? html`<div class="row"><span class="k">${t('ews.shape')}</span><span class="seg"><button class=${ewAxis ? '' : 'on'} onClick=${() => setEwAxis(false)}>${t('ews.zone')}</button><button class=${ewAxis ? 'on' : ''} onClick=${() => setEwAxis(true)}>${t('ews.axis')}</button></span></div>
+      ${k === 'mine_hunt' || k === 'mine_sweep' || k === 'convoy' || k === 'mine_lay' ? html`<div class="row"><span class="hint">${t(`nav.how_${k}`)}</span></div>` : ''}
+      ${k === 'ew_support' ? html`<div class="row"><span class="k">${t('ews.shape')}</span><span class="seg"><button class=${ewAxis ? '' : 'on'} onClick=${() => setEwAxis(false)}>${t('ews.zone')}</button><button class=${ewAxis ? 'on' : ''} onClick=${() => setEwAxis(true)}>${t('ews.axis')}</button></span></div>
         <div class="row"><span class="k">${t('ews.speed')}</span><input type="number" min="0" max="800" step="10" placeholder="—" title=${t('ews.speed_hint')} value=${ewSpeed} onInput=${(e) => setEwSpeed(e.target.value)} /></div>
         <div class="row"><span class="k">${t('ews.start')}</span><input type="number" min="0" step="5" placeholder="—" value=${ewStart} onInput=${(e) => setEwStart(e.target.value)} />
           <span class="k">${t('ews.end')}</span><input type="number" min="0" step="15" placeholder="—" value=${ewEnd} onInput=${(e) => setEwEnd(e.target.value)} /></div>
         <div class="row"><span class="hint">${t('ews.times_hint')}</span></div>` : ''}
-      ${kind === 'screen' ? html`<div class="row"><span class="k" title=${t('land.depth_hint')}>${t('land.depth')}</span><input type="number" min="0" max="20000" step="500" value=${sdepth} onInput=${(e) => setSdepth(Math.max(0, Math.min(20000, Number(e.target.value) || 0)))} />
+      ${k === 'screen' ? html`<div class="row"><span class="k" title=${t('land.depth_hint')}>${t('land.depth')}</span><input type="number" min="0" max="20000" step="500" value=${sdepth} onInput=${(e) => setSdepth(Math.max(0, Math.min(20000, Number(e.target.value) || 0)))} />
         <span class="k" title=${t('land.ratio_hint')}>${t('land.ratio')}</span><input type="number" min="0.5" max="20" step="0.5" value=${sratio} onInput=${(e) => setSratio(Math.max(0.5, Math.min(20, Number(e.target.value) || 3)))} /></div>` : ''}
-      <div class="row"><label><input type="checkbox" checked=${assign} onChange=${(e) => setAssign(e.target.checked)} /> ${t('mission.assign_selection', sel.length)}</label></div>
-      ${kind === 'resupply' ? resupplyForm() : kind === 'support' ? html`<div class="row"><span class="k">${t('land.supported')}</span>${supported.length
+      ${k === 'resupply' ? resupplyForm() : k === 'support' ? html`<div class="row"><span class="k">${t('land.supported')}</span>${supported.length
           ? html`<select value=${sup ?? supported[0].id} onChange=${(e) => setSup(Number(e.target.value))}>${supported.map((m) => html`<option value=${m.id}>${m.name}</option>`)}</select>`
           : html`<span class="hint">${t('land.no_supported')}</span>`}</div>
-        <div class="row"><span class="hint">${t('land.how_support')}</span></div>
-        <div class="row"><span class="cut"><button disabled=${!supported.length} onClick=${support}>${t('land.create_support')}</button></span></div>`
-        : kind === 'escort' ? html`<div class="row"><span class="k">${t('mission.escorted')}</span>${leads.length
+          <div class="row"><span class="hint">${t('land.how_support')}</span></div>`
+        : k === 'escort' ? html`<div class="row"><span class="k">${t('mission.escorted')}</span>${leads.length
           ? html`<select value=${lead ?? leads[0].id} onChange=${(e) => setLead(Number(e.target.value))}>${leads.map((m) => html`<option value=${m.id}>${m.name}</option>`)}</select>`
-          : html`<span class="hint">${t('mission.no_lead')}</span>`}</div>
-        <div class="row"><span class="cut"><button disabled=${!leads.length} onClick=${escort}>${t('mission.create_escort')}</button></span></div>`
-        : html`<div class="row"><span class="cut"><button onClick=${draw}>${t('mission.draw')}</button></span><span class="hint">${t(kind === 'ground_delay' ? 'mission.draw_how_delay' : kind === 'convoy' ? 'mission.draw_how_convoy' : kind === 'screen' ? 'land.draw_how_screen' : kind === 'ew_support' && ewAxis ? 'ews.draw_axis_how' : 'mission.draw_how')}</span></div>`}
-    </div>
-    ${sel.length ? html`<div class="dragsel"><span class="k">${t('mission.drag_hint')}</span>
-      <span class="chip all" onMouseDown=${(e) => dragIds(e, sel)}>${t('mission.drag_all', sel.length)}</span>
-      ${sel.slice(0, 6).map((id) => html`<span class="chip" onMouseDown=${(e) => dragIds(e, [id])}>${name(id)}</span>`)}${sel.length > 6 ? html`<span class="k">+${sel.length - 6}</span>` : ''}</div>` : ''}
-    <div class="lab sect">${t('mission.list')}<label class="old"><input type="checkbox" checked=${showOld} onChange=${(e) => setShowOld(e.target.checked)} /> ${t('mission.show_ended')}</label></div>
-    ${clock && clock.paused ? html`<div class="row"><span class="hint">${t('mission.paused_hint')}</span></div>` : ''}
-    ${refused ? html`<div class="row"><span class="hint refused">${refused}</span></div>` : ''}
-    ${list.length ? list.map((m) => html`<div key=${m.id} class=${`mission ${m.state}${m.units.length || m.state === 'waiting' ? '' : ' empty'}${over === m.id ? ' dropping' : ''}`} data-mid=${m.id}>
-        <div class="top" onClick=${() => setOpen(open === m.id ? null : m.id)}>
-          <b>${m.name}</b><span class="kind">${t(m.kind)}${m.alt != null ? ` · ${fmtAlt(m.alt)}` : ''}${m.lead != null ? ` · ${(v.missions.find((x) => x.id === m.lead) || {}).name || ''}` : ''}${m.ew ? ewText(m.ew) : ''}</span>
-          <span class="st">${t(STATE_KEY[m.state])} · ${t('mission.units', m.units.length)}${m.naval ? ` · ${navText(m)}` : ''}${m.screen ? ` · ${t('land.reported', m.screen.reported)}` : ''}</span>
-          ${m.state === 'waiting' ? html`<span class=${`wait${m.can_fire ? '' : ' dead'}`}>${waitText(m, v.missions)}</span>` : ''}
-          ${m.objective != null ? html`<span class="lks"><span class="lk obj" title=${t(m.objective_stop ? 'mobj.tip_stop' : 'mobj.tip_continue')}>◎ ${(v.objectives.find((o) => o.id === m.objective) || {}).name || `#${m.objective}`}${m.objective_stop ? ' ⏹' : ''}</span></span>` : ''}
-          ${m.after || m.coord || m.cancel_with != null || hasPlanBadge(m) || v.missions.some((x) => x.after && x.after.mission === m.id) ? html`<span class="lks">${linkBadges(m, v.missions)}${planBadges(m)}</span>` : ''}</div>
-        ${open === m.id ? html`<div class="body">
-          ${m.units.length ? html`<ul>${m.units.map((id) => html`<li onClick=${() => { selectUnits([id]); centre([id]); }}>${name(id)}</li>`)}</ul>` : html`<div class="empty">${t('mission.no_units')}</div>`}
-          ${live(m) ? html`<div class="row">
-            <span class="seg"><button disabled=${!sel.length} onClick=${() => each(sel, { kind: 'assign', mission: m.id })}>${t('mission.add_selection', sel.length)}</button>
-              <button disabled=${!m.units.length} onClick=${() => selectUnits(m.units)}>${t('mission.select_units')}</button>
-              <button onClick=${() => tauri.event.emit('focus', { lon: m.lon, lat: m.lat }).catch(() => {})}>${t('rad.centre')}</button></span>
-            <span class="cut fire"><button onClick=${() => { if (window.confirm(t('mission.cancel_confirm', m.name))) invoke('sim_mission_cancel', { seq: 0, id: m.id }).catch((e) => report('cancel', e)); }}>${t('mission.cancel')}</button></span></div>` : ''}
-          ${live(m) && m.strike && sel.some((id) => (v.launchers || []).includes(id)) ? html`<div class="row"><span class="hint">${t('sp.sel_launchers', sel.filter((id) => (v.launchers || []).includes(id)).length)}</span></div>` : ''}
-          ${live(m) && m.plan && (m.strike || AIR_MK.test(m.kind)) ? html`<${StrikePlanEdit} key=${`sp${m.id}`} m=${m} v=${v} />` : ''}
-          ${live(m) && m.airlog ? html`<${AirLogEdit} key=${`al${m.id}`} m=${m} />` : ''}
-          ${live(m) && m.fplan ? html`<${FlightPlanEdit} key=${`fp${m.id}`} m=${m} all=${v.missions} />` : ''}
-          ${live(m) ? html`<${LinkEdit} key=${`lk${m.id}`} m=${m} all=${v.missions} groups=${v.groups} />` : ''}
-          ${live(m) ? html`<${ObjectiveEdit} key=${`ob${m.id}`} m=${m} objectives=${v.objectives} />` : ''}
-        </div>` : ''}</div>`)
-      : html`<div class="empty">${t('mission.none')}</div>`}
-    <div class="lab sect">${t('mission.objectives')}</div>
-    <div class="newm newobj">
-      <div class="lab">${t('obj.new')}</div>
-      <div class="kinds">${PLAYER_OBJ_KINDS.map(([k]) => html`<button class=${okind === k ? 'on' : ''} onClick=${() => setOkind(k)}>${t(`obj.${k}`)}</button>`)}</div>
-      <div class="row"><span class="k">${t('obj.value_k')}</span><input type="number" min="0" max="1000" step="10" value=${oval} onInput=${(e) => setOval(Number(e.target.value) || 0)} />
-        <span class="k">${t('obj.phase_k')}</span><input type="number" min="0" max="9" value=${ophase} onInput=${(e) => setOphase(Math.max(0, Number(e.target.value) || 0))} /></div>
-      ${okind === 'deny' ? html`<div class="row"><span class="k">${t('obj.domains')}</span>${OBJ_DOMS.map(([k, l]) => html`<label><input type="checkbox" checked=${odom[k]} onChange=${(e) => setOdom({ ...odom, [k]: e.target.checked })} /> ${t(l)}</label>`)}</div>` : ''}
-      ${okind === 'endure' ? html`<div class="row"><span class="k">${t('obj.minutes')}</span><input type="number" min="1" step="15" value=${omin} onInput=${(e) => setOmin(Math.max(1, Number(e.target.value) || 1))} /></div>` : ''}
-      <div class="row"><span class="cut"><button disabled=${okind === 'protect' && !sel.length} onClick=${newObjective}>${t(zoneObj ? 'obj.draw' : okind === 'protect' ? 'obj.protect_sel' : 'obj.create', sel.length)}</button></span>
-        ${zoneObj ? html`<span class="hint">${t('mission.draw_how')}</span>` : ''}</div>
-    </div>
-    ${v.objectives.length ? v.objectives.map((o) => html`<div class=${`objective ${o.status}${o.phase > v.phase ? ' later' : ''}`}>
-        <b onClick=${() => o.zone && tauri.event.emit('focus', { lat: o.zone[0], lon: o.zone[1] }).catch(() => {})}>${o.name}</b><span class="kind">${t(o.kind)} · ${t('mission.phase', o.phase)} · ${t('obj.value', n0(o.value))}</span><span class="st">${t(OBJ_STATUS[o.status])}</span>
-        ${o.own ? html`<button class="mini" title=${t('obj.remove')} onClick=${() => invoke('sim_objective_remove', { seq: 0, id: o.id }).catch((e) => report('objective', e))}>✕</button>` : ''}
-        ${(o.missions || []).length ? html`<span class="omis">${t('mobj.missions')} ${o.missions.map((id) => { const x = v.missions.find((y) => y.id === id); return html`<span class=${`lk${x && live(x) ? '' : ' ended'}`} onClick=${() => setOpen(id)}>${x ? x.name : `#${id}`}${x && x.objective_stop ? ' ⏹' : ''}</span>`; })}</span>` : ''}</div>`)
-      : html`<div class="empty">${t('obj.none')}</div>`}
+          : html`<span class="hint">${t('mission.no_lead')}</span>`}</div>`
+        : html`<div class="row"><span class="hint">${t(k === 'ground_delay' ? 'mission.draw_how_delay' : k === 'convoy' ? 'mission.draw_how_convoy' : k === 'screen' ? 'land.draw_how_screen' : k === 'ew_support' && ewAxis ? 'ews.draw_axis_how' : 'mission.draw_how')}</span></div>`}`;
+  };
+  const missionPop = () => {
+    const main = kindNow === 'resupply' ? html`<button class="mw-gold" disabled=${!items.length || items.length > 4} onClick=${resupply}>${t('log.create')}</button>`
+      : kindNow === 'support' ? html`<button class="mw-gold" disabled=${!supported.length} onClick=${() => follow('support', sup ?? (supported[0] && supported[0].id))}>${t('land.create_support')}</button>`
+      : kindNow === 'escort' ? html`<button class="mw-gold" disabled=${!leads.length} onClick=${() => follow('escort', lead ?? (leads[0] && leads[0].id))}>${t('mission.create_escort')}</button>`
+      : html`<button class="mw-gold" disabled=${!fits(kindNow)} onClick=${draw}>${t('mission.draw')}</button>`;
+    const target = forObj != null && v.objectives.find((o) => o.id === forObj);
+    return html`<div class="mw-pop mw-popm">
+      <div class="mw-pophd"><b>${t('mission.new')}</b>${target ? html`<span>◎ ${target.name}</span>` : ''}</div>
+      <div class="mw-kinds">${[['mw.dom.air', ['air', 'any']], ['mw.dom.sea', ['sea']], ['mw.dom.land', ['ground', 'log']]].map(([label, ds]) => html`
+        <div class="mw-kgrp">${t(label)}</div>${MISSION_KINDS.filter(([, d]) => ds.includes(d)).map(([k]) => html`<button class=${kindNow === k ? 'on' : ''} disabled=${!fits(k)} onClick=${() => pickKind(k)}>${t(`mk.${k}`)}</button>`)}`)}</div>
+      <div class="mw-form">${kindForm()}</div>
+      <div class="mw-popft"><label><input type="checkbox" checked=${assign} onChange=${(e) => setAssign(e.target.checked)} /> ${t('mission.assign_selection', sel.length)}</label>
+        <div>${main}<button class="mw-btn" onClick=${() => setPop(null)}>${t('mw.cancel')}</button></div></div></div>`;
+  };
+
+  // ---- objectives ----
+  // Objectives (lot P9.4): a zone drawn on the map, the selection to protect, or a duration.
+  const zoneObj = (PLAYER_OBJ_KINDS.find((k) => k[0] === okind) || [])[1];
+  const newObjective = () => {
+    const base = { seq: 0, kind: okind, value: oval, phase: ophase, domains: okind === 'deny' ? Object.keys(odom).filter((k) => odom[k]) : null };
+    if (zoneObj) tauri.event.emitTo('main', 'draw_objective', { objective: okind, value: oval, phase: ophase, domains: base.domains }).catch((e) => report('draw', e));
+    else if (okind === 'protect') for (const unit of sel) invoke('sim_objective_new', { ...base, lat: null, lon: null, radiusKm: null, unit, minutes: null }).catch((e) => setRefused(String(e)));
+    else invoke('sim_objective_new', { ...base, lat: null, lon: null, radiusKm: null, unit: null, minutes: omin }).catch((e) => setRefused(String(e)));
+    setPop(null);
+  };
+  const objectivePop = () => html`<div class="mw-pop mw-popo">
+    <div class="mw-pophd"><b>${t('obj.new')}</b></div>
+    <div class="mw-okinds">${PLAYER_OBJ_KINDS.map(([k]) => html`<button class=${okind === k ? 'on' : ''} onClick=${() => setOkind(k)}>${t(`obj.${k}`)}</button>`)}</div>
+    <div class="row"><span>${t('obj.value_k')}</span><input type="number" min="0" max="1000" step="10" value=${oval} onInput=${(e) => setOval(Number(e.target.value) || 0)} />
+      <span>${t('obj.phase_k')}</span><input type="number" min="0" max="9" value=${ophase} onInput=${(e) => setOphase(Math.max(0, Number(e.target.value) || 0))} /></div>
+    <div class="mw-ospec">${okind === 'deny' ? OBJ_DOMS.map(([k, l]) => html`<label><input type="checkbox" checked=${odom[k]} onChange=${(e) => setOdom({ ...odom, [k]: e.target.checked })} /> ${t(l)}</label>`)
+      : okind === 'endure' ? html`<label>${t('obj.minutes')} <input type="number" min="1" step="15" value=${omin} onInput=${(e) => setOmin(Math.max(1, Number(e.target.value) || 1))} /></label>`
+      : html`<span class="hint">${t(`mw.obj_desc.${okind}`)}</span>`}</div>
+    <div class="mw-popft"><div><button class="mw-gold" disabled=${okind === 'protect' && !sel.length} onClick=${newObjective}>${t(zoneObj ? 'obj.draw' : okind === 'protect' ? 'obj.protect_sel' : 'obj.create', sel.length)}</button>
+      <button class="mw-btn" onClick=${() => setPop(null)}>${t('mw.cancel')}</button></div></div></div>`;
+
+  const needle = q.trim().toLowerCase();
+  const hit = (x) => !needle || x.name.toLowerCase().includes(needle);
+  const served = (o) => (o.missions || []).map((id) => v.missions.find((x) => x.id === id)).filter(Boolean);
+  const objRow = (o) => {
+    const ms = served(o);
+    const orphan = o.status === 'pending' && !ms.some(live);
+    return html`<div key=${o.id} class=${`mw-obj ${o.status}${fobj === o.id ? ' filter' : ''}${current && current.objective === o.id ? ' hl' : ''}`}
+        onClick=${() => setFobj(fobj === o.id ? null : o.id)} title=${t('mw.filter_hint')}>
+      <div class="mw-line">${o.own ? '' : lockIcon()}<b>${o.name}</b>${o.own ? html`<span class="mw-pill mine">${t('mw.mine')}</span>` : ''}<i></i>
+        ${o.zone ? html`<button class="mw-ico" title=${t('mw.locate')} aria-label=${t('mw.locate')} onClick=${(e) => { e.stopPropagation(); focusAt(o.zone[0], o.zone[1]); }}>⌖</button>` : ''}
+        ${o.own ? html`<button class="mw-ico rm" title=${t('obj.remove')} aria-label=${t('obj.remove')} onClick=${(e) => { e.stopPropagation(); invoke('sim_objective_remove', { seq: 0, id: o.id }).catch((x) => setRefused(String(x))); if (fobj === o.id) setFobj(null); }}>✕</button>` : ''}</div>
+      <div class="mw-sub">${t(o.kind)} · ${t('obj.value', n0(o.value))} · <span class=${`st ${o.status}`}>${t(OBJ_STATUS[o.status])}</span></div>
+      ${ms.length ? html`<div class="mw-sub">${ms.map((m) => html`<button class=${`mw-ref${live(m) ? '' : ' ended'}`} onClick=${(e) => { e.stopPropagation(); if (!live(m)) setShowOld(true); reveal(m.id); }}>${m.name}${m.objective_stop ? ' ⏹' : ''}</button>`)}</div>` : ''}
+      ${orphan ? html`<div class="mw-line mw-orphan"><span>⚠ ${t('mw.no_mission_serves')}</span><i></i>
+        <button class="mw-gold sm" onClick=${(e) => { e.stopPropagation(); openMission('strike', o.id); }}>${t('mw.plan_mission')}</button></div>` : ''}</div>`;
+  };
+  const objs = v.objectives.filter(hit);
+  const phaseList = [...new Set(objs.map((o) => o.phase))].sort((a, b) => a - b);
+  const openPhase = phaseList.includes(v.phase) ? v.phase : phaseList[0];
+  const objectives = html`<div class="mw-col mw-cobj">
+    <div class="mw-colhd"><span>${t('mission.objectives')} · ${objs.length}</span><button class="mw-gold sm" title=${t('mw.key_o')} onClick=${openObjective}>${t('mw.add_objective')}</button></div>
+    ${phaseList.length ? phaseList.map((p) => {
+      const list = objs.filter((o) => o.phase === p);
+      const open = !!needle || (phases[p] ?? p === openPhase) || list.some((o) => current && current.objective === o.id);
+      return html`<div class="mw-box" key=${p}><div class="mw-boxhd click" onClick=${() => setPhases({ ...phases, [p]: !open })}>
+          <span>${t('mission.phase', p)}${p === v.phase ? ` · ${t('mw.current')}` : ''}${open ? '' : ` · ${list.length}`}</span><i></i><span>${open ? '▾' : '▸'}</span></div>
+        ${open ? list.map(objRow) : ''}</div>`;
+    }) : html`<div class="empty">${t('obj.none')}</div>`}
+    ${v.objectives.length ? html`<div class="mw-note">${t('mw.filter_hint')}</div>` : ''}</div>`;
+
+  // ---- missions ----
+  const shown = v.missions.filter((m) => hit(m) && inDomain(mkKey(m), fdom) && (fobj == null || m.objective === fobj));
+  const running = shown.filter(live);
+  const ended = shown.filter((m) => !live(m));
+  const groups = [...new Set(running.map((m) => m.coord).filter(Boolean))].sort();
+  const lone = running.filter((m) => !m.coord);
+  const now = v.tick || 0;
+  const row = (m) => {
+    const tot = m.plan && m.plan.tot_force;
+    const alerts = missionAlerts(m, v.missions);
+    const done = tot != null && m.started != null && tot > m.started ? Math.max(0, Math.min(1, ((m.ended ?? now) - m.started) / (tot - m.started))) : null;
+    return html`<div key=${m.id} data-mid=${m.id} class=${`mw-row ${m.state}${current && current.id === m.id ? ' sel' : ''}${over === m.id ? ' dropping' : ''}`}
+        title=${`${t(m.kind)}${m.state === 'waiting' ? ` · ${waitText(m, v.missions)}` : ''}${alerts.length ? ` · ${alerts.join(' · ')}` : ''}`} onClick=${() => select(m.id)}>
+      ${mkIcon(mkKey(m))}<span class="nm">${m.name}</span>
+      <span class=${`mw-pill ${m.state}${alerts.length ? ' alert' : ''}`}>${t(STATE_KEY[m.state])}</span>
+      <span class="un">${unitsText(m.units)}</span>
+      <span class="tm">${live(m) ? html`${m.started != null ? fmtHm(m.started) : ''}${tot != null ? html`${m.started != null ? ' · ' : ''}<b title=${t('sp.tot')}>◆${fmtHm(tot)}</b>` : ''}` : m.ended != null ? fmtHm(m.ended) : ''}</span>
+      <span class="bar">${done != null ? html`<i style=${`width:${Math.round(done * 100)}%`}></i>` : ''}</span>
+      <span class="qa"><button class="mw-btn" onClick=${(e) => { e.stopPropagation(); focusAt(m.lat, m.lon); }}>${t('mw.locate')}</button>
+        ${live(m) ? html`<button class="mw-btn danger" onClick=${(e) => { e.stopPropagation(); abortMission(m); }}>${t('mw.abort')}</button>` : ''}</span></div>`;
+  };
+  const pack = (g) => {
+    const list = running.filter((m) => m.coord === g);
+    const gt = (v.group_tots || []).find((x) => x.name === g);
+    const late = Math.max(0, ...list.map((m) => (m.plan && m.plan.late) || 0));
+    return html`<div class="mw-box" key=${`g${g}`}><div class="mw-boxhd"><span>⇄ ${t('mw.package', g)}</span><i></i>
+        ${gt && gt.tot != null ? html`<span>${t('sp.badge_tot', fmtHm(gt.tot))}</span>` : ''}${late ? html`<span class="mw-pill alert" title=${t('sp.late_tip')}>+${fmtLate(late).replace(/ 00 s$/, '')}</span>` : ''}</div>${list.map(row)}</div>`;
+  };
+
+  // ---- available aircraft ----
+  const busy = new Set(v.missions.filter(live).flatMap((m) => m.units));
+  const baseOf = new Map();
+  for (const b of bases || []) for (const a of b.aircraft) if (!baseOf.has(a.id)) baseOf.set(a.id, { base: b.name, air: a.state === 'air' });
+  const free = new Map();       // base → "platform|airborne" → ids
+  for (const r of roster || []) {
+    if (r.domain !== 'Air' || !r.alive || busy.has(r.id) || r.carried_by != null) continue;
+    const at = baseOf.get(r.id) || { base: t('mw.no_base'), air: false };
+    if (!free.has(at.base)) free.set(at.base, new Map());
+    const k = `${shortPlatform(r.platform)}|${at.air ? 1 : 0}`;
+    if (!free.get(at.base).has(k)) free.get(at.base).set(k, []);
+    free.get(at.base).get(k).push(r.id);
+  }
+  const chip = (ids, label, cls = '') => html`<span class=${`mw-chip ${cls}`} title=${ids.map(name).join(', ')} onMouseDown=${(e) => dragIds(e, ids)}>⠿ ${label}</span>`;
+  const available = html`<div class="mw-box mw-avail"><div class="mw-boxhd"><span>${t('mw.available')}</span><i></i><span class="mw-dim">${t('mw.drag_onto')}</span></div>
+    ${sel.length ? html`<div class="mw-arow"><span class="mw-base">${t('mw.selection')}</span><span class="mw-chips">${chip(sel, t('mission.drag_all', sel.length), 'all')}
+      ${sel.slice(0, 6).map((id) => chip([id], name(id)))}${sel.length > 6 ? html`<span class="mw-dim">+${sel.length - 6}</span>` : ''}</span></div>` : ''}
+    ${[...free].sort((a, b) => a[0].localeCompare(b[0])).map(([base, kinds]) => html`<div class="mw-arow" key=${base}><span class="mw-base">${base}</span><span class="mw-chips">${[...kinds].map(([k, ids]) => {
+      const [p, inAir] = k.split('|');
+      return chip(ids, `${ids.length} ${p}${inAir === '1' ? ` · ${t('mw.airborne')}` : ''}`, inAir === '1' ? 'air' : '');
+    })}</span></div>`)}
+    ${!free.size && !sel.length ? html`<div class="mw-arow mw-dim">${t('mw.none_available')}</div>` : ''}</div>`;
+
+  const fo = fobj != null && v.objectives.find((o) => o.id === fobj);
+  const list = html`<div class="mw-col mw-cmis">
+    <div class="mw-colhd"><span>${t('mission.list')} · ${shown.length}</span>${fo ? html`<button class="mw-filter" title=${t('mw.clear_filter')} onClick=${() => setFobj(null)}>◎ ${fo.name} ✕</button>` : ''}</div>
+    ${groups.map(pack)}
+    ${lone.length || ended.length ? html`<div class="mw-box">${lone.length ? html`${groups.length ? html`<div class="mw-boxhd"><span>${t('mw.no_package')}</span></div>` : ''}${lone.map(row)}` : ''}
+      ${ended.length ? html`<div class="mw-boxhd click" onClick=${() => setShowOld(!showOld)}><span>${showOld ? '▾' : '▸'} ${t('mw.completed', ended.length)}</span></div>${showOld ? ended.map(row) : ''}` : ''}</div>` : ''}
+    ${shown.length ? '' : html`<div class="empty">${t(v.missions.length ? 'mw.no_match' : 'mw.no_mission')}</div>`}
+    ${available}</div>`;
+
+  // ---- the selected mission ----
+  const detail = () => {
+    const m = current;
+    if (!m) return html`<div class="mw-col mw-detail"><div class="empty">${t('mw.no_selection')}</div></div>`;
+    const on = live(m);
+    const alerts = missionAlerts(m, v.missions);
+    const obj = m.objective != null && v.objectives.find((o) => o.id === m.objective);
+    const tot = m.plan && m.plan.tot_force;
+    const leadName = m.lead != null ? (v.missions.find((x) => x.id === m.lead) || {}).name : null;
+    const launchSel = m.strike ? sel.filter((id) => (v.launchers || []).includes(id)).length : 0;
+    const info = [m.state === 'waiting' ? waitText(m, v.missions) : '', m.naval ? navText(m) : '', m.screen ? t('land.reported', m.screen.reported) : '',
+      m.ew ? ewText(m.ew).replace(/^ · /, '') : ''].filter(Boolean);
+    const badges = m.after || m.coord || m.cancel_with != null || hasPlanBadge(m) || v.missions.some((x) => x.after && x.after.mission === m.id);
+    const tag = (k) => html`<span class=${`mw-when ${k}`}>${t(`mw.when.${k}`)}</span>`;
+    const setLo = (platform, val) => invoke('sim_mission_loadout', { seq: 0, id: m.id, platform, loadout: val === '' ? null : Number(val) }).catch((e) => setRefused(String(e)));
+    const sec = (key, title, body, open = false) => html`<details class="mw-sec" key=${`${key}${m.id}`} open=${open}><summary>${title}</summary>${body}</details>`;
+    const rows = (roster || []).filter((r) => m.units.includes(r.id));
+    const t0 = m.started, t1 = tot != null ? Math.max(tot, now) : null;
+    const at = (x) => `left:${Math.round(Math.max(0, Math.min(1, (x - t0) / Math.max(1, (t1 - t0) * 1.15))) * 1000) / 10}%`;
+    return html`<div class="mw-col mw-detail" data-mid=${on ? m.id : undefined}>
+      <div class="mw-dhd"><b>${m.name}</b><span class=${`mw-pill ${m.state}${alerts.length ? ' alert' : ''}`}>${t(STATE_KEY[m.state])}</span>
+        ${obj ? html`<button class="mw-ref obj" title=${t(m.objective_stop ? 'mobj.tip_stop' : 'mobj.tip_continue')} onClick=${() => setFobj(obj.id)}>◎ ${obj.name}${m.objective_stop ? ' ⏹' : ''}</button>` : ''}
+        <i></i><button class="mw-btn" onClick=${() => focusAt(m.lat, m.lon)}>${t('mw.locate')}</button></div>
+      <div class="mw-dbody" key=${`b${m.id}`}>
+        ${on && t0 != null && tot != null ? html`<div class="mw-tl"><div class="track"><i class="now" style=${at(now)}></i><i class="tot" style=${at(tot)}></i></div>
+          <div class="labs"><span>${t('mw.started', fmtHm(t0))}</span><span>${t('mw.now', fmtHm(now))}</span><span>${t('sp.badge_tot', fmtHm(tot))}</span></div></div>` : ''}
+        <div class="mw-set">
+          <span class="k">${t('mw.kind')}</span><span>${t(m.kind)}${leadName ? ` · ${leadName}` : ''}</span><span></span>
+          ${m.alt != null ? html`<span class="k">${t('card.ordered_alt')}</span><span>${fmtAlt(m.alt)}</span>${tag('fixed')}` : ''}
+          ${m.radius_km > 0 ? html`<span class="k">${t('mw.zone')}</span><span>${t('mw.radius', fmtNum(m.radius_km, m.radius_km < 10 ? 1 : 0))}</span>${tag('fixed')}` : ''}
+          ${on && m.airlog ? m.airlog.platforms.map((p) => html`<span class="k" title=${p.name}>${t('mw.loadout', shortPlatform(p.name))}</span><${LoadoutSelect} p=${p} onPick=${(val) => setLo(p.platform, val)} />${tag('landing')}`) : ''}
+        </div>
+        <button class=${`mw-status ${!on ? 'ended' : alerts.length ? 'bad' : 'ok'}`} aria-expanded=${status} onClick=${() => setStatus(!status)}>
+          <span>${!on ? `${t(STATE_KEY[m.state])}${m.ended != null ? ` · ${fmtHm(m.ended)}` : ''}` : alerts.length ? `⚠ ${alerts.join(' · ')}` : `● ${m.state === 'waiting' ? waitText(m, v.missions) : t('mw.plan_ok')}`}</span><i></i><span>${status ? '▴' : '▾'}</span></button>
+        ${status ? html`<div class="mw-details">${info.map((x) => html`<div>${x}</div>`)}
+          ${tot != null ? html`<div>${t('sp.in_force', fmtDtg(tot), t(m.plan.tot_chosen ? 'sp.chosen' : 'sp.computed'))}</div>` : ''}
+          ${badges ? html`<div class="lks">${linkBadges(m, v.missions)}${planBadges(m)}</div>` : ''}
+          ${launchSel && on ? html`<div>${t('sp.sel_launchers', launchSel)}</div>` : ''}
+          ${m.started != null ? html`<div>${t('mw.started', fmtDtg(m.started))}</div>` : ''}</div>` : ''}
+        ${on && m.plan && (m.strike || AIR_MK.test(m.kind)) ? sec('sp', t('sp.title'), html`<${StrikePlanEdit} key=${`sp${m.id}`} m=${m} v=${v} />`) : ''}
+        ${on && m.airlog ? sec('al', t('al.title'), html`<${AirLogEdit} key=${`al${m.id}`} m=${m} noLoadouts=${true} />`) : ''}
+        ${on && m.fplan ? sec('fp', t('fp.title'), html`<${FlightPlanEdit} key=${`fp${m.id}`} m=${m} all=${v.missions} />`) : ''}
+        ${on ? sec('lk', t('link.title'), html`<${LinkEdit} key=${`lk${m.id}`} m=${m} all=${v.missions} groups=${v.groups} />`) : ''}
+        ${on ? sec('ob', t('mobj.objective'), html`<${ObjectiveEdit} key=${`ob${m.id}`} m=${m} objectives=${v.objectives} />`) : ''}
+        ${sec('un', `${t('mw.units')} · ${m.units.length}`, html`
+          ${on ? html`<div class="row"><span class="seg"><button disabled=${!sel.length} onClick=${() => each(sel, { kind: 'assign', mission: m.id })}>${t('mission.add_selection', sel.length)}</button>
+            <button disabled=${!m.units.length} onClick=${() => selectUnits(m.units)}>${t('mission.select_units')}</button></span></div>` : ''}
+          ${m.units.length ? html`<table class="mw-units"><thead><tr><th>${t('col.unit')}</th><th>${t('col.fuel')}</th><th>${t('col.ammo')}</th><th>${t('col.task')}</th></tr></thead>
+            <tbody>${m.units.map((id) => { const r = rows.find((x) => x.id === id); return html`<tr key=${id} onClick=${() => { selectUnits([id]); centre([id]); }}><td>${name(id)}</td>
+              <td class=${r && r.fuel_low ? 'warn' : ''}>${r && r.fuel != null ? pct(r.fuel) : '—'}</td><td class=${r && r.ammo === 0 ? 'warn' : ''}>${r && r.ammo != null ? r.ammo : '—'}</td><td>${r ? t(r.task) : ''}</td></tr>`; })}</tbody></table>`
+            : html`<div class="empty">${t('mission.no_units')}</div>`}`, true)}
+      </div>
+      ${on || m.strike ? html`<div class="mw-dft">${on ? html`<button class="mw-btn danger" onClick=${() => abortMission(m)}>${t('mw.abort_mission')}</button>${tag('now')}` : ''}<i></i>
+        ${m.kind === 'mk.strike' || m.kind === 'mk.sead' ? html`<button class="mw-gold" title=${t('mw.reattack_hint')} onClick=${() => reattack(m)}>${t('mw.reattack')}</button>` : ''}</div>` : ''}</div>`;
+  };
+
+  return html`<div class="pane" id="missions">
+    <div class="mw-top"><b>${t('panel.missions')}</b><span class="mw-dim">${clock ? `${fmtClock(clock.tick)} · ` : ''}${t('mission.phase', v.phase)}</span><i></i>
+      <input type="search" class="mw-search" aria-label=${t('mw.search')} placeholder=${t('mw.search')} value=${q} onInput=${(e) => setQ(e.target.value)} />
+      <span class="mw-doms">${[['all', 'mw.dom.all'], ['air', 'mw.dom.air'], ['sea', 'mw.dom.sea'], ['ground', 'mw.dom.land']].map(([k, l]) => html`<button class=${fdom === k ? 'on' : ''} aria-pressed=${fdom === k} onClick=${() => setFdom(k)}>${t(l)}</button>`)}</span>
+      <button class="mw-gold" title=${t('mw.key_n')} onClick=${() => openMission()}>${t('mw.add_mission')}</button></div>
+    <div class="mw-main">${objectives}${list}${detail()}</div>
+    <div class="mw-bar">${refused ? html`<span class="refused">${refused}</span>` : clock && clock.paused ? html`<span class="paused">${t('mission.paused_hint')}</span>` : html`<span>${t('mw.live_note')}</span>`}
+      <i></i><span>${t('mw.keys')}</span></div>
+    ${pop === 'm' ? missionPop() : pop === 'o' ? objectivePop() : ''}
   </div>`;
 }
 
@@ -5067,6 +5387,8 @@ start();
 // Menu shortcuts typed in a panel window go to the map window, which carries them out.
 window.addEventListener('keydown', (e) => {
   if (!tauri || ['SELECT', 'INPUT', 'TEXTAREA'].includes(e.target.tagName)) return;
+  // Lot P22: N, O and Escape belong to the missions window.
+  if (PANEL === 'missions' && MW.key && MW.key(e)) { e.preventDefault(); return; }
   // Lot ED2: the editor keeps its own shortcuts (undo, copy, paste, duplicate, select all, delete).
   if (PANEL === 'editor' && (((e.ctrlKey || e.metaKey) && /^[zycvda]$/i.test(e.key)) || e.key === 'Delete')) return;
   // Keypad digits: the map views (lot P9.7).

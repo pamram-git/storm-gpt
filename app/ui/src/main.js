@@ -3759,6 +3759,8 @@ async function orderModel(map, point, lngLat, hit) {
       { icon: '⋯', label: t('rad.formation'), disabled: !SIM.memberOf.has(id), run: () => selectFormation(map, SIM.memberOf.get(id)) },
       { icon: '⇡', label: t('rad.conduct'), disabled: !alive.length, sub: conduct },
       { icon: '⚑', label: t('rad.mission'), disabled: !alive.length, sub: await missionItems(alive, rows) },
+      // Lot P22: a new mission, set up in the Missions window, among the kinds these units can fly or sail.
+      ...(m.side === 0 ? [{ icon: '✚', label: t('mz.new_mission'), disabled: !alive.length, sub: newMissionItems(rows, lngLat) }] : []),
       { icon: '■', label: t('rad.stop'), disabled: !alive.length, run: () => each(alive, { kind: 'stop' }) },
       // Registry 46.16: the other selected aircraft, ships and submarines escort the clicked unit.
       ...(escortOf.length ? [{ icon: '⇉', label: t('rad.escort_unit', escortOf.length, m.name), run: () => {
@@ -3926,12 +3928,98 @@ function loiterHere(unit, w, ll, radius) {
     .then(() => { notice(t('loiter.sent', w.name, fmtNum(radius / 1000, 1))); setTimeout(refreshPlans, 400); }).catch((err) => report('loiter', err));
 }
 
-/** Right click on a contact or on one of the player's units: the orders as a list. Returns
- *  false when there is neither under the cursor (the point information is shown instead). */
+// ---- Missions from the map (lot P22) -------------------------------------------------------------
+/** Mission kinds offered to a new mission, by domain of the selected units. */
+const NEW_MISSION_KINDS = {
+  Air: ['air_patrol', 'sweep', 'strike', 'sead', 'escort', 'aew', 'tanker', 'ew_support', 'recon'],
+  Surface: ['sea_patrol', 'asw_patrol', 'mine_lay', 'mine_hunt', 'mine_sweep', 'convoy', 'recon'],
+  Subsurface: ['sea_patrol', 'asw_patrol', 'mine_lay', 'mine_hunt', 'mine_sweep', 'convoy', 'recon'],
+  Ground: ['ground_attack', 'ground_defend', 'ground_delay', 'screen', 'support', 'resupply'],
+};
+
+const wrapLon = (lon) => ((lon + 540) % 360) - 180;
+
+/** Ask the Missions window to act (cross-window contract of lot P22), then open it. */
+function missionHandOff(action, { id = null, lat = null, lon = null, kind = null } = {}) {
+  try {
+    localStorage.setItem('storm.mw.pending', JSON.stringify({ action, id, lat, lon: lon == null ? null : wrapLon(lon), kind, t: Date.now() }));
+  } catch { /* storage unavailable */ }
+  openPanel('missions');
+}
+
+function newMissionItems(rows, ll) {
+  const kinds = new Set(rows.filter((r) => r.alive).flatMap((r) => NEW_MISSION_KINDS[r.domain] || []));
+  return [...kinds].map((k) => ({ label: t(`mk.${k}`), run: () => missionHandOff('new_mission', { lat: ll.lat, lon: ll.lng, kind: k }) }));
+}
+
+/** The player's mission drawn under a point: inside its zone, or on the line of a screen, a
+ *  support axis or a convoy route. The smallest one wins; a line wins over any zone. */
+function missionAt(map, e) {
+  const lng = e.lngLat.lng;
+  // Longitudes are brought next to the clicked one (world copies, antimeridian).
+  const near = (lon) => lng + wrapLon(lon - lng);
+  const onLine = (pts) => pts.slice(1).some((q, i) => {
+    const a = map.project([near(pts[i][1]), pts[i][0]]), b = map.project([near(q[1]), q[0]]);
+    const dx = b.x - a.x, dy = b.y - a.y, l2 = dx * dx + dy * dy || 1;
+    const u = Math.max(0, Math.min(1, ((e.point.x - a.x) * dx + (e.point.y - a.y) * dy) / l2));
+    return Math.hypot(a.x + u * dx - e.point.x, a.y + u * dy - e.point.y) <= 6;
+  });
+  const inPoly = (poly) => {
+    let inside = false;
+    for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+      const [ya, xa] = poly[i], [yb, xb] = poly[j], x1 = near(xa), x2 = near(xb);
+      if ((ya > e.lngLat.lat) !== (yb > e.lngLat.lat) && lng < x1 + ((e.lngLat.lat - ya) / (yb - ya)) * (x2 - x1)) inside = !inside;
+    }
+    return inside;
+  };
+  let best = null, size = Infinity;
+  for (const m of (PLANS.last && PLANS.last.missions) || []) {
+    if (m.state !== 'active' && m.state !== 'waiting') continue;
+    // As drawn by drawPlans: an active screen or support axis has a line, not a zone.
+    const line = m.state === 'active' && (m.screen ? m.screen.line : m.ew && m.ew.axis ? m.ew.track : null);
+    let s = Infinity;
+    if ((line && onLine(line)) || (m.route && m.route.length >= 2 && onLine(m.route))) s = 0;
+    else if (!line && m.radius_km > 0 && (m.poly && m.poly.length > 2 ? inPoly(m.poly) : haversineM({ lat: m.lat, lng: m.lon }, e.lngLat) <= m.radius_km * 1000)) s = m.radius_km;
+    if (s < size) { best = m; size = s; }
+  }
+  return best;
+}
+
+/** Right click on the zone of one of the player's missions. */
+function zoneMenu(point, m) {
+  const alive = new Set((SIM.frame ? SIM.frame.units : []).filter((u) => u.alive).map((u) => u.id));
+  const ids = ownSelection().filter((id) => !SIM.frame || alive.has(id));
+  const air = ['air_patrol', 'sweep', 'strike', 'sead', 'escort', 'aew', 'tanker', 'ew_support'].includes(m.kind.slice(3));
+  showMenu(point, [
+    { head: m.name },
+    { label: t('mz.edit'), run: () => missionHandOff('edit', { id: m.id, lat: m.lat, lon: m.lon }) },
+    { label: t(air ? 'mz.add_air' : 'mz.add_units', ids.length), disabled: !ids.length, run: () => {
+      const seq = ++SIM.seq;
+      for (const unit of ids) sendOrder({ seq, unit, kind: 'assign', mission: m.id }).catch((e) => notice(String(e)));
+      notice(t('mission.assigned', ids.length, m.name));
+      setTimeout(refreshPlans, 400);
+    } },
+    ...(m.kind === 'mk.strike' || m.kind === 'mk.sead' ? [{ label: t('mz.reattack'), run: () => missionHandOff('reattack', { id: m.id, lat: m.lat, lon: m.lon }) }] : []),
+    { label: t('mz.abort'), cls: 'danger', run: () => {
+      if (!window.confirm(t('mission.cancel_confirm', m.name))) return;
+      tauri.core.invoke('sim_mission_cancel', { seq: 0, id: m.id }).then(() => setTimeout(refreshPlans, 400)).catch((e) => report('cancel', e));
+    } },
+  ]);
+}
+
+/** Right click on a contact or on one of the player's units: the orders as a list; on the zone
+ *  of one of the player's missions: the mission's menu. Returns false when there is none under
+ *  the cursor (the point information is shown instead). */
 function contextMenu(map, e) {
   closeContext();
   const hit = hitAt(map, e.point);
-  if (!hit.contact && hit.unit == null) return false;
+  if (!hit.contact && hit.unit == null) {
+    const m = missionAt(map, e);
+    if (!m) return false;
+    if (POINT.pop) POINT.pop.remove();
+    zoneMenu(e.point, m);
+    return true;
+  }
   orderModel(map, e.point, e.lngLat, hit).then((mdl) => showMenu(e.point, listItems(mdl, e.point))).catch((err) => report('menu', err));
   return true;
 }
@@ -3960,7 +4048,7 @@ function showMenu(point, items) {
   for (const it of items) {
     if (it.head) { const h = document.createElement('div'); h.className = 'ctx-head'; h.textContent = it.head; el.appendChild(h); continue; }
     const b = document.createElement('button');
-    b.className = 'ctx-item';
+    b.className = it.cls ? `ctx-item ${it.cls}` : 'ctx-item';
     b.disabled = !!it.disabled;
     b.textContent = it.label + (it.more && !/…$/.test(it.label) ? ' …' : '');
     b.onclick = (ev) => { ev.stopPropagation(); closeContext(); it.run(); };
@@ -4797,8 +4885,27 @@ async function pointInfo(map, ll) {
         html += '<br>' + (p.layer != null ? t('ocean.layer', Math.round(p.layer), smonth) : t('ocean.no_layer', smonth));
       }
       pop.setLngLat(e.lngLat).setHTML(html).addTo(map);
+      pointActions(pop, ll);
     } catch (err) { report('ocean', err); }
   }
+}
+
+/** Lot P22: a new mission or objective at the point, above its information. */
+function pointActions(pop, ll) {
+  const content = pop.getElement() && pop.getElement().querySelector('.maplibregl-popup-content');
+  if (!content) return;
+  const bar = document.createElement('div');
+  bar.className = 'pop-actions';
+  for (const [key, action] of [['mz.new_mission_here', 'new_mission'], ['mz.new_objective_here', 'new_objective']]) {
+    const b = document.createElement('button');
+    b.className = 'ctx-item';
+    b.textContent = t(key);
+    b.onclick = (ev) => { ev.stopPropagation(); pop.remove(); missionHandOff(action, { lat: ll.lat, lon: ll.lng }); };
+    bar.appendChild(b);
+  }
+  // After the close button, before the text.
+  const close = content.querySelector('.maplibregl-popup-close-button');
+  content.insertBefore(bar, close ? close.nextSibling : content.firstChild);
 }
 
 function startOcean(map) {
@@ -4807,8 +4914,8 @@ function startOcean(map) {
     if (FPED.id != null && fpContext(map, e)) return;
     if (RULER.on) { rulerUndo(map); return; }
     if (SIGHT.on) { sightFan(map, [e.lngLat.lng, e.lngLat.lat]); return; }
-    // Lot P9.3: on a contact or one of the player's units, the orders menu; elsewhere the water
-    // or ground under the cursor, as before.
+    // Lot P9.3: on a contact or one of the player's units, the orders menu; lot P22: on a mission
+    // zone, the mission's menu; elsewhere the water or ground under the cursor.
     if (contextMenu(map, e)) return;
     pointInfo(map, e.lngLat);
   });
