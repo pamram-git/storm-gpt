@@ -1,0 +1,267 @@
+# Test scenario for stand-off strikes (tutorial TA-05, 22/12/2026): strikes with long-range cruise missiles
+# against a layered air defence (S-400 radar, Buk radar, close defence of a headquarters).
+[scenario]
+name = "Aérien 5 : suppression des défenses sur Kaliningrad"
+description = "Juin 2027 : lire un réseau sol-air russe, l'aveugler et le frapper au missile antiradar sous la protection d'un brouilleur, puis faire passer une frappe Storm Shadow dans le couloir ouvert ; cinquième tutoriel aérien"
+start = "2027-06-12T04:00:00Z"
+seed = 20270612
+
+[end]
+hours = 4
+
+[weather]
+wind_from = 260
+wind_kt = 10
+cloud_cover = 0.2
+cloud_base_m = 2500
+cloud_top_m = 3200
+visibility_km = 35
+temperature_c = 13
+
+[[base]]
+name = "Łask"
+lat = 51.551
+lon = 19.179
+elevation_m = 193
+stock = [{ weapon = "dbs:munition:agm-88-harm", count = 16 }, { weapon = "dbs:munition:aim-120c", count = 16 }, { weapon = "dbs:munition:fuel-tank-370gal", count = 16 }]
+[[base]]
+name = "Powidz"
+lat = 52.379
+lon = 17.854
+elevation_m = 108
+stock = [{ weapon = "dbs:munition:storm-shadow", count = 16 }, { weapon = "dbs:munition:meteor", count = 8 }, { weapon = "dbs:munition:asraam", count = 8 }, { weapon = "dbs:munition:fuel-tank-1000l-eurofighter", count = 8 }]
+[[base]]
+name = "Tchkalovsk"
+lat = 54.766
+lon = 20.397
+elevation_m = 40
+
+[[route]]
+name = "Orbite Poméranie ouest"
+points = [[54.05, 15.50], [54.35, 15.90]]
+[[route]]
+name = "Orbite écoute"
+points = [[53.85, 16.10], [54.10, 16.50]]
+[[route]]
+name = "CAP Kaliningrad"
+points = [[54.90, 20.10], [54.70, 20.90]]
+
+[[ai]]
+side = "red"
+doctrine = "russie"
+profile = "agressif"
+difficulty = "veteran"
+nations = ["RU"]
+
+[[objective]]
+side = "blue"
+name = "Aveugler le S-400"
+kind = "detruire"
+zone = { lat = 54.930, lon = 20.470, radius_km = 3 }
+platforms = ["dbs:ground:92n6e"]
+value = 4
+[[objective]]
+side = "blue"
+name = "Aveugler le Buk"
+kind = "detruire"
+zone = { lat = 54.520, lon = 20.180, radius_km = 3 }
+platforms = ["dbs:ground:9s18m1"]
+value = 3
+[[objective]]
+side = "blue"
+name = "Détruire le QG de la 11e armée"
+kind = "detruire"
+zone = { lat = 54.710, lon = 20.510, radius_km = 2 }
+platforms = ["dbs:facility:command-bunker"]
+value = 5
+[[objective]]
+side = "blue"
+name = "Protéger les avions de soutien"
+kind = "proteger"
+units = ["Sentry", "Rivet", "Axis"]
+value = 3
+[[objective]]
+side = "red"
+name = "Tenir la défense aérienne de l'enclave"
+kind = "proteger"
+units = ["Radar S-400", "Kupol", "QG 11e armée"]
+value = 5
+
+# Seul le QG est connu d'avance : le réseau sol-air se découvre à l'écoute (RC-135, E-3).
+[[planned_target]]
+side = "blue"
+units = ["QG 11e armée"]
+
+# --- Rouge -----------------------------------------------------------------------------------------
+[[unit]]
+name = "Radar S-400"
+platform = "dbs:ground:92n6e"     # radar multifonction du bataillon S-400, guide les tirs
+side = "red"
+lat = 54.930
+lon = 20.470
+[[unit]]
+name = "Veille S-400"
+platform = "dbs:ground:96l6"      # radar de veille tous azimuts
+side = "red"
+lat = 54.942
+lon = 20.450
+[[unit]]
+name = "S-400"
+platform = "dbs:ground:s-400-tel"
+side = "red"
+count = 6
+lat = 54.926
+lon = 20.486
+stores = [{ weapon = "dbs:munition:48n6dm", count = 2 }]
+[[unit]]
+name = "Kupol"
+platform = "dbs:ground:9s18m1"    # radar d'acquisition du bataillon Buk
+side = "red"
+lat = 54.520
+lon = 20.180
+[[unit]]
+name = "Buk"
+platform = "dbs:ground:buk-m1-2"
+side = "red"
+count = 4
+lat = 54.510
+lon = 20.205
+[[unit]]
+name = "Tor"
+platform = "dbs:ground:tor-m2"    # défense rapprochée du QG
+side = "red"
+count = 2
+lat = 54.722
+lon = 20.488
+[[unit]]
+name = "Pantsir"
+platform = "dbs:ground:pantsir-s1"
+side = "red"
+count = 2
+lat = 54.702
+lon = 20.530
+[[unit]]
+name = "QG 11e armée"
+platform = "dbs:facility:command-bunker"
+side = "red"
+lat = 54.710
+lon = 20.510
+[[unit]]
+name = "Flanker-E"
+platform = "dbs:aircraft:su-35s"
+side = "red"
+count = 2
+base = "Tchkalovsk"
+lat = 54.80
+lon = 20.50
+patrol = "CAP Kaliningrad"
+alt_m = 9000
+stores = [{ weapon = "dbs:munition:r-77-1", count = 6 }, { weapon = "dbs:munition:r-73", count = 2 }]
+
+[[battery]]
+name = "Bataillon S-400"
+cp = "Radar S-400"
+members = ["Radar S-400", "S-400 1", "S-400 2", "S-400 3", "S-400 4", "S-400 5", "S-400 6"]
+[[battery]]
+name = "Bataillon Buk"
+cp = "Kupol"
+members = ["Kupol", "Buk 1", "Buk 2", "Buk 3", "Buk 4"]
+
+# --- Bleu (joueur) ---------------------------------------------------------------------------------
+[[unit]]
+name = "Sentry"
+platform = "dbs:aircraft:e-3-sentry"
+side = "blue"
+base = "Powidz"
+lat = 54.30
+lon = 16.40
+patrol = "Orbite Poméranie ouest"
+alt_m = 9000
+[[unit]]
+name = "Rivet"
+platform = "dbs:aircraft:rc-135w"     # RC-135W Rivet Joint, écoute électronique
+side = "blue"
+base = "Powidz"
+nation = "US"
+lat = 53.90
+lon = 16.20
+patrol = "Orbite écoute"
+alt_m = 10000
+[[unit]]
+name = "Axis"
+platform = "dbs:aircraft:ea-37b"      # EA-37B Compass Call, brouilleur à distance
+side = "blue"
+base = "Powidz"
+nation = "US"
+alert = true
+alt_m = 9000
+[[unit]]
+name = "Tygrys"
+platform = "dbs:aircraft:f-16c-block-52"     # F-16C polonais de Łask, missiles antiradar
+side = "blue"
+count = 8
+base = "Łask"
+nation = "PL"
+alert = true
+alt_m = 7000
+stores = [{ weapon = "dbs:munition:agm-88-harm", count = 2 }, { weapon = "dbs:munition:aim-120c", count = 2 }, { weapon = "dbs:munition:fuel-tank-370gal", count = 2 }]
+[[unit]]
+name = "Hawk"
+platform = "dbs:aircraft:eurofighter-typhoon"     # Typhoon de la Royal Air Force déployés à Powidz
+side = "blue"
+count = 8
+base = "Powidz"
+nation = "GB"
+alert = true
+alt_m = 9000
+stores = [{ weapon = "dbs:munition:storm-shadow", count = 2 }, { weapon = "dbs:munition:meteor", count = 2 }, { weapon = "dbs:munition:asraam", count = 2 }, { weapon = "dbs:munition:fuel-tank-1000l-eurofighter", count = 2 }]
+
+[[mission]]
+side = "blue"
+name = "Frappe S-400"
+kind = "frappe"
+domains = ["terre"]
+units = ["Hawk 1", "Hawk 2"]
+zone = { lat = 54.930, lon = 20.470, radius_km = 3 }
+alt = 9000
+tot_min = 60
+objective = "Aveugler le S-400"
+
+[[mission]]
+side = "blue"
+name = "Frappe Kupol"
+kind = "frappe"
+domains = ["terre"]
+units = ["Hawk 3", "Hawk 4"]
+zone = { lat = 54.520, lon = 20.180, radius_km = 3 }
+alt = 9000
+tot_min = 60
+objective = "Aveugler le Buk"
+
+[[mission]]
+side = "blue"
+name = "Suppression Kaliningrad"
+kind = "suppression"
+units = ["Tygrys 1", "Tygrys 2", "Tygrys 3", "Tygrys 4", "Tygrys 5", "Tygrys 6", "Tygrys 7", "Tygrys 8"]
+zone = { lat = 54.73, lon = 20.33, radius_km = 30 }
+alt = 7000
+tot_min = 70
+
+[[mission]]
+side = "blue"
+name = "Brouillage"
+kind = "escorte"
+lead = "Suppression Kaliningrad"
+units = ["Axis"]
+escort_jam = true
+
+[[mission]]
+side = "blue"
+name = "Frappe QG"
+kind = "frappe"
+domains = ["terre"]
+units = ["Hawk 5", "Hawk 6", "Hawk 7", "Hawk 8"]
+zone = { lat = 54.710, lon = 20.510, radius_km = 3 }
+alt = 9000
+tot_min = 75
+objective = "Détruire le QG de la 11e armée"
