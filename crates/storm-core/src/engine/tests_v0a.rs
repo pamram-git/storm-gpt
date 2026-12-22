@@ -284,7 +284,7 @@ fn a_sead_aircraft_fires_at_the_radar_first() {
 
 
 /// Two aircraft, one guided round each. Contacts are planned in the order supplied.
-fn ta05_flight(kind: missions::MissionKind, seeker: weapons::SeekerKind, sites: &[(u32, f64, f64)]) -> Engine {
+fn ta05_flight(kind: missions::MissionKind, seeker: weapons::SeekerKind, land: bool, sites: &[(u32, f64, f64)]) -> Engine {
     let mut e = Engine::new(2755);
     let mut w = super::tests::amraam_with(Some(weapons::Seeker { kind: seeker, range: 60_000.0, half_fov: 45.0 * DEG }));
     w.range_max = [0.0, 100_000.0, 100_000.0, 0.0];
@@ -295,9 +295,10 @@ fn ta05_flight(kind: missions::MissionKind, seeker: weapons::SeekerKind, sites: 
         e.fit_weapons(UnitId(id), weapons::Arsenal { launchers: vec![launcher(weapon, 1, 1)], stores: vec![], channels: 0 }).unwrap();
         e.submit(Command::AssignMission { unit: UnitId(id), mission: 1 });
     }
+    let motion = if land { Motion::Ground(e.add_ground_model(crate::ground::test_tank())) } else { Motion::Kinematic };
     for &(id, lat, range) in sites {
         e.spawn(UnitSpec { id: UnitId(id), side: 1, platform: 3, lat: lat * DEG, lon: 18.0 * DEG, alt: 0.0, hdg: 0.0,
-            max_speed: 0.0, motion: Motion::Kinematic, spd: 0.0, fuel: 0.0, home: None }).unwrap();
+            max_speed: 0.0, motion, spd: 0.0, fuel: 0.0, home: None }).unwrap();
         let r = e.add_sensor_model(super::tests::test_sensor(sense::SensorKind::Radar, sense::AIR, range, 10.0));
         e.fit_sensors(UnitId(id), vec![sense::Fit { model: r, on: true }]).unwrap();
         e.add_planned_target(0, UnitId(id)).unwrap();
@@ -309,7 +310,7 @@ fn ta05_flight(kind: missions::MissionKind, seeker: weapons::SeekerKind, sites: 
 fn ta05_arms_share_area_radars_in_zone_and_ignore_emitters_on_the_way() {
     let zone = missions::Zone { lat: 55.115 * DEG, lon: 18.0 * DEG, radius: 3_500.0 };
     // Outside, point defence, then three area radars in reverse range order.
-    let mut e = ta05_flight(missions::MissionKind::Sead { zone, alt: 6_000.0 }, weapons::SeekerKind::AntiRadiation,
+    let mut e = ta05_flight(missions::MissionKind::Sead { zone, alt: 6_000.0 }, weapons::SeekerKind::AntiRadiation, false,
         &[(10, 55.06, 150_000.0), (11, 55.09, 30_000.0), (12, 55.14, 120_000.0), (13, 55.13, 120_000.0), (14, 55.12, 120_000.0)]);
     e.run_until(Tick(100 * 100));
     let mut locks: Vec<_> = e.engagements().iter().filter_map(|ev| match ev {
@@ -317,4 +318,30 @@ fn ta05_arms_share_area_radars_in_zone_and_ignore_emitters_on_the_way() {
     }).collect();
     locks.sort_unstable();
     assert_eq!(locks, [(0, 14), (1, 13)], "{:?}", e.engagements());
+}
+
+#[test]
+fn ta05_arm_disables_a_radiating_radar_inside_its_effect_radius() {
+    let zone = missions::Zone { lat: 55.12 * DEG, lon: 18.0 * DEG, radius: 5_000.0 };
+    let mut e = ta05_flight(missions::MissionKind::Sead { zone, alt: 6_000.0 }, weapons::SeekerKind::AntiRadiation, false,
+        &[(11, 55.10, 120_000.0), (10, 55.12, 120_000.0)]);
+    // The second round bursts outside the generic surface hit radius.
+    e.world.resource_mut::<weapons::WeaponModels>().0[0].lethal_radius = 20.0;
+    e.run_until(Tick(100 * 60));
+    assert!(e.engagements().iter().any(|ev| matches!(ev, weapons::Event::Effect { target: UnitId(10), miss, .. }
+        if *miss > weapons::HIT_RADIUS_SURFACE && *miss <= 20.0)), "{:?}", e.engagements());
+    assert_eq!(e.hull(UnitId(10)).and_then(|h| h.state_of(damage::SysKind::Sensor(0))), Some(damage::SysState::Destroyed));
+    assert!(!e.fits(UnitId(10))[0].on);
+}
+
+#[test]
+fn ta05_arm_neutralises_a_ground_radar_but_only_inside_its_effect_radius() {
+    let zone = missions::Zone { lat: 55.12 * DEG, lon: 18.0 * DEG, radius: 5_000.0 };
+    for (radius, alive) in [(1.0, true), (20.0, false)] {
+        let mut e = ta05_flight(missions::MissionKind::Sead { zone, alt: 6_000.0 }, weapons::SeekerKind::AntiRadiation, true,
+            &[(11, 55.10, 120_000.0), (10, 55.12, 120_000.0)]);
+        e.world.resource_mut::<weapons::WeaponModels>().0[0].lethal_radius = radius;
+        e.run_until(Tick(100 * 60));
+        assert_eq!(e.unit(UnitId(10)).unwrap().alive, alive, "{:?}", e.engagements());
+    }
 }

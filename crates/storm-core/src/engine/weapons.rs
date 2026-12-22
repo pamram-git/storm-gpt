@@ -4,6 +4,8 @@
 //!   defence (the sensor catalogue has no fire-control role). SEAD assigns one ARM per emitter
 //!   in the mission area before reusing a target, area defence first, then distance and unit id.
 //!   The seeker may lose its designated emitter, but cannot divert to another one.
+//! - TA-05 (H): an ARM bursting within its model's lethal radius of a transmitting radar
+//!   neutralises its platform on land. Ships have separate systems and lose the radar instead.
 //! - A unit carries an `Arsenal`: launchers (one per mount and weapon type, with ready rounds,
 //!   a reserve in the mount, a cycle time and a reload time), magazines, and fire-control
 //!   channels for the weapons that need illumination.
@@ -865,6 +867,8 @@ pub(crate) struct PendingEffects(pub Vec<Hit>);
 pub(crate) struct Hit {
     pub target: UnitId,
     pub outcome: Outcome,
+    /// An anti-radiation burst inside the radar effect radius.
+    pub radar_hit: bool,
     /// Explosive delivered (kg) and number of hits (gun bursts).
     pub explosive: f64,
     pub hits: u32,
@@ -1687,7 +1691,7 @@ pub(crate) fn step(q: Query<&Unit, Without<super::transport::Aboard>>, clock: Re
                 let (dh, b) = super::motion::distance_bearing(blat, blon, u.lat, u.lon);
                 if dh > reach { continue; }
                 any = true;
-                pending.0.push(Hit { target: u.id, outcome: Outcome::Impact, explosive: wm.explosive, hits: 1, rel: math::wrap_pi(b + math::PI - u.hdg),
+                pending.0.push(Hit { target: u.id, radar_hit: false, outcome: Outcome::Impact, explosive: wm.explosive, hits: 1, rel: math::wrap_pi(b + math::PI - u.hdg),
                     below: false, damage: wm.damage, kind: WeaponKind::Indirect, miss: dh, salt: mid });
             }
             if !any { log.push(Event::Lost { t, munition: mid, why: Loss::Missed }); }
@@ -1880,10 +1884,17 @@ pub(crate) fn step(q: Query<&Unit, Without<super::transport::Aboard>>, clock: Re
                 _ => (cpa, Outcome::Unharmed, None, 1),
             }
         };
+        // Use the final miss (including guidance error) and emission at the instant of arrival.
+        let radar_hit = anti_radiation(wm) && miss <= wm.lethal_radius && emitting_radar(id, &fits, &smodels).is_some();
+        let outcome = match (radar_hit, sense::domain_of(u)) {
+            (true, LAND) => Outcome::Killed,
+            (true, SURFACE) => Outcome::Impact,
+            _ => outcome,
+        };
         log.push(Event::Effect { t, munition: mid, target: id, miss, outcome, pok, hits });
         if outcome != Outcome::Unharmed {
             let (_, b) = super::motion::distance_bearing(u.lat, u.lon, m.lat - (math::cos(m.hdg) * 50.0 / math::R_EARTH), m.lon - math::sin(m.hdg) * 50.0 / (math::R_EARTH * math::cos(m.lat)));
-            pending.0.push(Hit { target: id, outcome, explosive: if wm.kind == WeaponKind::Gun { wm.explosive / wm.rounds.max(1) as f64 * hits as f64 } else { wm.explosive },
+            pending.0.push(Hit { target: id, outcome, radar_hit, explosive: if wm.kind == WeaponKind::Gun { wm.explosive / wm.rounds.max(1) as f64 * hits as f64 } else { wm.explosive },
                 hits, rel: math::wrap_pi(b - u.hdg), below: wm.kind == WeaponKind::Torpedo,
                 // A gun burst's damage points assume some 30 % of its rounds on target.
                 damage: if wm.kind == WeaponKind::Gun { wm.damage * (hits as f64 / (0.3 * wm.rounds.max(1) as f64)).min(1.0) } else { wm.damage },
@@ -2288,6 +2299,9 @@ pub(crate) fn apply_effects(mut q: Query<&mut Unit, Without<super::transport::Ab
                     // Lot M28 (point 1b.1): the published places of its sensors, before the first hit.
                     super::damage::lay_out(hull, uid, &fits, &smodels, &arsenals, &places);
                     super::damage::hit(u, hull, t, clock.seed, hit.damage, hit.rel, hit.below, hit.kind, &mut fits, &smodels, &mut arsenals, &mut log, n as u64);
+                    if hit.radar_hit {
+                        super::damage::disable_radars(uid, hull, t, &mut fits, &smodels, &mut log);
+                    }
                     // Lot P10.105: a drone boat whose control system is destroyed is lost to its
                     // operator, as good as sunk (Beall's staying power, fitted on ships, keeps a
                     // one-tonne boat afloat under dozens of 30 mm hits).

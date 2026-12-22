@@ -537,7 +537,7 @@ pub(crate) fn naval_ops(mut q: Query<&mut Unit>, clock: Res<Clock>, mut ops: Res
                 log.push(Event::MineFired { t, mine: *mid, target: u.id, miss: r });
                 log.push(Event::MineBurst { t, mine: *mid, side: mine.side, target: u.id, lat: mine.lat, lon: mine.lon });
                 if share > 0.0 {
-                    pending.0.push(Hit { target: u.id, outcome: Outcome::Impact, explosive: m.explosive * share, hits: 1, rel: 0.5 * math::PI,
+                    pending.0.push(Hit { target: u.id, radar_hit: false, outcome: Outcome::Impact, explosive: m.explosive * share, hits: 1, rel: 0.5 * math::PI,
                         below: true, damage: m.damage * share, kind: WeaponKind::Mine, miss: r, salt: *mid });
                 }
             }

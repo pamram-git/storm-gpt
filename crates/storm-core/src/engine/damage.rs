@@ -455,6 +455,19 @@ fn effects(u: &mut Unit, hull: &Hull, fits: &mut Fits, smodels: &SensorModels, a
     let _ = t;
 }
 
+/// TA-05: record radar loss in the same system state as ordinary ship damage.
+pub(crate) fn disable_radars(id: UnitId, hull: &mut Hull, t: Tick, fits: &mut Fits, models: &SensorModels, log: &mut EngageLog) {
+    let Some(list) = fits.0.get_mut(&id) else { return };
+    for sy in &mut hull.systems {
+        let SysKind::Sensor(i) = sy.kind else { continue };
+        let Some(f) = list.get_mut(usize::from(i)) else { continue };
+        if sy.state == SysState::Destroyed || !models.0.get(f.model as usize).is_some_and(|s| s.kind == SensorKind::Radar) { continue; }
+        sy.state = SysState::Destroyed;
+        f.on = false;
+        log.push(Event::SystemHit { t, unit: id, system: sy.kind, destroyed: true });
+    }
+}
+
 /// Destroyed or sunk (lot M10: loss of buoyancy). A ship (systems laid out) is lost past
 /// `SINK_MARGIN` times its damage points (registry 26.79), a vehicle or an installation when they
 /// are all gone.

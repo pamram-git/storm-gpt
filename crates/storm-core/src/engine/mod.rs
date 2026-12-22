@@ -1971,7 +1971,7 @@ impl Engine {
             if let Some(x) = target && motion::distance(u.lat, u.lon, x.lat, x.lon) <= weapons::RAM_RADIUS {
                 let wm = self.world.resource::<weapons::WeaponModels>().0[w as usize].clone();
                 let (_, b) = motion::distance_bearing(x.lat, x.lon, u.lat, u.lon);
-                self.world.resource_mut::<weapons::PendingEffects>().0.push(weapons::Hit { target: x.id, outcome: weapons::Outcome::Impact,
+                self.world.resource_mut::<weapons::PendingEffects>().0.push(weapons::Hit { target: x.id, radar_hit: false, outcome: weapons::Outcome::Impact,
                     explosive: wm.explosive, hits: 1, rel: crate::math::wrap_pi(b - x.hdg), below: true, damage: wm.damage,
                     kind: weapons::WeaponKind::Contact, miss: 0.0, salt: id.0 });
                 {
