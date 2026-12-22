@@ -26,7 +26,9 @@ fn weapon(range: [f64; 4]) -> WeaponModel {
 
 /// Side 1: four fighters in the air near their base (51° N 20° E), two zones to hold ("Nord" at
 /// 53° N 20° E, "Est" 120 km east of it) and a radar seeing the air over both; three enemy
-/// aircraft (side 0) hold over "Nord".
+/// aircraft (side 0) hold over "Nord", 3.3 km apart: since registry 46.6 (commit c9d93ac, P,
+/// 19/12/2026) aircraft closer than `RAID_JOIN` (1.5 km) are one contact, a raid, and the
+/// commander counts contacts (they were 1.3 km apart, seen as one enemy: no patrol outnumbered).
 fn world() -> Engine {
     let mut e = Engine::new(7);
     let m = e.add_air_model(jet());
@@ -40,7 +42,7 @@ fn world() -> Engine {
     }
     let sig = e.add_signature(Signature { rcs: [5.0; 4], visual: [6000.0; 4], visual_class: [4000.0; 4], ..Default::default() });
     for k in 0..3 {
-        e.spawn(UnitSpec { id: UnitId(400 + k), side: 0, platform: 80, lat: 53.0 * DEG, lon: (20.0 + 0.02 * f64::from(k)) * DEG, alt: 8000.0, hdg: 0.0,
+        e.spawn(UnitSpec { id: UnitId(400 + k), side: 0, platform: 80, lat: 53.0 * DEG, lon: (20.0 + 0.05 * f64::from(k)) * DEG, alt: 8000.0, hdg: 0.0,
                            max_speed: 1.0, motion: Motion::Kinematic, spd: 0.0, fuel: 0.0, home: None }).unwrap();
         e.set_signature(UnitId(400 + k), sig).unwrap();
     }

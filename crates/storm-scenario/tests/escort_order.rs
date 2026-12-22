@@ -29,6 +29,11 @@ fn typhoons_escort_a_hostile_contact_until_ordered_away() {
         let near = |tr: &&storm_core::engine::sense::Track| storm_core::engine::motion::distance(tr.lat, tr.lon, 59.26_f64.to_radians(), 24.21_f64.to_radians()) < 200_000.0;
         if let Some(c) = e.picture(0).confirmed().filter(near).find(|tr| tr.src == coot).map(|tr| tr.contact) { break c; }
     };
+    // Weapons hold, as the tutorial tells the player (event « Règles d'engagement »): since the
+    // air-combat revision of 20/12/2026 (v0.0.193 to v0.0.197: shots judged on the aircraft behind
+    // the contact), Typhoons left on the default rules (tight) engage the identified Il-20M on
+    // their own and shoot it down, and the escort order ends with its contact.
+    for u in [r1, r2] { e.submit(Command::SetRoe { unit: u, level: storm_core::engine::weapons::RoeLevel::Hold }); }
     for u in [r1, r2] { e.submit(Command::Follow { unit: u, target: FollowTarget::Contact(contact) }); }
     e.run_until(Tick((t + 1) * 100));
     assert_eq!(e.follow_of(r1), Some(FollowTarget::Contact(contact)), "the order was refused");

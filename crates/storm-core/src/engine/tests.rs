@@ -873,8 +873,11 @@ fn a_magazine_refills_an_empty_launcher_and_a_fleeing_target_outruns_the_range_b
     slow.speed = 300.0;
     let w = e.add_weapon_model(slow);
     e.spawn(mover(1, 0, 55.0, 20.0, 0.0, 0.0, 0.0)).unwrap();
-    // Target 18 km north flying away at 250 m/s: a 300 m/s round with a 20 km budget never catches it.
-    e.spawn(mover(2, 1, 55.162, 20.0, 5_000.0, 0.0, 250.0)).unwrap();
+    // Target 15 km north flying away at 250 m/s: a 300 m/s round with a 20 km budget never catches it.
+    // Still within reach (17.5 km) when the round comes up after 10 s: since commit c6323e7
+    // (P, 20/12/2026, before v0.0.193) a round without a flight model is not fired at an aim
+    // already beyond its range (the target was 18 km out, 20.5 km at the launch).
+    e.spawn(mover(2, 1, 55.135, 20.0, 5_000.0, 0.0, 250.0)).unwrap();
     let mut empty = launcher(w, 0, 0, 1, 5);
     empty.capacity = 1;
     e.fit_weapons(UnitId(1), Arsenal { launchers: vec![empty], stores: vec![Store { weapon: w, count: 1, cycle: 1000 }], channels: 0 }).unwrap();
