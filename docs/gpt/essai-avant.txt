@@ -1,0 +1,421 @@
+running 1 test
+   0.4 launch 0 48N6DM (S-400) by S-400 1 at Contact(1)
+   0.4 lock 0 48N6DM (S-400) on Weasel 7
+   0.9 launch 1 48N6DM (S-400) by S-400 2 at Contact(5)
+   0.9 lock 1 48N6DM (S-400) on Weasel 8
+   2.1 effect 0 48N6DM (S-400) on Weasel 7 miss 0.1 Unharmed
+   2.1 launch 2 48N6DM (S-400) by S-400 3 at Contact(1)
+   2.1 lock 2 48N6DM (S-400) on Weasel 7
+   2.2 launch 3 48N6DM (S-400) by S-400 4 at Contact(7)
+   2.2 lock 3 48N6DM (S-400) on Weasel 7
+   2.4 effect 1 48N6DM (S-400) on Weasel 8 miss 0.1 Unharmed
+   2.4 launch 4 48N6DM (S-400) by S-400 5 at Contact(5)
+   2.4 lock 4 48N6DM (S-400) on Weasel 8
+   3.6 effect 2 48N6DM (S-400) on Weasel 7 miss 0.1 Killed
+   3.6 lock 3 48N6DM (S-400) on Weasel 8
+   3.7 effect 3 48N6DM (S-400) on Weasel 8 miss 0.6 Unharmed
+   3.9 effect 4 48N6DM (S-400) on Weasel 8 miss 0.1 Killed
+  15.7 launch 5 48N6DM (S-400) by S-400 6 at Contact(141)
+  15.7 lock 5 48N6DM (S-400) on Compass Call
+  17.7 effect 5 48N6DM (S-400) on Compass Call miss 0.2 Unharmed
+  51.1 launch 6 Storm Shadow / SCALP EG by Typhoon 1 at Contact(1)
+  57.3 launch 7 9M317 by Buk 3 at Contact(150)
+  57.3 lock 7 9M317 on Weasel 1
+  57.5 launch 8 AGM-88 HARM by Weasel 1 at Contact(9)
+  57.5 lock 8 AGM-88 HARM on Kupol
+  57.5 launch 9 48N6DM (S-400) by S-400 1 at Munition(8)
+  57.5 launch 10 48N6DM (S-400) by S-400 2 at Munition(8)
+  57.9 launch 11 9M317 by Buk 3 at Contact(6)
+  57.9 lock 11 9M317 on Weasel 1
+  58.0 launch 12 9M317 by Buk 3 at Contact(165)
+  58.0 lock 12 9M317 on Weasel 2
+  58.0 intercept of 8 AGM-88 HARM by 9
+  58.0 lost 8 AGM-88 HARM Intercepted
+  58.1 lost 10 48N6DM (S-400) Missed
+  58.1 launch 13 AGM-88 HARM by Weasel 1 at Contact(9)
+  58.1 lock 13 AGM-88 HARM on Kupol
+  58.1 launch 14 48N6DM (S-400) by S-400 3 at Munition(13)
+  58.1 launch 15 48N6DM (S-400) by S-400 4 at Munition(13)
+  58.4 effect 7 9M317 on Weasel 1 miss 0.0 Unharmed
+  58.4 launch 16 9M317 by Buk 1 at Contact(150)
+  58.4 lock 16 9M317 on Weasel 3
+  58.5 launch 17 AGM-88 HARM by Weasel 2 at Contact(11)
+  58.5 lock 17 AGM-88 HARM on Kupol
+  58.6 launch 18 48N6DM (S-400) by S-400 5 at Munition(17)
+  58.6 launch 19 48N6DM (S-400) by S-400 6 at Munition(17)
+  58.7 launch 20 9M317 by Buk 1 at Contact(203)
+  58.7 lock 20 9M317 on Weasel 3
+  58.7 launch 21 9M317 by Buk 2 at Munition(13)
+  58.7 launch 22 9M317 by Buk 1 at Munition(13)
+  58.8 effect 13 AGM-88 HARM on Kupol miss 17.0 Unharmed
+  58.8 launch 23 AGM-88 HARM by Weasel 2 at Contact(9)
+  58.8 lock 23 AGM-88 HARM on Kupol
+  58.8 effect 12 9M317 on Weasel 2 miss 0.3 Killed
+  58.8 launch 24 9M317 by Buk 2 at Contact(165)
+  58.8 lock 24 9M317 on Weasel 4
+  58.9 launch 25 9M317 by Buk 2 at Contact(210)
+  58.9 launch 26 9M317 by Buk 4 at Contact(157)
+  58.9 lock 25 9M317 on Weasel 4
+  58.9 lock 26 9M317 on Weasel 4
+  58.9 launch 27 9M317 by Buk 1 at Munition(23)
+  58.9 launch 28 9M317 by Buk 2 at Munition(23)
+  59.1 effect 16 9M317 on Weasel 3 miss 0.0 Killed
+  59.1 lock 20 9M317 on Compass Call
+  59.1 effect 17 AGM-88 HARM on Kupol miss 1.2 Impact
+  59.1 blast 17 on Kupol miss 1.2 Killed
+  59.1 launch 29 AGM-88 HARM by Weasel 4 at Contact(13)
+  59.1 launch 30 AGM-88 HARM by Weasel 5 at Contact(11)
+  59.1 lock 29 AGM-88 HARM on Pantsir 2
+  59.1 lost 18 48N6DM (S-400) Crashed
+  59.1 lock 23 AGM-88 HARM on Pantsir 2
+  59.1 lock 30 AGM-88 HARM on Pantsir 2
+  59.1 lost 19 48N6DM (S-400) Crashed
+  59.1 lost 11 9M317 Spent
+  59.2 launch 31 AGM-88 HARM by Weasel 4 at Contact(12)
+  59.2 lock 31 AGM-88 HARM on Pantsir 2
+  59.4 effect 24 9M317 on Weasel 4 miss 0.3 Killed
+  59.4 lock 25 9M317 on Weasel 5
+  59.4 lock 26 9M317 on Compass Call
+  59.5 launch 32 57E6 (Pantsir) by Pantsir 2 at Munition(23)
+  59.5 launch 33 AGM-88 HARM by Weasel 5 at Contact(6)
+  59.5 lock 33 AGM-88 HARM on Pantsir 2
+  59.5 launch 34 57E6 (Pantsir) by Pantsir 2 at Munition(23)
+  59.5 lost 25 9M317 Spent
+  59.6 launch 35 AGM-88 HARM by Weasel 6 at Contact(14)
+  59.6 lock 35 AGM-88 HARM on Pantsir 2
+  59.6 launch 36 57E6 (Pantsir) by Pantsir 2 at Munition(30)
+  59.7 launch 37 57E6 (Pantsir) by Pantsir 2 at Munition(30)
+  59.7 lost 20 9M317 Spent
+  59.7 intercept of 23 AGM-88 HARM by 32
+  59.7 lost 23 AGM-88 HARM Intercepted
+  59.7 launch 38 57E6 (Pantsir) by Pantsir 2 at Munition(29)
+  59.7 launch 39 AGM-88 HARM by Weasel 6 at Contact(9)
+  59.7 lock 39 AGM-88 HARM on Pantsir 2
+  59.7 launch 40 57E6 (Pantsir) by Pantsir 1 at Munition(29)
+  59.7 lost 34 57E6 (Pantsir) Missed
+  59.7 launch 41 57E6 (Pantsir) by Pantsir 2 at Munition(31)
+  59.8 launch 42 57E6 (Pantsir) by Pantsir 1 at Munition(31)
+  59.8 lost 26 9M317 Spent
+  59.8 intercept of 30 AGM-88 HARM by 36
+  59.8 lost 30 AGM-88 HARM Intercepted
+  59.8 launch 43 Storm Shadow / SCALP EG by Typhoon 1 at Contact(11)
+  59.8 lost 37 57E6 (Pantsir) Missed
+  59.9 launch 44 9M338 (Tor-M2) by Tor 1 at Munition(29)
+  59.9 launch 45 9M338 (Tor-M2) by Tor 1 at Munition(29)
+  59.9 intercept of 31 AGM-88 HARM by 41
+  59.9 lost 31 AGM-88 HARM Intercepted
+  59.9 launch 46 57E6 (Pantsir) by Pantsir 2 at Munition(33)
+  60.0 launch 47 57E6 (Pantsir) by Pantsir 2 at Munition(33)
+  60.0 lost 42 57E6 (Pantsir) Missed
+  60.0 intercept of 29 AGM-88 HARM by 44
+  60.0 lost 29 AGM-88 HARM Intercepted
+  60.0 launch 48 57E6 (Pantsir) by Pantsir 2 at Munition(35)
+  60.0 launch 49 Storm Shadow / SCALP EG by Typhoon 2 at Contact(13)
+  60.0 launch 50 57E6 (Pantsir) by Pantsir 1 at Munition(35)
+  60.0 lost 45 9M338 (Tor-M2) Missed
+  60.1 launch 51 57E6 (Pantsir) by Pantsir 2 at Munition(39)
+  60.1 launch 52 9M338 (Tor-M2) by Tor 1 at Munition(33)
+  60.1 launch 53 9M338 (Tor-M2) by Tor 2 at Munition(33)
+  60.1 launch 54 57E6 (Pantsir) by Pantsir 1 at Munition(39)
+  60.2 launch 55 9M338 (Tor-M2) by Tor 1 at Munition(35)
+  60.2 intercept of 35 AGM-88 HARM by 50
+  60.2 lost 35 AGM-88 HARM Intercepted
+  60.2 launch 56 Storm Shadow / SCALP EG by Typhoon 2 at Contact(14)
+  60.2 launch 57 Storm Shadow / SCALP EG by Typhoon 3 at Contact(8)
+  60.2 intercept of 33 AGM-88 HARM by 53
+  60.2 lost 33 AGM-88 HARM Intercepted
+  60.3 intercept of 39 AGM-88 HARM by 51
+  60.3 lost 39 AGM-88 HARM Intercepted
+  60.3 launch 58 Storm Shadow / SCALP EG by Typhoon 3 at Contact(9)
+  60.4 lost 54 57E6 (Pantsir) Missed
+  60.4 lost 55 9M338 (Tor-M2) Missed
+  60.6 launch 59 Storm Shadow / SCALP EG by Typhoon 4 at Contact(6)
+  61.2 launch 60 Storm Shadow / SCALP EG by Typhoon 4 at Contact(26)
+  62.1 launch 61 57E6 (Pantsir) by Pantsir 2 at Contact(282)
+  62.4 effect 61 57E6 (Pantsir) on Weasel 5 miss 64.2 Unharmed
+  62.7 launch 62 9M338 (Tor-M2) by Tor 2 at Contact(282)
+  63.1 lost 62 9M338 (Tor-M2) Spent
+  63.4 launch 63 57E6 (Pantsir) by Pantsir 1 at Contact(190)
+  63.6 launch 64 57E6 (Pantsir) by Pantsir 1 at Contact(282)
+  63.8 lost 63 57E6 (Pantsir) Spent
+  63.9 lost 64 57E6 (Pantsir) Missed
+  64.0 launch 65 57E6 (Pantsir) by Pantsir 1 at Contact(355)
+  64.3 launch 66 9M338 (Tor-M2) by Tor 1 at Contact(282)
+  64.4 lost 65 57E6 (Pantsir) Spent
+  64.4 lock 6 Storm Shadow / SCALP EG on Buk 3
+  64.6 lost 66 9M338 (Tor-M2) Spent
+  64.7 launch 67 AIM-120C AMRAAM by Weasel 1 at Contact(5)
+  64.7 lock 67 AIM-120C AMRAAM on Sokol 2
+  64.9 launch 68 9M338 (Tor-M2) by Tor 2 at Contact(282)
+  64.9 launch 69 57E6 (Pantsir) by Pantsir 1 at Contact(190)
+  65.0 launch 70 57E6 (Pantsir) by Pantsir 1 at Contact(277)
+  65.1 effect 67 AIM-120C AMRAAM on Sokol 2 miss 0.2 Killed
+  65.2 lost 68 9M338 (Tor-M2) Spent
+  65.2 lost 70 57E6 (Pantsir) Missed
+  65.2 launch 71 9M338 (Tor-M2) by Tor 1 at Contact(277)
+  65.3 lost 69 57E6 (Pantsir) Spent
+  65.4 launch 72 AIM-120C AMRAAM by Weasel 5 at Contact(54)
+  65.4 lock 72 AIM-120C AMRAAM on Sokol 1
+  65.4 lost 71 9M338 (Tor-M2) Missed
+  65.5 launch 73 9M338 (Tor-M2) by Tor 1 at Contact(277)
+  65.6 launch 74 9M338 (Tor-M2) by Tor 2 at Contact(190)
+  65.7 lost 73 9M338 (Tor-M2) Missed
+  65.7 effect 72 AIM-120C AMRAAM on Sokol 1 miss 7.0 Unharmed
+  65.8 launch 75 57E6 (Pantsir) by Pantsir 1 at Contact(277)
+  66.0 lost 74 9M338 (Tor-M2) Spent
+  66.0 lost 75 57E6 (Pantsir) Missed
+  66.0 launch 76 9M338 (Tor-M2) by Tor 1 at Contact(277)
+  66.2 lock 43 Storm Shadow / SCALP EG on Buk 3
+  66.2 lock 56 Storm Shadow / SCALP EG on Buk 3
+  66.3 lost 76 9M338 (Tor-M2) Missed
+  66.3 launch 77 57E6 (Pantsir) by Pantsir 1 at Contact(190)
+  66.3 lock 58 Storm Shadow / SCALP EG on Buk 3
+  66.3 lock 57 Storm Shadow / SCALP EG on Buk 3
+  66.4 lock 49 Storm Shadow / SCALP EG on Buk 3
+  66.4 lock 59 Storm Shadow / SCALP EG on Buk 3
+  66.5 lock 60 Storm Shadow / SCALP EG on Buk 3
+  66.6 effect 77 57E6 (Pantsir) on Weasel 1 miss 332.0 Unharmed
+  67.0 launch 78 9M338 (Tor-M2) by Tor 1 at Contact(282)
+  67.0 launch 79 9M338 (Tor-M2) by Tor 2 at Contact(384)
+  67.1 launch 80 9M338 (Tor-M2) by Tor 1 at Contact(190)
+  67.3 effect 79 9M338 (Tor-M2) on Weasel 5 miss 456.8 Unharmed
+  67.3 lost 78 9M338 (Tor-M2) Spent
+  67.3 launch 81 9M338 (Tor-M2) by Tor 1 at Contact(282)
+  67.5 launch 82 9M338 (Tor-M2) by Tor 2 at Contact(384)
+  67.5 lost 80 9M338 (Tor-M2) Spent
+  67.5 lost 81 9M338 (Tor-M2) Missed
+  67.5 launch 83 9M338 (Tor-M2) by Tor 1 at Contact(282)
+  67.7 effect 82 9M338 (Tor-M2) on Weasel 5 miss 389.0 Unharmed
+  67.9 lost 83 9M338 (Tor-M2) Spent
+  68.0 launch 84 9M338 (Tor-M2) by Tor 2 at Contact(384)
+  68.3 effect 84 9M338 (Tor-M2) on Weasel 5 miss 105.7 Unharmed
+  68.3 effect 6 Storm Shadow / SCALP EG on Buk 3 miss 3.8 Impact
+  68.3 blast 6 on Buk 3 miss 3.8 Killed
+  68.4 lock 49 Storm Shadow / SCALP EG on Buk 4
+  68.4 lock 59 Storm Shadow / SCALP EG on Buk 4
+  68.4 lock 43 Storm Shadow / SCALP EG on Buk 4
+  68.4 lock 58 Storm Shadow / SCALP EG on Buk 4
+  68.4 lock 57 Storm Shadow / SCALP EG on Buk 4
+  68.4 lock 56 Storm Shadow / SCALP EG on Buk 4
+  68.4 lock 60 Storm Shadow / SCALP EG on Buk 4
+  68.6 launch 85 9M338 (Tor-M2) by Tor 1 at Contact(384)
+  68.7 launch 86 9M338 (Tor-M2) by Tor 1 at Contact(190)
+  69.0 lost 85 9M338 (Tor-M2) Spent
+  69.1 lost 86 9M338 (Tor-M2) Spent
+  69.5 launch 87 9M338 (Tor-M2) by Tor 1 at Contact(190)
+  69.8 launch 88 9M338 (Tor-M2) by Tor 2 at Contact(384)
+  69.8 lost 87 9M338 (Tor-M2) Spent
+  70.1 lost 88 9M338 (Tor-M2) Spent
+  70.2 effect 43 Storm Shadow / SCALP EG on Buk 4 miss 1.1 Impact
+  70.2 blast 43 on Buk 4 miss 1.1 Killed
+  70.2 lock 49 Storm Shadow / SCALP EG on Buk 2
+  70.2 lock 59 Storm Shadow / SCALP EG on Buk 2
+  70.2 lock 58 Storm Shadow / SCALP EG on Buk 2
+  70.2 lock 57 Storm Shadow / SCALP EG on Buk 2
+  70.2 lock 56 Storm Shadow / SCALP EG on Buk 2
+  70.2 lock 60 Storm Shadow / SCALP EG on Buk 1
+  70.3 effect 49 Storm Shadow / SCALP EG on Buk 2 miss 2.3 Impact
+  70.3 blast 49 on Buk 2 miss 2.3 Killed
+  70.3 lock 59 Storm Shadow / SCALP EG on Pantsir 2
+  70.3 lock 58 Storm Shadow / SCALP EG on S-400 1
+  70.3 lock 57 Storm Shadow / SCALP EG on Pantsir 2
+  70.3 lock 56 Storm Shadow / SCALP EG on S-400 2
+  70.5 launch 89 9M338 (Tor-M2) by Tor 2 at Contact(190)
+  70.5 launch 90 9M338 (Tor-M2) by Tor 2 at Contact(384)
+  70.6 effect 60 Storm Shadow / SCALP EG on Buk 1 miss 1.3 Impact
+  70.6 blast 60 on Buk 1 miss 1.3 Killed
+  70.7 lost 89 9M338 (Tor-M2) Missed
+  70.7 launch 91 9M338 (Tor-M2) by Tor 2 at Contact(190)
+  70.9 launch 92 57E6 (Pantsir) by Pantsir 2 at Munition(56)
+  70.9 effect 90 9M338 (Tor-M2) on Weasel 5 miss 333.4 Unharmed
+  70.9 lost 91 9M338 (Tor-M2) Missed
+  70.9 launch 93 9M338 (Tor-M2) by Tor 2 at Contact(190)
+  71.0 launch 94 57E6 (Pantsir) by Pantsir 1 at Munition(56)
+  71.2 launch 95 9M338 (Tor-M2) by Tor 1 at Munition(58)
+  71.2 launch 96 9M338 (Tor-M2) by Tor 2 at Munition(57)
+  71.2 launch 97 9M338 (Tor-M2) by Tor 2 at Munition(57)
+  71.2 intercept of 56 Storm Shadow / SCALP EG by 92
+  71.2 lost 56 Storm Shadow / SCALP EG Intercepted
+  71.2 launch 98 9M338 (Tor-M2) by Tor 2 at Munition(58)
+  71.2 lost 93 9M338 (Tor-M2) Spent
+  71.3 launch 99 9M338 (Tor-M2) by Tor 2 at Munition(59)
+  71.4 lost 94 57E6 (Pantsir) Spent
+  71.5 intercept of 57 Storm Shadow / SCALP EG by 96
+  71.5 lost 57 Storm Shadow / SCALP EG Intercepted
+  71.5 intercept of 58 Storm Shadow / SCALP EG by 95
+  71.5 lost 58 Storm Shadow / SCALP EG Intercepted
+  71.5 lost 97 9M338 (Tor-M2) Missed
+  71.5 lost 98 9M338 (Tor-M2) Missed
+  71.5 intercept of 59 Storm Shadow / SCALP EG by 99
+  71.5 lost 59 Storm Shadow / SCALP EG Intercepted
+   0.4 log @air.notch|27|0|317
+   0.9 log @air.notch|28|1|319
+   1.6 log @air.notch_end|27|0|~air.why.evasion
+   2.0 log @air.notch_end|28|1|~air.why.evasion
+   2.1 log @air.notch|27|2|327
+   2.4 log @air.notch|28|4|328
+   3.3 log @air.notch_end|27|2|~air.why.evasion
+   3.5 log @air.notch_end|28|4|~air.why.evasion
+  15.7 log @air.notch|29|5|317
+  17.1 log @air.notch_end|29|5|~air.why.evasion
+  51.1 log @mis.strike_go|30|Frappe QG|310
+  51.1 log @mis.strike_go|31|Frappe QG|310
+  51.1 log @mis.strike_go|32|Frappe QG|310
+  51.1 log @mis.strike_go|33|Frappe QG|310
+  53.2 log @mis.strike_go|21|Suppression|78
+  53.2 log @mis.strike_go|22|Suppression|78
+  53.2 log @mis.strike_go|23|Suppression|78
+  53.2 log @mis.strike_go|24|Suppression|78
+  53.2 log @mis.strike_go|25|Suppression|78
+  53.2 log @mis.strike_go|26|Suppression|78
+  53.3 log @air.emcon_off|21, 22, 23, 24, 25, 26|~air.why.fighters|5
+  54.9 log @air.profile_detour|30|7
+  54.9 log @air.profile_detour|31|7
+  54.9 log @air.profile_detour|32|7
+  54.9 log @air.profile_detour|33|7
+  55.0 log @air.profile_end|30|~air.why.threat_left
+  55.0 log @air.profile_end|31|~air.why.threat_left
+  55.0 log @air.profile_end|32|~air.why.threat_left
+  55.0 log @air.profile_end|33|~air.why.threat_left
+  57.0 log @air.profile_low|21|8|40|100
+  57.0 log @air.profile_low|22|8|40|100
+  57.0 log @air.profile_low|23|8|40|100
+  57.0 log @air.profile_low|24|8|40|100
+  57.0 log @air.profile_low|25|8|40|100
+  57.0 log @air.profile_low|26|8|40|100
+  57.0 log @air.profile_detour|30|8
+  57.0 log @air.profile_detour|31|8
+  57.0 log @air.profile_detour|32|8
+  57.0 log @air.profile_detour|33|8
+  57.1 log @air.profile_end|21|~air.why.threat_left
+  57.1 log @air.profile_end|22|~air.why.threat_left
+  57.1 log @air.profile_end|23|~air.why.threat_left
+  57.1 log @air.profile_end|24|~air.why.threat_left
+  57.1 log @air.profile_end|25|~air.why.threat_left
+  57.1 log @air.profile_end|26|~air.why.threat_left
+  57.1 log @air.profile_end|30|~air.why.threat_left
+  57.1 log @air.profile_end|31|~air.why.threat_left
+  57.1 log @air.profile_end|32|~air.why.threat_left
+  57.1 log @air.profile_end|33|~air.why.threat_left
+  57.3 log @air.notch|21|7|324
+  57.5 log @air.profile_low|21|9|39|100
+  57.5 log @air.profile_low|22|9|38|100
+  57.5 log @air.profile_low|23|9|38|100
+  57.5 log @air.profile_low|24|9|38|100
+  57.5 log @air.profile_low|25|9|38|100
+  57.5 log @air.profile_low|26|9|38|100
+  57.5 log @air.profile_detour|30|9
+  57.5 log @air.profile_detour|31|9
+  57.5 log @air.profile_detour|32|9
+  57.5 log @air.profile_detour|33|9
+  57.6 log @air.notch_end|21|7|~air.why.evasion
+  58.0 log @air.notch|22|12|325
+  58.1 log @mis.strike_spent|21|Suppression|0|5295
+  58.2 log @air.notch_end|22|12|~air.why.evasion
+  58.2 log @air.emcon_fire|22|5
+  58.2 log @air.emcon_fire|23|5
+  58.2 log @air.emcon_fire|24|5
+  58.2 log @air.emcon_fire|25|5
+  58.2 log @air.emcon_fire|26|5
+  58.3 log @air.emcon_fire|21|5
+  58.4 log @ai.escort_jam_on|29|Brouillage|9
+  58.4 log @air.notch|23|16|323
+  58.5 log @air.notch_end|23|16|~air.why.evasion
+  58.8 log @mis.strike_spent|22|Suppression|0|3362
+  58.8 log @air.profile_end|22|~air.why.leg_over
+  59.0 log @air.emcon_off|21|~air.why.fighters|5
+  59.1 log @air.profile_end|23|~air.why.leg_over
+  59.1 log @air.profile_end|21|~air.why.leg_over
+  59.2 log @mis.strike_spent|24|Suppression|0|1917
+  59.4 log @air.profile_end|24|~air.why.leg_over
+  59.5 log @mis.strike_spent|25|Suppression|0|917
+  59.5 log @air.profile_end|25|~air.why.leg_over
+  59.7 log @mis.strike_spent|26|Suppression|0|516
+  59.7 log @mis.strike_done|Suppression
+  59.7 log @ai.escort_jam_off|29|
+  59.7 log @air.profile_end|26|~air.why.leg_over
+  59.8 log @mis.strike_spent|30|Frappe QG|0|6000
+  59.8 log @air.profile_end|30|~air.why.leg_over
+  60.2 log @mis.strike_spent|31|Frappe QG|0|6000
+  60.2 log @air.profile_end|31|~air.why.leg_over
+  60.3 log @mis.strike_spent|32|Frappe QG|0|6000
+  60.3 log @air.profile_end|32|~air.why.leg_over
+  61.0 log @air.profile_end|33|~air.why.threat_left
+  61.2 log @air.emcon_fire|21|4
+  61.2 log @mis.strike_spent|33|Frappe QG|0|6000
+  61.2 log @mis.strike_done|Frappe QG
+  62.2 log @air.emcon_off|26|~air.why.air_defence|9
+  62.4 log @air.emcon_off|30, 31, 32, 33|~air.why.air_defence|1
+  65.2 log @air.emcon_off|21, 25|~air.why.air_defence|1
+  65.2 log @air.emcon_fire|21|45
+  65.2 log @air.emcon_fire|25|45
+  65.2 log @air.emcon_off|21, 25|~air.why.air_defence|1
+  65.2 log @air.emcon_fire|21|47
+  65.2 log @air.emcon_fire|25|47
+  65.3 log @air.emcon_off|21, 25|~air.why.air_defence|1
+  65.3 log @air.emcon_fire|21|52
+  65.3 log @air.emcon_fire|25|52
+  65.4 log @air.emcon_off|21, 25|~air.why.air_defence|1
+  65.4 log @air.emcon_fire|21|55
+  65.4 log @air.emcon_fire|25|55
+  65.6 log @air.emcon_off|21, 25|~air.why.air_defence|1
+  65.6 log @air.emcon_fire|21|67
+  65.6 log @air.emcon_fire|25|67
+  65.9 log @air.emcon_off|21, 25|~air.why.air_defence|1
+  65.9 log @air.emcon_fire|21|81
+  65.9 log @air.emcon_fire|25|81
+  65.9 log @air.emcon_off|21, 25|~air.why.air_defence|1
+  65.9 log @air.emcon_fire|21|85
+  65.9 log @air.emcon_fire|25|85
+  66.0 log @air.emcon_off|21, 25|~air.why.air_defence|1
+  66.0 log @air.emcon_fire|21|89
+  66.0 log @air.emcon_fire|25|89
+  66.1 log @air.emcon_off|21, 25|~air.why.air_defence|1
+  66.1 log @air.emcon_fire|21|93
+  66.1 log @air.emcon_fire|25|93
+  66.1 log @air.emcon_off|21, 25|~air.why.air_defence|1
+  66.1 log @air.emcon_fire|21|97
+  66.1 log @air.emcon_fire|25|97
+  66.2 log @air.emcon_restore|30|~air.why.threat_left
+  66.9 log @air.emcon_restore|31|~air.why.threat_left
+  67.0 log @air.emcon_restore|32|~air.why.threat_left
+  68.8 log @air.emcon_restore|33|~air.why.threat_left
+  79.8 log @air.emcon_off|25|~air.why.air_defence|1
+  88.2 log @air.emcon_off|21|~air.why.fighters|166
+  1 Radar S-400      side 1 alive true radars on 1
+  2 Veille S-400     side 1 alive true radars on 1
+  3 S-400 1          side 1 alive true radars on 0
+  4 S-400 2          side 1 alive true radars on 0
+  5 S-400 3          side 1 alive true radars on 0
+  6 S-400 4          side 1 alive true radars on 0
+  7 S-400 5          side 1 alive true radars on 0
+  8 S-400 6          side 1 alive true radars on 0
+  9 Kupol            side 1 alive false radars on 1
+ 10 Buk 1            side 1 alive false radars on 0
+ 11 Buk 2            side 1 alive false radars on 0
+ 12 Buk 3            side 1 alive false radars on 0
+ 13 Buk 4            side 1 alive false radars on 0
+ 14 Tor 1            side 1 alive true radars on 1
+ 15 Tor 2            side 1 alive true radars on 1
+ 16 Pantsir 1        side 1 alive true radars on 1
+ 17 Pantsir 2        side 1 alive true radars on 1
+ 18 QG 11e armée     side 1 alive true radars on 0
+ 19 Sokol 1          side 1 alive true radars on 1
+ 20 Sokol 2          side 1 alive false radars on 1
+ 21 Weasel 1         side 0 alive true radars on 0
+ 22 Weasel 2         side 0 alive false radars on 1
+ 23 Weasel 3         side 0 alive false radars on 1
+ 24 Weasel 4         side 0 alive false radars on 1
+ 25 Weasel 5         side 0 alive true radars on 0
+ 26 Weasel 6         side 0 alive true radars on 0
+ 27 Weasel 7         side 0 alive false radars on 1
+ 28 Weasel 8         side 0 alive false radars on 1
+ 29 Compass Call     side 0 alive true radars on 0
+ 30 Typhoon 1        side 0 alive true radars on 1
+ 31 Typhoon 2        side 0 alive true radars on 1
+ 32 Typhoon 3        side 0 alive true radars on 1
+ 33 Typhoon 4        side 0 alive true radars on 1
+test report ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.95s
+
