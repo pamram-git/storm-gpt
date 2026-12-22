@@ -331,7 +331,7 @@ pub struct CoordGroup { pub side: u8, pub name: String }
 /// Where an assigned unit is in its mission.
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Leg {
-    /// 0 transit, 1 on station, 2 going home or finished.
+    /// 0 transit, 1 on station, 2 going home or finished, 4 strict release window.
     pub stage: u8,
     pub since: Tick,
     /// Waypoint of a patrol (0, 1…).
@@ -1052,6 +1052,16 @@ impl Engine {
         // Registry 27.7a: a drone without its operator link takes no order from its mission.
         orders.retain(|c| !lost.contains(&c.unit()));
         for c in orders { self.exec(t, c); }
+        // H: the abstract turn is instantaneous, after the release cycle so that
+        // launcher arcs are checked on the inbound heading.
+        if self.release_line(m.id).is_some() && let Some(zone) = m.kind.zone() {
+            for (&uid, leg) in &legs {
+                if leg.stage == 2 && m.legs.get(&uid).is_some_and(|l| l.stage == super::strikes::RELEASING)
+                    && let Some(&entity) = self.index.get(&uid) && let Some(mut u) = self.world.get_mut::<Unit>(entity) {
+                    u.hdg = crate::math::wrap_tau(super::motion::distance_bearing(u.lat, u.lon, zone.lat, zone.lon).1 + crate::math::PI);
+                }
+            }
+        }
         // Judge the mission.
         let lead_over = if let MissionKind::Escort { lead } = m.kind {
             self.world.resource::<Plans>().missions.get(&lead).is_none_or(|l| l.state != MissionState::Active)
@@ -1120,7 +1130,16 @@ impl Engine {
             if before == leg.stage { continue; }
             let Some(u) = self.unit(*uid) else { continue };
             if !matches!(u.motion, Motion::Air(_)) { continue; }
-            if before == 0 && leg.stage == 1 {
+            if self.release_line(m.id).is_some() && before != leg.stage {
+                let key = match leg.stage {
+                    1 => "mis.line_go",
+                    super::strikes::RELEASING => "mis.line_ready",
+                    2 if self.rounds_for(*uid, domains) < leg.rounds => "mis.line_fired",
+                    2 => "mis.line_abort",
+                    _ => continue,
+                };
+                notes.push(note_msg(key, &[&uid.0, &m.name]));
+            } else if before == 0 && leg.stage == 1 {
                 let km = ((zone.dist(u.lat, u.lon) - zone.radius).max(0.0) / 1000.0).round() as i64;
                 notes.push(note_msg("mis.strike_go", &[&uid.0, &m.name, &km]));
             } else if leg.stage == 2 {
@@ -1227,6 +1246,24 @@ impl Engine {
                 if way.is_some() { self.plan_egress(m, u, leg, out); }
                 return;
             }
+        }
+        // H: one full automatic-fire cycle at the player's circle. A strict order
+        // ends there even when no contact or launcher qualifies.
+        if air && let MissionKind::Strike { zone, domains, alt } = m.kind
+            && let Some(line) = self.release_line(m.id) {
+            if leg.stage == 0 {
+                out.push(Command::SetAltitude { unit: u.id, alt });
+                out.push(Command::SetRoe { unit: u.id, level: super::weapons::RoeLevel::Free });
+                out.push(Command::Goto { unit: u.id, lat: zone.lat, lon: zone.lon, speed: AIR_TRANSIT });
+                *leg = Leg { stage: 1, since: t, wp: 0, rounds: self.rounds_for(u.id, domains) };
+            } else if leg.stage == super::strikes::RELEASING || zone.dist(u.lat, u.lon) < line.radius_m {
+                out.push(Command::ReturnToBase { unit: u.id });
+                leg.stage = 2;
+            } else if zone.dist(u.lat, u.lon) <= line.radius_m + 1.0 {
+                leg.stage = super::strikes::RELEASING;
+                leg.since = t;
+            }
+            return;
         }
         // Point 7.12: a custom flight plan (or its egress) steers the aircraft.
         if air && (leg.stage == 3 || self.custom_flight_plan(m.id).is_some()) && self.follow_plan(m, u, leg, t, out) { return; }

@@ -2399,8 +2399,8 @@ pub const BALLISTIC_MARGIN: f64 = 0.4;
 pub(crate) fn auto_engage(q: Query<&Unit, Without<super::transport::Aboard>>, clock: Res<Clock>, models: Res<WeaponModels>, pics: Res<Pictures>, threats: Res<sense::Threats>,
                           roe: Res<Roe>, mun: Res<Munitions>, bats: Res<Batteries>, fits: Res<sense::Fits>, smodels: Res<sense::SensorModels>,
                           mut arsenals: ResMut<Arsenals>, mut reach: ResMut<ReachCache>, comms: Res<super::comms::Comms>, harms: Res<Harms>,
-                          (attacks, doc, dr, log, loiter, hulls, ew, (geo, grid, plans, st, wdoc, rx, shapes)): (Res<Attacks>, Res<Doctrine>, Res<DomainRoe>, Res<EngageLog>, Res<Loiterers>, Res<super::damage::Hulls>, Res<super::early_warning::EarlyWarning>,
-                              (Res<super::geopol::Geopolitics>, Res<super::geopol::GeoGrid>, Res<super::missions::Plans>, Res<super::damage::Structures>, Res<WeaponDoctrine>, Res<RoeExt>, Res<super::shapes::Shapes>))) {
+                          (attacks, doc, dr, log, loiter, hulls, ew, (geo, grid, plans, st, wdoc, rx, shapes, lines)): (Res<Attacks>, Res<Doctrine>, Res<DomainRoe>, Res<EngageLog>, Res<Loiterers>, Res<super::damage::Hulls>, Res<super::early_warning::EarlyWarning>,
+                              (Res<super::geopol::Geopolitics>, Res<super::geopol::GeoGrid>, Res<super::missions::Plans>, Res<super::damage::Structures>, Res<WeaponDoctrine>, Res<RoeExt>, Res<super::shapes::Shapes>, Res<super::strikes::ReleaseLines>))) {
     use super::comms::{Q_AAW, Q_PICTURE};
     let reach = std::cell::RefCell::new(&mut reach.0);
     if arsenals.0.is_empty() { return; }
@@ -2627,8 +2627,15 @@ pub(crate) fn auto_engage(q: Query<&Unit, Without<super::transport::Aboard>>, cl
         let strike = mission.and_then(|m| match m.kind {
             super::missions::MissionKind::Strike { zone, domains, .. } => Some((m.id, zone, domains)), _ => None,
         });
+        // A strict line opens one decision window. Do not spend remaining stores
+        // on the way home after the mission has released its aircraft.
+        let hold_strike = !lines.0.is_empty() && matches!(u.motion, super::Motion::Air(_)) && match mission {
+            Some(m) => lines.0.contains_key(&m.id) && m.legs.get(&id).is_none_or(|l| l.stage != super::strikes::RELEASING),
+            None => u.task == super::Task::ReturnToBase && lines.0.keys().any(|mid| plans.missions.get(mid).is_some_and(|m| m.last_units.contains(&id))),
+        };
         let rest = pic.confirmed().filter(|tr| free_somewhere && Some(tr.contact) != ordered && within(tr) && {
                 let dom = if tr.domain != 0 { tr.domain } else { tr.sensed };
+                if hold_strike && dom & (SURFACE | LAND) != 0 { return false; }
                 if let Some((mid, zone, domains)) = strike && dom & (SURFACE | LAND) != 0
                     && (dom & domains == 0 || !super::strikes::in_strike_area(zone, shapes.missions.get(&mid), tr)) {
                     return false;

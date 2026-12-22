@@ -2945,6 +2945,10 @@
 "air.emcon_off" = "Aéronef(s) {0} : radars coupés, {1} (C{2}) ; vol sur capteurs passifs et image transmise."
 "air.emcon_fire" = "Aéronef {0} : radar allumé pour tirer sur C{1}."
 # P, 21/12/2026 (TA-04) : décisions des missions de frappe dans le journal de l'IA.
+"mis.line_go" = "Aéronef {0} ({1}) — départ vers la ligne de largage."
+"mis.line_ready" = "Aéronef {0} ({1}) — ligne de largage atteinte."
+"mis.line_fired" = "Aéronef {0} ({1}) — largage effectué, retour à la base."
+"mis.line_abort" = "Aéronef {0} ({1}) — retour sans largage."
 "mis.strike_go" = "Aéronef {0} ({1}) : départ vers la zone de frappe, à {2} km."
 "mis.strike_go_group" = "Aéronef {0} ({1}, groupe de coordination) : départ vers la zone de frappe, à {2} km, heure sur l'objectif dans {3} min."
 "mis.strike_spent" = "Aéronef {0} ({1}) : retour, munitions tirées sur ses cibles ({2} restantes, altitude {3} m)."

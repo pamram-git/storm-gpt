@@ -591,6 +591,7 @@ pub struct EnvRes<'w> {
     tactics: Res<'w, super::airtactics::AirTactics>,
     airlog: Res<'w, super::airlog::AirLogistics>,
     plans: Res<'w, super::missions::Plans>,
+    lines: Res<'w, super::strikes::ReleaseLines>,
     arsenals: Res<'w, super::weapons::Arsenals>,
     weapon_models: Res<'w, super::weapons::WeaponModels>,
 }
@@ -603,7 +604,21 @@ fn move_units(slow_rate: bool, mut q: Query<(Entity, &mut Unit), Without<super::
     let mut before: Vec<(Entity, &Unit)> = q.iter().filter(|(_, u)| slow(u) == slow_rate).collect();
     before.sort_unstable_by_key(|(_, u)| u.id);
     let env = Env { tick: r.clock.tick, routes: &r.routes, air: &r.air, sea_models: &r.sea_models, ground: &r.ground, land: &*r.land.0, weather: &r.weather.0, drives: &r.drives, halts: &r.bf.halts, closures: &r.closures, decks: &r.decks, acoustics: &r.acoustics, epoch: &r.epoch, tactics: &r.tactics, airlog: &r.airlog, assigned: &r.plans.assigned, arsenals: &r.arsenals, weapon_models: &r.weapon_models };
-    let after: Vec<(Unit, Event)> = before.par_iter().map(|(_, u)| advance(u, &env)).collect();
+    let after: Vec<(Unit, Event)> = before.par_iter().map(|(_, u)| {
+        let (mut n, event) = advance(u, &env);
+        // H: a strict release circle is a hard boundary. Hold at its edge through
+        // the release decision, then turn outward as the return order takes over.
+        if !r.lines.0.is_empty() && matches!(u.motion, Motion::Air(_))
+            && let Some(mid) = r.plans.assigned.get(&u.id)
+            && let Some(line) = r.lines.0.get(mid)
+            && let Some(m) = r.plans.missions.get(mid)
+            && let super::missions::MissionKind::Strike { zone, .. } = m.kind
+            && zone.dist(n.lat, n.lon) < line.radius_m && zone.dist(u.lat, u.lon) >= line.radius_m {
+            let bearing = distance_bearing(zone.lat, zone.lon, u.lat, u.lon).1;
+            (n.lat, n.lon) = destination(zone.lat, zone.lon, bearing, line.radius_m + 0.01);
+        }
+        (n, event)
+    }).collect();
     let ents: Vec<Entity> = before.into_iter().map(|(e, _)| e).collect();
     // Each write targets its own entity: the order of the writes cannot change the result.
     for (e, (n, ev)) in ents.iter().zip(after) {

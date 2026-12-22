@@ -2945,6 +2945,10 @@
 "air.emcon_off" = "Aircraft {0}: radars off, {1} (C{2}); flying on passive sensors and the shared picture."
 "air.emcon_fire" = "Aircraft {0}: radar switched on to fire at C{1}."
 # P, 21/12/2026 (TA-04): decisions of the strike missions in the AI log.
+"mis.line_go" = "Aircraft {0} ({1}) — departing for the release line."
+"mis.line_ready" = "Aircraft {0} ({1}) — release line reached."
+"mis.line_fired" = "Aircraft {0} ({1}) — released, returning to base."
+"mis.line_abort" = "Aircraft {0} ({1}) — returning without release."
 "mis.strike_go" = "Aircraft {0} ({1}): leaves for the strike zone, {2} km away."
 "mis.strike_go_group" = "Aircraft {0} ({1}, coordination group): leaves for the strike zone, {2} km away, time on target in {3} min."
 "mis.strike_spent" = "Aircraft {0} ({1}): going home, rounds fired at its targets ({2} left, altitude {3} m)."
