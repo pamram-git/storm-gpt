@@ -23,6 +23,9 @@
 //! Everything lives in the `StrikePlans` resource (save format 39); it enters the state
 //! fingerprint only once it is not empty, so scenarios that use none of this keep theirs.
 //!
+//! TA-05 (H): allow 500 m for track error around a strike circle or polygon. The planned
+//! targets of the side take priority over other contacts in that area.
+//!
 //! Simulation hypotheses (H): `TAKEOFF_S`, `DEPART_SHARE`, `LATE_TOLERANCE_S`, `LONG_RANGE`,
 //! `LAUNCHER_IDLE_S`, `STATION_S`.
 
@@ -195,6 +198,15 @@ pub struct MissionSchedule {
 fn secs(t: Tick) -> f64 { t.0 as f64 * TICK_S }
 fn ticks(s: f64) -> u64 { (s.max(0.0) / TICK_S).round() as u64 }
 fn transit(u: &Unit) -> f64 { AIR_TRANSIT.min(u.max_speed).max(1.0) }
+
+/// Shared by the approach profile, automatic fire and the stand-off launch schedule.
+pub(super) fn in_strike_area(zone: Zone, polygon: Option<&Vec<(f64, f64)>>, tr: &super::sense::Track) -> bool {
+    const MARGIN: f64 = 500.0;
+    if zone.dist(tr.lat, tr.lon) > zone.radius + MARGIN { return false; }
+    let Some(poly) = polygon else { return true };
+    super::shapes::in_polygon(poly, tr.lat, tr.lon) || poly.iter().zip(poly.iter().cycle().skip(1))
+        .any(|(&a, &b)| super::landmis::segment_distance(a, b, (tr.lat, tr.lon)) <= MARGIN)
+}
 
 /// Mission domains for launchers (strike: its domains; SEAD: surface and land).
 fn strike_zone(k: &MissionKind) -> Option<(Zone, u8)> {
@@ -591,11 +603,15 @@ impl Engine {
         let tot = self.mission_tot(m.id).map(|x| x.0);
         let pending = tot.is_none() && self.air_pending(m);
         let poly = self.world.resource::<super::shapes::Shapes>().missions.get(&m.id).cloned();
-        let targets: Vec<super::sense::Track> = self.world.resource::<super::sense::Pictures>().0.get(&side).map(|p| p.confirmed().filter(|tr| {
+        let strike = matches!(m.kind, MissionKind::Strike { .. });
+        let mut targets: Vec<super::sense::Track> = self.world.resource::<super::sense::Pictures>().0.get(&side).map(|p| p.confirmed().filter(|tr| {
             let dom = if tr.domain != 0 { tr.domain } else { tr.sensed };
-            dom & domains != 0 && tr.solved && !self.neutral_track(tr) && self.in_zone(poly.as_ref(), &zone, tr.lat, tr.lon)
+            dom & domains != 0 && tr.solved && !self.neutral_track(tr) && if strike {
+                in_strike_area(zone, poly.as_ref(), tr)
+            } else { self.in_zone(poly.as_ref(), &zone, tr.lat, tr.lon) }
         }).cloned().collect()).unwrap_or_default();
         let models = self.world.resource::<super::weapons::WeaponModels>().0.clone();
+        if strike { targets.sort_by_key(|tr| !tr.planned()); }
         let mut fires: BTreeMap<u32, FirePlan> = self.fire_plans(m.id).into_iter().collect();
         // Plans whose target left the zone or the picture, or whose shooter is gone, are dropped.
         fires.retain(|c, f| f.state != FireState::Planned || (targets.iter().any(|tr| tr.contact == *c) && launchers.contains(&f.unit)));
@@ -628,7 +644,7 @@ impl Engine {
             }
         }
         // Launch times, and the launches due.
-        let mut shots: Vec<(u32, FirePlan)> = Vec::new();
+        let mut shots = Vec::new();
         for (c, f) in fires.iter_mut().filter(|(_, f)| f.state == FireState::Planned) {
             let (Some(u), Some(tr)) = (self.unit(f.unit), targets.iter().find(|x| x.contact == *c)) else { continue };
             let dist = super::motion::distance(u.lat, u.lon, tr.lat, tr.lon);
@@ -638,16 +654,21 @@ impl Engine {
             if (dist - f.dist).abs() > 1000.0 { f.flight_s = flight_time(&models, f.weapon, d, dist, u.alt.max(10.0), tr.alt.max(0.0)); f.dist = dist; }
             f.fire_at = match tot { Some(x) => Some(Tick(x.0.saturating_sub(ticks(f.flight_s)))), None if pending => None, None => Some(t) };
             // Lot P12.2: the side's allowed escalation level, checked again at the launch.
-            if f.fire_at.is_some_and(|x| x <= t) && self.geo_ok(&u, tr, t) { shots.push((*c, *f)); }
+            if f.fire_at.is_some_and(|x| x <= t) && self.geo_ok(&u, tr, t) { shots.push((tr, *f)); }
         }
         let mut events: Vec<StrikeEventKind> = Vec::new();
         let mut late: Option<f64> = None;
         let mut busy: BTreeSet<(UnitId, u16)> = BTreeSet::new();
-        for (c, f) in shots {
+        if strike { shots.sort_by_key(|(tr, _)| !tr.planned()); }
+        for (tr, f) in shots {
+            let c = tr.contact;
             // One salvo at a time per launcher: another waits for the next second.
             let free = self.world.resource::<super::weapons::Arsenals>().0.get(&f.unit).and_then(|a| a.launchers.get(f.launcher as usize)).is_some_and(|l| l.salvo.is_none());
             if !free || !busy.insert((f.unit, f.launcher)) { continue; }
-            let ok = self.exec(t, Command::Fire { unit: f.unit, launcher: f.launcher, aim: Aim::Contact(c), salvo: f.rounds });
+            let aim = if strike && models[f.weapon as usize].seeker.is_some() {
+                Aim::Unit(tr.src)
+            } else { Aim::Contact(c) };
+            let ok = self.exec(t, Command::Fire { unit: f.unit, launcher: f.launcher, aim, salvo: f.rounds });
             let cycle = self.world.resource::<super::weapons::Arsenals>().0.get(&f.unit).and_then(|a| a.launchers.get(f.launcher as usize)).map_or(0, |l| l.cycle);
             let x = fires.get_mut(&c).expect("listed");
             if ok {

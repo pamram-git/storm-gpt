@@ -6,6 +6,9 @@
 //!   The seeker may lose its designated emitter, but cannot divert to another one.
 //! - TA-05 (H): an ARM bursting within its model's lethal radius of a transmitting radar
 //!   neutralises its platform on land. Ships have separate systems and lose the radar instead.
+//! - TA-05 (H): strike fire against surface and land contacts stays in the mission area
+//!   (see strikes::in_strike_area), planned targets first. A guided missile explicitly
+//!   assigned to a site keeps that designation even after its shooter returns home.
 //! - A unit carries an `Arsenal`: launchers (one per mount and weapon type, with ready rounds,
 //!   a reserve in the mount, a cycle time and a reload time), magazines, and fire-control
 //!   channels for the weapons that need illumination.
@@ -1761,7 +1764,8 @@ pub(crate) fn step(q: Query<&Unit, Without<super::transport::Aboard>>, clock: Re
                 if r <= reach { Some((r, id)) } else { log.push(Event::Lost { t, munition: mid, why: Loss::Decoyed }); continue }
             }
             (Some(id), Some(cpa)) => Some((cpa, id)),
-            _ if matches!(m.aim, Aim::Unit(_)) && models.0.get(m.weapon as usize).is_some_and(anti_radiation) => None,
+            _ if matches!(m.aim, Aim::Unit(_)) && matches!(m.domain, 1 | 2)
+                && models.0.get(m.weapon as usize).is_some_and(|w| w.kind == WeaponKind::Missile && w.seeker.is_some()) => None,
             _ if designated.is_some() => designated.map(|id| (0.0, id)),
             _ => {
                 let bit = [AIR, SURFACE, LAND, SUBSURFACE][m.domain as usize];
@@ -2209,7 +2213,7 @@ impl SeekerEnv<'_> {
         let fov = if a2a { AIR_SEARCH_WIDEN * sk.half_fov } else { sk.half_fov };
         for u in self.units.values() {
             if !u.alive || u.side == m.side || sense::domain_of(u) & bit == 0 || (u.lat - m.lat).abs() > dlat { continue; }
-            if sk.kind == SeekerKind::AntiRadiation && let Aim::Unit(id) = m.aim && id != u.id { continue; }
+            if matches!(m.domain, 1 | 2) && sk.kind != SeekerKind::Acoustic && let Aim::Unit(id) = m.aim && id != u.id { continue; }
             let (off, r) = Self::geometry(m, u);
             if off > fov || r > reach { continue; }
             // Point 7.2: nothing to see in the Doppler notch, nor what the shooter does not illuminate
@@ -2619,7 +2623,16 @@ pub(crate) fn auto_engage(q: Query<&Unit, Without<super::transport::Aboard>>, cl
             let chord = math::sqrt(math::sq(v[0] - uv[0]) + math::sq(v[1] - uv[1]) + math::sq(v[2] - uv[2])) * math::R_EARTH;
             chord <= reach_max[d] + 1.0
         };
+        let mission = plans.assigned.get(&id).and_then(|m| plans.missions.get(m));
+        let strike = mission.and_then(|m| match m.kind {
+            super::missions::MissionKind::Strike { zone, domains, .. } => Some((m.id, zone, domains)), _ => None,
+        });
         let rest = pic.confirmed().filter(|tr| free_somewhere && Some(tr.contact) != ordered && within(tr) && {
+                let dom = if tr.domain != 0 { tr.domain } else { tr.sensed };
+                if let Some((mid, zone, domains)) = strike && dom & (SURFACE | LAND) != 0
+                    && (dom & domains == 0 || !super::strikes::in_strike_area(zone, shapes.missions.get(&mid), tr)) {
+                    return false;
+                }
                 // F-34: rules at the contact's place (zones of engagement) and the player's
                 // posture on it, which stands in for the classification.
                 let level = roe.at_contact(u, &doc, &dr, &rx, tr.domain, (tr.lat, tr.lon));
@@ -2631,7 +2644,6 @@ pub(crate) fn auto_engage(q: Query<&Unit, Without<super::transport::Aboard>>, cl
             // Point 26.33: a neutral is never engaged on the unit's own, only by an attack order
             // (hypothesis H: its transponders and AIS tell it apart before any fire decision).
             && units.get(&tr.src).is_none_or(|o| !o.neutral()));
-        let mission = plans.assigned.get(&id).and_then(|m| plans.missions.get(m));
         let sead = mission.and_then(|m| match m.kind {
             super::missions::MissionKind::Sead { zone, .. } => Some((m.id, zone)), _ => None,
         });
@@ -2644,7 +2656,11 @@ pub(crate) fn auto_engage(q: Query<&Unit, Without<super::transport::Aboard>>, cl
             emitting_radar(tr.src, &fits, &smodels)
         };
         let carries_arm = a.launchers.iter().any(|l| l.ready > 0 && models.0.get(l.weapon as usize).is_some_and(anti_radiation));
-        let rest: Box<dyn Iterator<Item = &sense::Track>> = if sead.is_some() || carries_arm {
+        let rest: Box<dyn Iterator<Item = &sense::Track>> = if strike.is_some() {
+            let mut v: Vec<&sense::Track> = rest.collect();
+            v.sort_by_key(|tr| !tr.planned());
+            Box::new(v.into_iter())
+        } else if sead.is_some() || carries_arm {
             let mut v: Vec<&sense::Track> = rest.collect();
             v.sort_by_cached_key(|tr| {
                 let rank = match radar(tr) { Some(true) => 0, Some(false) => 1, None => 2 };
@@ -2776,7 +2792,9 @@ pub(crate) fn auto_engage(q: Query<&Unit, Without<super::transport::Aboard>>, cl
                 let direct = models.0.get(l.weapon as usize).is_some_and(|m| matches!(m.kind, WeaponKind::Gun | WeaponKind::Rocket));
                 
                 let arm = anti_radiation(&models.0[l.weapon as usize]);
-                let final_aim = if tr.solved && (arm || (direct && comms.networked.contains(&u.side) && comms.saw(id, tr.src, t))) {
+                let guided_strike = !forced && strike.is_some() && matches!(d, 1 | 2)
+                    && models.0[l.weapon as usize].seeker.is_some();
+                let final_aim = if tr.solved && (arm || guided_strike || (direct && comms.networked.contains(&u.side) && comms.saw(id, tr.src, t))) {
                     Aim::Unit(tr.src)
                 } else {
                     aim

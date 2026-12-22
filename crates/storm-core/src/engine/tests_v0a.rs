@@ -345,3 +345,19 @@ fn ta05_arm_neutralises_a_ground_radar_but_only_inside_its_effect_radius() {
         assert_eq!(e.unit(UnitId(10)).unwrap().alive, alive, "{:?}", e.engagements());
     }
 }
+
+#[test]
+fn ta05_strike_prefers_the_plan_and_never_locks_outside_its_zone() {
+    let zone = missions::Zone { lat: 55.12 * DEG, lon: 18.0 * DEG, radius: 2_000.0 };
+    let mut e = ta05_flight(missions::MissionKind::Strike { zone, domains: sense::LAND, alt: 6_000.0 },
+        weapons::SeekerKind::Optical, true, &[(10, 55.06, 0.0), (11, 55.11, 0.0), (12, 55.12, 0.0)]);
+    for id in 1..=2 { e.submit(Command::SetRoe { unit: UnitId(id), level: weapons::RoeLevel::Free }); }
+    // The first planned site is outside. The nearer site inside is a routine live contact.
+    e.world.resource_mut::<sense::Pictures>().0.get_mut(&0).unwrap().tracks.get_mut(&2).unwrap().hits = 10;
+    e.run_until(Tick(100 * 60));
+    let mut locks: Vec<_> = e.engagements().iter().filter_map(|ev| match ev {
+        weapons::Event::Lock { munition, target, .. } => Some((*munition, target.0)), _ => None,
+    }).collect();
+    locks.sort_unstable();
+    assert_eq!(locks, [(0, 12), (1, 11)], "{:?}", e.engagements());
+}

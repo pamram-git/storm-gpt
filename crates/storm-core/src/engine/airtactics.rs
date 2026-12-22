@@ -600,11 +600,17 @@ impl Engine {
             if let Some(s) = self.world.resource::<AirTactics>().silent.get(&u.id) && s.why == 0 && !bubbles.iter().any(|b| b.contact == s.contact) {
                 bubbles.push(Bubble { lat: s.lat, lon: s.lon, r: s.r - THREAT_MARGIN, contact: s.contact });
             }
-            // The target: the nearest contact of the mission's domains in the zone, else its centre.
+            // Approach a planned strike target first, then the nearest eligible contact.
+            let strike = matches!(m.kind, MissionKind::Strike { .. });
             let pics = self.world.resource::<sense::Pictures>();
-            let (tl, tn) = pics.0.get(&u.side).and_then(|p| p.confirmed().filter(|tr| tr.solved && !self.neutral_track(tr) && (if tr.domain != 0 { tr.domain } else { tr.sensed }) & domains != 0 && zone.contains(tr.lat, tr.lon))
-                .map(|tr| (super::motion::distance(u.lat, u.lon, tr.lat, tr.lon), tr.contact, tr.lat, tr.lon))
-                .min_by(|a, b| a.0.total_cmp(&b.0).then(a.1.cmp(&b.1))).map(|x| (x.2, x.3))).unwrap_or((zone.lat, zone.lon));
+            let poly = self.shapes().missions.get(&mid);
+            let (tl, tn) = pics.0.get(&u.side).and_then(|p| p.confirmed().filter(|tr| {
+                let dom = if tr.domain != 0 { tr.domain } else { tr.sensed };
+                tr.solved && !self.neutral_track(tr) && dom & domains != 0 && if strike {
+                    super::strikes::in_strike_area(zone, poly, tr)
+                } else { self.in_zone(poly, &zone, tr.lat, tr.lon) }
+            }).min_by_key(|tr| (strike && !tr.planned(), super::motion::distance(u.lat, u.lon, tr.lat, tr.lon).to_bits(), tr.contact)))
+                .map(|tr| (tr.lat, tr.lon)).unwrap_or((zone.lat, zone.lon));
             let d_t = super::motion::distance(u.lat, u.lon, tl, tn);
             let r_of = |b: &Bubble| b.r + THREAT_MARGIN;
             // Detour around the first bubble on the way that does not cover the target.
