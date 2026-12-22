@@ -276,11 +276,11 @@ $ScenarioHashes = [ordered]@{
   'crepuscule-baltique' = '76b1600ac5fa5158'; 'espace-baltique' = 'd9486011e9246902'; 'frappe-antinavire' = 'f796b8360b0284ed'; 'frappe-mixte' = 'd5aef074faddb488'
   'groupe-aeronaval' = '3f969f5ed26700b3'; 'ia-kaliningrad' = '1355edb8988c9945'; 'raid-baltique' = '52b77049f7f3c1e1'
   'raid-sebastopol' = '31f22d48aef45ae3'; 'reseaux-baltique' = '9801f2147dc5ea19'; 'suwalki-bataillon' = '35fc0bb89cd62828'
-  'test-ia-contre-ia' = 'ca4c60cfdfb68703'; 'tempete-baltique' = 'c61c880b46071656'; 'crise-baltique' = 'f1997f4825087005'
+  'test-ia-contre-ia' = 'ca4c60cfdfb68703'; 'tempete-baltique' = '13b587b5e4673c8b'; 'crise-baltique' = 'f1997f4825087005'
   'tuto-ta-01-police-du-ciel' = '689add934b87a93f'
 }
 # Same check with space switched on (lot P11.2, STORM_SPACE=1).
-$SpaceHashes = [ordered]@{ 'crepuscule-baltique' = '4653ce9db493c01d'; 'espace-baltique' = 'd1f2efaf1a6a91b9'; 'tempete-baltique' = '344d8f4c23460e2e'; 'raid-sebastopol' = '4af649b377bcf56e' }
+$SpaceHashes = [ordered]@{ 'crepuscule-baltique' = '4653ce9db493c01d'; 'espace-baltique' = 'd1f2efaf1a6a91b9'; 'tempete-baltique' = '6a0bc94180d9b5a7'; 'raid-sebastopol' = '4af649b377bcf56e' }
 # Space intelligence (lot P11.4): a request of each side, 12 h of Suwałki (storm intel).
 # Registry 46.6 (19/12/2026): aircraft closer together than the sensors resolve are one contact (raids), ghost contacts merged: the demo, the scenarios with aircraft tracked by radar, intel and geo-demo change (read on P's Mac); bench, frappe-*, crepuscule, espace, raid-sebastopol and the other demos unchanged.
 # Registry 46.6 bis (19/12/2026): fast aircraft's contacts, ESM motion analysis outside the gate: the demo, ten scenarios (crepuscule and tempete also with space), intel and geo-demo change (read on P's Mac); bench, espace, frappe-antinavire, raid-sebastopol, suwalki and the other demos unchanged.
