@@ -8,7 +8,7 @@ const LEGEND = {
   // [label key, layer, swatch kind, colour: constant, function, or null for the feature's own 'c']
   ENTRIES: [
     ['lg.contact_err', 'contact_err', 'fill', () => TAC().err],
-    ['lg.contact_brg', 'contact_brg', 'dash', () => TAC().bearing],
+    ['lg.contact_brg', 'contact_brg_fill', 'fill', () => TAC().bearing],
     ['lg.mission', 'plan_zones', 'line', null],
     ['lg.aar_track', 'plan_tankers', 'dashdot', null],
     ['lg.aew_track', 'plan_aew', 'dash', null],

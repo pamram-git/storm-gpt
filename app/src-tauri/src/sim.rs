@@ -36,6 +36,10 @@
 //! munition outside God eyes), bytes 22–23 the speed (m/s), then shooter u32 (unit id,
 //! u32::MAX if not shown) and target u32 (contact number of the player's picture, `AIM_POINT`
 //! for a point or a search zone, 0 otherwise or not shown).
+//! Version 6 (bearing sector, 22/12/2026): then bearings u32, and per bearing (28 bytes) of a
+//! contact without a position, its last one and up to three older ones at least a minute apart:
+//! contact u32 | observer lat f32 | lon f32 (°) | bearing f32 (°) | standard deviation f32 (°) |
+//! length f32 (m) of the sector to draw | age u16 (s) | 0 u16.
 
 use std::collections::BTreeMap;
 use std::path::PathBuf;
@@ -58,7 +62,9 @@ const FRAME: Duration = Duration::from_millis(16);
 const PUBLISH: Duration = Duration::from_millis(50);
 /// Work budget per frame: beyond it the frame counts as "behind" (TimeControl lowers the level).
 const BUDGET: Duration = Duration::from_millis(12);
-pub const FRAME_VERSION: u32 = 5;
+pub const FRAME_VERSION: u32 = 6;
+/// Bytes per bearing of frame version 6.
+pub const BEARING_BYTES: usize = 28;
 pub const MUNITION_BYTES: usize = 32;
 /// Target of a munition aimed at a point or a search zone (frame version 5).
 pub const AIM_POINT: u32 = u32::MAX - 1;
@@ -775,6 +781,8 @@ pub fn encode_view(engine: &Engine, frame: u32, paused: bool, level: u8, downgra
     b.reserve(4 + shown.len() * CONTACT_BYTES);
     b.extend_from_slice(&(shown.len() as u32).to_le_bytes());
     let now = engine.tick().0;
+    let mut brgs: Vec<u8> = Vec::with_capacity(4 * BEARING_BYTES);
+    let mut nb = 0u32;
     for t in shown {
         use storm_core::engine::sense::Class;
         let platform = if t.class == Class::Identified { engine.unit(t.src).map(|u| u.platform).unwrap_or(u32::MAX) } else { u32::MAX };
@@ -803,6 +811,23 @@ pub fn encode_view(engine: &Engine, frame: u32, paused: bool, level: u8, downgra
             (x.lat / DEG, x.lon / DEG, (x.brg / DEG).rem_euclid(360.0), (1.5 * r).clamp(20_000.0, 200_000.0))
         }).unwrap_or((0.0, 0.0, 0.0, 0.0));
         for v in [olat, olon, brg, reach] { b.extend_from_slice(&(v as f32).to_le_bytes()); }
+        // Version 6: the bearings drawn as sectors, newest first, older ones a minute apart.
+        if t.estimated(storm_core::time::Tick(now)) {
+            let (mut last_t, mut k): (Option<u64>, u8) = (None, 0);
+            for x in t.bearings.iter().rev() {
+                if last_t.is_some_and(|l| (l.saturating_sub(x.t.0) as f64) * TICK_S < 60.0) { continue; }
+                last_t = Some(x.t.0);
+                let age = (now.saturating_sub(x.t.0) as f64 * TICK_S).min(65_535.0) as u16;
+                let reach = (1.5 * storm_core::engine::motion::distance_bearing(x.lat, x.lon, t.lat, t.lon).0).clamp(20_000.0, 200_000.0);
+                brgs.extend_from_slice(&t.contact.to_le_bytes());
+                for v in [x.lat / DEG, x.lon / DEG, (x.brg / DEG).rem_euclid(360.0), x.sigma / DEG, reach] { brgs.extend_from_slice(&(v as f32).to_le_bytes()); }
+                brgs.extend_from_slice(&age.to_le_bytes());
+                brgs.extend_from_slice(&0u16.to_le_bytes());
+                nb += 1;
+                k += 1;
+                if k == 4 { break; }
+            }
+        }
     }
     // Munitions in flight (version 4).
     let mun: Vec<_> = engine.munitions().into_iter().filter(|m| god || m.side == viewer || engine.threat_seen(viewer, m.id)).collect();
@@ -833,6 +858,9 @@ pub fn encode_view(engine: &Engine, frame: u32, paused: bool, level: u8, downgra
         b.extend_from_slice(&shooter.to_le_bytes());
         b.extend_from_slice(&target.to_le_bytes());
     }
+    // Bearings of the contacts without a position (version 6).
+    b.extend_from_slice(&nb.to_le_bytes());
+    b.extend_from_slice(&brgs);
     b
 }
 
@@ -5159,7 +5187,7 @@ mod tests {
             e.spawn(UnitSpec { id: UnitId(i), side: (i % 2) as u8, platform: 0, lat: 55.0 * DEG, lon: (20.0 + f64::from(i)) * DEG, alt: 100.0, hdg: 0.0, max_speed: 10.0, motion: storm_core::engine::Motion::Kinematic, spd: 0.0, fuel: 0.0, home: None }).unwrap();
         }
         let b = encode(&e, 7, true, 3, false, 1.5, 42, 0.25, true);
-        assert_eq!(b.len(), HEADER_BYTES + 3 * UNIT_BYTES + 4 + 4);
+        assert_eq!(b.len(), HEADER_BYTES + 3 * UNIT_BYTES + 4 + 4 + 4);
         assert_eq!(&b[..4], b"STRM");
         assert_eq!(u32::from_le_bytes(b[8..12].try_into().unwrap()), 7);
         assert_eq!(b[20], 1);

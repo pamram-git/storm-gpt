@@ -181,7 +181,7 @@ pub fn ui_title(app: AppHandle, exercise: Option<String>) {
 pub fn ui_focus_main(app: AppHandle) {
     // Lot P22b: a maximised Missions window (a child of the map, so always above it) would hide
     // the map while the player draws a zone: it goes back to its normal size first.
-    if let Some(p) = app.get_webview_window("panel-missions") { if p.is_maximized().unwrap_or(false) { let _ = p.unmaximize(); } }
+    if let Some(p) = app.get_webview_window("panel-missions") && p.is_maximized().unwrap_or(false) { let _ = p.unmaximize(); }
     if let Some(w) = app.get_webview_window("main") { let _ = w.unminimize(); let _ = w.show(); let _ = w.set_focus(); }
 }
 

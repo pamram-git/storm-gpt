@@ -281,6 +281,16 @@ function decode(buf) {
       f.munitions.push(m);
     }
   }
+  // Version 6 (bearing sector, 22/12/2026): bearings of the contacts without a position, 28 bytes
+  // each, newest first for each contact.
+  f.bearings = [];
+  if (f.version >= 6 && o + 4 <= buf.byteLength) {
+    const nb = v.getUint32(o, true); o += 4;
+    for (let i = 0; i < nb; i++, o += 28) {
+      f.bearings.push({ contact: v.getUint32(o, true), olat: v.getFloat32(o + 4, true), olon: v.getFloat32(o + 8, true),
+        brg: v.getFloat32(o + 12, true), sigma: v.getFloat32(o + 16, true), len: v.getFloat32(o + 20, true), age: v.getUint16(o + 24, true) });
+    }
+  }
   return f;
 }
 
@@ -720,10 +730,35 @@ function destination(lat, lon, b, d) {
 }
 
 function contactFeatures(f) {
-  const pts = [], rings = [], lines = [];
+  const pts = [], rings = [], lines = [], sectors = [];
+  // Version 6 (P, 22/12/2026, option D): the last bearing of a contact heard but not located is a
+  // sector as wide as its error (two standard deviations each side, 0.5 to 15°) that fades with
+  // distance; up to three older bearings, a minute apart, are very thin dotted lines.
+  const seen = new Set();
+  for (const b of f.bearings || []) {
+    if (!(b.len > 0)) continue;
+    const stale = Math.min(1, b.age / 600);
+    if (!seen.has(b.contact)) {
+      seen.add(b.contact);
+      const half = Math.min(15, Math.max(0.5, 2 * b.sigma));
+      const BANDS = 5;
+      for (let k = 0; k < BANDS; k++) {
+        const r0 = b.len * k / BANDS, r1 = b.len * (k + 1) / BANDS, ring = [];
+        for (let j = 0; j <= 8; j++) ring.push(destination(b.olat, b.olon, b.brg - half + 2 * half * j / 8, r1));
+        for (let j = 8; j >= 0; j--) ring.push(k === 0 ? [b.olon, b.olat] : destination(b.olat, b.olon, b.brg - half + 2 * half * j / 8, r0));
+        ring.push(ring[0]);
+        sectors.push({ type: 'Feature', properties: { contact: b.contact, a: (0.16 * (1 - k / BANDS)) * (1 - 0.6 * stale) }, geometry: { type: 'Polygon', coordinates: [ring] } });
+      }
+    } else {
+      const line = [];
+      for (let k = 0; k <= 16; k++) line.push(destination(b.olat, b.olon, b.brg, b.len * k / 16));
+      lines.push({ type: 'Feature', properties: { contact: b.contact, stale: Math.min(1, 0.4 + stale) }, geometry: { type: 'LineString', coordinates: line } });
+    }
+  }
   for (const c of f.contacts) {
-    // A contact heard but not located: its bearing line, from the sensor outwards.
-    if (c.passive && c.blen > 0) {
+    // A contact heard but not located: its bearing line, from the sensor outwards (frames older
+    // than version 6 only).
+    if (!f.bearings && c.passive && c.blen > 0) {
       const line = [];
       for (let k = 0; k <= 24; k++) line.push(destination(c.olat, c.olon, c.brg, c.blen * k / 24));
       lines.push({ type: 'Feature', properties: { contact: c.contact, stale: Math.min(1, c.age / 600) }, geometry: { type: 'LineString', coordinates: line } });
@@ -743,7 +778,7 @@ function contactFeatures(f) {
     }
   }
   return { points: { type: 'FeatureCollection', features: pts }, rings: { type: 'FeatureCollection', features: rings },
-    lines: { type: 'FeatureCollection', features: lines } };
+    lines: { type: 'FeatureCollection', features: lines }, sectors: { type: 'FeatureCollection', features: sectors } };
 }
 
 function addContactImages(map) {
@@ -765,12 +800,14 @@ function addContacts(map, theme) {
   const cf = SIM.frame ? contactFeatures(SIM.frame) : { points: empty, rings: empty };
   map.addSource('contact_err', { type: 'geojson', data: cf.rings });
   map.addSource('contact_brg', { type: 'geojson', data: cf.lines || empty });
+  map.addSource('contact_brg_fill', { type: 'geojson', data: cf.sectors || empty });
   map.addSource('contacts', { type: 'geojson', data: cf.points });
   const before = map.getLayer('selected') ? 'selected' : undefined;
   map.addLayer({ id: 'contact_err', type: 'fill', source: 'contact_err', paint: { 'fill-color': TAC().err, 'fill-opacity': 0.07 } }, before);
   map.addLayer({ id: 'contact_err_line', type: 'line', source: 'contact_err', paint: { 'line-color': TAC().errLine, 'line-width': 0.8, 'line-opacity': 0.6, 'line-dasharray': [2, 2] } }, before);
+  map.addLayer({ id: 'contact_brg_fill', type: 'fill', source: 'contact_brg_fill', paint: { 'fill-color': TAC().bearing, 'fill-opacity': ['get', 'a'], 'fill-antialias': false } }, before);
   map.addLayer({ id: 'contact_brg', type: 'line', source: 'contact_brg',
-    paint: { 'line-color': TAC().bearing, 'line-width': 1.2, 'line-opacity': ['-', 0.85, ['*', 0.6, ['get', 'stale']]], 'line-dasharray': [6, 3] } }, before);
+    paint: { 'line-color': TAC().bearing, 'line-width': 0.5, 'line-opacity': ['-', 0.7, ['*', 0.6, ['get', 'stale']]], 'line-dasharray': [1, 3] } }, before);
   map.addLayer({ id: 'contacts', type: 'symbol', source: 'contacts',
     layout: { 'icon-image': ['get', 's'], 'icon-allow-overlap': true, 'icon-ignore-placement': true,
       'icon-size': ['interpolate', ['linear'], ['zoom'], 4, 0.35, 7, 0.6, 10, 1],
@@ -1173,6 +1210,8 @@ async function startSim(map) {
         if (ce) ce.setData(cf.rings);
         const cb = map.getSource('contact_brg');
         if (cb) cb.setData(cf.lines);
+        const cbf = map.getSource('contact_brg_fill');
+        if (cbf) cbf.setData(cf.sectors);
       }
       if (!map.getSource('munitions')) { try { addMunitions(map); } catch { /* style not parsed yet */ } }
       const mf = munitionFeatures(f);
@@ -1983,7 +2022,7 @@ function drawRoeZones() {
       map.addSource('roe_zones', { type: 'geojson', data: fc });
       const before = map.getLayer('selected') ? 'selected' : undefined;
       map.addLayer({ id: 'roe_zones_fill', type: 'fill', source: 'roe_zones', paint: { 'fill-color': ['get', 'c'], 'fill-opacity': 0.08 } }, before);
-      map.addLayer({ id: 'roe_zones_line', type: 'line', source: 'roe_zones', paint: { 'line-color': ['get', 'c'], 'line-width': 1.5, 'line-opacity': 0.85, 'line-dasharray': [6, 3] } }, before);
+      map.addLayer({ id: 'roe_zones_line', type: 'line', source: 'roe_zones', paint: { 'line-color': ['get', 'c'], 'line-width': 0.8, 'line-opacity': 0.85, 'line-dasharray': [6, 3] } }, before);
       map.addLayer({ id: 'roe_zones_label', type: 'symbol', source: 'roe_zones', layout: { 'text-field': ['get', 't'], 'text-size': 11, 'symbol-placement': 'line', 'text-font': ['Noto Sans Regular'] },
         paint: { 'text-color': ['get', 'c'], 'text-halo-color': '#16181b', 'text-halo-width': 1 } }, before);
     } else map.getSource('roe_zones').setData(fc);
@@ -2143,7 +2182,7 @@ function drawIntel(v) {
       map.addSource('intel_obj', { type: 'geojson', data: fc(objs) });
       const c = '#c9b458';
       map.addLayer({ id: 'intel_err', type: 'fill', source: 'intel_err', paint: { 'fill-color': '#e0a43a', 'fill-opacity': 0.08, 'fill-outline-color': 'rgba(224,164,58,0.5)' } });
-      map.addLayer({ id: 'intel_req', type: 'line', source: 'intel_req', paint: { 'line-color': c, 'line-width': 1.5, 'line-dasharray': [2, 2] } });
+      map.addLayer({ id: 'intel_req', type: 'line', source: 'intel_req', paint: { 'line-color': c, 'line-width': 0.8, 'line-dasharray': [2, 2] } });
       map.addLayer({ id: 'intel_req_label', type: 'symbol', source: 'intel_req', layout: { 'text-field': ['get', 't'], 'text-size': 11, 'text-font': ['Noto Sans Regular'], 'symbol-placement': 'point' }, paint: { 'text-color': c, ...OVERLAY_HALO(1) } });
       map.addLayer({ id: 'intel_scene', type: 'line', source: 'intel_scene', paint: { 'line-color': c, 'line-width': 1, 'line-opacity': 0.7 } });
       map.addLayer({ id: 'intel_scene_label', type: 'symbol', source: 'intel_scene', layout: { 'text-field': ['get', 't'], 'text-size': 10, 'text-font': ['Noto Sans Regular'] }, paint: { 'text-color': c, 'text-opacity': 0.8, ...OVERLAY_HALO(1) } });
@@ -2408,7 +2447,7 @@ function drawPlans(v) {
   try {
     if (!map.getSource('loiter_zones')) {
       map.addSource('loiter_zones', { type: 'geojson', data: fc(lzones) });
-      map.addLayer({ id: 'loiter_zones', type: 'line', source: 'loiter_zones', paint: { 'line-color': c, 'line-width': 1.5, 'line-dasharray': [2, 2], 'line-opacity': 0.9 } }, map.getLayer('selected') ? 'selected' : undefined);
+      map.addLayer({ id: 'loiter_zones', type: 'line', source: 'loiter_zones', paint: { 'line-color': c, 'line-width': 0.8, 'line-dasharray': [2, 2], 'line-opacity': 0.9 } }, map.getLayer('selected') ? 'selected' : undefined);
     } else { map.getSource('loiter_zones').setData(fc(lzones)); map.setPaintProperty('loiter_zones', 'line-color', c); }
   } catch { /* style being replaced */ }
   try {
@@ -2416,7 +2455,7 @@ function drawPlans(v) {
       map.addSource('plan_zones', { type: 'geojson', data: fc(zones) });
       map.addSource('plan_labels', { type: 'geojson', data: fc(labels) });
       const before = map.getLayer('selected') ? 'selected' : undefined;
-      map.addLayer({ id: 'plan_zones', type: 'line', source: 'plan_zones', paint: { 'line-color': c, 'line-width': 1.5, 'line-opacity': ['case', ['>', ['get', 'units'], 0], 0.9, 0.5] } }, before);
+      map.addLayer({ id: 'plan_zones', type: 'line', source: 'plan_zones', paint: { 'line-color': c, 'line-width': 0.8, 'line-opacity': ['case', ['>', ['get', 'units'], 0], 0.9, 0.5] } }, before);
       map.addLayer({ id: 'plan_labels', type: 'symbol', source: 'plan_labels', layout: { 'text-field': ['get', 't'], 'text-size': 12, 'text-font': ['Noto Sans Regular'], 'text-offset': [0, -1] },
         paint: { 'text-color': c, ...OVERLAY_HALO(1) } }, before);
     } else {
@@ -2428,7 +2467,7 @@ function drawPlans(v) {
     if (!map.getSource('plan_tankers')) {
       const before = map.getLayer('plan_labels') ? 'plan_labels' : undefined;
       map.addSource('plan_tankers', { type: 'geojson', data: fc(tzones) });
-      map.addLayer({ id: 'plan_tankers', type: 'line', source: 'plan_tankers', paint: { 'line-color': c, 'line-width': 2.2, 'line-dasharray': [5, 2, 1, 2], 'line-opacity': ['case', ['>', ['get', 'units'], 0], 0.9, 0.5] } }, before);
+      map.addLayer({ id: 'plan_tankers', type: 'line', source: 'plan_tankers', paint: { 'line-color': c, 'line-width': 1.2, 'line-dasharray': [5, 2, 1, 2], 'line-opacity': ['case', ['>', ['get', 'units'], 0], 0.9, 0.5] } }, before);
     } else {
       map.getSource('plan_tankers').setData(fc(tzones));
       map.setPaintProperty('plan_tankers', 'line-color', c);
@@ -2447,7 +2486,7 @@ function drawPlans(v) {
       const before = map.getLayer('plan_labels') ? 'plan_labels' : undefined;
       map.addSource('plan_ew', { type: 'geojson', data: fc(ewt) });
       map.addLayer({ id: 'plan_ew_band', type: 'line', source: 'plan_ew', paint: { 'line-color': c, 'line-width': 9, 'line-opacity': ['case', ['>', ['get', 'jam'], 0], 0.3, 0.12] } }, before);
-      map.addLayer({ id: 'plan_ew', type: 'line', source: 'plan_ew', paint: { 'line-color': c, 'line-width': 2, 'line-dasharray': [1, 1.5], 'line-opacity': ['case', ['>', ['get', 'units'], 0], 0.95, 0.5] } }, before);
+      map.addLayer({ id: 'plan_ew', type: 'line', source: 'plan_ew', paint: { 'line-color': c, 'line-width': 1, 'line-dasharray': [1, 1.5], 'line-opacity': ['case', ['>', ['get', 'units'], 0], 0.95, 0.5] } }, before);
     } else {
       map.getSource('plan_ew').setData(fc(ewt));
       map.setPaintProperty('plan_ew_band', 'line-color', c);
@@ -2488,7 +2527,7 @@ function drawAar(f) {
     if (!map.getSource('aar_links')) {
       map.addSource('aar_links', { type: 'geojson', data: fc });
       map.addLayer({ id: 'aar_links', type: 'line', source: 'aar_links', filter: ['==', ['get', 'contact'], 0], paint: { 'line-color': c, 'line-width': 1, 'line-dasharray': [2, 2], 'line-opacity': 0.8 } }, map.getLayer('selected') ? 'selected' : undefined);
-      map.addLayer({ id: 'aar_contact', type: 'line', source: 'aar_links', filter: ['==', ['get', 'contact'], 1], paint: { 'line-color': c, 'line-width': 1.5, 'line-opacity': 0.9 } }, map.getLayer('selected') ? 'selected' : undefined);
+      map.addLayer({ id: 'aar_contact', type: 'line', source: 'aar_links', filter: ['==', ['get', 'contact'], 1], paint: { 'line-color': c, 'line-width': 0.8, 'line-opacity': 0.9 } }, map.getLayer('selected') ? 'selected' : undefined);
     } else {
       map.getSource('aar_links').setData(fc);
       map.setPaintProperty('aar_links', 'line-color', c);
@@ -2542,7 +2581,7 @@ function showPath(map, cursor) {
   const data = { type: 'FeatureCollection', features };
   if (!map.getSource('draw_zone')) {
     map.addSource('draw_zone', { type: 'geojson', data });
-    map.addLayer({ id: 'draw_zone', type: 'line', source: 'draw_zone', paint: { 'line-color': SIDE_C()[0] || '#86a6bf', 'line-width': 2, 'line-dasharray': [3, 2] } });
+    map.addLayer({ id: 'draw_zone', type: 'line', source: 'draw_zone', paint: { 'line-color': SIDE_C()[0] || '#86a6bf', 'line-width': 1.2, 'line-dasharray': [3, 2] } });
   } else map.getSource('draw_zone').setData(data);
   if (!map.getLayer('draw_pts')) map.addLayer({ id: 'draw_pts', type: 'circle', source: 'draw_zone', filter: ['==', ['geometry-type'], 'Point'], paint: { 'circle-radius': 3.5, 'circle-color': '#dfe1e4', 'circle-stroke-color': '#16181b', 'circle-stroke-width': 1 } });
   notice(t(d.closed ? 'ed.pick_polygon_n' : 'ed.pick_line_n', d.path.length));
@@ -2599,8 +2638,8 @@ function drawFlightPlan(map) {
       map.addSource('fp_route', { type: 'geojson', data: fc(feats) });
       map.addSource('fp_pts', { type: 'geojson', data: fc(marks) });
       map.addLayer({ id: 'fp_hit', type: 'line', source: 'fp_route', paint: { 'line-color': c, 'line-width': 14, 'line-opacity': 0 } }, before);
-      map.addLayer({ id: 'fp_route', type: 'line', source: 'fp_route', filter: ['==', ['get', 'loop'], 0], paint: { 'line-color': c, 'line-width': 2, 'line-opacity': 0.95 } }, before);
-      map.addLayer({ id: 'fp_loop', type: 'line', source: 'fp_route', filter: ['==', ['get', 'loop'], 1], paint: { 'line-color': c, 'line-width': 2, 'line-opacity': 0.95, 'line-dasharray': [2, 2] } }, before);
+      map.addLayer({ id: 'fp_route', type: 'line', source: 'fp_route', filter: ['==', ['get', 'loop'], 0], paint: { 'line-color': c, 'line-width': 1.2, 'line-opacity': 0.95 } }, before);
+      map.addLayer({ id: 'fp_loop', type: 'line', source: 'fp_route', filter: ['==', ['get', 'loop'], 1], paint: { 'line-color': c, 'line-width': 1.2, 'line-opacity': 0.95, 'line-dasharray': [2, 2] } }, before);
       map.addLayer({ id: 'fp_pts', type: 'circle', source: 'fp_pts', paint: { 'circle-radius': ['case', ['==', ['get', 'mv'], 1], 6, 4], 'circle-color': ['case', ['==', ['get', 'mv'], 1], '#dfe1e4', c],
         'circle-stroke-color': '#16181b', 'circle-stroke-width': 1.5 } }, before);
       map.addLayer({ id: 'fp_labels', type: 'symbol', source: 'fp_pts', layout: { 'text-field': ['get', 't'], 'text-size': 11, 'text-font': ['Noto Sans Regular'], 'text-offset': [0, 1.2] },
@@ -2837,7 +2876,7 @@ function startPlans(map) {
       const data = { type: 'FeatureCollection', features: [{ type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [ring(c.lng, c.lat, rad)] } }] };
       if (!map.getSource('draw_zone')) {
         map.addSource('draw_zone', { type: 'geojson', data });
-        map.addLayer({ id: 'draw_zone', type: 'line', source: 'draw_zone', paint: { 'line-color': SIDE_C()[0] || '#86a6bf', 'line-width': 2, 'line-dasharray': [3, 2] } });
+        map.addLayer({ id: 'draw_zone', type: 'line', source: 'draw_zone', paint: { 'line-color': SIDE_C()[0] || '#86a6bf', 'line-width': 1.2, 'line-dasharray': [3, 2] } });
       } else map.getSource('draw_zone').setData(data);
       notice(it ? t('intel.radius_draw', fmtNum(rad / 1000, 1)) : lo ? t('loiter.radius', fmtNum(rad / 1000, 1)) : t('mission.radius', fmtNum(rad / 1000, 0)));
     };
@@ -3176,7 +3215,7 @@ function rulerDraw(map) {
     map.addSource('ruler', { type: 'geojson', data });
     const c = '#ffd23f';
     map.addLayer({ id: 'ruler_ring', type: 'line', source: 'ruler', filter: ['==', ['get', 'k'], 'ring'], paint: { 'line-color': c, 'line-width': 1, 'line-opacity': 0.5, 'line-dasharray': [4, 3] } });
-    map.addLayer({ id: 'ruler_line', type: 'line', source: 'ruler', filter: ['==', ['get', 'k'], 'line'], paint: { 'line-color': c, 'line-width': 1.6 } });
+    map.addLayer({ id: 'ruler_line', type: 'line', source: 'ruler', filter: ['==', ['get', 'k'], 'line'], paint: { 'line-color': c, 'line-width': 1 } });
     map.addLayer({ id: 'ruler_pt', type: 'circle', source: 'ruler', filter: ['==', ['get', 'k'], 'pt'], paint: { 'circle-radius': 3.5, 'circle-color': c, 'circle-stroke-color': '#000', 'circle-stroke-width': 1 } });
     map.addLayer({ id: 'ruler_label', type: 'symbol', source: 'ruler', filter: ['in', ['get', 'k'], ['literal', ['label', 'total']]],
       layout: { 'text-field': ['get', 't'], 'text-font': ['Noto Sans Regular'], 'text-size': 12, 'text-offset': [0, -1.1], 'text-max-width': 40, 'text-allow-overlap': true, 'text-ignore-placement': true },
@@ -3239,8 +3278,8 @@ function sightDraw(map) {
   if (!map.getSource('sight')) {
     map.addSource('sight', { type: 'geojson', data });
     map.addLayer({ id: 'sight_fan', type: 'fill', source: 'sight', filter: ['==', ['get', 'k'], 'fan'], paint: { 'fill-color': c.seen, 'fill-opacity': 0.28, 'fill-antialias': false } });
-    map.addLayer({ id: 'sight_seen', type: 'line', source: 'sight', filter: ['==', ['get', 'k'], 'seen'], paint: { 'line-color': c.seen, 'line-width': 2.2 } });
-    map.addLayer({ id: 'sight_hidden', type: 'line', source: 'sight', filter: ['==', ['get', 'k'], 'hidden'], paint: { 'line-color': c.hidden, 'line-width': 2.2, 'line-dasharray': [3, 2] } });
+    map.addLayer({ id: 'sight_seen', type: 'line', source: 'sight', filter: ['==', ['get', 'k'], 'seen'], paint: { 'line-color': c.seen, 'line-width': 1.2 } });
+    map.addLayer({ id: 'sight_hidden', type: 'line', source: 'sight', filter: ['==', ['get', 'k'], 'hidden'], paint: { 'line-color': c.hidden, 'line-width': 1.2, 'line-dasharray': [3, 2] } });
     map.addLayer({ id: 'sight_pt', type: 'circle', source: 'sight', filter: ['in', ['get', 'k'], ['literal', ['obs', 'end', 'block']]],
       paint: { 'circle-radius': ['match', ['get', 'k'], 'block', 5, 3.5], 'circle-color': ['match', ['get', 'k'], 'block', c.hidden, 'obs', c.ink, c.seen], 'circle-stroke-color': '#000', 'circle-stroke-width': 1 } });
   } else {
