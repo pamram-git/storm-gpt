@@ -671,7 +671,7 @@ impl Engine {
             // (mission, unit, distance to the zone's edge, top speed)
             let mut ready: Vec<(usize, UnitId, f64, f64)> = Vec::new();
             for (k, m) in ms.iter().enumerate() {
-                let zone = m.kind.zone().expect("strike or SEAD");
+                let zone = self.air_leg(m.id, m.kind.zone().expect("strike or SEAD")).0;
                 // Series 1: aircraft the planning still holds wait (7.14, 7.16).
                 let gated = self.gated(m);
                 for (id, _) in m.legs.iter().filter(|(_, l)| l.stage == 0) {
@@ -683,7 +683,7 @@ impl Engine {
             }
             if ready.is_empty() { continue; }
             let transit = |v: f64| AIR_TRANSIT.min(v);
-            let need = ready.iter().map(|&(_, _, d, v)| d / transit(v)).fold(0.0, f64::max);
+            let need = ready.iter().map(|&(k, _, d, v)| d / transit(v) + self.release_line(ms[k].id).map_or(0.0, |l| l.transit.seconds())).fold(0.0, f64::max);
             // Series 1 (7.14): a time on target chosen for the group comes first (past: full speed).
             let chosen = self.group_tot(g);
             let kept = chosen.or_else(|| self.world.resource::<Plans>().coord_tot.get(&g).copied().filter(|x| *x > t));
@@ -705,7 +705,8 @@ impl Engine {
                     MissionKind::Sead { zone, alt } => (*zone, *alt, SURFACE | LAND),
                     _ => continue,
                 };
-                let spd = if tot > 0.0 { (d / tot).clamp(transit(v) * 0.6, transit(v)) } else { transit(v) };
+                let remaining = tot - self.release_line(m.id).map_or(0.0, |l| l.transit.seconds());
+                let spd = if remaining > 0.0 { (d / remaining).clamp(transit(v) * 0.6, transit(v)) } else { transit(v) };
                 orders.push(Command::SetAltitude { unit: id, alt });
                 orders.push(Command::SetRoe { unit: id, level: super::weapons::RoeLevel::Free });
                 orders.push(Command::Goto { unit: id, lat: zone.lat, lon: zone.lon, speed: spd });
@@ -1192,11 +1193,12 @@ impl Engine {
         if m.links.coord.is_some() { return None; }
         // Point 7.12: a custom flight plan keeps the speeds the player set.
         if self.custom_flight_plan(m.id).is_some() { return None; }
+        let (zone, allowance) = self.air_leg(m.id, *zone);
         let ready: Vec<(UnitId, f64, f64)> = legs.iter().filter(|(id, l)| l.stage == 0 && !gated.contains(id)).filter_map(|(id, _)| self.unit(*id))
             .filter(|u| matches!(u.motion, Motion::Air(_)) && !matches!(u.task, Task::Grounded { .. }) && u.task != Task::ReturnToBase)
             .map(|u| (u.id, (zone.dist(u.lat, u.lon) - zone.radius).max(0.0), u.max_speed)).collect();
         let transit = |v: f64| AIR_TRANSIT.min(v);
-        let chosen = self.chosen_tot(m.id);
+        let chosen = self.release_time(m.id);
         if chosen.is_none() && ready.len() < 2 { return None; }
         if ready.is_empty() { return None; }
         let need = ready.iter().map(|&(_, d, v)| d / transit(v)).fold(0.0, f64::max);
@@ -1209,7 +1211,7 @@ impl Engine {
             out.push(Command::Goto { unit: id, lat: zone.lat, lon: zone.lon, speed: spd });
             if let Some(l) = legs.get_mut(&id) { *l = Leg { stage: 1, since: t, wp: l.wp, rounds: self.rounds_for(id, domains) }; }
         }
-        Some(chosen.unwrap_or(Tick(t.0 + (need / crate::time::TICK_S).round() as u64)))
+        Some(self.chosen_tot(m.id).unwrap_or(Tick(t.0.saturating_add(((need + allowance) / crate::time::TICK_S).round() as u64))))
     }
 
     /// Height ordered to a unit of a strike or SEAD whose aircraft fly at `alt` (point 26.20):
@@ -1259,7 +1261,7 @@ impl Engine {
             } else if leg.stage == super::strikes::RELEASING || zone.dist(u.lat, u.lon) < line.radius_m {
                 out.push(Command::ReturnToBase { unit: u.id });
                 leg.stage = 2;
-            } else if zone.dist(u.lat, u.lon) <= line.radius_m + 1.0 {
+            } else if zone.dist(u.lat, u.lon) <= line.radius_m + 1.0 && self.release_time(m.id).is_none_or(|at| t >= at) {
                 leg.stage = super::strikes::RELEASING;
                 leg.since = t;
             }

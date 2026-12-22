@@ -63,3 +63,43 @@ fn standoff_accepts_only_complete_strict_orders() {
         assert!(load(&CASE.replace(old, new), &b).is_err(), "{new}");
     }
 }
+
+#[test]
+fn standoff_transit_advances_departure_and_the_aircraft_returns() {
+    use storm_core::engine::{Task, weapons::Event};
+    use storm_core::time::Tick;
+    let b = base();
+    let scheduled = |s: &str| {
+        let mut e = load(s, &b).unwrap().engine;
+        e.run_until(Tick(200));
+        let mid = *e.missions().keys().next().unwrap();
+        let flight = e.strike_schedule(mid).unwrap().flights.remove(0);
+        (e, flight.depart.unwrap().0)
+    };
+    let (mut e, early) = scheduled(CASE);
+    let (_, late) = scheduled(&CASE.replace("transit_min = 5", "transit_min = 0"));
+    assert_eq!(late - early, 5 * 6000);
+    e.run_until(Tick(12 * 6000));
+    let shots: Vec<_> = e.engagements().iter().filter_map(|ev| match ev {
+        Event::Launch { shooter, t, .. } => Some((*shooter, t.seconds())), _ => None,
+    }).collect();
+    assert_eq!(shots.len(), 1, "{:?}", e.decisions());
+    let (id, t) = shots[0];
+    assert!((600.0..610.0).contains(&t), "released at {t}");
+    assert!(matches!(e.unit(id).unwrap().task, Task::ReturnToBase | Task::Grounded { .. }));
+}
+
+#[test]
+fn standoff_group_time_takes_precedence() {
+    use storm_core::time::Tick;
+    let case = format!("{CASE}\ncoord = \"alpha\"\n[[coord_group]]\nside = \"blue\"\nname = \"alpha\"\ntot_min = 20\n");
+    let mut e = load(&case, &base()).unwrap().engine;
+    e.run_until(Tick(200));
+    let mid = *e.missions().keys().next().unwrap();
+    assert_eq!(e.strike_schedule(mid).unwrap().flights[0].arrive, Some(Tick(20 * 6000)));
+    e.run_until(Tick(17 * 6000));
+    let t = e.engagements().iter().find_map(|ev| match ev {
+        storm_core::engine::weapons::Event::Launch { t, .. } => Some(t.seconds()), _ => None,
+    }).expect("group release");
+    assert!((900.0..910.0).contains(&t), "group released at {t}");
+}

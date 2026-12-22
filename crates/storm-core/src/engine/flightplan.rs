@@ -484,6 +484,7 @@ impl Engine {
     /// base to the edge of the zone along the plan (None otherwise: the straight way is used).
     pub(crate) fn plan_transit_s(&self, m: &MissionRec, u: &Unit) -> Option<f64> {
         if !matches!(m.kind, MissionKind::Strike { .. } | MissionKind::Sead { .. }) { return None; }
+        if self.release_line(m.id).is_some() { return None; }
         let p = self.custom_flight_plan(m.id)?;
         let g = p.goal()?;
         let zone = m.kind.zone()?;
