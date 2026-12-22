@@ -1,0 +1,240 @@
+# Test scenario of the SEAD rules (tutorial TA-05): a layered air defence around Kaliningrad (S-400,
+# Buk, close defence of a headquarters) against a suppression, its jamming escort and a strike.
+[scenario]
+name = "TA-05 test"
+description = "Suppression of air defences around Kaliningrad"
+start = "2027-06-15T06:00:00Z"
+seed = 20260505
+
+[[base]]
+name = "Malbork"
+lat = 54.027
+lon = 19.134
+elevation_m = 5
+
+[[base]]
+name = "Powidz"
+lat = 52.379
+lon = 17.854
+elevation_m = 110
+
+[[base]]
+name = "Tchkalovsk"
+lat = 54.766
+lon = 20.397
+elevation_m = 40
+
+[[unit]]
+name = "Radar S-400"
+platform = "dbs:ground:92n6e"
+side = "red"
+lat = 54.8
+lon = 20.6
+
+[[unit]]
+name = "Veille S-400"
+platform = "dbs:ground:96l6"
+side = "red"
+lat = 54.804
+lon = 20.606
+
+[[unit]]
+name = "S-400 1"
+platform = "dbs:ground:s-400-tel"
+side = "red"
+lat = 54.795
+lon = 20.59
+stores = [{ weapon = "dbs:munition:48n6dm", count = 2 }]
+
+[[unit]]
+name = "S-400 2"
+platform = "dbs:ground:s-400-tel"
+side = "red"
+lat = 54.805
+lon = 20.59
+stores = [{ weapon = "dbs:munition:48n6dm", count = 2 }]
+
+[[unit]]
+name = "S-400 3"
+platform = "dbs:ground:s-400-tel"
+side = "red"
+lat = 54.795
+lon = 20.61
+stores = [{ weapon = "dbs:munition:48n6dm", count = 2 }]
+
+[[unit]]
+name = "S-400 4"
+platform = "dbs:ground:s-400-tel"
+side = "red"
+lat = 54.805
+lon = 20.612
+stores = [{ weapon = "dbs:munition:48n6dm", count = 2 }]
+
+[[unit]]
+name = "S-400 5"
+platform = "dbs:ground:s-400-tel"
+side = "red"
+lat = 54.79
+lon = 20.6
+stores = [{ weapon = "dbs:munition:48n6dm", count = 2 }]
+
+[[unit]]
+name = "S-400 6"
+platform = "dbs:ground:s-400-tel"
+side = "red"
+lat = 54.81
+lon = 20.6
+stores = [{ weapon = "dbs:munition:48n6dm", count = 2 }]
+
+[[unit]]
+name = "Kupol"
+platform = "dbs:ground:9s18m1"
+side = "red"
+lat = 54.52
+lon = 20.18
+
+[[unit]]
+name = "Buk 1"
+platform = "dbs:ground:buk-m1-2"
+side = "red"
+lat = 54.528
+lon = 20.17
+
+[[unit]]
+name = "Buk 2"
+platform = "dbs:ground:buk-m1-2"
+side = "red"
+lat = 54.528
+lon = 20.19
+
+[[unit]]
+name = "Buk 3"
+platform = "dbs:ground:buk-m1-2"
+side = "red"
+lat = 54.512
+lon = 20.17
+
+[[unit]]
+name = "Buk 4"
+platform = "dbs:ground:buk-m1-2"
+side = "red"
+lat = 54.512
+lon = 20.19
+
+[[unit]]
+name = "Tor 1"
+platform = "dbs:ground:tor-m2"
+side = "red"
+lat = 54.716
+lon = 20.5
+
+[[unit]]
+name = "Tor 2"
+platform = "dbs:ground:tor-m2"
+side = "red"
+lat = 54.704
+lon = 20.52
+
+[[unit]]
+name = "Pantsir 1"
+platform = "dbs:ground:pantsir-s1"
+side = "red"
+lat = 54.714
+lon = 20.522
+
+[[unit]]
+name = "Pantsir 2"
+platform = "dbs:ground:pantsir-s1"
+side = "red"
+lat = 54.706
+lon = 20.498
+
+[[unit]]
+name = "QG 11e armée"
+platform = "dbs:facility:command-bunker"
+side = "red"
+lat = 54.71
+lon = 20.51
+
+[[unit]]
+name = "Sokol"
+platform = "dbs:aircraft:su-35s"
+side = "red"
+count = 2
+base = "Tchkalovsk"
+alt_m = 8000
+
+[[unit]]
+name = "Weasel"
+platform = "dbs:aircraft:f-16c-block-52"
+side = "blue"
+count = 8
+base = "Malbork"
+alt_m = 7000
+stores = [{ weapon = "dbs:munition:agm-88-harm", count = 2 }, { weapon = "dbs:munition:aim-120c", count = 2 }]
+
+[[unit]]
+name = "Compass Call"
+platform = "dbs:aircraft:ea-37b"
+side = "blue"
+base = "Powidz"
+alt_m = 9000
+
+[[unit]]
+name = "Typhoon"
+platform = "dbs:aircraft:eurofighter-typhoon"
+side = "blue"
+count = 4
+base = "Powidz"
+nation = "GB"
+alt_m = 6000
+stores = [{ weapon = "dbs:munition:storm-shadow", count = 2 }]
+
+[[battery]]
+name = "Bataillon S-400"
+cp = "Radar S-400"
+members = ["Radar S-400", "S-400 1", "S-400 2", "S-400 3", "S-400 4", "S-400 5", "S-400 6"]
+
+[[battery]]
+name = "Bataillon Buk"
+cp = "Kupol"
+members = ["Kupol", "Buk 1", "Buk 2", "Buk 3", "Buk 4"]
+
+[[planned_target]]
+side = "blue"
+units = ["QG 11e armée"]
+
+[[mission]]
+side = "red"
+name = "CAP"
+kind = "patrouille-aerienne"
+units = ["Sokol 1", "Sokol 2"]
+zone = { lat = 54.75, lon = 20.6, radius_km = 25 }
+alt = 8000
+
+[[mission]]
+side = "blue"
+name = "Suppression"
+kind = "suppression"
+units = ["Weasel 1", "Weasel 2", "Weasel 3", "Weasel 4", "Weasel 5", "Weasel 6", "Weasel 7", "Weasel 8"]
+zone = { lat = 54.66, lon = 20.40, radius_km = 30 }
+alt = 7000
+tot_min = 60
+
+[[mission]]
+side = "blue"
+name = "Brouillage"
+kind = "escorte"
+lead = "Suppression"
+units = ["Compass Call"]
+escort_jam = true
+
+[[mission]]
+side = "blue"
+name = "Frappe QG"
+kind = "frappe"
+domains = ["terre"]
+units = ["Typhoon 1", "Typhoon 2", "Typhoon 3", "Typhoon 4"]
+zone = { lat = 54.71, lon = 20.51, radius_km = 3 }
+alt = 6000
+tot_min = 75
