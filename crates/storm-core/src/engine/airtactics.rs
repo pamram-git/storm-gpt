@@ -602,6 +602,7 @@ impl Engine {
             }
             // Approach a planned strike target first, then the nearest eligible contact.
             let strike = matches!(m.kind, MissionKind::Strike { .. });
+            if strike && self.release_line(mid).is_some() { continue; }
             let pics = self.world.resource::<sense::Pictures>();
             let poly = self.shapes().missions.get(&mid);
             let (tl, tn) = pics.0.get(&u.side).and_then(|p| p.confirmed().filter(|tr| {

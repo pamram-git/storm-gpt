@@ -50,6 +50,9 @@ pub struct ReleaseLine {
 #[derive(bevy_ecs::prelude::Resource, Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct ReleaseLines(pub BTreeMap<u32, ReleaseLine>);
 
+/// Mission leg during which automatic surface/land fire is allowed.
+pub(super) const RELEASING: u8 = 4;
+
 impl Engine {
     pub fn set_release_line(&mut self, id: u32, radius_m: f64, transit: Tick) -> Result<(), String> {
         if !matches!(self.missions().get(&id).map(|m| &m.kind), Some(MissionKind::Strike { .. })) {

@@ -361,3 +361,23 @@ fn ta05_strike_prefers_the_plan_and_never_locks_outside_its_zone() {
     locks.sort_unstable();
     assert_eq!(locks, [(0, 12), (1, 11)], "{:?}", e.engagements());
 }
+
+#[test]
+fn standoff_holds_fire_until_the_line_then_turns_home_even_without_a_target() {
+    let zone = missions::Zone { lat: 55.12 * DEG, lon: 18.0 * DEG, radius: 2_000.0 };
+    for sites in [&[(10, 55.12, 0.0)][..], &[]] {
+        let mut e = ta05_flight(missions::MissionKind::Strike { zone, domains: sense::LAND, alt: 6_000.0 },
+            weapons::SeekerKind::Optical, true, sites);
+        e.set_release_line(1, 7_000.0, Tick(0)).unwrap();
+        for _ in 0..55 {
+            e.run_until(Tick(e.tick().0 + 100));
+            let u = e.unit(UnitId(1)).unwrap();
+            let d = zone.dist(u.lat, u.lon);
+            assert!(d >= 7_000.0, "crossed the line at {d}");
+            if u.task == Task::ReturnToBase { break; }
+            if d > 7_500.0 { assert!(e.munitions().is_empty(), "released early at {d}"); }
+        }
+        assert_eq!(e.unit(UnitId(1)).unwrap().task, Task::ReturnToBase);
+        assert_eq!(e.engagements().iter().any(|ev| matches!(ev, weapons::Event::Launch { .. })), !sites.is_empty());
+    }
+}
