@@ -1314,6 +1314,8 @@
 "brief.howto" = "Pour commencer"
 "brief.howto_text" = "Sélectionnez vos unités sur la carte ou dans l'ordre de bataille (F6), clic droit pour les ordres, appui long pour le menu radial, F11 pour les missions, R pour la règle. Le temps reste arrêté tant que vous ne le lancez pas."
 "brief.missions" = "Missions…"
+"brief.guide" = "Fiche illustrée"
+"brief.guide_hint" = "Ouvre dans votre navigateur la fiche illustrée de ce tutoriel (le fichier .html à côté du scénario)"
 "brief.run" = "Lancer le temps"
 "deb.result" = "Résultat"
 "deb.losses" = "Pertes et munitions"

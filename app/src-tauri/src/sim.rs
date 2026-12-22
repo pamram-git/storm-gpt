@@ -1238,6 +1238,9 @@ pub struct Briefing {
     /// other): the player's side's; also the red side's when the blue side is commanded by the AI
     /// (the player watches).
     orders: Vec<(u8, String)>,
+    /// Lot P22c: an illustrated guide (`<scenario>.html`) beside a scenario file of the player's
+    /// folder; the briefing offers a button that opens it in the browser.
+    guide: bool,
 }
 
 /// Briefing of the running scenario (lot P9.8, S-03).
@@ -1260,7 +1263,25 @@ pub fn sim_briefing(sim: tauri::State<'_, Sim>) -> Result<Briefing, String> {
         [PLAYER_SIDE, 1 - PLAYER_SIDE].into_iter().filter(|&sd| sd == PLAYER_SIDE || watching)
             .filter_map(|sd| s.briefing.of(sd, lang).map(|t| (sd, t.to_string()))).collect()
     }).unwrap_or_default();
-    Ok(Briefing { id, summary, own, orders })
+    let guide = guide_path(&id).is_some();
+    Ok(Briefing { id, summary, own, orders, guide })
+}
+
+/// Lot P22c: the illustrated guide of a scenario of the player's folder: the `.html` file of the
+/// same name beside its `.toml` file, in the scenarios folder only.
+fn guide_path(id: &str) -> Option<PathBuf> {
+    let p = PathBuf::from(id);
+    if p.extension().is_none_or(|e| e != "toml") || p.parent() != Some(scenarios_dir().as_path()) { return None; }
+    let g = p.with_extension("html");
+    g.is_file().then_some(g)
+}
+
+/// Lot P22c: opens the illustrated guide of the running scenario in the default browser.
+#[tauri::command]
+pub fn sim_open_guide(sim: tauri::State<'_, Sim>) -> Result<(), String> {
+    let id = sim.current.lock().map(|c| c.0.clone()).map_err(|_| "scenario lock")?;
+    let g = guide_path(&id).ok_or("no illustrated guide beside this scenario")?;
+    storm_app_common::images::launch(&g.to_string_lossy())
 }
 
 #[derive(serde::Serialize)]

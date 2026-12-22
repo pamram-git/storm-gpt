@@ -1314,6 +1314,8 @@
 "brief.howto" = "Getting started"
 "brief.howto_text" = "Select your units on the map or in the order of battle (F6), right-click for orders, long press for the radial menu, F11 for missions, R for the ruler. The clock stays stopped until you start it."
 "brief.missions" = "Missions…"
+"brief.guide" = "Illustrated guide"
+"brief.guide_hint" = "Opens the illustrated guide of this tutorial (the .html file beside the scenario) in your browser"
 "brief.run" = "Start the clock"
 "deb.result" = "Result"
 "deb.losses" = "Losses and munitions"

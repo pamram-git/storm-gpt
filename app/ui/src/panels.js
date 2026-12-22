@@ -1603,6 +1603,9 @@ function fmtSpan(ticks) {
   return h ? `${h} h ${String(m % 60).padStart(2, '0')} min` : `${m} min`;
 }
 
+/** Lot P22c: **bold** of a briefing written in the scenario file, shown as bold (it showed the stars). */
+const boldText = (text) => String(text).split(/\*\*(.+?)\*\*/g).map((x, i) => (i % 2 ? html`<b>${x}</b>` : x));
+
 function Briefing() {
   const [b, setB] = useState(null);
   const plans = usePoll('sim_plans', () => ({}), 3000);
@@ -1632,7 +1635,7 @@ function Briefing() {
   return html`<div class="pane" id="briefing"><div class="hd"><b>${t('panel.briefing')}</b></div>
     <h2>${s ? s.name : (ST.info && ST.info.scenario)}</h2>
     ${s ? html`<div class="when">${fmtStartP(s.start)}</div><p class="desc">${s.description}</p>` : null}
-    ${(b.orders || []).map(([sd, text]) => html`<div class="lab sect">${b.orders.length > 1 ? t('brief.orders_side', side(sd)) : t('brief.orders')}</div><p class="orders">${text}</p>`)}
+    ${(b.orders || []).map(([sd, text]) => html`<div class="lab sect">${b.orders.length > 1 ? t('brief.orders_side', side(sd)) : t('brief.orders')}</div><p class="orders">${boldText(text)}</p>`)}
     <div class="lab sect">${t('brief.forces')}</div>
     <div class="kv">${dom.map(([k, n]) => html`<span>${t(k)}</span><b>${n}</b>`)}</div>
     ${s && s.ai.length ? html`<div class="lab sect">${t('brief.enemy')}</div>
@@ -1647,6 +1650,7 @@ function Briefing() {
     <div class="lab sect">${t('brief.howto')}</div>
     <p class="small">${t('brief.howto_text')}</p>
     <div class="tools end"><span class="clock">${msg || (clock ? (running ? t('brief.running', fmtClock(clock.tick)) : t('brief.paused', fmtClock(clock.tick))) : '')}</span>
+      ${b.guide ? html`<button title=${t('brief.guide_hint')} onClick=${() => invoke('sim_open_guide').catch((e) => setMsg(`${t('ui.error')} ${e}`))}>${t('brief.guide')}</button>` : null}
       <button onClick=${missions}>${t('brief.missions')}</button>
       <button class="prim" disabled=${running} onClick=${run}>${running ? t('brief.run_on') : t('brief.run')}</button></div></div>`;
 }
