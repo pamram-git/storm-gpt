@@ -709,6 +709,7 @@ impl Engine {
         world.insert_resource(weapons::Roe::default());
         world.insert_resource(weapons::Attacks::default());
         world.insert_resource(follow::Follows::default());
+        world.insert_resource(strikes::ReleaseLines::default());
         world.insert_resource(weapons::Doctrine::default());
         world.insert_resource(weapons::DomainRoe::default());
         world.insert_resource(weapons::WeaponDoctrine::default());
@@ -3067,6 +3068,11 @@ impl Engine {
           for (k, e) in &d.formations { f.add(u64::from(*k) | 12 << 40); f.add(*e as u64); } }
         // Attack orders (lot P9.3), only when there are some.
         for (u, c) in &self.world.resource::<weapons::Attacks>().0 { f.add(u64::from(u.0)); f.add(u64::from(*c)); }
+        for (mid, line) in &self.world.resource::<strikes::ReleaseLines>().0 {
+            f.add(u64::from(*mid) | 15 << 40);
+            f.add(line.radius_m.to_bits());
+            f.add(line.transit.0);
+        }
         // Escort orders (registry 46.16), only when there are some.
         for (u, o) in &self.world.resource::<follow::Follows>().0 {
             f.add(u64::from(u.0) | 14 << 40);
