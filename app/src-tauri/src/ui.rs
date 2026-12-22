@@ -87,6 +87,9 @@ pub const PANELS: [(&str, f64, f64); 21] = [("dbsheet", 640.0, 760.0), ("space",
     ("oob", 380.0, 640.0), ("table", 900.0, 420.0), ("todo", 460.0, 420.0), ("missions", 1120.0, 560.0), ("plan", 1000.0, 560.0), ("why", 460.0, 520.0), ("doctrine", 560.0, 620.0), ("losses", 520.0, 560.0),
     ("briefing", 560.0, 680.0), ("debrief", 760.0, 720.0), ("options", 620.0, 720.0), ("editor", 620.0, 760.0), ("help", 720.0, 780.0)];
 
+/// Minimum size of the Missions window (three columns).
+const MISSIONS_MIN: (f64, f64) = (900.0, 480.0);
+
 /// Open a panel in its own window, or bring it to the front.
 /// Async on purpose: building a window inside a synchronous command deadlocks on
 /// Windows (the command runs on the main thread the new webview needs).
@@ -100,9 +103,10 @@ pub async fn open_panel(app: AppHandle, name: String) -> Result<(), String> {
         let _ = win.set_focus();
         return Ok(());
     }
+    let (min_w, min_h) = if key == "missions" { MISSIONS_MIN } else { (260.0, 160.0) };
     let mut b = WebviewWindowBuilder::new(&app, &label, WebviewUrl::App(format!("panel.html?p={key}").into()))
         .initialization_script(format!("window.STORM_PANEL = '{key}';"))
-        .title(format!("STORM · {}", t(&format!("panel.{key}"), &[]))).inner_size(w, h).min_inner_size(260.0, 160.0).resizable(true)
+        .title(format!("STORM · {}", t(&format!("panel.{key}"), &[]))).inner_size(w, h).min_inner_size(min_w, min_h).resizable(true)
         // Registry 46.20 (P, 19/12/2026, Mac): the first click in a panel that is not in front acts
         // at once (macOS otherwise only brings the window forward).
         .accept_first_mouse(true);
@@ -110,7 +114,17 @@ pub async fn open_panel(app: AppHandle, name: String) -> Result<(), String> {
     // to the map from another application brings every panel back with it, and minimising the
     // map hides them (lot P10.107).
     if let Some(main) = app.get_webview_window("main") { b = b.parent(&main).map_err(|e| e.to_string())?; }
-    b.build().map(|_| ()).map_err(|e| e.to_string())
+    let win = b.build().map_err(|e| e.to_string())?;
+    // The window-state plugin gives back the size kept from a previous version (a narrow list):
+    // a Missions window that comes out at its minimum or below opens at the default size.
+    if key == "missions" && let (Ok(size), Ok(scale)) = (win.inner_size(), win.scale_factor()) {
+        let size = size.to_logical::<f64>(scale);
+        // Half a pixel more: rounding of the screen scale.
+        if size.width < min_w + 0.5 || size.height < min_h + 0.5 {
+            let _ = win.set_size(tauri::LogicalSize::new(w, h));
+        }
+    }
+    Ok(())
 }
 
 /// Close a panel window, if it is open, and give the keyboard back to the map
@@ -165,6 +179,9 @@ pub fn ui_title(app: AppHandle, exercise: Option<String>) {
 /// Bring the map window to the front (the Ares access window opens there).
 #[tauri::command]
 pub fn ui_focus_main(app: AppHandle) {
+    // Lot P22b: a maximised Missions window (a child of the map, so always above it) would hide
+    // the map while the player draws a zone: it goes back to its normal size first.
+    if let Some(p) = app.get_webview_window("panel-missions") { if p.is_maximized().unwrap_or(false) { let _ = p.unmaximize(); } }
     if let Some(w) = app.get_webview_window("main") { let _ = w.unminimize(); let _ = w.show(); let _ = w.set_focus(); }
 }
 

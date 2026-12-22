@@ -1521,6 +1521,31 @@ impl Engine {
         Ok(e)
     }
 
+    /// Whether an order (of the player or scheduled by the scenario) is due at the next tick:
+    /// what `preview` shows.
+    pub fn has_orders_due_next(&self) -> bool {
+        let next = Tick(self.tick().0 + 1);
+        self.world.resource::<Orders>().pending.first_key_value().is_some_and(|((at, _), _)| *at <= next)
+    }
+
+    /// A disposable copy of this engine that has already applied the orders due at the next tick,
+    /// its clock not advanced: what the paused interface shows. `self` is not changed, so the
+    /// simulation runs exactly as if no copy had been made. For display only: never step, save or
+    /// swap it in. The orders are applied by `apply_orders` with the tick `step` will give it; what
+    /// they write in the engagement and decision logs is cut off, so that readers that follow
+    /// those logs by position see the same entries at the same places as in this engine.
+    pub fn preview(&self) -> Result<Engine, String> {
+        let mut e = Engine::from_snapshot(&self.snapshot())?;
+        e.set_land(self.land());
+        if let Some(r) = self.roads() { e.set_roads(r); }
+        e.set_acoustics(self.acoustics().clone());
+        let (engaged, decided) = (e.engagements().len(), e.decisions().len());
+        e.apply_orders(Tick(self.tick().0 + 1));
+        e.world.resource_mut::<super::weapons::EngageLog>().0.truncate(engaged);
+        e.world.resource_mut::<super::ai::AiData>().log.truncate(decided);
+        Ok(e)
+    }
+
     /// Replay: start from `initial` (an image taken before any order of `journal`) and re-apply
     /// each journaled order at its tick, up to `until`, on the land data of the original run.
     /// The road network of the original run, if it had one (lot P6.2), is set again too.

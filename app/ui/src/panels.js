@@ -331,6 +331,7 @@ const PLAYER_OBJ_KINDS = [['hold', true], ['take', true], ['deny', true], ['dest
 const OBJ_DOMS = [['air', 'dom.air'], ['surface', 'dom.surface'], ['subsurface', 'dom.subsurface'], ['land', 'dom.ground']];
 const AIR_ALTS = [150, 1000, 3000, 6000, 9000];
 const STRIKE_ALTS = [150, 300, 1000, 3000, 6000, 9000];
+const STRIKE_ALT = 3000;           // default of a strike and a SEAD (P, 22/12/2026)
 const STATE_KEY = { active: 'mission.active', done: 'mission.done', failed: 'mission.failed', cancelled: 'mission.cancelled', waiting: 'mission.waiting' };
 const LINK_ONS = ['done', 'failed', 'ended'];
 const live = (m) => m.state === 'active' || m.state === 'waiting';
@@ -625,9 +626,35 @@ const inDomain = (kind, f) => { const d = mkDomain(kind); return f === 'all' || 
 /** "F-35A" out of "F-35A Lightning II"; a name without a digit is kept whole. */
 const shortPlatform = (p) => { const w = String(p || '').split(' ')[0]; return /\d/.test(w) ? w : String(p || ''); };
 function unitsText(ids) {
-  const p = new Set(ids.map((id) => (ST.meta.get(id) || {}).platform));
-  const one = p.size === 1 ? shortPlatform([...p][0]) : '';
-  return one && one.length <= 12 ? `${ids.length} ${one}` : t('mission.units', ids.length);
+  const us = ids.map((id) => ST.meta.get(id) || {});
+  const one = ids.length && us[0].domain === 'Air' && us.every((u) => u.platform === us[0].platform);
+  return one ? `${ids.length} ${shortPlatform(us[0].platform)}` : t('mission.units', ids.length);
+}
+/** Lot P22b: state of an aircraft with no mission, from its activity in the roster: 'air', 'ready'
+ *  (on the ground, on alert), 'turn' (turnaround) or 'base'. Before the first tick the orders that
+ *  hold aircraft on the ground are not applied yet: one still at its base is only said to be there. */
+function airState(r, at, tick) {
+  if (r.task === 'task.awaiting_short') return 'ready';
+  if (r.task === 'task.grounded_short') return 'turn';
+  if (!tick && r.task === 'task.idle' && at && kmBetween([r.lat, r.lon], [at.lat, at.lon]) < 0.5) return 'base';
+  return 'air';
+}
+/** Minutes before each aircraft in turnaround is ready: the roster has no time, the activity of the
+ *  unit card gives it ("take-off in 12 min"); asked every 5 s. */
+function useReadyMinutes(ids) {
+  const [min, setMin] = useState({});
+  const key = ids.join(',');
+  useEffect(() => {
+    if (!key) return undefined;
+    let on = true;
+    const ask = () => Promise.all(key.split(',').map(Number).map((id) => invoke('sim_unit', { id })
+      .then((c) => { const x = c && /\d+/.exec(c.task); return [id, x ? Number(x[0]) : null]; }).catch(() => [id, null])))
+      .then((list) => { if (on) setMin(Object.fromEntries(list)); });
+    ask();
+    const h = setInterval(ask, 5000);
+    return () => { on = false; clearInterval(h); };
+  }, [key]);
+  return min;
 }
 /** Small drawing of a family of missions. */
 function mkIcon(kind) {
@@ -736,8 +763,12 @@ function Missions() {
     if (selDomains.has('air') && (MW_AIR.includes(d) || k === 'mine_lay')) return true;   // aircraft carry mines too
     return selDomains.has(d);
   };
-  // Point 27.58: the altitude a mission is given is the one lit (a strike goes in at 300 m by default).
-  const pickKind = (k) => { setKind(k); if (k === 'aew' || k === 'ew_support') setAlt(9000); else if (k === 'strike') setAlt(300); else if (alt === 300) setAlt(6000); };
+  // Point 27.58: the altitude a mission is given is the one lit (strike and SEAD: 3,000 m by default).
+  const pickKind = (k) => {
+    const low = (x) => x === 'strike' || x === 'sead';
+    setKind(k);
+    if (k === 'aew' || k === 'ew_support') setAlt(9000); else if (low(k)) setAlt(STRIKE_ALT); else if (low(kind) && alt === STRIKE_ALT) setAlt(6000);
+  };
   const kindNow = fits(kind) ? kind : MISSION_KINDS.map((k) => k[0]).find(fits) || kind;
   const openMission = (k = null, obj = null) => {
     linkNext.current = null;
@@ -774,7 +805,7 @@ function Missions() {
     const la = lat ?? (m && m.lat), lo = lon ?? (m && m.lon);
     if (la == null || lo == null) return;
     try {
-      const id = await missionNew({ kind: 'strike', lat: la, lon: lo, radiusKm: (m && m.radius_km) || 20, alt: m && m.alt != null ? m.alt : null });
+      const id = await missionNew({ kind: 'strike', lat: la, lon: lo, radiusKm: (m && m.radius_km) || 20, alt: m && m.alt != null ? m.alt : STRIKE_ALT });
       if (m && m.objective != null) await invoke('sim_mission_objective', { seq: 0, id, objective: m.objective, stop: m.objective_stop });
       reveal(id);
     } catch (e) { setRefused(String(e)); report('mission', e); }
@@ -806,6 +837,19 @@ function Missions() {
     reveal(m.id);
   }, [v]);
 
+  // Lot P22b: an escort or a fire support joins the package of the mission it follows. The link can
+  // only be sent once the new mission exists (next tick).
+  const joinNext = useRef([]);
+  useEffect(() => {
+    if (!v || !joinNext.current.length) return;
+    joinNext.current = joinNext.current.filter(({ id, lead: l }) => {
+      if (!v.missions.some((m) => m.id === id)) return true;
+      const L = v.missions.find((m) => m.id === l);
+      if (L && L.coord) invoke('sim_mission_links', { seq: 0, id, after: null, on: null, delayMin: null, takeUnits: null, cancelWith: null, coord: L.coord }).catch((e) => setRefused(String(e)));
+      return false;
+    });
+  }, [v]);
+
   const missions = v ? v.missions : [];
   const current = missions.find((m) => m.id === chosen) || missions.find(live) || null;
   // The mission shown stays shown when others are created.
@@ -815,6 +859,14 @@ function Missions() {
     const el = document.querySelector(`#missions .mw-row[data-mid="${chosen}"]`);
     if (el) { el.scrollIntoView({ block: 'nearest' }); scroll.current = false; }
   });
+
+  // Aircraft with no mission, with their base and state.
+  const busy = new Set(v ? v.missions.filter(live).flatMap((m) => m.units) : []);
+  const baseOf = new Map();
+  for (const b of bases || []) for (const a of b.aircraft) if (!baseOf.has(a.id)) baseOf.set(a.id, { base: b.name, lat: b.lat, lon: b.lon });
+  const spare = (v ? roster || [] : []).filter((r) => r.domain === 'Air' && r.alive && !busy.has(r.id) && r.carried_by == null)
+    .map((r) => ({ r, at: baseOf.get(r.id), state: airState(r, baseOf.get(r.id), v.tick) }));
+  const readyIn = useReadyMinutes(spare.filter((x) => x.state === 'turn').slice(0, 60).map((x) => x.r.id));
 
   if (!v) return html`<div class="pane" id="missions"></div>`;
   const name = (id) => { const m = ST.meta.get(id); return m ? m.name : `#${id}`; };
@@ -866,6 +918,7 @@ function Missions() {
     }
     linkNext.current = forObj == null ? null : { obj: forObj, kind: k, known: new Set(v.missions.map((m) => m.id)), at: Date.now() };
     tauri.event.emitTo('main', 'draw_mission', spec).catch((e) => report('draw', e));
+    invoke('ui_focus_main').catch(() => {});
     setPop(null);
   };
   // Escort (lot P9.4): no zone, it follows the aircraft of the mission it escorts.
@@ -874,7 +927,11 @@ function Missions() {
   const supported = v.missions.filter((m) => live(m) && m.kind !== 'mk.support');
   const follow = async (k, l) => {
     if (l == null) return;
-    try { await created(await missionNew({ kind: k, lead: l })); } catch (e) { setRefused(String(e)); report('mission', e); }
+    try {
+      const id = await missionNew({ kind: k, lead: l });
+      joinNext.current.push({ id, lead: l });
+      await created(id);
+    } catch (e) { setRefused(String(e)); report('mission', e); }
   };
   // Lot P10.98: resupply.
   const rbases = v.bases || [];
@@ -947,8 +1004,10 @@ function Missions() {
   const zoneObj = (PLAYER_OBJ_KINDS.find((k) => k[0] === okind) || [])[1];
   const newObjective = () => {
     const base = { seq: 0, kind: okind, value: oval, phase: ophase, domains: okind === 'deny' ? Object.keys(odom).filter((k) => odom[k]) : null };
-    if (zoneObj) tauri.event.emitTo('main', 'draw_objective', { objective: okind, value: oval, phase: ophase, domains: base.domains }).catch((e) => report('draw', e));
-    else if (okind === 'protect') for (const unit of sel) invoke('sim_objective_new', { ...base, lat: null, lon: null, radiusKm: null, unit, minutes: null }).catch((e) => setRefused(String(e)));
+    if (zoneObj) {
+      tauri.event.emitTo('main', 'draw_objective', { objective: okind, value: oval, phase: ophase, domains: base.domains }).catch((e) => report('draw', e));
+      invoke('ui_focus_main').catch(() => {});
+    } else if (okind === 'protect') for (const unit of sel) invoke('sim_objective_new', { ...base, lat: null, lon: null, radiusKm: null, unit, minutes: null }).catch((e) => setRefused(String(e)));
     else invoke('sim_objective_new', { ...base, lat: null, lon: null, radiusKm: null, unit: null, minutes: omin }).catch((e) => setRefused(String(e)));
     setPop(null);
   };
@@ -1008,7 +1067,7 @@ function Missions() {
         title=${`${t(m.kind)}${m.state === 'waiting' ? ` · ${waitText(m, v.missions)}` : ''}${alerts.length ? ` · ${alerts.join(' · ')}` : ''}`} onClick=${() => select(m.id)}>
       ${mkIcon(mkKey(m))}<span class="nm">${m.name}</span>
       <span class=${`mw-pill ${m.state}${alerts.length ? ' alert' : ''}`}>${t(STATE_KEY[m.state])}</span>
-      <span class="un">${unitsText(m.units)}</span>
+      <span class="un" title=${unitsText(m.units)}>${unitsText(m.units)}</span>
       <span class="tm">${live(m) ? html`${m.started != null ? fmtHm(m.started) : ''}${tot != null ? html`${m.started != null ? ' · ' : ''}<b title=${t('sp.tot')}>◆${fmtHm(tot)}</b>` : ''}` : m.ended != null ? fmtHm(m.ended) : ''}</span>
       <span class="bar">${done != null ? html`<i style=${`width:${Math.round(done * 100)}%`}></i>` : ''}</span>
       <span class="qa"><button class="mw-btn" onClick=${(e) => { e.stopPropagation(); focusAt(m.lat, m.lon); }}>${t('mw.locate')}</button>
@@ -1023,25 +1082,24 @@ function Missions() {
   };
 
   // ---- available aircraft ----
-  const busy = new Set(v.missions.filter(live).flatMap((m) => m.units));
-  const baseOf = new Map();
-  for (const b of bases || []) for (const a of b.aircraft) if (!baseOf.has(a.id)) baseOf.set(a.id, { base: b.name, air: a.state === 'air' });
-  const free = new Map();       // base → "platform|airborne" → ids
-  for (const r of roster || []) {
-    if (r.domain !== 'Air' || !r.alive || busy.has(r.id) || r.carried_by != null) continue;
-    const at = baseOf.get(r.id) || { base: t('mw.no_base'), air: false };
-    if (!free.has(at.base)) free.set(at.base, new Map());
-    const k = `${shortPlatform(r.platform)}|${at.air ? 1 : 0}`;
-    if (!free.get(at.base).has(k)) free.get(at.base).set(k, []);
-    free.get(at.base).get(k).push(r.id);
+  const free = new Map();       // base → "platform|state|minutes" → ids
+  for (const { r, at, state } of spare) {
+    const base = at ? at.base : t('mw.no_base');
+    if (!free.has(base)) free.set(base, new Map());
+    const min = state === 'turn' ? readyIn[r.id] ?? null : null;
+    const k = `${shortPlatform(r.platform)}|${state === 'turn' && min === 0 ? 'ready' : state}|${min || ''}`;
+    if (!free.get(base).has(k)) free.get(base).set(k, []);
+    free.get(base).get(k).push(r.id);
   }
+  const stateText = (state, min) => (state === 'air' ? t('mw.airborne') : state === 'ready' ? t('mw.ready') : state === 'base' ? t('mw.at_base')
+    : min ? t('mw.ready_in', min) : t('mw.on_ground'));
   const chip = (ids, label, cls = '') => html`<span class=${`mw-chip ${cls}`} title=${ids.map(name).join(', ')} onMouseDown=${(e) => dragIds(e, ids)}>⠿ ${label}</span>`;
   const available = html`<div class="mw-box mw-avail"><div class="mw-boxhd"><span>${t('mw.available')}</span><i></i><span class="mw-dim">${t('mw.drag_onto')}</span></div>
     ${sel.length ? html`<div class="mw-arow"><span class="mw-base">${t('mw.selection')}</span><span class="mw-chips">${chip(sel, t('mission.drag_all', sel.length), 'all')}
       ${sel.slice(0, 6).map((id) => chip([id], name(id)))}${sel.length > 6 ? html`<span class="mw-dim">+${sel.length - 6}</span>` : ''}</span></div>` : ''}
     ${[...free].sort((a, b) => a[0].localeCompare(b[0])).map(([base, kinds]) => html`<div class="mw-arow" key=${base}><span class="mw-base">${base}</span><span class="mw-chips">${[...kinds].map(([k, ids]) => {
-      const [p, inAir] = k.split('|');
-      return chip(ids, `${ids.length} ${p}${inAir === '1' ? ` · ${t('mw.airborne')}` : ''}`, inAir === '1' ? 'air' : '');
+      const [p, state, min] = k.split('|');
+      return chip(ids, `${ids.length} ${p} · ${stateText(state, Number(min))}`, state === 'air' ? 'air' : state === 'turn' ? 'turn' : '');
     })}</span></div>`)}
     ${!free.size && !sel.length ? html`<div class="mw-arow mw-dim">${t('mw.none_available')}</div>` : ''}</div>`;
 
@@ -1116,7 +1174,7 @@ function Missions() {
       <span class="mw-doms">${[['all', 'mw.dom.all'], ['air', 'mw.dom.air'], ['sea', 'mw.dom.sea'], ['ground', 'mw.dom.land']].map(([k, l]) => html`<button class=${fdom === k ? 'on' : ''} aria-pressed=${fdom === k} onClick=${() => setFdom(k)}>${t(l)}</button>`)}</span>
       <button class="mw-gold" title=${t('mw.key_n')} onClick=${() => openMission()}>${t('mw.add_mission')}</button></div>
     <div class="mw-main">${objectives}${list}${detail()}</div>
-    <div class="mw-bar">${refused ? html`<span class="refused">${refused}</span>` : clock && clock.paused ? html`<span class="paused">${t('mission.paused_hint')}</span>` : html`<span>${t('mw.live_note')}</span>`}
+    <div class="mw-bar">${refused ? html`<span class="refused">${refused}</span>` : html`<span>${t('mw.live_note')}</span>`}
       <i></i><span>${t('mw.keys')}</span></div>
     ${pop === 'm' ? missionPop() : pop === 'o' ? objectivePop() : ''}
   </div>`;

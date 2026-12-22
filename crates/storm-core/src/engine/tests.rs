@@ -101,6 +101,29 @@ fn order_applies_at_next_tick_and_is_journaled() {
 }
 
 #[test]
+fn preview_shows_due_orders_and_leaves_the_engine_untouched() {
+    let (mut a, mut b) = (world(20, 3), world(20, 3));
+    a.run_until(Tick(250));
+    b.run_until(Tick(250));
+    assert!(!a.has_orders_due_next());
+    let c = Command::SetAltitude { unit: UnitId(1000), alt: 3000.0 };
+    a.submit(c);
+    b.submit(c);
+    assert!(a.has_orders_due_next());
+    let before = a.fingerprint();
+    let p = a.preview().unwrap();
+    assert_eq!(p.tick(), Tick(250));
+    assert_eq!(p.unit(UnitId(1000)).unwrap().alt, 3000.0);
+    assert_eq!(p.journal().len(), a.journal().len() + 1);
+    assert_eq!(a.fingerprint(), before);
+    assert_eq!(a.unit(UnitId(1000)), b.unit(UnitId(1000)));
+    a.run_until(Tick(600));
+    b.run_until(Tick(600));
+    assert_eq!(a.fingerprint(), b.fingerprint());
+    assert_eq!(a.journal(), b.journal());
+}
+
+#[test]
 fn goto_reaches_target_at_platform_speed() {
     let mut e = world(1, 1);
     let (lat0, lon0) = (e.unit(UnitId(1000)).unwrap().lat, e.unit(UnitId(1000)).unwrap().lon);

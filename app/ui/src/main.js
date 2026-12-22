@@ -3893,7 +3893,7 @@ async function missionItems(ids, rows) {
 /** A mission centred on a point (20 km), with the selection assigned (radial menu, lot P9.4). */
 async function missionHere(kind, ll, ids) {
   try {
-    const id = await tauri.core.invoke('sim_mission_new', { seq: ++SIM.seq, kind, lat: ll.lat, lon: ll.lng, radiusKm: 20, alt: null, domains: null, lead: null, fallbackLat: null, fallbackLon: null, lineLat: null, lineLon: null, depthM: null, ratio: null });
+    const id = await tauri.core.invoke('sim_mission_new', { seq: ++SIM.seq, kind, lat: ll.lat, lon: ll.lng, radiusKm: 20, alt: kind === 'strike' || kind === 'sead' ? 3000 : null, domains: null, lead: null, fallbackLat: null, fallbackLon: null, lineLat: null, lineLon: null, depthM: null, ratio: null });
     if (ids.length) setTimeout(() => { const seq = ++SIM.seq; for (const unit of ids) sendOrder({ seq, unit, kind: 'assign', mission: id }).catch((e) => notice(String(e))); }, 300);
     notice(ids.length ? t('mission.created_assigned', ids.length) : t('mission.created'));
     refreshPlans();

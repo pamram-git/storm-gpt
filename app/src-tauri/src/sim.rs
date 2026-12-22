@@ -89,7 +89,8 @@ enum Ctl {
     ReplaySource(Sender<crate::replay::Source>),
     /// God eyes: show the truth (every unit) instead of the player's picture only.
     GodEyes(bool),
-    /// Read the engine state between two ticks (unit card, environment).
+    /// Read the engine state between two ticks (unit card, environment); while paused, with the
+    /// orders just given already applied (`shown`).
     Inspect(Box<dyn FnOnce(&Engine) + Send>),
     /// Point 7.7: change the engine between two ticks outside the order journal; the state is
     /// published at once. Registry 26.32: the delegation is a journaled order now; kept unused.
@@ -472,6 +473,25 @@ const SKI_JUMP_SHIPS: [&str; 5] = ["cavour", "queen-elizabeth", "juan-carlos-i",
 /// Whether the platform of engine key `key` ("dbs:surface:cavour") has a ski-jump bow.
 pub(crate) fn ski_jump(key: &str) -> bool { SKI_JUMP_SHIPS.contains(&key.rsplit(':').next().unwrap_or(key)) }
 
+/// The engine the interface reads. While paused, orders due at the next tick are shown at once on
+/// a copy (`Engine::preview`); the running engine is not touched. `cache`: `None` when out of
+/// date, `Some(None)` when there is nothing to preview (or the copy failed).
+fn shown<'a>(engine: &'a Engine, cache: &'a mut Option<Option<Engine>>, paused: bool) -> &'a Engine {
+    if !paused { return engine; }
+    cache.get_or_insert_with(|| {
+        if !engine.has_orders_due_next() { return None; }
+        let t0 = wall();
+        let copy = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| engine.preview())) {
+            Ok(Ok(e)) => Some(e),
+            Ok(Err(e)) => { crate::diag::log("error", &format!("preview of paused orders: {e}")); None }
+            Err(_) => { crate::diag::log("error", "preview of paused orders failed"); None }
+        };
+        let ms = t0.elapsed().as_millis();
+        if ms >= 50 { crate::diag::log("time", &format!("preview of paused orders built in {ms} ms")); }
+        copy
+    }).as_ref().unwrap_or(engine)
+}
+
 /// Engine thread: pacing, commands, publication.
 fn run(mut engine: Engine, rx: Receiver<Ctl>) {
     let mut tc = TimeControl::default();
@@ -491,6 +511,8 @@ fn run(mut engine: Engine, rx: Receiver<Ctl>) {
     // engine stopped on an error (no more steps until a save is loaded or a new game started).
     let mut autosave_from = engine.tick().0;
     let mut halted = false;
+    // Copy of the engine with the orders given while paused applied (see `shown`).
+    let mut preview: Option<Option<Engine>> = None;
     // Lot V0d (F-05, F-141): initial image of the simulation, for the replay and in every save.
     let mut origin: Arc<Vec<u8>> = Arc::new(engine.snapshot().to_bytes_for(base_id()));
     loop {
@@ -507,6 +529,7 @@ fn run(mut engine: Engine, rx: Receiver<Ctl>) {
                     // Point 3.20: an order without a speed of its own keeps the unit's ordered speed (`inf` in the engine).
                     crate::diag::log("order", &format!("tick {} seq {seq} {cmd:?}", engine.tick().0).replace("speed: inf", "speed: ordered"));
                     engine.submit(cmd);
+                    preview = None;
                     last_seq = last_seq.max(seq);
                 }
                 Ctl::Save(reply) => {
@@ -517,8 +540,11 @@ fn run(mut engine: Engine, rx: Receiver<Ctl>) {
                 }
                 // Registry V0b: a failing view must not take the engine thread down with it (the
                 // caller then gets "engine did not answer").
-                Ctl::Inspect(f) => { let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| f(&engine))); }
-                Ctl::Mutate(f) => { if !halted { f(&mut engine); } published_seq = u32::MAX; }
+                Ctl::Inspect(f) => {
+                    let view = shown(&engine, &mut preview, tc.paused && !halted);
+                    let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| f(view)));
+                }
+                Ctl::Mutate(f) => { if !halted { f(&mut engine); } preview = None; published_seq = u32::MAX; }
                 Ctl::GodEyes(g) => { crate::diag::log("view", &format!("Ares {}", if g { "on" } else { "off" })); god = g; published_seq = u32::MAX; }
                 Ctl::Replace(e, from) => {
                     // Lot V0e: the world left is freed on a thread of its own (freeing its units,
@@ -528,6 +554,7 @@ fn run(mut engine: Engine, rx: Receiver<Ctl>) {
                     origin = Arc::new(from.unwrap_or_else(|| engine.snapshot().to_bytes_for(base_id())));
                     tc.paused = true;
                     halted = false;
+                    preview = None;
                     autosave_from = engine.tick().0;
                     published_seq = u32::MAX;      // publish the loaded state at once
                     (seen_ai, seen_events, seen_fired) = (engine.decisions().len(), engine.engagements().len(), engine.scenario_events().log.len());
@@ -556,6 +583,7 @@ fn run(mut engine: Engine, rx: Receiver<Ctl>) {
                 }
             }
         }));
+        if done > 0 || stepped.is_err() { preview = None; }
         if let Err(p) = stepped {
             // Registry V0b: the engine failed inside a step. The thread stays alive (saves can
             // still be loaded); a rescue save of the state as it was left is attempted.
@@ -615,7 +643,7 @@ fn run(mut engine: Engine, rx: Receiver<Ctl>) {
             last_publish = wall();
             frame_no = frame_no.wrapping_add(1);
             let level = LEVELS.iter().position(|l| *l == tc.level()).unwrap_or(0) as u8;
-            let bytes = encode(&engine, frame_no, tc.paused, level, tc.downgraded, achieved, last_seq, step_ms, god);
+            let bytes = encode(shown(&engine, &mut preview, tc.paused), frame_no, tc.paused, level, tc.downgraded, achieved, last_seq, step_ms, god);
             tc.downgraded = false;
             subscribers.retain(|ch| ch.send(InvokeResponseBody::Raw(bytes.clone())).is_ok());
         }
@@ -3855,7 +3883,7 @@ pub fn sim_mission_new(sim: tauri::State<'_, Sim>, seq: u32, kind: String, lat: 
         "strike" => {
             let d = domains.unwrap_or_default();
             let bits = d.iter().fold(0u8, |b, x| b | match x.as_str() { "surface" => SURFACE, "land" => LAND, _ => 0 });
-            K::Strike { zone, domains: if bits == 0 { SURFACE | LAND } else { bits }, alt: alt.unwrap_or(300.0).clamp(30.0, 20_000.0) }
+            K::Strike { zone, domains: if bits == 0 { SURFACE | LAND } else { bits }, alt: alt.unwrap_or(3000.0).clamp(30.0, 20_000.0) }
         }
         "sead" => K::Sead { zone, alt: a },
         // Point 26.12: airborne early warning and air-to-air refuelling racetracks.
