@@ -746,7 +746,11 @@ impl Engine {
             if !self.unit(uid).is_some_and(|u| u.alive) { self.world.resource_mut::<PlanExt>().jamming.remove(&uid); continue; }
             self.exec(t, Command::SetJammer { unit: uid, kind: super::JAM_RADAR, on });
             if on { self.world.resource_mut::<PlanExt>().jamming.insert(uid); } else { self.world.resource_mut::<PlanExt>().jamming.remove(&uid); }
-            let mname = self.missions().get(&mid).map(|m| m.name.clone()).unwrap_or_default();
+            // A jammer switched off after its escort mission ended has no mission in `want`: name the
+            // escort mission that last held it (lowest id first, deterministic).
+            let mname = self.missions().get(&mid).map(|m| m.name.clone()).or_else(|| self.missions().values()
+                .find(|m| matches!(m.kind, MissionKind::Escort { .. }) && (m.legs.contains_key(&uid) || m.last_units.contains(&uid)))
+                .map(|m| m.name.clone())).unwrap_or_default();
             let text = if on { format!("@ai.escort_jam_on|{}|{}|{}", uid.0, mname.replace('|', "/"), contact.unwrap_or(0)) } else { format!("@ai.escort_jam_off|{}|{}", uid.0, mname.replace('|', "/")) };
             self.world.resource_mut::<super::ai::AiData>().log.push(super::ai::Decision { tick: t, side, level: super::ai::Level::Tactical, text });
         }
