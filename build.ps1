@@ -280,7 +280,7 @@ $ScenarioHashes = [ordered]@{
   'tuto-ta-01-police-du-ciel' = '689add934b87a93f'
 }
 # Same check with space switched on (lot P11.2, STORM_SPACE=1).
-$SpaceHashes = [ordered]@{ 'crepuscule-baltique' = '4653ce9db493c01d'; 'espace-baltique' = 'd1f2efaf1a6a91b9'; 'tempete-baltique' = '6a0bc94180d9b5a7'; 'raid-sebastopol' = '4af649b377bcf56e' }
+$SpaceHashes = [ordered]@{ 'crepuscule-baltique' = '4653ce9db493c01d'; 'espace-baltique' = 'd1f2efaf1a6a91b9'; 'tempete-baltique' = '7c4a4417ceab80ec'; 'raid-sebastopol' = '4af649b377bcf56e' }
 # Space intelligence (lot P11.4): a request of each side, 12 h of Suwałki (storm intel).
 # Registry 46.6 (19/12/2026): aircraft closer together than the sensors resolve are one contact (raids), ghost contacts merged: the demo, the scenarios with aircraft tracked by radar, intel and geo-demo change (read on P's Mac); bench, frappe-*, crepuscule, espace, raid-sebastopol and the other demos unchanged.
 # Registry 46.6 bis (19/12/2026): fast aircraft's contacts, ESM motion analysis outside the gate: the demo, ten scenarios (crepuscule and tempete also with space), intel and geo-demo change (read on P's Mac); bench, espace, frappe-antinavire, raid-sebastopol, suwalki and the other demos unchanged.
