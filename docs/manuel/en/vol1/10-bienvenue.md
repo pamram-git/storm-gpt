@@ -225,9 +225,7 @@ Tutorials are scenarios that guide you step by step: messages appear as the simu
 
 **The illustrated guide.** A tutorial may come with an illustrated guide: an HTML page with the same name as the scenario, placed beside it in your folder (`tuto-ta-05-frappe.toml` and `tuto-ta-05-frappe.html`, for instance). The briefing then shows an **Illustrated guide** button, which opens that page in your web browser. Always copy the two files together. The button does not appear for a scenario without a guide, nor for a built-in scenario.
 
-<!-- SCREENSHOT TO TAKE: uncomment the next line once img/home-tutorials.webp exists.
 ![The home screen open on the Tutorials tab: the three tabs with their number of scenarios, the list of tutorials and the summary of the one chosen](img/home-tutorials.webp)
--->
 
 ## 1.6 Conventions of this manual
 

@@ -15,9 +15,7 @@ The keys are those of the default key set; appendix A also gives those of the �
 
 ## 9.1 The Missions and objectives window
 
-<!-- SCREENSHOT TO TAKE: uncomment the next line once img/missions-window.webp exists.
-![The Missions and objectives window: the objectives by phase on the left, the missions sorted by package in the centre with the available aircraft below, the detail of the chosen mission on the right](img/missions-window.webp)
--->
+![The Missions and objectives window (Air 5 bis): the objectives by phase on the left, the missions in the centre (jamming escort, suppression of air defences, strikes with their time on target) with the available aircraft below, the detail of the suppression on the right](img/missions-window.webp)
 
 The **Missions and objectives** window gathers everything about your side's missions and objectives. It opens with **F11**, with the **Missions…** button of the briefing, from the menus (table above) or from the map (section 9.1.9). It reads in three columns, from left to right:
 
@@ -177,9 +175,7 @@ For a strike, a suppression of air defences and the other air missions, the deta
 - **Planning**: the **Aircraft per flight** (0 to 48) and **Aircraft ready before launch** (0 to 96) fields for an air mission; for a strike, **Time on target**: a **chosen** box brings up a date and time field and three buttons **+30 min**, **+60 min**, **+120 min**; an **In force** line recalls the time applied. A mission of a coordination group also has a **Time of group** line. The **Remove** button clears these settings. The **Launchers (fire from where they are)** list names the units that will fire from where they are, with their planned shots; a click on a name selects the unit.
 - **Stand-off release**, in a strike's planning: a box, **on** or **off**. When on, it brings up **Release distance (km)**, from 1 to 2,000 (by default three times the radius of the zone, 20 km at least), and **Munition flight time (min)**, optional: the aircraft then release this long before the time on target. The aircraft fly to the **release line**, a circle of that radius around the centre of the zone, fire there at the zone's targets and turn home without crossing it; those already inside turn home. The line is drawn on the map (section 9.1.9). Volume 2, section 2.3.7.
 
-<!-- SCREENSHOT TO TAKE: uncomment the next line once img/mission-standoff.webp exists.
 ![The Planning section of a strike: aircraft per flight, chosen time on target, and the stand-off release switched on with its release distance and munition flight time](img/mission-standoff.webp)
--->
 
 - **Air logistics**: four settings at most, **Automatic loadout**, **Continuous patrol**, **Air-to-air refuelling** and **Relief from the base** (the two in the middle for station missions only), one per line. Each shows its state in force and a list **inherited**, **on**, **off**. The choice of loadout per aircraft type is made in the fixed settings, at the top of the detail (section 9.1.5). When the database has no published configuration for these aircraft, a note says so: they keep the weapons the scenario gives them.
 - **Flight plan**: a table of one point per line (**Point**, **Position**, **Alt. (m)**, **Speed (kt)**, **Throttle**, **Leg**), marked **generated** or **edited**, and the planned duration from departure to return. The altitude, speed and throttle fields can be changed in the table. The **Edit on the map** button opens point editing (section 6.5.2); **Finish editing** closes it; **Back to the generated plan** clears your changes. An escort's plan is shown without it being possible to edit it; it carries the **Escort jamming** box: its aircraft carrying a radar jammer switch it on when an aircraft of the escorted package enters a known air defence (volume 2, 2.4.6). A stand-off strike has no editable plan: its aircraft go straight to the release line.
@@ -218,9 +214,7 @@ The zones of your missions are drawn permanently on the map, in your side's colo
 
 **The release line.** A stand-off strike (section 9.1.6) adds a thin dashed circle around the centre of its zone, at the radius of the release distance, with a small label at its northern point: “Release line · STRIKE-1 · 40 km”.
 
-<!-- SCREENSHOT TO TAKE: uncomment the next line once img/release-line.webp exists.
-![A stand-off strike on the map: the mission's zone and, around it, the dashed circle of the release line with its label](img/release-line.webp)
--->
+![Stand-off strikes on the map (Air 5): the mission zones around Kaliningrad and the dashed circles of their release lines, 265 km out](img/release-line.webp)
 
 The **Missions** layer of the **View** menu adds, in Ares mode only, the zones of the other side's missions, dashed in its colour (chapter 10).
 
@@ -233,9 +227,7 @@ The **Missions** layer of the **View** menu adds, in Ares mode only, the zones o
 | Re-attack | for a strike or a suppression of air defences: a new strike on the same zone (section 9.1.5) |
 | Abort mission | cancels the mission, after confirmation |
 
-<!-- SCREENSHOT TO TAKE: uncomment the next line once img/zone-menu.webp exists.
 ![A mission zone's menu opened by a right click: Edit, Add aircraft, Re-attack and Abort mission](img/zone-menu.webp)
--->
 
 **Creating from the map.** Two other gestures open the creation in the window:
 

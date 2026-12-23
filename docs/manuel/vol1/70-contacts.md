@@ -44,9 +44,7 @@ La carte dessine ce relèvement sous la forme d'un **secteur** qui part de votre
 Pour donner une position à un contact connu par relèvement, faites-le entendre par deux unités éloignées l'une de l'autre, ou faites manœuvrer l'unité qui l'entend : le volume 2 (section 5.2.4) explique ce calcul.
 :::
 
-<!-- CAPTURE À FAIRE : décommenter la ligne suivante quand img/contact-bearing.webp existe.
-![Un contact connu par son seul relèvement : le secteur qui part de l'unité qui l'entend et s'estompe avec la distance, les relèvements plus anciens en pointillés fins, le symbole pâle avec la mention « position estimée »](img/contact-bearing.webp)
--->
+![Un contact connu par son seul relèvement (Aérien 5) : le secteur qui part de l'avion d'écoute et s'estompe avec la distance, et le contact marqué « position estimée » avec l'âge de son relèvement](img/contact-bearing.webp)
 
 ### 7.1.5 Le contact qui vieillit
 

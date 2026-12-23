@@ -225,9 +225,7 @@ Les tutoriels sont des scénarios qui vous guident pas à pas : des messages app
 
 **La fiche illustrée.** Un tutoriel peut être accompagné d'une fiche illustrée : une page HTML qui porte le même nom que le scénario, posée à côté de lui dans votre dossier (`tuto-ta-05-frappe.toml` et `tuto-ta-05-frappe.html`, par exemple). Le briefing affiche alors un bouton **Fiche illustrée**, qui ouvre cette page dans votre navigateur. Copiez donc toujours les deux fichiers ensemble. Le bouton n'apparaît pas pour un scénario sans fiche, ni pour un scénario intégré.
 
-<!-- CAPTURE À FAIRE : décommenter la ligne suivante quand img/home-tutorials.webp existe.
 ![L'écran d'accueil ouvert sur l'onglet Tutoriels : les trois onglets avec leur nombre de scénarios, la liste des tutoriels et le résumé de celui qui est choisi](img/home-tutorials.webp)
--->
 
 ## 1.6 Conventions du manuel
 

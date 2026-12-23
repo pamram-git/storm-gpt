@@ -56,9 +56,7 @@ Four keys open the card directly at a particular part and briefly highlight it: 
 
 Underlined names (type, sensors, weapons, communication means) open the equipment sheet in the database (**Ctrl+I**).
 
-<!-- SCREENSHOT TO TAKE: uncomment the next line once img/card-air-tabs.webp exists.
-![The card of one of your aircraft: the header, the status band (task and mission, altitude, speed, heading, main weapons, fuel gauge with the bingo threshold) and the four tabs, open on Situation](img/card-air-tabs.webp)
--->
+![The card of one of your aircraft (Air 1, on ground alert): the header, the status band (task, altitude, speed, heading, main weapons, fuel gauge with the bingo threshold) and the four tabs, open on Situation](img/card-air-tabs.webp)
 
 ### 6.2.1 The header and the status band
 

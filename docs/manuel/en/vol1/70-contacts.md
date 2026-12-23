@@ -44,9 +44,7 @@ The map draws this bearing as a **sector** starting from the unit of yours that 
 To give a position to a contact known by its bearing, have it heard by two units far apart, or have the unit that hears it manoeuvre: volume 2 (section 5.2.4) explains this computation.
 :::
 
-<!-- SCREENSHOT TO TAKE: uncomment the next line once img/contact-bearing.webp exists.
-![A contact known only by its bearing: the sector starting from the unit that hears it and fading with distance, the older bearings as thin dotted lines, the pale symbol with the mention “estimated position”](img/contact-bearing.webp)
--->
+![A contact known only by its bearing (Air 5): the sector starting from the listening aircraft and fading with distance, and the contact marked “estimated position” with the age of its bearing](img/contact-bearing.webp)
 
 ### 7.1.5 The ageing contact
 

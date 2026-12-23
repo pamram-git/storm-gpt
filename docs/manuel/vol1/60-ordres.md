@@ -56,9 +56,7 @@ Quatre touches ouvrent la fiche directement sur une partie et la mettent briève
 
 Les noms soulignés (type, capteurs, armes, moyens de liaison) ouvrent la fiche du matériel dans la base (**Ctrl+I**).
 
-<!-- CAPTURE À FAIRE : décommenter la ligne suivante quand img/card-air-tabs.webp existe.
-![La fiche d'un avion de votre camp : l'en-tête, le bandeau d'état (tâche et mission, altitude, vitesse, cap, armement principal, jauge de carburant avec le seuil bingo) et les quatre onglets, ouverte sur Situation](img/card-air-tabs.webp)
--->
+![La fiche d'un avion de votre camp (Aérien 1, avion en alerte au sol) : l'en-tête, le bandeau d'état (tâche, altitude, vitesse, cap, armement principal, jauge de carburant avec le seuil bingo) et les quatre onglets, ouverte sur Situation](img/card-air-tabs.webp)
 
 ### 6.2.1 L'en-tête et le bandeau d'état
 

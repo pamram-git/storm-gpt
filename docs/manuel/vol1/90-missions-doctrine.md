@@ -15,9 +15,7 @@ Les touches sont celles du jeu de touches par défaut ; l'annexe A donne aussi c
 
 ## 9.1 La fenêtre Missions et objectifs
 
-<!-- CAPTURE À FAIRE : décommenter la ligne suivante quand img/missions-window.webp existe.
-![La fenêtre Missions et objectifs : les objectifs par phase à gauche, les missions rangées par paquet au centre avec les aéronefs disponibles en dessous, le détail de la mission choisie à droite](img/missions-window.webp)
--->
+![La fenêtre Missions et objectifs (Aérien 5 bis) : les objectifs par phase à gauche, les missions au centre (escorte de brouillage, suppression des défenses, frappes avec leur heure sur l'objectif) et les aéronefs disponibles en dessous, le détail de la suppression des défenses à droite](img/missions-window.webp)
 
 La fenêtre **Missions et objectifs** réunit tout ce qui concerne les missions et les objectifs de votre camp. Elle s'ouvre par **F11**, par le bouton **Missions…** du briefing, par les menus (tableau ci-dessus) ou depuis la carte (section 9.1.9). Elle se lit en trois colonnes, de gauche à droite :
 
@@ -177,9 +175,7 @@ Pour une frappe, une suppression des défenses et les autres missions aériennes
 - **Planification** : les champs **Avions par patrouille** (0 à 48) et **Avions prêts avant départ** (0 à 96) pour une mission aérienne ; pour une frappe, **Heure sur l'objectif** : une case **choisie** fait apparaître un champ date et heure et trois boutons **+30 min**, **+60 min**, **+120 min** ; une ligne **En vigueur** rappelle l'heure appliquée. Une mission d'un groupe de coordination a aussi une ligne **Heure du groupe**. Le bouton **Retirer** efface ces réglages. La liste **Lanceurs (tirent depuis leur position)** énumère les unités qui tireront depuis leur position, avec leurs tirs prévus ; un clic sur un nom sélectionne l'unité.
 - **Tir à distance de sécurité**, dans la planification d'une frappe : une case, **activé** ou **désactivé**. Activée, elle fait apparaître **Distance de largage (km)**, de 1 à 2 000 (par défaut trois fois le rayon de la zone, 20 km au moins), et **Durée de vol des munitions (min)**, facultative : les avions larguent alors cette durée avant l'heure sur l'objectif. Les avions volent jusqu'à la **ligne de largage**, un cercle de ce rayon autour du centre de la zone, y tirent sur les cibles de la zone et rentrent sans la franchir ; ceux qui sont déjà à l'intérieur rentrent. La ligne est tracée sur la carte (section 9.1.9). Volume 2, section 2.3.7.
 
-<!-- CAPTURE À FAIRE : décommenter la ligne suivante quand img/mission-standoff.webp existe.
 ![La rubrique Planification d'une frappe : avions par patrouille, heure sur l'objectif choisie, et le tir à distance de sécurité activé avec sa distance de largage et la durée de vol des munitions](img/mission-standoff.webp)
--->
 
 - **Logistique aérienne** : quatre réglages au plus, **Configuration automatique**, **Patrouille continue**, **Ravitaillement en vol** et **Relève par la base** (les deux du milieu pour les missions de station seulement), un par ligne. Chacun montre son état en vigueur et une liste **hérité**, **actif**, **inactif**. Le choix de configuration par type d'avion se fait dans les réglages fixés, en tête du détail (section 9.1.5). Quand la base n'a aucune configuration publiée pour ces avions, une note le dit : ils gardent l'armement que leur donne le scénario.
 - **Plan de vol** : un tableau d'un point par ligne (**Point**, **Position**, **Alt. (m)**, **Vitesse (nd)**, **Régime**, **Branche**), marqué **généré** ou **modifié**, et la durée prévue du départ au retour. Les champs d'altitude, de vitesse et de régime se modifient dans le tableau. Le bouton **Modifier sur la carte** ouvre la modification des points (section 6.5.2) ; **Terminer la modification** la ferme ; **Revenir au plan généré** efface vos changements. Le plan d'une escorte est affiché sans pouvoir être modifié ; il porte la case **Brouillage d'accompagnement** : ses avions porteurs d'un brouilleur radar l'allument quand un avion du dispositif escorté entre dans une défense aérienne connue (volume 2, 2.4.6). Une frappe à distance de sécurité n'a pas de plan modifiable : ses avions vont droit à la ligne de largage.
@@ -218,9 +214,7 @@ Les zones de vos missions sont dessinées en permanence sur la carte, à la coul
 
 **La ligne de largage.** Une frappe à distance de sécurité (section 9.1.6) ajoute un cercle fin en tirets autour du centre de sa zone, au rayon de la distance de largage, avec une petite étiquette à son point nord : « Ligne de largage · STRIKE-1 · 40 km ».
 
-<!-- CAPTURE À FAIRE : décommenter la ligne suivante quand img/release-line.webp existe.
-![Une frappe à distance de sécurité sur la carte : la zone de la mission et, autour, le cercle en tirets de la ligne de largage avec son étiquette](img/release-line.webp)
--->
+![Des frappes à distance de sécurité sur la carte (Aérien 5) : les zones des missions autour de Kaliningrad et les cercles en tirets de leurs lignes de largage, à 265 km](img/release-line.webp)
 
 La couche **Missions** du menu **Affichage** ajoute, en mode Ares seulement, les zones des missions de l'autre camp, en tirets à sa couleur (chapitre 10).
 
@@ -233,9 +227,7 @@ La couche **Missions** du menu **Affichage** ajoute, en mode Ares seulement, les
 | Nouvelle frappe | pour une frappe ou une suppression des défenses : une nouvelle frappe sur la même zone (section 9.1.5) |
 | Annuler la mission | annule la mission, après confirmation |
 
-<!-- CAPTURE À FAIRE : décommenter la ligne suivante quand img/zone-menu.webp existe.
 ![Le menu d'une zone de mission ouvert par un clic droit : Modifier, Ajouter des aéronefs, Nouvelle frappe et Annuler la mission](img/zone-menu.webp)
--->
 
 **Créer depuis la carte.** Deux autres gestes ouvrent la création dans la fenêtre :
 
