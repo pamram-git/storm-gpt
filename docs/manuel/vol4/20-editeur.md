@@ -292,7 +292,8 @@ Chaque objectif a un **Nom**, un **Camp**, un **Type**, une **Valeur** (1 par d�
 | tenir | aucune unité terrestre ennemie dans la zone | zone |
 | prendre | des unités terrestres du camp sont dans la zone et l'ennemi n'y en a plus | zone |
 | interdire | aucune unité ennemie des milieux cochés dans la zone | zone, Milieux |
-| détruire | plus aucune unité ennemie dans la zone | zone |
+| détruire | plus aucune unité ennemie dans la zone | zone, Matériels visés |
+| neutraliser | aucune unité ennemie de la zone n'est en action : toutes sont détruites ou hors de combat | zone, Matériels visés |
 | protéger | les unités cochées sont toujours en vie | Unités |
 | durer | l'heure indiquée est atteinte | Jusqu'à (min) |
 
@@ -303,7 +304,7 @@ Chaque objectif a un **Nom**, un **Camp**, un **Type**, une **Valeur** (1 par d�
 
 ![Tracé d'un polygone sur la carte : trois coins posés, le polygone se referme sur le pointeur, la consigne en haut à droite](img/ed-draw-polygon.webp)
 
-L'arbitre juge l'objectif sur le polygone exact. La **valeur** pèse dans le score ; la **phase** enchaîne des objectifs (phase 1, puis 2…). Un objectif « détruire » tracé dans l'éditeur vise toutes les unités ennemies de la zone ; pour n'en viser que certaines plateformes, ajoutez la clé `platforms` dans le fichier (10.2.4). Le chapitre 10 détaille le jugement des objectifs, le score et le verdict.
+L'arbitre juge l'objectif sur le polygone exact. La **valeur** pèse dans le score ; la **phase** enchaîne des objectifs (phase 1, puis 2…). Un objectif « détruire » ou « neutraliser » vise toutes les unités ennemies de la zone ; pour n'en viser que certaines plateformes, cochez-les dans **Matériels visés** (clé `platforms` du fichier, 10.2.1). Le chapitre 10 détaille le jugement des objectifs, le score et le verdict.
 
 ## 2.8 Onglet Missions
 

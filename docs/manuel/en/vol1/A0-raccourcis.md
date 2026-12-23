@@ -93,7 +93,7 @@ The Space (satellites), Mission plan and Objectives and phases windows have no k
 
 ## A.6 Unit card
 
-In the Wargame set, four keys open the card of the selected unit directly on one of its parts (section 6.2). The Original STORM set assigns them to windows (table A.5).
+In the Wargame set, four keys open the card of the selected unit directly on one of its parts and on the tab that holds it (section 6.2): **Tactic** for the weapons and the sensors, **Situation** for the state. The Original STORM set assigns them to windows (table A.5).
 
 | Action | Wargame | Original STORM |
 |---|---|---|
@@ -133,6 +133,9 @@ These keys do not depend on the set chosen and cannot be changed.
 | Entering a time (“Run until…”) | Enter / Esc | confirms / closes the field |
 | Reassigning a key (options) | Delete / Esc | removes the shortcut / cancels the entry |
 | A dialogue window open (geographic data, saves, enlarged photo) | Esc | closes it |
+| Missions and objectives window | N | opens the creation of a mission |
+| Missions and objectives window | O | opens the creation of an objective |
+| Missions and objectives window, creation open | Esc | closes the creation |
 
 ## A.9 Scenario editor
 
@@ -156,12 +159,15 @@ The scenario editor has its own shortcuts, active when its window has the focus 
 | Click on one of your units | selects it, alone |
 | Click on a formation's symbol | selects the whole formation |
 | Ctrl + click on a unit or a formation | adds it to the selection, or removes it |
+| Click on a stack of your units | selects them all; a second click, the one on top (section 5.3.5) |
+| Shift + click (⌘ + click on a Mac) in the order of battle | adds the unit to the selection, or removes it |
+| Right-click inside the zone of one of your missions | opens the mission's menu (section 9.1.9) |
 | Shift + drag on the map | draws a selection box |
 | Drag on the map | moves the map |
 | Wheel | zoom in or out |
 | Long press on the map | opens the radial menu (adjustable delay, section 17.3) |
 | Right-click on a contact or one of your units | opens the context menu of orders |
-| Right-click on an empty point | opens the information bubble for the terrain or the sea |
+| Right-click on an empty point | opens the information bubble for the terrain or the sea, with **New mission here…** and **New objective here…** |
 | Right-click, ruler active | removes the last point of the measurement |
 | Right-click on a point of a flight plan being edited | deletes that point |
 | Double-click, during a drawing | finishes the drawing |

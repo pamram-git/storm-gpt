@@ -209,7 +209,7 @@ Checking for updates works only if STORM was installed by its installer. Otherwi
 
 The left-hand part of the bar is devoted to time.
 
-**The date-time group.** In large characters, the simulation time is written in military style: day, hours and minutes, time zone letter, month and year, for example `151043Z FEB 27`, followed by the seconds in small type. The letter **Z** stands for Zulu time (universal time); if you have chosen local time in the options, the letter changes (A for UTC+1, B for UTC+2…) and the mention under the time becomes “date-time group, local time”. A scenario without a start date displays the elapsed time in the form `D+0 00:00:00`.
+**The date-time group.** In large characters, the simulation time is written in military style: day, hours and minutes, time zone letter, month and year, for example `151043Z FEB 27`, followed by the seconds in small type. The letter **Z** stands for Zulu time (universal time); if you have chosen local time in the options, the letter changes (A for UTC+1, B for UTC+2…). Under the time, a small line gives the time elapsed since the start of the scenario: `T+05:42:10`, then `T+1 d 02:03:04` beyond one day. A scenario without a start date displays the elapsed time in the form `D+0 00:00:00`.
 
 **The three buttons.** In the centre, **▶** starts the clock and becomes **❚❚** while time is running; a click suspends it. The **−** and **+** buttons frame this button and lower or raise the compression by one step, like the − and + keys.
 

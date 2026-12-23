@@ -181,6 +181,35 @@ units = ["Fulcrum 1", "Fulcrum 2"]
 delay_min = 30
 ```
 
+La frappe ne tire que sur les cibles qui sont dans sa zone, cibles planifiées d'abord ; une suppression vise d'abord les radars en émission de sa zone (volume 2, 2.3.6). Tracez donc la zone autour des cibles voulues, sans la faire trop petite pour l'erreur des pistes (une marge de 500 m est admise).
+
+**Tir à distance de sécurité.** Une frappe peut tirer depuis une **ligne de largage**, un cercle autour du centre de sa zone, sans y entrer (volume 2, 2.3.7) :
+
+| Clé | Type | Défaut | Rôle |
+|---|---|---|---|
+| `standoff` | booléen | `false` | active le tir à distance de sécurité (frappe seulement) |
+| `release_distance_km` | nombre, km | obligatoire avec `standoff` | rayon de la ligne de largage autour du centre de la zone |
+| `munition_transit_min` | nombre, min | 0 | durée de vol des munitions : avec une heure sur l'objectif (`tot_min` ou groupe de coordination), les avions larguent cette durée avant elle |
+| `release_policy` | chaîne | `"strict"` | règle de largage ; seule `"strict"` existe : une fenêtre de tir sur la ligne, puis le retour sans la franchir |
+
+Les trois dernières clés exigent `standoff = true`. Choisissez la distance en deçà de la portée des armes de vos avions contre les cibles de la zone : le moteur ne la vérifie pas.
+
+```toml
+# (extrait)
+[[mission]]
+side = "blue"
+name = "Frappe à distance"
+kind = "frappe"
+domains = ["terre"]
+zone = { lat = 54.70, lon = 20.51, radius_km = 5 }
+units = ["Rafale 1", "Rafale 2"]
+alt = 9000
+tot_min = 60
+standoff = true
+release_distance_km = 150
+munition_transit_min = 12
+```
+
 ### 6.3.3 Planification des départs
 
 | Clé | Type | Défaut | Rôle |
@@ -590,6 +619,12 @@ Tous les messages de mission commencent par `mission` suivi du nom de la mission
 | `mission …: speed_kt … (1 to 40)`, `mission …: loss_pct … (0 to 100)`, `mission …: route point … outside the globe` | convoi : vitesse, seuil ou point d'itinéraire hors limites |
 | `mission …: escort "…" is not a unit of the mission` | escorteur absent de `units` |
 | `mission …: escort_jam is for escort missions` | clé `escort_jam` (ou `brouillage`) sur une mission qui n'est pas une escorte |
+| `mission …: missing release_distance_km` | `standoff = true` sans distance de largage |
+| `mission …: standoff requires a strike mission` | `standoff` sur une mission qui n'est pas une frappe |
+| `mission …: invalid release distance` | distance de largage nulle ou négative |
+| `mission …: only strict release_policy is supported` | `release_policy` autre que `"strict"` |
+| `mission …: invalid munition_transit_min` | durée de vol des munitions négative ou démesurée |
+| `mission …: release settings require standoff = true` | `release_distance_km`, `release_policy` ou `munition_transit_min` sans `standoff = true` |
 | `mission …: keys of another kind of mission (…)` | clé propre à un autre type de mission navale |
 | `mission …: air keys and waypoints are not for a naval mission` | logistique aérienne ou points de route sur une mission navale |
 | `mission …: line needs 2 points [lat, lon] (… given)` | couverture sans ligne, ou ligne qui n'a pas exactement deux points |

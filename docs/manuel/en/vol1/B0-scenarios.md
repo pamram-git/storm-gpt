@@ -1,6 +1,6 @@
 # B. Built-in scenarios
 
-STORM comes with twelve scenarios. They appear on the home screen under **Built-in scenarios**, in the order of this appendix (section 1.5.2). All take place in the Baltic, around Kaliningrad and the Suwałki corridor: the geographic data pack “Northern Europe – NATO northern flank” covers them all (section 1.3.2).
+STORM comes with twelve scenarios and one tutorial. The scenarios appear on the home screen under the **Scenarios** tab, in the order of this appendix (section 1.5.2); the tutorial under the **Tutorials** tab (section B.3). All take place in the Baltic, around Kaliningrad and the Suwałki corridor: the geographic data pack “Northern Europe – NATO northern flank” covers them all (section 1.3.2).
 
 A built-in scenario cannot be modified. **Edit a copy** opens it in the editor as a copy saved in your folder (volume 4).
 
@@ -171,4 +171,21 @@ Each card gives what the home screen and the briefing show, then what the scenar
 
 :::attention
 **Crisis over the Baltic** requires the **Geopolitics and cyber** setting on “on” (section 17.2), the default setting. On “off”, the simulation runs without an escalation ladder, without gauges and without cyber operations.
+:::
+
+## B.3 The built-in tutorial
+
+:::fiche Air 1: Baltic air policing
+**Situation**: NATO's air policing mission in Estonia. A Russian Il-20M intelligence aircraft, escorted by two Su-30SM, flies along Estonian airspace from Kaliningrad; later, three MiG-31BM from Saint Petersburg enter it near Vaindloo island.
+**Start**: 10 March 2027, 09:00 Z.
+**Planned end**: after 3 h.
+**Your side**: four German Typhoons on ground alert at Ämari, with their drop tanks; an Estonian air surveillance radar; an E-3 Sentry radar aircraft from Šiauliai; the facilities of Ämari air base.
+**Red side**: flights written by the scenario; the reaction is left to the AI.
+**Your objectives**: deny Estonian airspace; protect the radar aircraft.
+**Features**: geopolitics (crisis level). A weapons-hold zone covers Estonian airspace.
+**To discover**: scrambling from alert (section 11.3), intercepting and identifying a contact (chapter 7), the escort order (section 6.9), the use of drop tanks (volume 2, 2.1.2).
+:::
+
+:::attention
+The tutorial is won without firing. A shot at a Russian aircraft in a time of crisis loses the simulation: it is a political defeat.
 :::

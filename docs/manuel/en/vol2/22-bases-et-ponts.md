@@ -163,5 +163,5 @@ A ship with a flight deck serves as a mobile base: the home base of its aircraft
 :::
 
 :::conseil
-Deck landings have priority and block the catapults: if your patrol returns just when you want to launch a strike, the launches wait. With one landing every 45 s, recovering twelve aircraft takes nine minutes; stagger the returns or plan your departures with a time on target (2.3.6).
+Deck landings have priority and block the catapults: if your patrol returns just when you want to launch a strike, the launches wait. With one landing every 45 s, recovering twelve aircraft takes nine minutes; stagger the returns or plan your departures with a time on target (2.3.3).
 :::

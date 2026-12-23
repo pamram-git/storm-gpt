@@ -169,7 +169,15 @@ La croix en haut à droite, ou la touche **Échap**, ferme l'accueil.
 
 ### 1.5.2 La liste des scénarios
 
-La colonne centrale présente deux listes : **Scénarios intégrés**, livrés avec STORM, puis **Vos scénarios**, les fichiers de votre dossier `Documents\STORM\scenarios`. Chaque ligne donne le nom du scénario et sa date de début. Le chemin du dossier est rappelé sous la liste. Si un de vos fichiers ne peut pas être lu, sa ligne porte la mention **illisible** et le résumé affiche l'erreur à la place.
+La colonne centrale range les scénarios sous trois onglets, chacun suivi du nombre de scénarios qu'il contient :
+
+| Onglet | Contenu |
+|---|---|
+| **Scénarios** | les scénarios intégrés, livrés avec STORM (annexe B) |
+| **Tutoriels** | les tutoriels, dans l'ordre de leur nom : celui livré avec STORM et ceux que vous avez copiés dans votre dossier de scénarios (section 1.5.6) |
+| **Les vôtres** | les fichiers de votre dossier `Documents\STORM\scenarios` ; le chemin du dossier est rappelé sous la liste |
+
+Chaque ligne donne le nom du scénario et sa date de début. L'onglet ouvert est conservé d'une session à l'autre. Un onglet vide affiche « Aucun scénario dans cette catégorie. » Si un de vos fichiers ne peut pas être lu, sa ligne porte la mention **illisible** et le résumé affiche l'erreur à la place.
 
 Un clic sur une ligne la sélectionne et affiche son résumé à droite. Un **double-clic** lance directement la simulation. L'annexe B présente chacun des scénarios intégrés.
 
@@ -189,7 +197,7 @@ La colonne de droite reprend l'essentiel de ce que dira le briefing, pour vous p
 
 Deux boutons terminent le résumé :
 
-- **Lancer la simulation** crée la simulation. Un écran de chargement s'affiche, la carte se cadre sur vos forces, puis la fenêtre **Briefing** s'ouvre. La simulation est **en pause** : rien ne bouge tant que vous ne lancez pas le temps, avec la touche **Espace** ou le bouton **Lancer le temps** du briefing.
+- **Lancer la simulation** crée la simulation. Un écran de chargement s'affiche, la carte se cadre sur vos forces, puis la fenêtre **Briefing** s'ouvre. La simulation est **en pause** : rien ne bouge tant que vous ne lancez pas le temps, avec la touche **Espace** ou le bouton **Lancer le temps** du briefing. Si le scénario ne peut pas démarrer (un fichier que le chargeur refuse, par exemple), l'écran d'accueil reste ouvert et affiche la raison : « Le scénario n'a pas pu démarrer : … ».
 - **Modifier une copie** (scénario intégré) ou **Modifier** (un de vos scénarios) ouvre le scénario dans l'éditeur. Un scénario intégré n'est jamais modifié : vous travaillez sur une copie, enregistrée dans votre dossier. Le volume 4 décrit l'éditeur.
 
 :::conseil
@@ -207,6 +215,19 @@ Le briefing contient un encadré **Pour commencer** qui rappelle les gestes de b
 :::attention
 Charger une sauvegarde remplace la simulation en cours sans autre confirmation. Sauvegardez d'abord si vous comptez y revenir.
 :::
+
+### 1.5.6 Les tutoriels
+
+Les tutoriels sont des scénarios qui vous guident pas à pas : des messages apparaissent au fil de la simulation pour dire quoi faire, et la simulation s'arrête d'elle-même aux moments importants. Ils sont réunis sous l'onglet **Tutoriels** de l'écran d'accueil.
+
+- **Aérien 1 : police du ciel balte** est livré avec STORM : décoller sur alerte, intercepter, identifier et raccompagner des avions russes le long de l'espace aérien estonien, sans tirer (annexe B).
+- Les tutoriels suivants sont livrés sous forme de fichiers. Copiez-les dans votre dossier `Documents\STORM\scenarios` : tout fichier dont le nom commence par `tuto-` apparaît sous l'onglet **Tutoriels** et non sous **Les vôtres**, rangé avec les autres dans l'ordre des noms (`tuto-ta-01…`, `tuto-ta-02…`).
+
+**La fiche illustrée.** Un tutoriel peut être accompagné d'une fiche illustrée : une page HTML qui porte le même nom que le scénario, posée à côté de lui dans votre dossier (`tuto-ta-05-frappe.toml` et `tuto-ta-05-frappe.html`, par exemple). Le briefing affiche alors un bouton **Fiche illustrée**, qui ouvre cette page dans votre navigateur. Copiez donc toujours les deux fichiers ensemble. Le bouton n'apparaît pas pour un scénario sans fiche, ni pour un scénario intégré.
+
+<!-- CAPTURE À FAIRE : décommenter la ligne suivante quand img/home-tutorials.webp existe.
+![L'écran d'accueil ouvert sur l'onglet Tutoriels : les trois onglets avec leur nombre de scénarios, la liste des tutoriels et le résumé de celui qui est choisi](img/home-tutorials.webp)
+-->
 
 ## 1.6 Conventions du manuel
 

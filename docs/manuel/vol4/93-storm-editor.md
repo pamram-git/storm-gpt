@@ -54,7 +54,7 @@ Au démarrage, l'éditeur charge la base de matériels (le titre de la fenêtre 
 
 **Description et briefing.** La description résume le scénario dans la liste de STORM. Le briefing donne ses ordres à chaque camp : les puces *Blue* / *Red* choisissent le camp, *English* / *Français* la langue, et une coche marque ce qui est déjà écrit. STORM affiche le briefing de votre camp dans la langue de son interface, sinon dans l'autre (4.4.1).
 
-**Objectifs** (*Objectives and victory*). Les boutons *Hold*, *Take*, *Deny*, *Destroy*, *Protect* et *Endure* (tenir, prendre, interdire, détruire, protéger, durer) posent un objectif pour le camp choisi, avec une zone de 25 km au centre de la carte (aucune pour durer). Sa fiche règle le camp, la valeur en points, la phase, le rayon ou l'heure limite, et les domaines pour interdire. Sa zone se déplace par la poignée du centre et se redimensionne par celle du bord. Le chapitre 10 décrit chaque type.
+**Objectifs** (*Objectives and victory*). Les boutons *Hold*, *Take*, *Deny*, *Destroy*, *Neutralise*, *Protect* et *Endure* (tenir, prendre, interdire, détruire, neutraliser, protéger, durer) posent un objectif pour le camp choisi, avec une zone de 25 km au centre de la carte (aucune pour durer). Sa fiche règle le camp, la valeur en points, la phase, le rayon ou l'heure limite, et les domaines pour interdire. Sa zone se déplace par la poignée du centre et se redimensionne par celle du bord. Le chapitre 10 décrit chaque type.
 
 **Fin.** Durée en heures, objectifs qui terminent le scénario (ceux d'un camp, de l'un ou l'autre, des deux), marge de score, graine du hasard (4.4).
 

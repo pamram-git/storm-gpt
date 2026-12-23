@@ -31,7 +31,7 @@ The theatre level does not see units but **sectors**: the side's objectives for 
 :::fiche Scoring of sectors
 **Trigger**: theatre cycle, change of phase or surprise.
 **What the AI does**: it measures, in the sector's zone enlarged by 20 km, the estimated friendly and enemy forces (chapter 2, 2.7), then calculates a score:
-- **offensive** sector (take, destroy): value × offensive weight × (1 + friendly forces) / (1 + enemy forces);
+- **offensive** sector (take, destroy, neutralise): value × offensive weight × (1 + friendly forces) / (1 + enemy forces);
 - **defensive** sector (hold, deny, protect): value × (enemy forces + 0.5) / (friendly forces + 1) / offensive weight.
 It scores only the first sectors of the phase, in scenario order: 2 for a recruit, 4 for a veteran, all of them for an expert.
 **Values**: offensive weight 1.4 (aggressive), 0.7 (cautious), 1.0 (methodical), 1.1 (opportunist); 20 km margin (STORM assumptions).

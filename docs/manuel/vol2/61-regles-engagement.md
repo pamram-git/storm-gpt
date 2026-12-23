@@ -161,7 +161,7 @@ La rubrique « Emploi des armes » fixe, pour le camp et par domaine de la cible
 | « Coups par cible » | « défaut ({0}) », puis « 1 coup(s) » à « 8 coup(s) » |
 | « Distance de tir (part de la portée) » | « défaut ({0} %) », puis 100 %, 90 %, 80 %, 70 %, 60 %, 50 %, 40 %, 30 % |
 
-Les valeurs par défaut (hypothèses STORM) : 2 coups contre un aéronef, une salve de 4 contre un navire, 1 coup contre une cible terrestre ou un sous-marin ; 85 % de la portée contre un aéronef, 90 % sinon. Leur effet sur la distance d'ouverture du feu est décrit en 6.2.3.
+Les valeurs par défaut (hypothèses STORM) : 2 coups contre un aéronef, une salve de 4 contre un navire, 1 coup contre une cible terrestre ou un sous-marin ; 85 % de la portée contre un aéronef, 90 % sinon ; un avion qui tire sur un avion prend 45 % de la portée face à lui et 25 % en poursuite (2.8.1). Leur effet sur la distance d'ouverture du feu est décrit en 6.2.3.
 
 Le réglage d'une unité l'emporte sur celui du camp ; il ne se fixe que dans le fichier de scénario (6.1.7). Il n'y a pas de niveau mission ni formation pour l'emploi des armes.
 

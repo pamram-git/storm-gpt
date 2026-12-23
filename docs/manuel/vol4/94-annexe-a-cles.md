@@ -1,6 +1,6 @@
 # Annexe A. Référence alphabétique des clés
 
-Cette annexe liste toutes les clés que le chargeur accepte dans un fichier de scénario : 348 lignes, une par clé et par table, alias compris, réparties en tables et sous-tables. Une clé absente de cette liste est refusée au chargement (4.3.1).
+Cette annexe liste toutes les clés que le chargeur accepte dans un fichier de scénario : 353 lignes, une par clé et par table, alias compris, réparties en tables et sous-tables. Une clé absente de cette liste est refusée au chargement (4.3.1).
 
 ## A.1 Comment lire cette annexe
 
@@ -53,6 +53,7 @@ Les clés sont rangées par ordre alphabétique ; une même clé qui existe dans
 | `after_on` | `[[mission]]` | chaîne | — | `done` | condition : `done`, `failed`, `ended` | 6.2 |
 | `ahead_km` | `[[weather.front]]` | nombre | km → m | selon le type | bande devant la ligne | 11.1.3 |
 | `airdrop_at` | `[[unit]]` | [lat, lon] | ° → rad | — | aéronef porteur : largage de ses unités au passage du point | 5.2.9 |
+| `alert` (alias `alerte`) | `[[unit]]` | booléen | — | `false` | aéronef basé en alerte au sol : décolle dès qu'il reçoit un ordre | 5.2.3 |
 | `alt` | `[[mission]]` | nombre | m | 6 000 | altitude des missions aériennes (aussi `alt_m`, pas les deux) | 6.2 |
 | `alt_m` | `[[mission]]` | nombre | m | 6 000 | altitude des missions aériennes : alias de `alt`, qu'on écrit de préférence `alt` | 6.2 |
 | `alt_m` | `[[formation]]` | nombre | m | 6 000 | escadron en vol : altitude | 5.3 |
@@ -219,7 +220,7 @@ Les clés sont rangées par ordre alphabétique ; une même clé qui existe dans
 |---|---|---|---|---|---|---|
 | `kind` | `[[mission]]` | chaîne | — | obligatoire | type de mission (6.2.1) | 6.2 |
 | `kind` | `[[mission.waypoints]]` | chaîne | — | `transit` | `transit`, `ip`, `station`, `egress` | 6.4 |
-| `kind` | `[[objective]]` | chaîne | — | obligatoire | `tenir`, `prendre`, `interdire`, `detruire`, `proteger`, `durer` | 10.2 |
+| `kind` | `[[objective]]` | chaîne | — | obligatoire | `tenir`, `prendre`, `interdire`, `detruire`, `neutraliser`, `proteger`, `durer` | 10.2 |
 | `kind` | `[[weather.front]]` | chaîne | — | obligatoire | `cold`, `warm`, `occluded`, `stationary` | 11.1.3 |
 | `known_by` | `[[mine_channel]]` | liste de camps | — | aucun | autres camps qui le connaissent | 7.6 |
 
@@ -267,6 +268,7 @@ Les clés sont rangées par ordre alphabétique ; une même clé qui existe dans
 | `message` | `[[event]]` | table `{ en, fr }` | — | — | action : message au joueur | 9.5.2 |
 | `message` | `[[geopolitics.event]]` | chaîne | — | — | effet : message au journal | 9.1 |
 | `min_launch` | `[[mission]]` | entier 0–255 | avions | 0 | seuil de départ | 6.2 |
+| `munition_transit_min` | `[[mission]]` | nombre 0–600 | min → s | 0 | frappe à distance de sécurité : durée de vol des munitions, retranchée de l'heure sur l'objectif | 6.3.2 |
 | `moored_depth_m` | `[[minefield]]` | nombre 2–50 | m | mine de fond | mine à orin : profondeur du coffre | 7.5 |
 
 ### N
@@ -314,7 +316,7 @@ Les clés sont rangées par ordre alphabétique ; une même clé qui existe dans
 | `patrol` | `[[unit]]` | chaîne | — | — | itinéraire parcouru en boucle | 5.2 |
 | `phase` | `[[objective]]` | entier ≥ 1 | — | 1 | phase | 10.2 |
 | `platform` | `[[unit]]` | chaîne | clé `dbs:` | obligatoire | plateforme | 5.2 |
-| `platforms` | `[[objective]]` | liste de clés ou noms | — | toutes | « détruire » : plateformes visées | 10.2 |
+| `platforms` | `[[objective]]` | liste de clés ou noms | — | toutes | « détruire », « neutraliser » : plateformes visées | 10.2 |
 | `points` | `[[mine_channel]]` | liste de [lat, lon] | ° → rad | obligatoire | axe, 2 points au moins | 7.6 |
 | `points` | `[[route]]` | liste de [lat, lon] | ° | obligatoire | points, dans l'ordre | 5.6 |
 | `polygon` | `[[geopolitics.side]]` | liste de polygones de [lon, lat] | ° → rad | — | zones ajoutées au territoire (forme ancienne ; préférer `territory`) | 11.4.2 |
@@ -358,6 +360,8 @@ Les clés sont rangées par ordre alphabétique ; une même clé qui existe dans
 | `relief` | `[[air_logistics]]` | booléen | — | `false` | patrouille continue | 7.3 |
 | `relief_pool` | `[[air_logistics]]` | booléen | — | `false` | relève par la base | 7.3 |
 | `relief_pool` | `[[mission]]` | booléen | — | réglage du camp | relève par la base | 6.2 |
+| `release_distance_km` | `[[mission]]` | nombre | km → m | obligatoire avec `standoff` | frappe à distance de sécurité : rayon de la ligne de largage | 6.3.2 |
+| `release_policy` | `[[mission]]` | chaîne | — | `"strict"` | frappe à distance de sécurité : règle de largage, `strict` seulement | 6.3.2 |
 | `remove` | `[[geopolitics.side]]` | liste de codes ISO | — | — | pays retirés du territoire | 11.4.2 |
 | `remove` | `[[space.side]]` | liste de clés | `dbs:satellite:` | — | systèmes retirés au camp | 11.2.1 |
 | `repeat` | `[[mission]]` | booléen | — | `false` | ravitaillement : rotations jusqu'à annulation | 6.2 |
@@ -412,6 +416,7 @@ Les clés sont rangées par ordre alphabétique ; une même clé qui existe dans
 | `speed_kt` | `[[mission.waypoints]]` | nombre | kt → m/s | 250 m/s, ou patrouille | vitesse de la branche | 6.4 |
 | `speed_kt` | `[[unit]]` | nombre | kt → m/s | selon le type | vitesse ordonnée | 5.2 |
 | `spoof_km` | `[[space.gnss_zone]]` | nombre | km → m | 0 | décalage de leurrage | 11.3.1 |
+| `standoff` | `[[mission]]` | booléen | — | `false` | frappe : tir depuis une ligne de largage, sans entrer dans la zone | 6.3.2 |
 | `starlink` | `[space]` | booléen | — | `false` | Starlink bleu seulement | 11.2 |
 | `start` | `[[mission]]` | point `{ lat, lon }` | ° → rad | obligatoire (convoi) | convoi : point de rassemblement | 6.6.3 |
 | `start` | `[scenario]` | chaîne UTC | `AAAA-MM-JJTHH:MM:SSZ` | obligatoire | début de l'horloge simulée | 4.4 |

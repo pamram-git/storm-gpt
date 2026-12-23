@@ -91,6 +91,19 @@ Trois clés donnent un ordre de mouvement :
 
 `route` ne se combine ni avec `patrol` ni avec `goto` : `unit …: route with patrol or goto`. Évitez aussi de combiner `patrol` et `goto` ; l'éditeur le signale comme une erreur.
 
+**L'alerte au sol : `alert`.** Un aéronef basé (clé `base`) peut commencer **en alerte** : `alert = true` (`alerte` est admis). Armé et plein, il attend au sol un ordre du joueur ou de l'IA (destination, attaque, escorte, mission) et décolle aussitôt, sans délai de remise en œuvre (volume 2, 2.1.2). C'est la posture d'une alerte de police du ciel. La clé exclut `lat`/`lon`, `patrol`, `route` et `goto`.
+
+```toml
+# (extrait)
+[[unit]]
+name = "Rambo"
+platform = "dbs:aircraft:eurofighter-typhoon"
+side = "blue"
+count = 4
+base = "Ämari"
+alert = true
+```
+
 En cours de simulation, tout ordre de route donné à l'unité par le joueur ou par l'IA (destination, arrêt, mission, retour à la base) met fin à l'itinéraire. Une unité placée dans une mission du scénario (chapitre 6) obéit à sa mission.
 
 ### 5.2.4 Le délai : `delay_min`
@@ -133,6 +146,8 @@ stores = [{ weapon = "dbs:munition:r-77-1", count = 4 }, { weapon = "dbs:munitio
 **`loadout`** choisit une **configuration publiée** de la plateforme, par sa clé ou par une partie de son nom (sans tenir compte des majuscules) : les nombres d'armes de la configuration remplacent la dotation. Seules les configurations permises à la nation de l'unité sont cherchées. Si aucune ne correspond, le message liste celles qui existent, avec leur clé et leur nom.
 
 Si `stores` et `loadout` sont donnés ensemble, `stores` l'emporte et `loadout` est ignoré.
+
+**Réservoirs largables.** Les réservoirs largables sont des emports comme les autres, rangés dans la base parmi les munitions : `{ weapon = "dbs:munition:fuel-tank-1000l-eurofighter", count = 2 }`, par exemple. Leur carburant s'ajoute à celui de l'avion au début de la simulation et à chaque décollage. Les configurations publiées des avions de combat qui en portent en service les comprennent déjà (volume 2, 2.1.2).
 
 :::conseil
 Pour connaître les emports compatibles et les configurations d'une plateforme, ouvrez sa fiche dans l'éditeur (onglet Forces) : la rubrique Emports liste chaque arme compatible avec son nombre par défaut et la capacité des lanceurs partagés, le menu Configuration publiée liste les configurations. Réglez-les dans l'éditeur, puis lisez le fichier enregistré.
@@ -199,6 +214,9 @@ D'autres capacités viennent de la plateforme seule, sans clé : un avion de tra
 | `unit …: embarked_in …: cannot be carried by it` | l'unité se porterait elle-même, ou porte déjà son porteur |
 | `unit …: disembark_at and airdrop_at need a single unit` | `disembark_at` ou `airdrop_at` sur une unité de `count` supérieur à 1 |
 | `unit …: give disembark_at or airdrop_at, not both` | les deux clés sur la même unité |
+| `unit …: airdrop_at is for an aircraft (disembark_at for a vehicle or a ship)` | `airdrop_at` sur une unité qui n'est pas un aéronef |
+| `unit …: disembark_at is not for a fixed-wing aircraft (airdrop_at)` | `disembark_at` sur un avion à voilure fixe |
+| `unit …: alert is for an aircraft at its base, with no position, patrol, route or goto` | `alert` sur une unité qui n'est pas un aéronef basé, ou avec une position ou un ordre de départ |
 | `…: store "…" not compatible (compatible: …)` | arme de `stores` hors des emports de la plateforme |
 | `…: store "…" not used by …` | arme réservée à d'autres nations |
 | `…: n stores in "…", which holds … (…)` | lanceur ou magasin partagé trop rempli |
@@ -219,7 +237,7 @@ Une unité terrestre peut commencer **à bord** d'un porteur : une équipe ou un
 
 Conditions de `embarked_in` : l'unité portée est une unité terrestre unique (`count = 1`) ; le porteur est une unité unique du même camp, écrite n'importe où dans le fichier, dont la plateforme publie une capacité de transport ; la place à bord suffit (personnes, masse utile, nombre de véhicules). La position de l'unité portée est sans effet : elle prend celle de son porteur.
 
-`disembark_at` et `airdrop_at` s'écrivent sur le **porteur**, unité unique, l'une ou l'autre. Les deux ordres sont donnés au début de la simulation et attendent que le porteur passe au point : donnez-lui une destination ou un itinéraire qui y mène (`goto`, `route`, `patrol`). `disembark_at` est sans effet sur un avion à voilure fixe, et `airdrop_at` sur une unité qui n'est pas un aéronef ; le chargeur ne le signale pas.
+`disembark_at` et `airdrop_at` s'écrivent sur le **porteur**, unité unique, l'une ou l'autre. Les deux ordres sont donnés au début de la simulation et attendent que le porteur passe au point : donnez-lui une destination ou un itinéraire qui y mène (`goto`, `route`, `patrol`). `disembark_at` n'est pas admis sur un avion à voilure fixe, ni `airdrop_at` sur une unité qui n'est pas un aéronef : le chargeur refuse le fichier (5.2.8).
 
 ```toml
 # (extrait)

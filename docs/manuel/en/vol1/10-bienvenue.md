@@ -169,7 +169,15 @@ The cross at the top right, or the **Esc** key, closes the home screen.
 
 ### 1.5.2 The list of scenarios
 
-The centre column presents two lists: **Built-in scenarios**, supplied with STORM, then **Your scenarios**, the files in your `Documents\STORM\scenarios` folder. Each line gives the name of the scenario and its start date. The folder path is shown under the list. If one of your files cannot be read, its line is marked **unreadable** and the summary displays the error instead.
+The centre column sorts the scenarios under three tabs, each followed by the number of scenarios it holds:
+
+| Tab | Contents |
+|---|---|
+| **Scenarios** | the built-in scenarios supplied with STORM (appendix B) |
+| **Tutorials** | the tutorials, in the order of their names: the one supplied with STORM and those you have copied into your scenarios folder (section 1.5.6) |
+| **Yours** | the files in your `Documents\STORM\scenarios` folder; the folder path is shown under the list |
+
+Each line gives the name of the scenario and its start date. The open tab is kept from one session to the next. An empty tab shows “No scenario in this category.” If one of your files cannot be read, its line is marked **unreadable** and the summary displays the error instead.
 
 Clicking a line selects it and displays its summary on the right. A **double-click** starts the simulation directly. Appendix B presents each of the built-in scenarios.
 
@@ -189,7 +197,7 @@ The right-hand column gives the essentials of what the briefing will say, so tha
 
 Two buttons complete the summary:
 
-- **Start simulation** creates the simulation. A loading screen is displayed, the map is framed on your forces, then the **Briefing** window opens. The simulation is **paused**: nothing moves until you start the clock, with the **Space** key or the **Start the clock** button in the briefing.
+- **Start simulation** creates the simulation. A loading screen is displayed, the map is framed on your forces, then the **Briefing** window opens. The simulation is **paused**: nothing moves until you start the clock, with the **Space** key or the **Start the clock** button in the briefing. If the scenario cannot start (a file the loader refuses, for instance), the home screen stays open and gives the reason: “The scenario could not start: …”.
 - **Edit a copy** (built-in scenario) or **Edit** (one of your scenarios) opens the scenario in the editor. A built-in scenario is never modified: you work on a copy, saved in your folder. Volume 4 describes the editor.
 
 :::conseil
@@ -207,6 +215,19 @@ The briefing contains a **Getting started** box that recalls the basic actions. 
 :::attention
 Loading a save replaces the current simulation without further confirmation. Save first if you intend to come back to it.
 :::
+
+### 1.5.6 Tutorials
+
+Tutorials are scenarios that guide you step by step: messages appear as the simulation runs to tell you what to do, and the simulation stops by itself at the key moments. They are gathered under the **Tutorials** tab of the home screen.
+
+- **Air 1: Baltic air policing** is supplied with STORM: scramble on alert, intercept, identify and escort Russian aircraft along Estonian airspace, without firing (appendix B).
+- The following tutorials are supplied as files. Copy them into your `Documents\STORM\scenarios` folder: any file whose name begins with `tuto-` appears under the **Tutorials** tab rather than under **Yours**, sorted with the others in the order of their names (`tuto-ta-01…`, `tuto-ta-02…`).
+
+**The illustrated guide.** A tutorial may come with an illustrated guide: an HTML page with the same name as the scenario, placed beside it in your folder (`tuto-ta-05-frappe.toml` and `tuto-ta-05-frappe.html`, for instance). The briefing then shows an **Illustrated guide** button, which opens that page in your web browser. Always copy the two files together. The button does not appear for a scenario without a guide, nor for a built-in scenario.
+
+<!-- SCREENSHOT TO TAKE: uncomment the next line once img/home-tutorials.webp exists.
+![The home screen open on the Tutorials tab: the three tabs with their number of scenarios, the list of tutorials and the summary of the one chosen](img/home-tutorials.webp)
+-->
 
 ## 1.6 Conventions of this manual
 

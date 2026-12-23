@@ -67,9 +67,11 @@ To smooth the noise, the tactical picture groups the successive bearings of the 
 As long as the position is not resolved:
 
 - the contact is placed **on its last bearing**, at half the sensor's range (at most 100 km), with an uncertainty area as large as this assumed distance;
-- the tooltip shows “bearing {0}° only: position unknown, the observer must manoeuvre”;
-- the Error column of the Contacts window shows “bearing only” and the speed is not displayed;
-- the map draws the direction (legend “Passive bearing (direction only)”).
+- it is an **estimated position**: the label and the Error column of the Contacts window say so (“estimated position”), and the speed is not displayed;
+- the tooltip shows “estimated position (bearing {0}°), not measured; an aircraft can be shot at with an air-to-air missile only once its position is measured”;
+- the map draws the last bearing as a **sector** as wide as its uncertainty (two standard deviations each side, from 0.5° to 15°), which fades with distance, and up to three older bearings, taken a minute apart, as thin dotted lines (legend “Passive bearing (direction only)”).
+
+An aircraft does not fire an air-to-air missile at a contact whose position is not measured, even on an attack order (2.8).
 
 ### 5.2.4 Target motion analysis
 

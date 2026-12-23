@@ -171,7 +171,8 @@ La fenêtre **Décisions de l'IA** (menu Fenêtres) ne montre rien en conduite n
 
 - **théâtre** : prise de commandement (« Prise de commandement : {0} unités ; doctrine {1}, profil {2}, difficulté {3}. »), effort principal et ses changements ;
 - **opérationnel** : création, fin et réparation des missions, liens, groupes, heures sur l'objectif, ravitailleurs, et les décisions de logistique aérienne (configurations, relèves, ravitaillements) — y compris celles de **vos** escadrons ;
-- **tactique** : tactiques aériennes (crank, notch, silence, profils), là encore pour tous les camps.
+- **opérationnel** encore : le départ de chaque avion de frappe ou de suppression, son retour avec sa cause, et la fin de la mission, accomplie ou échouée (volume 3, 7.8.16) ;
+- **tactique** : tactiques aériennes (crank, notch, silence, profils), brouillage d'accompagnement des escortes, là encore pour tous les camps.
 
 :::conseil
 Pour comprendre une simulation perdue, ouvrez le débriefing : toutes les décisions y sont, dans l'ordre. Une suite « Mission STRIKE-… : 4 unité(s) » suivie de « Mission … enchaînée après la suppression … » puis « Groupe ia:… : heure sur l'objectif dans 34 min » vous dit exactement quand le raid adverse a été décidé et quand il devait frapper. Le mode Ares en cours de simulation révèle tout : réservez-le à l'apprentissage.

@@ -15,11 +15,47 @@ Les touches sont celles du jeu de touches par défaut ; l'annexe A donne aussi c
 
 ## 9.1 La fenêtre Missions et objectifs
 
-La fenêtre porte le titre **Missions et objectifs**, suivi de la **phase** en cours du scénario (« phase 1 »). Elle se lit de haut en bas en quatre rubriques : **Nouvelle mission**, la bande de glisser-déposer quand des unités sont sélectionnées, la liste **Missions**, puis **Objectifs** (section 9.3).
+<!-- CAPTURE À FAIRE : décommenter la ligne suivante quand img/missions-window.webp existe.
+![La fenêtre Missions et objectifs : les objectifs par phase à gauche, les missions rangées par paquet au centre avec les aéronefs disponibles en dessous, le détail de la mission choisie à droite](img/missions-window.webp)
+-->
 
-### 9.1.1 Créer une mission
+La fenêtre **Missions et objectifs** réunit tout ce qui concerne les missions et les objectifs de votre camp. Elle s'ouvre par **F11**, par le bouton **Missions…** du briefing, par les menus (tableau ci-dessus) ou depuis la carte (section 9.1.9). Elle se lit en trois colonnes, de gauche à droite :
 
-La rubrique **Nouvelle mission** propose vingt et un types, un bouton chacun. Le bouton allumé est le type choisi.
+- les **Objectifs**, rangés par phase (section 9.1.1) ;
+- les **Missions**, rangées par paquet, et sous elles les **Aéronefs disponibles** (sections 9.1.3 et 9.1.4) ;
+- le **détail** de la mission choisie (sections 9.1.5 à 9.1.8).
+
+**La barre du haut** porte le titre, le groupe date-heure et la phase en cours (« phase 1 »), un champ **Rechercher…** qui filtre les missions et les objectifs par leur nom, quatre boutons de milieu, **Tout**, **Air**, **Mer** et **Terre**, qui filtrent les missions par type, et le bouton **+ Mission**.
+
+**La barre du bas** rappelle que « Les modifications s'appliquent au fur et à mesure » : la fenêtre n'a aucun bouton « Appliquer », chaque réglage part dès que vous le changez (un nombre, dès que vous cessez de le taper). Quand la simulation refuse un ordre, la raison s'affiche à sa place pendant quelques secondes (par exemple « Ordre refusé : un aéronef ne peut pas tenir, retarder ou couvrir le terrain (mission terrestre). »). À droite, les raccourcis de la fenêtre :
+
+| Touche | Effet |
+|---|---|
+| N | ouvre la création d'une mission |
+| O | ouvre la création d'un objectif |
+| Échap | referme la création en cours, sinon la fenêtre |
+
+Ces touches n'agissent que lorsque la fenêtre a le focus et qu'aucun champ de texte n'est en cours de saisie.
+
+### 9.1.1 Les objectifs
+
+La colonne de gauche, **Objectifs**, porte le nombre d'objectifs de votre camp et le bouton **+ Objectif** (section 9.3.2). Les objectifs sont rangés par **phase**, dans des cadres que l'on replie ou déplie d'un clic sur leur titre ; la phase en cours est marquée « en cours » et ouverte d'office.
+
+Chaque objectif tient en quelques lignes :
+
+- un **cadenas** devant le nom d'un objectif du scénario, la pastille **À moi** après celui d'un objectif que vous avez créé ;
+- le bouton **⌖** (**Localiser**), qui centre la carte sur sa zone, et, pour vos objectifs, le bouton **✕** qui le retire ;
+- son type, sa valeur et son état : **en cours**, **atteint** ou **manqué** ;
+- les **missions qui y concourent** (section 9.1.8), un bouton chacune, suivies de ⏹ pour celles qui s'arrêteront une fois l'objectif tranché ; un clic ouvre le détail de la mission ;
+- pour un objectif en cours que plus aucune mission ne sert, la mention **⚠ Aucune mission ne le sert** et le bouton **Planifier**, qui ouvre la création d'une mission de **frappe** rattachée à cet objectif.
+
+**Un clic sur un objectif filtre les missions** : la colonne centrale ne montre plus que celles qui le servent, et son titre porte le nom de l'objectif suivi de **✕**, qui retire le filtre. Un second clic sur l'objectif le retire aussi.
+
+### 9.1.2 Créer une mission
+
+Le bouton **+ Mission** (ou la touche **N**) ouvre une fenêtre de création **Nouvelle mission** au-dessus de la fenêtre. Ses types sont rangés en trois groupes, **Air**, **Mer** et **Terre** (la reconnaissance est avec l'air, le ravitaillement des bases avec la terre). Le bouton allumé est le type choisi. Quand des unités de votre camp sont sélectionnées et que la case **y affecter la sélection** est cochée, seuls les types que ces unités peuvent accomplir sont proposés ; les autres sont grisés.
+
+Ouverte par le bouton **Planifier** d'un objectif, la fenêtre de création porte le nom de l'objectif après le signe ◎ : la mission créée lui sera rattachée.
 
 | Bouton | Milieu | Ce que demande la création |
 |---|---|---|
@@ -47,7 +83,7 @@ La rubrique **Nouvelle mission** propose vingt et un types, un bouton chacun. Le
 
 Selon le type, des lignes s'ajoutent sous les boutons :
 
-- **Altitude**, pour les types aériens à zone : cinq boutons, **150 m**, **1 000 m**, **3 000 m**, **6 000 m** (choix par défaut) et **9 000 m**. Choisir **guet aérien** ou **soutien électronique** allume de lui-même 9 000 m. Une **frappe** a six boutons, avec **300 m** en plus, allumé de lui-même quand vous choisissez ce type. L'altitude allumée est celle donnée à la mission.
+- **Altitude**, pour les types aériens à zone : cinq boutons, **150 m**, **1 000 m**, **3 000 m**, **6 000 m** (choix par défaut) et **9 000 m**. Choisir **guet aérien** ou **soutien électronique** allume de lui-même 9 000 m ; choisir **frappe** ou **suppression des défenses**, 3 000 m. Une **frappe** a six boutons, avec **300 m** en plus. L'altitude allumée est celle donnée à la mission.
 - **Cibles**, pour une frappe : deux cases, **surface** et **terrestre**, cochées par défaut.
 - Pour un **soutien électronique** : **Station**, deux boutons **Zone** (par défaut) et **Axe** ; **Vitesse (kt)**, vide pour la vitesse de patrouille ; **Brouilleurs en marche dans (min)** et **Fin dans (min)**, comptés à partir de maintenant et vides par défaut. Sans heure de mise en marche, les brouilleurs se mettent en marche quand une mission liée est engagée, sinon dès l'arrivée sur zone ; sans fin, la mission s'achève avec ses missions liées ou à son annulation (volume 2, 2.3.2).
 - Pour un **minage** : **Mines**, de 1 à 500 (20 par défaut), et **Espacement (m)**, de 50 à 2 000 (150 par défaut).
@@ -55,16 +91,16 @@ Selon le type, des lignes s'ajoutent sous les boutons :
 - Pour les quatre types navals de minage, de déminage et de convoyage, une ligne rappelle ce que font les unités affectées (volume 2, 3.5.8 et 3.6.4).
 - **y affecter la sélection (n)** : case cochée par défaut ; entre parenthèses, le nombre d'unités de votre camp sélectionnées. Cochée, elle affecte ces unités à la mission dès sa création.
 
-Le bouton d'action dépend du type :
+Le bouton d'action, en bas à droite, dépend du type ; **Annuler** referme la fenêtre de création sans rien créer :
 
 - **Tracer la zone sur la carte**, pour tous les types à zone. Le curseur passe en croix et un message rappelle le geste : **appuyez au centre** de la zone, **glissez** pour en fixer le rayon (affiché pendant le glissé, « Rayon 35 km »), **relâchez**. Un simple clic donne une zone de 20 km de rayon. **Échap** abandonne le tracé. Pour un **freinage**, un second message demande ensuite de **cliquer le point de repli**. Pour un **convoyage**, le centre de la zone est le point de rassemblement ; un second message demande ensuite de **cliquer la destination**. Pour un **soutien électronique** en station **Axe**, cliquez les points de l'axe et terminez par un double clic : le premier et le dernier point sont les extrémités de l'hippodrome. Pour une **couverture**, le geste trace une ligne : **appuyez** à une extrémité, **relâchez** à l'autre (un simple clic donne une ligne de 10 km vers l'est), puis **cliquez le point de repli**. Deux cases précèdent le tracé : **Profondeur (m)**, 2 000 par défaut, et **Rapport de repli**, 3 par défaut.
 - **Créer le soutien**, pour un soutien. La ligne **Mission soutenue** propose les missions en cours ou en attente de votre camp, sauf les autres soutiens.
-- **Créer l'escorte**, pour une escorte. La ligne **Mission escortée** propose la liste des missions aériennes en cours de votre camp ; s'il n'y en a aucune, le bouton est grisé et la fenêtre l'indique.
+- **Créer l'escorte**, pour une escorte. La ligne **Mission escortée** propose les missions aériennes en cours de votre camp, sauf les autres escortes ; s'il n'y en a aucune, le bouton est grisé et la fenêtre l'indique.
 - **Créer le ravitaillement**, pour un ravitaillement : la fenêtre affiche un formulaire **De … vers …** (deux listes de vos bases aériennes), le stock de munitions de la base de départ avec une case de quantité par arme, et la case **Rotations jusqu'à annulation**. Le bouton reste grisé tant qu'aucune quantité n'est saisie, ou au-delà de quatre armes. Il faut au moins deux bases aériennes de votre camp ; le chapitre 11 décrit ce formulaire.
 
-La zone de messages confirme la création. La mission reçoit un nom court formé d'un code et d'un numéro, par exemple **CAP-1** pour une patrouille aérienne.
+La mission créée reçoit un nom court formé d'un code et d'un numéro, par exemple **CAP-1** pour une patrouille aérienne ; elle prend place dans la liste et son détail s'affiche. Pendant le tracé sur la carte, la fenêtre se réduit si elle occupait tout l'écran. Une **escorte** ou un **soutien** rejoint le paquet (groupe de coordination, section 9.1.7) de la mission qu'il suit.
 
-La fenêtre n'est pas le seul moyen de créer une mission : le menu radial, sur un point de la carte, propose **Nouvelle mission ici**, qui crée une mission de 20 km de rayon centrée sur ce point et y affecte la sélection (section 6.3.3). Sa liste offre quatorze types : patrouille aérienne, balayage, frappe, guet aérien, ravitaillement en vol, soutien électronique, reconnaissance, patrouille de surface, patrouille anti-sous-marine, minage, chasse aux mines, dragage, attaque et défense. Les réglages prennent leur valeur par défaut. Les autres types (suppression des défenses, escorte, freinage, couverture, soutien, convoyage, ravitaillement) se créent seulement dans la fenêtre.
+La fenêtre n'est pas le seul moyen de créer une mission : le menu radial, sur un point de la carte, propose **Nouvelle mission ici**, qui crée une mission de 20 km de rayon centrée sur ce point et y affecte la sélection (section 6.3.3). Sa liste offre quatorze types : patrouille aérienne, balayage, frappe, guet aérien, ravitaillement en vol, soutien électronique, reconnaissance, patrouille de surface, patrouille anti-sous-marine, minage, chasse aux mines, dragage, attaque et défense. Les réglages prennent leur valeur par défaut. Le menu d'une de vos unités et la bulle d'information d'un point de la carte ouvrent aussi la création (section 9.1.9).
 
 #### Couverture et soutien
 
@@ -72,58 +108,83 @@ La fenêtre n'est pas le seul moyen de créer une mission : le menu radial, sur 
 
 **Soutien.** Les unités d'artillerie (canons et lance-roquettes de 100 km de portée au plus) affectées à un soutien tirent d'abord pour les unités de la mission soutenue, puis pour les autres unités terrestres de votre camp. Une demande de tir est un contact terrestre ennemi connu de votre camp, localisé à 500 m près, à moins de 4 km d'une unité terrestre amie et à plus de 400 m de toute unité amie. Chaque demande reçoit l'unité prête la plus proche qui l'atteint aux trois quarts de sa portée, par un ordre d'attaque ordinaire : le tir, ses effets et l'évaluation des dégâts sont ceux du moteur. Les règles d'engagement en vigueur s'appliquent (armes restreintes : contact identifié ou hostile à l'IFF ; armes tenues : aucun tir), ainsi que le niveau d'escalade permis quand la géopolitique est active. Chaque tir donné pour la mission soutenue est inscrit au journal. Le journal signale aussi, une fois à chaque changement, qu'une pièce sert une autre unité que la mission soutenue, et, quand une pièce quitte un ordre de tir que vous lui aviez donné pour une demande de la mission soutenue, que votre ordre a été remplacé. Le soutien se termine (accompli) quand la mission soutenue se termine, et ses unités s'arrêtent. L'IA ne donne pas d'ordre de tir aux unités d'un soutien.
 
-### 9.1.2 La mission sur la carte
+### 9.1.3 La liste des missions
 
-![La zone de la mission CAP-1 sur la carte : un cercle à la couleur de votre camp, avec son nom, son type et son nombre d'unités](img/mission-map.webp)
+La colonne centrale, **Missions**, porte le nombre de missions montrées. Elles sont rangées ainsi :
 
-Les zones de vos missions sont dessinées en permanence sur la carte, à la couleur de votre camp, avec une étiquette au centre : nom, type et, entre parenthèses, le nombre d'unités. Une zone sans unité est plus pâle. Une mission en attente est tracée en tirets, plus pâle encore, avec la mention « en attente ». Une fine ligne en tirets relie la zone d'une mission à celle de chaque mission enchaînée après elle (section 9.1.6). Les hippodromes de ravitaillement en vol et de guet aérien ont un tracé propre, décrit par la légende de la carte (section 5.8).
+- un cadre par **paquet** (groupe de coordination, section 9.1.7), titré **⇄ Paquet *nom***, avec l'heure sur l'objectif commune (« HSO 1042Z ») et, en ambre, le plus grand retard de ses missions ;
+- le cadre **Hors paquet** pour les autres missions en cours ou en attente ;
+- **Terminées · n**, replié par défaut : un clic le déplie et montre les missions accomplies, échouées ou annulées.
 
-La couche **Missions** du menu **Affichage** ajoute, en mode Ares seulement, les zones des missions de l'autre camp, en tirets à sa couleur (chapitre 10).
+Chaque mission tient sur une ligne :
 
-### 9.1.3 Affecter des unités
-
-Trois gestes affectent des unités à une mission existante :
-
-- dans la fenêtre, quand des unités sont sélectionnées, la bande **Glisser sur une mission :** affiche une pastille **toute la sélection (n)** et une pastille par unité (six au plus). **Appuyez** sur une pastille, **déplacez** le pointeur jusqu'à une mission de la liste, qui s'éclaire, et **relâchez** ;
-- dans le détail d'une mission (section 9.1.4), le bouton **Affecter la sélection (n)** ;
-- sur la carte, l'entrée **Mission** du menu contextuel d'une de vos unités, qui liste les missions en cours de votre camp (section 6.3.2).
-
-Pour retirer une unité de sa mission : **U** (**Commandement › Quitter sa mission**), ou **Quitter sa mission** dans le menu contextuel.
-
-### 9.1.4 La liste des missions
-
-La liste **Missions** montre les missions en cours et en attente. La case **terminées et annulées**, à droite du titre, y ajoute les autres. Chaque mission tient sur une ligne :
-
-- son **nom** ;
-- son **type**, suivi de l'altitude pour une mission aérienne, ou du nom de la mission escortée pour une escorte ;
-- son **état** et son nombre d'unités : **en cours**, **en attente**, **accomplie**, **échouée** ou **annulée** ;
-- pour une mission en attente, ce qu'elle attend (« attend que CAP-1 soit accomplie, puis 10 min »), ou « ne partira pas » si sa condition ne peut plus être remplie ;
-- des **badges** : **→ nom** pour chaque mission enchaînée après elle, **⇄ groupe** pour son groupe de coordination, **✕ si nom** pour une annulation liée, **HSO hh:mm** pour l'heure sur l'objectif en vigueur, **⚠ retard** en ambre, **en attente de n avion(s)**, **patrouilles de n**, **lanceurs n**.
-
-Un clic sur la ligne ouvre le **détail** de la mission ; un second clic le referme. Le détail commence par la liste de ses unités (un clic sur un nom sélectionne l'unité et centre la carte sur elle), puis, pour une mission en cours ou en attente, quatre boutons :
-
-| Bouton | Effet |
+| Élément | Contenu |
 |---|---|
-| Affecter la sélection (n) | ajoute à la mission les unités sélectionnées |
-| Sélectionner ses unités | sélectionne toutes les unités de la mission |
-| Centrer | centre la carte sur la zone de la mission |
-| Annuler la mission | annule la mission, sans confirmation |
+| icône | la famille de la mission (frappe, reconnaissance, station, mines, mer, terre…) |
+| nom | « CAP-1 », « STRIKE-2 »… |
+| état | **en cours**, **en attente**, **accomplie**, **échouée** ou **annulée** ; en ambre quand quelque chose ne va pas |
+| unités | « 4 F-35A » quand ce sont des avions d'un même type, sinon « 3 unités » |
+| heures | l'heure de départ et, après ◆, l'heure sur l'objectif ; pour une mission terminée, l'heure de sa fin |
+| barre | l'avancement entre le départ et l'heure sur l'objectif |
+| boutons | **Localiser** centre la carte sur sa zone ; **Abandonner** l'annule, après confirmation |
 
-Viennent ensuite, selon le type, les parties **Planification**, **Logistique aérienne**, **Plan de vol** et **Liens**, décrites ci-dessous. Une mission terminée ou annulée ne montre que ses unités.
+La bulle d'une ligne donne le type de la mission, ce qu'elle attend si elle est en attente (« attend que CAP-1 soit accomplie, puis 10 min ») et ses alertes : **retard**, **en attente de n avion(s)**, « ne partira pas », **Aucune unité affectée**. Un clic sur la ligne ouvre son détail à droite.
 
 :::attention
-**Annuler la mission** agit immédiatement : la fenêtre ne demande pas de confirmation. Une mission annulée ne se rétablit pas ; il faut en créer une nouvelle.
+Une mission annulée ne se rétablit pas : il faut en créer une nouvelle. La fenêtre demande confirmation avant d'annuler.
 :::
 
-### 9.1.5 Planification, logistique aérienne et plan de vol
+### 9.1.4 Les aéronefs disponibles
 
-Pour une frappe, une suppression des défenses et les autres missions aériennes, le détail affiche des réglages supplémentaires. Leur rôle est expliqué au volume 2 : planification et heure sur l'objectif à la section 2.3, plan de vol à la section 2.4, logistique aérienne à la section 2.6.
+Sous la liste, le cadre **Aéronefs disponibles** montre vos aéronefs sans mission, pour les **glisser sur une mission** :
 
-- **Planification** : les champs **Avions par patrouille** (0 à 48) et **Avions prêts avant départ** (0 à 96) pour une mission aérienne ; pour une frappe, **Heure sur l'objectif** : une case **choisie** fait apparaître un champ date et heure et trois boutons **+30 min**, **+60 min**, **+120 min**, et une ligne **En vigueur** rappelle l'heure appliquée. Une mission d'un groupe de coordination a aussi une ligne **Heure du groupe**. Les boutons **Appliquer** et **Retirer** transmettent ou effacent ces réglages. La liste **Lanceurs** énumère les unités qui tireront depuis leur position, avec leurs tirs prévus ; un clic sur un nom sélectionne l'unité.
-- **Logistique aérienne** : quatre réglages au plus, **Configuration automatique**, **Patrouille continue**, **Ravitaillement en vol** et **Relève par la base** (les deux du milieu pour les missions de station seulement). Chacun montre son état en vigueur et une liste **hérité**, **actif**, **inactif**. Sous **Configuration imposée**, une liste par type d'avion de la mission : **libre (choix automatique)** ou l'une de ses configurations publiées.
-- **Plan de vol** : un tableau d'un point par ligne (**Point**, **Position**, **Alt. (m)**, **Vitesse (nd)**, **Régime**, **Branche**), marqué **généré** ou **modifié**, et la durée prévue du départ au retour. Les champs d'altitude, de vitesse et de régime se modifient dans le tableau. Le bouton **Modifier sur la carte** ouvre la modification des points (section 6.5.2) ; **Terminer la modification** la ferme ; **Revenir au plan généré** efface vos changements. Le plan d'une escorte est affiché sans pouvoir être modifié.
+- la ligne **Sélection**, quand des unités de votre camp sont sélectionnées : une pastille **toute la sélection (n)** et une pastille par unité (six au plus) ;
+- puis une ligne par base (**Sans base** pour les aéronefs qui n'en ont pas), avec une pastille par type et par état : « 2 F-35A · prêt(s) » ; les états sont **en vol**, **prêt(s)** (au sol, en alerte), **prêt(s) dans 12 min** (en remise en œuvre), **au sol** et **à la base** (avant le premier instant de la simulation).
 
-### 9.1.6 Les liens entre missions
+**Appuyez** sur une pastille, **déplacez** le pointeur jusqu'à une mission de la liste ou jusqu'au détail, qui s'éclaire, et **relâchez** : les aéronefs sont affectés à la mission. Un appui sans déplacement sélectionne ces aéronefs. Quand aucun n'est libre, le cadre indique « Aucun aéronef libre ».
+
+Deux autres gestes affectent des unités à une mission existante : le bouton **Affecter la sélection (n)** de la rubrique **Unités** du détail (section 9.1.5), et, sur la carte, l'entrée **Mission** du menu d'une de vos unités (section 6.3.2) ou **Ajouter des aéronefs** du menu de la zone (section 9.1.9). Pour retirer une unité de sa mission : **U** (**Commandement › Quitter sa mission**), ou **Quitter sa mission** dans le menu d'une unité.
+
+Une affectation que la simulation refuse est expliquée dans la barre du bas : un aéronef ne peut pas recevoir une mission terrestre de défense, de freinage ou de couverture, et seul un ravitailleur peut tenir une mission de ravitaillement en vol.
+
+### 9.1.5 Le détail d'une mission
+
+La colonne de droite montre la mission choisie dans la liste (par défaut, la première en cours).
+
+**L'en-tête** donne son nom, son état, l'objectif qu'elle sert (◎ *nom*, un clic filtre la liste sur cet objectif) et le bouton **Localiser**.
+
+**La frise.** Quand la mission a une heure sur l'objectif, une frise place son début, le moment présent et cette heure : « début 0930Z », « maintenant 0948Z », « HSO 1015Z ».
+
+**Les réglages fixés** sont rappelés avec le moment où ils prennent effet :
+
+| Réglage | Prise d'effet |
+|---|---|
+| **Type** (suivi de la mission escortée pour une escorte) | — |
+| **Altitude** | Fixé à la création |
+| **Zone** (rayon) | Fixé à la création |
+| **Emport *type*** : une liste par type d'avion, **libre (choix automatique)** ou une configuration publiée | Après l'atterrissage |
+
+**L'état.** Une ligne dit si tout va bien (« ● Plan correct », ou ce qu'attend une mission en attente) ou énumère ce qui ne va pas, après ⚠ : retard, avions manquants, condition impossible, mission sans unités. Un clic la déplie : heure sur l'objectif en vigueur et son origine (choisie ou calculée par les départs), liens de la mission, avancement d'une mission navale, lanceurs sélectionnés, groupe date-heure du début.
+
+**Les rubriques**, repliables, viennent ensuite selon le type : **Planification**, **Logistique aérienne**, **Plan de vol** (section 9.1.6), **Liens** (9.1.7), **Objectif** (9.1.8), puis **Unités · n**, ouverte par défaut. Cette dernière porte les boutons **Affecter la sélection (n)** et **Sélectionner ses unités**, et un tableau de ses unités (**Unité**, **Carburant**, **Munitions**, **Tâche**) ; un clic sur une ligne sélectionne l'unité et centre la carte sur elle. Une mission terminée ne montre que ses unités.
+
+**Le pied** porte **Abandonner la mission** (effet immédiat, après confirmation) et, pour une frappe ou une suppression des défenses, **Nouvelle frappe** : une nouvelle frappe sur la même zone, de même rayon et à la même altitude, rattachée au même objectif. Le bouton reste offert quand la mission est terminée : c'est le moyen le plus rapide de frapper à nouveau une cible manquée.
+
+### 9.1.6 Planification, logistique aérienne et plan de vol
+
+Pour une frappe, une suppression des défenses et les autres missions aériennes, le détail affiche ces rubriques. Leur rôle est expliqué au volume 2 : planification et heure sur l'objectif à la section 2.3, tir à distance de sécurité à la section 2.3.7, plan de vol à la section 2.4, logistique aérienne à la section 2.6.
+
+- **Planification** : les champs **Avions par patrouille** (0 à 48) et **Avions prêts avant départ** (0 à 96) pour une mission aérienne ; pour une frappe, **Heure sur l'objectif** : une case **choisie** fait apparaître un champ date et heure et trois boutons **+30 min**, **+60 min**, **+120 min** ; une ligne **En vigueur** rappelle l'heure appliquée. Une mission d'un groupe de coordination a aussi une ligne **Heure du groupe**. Le bouton **Retirer** efface ces réglages. La liste **Lanceurs (tirent depuis leur position)** énumère les unités qui tireront depuis leur position, avec leurs tirs prévus ; un clic sur un nom sélectionne l'unité.
+- **Tir à distance de sécurité**, dans la planification d'une frappe : une case, **activé** ou **désactivé**. Activée, elle fait apparaître **Distance de largage (km)**, de 1 à 2 000 (par défaut trois fois le rayon de la zone, 20 km au moins), et **Durée de vol des munitions (min)**, facultative : les avions larguent alors cette durée avant l'heure sur l'objectif. Les avions volent jusqu'à la **ligne de largage**, un cercle de ce rayon autour du centre de la zone, y tirent sur les cibles de la zone et rentrent sans la franchir ; ceux qui sont déjà à l'intérieur rentrent. La ligne est tracée sur la carte (section 9.1.9). Volume 2, section 2.3.7.
+
+<!-- CAPTURE À FAIRE : décommenter la ligne suivante quand img/mission-standoff.webp existe.
+![La rubrique Planification d'une frappe : avions par patrouille, heure sur l'objectif choisie, et le tir à distance de sécurité activé avec sa distance de largage et la durée de vol des munitions](img/mission-standoff.webp)
+-->
+
+- **Logistique aérienne** : quatre réglages au plus, **Configuration automatique**, **Patrouille continue**, **Ravitaillement en vol** et **Relève par la base** (les deux du milieu pour les missions de station seulement), un par ligne. Chacun montre son état en vigueur et une liste **hérité**, **actif**, **inactif**. Le choix de configuration par type d'avion se fait dans les réglages fixés, en tête du détail (section 9.1.5). Quand la base n'a aucune configuration publiée pour ces avions, une note le dit : ils gardent l'armement que leur donne le scénario.
+- **Plan de vol** : un tableau d'un point par ligne (**Point**, **Position**, **Alt. (m)**, **Vitesse (nd)**, **Régime**, **Branche**), marqué **généré** ou **modifié**, et la durée prévue du départ au retour. Les champs d'altitude, de vitesse et de régime se modifient dans le tableau. Le bouton **Modifier sur la carte** ouvre la modification des points (section 6.5.2) ; **Terminer la modification** la ferme ; **Revenir au plan généré** efface vos changements. Le plan d'une escorte est affiché sans pouvoir être modifié ; il porte la case **Brouillage d'accompagnement** : ses avions porteurs d'un brouilleur radar l'allument quand un avion du dispositif escorté entre dans une défense aérienne connue (volume 2, 2.4.6). Une frappe à distance de sécurité n'a pas de plan modifiable : ses avions vont droit à la ligne de largage.
+
+### 9.1.7 Les liens entre missions
 
 La partie **Liens**, dans le détail de toute mission en cours ou en attente, relie cette mission à d'autres :
 
@@ -136,18 +197,52 @@ La partie **Liens**, dans le détail de toute mission en cours ou en attente, re
 | Annulation liée | **aucune**, ou la mission dont l'échec ou l'annulation annulera celle-ci |
 | Groupe de coordination | un nom libre ; la liste propose les groupes déjà créés |
 
-**Appliquer les liens** transmet le tout ; **Retirer les liens** efface les trois liens. Pour une mission déjà en cours avec des unités, les quatre premiers champs sont grisés et une note le rappelle : seuls l'annulation liée et le groupe de coordination se modifient encore. Un message sous les boutons confirme l'envoi ou explique un refus.
+Chaque changement part aussitôt ; **Retirer les liens** efface les trois liens et le groupe. Pour une mission déjà en cours avec des unités, les quatre premiers champs sont grisés et une note le rappelle : seuls l'annulation liée et le groupe de coordination se modifient encore. Un message sous le bouton confirme l'envoi ou explique un refus.
 
-### 9.1.7 L'objectif d'une mission
+### 9.1.8 L'objectif d'une mission
 
 La rubrique **Objectif**, dans le détail de toute mission en cours ou en attente, rattache la mission à un objectif de votre camp (section 9.3) : choisissez-le dans la liste, ou **aucun** pour retirer le rattachement. Une fois un objectif choisi, la ligne **Une fois tranché** propose deux boutons :
 
 - **Continuer** (par défaut) : la mission se poursuit quand l'objectif est tranché ;
 - **S'arrêter** : la mission se termine dès que l'objectif est tranché, **accomplie** s'il est atteint, **annulée** s'il a échoué. Ses avions rentrent à leur base, ses autres unités s'arrêtent, et le journal l'indique (« Mission … terminée : objectif … atteint »).
 
-Un objectif **tenir** ou **interdire** est atteint après avoir tenu une heure sans interruption ; tout objectif d'une phase dépassée compte comme atteint ; un objectif **protéger** échoue à la perte d'une unité protégée et n'est atteint qu'au passage de sa phase. Une mission accomplie sur son objectif déclenche les missions enchaînées qui l'attendent (9.1.6).
+Un objectif **tenir** ou **interdire** est atteint après avoir tenu une heure sans interruption ; tout objectif d'une phase dépassée compte comme atteint ; un objectif **protéger** échoue à la perte d'une unité protégée et n'est atteint qu'au passage de sa phase. Une mission accomplie sur son objectif déclenche les missions enchaînées qui l'attendent (9.1.7).
 
-Dans la liste, une mission rattachée porte le nom de son objectif après le signe ◎, suivi de ⏹ si elle doit s'arrêter. Les missions que l'IA adverse crée se rattachent d'elles-mêmes à l'objectif de leur camp le plus proche de leur zone.
+Dans l'en-tête du détail, une mission rattachée porte le nom de son objectif après le signe ◎, suivi de ⏹ si elle doit s'arrêter ; la colonne des objectifs la cite sous le sien. Les missions que l'IA adverse crée se rattachent d'elles-mêmes à l'objectif de leur camp le plus proche de leur zone.
+
+### 9.1.9 Les missions sur la carte
+
+![La zone de la mission CAP-1 sur la carte : un cercle à la couleur de votre camp, avec son nom, son type et son nombre d'unités](img/mission-map.webp)
+
+Les zones de vos missions sont dessinées en permanence sur la carte, à la couleur de votre camp, avec une étiquette au centre : nom, type et, entre parenthèses, le nombre d'unités. Une zone sans unité est plus pâle. Une mission en attente est tracée en tirets, plus pâle encore, avec la mention « en attente ». Une fine ligne en tirets relie la zone d'une mission à celle de chaque mission enchaînée après elle (section 9.1.7). Les hippodromes de ravitaillement en vol et de guet aérien ont un tracé propre, décrit par la légende de la carte (section 5.8).
+
+**La ligne de largage.** Une frappe à distance de sécurité (section 9.1.6) ajoute un cercle fin en tirets autour du centre de sa zone, au rayon de la distance de largage, avec une petite étiquette à son point nord : « Ligne de largage · STRIKE-1 · 40 km ».
+
+<!-- CAPTURE À FAIRE : décommenter la ligne suivante quand img/release-line.webp existe.
+![Une frappe à distance de sécurité sur la carte : la zone de la mission et, autour, le cercle en tirets de la ligne de largage avec son étiquette](img/release-line.webp)
+-->
+
+La couche **Missions** du menu **Affichage** ajoute, en mode Ares seulement, les zones des missions de l'autre camp, en tirets à sa couleur (chapitre 10).
+
+**Le menu d'une zone.** Un **clic droit** dans la zone d'une de vos missions en cours ou en attente (ou sur la ligne d'une couverture, l'axe d'un soutien électronique, la route d'un convoi) ouvre son menu, titré du nom de la mission ; quand plusieurs zones se superposent, c'est la plus petite qui répond :
+
+| Entrée | Effet |
+|---|---|
+| Modifier | ouvre la fenêtre Missions et objectifs sur le détail de la mission |
+| Ajouter des aéronefs (n en sélection) | affecte à la mission les unités sélectionnées (« Ajouter des unités » pour une mission qui n'est pas aérienne) ; grisé sans sélection |
+| Nouvelle frappe | pour une frappe ou une suppression des défenses : une nouvelle frappe sur la même zone (section 9.1.5) |
+| Annuler la mission | annule la mission, après confirmation |
+
+<!-- CAPTURE À FAIRE : décommenter la ligne suivante quand img/zone-menu.webp existe.
+![Le menu d'une zone de mission ouvert par un clic droit : Modifier, Ajouter des aéronefs, Nouvelle frappe et Annuler la mission](img/zone-menu.webp)
+-->
+
+**Créer depuis la carte.** Deux autres gestes ouvrent la création dans la fenêtre :
+
+- dans le menu d'une de vos unités, **Nouvelle mission** liste les types que la sélection peut accomplir ; le choix ouvre la création sur ce type (section 6.3.2) ;
+- un clic droit sur un point vide de la carte ouvre sa bulle d'information, qui porte en tête deux boutons, **Nouvelle mission ici…** et **Nouvel objectif ici…**.
+
+Dans les deux cas, la zone se trace ensuite sur la carte, comme depuis la fenêtre.
 
 ## 9.2 Le plan des missions
 
@@ -165,27 +260,29 @@ Sous la légende, deux listes : **Conflits**, les appareils prévus dans deux mi
 
 ## 9.3 Objectifs et phases
 
-Les entrées **Objectifs et phases** des menus Fenêtres et Commandement ouvrent la fenêtre Missions et objectifs. Sa dernière rubrique, **Objectifs**, liste ceux de votre camp et permet d'en ajouter.
+Les entrées **Objectifs et phases** des menus Fenêtres et Commandement ouvrent la fenêtre Missions et objectifs. Sa colonne de gauche, **Objectifs**, liste ceux de votre camp et permet d'en ajouter.
 
 ### 9.3.1 Lire les objectifs
 
-Chaque objectif tient sur une ligne : son **nom**, son **type**, sa **phase** et sa **valeur**, puis son état, **en cours**, **atteint** ou **manqué**. Un objectif d'une phase à venir est atténué. Un clic sur le nom d'un objectif de zone centre la carte sur cette zone. Les objectifs que vous avez créés portent un bouton **✕** qui les retire ; ceux du scénario ne se retirent pas. Sans objectif, la fenêtre indique « Aucun objectif dans ce scénario ».
+Les objectifs sont rangés par phase, la phase en cours ouverte (section 9.1.1). Chacun donne son **nom**, son **type**, sa **valeur** et son état, **en cours**, **atteint** ou **manqué**. Le bouton **⌖** d'un objectif de zone centre la carte sur cette zone. Les objectifs que vous avez créés portent la pastille **À moi** et un bouton **✕** qui les retire ; ceux du scénario, marqués d'un cadenas, ne se retirent pas. Sans objectif, la colonne indique « Aucun objectif dans ce scénario ».
 
-Sous un objectif, la ligne **Missions :** nomme les missions qui y concourent (section 9.1.7), suivies de ⏹ pour celles qui s'arrêteront une fois l'objectif tranché ; un clic sur l'une d'elles ouvre son détail.
+Sous un objectif, un bouton par mission qui y concourt (section 9.1.8), suivi de ⏹ pour celles qui s'arrêteront une fois l'objectif tranché ; un clic sur l'une d'elles ouvre son détail. Un objectif en cours qu'aucune mission ne sert le signale et propose le bouton **Planifier**.
 
-La phase en cours est rappelée dans le titre de la fenêtre. Les objectifs du scénario sont aussi présentés au briefing (chapitre 1) et jugés au débriefing (chapitre 16).
+La phase en cours est rappelée dans la barre du haut de la fenêtre. Les objectifs du scénario sont aussi présentés au briefing (chapitre 1) et jugés au débriefing (chapitre 16). Un scénario peut aussi fixer des objectifs **neutraliser** (mettre hors de combat les sites d'une zone) ; vous ne pouvez pas en créer vous-même (volume 4, chapitre 10).
 
 ### 9.3.2 Créer un objectif
 
-La rubrique **Nouvel objectif** propose six types : **tenir**, **prendre**, **interdire**, **détruire**, **protéger** et **durer**. Deux champs les accompagnent tous : **Valeur** (0 à 1 000, par pas de 10 ; 100 par défaut), qui pèse dans le score, et **Phase** (0 à 9).
+Le bouton **+ Objectif** (ou la touche **O**) ouvre la fenêtre de création **Nouvel objectif**. Elle propose six types : **tenir**, **prendre**, **interdire**, **détruire**, **protéger** et **durer**. Deux champs les accompagnent tous : **Valeur** (0 à 1 000, par pas de 10 ; 100 par défaut), qui pèse dans le score, et **Phase** (0 à 9, la phase en cours par défaut). Une ligne rappelle ce que demande le type choisi (« Aucune unité terrestre ennemie dans la zone » pour tenir, par exemple).
 
-- **tenir**, **prendre**, **interdire** et **détruire** portent sur une zone : le bouton **Tracer la zone sur la carte** fait tracer la zone comme pour une mission (appui au centre, glissé pour le rayon) ; la zone de messages confirme « Objectif créé ». Pour **interdire**, la ligne **Milieux interdits** propose quatre cases : aérien, surface, sous-marin, terrestre.
+- **tenir**, **prendre**, **interdire** et **détruire** portent sur une zone : le bouton **Tracer la zone sur la carte** fait tracer la zone comme pour une mission (appui au centre, glissé pour le rayon) ; la zone de messages confirme « Objectif créé ». Pour **interdire**, quatre cases choisissent les milieux interdits : aérien, surface, sous-marin, terrestre.
 - **protéger** porte sur les unités sélectionnées : le bouton **Protéger la sélection (n)** crée un objectif par unité ; il est grisé sans sélection.
 - **durer** demande une **Durée (min)** et se crée par **Créer l'objectif**.
 
+La bulle d'information d'un point de la carte propose aussi **Nouvel objectif ici…** (section 9.1.9). **Annuler** ou **Échap** referme la création.
+
 ## 9.4 Doctrine et ROE
 
-La fenêtre **Doctrine et ROE** règle les consignes à trois niveaux : le **camp**, chaque **mission** et chaque **formation**. Le quatrième niveau, l'unité, se règle dans sa fiche (section 6.2.3). Son titre indique combien d'unités ont un réglage propre.
+La fenêtre **Doctrine et ROE** règle les consignes à trois niveaux : le **camp**, chaque **mission** et chaque **formation**. Le quatrième niveau, l'unité, se règle dans sa fiche (onglet Tactique, section 6.2.4). Son titre indique combien d'unités ont un réglage propre.
 
 ### 9.4.1 L'héritage
 
@@ -234,4 +331,4 @@ La fenêtre **Raisonnement de l'unité** explique, ligne par ligne, ce que fait 
 
 Pour chaque unité, son nom (un clic centre la carte sur elle), puis une liste de phrases précédées d'un petit carré : gris pour une information, vert quand l'unité tire ou peut tirer (attaque à portée, armes libres, dernier tir), ambre pour une alerte (unité détruite, ordres en attente de liaison, esquive d'un missile, munitions épuisées, tir retenu par ses règles d'engagement). Les phrases portent notamment sur l'étape de sa mission, l'attaque en cours avec les distances, les contacts à portée face à ses règles d'engagement, le retour sur carburant et le dernier tir. Une unité sans rien de particulier affiche « Rien à signaler. » La fenêtre se met à jour chaque seconde.
 
-Le même texte figure dans la fiche d'unité, partie **Raisonnement de l'unité** (section 6.2.3). Les comportements que ces phrases décrivent sont expliqués au volume 2.
+Le même texte figure dans la fiche d'unité, en tête de l'onglet **Situation** (section 6.2.2). Les comportements que ces phrases décrivent sont expliqués au volume 2.

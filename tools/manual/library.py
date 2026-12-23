@@ -11,7 +11,7 @@ import argparse, datetime, html, json, pathlib, re, unicodedata
 
 import build as vb
 
-EDITION = 1
+EDITION = 4
 # Volume code: spine colour (base, light, dark), cover line (fr, en), English title.
 SPINES = {
     "vol1": ("#46657d", "#86a6bf", "#22323f", "Interface, ordres, temps, carte, débriefing, options",
@@ -62,6 +62,16 @@ REVISIONS = [
          "Sections 5.4.2 and 8.6.4: the AI sets down and takes back its carried infantry."),
         ("vol4", "Clés embarked_in, disembark_at et airdrop_at (5.2.9) ; transport dans STORM Editor (13.4.6).",
          "Keys embarked_in, disembark_at and airdrop_at (5.2.9); transport in STORM Editor (13.4.6)."),
+    ]),
+    (4, "23 DÉC 2026", "23 DEC 2026", [
+        ("vol1", "Chapitre 9 réécrit : la nouvelle fenêtre Missions et objectifs (objectifs par phase, paquets, aéronefs disponibles à glisser, détail de mission, Nouvelle frappe, tir à distance de sécurité, menu d'une zone de mission). Fiche d'unité à bandeau et onglets (6.2), vitesses types (6.4), ordre d'escorte (6.9). Écran d'accueil à onglets et tutoriels avec fiche illustrée (1.5.6, B.3). Raids, position estimée et fiche courte des contacts non identifiés (7.1, 7.3). Piles d'unités (5.3.5), temps écoulé T+ (3.3), alerte au sol (11.3), musique d'ambiance (17.8), glossaire.",
+         "Chapter 9 rewritten: the new Missions and objectives window (objectives by phase, packages, available aircraft to drag, mission detail, Re-attack, stand-off release, a mission zone's menu). Unit card with status band and tabs (6.2), typical speeds (6.4), escort order (6.9). Home screen with tabs and tutorials with an illustrated guide (1.5.6, B.3). Raids, estimated position and short card of unidentified contacts (7.1, 7.3). Unit stacks (5.3.5), elapsed time T+ (3.3), ground alert (11.3), background music (17.8), glossary."),
+        ("vol2", "Nouveau sous-chapitre 2.8 : le combat air-air (quand un avion tire, règle forfaitaire du missile, tirs air-sol automatiques). Frappes confinées à leur zone, cibles planifiées d'abord, règles des missiles antiradar (2.3.6) ; tir à distance de sécurité (2.3.7) ; réservoirs largables, alerte au sol et ordre d'escorte (2.1.2) ; brouillage d'accompagnement prolongé (2.4.6) ; raids et contacts retrouvés (5.4.4) ; secteur de relèvement (5.2.3) ; brouilleurs dédiés (8.2.1).",
+         "New sub-chapter 2.8: air-to-air combat (when an aircraft fires, flat rule of the missile, automatic air-to-ground fire). Strikes confined to their zone, planned targets first, anti-radiation missile rules (2.3.6); stand-off release (2.3.7); drop tanks, ground alert and escort order (2.1.2); extended escort jamming (2.4.6); raids and contacts found again (5.4.4); bearing sector (5.2.3); dedicated jammers (8.2.1)."),
+        ("vol3", "Lignes du journal des décisions pour les frappes et suppressions (7.8.16), les brouilleurs radar et de communications et le brouillage d'accompagnement (7.8.9) ; objectif « neutraliser » (8.3).",
+         "Decision log lines for strikes and suppressions (7.8.16), radar and communications jammers and escort jamming (7.8.9); “neutralise” objective (8.3)."),
+        ("vol4", "Objectif « neutraliser » (10.2.1) ; clés standoff, release_distance_km, munition_transit_min et release_policy (6.3.2) ; clé alert et réservoirs largables (5.2.3, 5.2.6) ; tutoriels tuto-… et fiche illustrée (4.5) ; annexe A à jour.",
+         "“Neutralise” objective (10.2.1); keys standoff, release_distance_km, munition_transit_min and release_policy (6.3.2); key alert and drop tanks (5.2.3, 5.2.6); tuto-… tutorials and illustrated guide (4.5); appendix A updated."),
     ]),
 ]
 MONTHS_UP = ["JAN", "FÉV", "MAR", "AVR", "MAI", "JUIN", "JUIL", "AOÛT", "SEPT", "OCT", "NOV", "DÉC"]

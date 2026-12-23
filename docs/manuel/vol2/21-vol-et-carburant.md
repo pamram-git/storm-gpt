@@ -111,7 +111,7 @@ Le débit instantané est interpolé dans les tables de la base selon la poussé
 :::fiche Niveau de retour (bingo)
 **Déclenchement** : recalculé à chaque seconde pour tout avion qui a une base de rattachement.
 **Ce que fait l'unité** : dès que son carburant ne couvre plus que le trajet de retour, l'avion rentre à sa base, quoi qu'il fasse : patrouille, transit, attente au-dessus d'un objectif, ordre du joueur. Une esquive en cours est menée à son terme d'abord. Un avion qui rejoint un ravitailleur ou se ravitaille ne rentre pas à son bingo : c'est la logistique aérienne qui le renvoie si le ravitaillement échoue (2.6).
-**Valeurs** : bingo = carburant pour parcourir la distance orthodromique jusqu'à la base à la vitesse de croisière de l'altitude du moment, majoré de 15 % (vent, descente, approche), plus une réserve de 10 % des réservoirs. Un avion en mission est renvoyé un peu plus tôt, à 1,05 fois son bingo.
+**Valeurs** : bingo = carburant pour parcourir la distance orthodromique jusqu'à la base à la vitesse de croisière de l'altitude du moment, majoré de 15 % (vent, descente, approche), plus une réserve de 10 % des réservoirs. Un avion en mission est renvoyé un peu plus tôt, à 1,05 fois son bingo. Quand le plan de vol de sa mission a des points de sortie, le retour est compté par ces points, et l'avion les vole pour rentrer.
 **Réglage** : automatique. La fiche d'unité affiche le seuil : « Retour à la base : automatique au bingo ({0} kg) », ou « impossible : aucune base de rattachement ». L'arrêt automatique « carburant au seuil » (menu Temps › Arrêts automatiques) met la simulation en pause : « {0} au seuil carburant ».
 **IA** : identique.
 **Journal** : fenêtre Raisonnement de l'unité : « Rentre à sa base : carburant au seuil de retour (bingo). »
@@ -162,6 +162,36 @@ Un avion de reconnaissance est rangé avec les grands porteurs si la base ne lui
 **IA** : identique.
 **Journal** : aucun.
 **Limites** : la distance obtenue en vol diffère un peu de la distance publiée : vent, montée, virages et altitude réelle du vol. Pour un avion sans distance publiée sur carburant interne, le facteur moyen du groupe ne peut donner plus que sa distance de convoyage publiée.
+:::
+
+:::fiche Réservoirs largables
+**Déclenchement** : un avion dont l'emport comprend des réservoirs largables (configurations publiées des avions de combat qui en portent en service, ou emport fixé par le scénario).
+**Ce que fait l'unité** : il décolle réservoirs pleins : leur carburant s'ajoute à celui des réservoirs internes, au début de la simulation et à chaque décollage. Il brûle d'abord le carburant des réservoirs largables. Tant qu'il en reste, il porte leur masse à vide et leur traînée ; une fois vides, ils sont largués et l'avion retrouve sa finesse. Un avion qui esquive un missile largue aussitôt ses réservoirs, même pleins : le carburant qu'ils contenaient est perdu. Un ravitaillement en vol remplit aussi les réservoirs encore portés.
+**Valeurs** : carburant et masse à vide : données de la base (une paire de réservoirs de 1 000 l porte environ 1 600 kg de carburant) ; traînée parasite : +10 % de celle de l'avion lisse par réservoir porté (hypothèse STORM).
+**Réglage** : emport de l'avion (configuration choisie, ou clé `stores` du scénario).
+**IA** : identique.
+**Journal** : la jauge de carburant de la fiche compte les réservoirs largables ; ils figurent dans l'armement sous le nom « réservoir largable ».
+**Limites** : les réservoirs ne sont largués qu'une fois vides ou en esquive ; pas de largage sur ordre.
+:::
+
+:::fiche Alerte au sol
+**Déclenchement** : avion placé en alerte à sa base par le scénario.
+**Ce que fait l'unité** : armé et plein, il attend au sol un ordre, sans limite de durée. Dès qu'il en reçoit un (aller à un point, attaque, escorte, mission), il décolle sans délai de remise en œuvre. Rentré à sa base, il est remis en œuvre comme tout avion (2.2).
+**Valeurs** : sans objet.
+**Réglage** : clé `alert = true` d'une unité aérienne basée (volume 4, 5.2.3).
+**IA** : identique.
+**Journal** : tâche « au sol · en alerte, attend un ordre » ; Raisonnement de l'unité « Au sol, en alerte : décolle dès qu'il reçoit un ordre (Aller à, décollage, mission). »
+**Limites** : aucune.
+:::
+
+:::fiche Ordre d'escorte
+**Déclenchement** : ordre **Escorter** donné à un avion, un navire ou un sous-marin, sur une unité de son camp ou sur un contact (volume 1, 6.9).
+**Ce que fait l'unité** : chaque seconde, elle se dirige vers sa station, en visant là où sera sa cible une minute plus tard, à la vitesse de la cible augmentée de ce qui comble l'écart en une minute (dans une marge de rattrapage, sans dépasser sa vitesse maximale) ; un avion prend l'altitude de sa cible. Un avion en alerte au sol décolle pour la rejoindre. Si le contact escorté disparaît de l'image du camp, l'escorte se dirige pendant 3 min au plus vers sa dernière position et reprend le contact le plus proche du même milieu qui apparaît là, sous un autre numéro, dans un rayon de 30 km qui s'élargit de 300 m par seconde de perte.
+**Valeurs** : station d'un avion à 1 km d'un avion intercepté, sur son arrière droit (1,5 km d'un avion ami) ; navire 3 km derrière sa cible, sous-marin 5 km ; rattrapage au plus +60 m/s pour un avion, +6 m/s pour un navire (hypothèses STORM).
+**Réglage** : menu d'un contact ou d'une de vos unités, entrée « Escorter ».
+**IA** : l'IA ne donne pas cet ordre.
+**Journal** : tâche « Escorte de {0} » ; zone de messages « {0} unité(s) escortent {1} ».
+**Limites** : l'ordre prend fin quand la cible est perdue pour de bon, détruite ou rentrée, quand l'escorte rentre ou est détruite, et à tout autre ordre (route, vitesse, cap, attaque, mission). L'escorte ne change pas les règles d'engagement.
 :::
 
 ### 2.1.3 Hélicoptères

@@ -25,7 +25,7 @@ Par défaut, un simple clic sur une partie vide de la carte **ne déplace pas** 
 
 ### 6.1.2 Depuis les fenêtres
 
-- Dans l'**ordre de bataille** (**F6**), un clic sur une unité la sélectionne, un double clic la sélectionne et centre la carte sur elle ; un clic sur le nom d'une formation la sélectionne entière (chapitre 5, section 5.9).
+- Dans l'**ordre de bataille** (**F6**), un clic sur une unité la sélectionne, un double clic la sélectionne et centre la carte sur elle ; **Maj** + clic (**⌘** + clic sur Mac) l'ajoute à la sélection ou l'en retire ; un clic sur le nom d'une formation la sélectionne entière (chapitre 5, section 5.9).
 - Dans la **vue formation** (**F7**), un clic sur une ligne sélectionne cette unité et centre la carte sur elle (section 6.8).
 - Dans la fiche d'unité, la ligne **Formation** porte un bouton **Sélectionner** qui sélectionne la formation de l'unité.
 
@@ -50,75 +50,80 @@ La sélection peut donc être **une unité**, **une formation** ou **un groupe**
 
 La fiche d'unité s'ouvre par **F2** ou par **Fenêtres › Fiche d'unité**. Elle montre la sélection en cours et se met à jour d'elle-même pendant que la simulation tourne. Sans sélection, elle affiche « Sélectionnez une unité sur la carte. »
 
-Elle ne comporte pas d'onglets : c'est une seule colonne qui se lit de haut en bas, et dont certaines parties n'apparaissent que si l'unité est concernée (un navire n'a pas de ligne d'altitude, un avion n'a pas de compartiments). Quatre touches ouvrent la fiche directement sur une partie : **F5** et **F8** l'armement, **F9** les capteurs, **F10** l'état ; la partie visée est brièvement mise en évidence.
+La fiche d'une de vos unités se lit en trois étages : l'**en-tête**, un **bandeau d'état** toujours visible, puis quatre **onglets**, **Situation**, **Commandes**, **Tactique** et **Matériel**. L'onglet choisi reste ouvert quand vous passez d'une unité à l'autre, et la largeur de la fiche ne change pas d'un onglet à l'autre. Certaines lignes n'apparaissent que si l'unité est concernée (un navire n'a pas d'altitude, un avion n'a pas de compartiments).
+
+Quatre touches ouvrent la fiche directement sur une partie et la mettent brièvement en évidence : **F5** et **F8** l'armement et **F9** les capteurs (onglet **Tactique**), **F10** l'état (onglet **Situation**).
 
 Les noms soulignés (type, capteurs, armes, moyens de liaison) ouvrent la fiche du matériel dans la base (**Ctrl+I**).
 
-### 6.2.1 L'en-tête et les informations générales
+<!-- CAPTURE À FAIRE : décommenter la ligne suivante quand img/card-air-tabs.webp existe.
+![La fiche d'un avion de votre camp : l'en-tête, le bandeau d'état (tâche et mission, altitude, vitesse, cap, armement principal, jauge de carburant avec le seuil bingo) et les quatre onglets, ouverte sur Situation](img/card-air-tabs.webp)
+-->
 
-![Le haut de la fiche d'un bâtiment : en-tête avec vignette, nom et classe, bloc « Informations générales » (General information) déplié, photo avec son crédit, bloc « Sources et justification » (Sources and justification) replié](img/card-info.webp)
+### 6.2.1 L'en-tête et le bandeau d'état
 
-- **L'en-tête** donne une vignette de la plateforme, le nom de l'unité, sa classe ou son type, et son camp.
-- **Informations générales** est un bloc repliable : une présentation de la plateforme en quelques paragraphes. Il reste ouvert ou fermé d'une unité à l'autre, comme vous l'avez laissé.
-- **La photo** de la plateforme, avec son auteur et sa licence.
+**L'en-tête** donne une vignette de la plateforme, le nom de l'unité, sa classe ou son type, et son camp.
+
+**Le bandeau d'état** résume l'unité d'un coup d'œil :
+
+| Case | Ce qu'elle montre |
+|---|---|
+| Tâche | ce que fait l'unité en ce moment, suivi du nom de sa mission |
+| Altitude | pour un aéronef : altitude, niveau de vol et une flèche s'il monte ou descend |
+| Immersion | pour un sous-marin en plongée |
+| État | pour les autres unités : leur intégrité en pourcentage |
+| Vitesse, Cap | vitesse actuelle et cap |
+| Armement | les deux armes de plus longue portée qui ont encore des munitions, avec leurs munitions prêtes ; pour un véhicule terrestre sans missile, **Arme principale** : son canon et ses obus |
+| Carburant | quantité, maximum et pourcentage (ou la batterie d'un appareil électrique) ; pour un aéronef, le seuil de retour (bingo) est marqué sur la barre |
+
+La barre de carburant passe à l'ambre sous 25 %, au rouge au seuil de retour.
+
+### 6.2.2 L'onglet Situation
+
+- **Raisonnement de l'unité** : pourquoi l'unité agit comme elle le fait, en phrases (chapitre 9, section 9.6) ;
+- **Situation** : la position, la formation (avec un bouton **Sélectionner**), le réseau (avec un bouton **Silence radio**), les délais d'ordres, la navigation par satellite (GNSS), et selon l'unité la cargaison, les unités transportées, la base embarquée, le sonar trempé, les mines, la logistique aérienne ;
+- le bloc **État** : barre d'intégrité, équipements par groupe et, pour un navire, schéma des **compartiments**. Leur signification est expliquée dans le volume 2.
+
+### 6.2.3 L'onglet Commandes
+
+- **Batterie**, **AIP** : réserves d'un sous-marin, avec la durée qu'elles assurent ;
+- **Retour à la base** : pour un aéronef, retour automatique au seuil de carburant (bingo) ;
+- **Réarmement** : la configuration que l'avion prendra à ses réarmements (chapitre 11) ;
+- **Conduite** : vitesse, altitude ou immersion, cap (section 6.4).
+
+Un point **●** sur le titre de l'onglet signale qu'un aéronef approche de son seuil de retour (carburant à moins de 125 % du bingo).
+
+### 6.2.4 L'onglet Tactique
+
+- **Attaque en cours** : présent seulement pendant une attaque ; il donne le contact visé et un bouton **Annuler l'attaque** (section 6.6) ;
+- **Engagement** : l'**Armement**, chaque arme avec ses munitions prêtes (et en réserve) et un bouton **Tirer** ;
+- **Règles** : les règles d'engagement de l'unité, **Libres**, **Restreintes** ou **Tenues**, avec leur origine, un bouton **hériter** quand l'unité a son propre réglage, et un choix par milieu de contact (aérien, surface, sous-marin, terrestre). Leur réglage est décrit au chapitre 8 ;
+- **Tactiques aériennes** pour un aéronef, **Immersion des sous-marins** pour un sous-marin, **Artillerie** pour une pièce d'artillerie : des réglages propres à l'unité, chacun sur « hériter », « actif » ou « inactif » ; leur effet est expliqué au volume 2 ;
+- **Émissions** (section 6.7), puis les lignes **Capteurs** (carré plein : en service, carré creux : éteint, couleur ambre : il émet), **Réflexes** et **Brouillage** (un bouton de mise en marche par famille de brouilleurs quand l'unité en porte plusieurs, volume 2, 8.2).
+
+Un point **●** sur le titre de l'onglet signale que le raisonnement de l'unité contient une alerte (tir retenu par ses règles, munitions épuisées, esquive…).
+
+### 6.2.5 L'onglet Matériel
+
+![Le contenu de l'onglet Matériel d'un bâtiment : bloc « Informations générales » déplié, photo avec son crédit, bloc « Sources et justification » replié](img/card-info.webp)
+
+- **Type** : catégorie et nations qui emploient le matériel ; **Communications** : ses moyens de liaison ; pour un véhicule terrestre, sa classe, son blindage et ses protections ;
+- **Informations générales**, bloc repliable : une présentation de la plateforme en quelques paragraphes. Il reste ouvert ou fermé d'une unité à l'autre, comme vous l'avez laissé ;
+- **la photo** de la plateforme, avec son auteur et sa licence ; un clic l'agrandit ;
 - **Sources et justification**, bloc repliable lui aussi, indique d'où viennent les valeurs de la plateforme dans la base ; son titre donne le nombre de valeurs tracées.
 
-### 6.2.2 Le tableau de l'unité
+### 6.2.6 La fiche d'une formation ou d'un groupe
 
-Viennent ensuite les lignes de l'unité. Voici celles que l'on rencontre le plus souvent, dans leur ordre d'apparition :
+La fiche d'une **formation** (compagnie, bataillon) ou d'un **groupe** d'unités sélectionnées a le même bandeau et les mêmes onglets, sans l'onglet Matériel :
 
-| Ligne | Ce qu'elle montre |
-|---|---|
-| Type | catégorie et nations qui emploient le matériel |
-| Tâche | ce que fait l'unité en ce moment |
-| Position | latitude et longitude |
-| Altitude | pour un aéronef : altitude, niveau de vol et, s'il monte ou descend, sa vitesse verticale |
-| Immersion | pour un sous-marin en plongée |
-| Vitesse, Cap | vitesse actuelle et cap |
-| Capteurs | chaque capteur et son genre ; carré plein : en service, carré creux : éteint, couleur ambre : il émet |
-| Formation | la formation de l'unité, avec un bouton **Sélectionner** |
-| Mission | la mission à laquelle elle appartient |
-| Réflexes | réflexes automatiques actifs ou désactivés pour le camp |
-| Retour à la base | pour un aéronef : retour automatique au seuil de carburant (bingo) |
-| Réseau | sa place dans le réseau de communication, avec un bouton **Silence radio** |
-| Communications | ses moyens de liaison |
-| GNSS | qualité de la navigation par satellite |
-| Brouillage | pour une unité qui porte un brouilleur : un bouton de mise en marche |
-| Armement | chaque arme, avec ses munitions prêtes (et en réserve), et un bouton **Tirer** |
-
-D'autres lignes s'ajoutent selon l'unité (batterie, cargaison, sonar trempé, mines, délais d'ordres…) ; un véhicule terrestre montre en plus sa classe, son blindage, ses protections et son équipage.
-
-Sous le tableau, une jauge segmentée donne le **carburant** (ou la batterie) en quantité et en pourcentage ; pour un aéronef, un repère marque le seuil de retour. Le bloc **État** suit : barre d'intégrité, équipements par groupe et, pour un navire, schéma des **compartiments**. Leur signification est expliquée dans le volume 2.
-
-### 6.2.3 Les commandes de la fiche
-
-![La fiche d'un bâtiment, partie basse : carburant, état et compartiments, raisonnement de l'unité, conduite (vitesse et cap), règles d'engagement par milieu, émissions](img/card-ship-2.webp)
-
-Le bas de la fiche regroupe les commandes. Elles n'apparaissent que pour une unité de votre camp encore en service :
-
-- **Raisonnement de l'unité** : pourquoi l'unité agit comme elle le fait (chapitre 9) ;
-- **Attaque en cours** : présent seulement pendant une attaque ; il donne le contact visé et un bouton **Annuler l'attaque** (section 6.6) ;
-- **Conduite** : vitesse, altitude ou immersion, cap (section 6.4) ;
-- **Règles** : les règles d'engagement de l'unité, **Libres**, **Restreintes** ou **Tenues**, avec leur origine, un bouton **hériter** quand l'unité a son propre réglage, et un choix par milieu de contact (aérien, surface, sous-marin, terrestre). Leur réglage est décrit au chapitre 8 ;
-- **Tactiques aériennes** pour un aéronef, **Immersion des sous-marins** pour un sous-marin : des réglages propres à l'unité, chacun sur « hériter », « actif » ou « inactif » ; leur effet est expliqué au volume 2 ;
-- **Émissions** : section 6.7.
-
-### 6.2.4 La fiche d'un aéronef et celle d'une formation
-
-![La fiche d'un aéronef : altitude et niveau de vol, retour automatique au seuil bingo, armement, jauge de carburant avec le repère bingo, conduite avec curseur d'altitude et altitudes préréglées](img/card-air-2.webp)
-
-La fiche d'un **aéronef** suit le même plan, avec en plus l'altitude, le retour à la base et le repère de bingo.
-
-![La fiche d'une formation terrestre : règles, Arrêter et Fumigènes, itinéraire par routes ou tout-terrain, conduite du groupe (vitesse tenue à celle du véhicule le plus lent, cap, En avant au cap), véhicules et composition](img/card-formation.webp)
-
-La fiche d'une **formation** (ou d'un groupe) est plus courte. Elle donne :
-
-- les **règles** communes, avec les boutons **Arrêter** et **Fumigènes** ;
-- pour des unités terrestres, l'**itinéraire** : **routes** ou **tout-terrain** ;
-- la **conduite du groupe** : un curseur de vitesse limité à celle de l'unité la plus lente (son nom est rappelé dessous), le cap avec des boutons de −90° à +90° autour du cap moyen, et, si le groupe compte des aéronefs ou des sous-marins, leur altitude ou leur immersion ; les boutons **En avant au cap** et **Arrêter** ;
-- le nombre de **véhicules** en service et en mouvement, et la **composition** par type, avec les unités endommagées.
+- le bandeau donne l'**Effectif** (unités en service sur le total, et le nombre de types), le nombre d'unités **En route**, leur **Vitesse** et leur **Cap** moyens ;
+- **Situation** : le nombre de **véhicules** en service et en mouvement, et la **composition** par type, avec les unités endommagées ;
+- **Commandes** : la **conduite du groupe** (un curseur de vitesse limité à celle de l'unité la plus lente, dont le nom est rappelé dessous, les vitesses types de cette unité, le cap avec des boutons de −90° à +90° autour du cap moyen et, si le groupe compte des aéronefs ou des sous-marins, leur altitude ou leur immersion ; les boutons **En avant au cap** et **Arrêter**), puis la formation et la dissolution des groupes (section 6.8.3) ;
+- **Tactique** : les **règles** communes, l'**itinéraire** des unités terrestres (**routes** ou **tout-terrain**) et le bouton **Fumigènes**.
 
 Un bouton allumé signale le choix que partagent toutes les unités ; un bouton à demi marqué, un choix que seules certaines ont.
+
+La fiche d'un **contact** n'a ni bandeau de commandes ni onglets : elle est décrite au chapitre 7 (section 7.3).
 
 ## 6.3 Le menu contextuel et le menu radial
 
@@ -139,9 +144,12 @@ Le titre est le numéro du contact (« Contact C9 »). Les entrées :
 
 | Entrée | Effet |
 |---|---|
+| Escorter (N unités) | les aéronefs, navires et sous-marins de la sélection escortent ce contact (section 6.9) ; grisé sans sélection |
 | Attaquer (N) | la sélection attaque ce contact ; N est le nombre de vos unités sélectionnées ; grisé sans sélection |
 | Attaquer avec… | choix de l'arme et de la salve (section 6.6) ; seulement quand une seule unité est sélectionnée |
 | Centrer | centre la carte sur le contact |
+| Fiche du contact | ouvre la fiche du contact, courte tant qu'il n'est pas identifié (section 7.3) |
+| Posture | votre attitude envers ce contact : **Hostile**, **Neutre**, **Ami supposé**, **À ignorer** ou **Selon la classification** ; elle remplace sa classification pour le tir automatique de vos unités (volume 2, 6.1.9) |
 | Opération cyber | seulement quand la géopolitique est active : liste des opérations possibles contre l'unité derrière le contact (chapitre 15) |
 
 ### 6.3.2 Sur une de vos unités
@@ -155,8 +163,11 @@ Le titre est le nom de l'unité. Si elle fait partie de la sélection, le menu a
 | Sa formation | sélectionne sa formation (grisé si elle n'en a pas) |
 | Conduite | liste : vitesse ¼, ½, ¾ ou max ; altitudes de 150 à 9 000 m pour les aéronefs ; immersion surface, périscope, 100 m ou 200 m pour les sous-marins ; itinéraire routes ou tout-terrain pour les unités terrestres |
 | Mission | liste des missions actives de votre camp à rejoindre, et **Quitter sa mission** |
+| Nouvelle mission | liste des types de mission que ces unités peuvent accomplir ; le choix ouvre la fenêtre Missions et objectifs sur la création de ce type (section 9.1.2) |
 | Arrêter | arrête les unités sur place |
 | Annuler l'attaque (N) | annule les attaques en cours ; grisé si aucune |
+
+Quand la sélection compte d'autres aéronefs, navires ou sous-marins que l'unité visée, l'entrée **Escorter *Nom* (N unités)** les met en escorte de celle-ci (section 6.9).
 
 Une entrée supplémentaire, **Ravitailler N bâtiment(s) à couple**, apparaît sur un bâtiment qui transporte du carburant : les autres bâtiments de surface de la sélection viennent se ravitailler auprès de lui.
 
@@ -181,7 +192,7 @@ Quand la sélection contient des porteurs qui ont des unités à bord, **Débarq
 
 La partie **Conduite** de la fiche (section 6.2.3) règle la marche d'une unité :
 
-- **Vitesse** : un curseur de zéro à la vitesse maximale de l'unité, en nœuds en mer et dans les airs, en km/h à terre. La valeur choisie s'affiche pendant que vous faites glisser le curseur ; l'ordre part quand vous le relâchez.
+- **Vitesse** : un curseur de zéro à la vitesse maximale de l'unité, en nœuds en mer et dans les airs, en km/h à terre. La valeur choisie s'affiche pendant que vous faites glisser le curseur ; l'ordre part quand vous le relâchez. Sous le curseur, des boutons donnent les **vitesses types** de l'unité, tirées de son propre modèle : **Attente**, **Croisière**, **Militaire** et **Max** pour un aéronef ; **Économique** et **Max** pour un navire ; **Silence** et **AIP** pour un sous-marin ; **Tout-terrain** et **Route** pour un véhicule ; **Marche** pour l'infanterie. Le bouton de la vitesse ordonnée est allumé ; la bulle d'un bouton donne sa valeur. Pour un groupe, ce sont les vitesses de l'unité la plus lente.
 - **Altitude** (aéronefs) : un curseur jusqu'au plafond de l'appareil, avec l'altitude et le niveau de vol, et des boutons préréglés **150 m**, **1 000 m**, **3 000 m**, **6 000 m**, **9 000 m** et **plafond** (seuls ceux qui restent sous le plafond sont proposés).
 - **Immersion** (sous-marins) : un curseur jusqu'à l'immersion maximale, et des boutons **surface**, **périscope**, **50 m**, **100 m**, **200 m** et **max**. Quand le fond est trop proche, une ligne indique l'immersion limitée par le fond.
 - **Itinéraire** (unités terrestres) : **routes** ou **tout-terrain**.
@@ -198,7 +209,7 @@ Deux gestes donnent une destination :
 - **Inser** (**Commandement › Aller à**), puis un clic sur la carte : le pointeur change et un message vous invite à cliquer la destination ; **Échap** y renonce ;
 - **Aller ici** dans le menu radial, ouvert sur le point voulu (section 6.3.3).
 
-Chaque ordre fixe une destination unique. Un **groupe** garde sa forme : chaque unité se rend au point visé décalé de sa position par rapport au centre du groupe. Une **formation** terrestre prend son propre itinéraire, par les routes ou à travers le terrain selon le réglage de sa fiche.
+Un aéronef envoyé ainsi garde sa vitesse ordonnée, ou prend sa vitesse de croisière s'il n'en a pas : il ne part pas à pleine puissance. Chaque ordre fixe une destination unique. Un **groupe** garde sa forme : chaque unité se rend au point visé décalé de sa position par rapport au centre du groupe. Une **formation** terrestre prend son propre itinéraire, par les routes ou à travers le terrain selon le réglage de sa fiche.
 
 Pour arrêter : **L** (**Commandement › Arrêter (sélection)**), l'entrée **Arrêter** du menu d'une unité, ou le bouton **Arrêter** d'une fiche de formation. **Ctrl+L** arrête toutes vos unités. **U** retire la sélection de sa mission.
 
@@ -282,3 +293,22 @@ En cours de simulation, vous pouvez réunir vos unités en **groupes** qui se co
 **Ajouter des unités.** Sélectionnez le groupe et les unités à ajouter (Maj + clic), puis, dans la fiche de la sélection, choisissez le groupe sous **Ajouter à** et cliquez **Ajouter**. Une unité n'appartient qu'à un groupe : en rejoindre un la retire de l'autre. **Retirer de leur groupe (n)** fait sortir les unités sélectionnées de leur groupe. Le dernier membre retiré dissout le groupe.
 
 Les formations du scénario se modifient de la même façon. Les groupes et leurs réglages sont enregistrés avec la sauvegarde.
+
+## 6.9 Escorter
+
+L'ordre **Escorter** met un aéronef, un navire ou un sous-marin en station sur une unité de votre camp ou sur un contact, et le lui fait tenir : c'est le geste de l'interception (raccompagner un avion intercepté hors de votre espace aérien) ou de la filature d'un navire.
+
+- **Sur un contact** : sélectionnez vos unités, puis choisissez **Escorter (N unités)** dans le menu du contact (section 6.3.1).
+- **Sur une de vos unités** : sélectionnez les escorteurs et l'unité à escorter, puis ouvrez le menu de cette dernière et choisissez **Escorter *Nom* (N unités)** (section 6.3.2).
+
+La zone de messages confirme l'ordre : « 2 unité(s) escortent C14 ». Les unités terrestres de la sélection ne sont pas concernées.
+
+**La station.** Un avion se place à 1 km d'un avion intercepté, sur son arrière droit, en vue de son équipage (à 1,5 km d'un avion ami), à la même altitude. Un navire se place 3 km derrière sa cible, un sous-marin 5 km. L'escorteur règle sa vitesse sur celle de sa cible, un peu plus vite tant qu'il doit la rattraper. Un avion en alerte au sol décolle aussitôt pour rejoindre sa cible.
+
+**La fiche.** Pendant l'escorte, la tâche de l'unité est « Escorte de *Nom* », et sous le curseur de vitesse de l'onglet Commandes une ligne rappelle : « Escorte de *Nom* : vitesse et cap la suivent ; un ordre de vitesse ou de cap met fin à l'escorte. »
+
+**La fin de l'escorte.** Elle prend fin quand la cible est perdue (contact abandonné par votre camp, unité détruite ou rentrée), quand l'escorteur rentre à sa base ou est détruit, et dès que vous lui donnez un autre ordre : déplacement, vitesse, cap, attaque ou mission. Si le contact escorté disparaît un instant de votre image puis réapparaît sous un autre numéro, l'escorteur le reprend de lui-même, en cherchant d'autant plus loin qu'il l'a perdu depuis longtemps.
+
+:::conseil
+Pour raccompagner un avion intercepté, réglez d'abord les règles d'engagement de vos chasseurs sur **Tenues** : l'escorte ne change pas leurs règles, et un avion en armes libres collé à un contact hostile tire dès qu'il le peut.
+:::

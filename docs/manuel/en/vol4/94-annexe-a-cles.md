@@ -1,6 +1,6 @@
 # Appendix A. Alphabetical reference of keys
 
-This appendix lists every key that the loader accepts in a scenario file: 348 lines, one per key and table, aliases included, spread across the tables and sub-tables. A key missing from this list is rejected on loading (4.3.1).
+This appendix lists every key that the loader accepts in a scenario file: 353 lines, one per key and table, aliases included, spread across the tables and sub-tables. A key missing from this list is rejected on loading (4.3.1).
 
 ## A.1 How to read this appendix
 
@@ -53,6 +53,7 @@ The keys are in alphabetical order; a key that exists in several tables (`name`,
 | `after_on` | `[[mission]]` | string | — | `done` | condition: `done`, `failed`, `ended` | 6.2 |
 | `ahead_km` | `[[weather.front]]` | number | km → m | depends on type | band ahead of the line | 11.1.3 |
 | `airdrop_at` | `[[unit]]` | [lat, lon] | ° → rad | — | carrying aircraft: drops its units when passing the point | 5.2.9 |
+| `alert` (alias `alerte`) | `[[unit]]` | boolean | — | `false` | based aircraft on ground alert: takes off as soon as it is given an order | 5.2.3 |
 | `alt` | `[[mission]]` | number | m | 6,000 | altitude of air missions (also `alt_m`, not both) | 6.2 |
 | `alt_m` | `[[mission]]` | number | m | 6,000 | altitude of air missions: alias of `alt`, which is the form to write | 6.2 |
 | `alt_m` | `[[formation]]` | number | m | 6,000 | squadron in flight: altitude | 5.3 |
@@ -219,7 +220,7 @@ The keys are in alphabetical order; a key that exists in several tables (`name`,
 |---|---|---|---|---|---|---|
 | `kind` | `[[mission]]` | string | — | required | mission type (6.2.1) | 6.2 |
 | `kind` | `[[mission.waypoints]]` | string | — | `transit` | `transit`, `ip`, `station`, `egress` | 6.4 |
-| `kind` | `[[objective]]` | string | — | required | `tenir`, `prendre`, `interdire`, `detruire`, `proteger`, `durer` | 10.2 |
+| `kind` | `[[objective]]` | string | — | required | `tenir`, `prendre`, `interdire`, `detruire`, `neutraliser`, `proteger`, `durer` | 10.2 |
 | `kind` | `[[weather.front]]` | string | — | required | `cold`, `warm`, `occluded`, `stationary` | 11.1.3 |
 | `known_by` | `[[mine_channel]]` | list of sides | — | none | other sides that know it | 7.6 |
 
@@ -267,6 +268,7 @@ The keys are in alphabetical order; a key that exists in several tables (`name`,
 | `message` | `[[event]]` | table `{ en, fr }` | — | — | action: message to the player | 9.5.2 |
 | `message` | `[[geopolitics.event]]` | string | — | — | effect: message in the log | 9.1 |
 | `min_launch` | `[[mission]]` | integer 0–255 | aircraft | 0 | launch threshold | 6.2 |
+| `munition_transit_min` | `[[mission]]` | number 0–600 | min → s | 0 | stand-off strike: munition flight time, taken off the time on target | 6.3.2 |
 | `moored_depth_m` | `[[minefield]]` | number 2–50 | m | ground mine | moored mine: depth of the case | 7.5 |
 
 ### N
@@ -314,7 +316,7 @@ The keys are in alphabetical order; a key that exists in several tables (`name`,
 | `patrol` | `[[unit]]` | string | — | — | route flown or sailed in a loop | 5.2 |
 | `phase` | `[[objective]]` | integer ≥ 1 | — | 1 | phase | 10.2 |
 | `platform` | `[[unit]]` | string | `dbs:` key | required | platform | 5.2 |
-| `platforms` | `[[objective]]` | list of keys or names | — | all | “destroy”: targeted platforms | 10.2 |
+| `platforms` | `[[objective]]` | list of keys or names | — | all | “destroy”, “neutralise”: targeted platforms | 10.2 |
 | `points` | `[[mine_channel]]` | list of [lat, lon] | ° → rad | required | axis, at least 2 points | 7.6 |
 | `points` | `[[route]]` | list of [lat, lon] | ° | required | points, in order | 5.6 |
 | `polygon` | `[[geopolitics.side]]` | list of polygons of [lon, lat] | ° → rad | — | areas added to the territory (old form; prefer `territory`) | 11.4.2 |
@@ -358,6 +360,8 @@ The keys are in alphabetical order; a key that exists in several tables (`name`,
 | `relief` | `[[air_logistics]]` | boolean | — | `false` | continuous patrol | 7.3 |
 | `relief_pool` | `[[air_logistics]]` | boolean | — | `false` | relief by the base | 7.3 |
 | `relief_pool` | `[[mission]]` | boolean | — | side setting | relief by the base | 6.2 |
+| `release_distance_km` | `[[mission]]` | number | km → m | required with `standoff` | stand-off strike: radius of the release line | 6.3.2 |
+| `release_policy` | `[[mission]]` | string | — | `"strict"` | stand-off strike: release rule, `strict` only | 6.3.2 |
 | `remove` | `[[geopolitics.side]]` | list of ISO codes | — | — | countries removed from the territory | 11.4.2 |
 | `remove` | `[[space.side]]` | list of keys | `dbs:satellite:` | — | systems taken from the side | 11.2.1 |
 | `repeat` | `[[mission]]` | boolean | — | `false` | resupply: rotations until cancelled | 6.2 |
@@ -412,6 +416,7 @@ The keys are in alphabetical order; a key that exists in several tables (`name`,
 | `speed_kt` | `[[mission.waypoints]]` | number | kt → m/s | 250 m/s, or patrol | speed of the leg | 6.4 |
 | `speed_kt` | `[[unit]]` | number | kt → m/s | depends on type | ordered speed | 5.2 |
 | `spoof_km` | `[[space.gnss_zone]]` | number | km → m | 0 | spoofing offset | 11.3.1 |
+| `standoff` | `[[mission]]` | boolean | — | `false` | strike: fire from a release line, without entering the zone | 6.3.2 |
 | `starlink` | `[space]` | boolean | — | `false` | Starlink for blue only | 11.2 |
 | `start` | `[[mission]]` | point `{ lat, lon }` | ° → rad | required (convoy) | convoy: gathering point | 6.6.3 |
 | `start` | `[scenario]` | UTC string | `YYYY-MM-DDTHH:MM:SSZ` | required | start of the simulated clock | 4.4 |

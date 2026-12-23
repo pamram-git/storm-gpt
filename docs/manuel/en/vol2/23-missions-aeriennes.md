@@ -4,13 +4,11 @@
 
 A mission is a standing order given to a group of aircraft. You **define** it at staff level (without delay), you **assign** units to it (the order goes through the network and its delays), then the engine flies each assigned aircraft, second by second, with the orders you would give it yourself: go to the zone, patrol, switch to weapons free, go home. Firing is left to the rules of engagement and automatic engagement.
 
-**Creation**: Command › New mission… menu (or F11), choice of type, of altitude (buttons 150, 1,000, 3,000, 6,000 and 9,000 m; 6,000 m by default, 9,000 m offered for airborne early warning), then drawing the zone on the map (“press at the centre, drag for the radius; Escape to give up”). The selection can be assigned to it straight away. An escort is created by choosing the escorted mission (“Create the escort”). The **Missions** window lists your missions, their units, their links, their planning, their flight plan and their air logistics. The **Mission plan (timeline)** window shows how they unfold over time.
+**Creation**: **Missions and objectives** window (F11), **+ Mission** button, choice of type and altitude (buttons 150, 1,000, 3,000, 6,000 and 9,000 m, and 300 m for a strike; 6,000 m by default, 3,000 m offered for a strike or a suppression of air defences, 9,000 m for airborne early warning and electronic support), then drawing the zone on the map (“press at the centre, drag for the radius; Escape to give up”). The altitude lit is the one the mission receives. The selection can be assigned to it straight away. An escort is created by choosing the escorted mission (“Create the escort”). The same window shows your missions, their units, their links, their planning, their flight plan and their air logistics (volume 1, chapter 9). The **Mission plan (timeline)** window shows how they unfold over time.
 
-:::attention
-For a **strike**, the 6,000 m button offered by default actually creates a strike at **300 m**. If you want a medium-altitude strike, explicitly choose another altitude, or correct the altitude of the legs in the flight plan (2.4).
-:::
+**Refused assignments**: an aircraft cannot be assigned to a land defence, delaying action or screen mission, and only a tanker can be assigned to an air-to-air refuelling mission. The order is refused, and the Missions and objectives window gives the reason.
 
-**States of a mission**: “active”, “waiting” (for its trigger), “done”, “failed”, “cancelled”. A mission fails when it has had units and has none left (all lost or withdrawn). Missions that end by themselves (sweep, strike, suppression, reconnaissance, escort, single transport) are done when all their aircraft are on the way home; the others (patrol, airborne early warning, tanker) last until they are cancelled; an electronic support ends at its end time or with its linked missions.
+**States of a mission**: “active”, “waiting” (for its trigger), “done”, “failed”, “cancelled”. A mission fails when it has had units and has none left (all lost or withdrawn). Missions that end by themselves (sweep, strike, suppression, reconnaissance, escort, single transport) end when all their aircraft are on the way home: done as a rule, but a strike or suppression none of whose aircraft fired at its targets has failed; the others (patrol, airborne early warning, tanker) last until they are cancelled; an electronic support ends at its end time or with its linked missions.
 
 **Cancellation**: “Cancel the mission” sends its aircraft back to their base (those that were waiting on the ground stay there). “Leave its mission” does the same for a single aircraft.
 
@@ -55,12 +53,12 @@ For a **strike**, the 6,000 m button offered by default actually creates a strik
 
 :::fiche Strike
 **Trigger**: aircraft assigned to a “strike” mission, with its targeted domains (surface, ground).
-**What the unit does**: it climbs to the mission altitude, switches to weapons free and flies towards the centre of the zone at 250 m/s. Aircraft that leave together arrive together (2.3.6). In the zone, automatic engagement fires at the targets of the targeted domains known to the side's picture. It goes home when it has no weapons left for these domains, or when it has fired nothing for 5 min over the zone. For lack of a task in the zone, it searches the zone at 70 % of its maximum speed. Attack profiles (routing around, low altitude, pop-up) apply from its departure towards the zone (2.5).
-**Values**: 5 min without firing in the zone (STORM assumption).
-**Setting**: Missions window (type, domains, altitude); key `kind = "frappe"`, `domains`.
+**What the unit does**: it climbs to the mission altitude, switches to weapons free and flies towards the centre of the zone at 250 m/s. Aircraft that leave together arrive together (2.3.3). In the zone, automatic engagement fires at the targets of the targeted domains known to the side's picture, **inside the zone only** (within 500 m for track errors) and starting with the planned targets (2.3.6). It goes home when it has no weapons left for these domains, or when it has fired nothing at its targets for 5 min in the zone; these 5 min run only from its entry into the zone, not during the transit. For lack of a task in the zone, it searches the zone at 70 % of its maximum speed; with no task outside its zone (after a fight on the way), it heads for its centre again. Attack profiles (routing around, low altitude, pop-up) apply from its departure towards the zone (2.5).
+**Values**: 5 min without firing in the zone; 500 m margin around the zone; 3,000 m altitude offered (STORM assumptions).
+**Setting**: Missions window (type, domains, altitude, stand-off release: 2.3.7); key `kind = "frappe"`, `domains`.
 **AI**: strike of four aircraft on its main effort when targets are known there (2.7).
-**Log**: Engagement log for shots and their effects.
-**Limits**: the strike uses only targets known to the side's picture; without prior reconnaissance, it circles for 5 min then goes home. It is judged “done” as soon as all its aircraft go home, whatever the reason: a strike all of whose aircraft turn back at bingo or damaged before the target is therefore also “done”.
+**Log**: Engagement log for shots and their effects; AI decisions window for each aircraft's departure, its return with the reason and the end of the mission (2.7.6).
+**Limits**: the strike uses only targets known to the side's picture; without prior reconnaissance, it circles for 5 min in the zone then goes home. It is judged **done** if at least one shot was fired at its targets, **failed** if its aircraft came home without a shot at them or were all lost. An aircraft fires on its own at a ship or a ground target only at a track accurate to within 1 km (2.8).
 :::
 
 :::fiche Long-range launchers of a strike
@@ -75,18 +73,18 @@ For a **strike**, the 6,000 m button offered by default actually creates a strik
 
 :::fiche Suppression of air defences (SEAD)
 **Trigger**: aircraft assigned to a “suppression of air defences” mission.
-**What the unit does**: as a strike, against all the known surface and ground targets in the zone. When rearming, the loadout chosen favours anti-radiation missiles (2.6.1), which home on emitting radars.
+**What the unit does**: as a strike, against all the known surface and ground targets in the zone. When rearming, the loadout chosen favours anti-radiation missiles (2.6.1), which home on emitting radars. Its aircraft aim first at the emitting radars in the zone, starting with those of the area air defence, and share the targets out: each emitter gets one anti-radiation missile before a second is fired at any of them (2.3.6).
 **Values**: as for the strike.
 **Setting**: Missions window; key `kind = "suppression"`.
 **AI**: in NATO doctrine, before each strike on a zone defended by a known air defence; the strike leaves 5 min after the end of the suppression.
 **Log**: as for the strike.
-**Limits**: the mission itself does not give radars priority over other targets; no escort jamming or attack decoys.
+**Limits**: a radar that falls silent no longer draws anti-radiation missiles; no attack decoys. To jam the radars during the suppression, give it an escort with escort jamming (2.4.6).
 :::
 
 :::fiche Escort
 **Trigger**: aircraft assigned to an “escort” mission for another air mission.
-**What the unit does**: it switches to weapons free and follows the first aircraft of the escorted mission still on the mission, 1,000 m above it, at 90 % of its maximum speed. If no escorted aircraft is still on the mission, it goes home. The escort ends when the escorted mission is no longer active.
-**Values**: +1,000 m, 90 % of maximum speed (STORM assumptions).
+**What the unit does**: it switches to weapons free and follows the first aircraft of the escorted mission still on the mission, 1,000 m above it. Farther than 5 km, it joins it at a fast transit (the escorted aircraft's speed plus 60 m/s, at least the transit speed); closer, it holds the escorted aircraft's speed. If no escorted aircraft is still on the mission, it goes home. The escort ends when the escorted mission is no longer active.
+**Values**: +1,000 m; joining beyond 5 km, at +60 m/s, at most 90 % of maximum speed (STORM assumptions).
 **Setting**: Missions window › “Escorted mission” › “Create the escort”; key `kind = "escorte"`, `lead`.
 **AI**: two fighters for each strike when the opponent has aircraft.
 **Log**: none of its own.
@@ -117,7 +115,7 @@ For a **strike**, the 6,000 m button offered by default actually creates a strik
 **Trigger**: tankers assigned to an “air-to-air refuelling” mission.
 **What the unit does**: it flies the racetrack of the zone and gives fuel to the aircraft of the missions that ask for it (2.6.3). As long as a receiver is in contact, it holds its heading instead of turning at the end of the racetrack, up to 40 km beyond its zone.
 **Values**: see 2.6.3.
-**Setting**: Missions window; key `kind = "ravitailleur"`. Only aircraft in the database's “tanker” category give fuel.
+**Setting**: Missions window; key `kind = "ravitailleur"`. Only aircraft in the database's “tanker” category give fuel, and only they can be assigned to this mission: the order is refused for another aircraft (“Order refused: this aircraft is not a tanker…”).
 **AI**: plans its tankers according to the fuel its missions lack (2.7).
 **Log**: timeline “{0}: racetrack of {1} km at {2} m, {3} t of fuel to give”.
 **Limits**: all receivers are deemed compatible with all tankers (boom or drogue).
@@ -217,4 +215,56 @@ The **Mission plan (timeline)** window displays, mission by mission and aircraft
 
 :::conseil
 For a complete raid: create the suppression, the strike (chained “after the suppression, ended, 5 min”), the escort (same chain link, linked cancellation to the strike), put the suppression and the strike in the same coordination group, then set the group's time. Open the timeline: if a “late” bar appears, push the time back or bring the aircraft closer.
+:::
+
+### 2.3.6 Strikes and suppressions: targets and anti-radiation missiles
+
+:::fiche Targets of a strike
+**Trigger**: aircraft of a strike in its zone, weapons free.
+**What the unit does**: it fires on its own only at contacts of the targeted domains that are inside the mission's zone, with a 500 m margin for track errors; a contact outside the zone is not engaged, even within reach. The scenario's **planned targets** (volume 4, 5.9) come before the other contacts. A guided missile fired at a planned target keeps its designation to the end, even once its shooter has turned back.
+**Values**: 500 m margin (STORM assumption).
+**Setting**: zone and domains of the mission.
+**AI**: identical.
+**Log**: Engagement log.
+**Limits**: a planned target keeps the position surveyed by intelligence: bearings of other emitters nearby neither move it nor rename it (volume 2, 5.4.7).
+:::
+
+:::fiche Anti-radiation missiles of a suppression of air defences
+**Trigger**: aircraft of a suppression of air defences carrying anti-radiation missiles, in its zone.
+**What the unit does**: it aims first at the emitting radars located inside the mission's zone, those of the **area air defence** first (a radar covering the airspace out to 80 km or more), then the others by distance. The aircraft of the mission share the emitters out: each one gets a missile before a second is fired at any of them. The missile may lose the emitter designated to it (if the radar falls silent), but does not switch to another.
+**Values**: area air defence: air surveillance radar with a range of at least 80 km (STORM assumption).
+**Setting**: zone of the mission; anti-radiation loadout at rearming (2.6.1).
+**AI**: identical.
+**Log**: Engagement log.
+**Limits**: a radar switched off is neither aimed at nor hit.
+:::
+
+:::fiche Effect of an anti-radiation missile
+**Trigger**: an anti-radiation missile bursts within its lethal radius of a **transmitting** radar.
+**What the unit does**: on land, the site carrying the radar is put **out of action** (it stays so until its repair is over). At sea, the ship loses only that radar: its other systems are separate.
+**Values**: lethal radius of the missile model (database data).
+**Setting**: automatic.
+**AI**: identical.
+**Log**: Engagement log; damage assessment (6.5).
+**Limits**: a radar that fell silent before the missile arrived is not hit by this effect.
+:::
+
+### 2.3.7 Stand-off release
+
+A strike can be given a **release line**: its aircraft fire their weapons from a safe distance, without entering the defended zone.
+
+:::fiche Stand-off release
+**Trigger**: strike whose **stand-off release** is switched on (Missions and objectives window, Planning section; volume 1, 9.1.6).
+**What the unit does**: it climbs to the mission altitude, switches to weapons free and flies towards the centre of the zone. The **release line** is a circle of the chosen distance around that centre. Once on the line, and the release time come, it opens a single firing window: automatic engagement fires at the targets of the targeted domains known in the zone (planned targets first, 2.3.6), then the aircraft turns round and goes home, without crossing the line. Outside this window, it does not fire at surface or ground targets, neither on the way in nor on the way back. An aircraft already inside the line goes home without firing.
+**Values**: release distance from 1 to 2,000 km; munition flight time from 0 to 600 min, optional. With a time on target, the release time is the time on target less the munition flight time, and the departures are computed so that the aircraft reach the line at that time.
+**Setting**: Missions and objectives window; scenario keys `standoff`, `release_distance_km`, `munition_transit_min` (volume 4, 6.3.2).
+**AI**: the AI does not create stand-off strikes.
+**Log**: AI decisions window: “Aircraft {0} ({1}) — departing for the release line.”, “— release line reached.”, “— released, returning to base.” or “— returning without release.”; on the map, the “Release line” circle.
+**Limits**: the distance is yours: STORM derives it neither from the reach of the weapons nor from the known defences. Choose it within the reach of your weapons against the zone's targets, and beyond that of the defences: an aircraft none of whose weapons reaches a target from the line goes home without firing. The flight plan of such a strike cannot be edited: its aircraft fly straight towards the centre of the zone, and attack profiles do not apply. Switching the stand-off release off during the mission sends the aircraft waiting on the line on into an ordinary strike in the zone.
+:::
+
+Example: a command post is known 40 km behind an S-400 battery. Create a strike on a 5 km zone around it, arm your aircraft with cruise missiles reaching 250 km, switch the stand-off release on with a release distance of 150 km and, if you aim at a precise time, a munition flight time of 12 min. The aircraft leave so as to reach the line 12 min before the time on target, fire, and go home without entering the battery's bubble.
+
+:::conseil
+Pair a stand-off strike with an escort with escort jamming (2.4.6): the jamming lasts until the last munition of the package arrives, even after the aircraft have turned round.
 :::

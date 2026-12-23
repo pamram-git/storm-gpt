@@ -45,7 +45,7 @@ If you change your mind along the way, nothing is lost: you can restart the scen
 When STORM opens, the home screen is displayed over the map (chapter 1, section 1.5). If it is closed, reopen it with **STORM › Home**.
 
 1. Click **New simulation**, on the left, if the list of scenarios is not already displayed.
-2. In the **Built-in scenarios** list, click **Raid over the Baltic**. The summary appears in the right-hand column: name, date, description, your forces, the mention “scripted opposing forces” for the red side, the weather and “No objective set by the scenario”.
+2. Under the **Scenarios** tab, click **Raid over the Baltic**. The summary appears in the right-hand column: name, date, description, your forces, the mention “scripted opposing forces” for the red side, the weather and “No objective set by the scenario”.
 3. Click **Start simulation** (double-clicking the row does the same).
 
 A loading screen is displayed, the map frames your forces, then the **Briefing** window opens. The simulation is **paused**: nothing moves until you start the clock.
@@ -83,14 +83,13 @@ In the order of battle, **double-click** **Sachsen**: the ship is selected and t
 
 Open the **unit card** with **F2** (chapter 6, section 6.2). It reads from top to bottom:
 
-- the header, with the thumbnail, the name and class of the ship, then the collapsible presentation and the photo;
-- the table: **Type**, **Task** (what the ship is doing at the moment), **Position**, **Speed** and **Heading**, **Sensors**, **Weapons**…;
-- the fuel gauge, then the **State** block with the diagram of the compartments;
-- at the bottom, the controls: **Conduct**, **Rules**, **Emissions**.
+- the header, with the thumbnail, the name and class of the ship;
+- the status band: **Task** (what the ship is doing at the moment), **State**, **Speed**, **Heading**, **Weapons** and the fuel gauge;
+- four tabs: **Situation** (unit reasoning, position, **State** block with the diagram of the compartments), **Controls** (**Conduct**), **Tactic** (**Weapons**, **Rules**, **Emissions**, **Sensors**) and **Platform** (type, collapsible presentation and photo). Click each of them to look round.
 
 Underlined names, such as that of a weapon or a sensor, open the equipment card in the database. What these sensors and weapons are worth is described in volume 2 (chapters 5 and 6).
 
-Then try **Home** and **End**: these keys select the next or previous unit of your side and centre the map on it. The card follows the selection. When you reach **Viking 1**, look at its **Task** line: the two Gripens have received from the scenario a combat air patrol south of Gotland. Their card also shows an **Altitude** line and a return marker on the fuel gauge, specific to aircraft (chapter 6, section 6.2.4).
+Then try **Home** and **End**: these keys select the next or previous unit of your side and centre the map on it. The card follows the selection. When you reach **Viking 1**, look at the **Task** cell of the band: the two Gripens have received from the scenario a combat air patrol south of Gotland. Their band also shows an **Altitude** cell and a return marker on the fuel gauge, specific to aircraft (chapter 6, section 6.2.1).
 
 To see what a unit covers, tick **View › Ranges of the selected unit**: range circles of its sensors and weapons are displayed around it (chapter 5, section 5.4.2). Untick it once you have seen them.
 

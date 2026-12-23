@@ -163,5 +163,5 @@ Un navire doté d'un pont d'envol sert de base mobile : la base de rattachement 
 :::
 
 :::conseil
-Les appontages ont priorité et bloquent les catapultes : si votre patrouille rentre au moment où vous voulez lancer une frappe, les lancements attendent. Avec un appontage toutes les 45 s, récupérer douze avions prend neuf minutes ; échelonnez les retours ou planifiez vos départs avec une heure sur l'objectif (2.3.6).
+Les appontages ont priorité et bloquent les catapultes : si votre patrouille rentre au moment où vous voulez lancer une frappe, les lancements attendent. Avec un appontage toutes les 45 s, récupérer douze avions prend neuf minutes ; échelonnez les retours ou planifiez vos départs avec une heure sur l'objectif (2.3.3).
 :::

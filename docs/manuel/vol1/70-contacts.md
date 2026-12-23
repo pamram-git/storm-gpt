@@ -25,7 +25,7 @@ La taille du symbole suit le zoom : petit sur une carte éloignée, plein quand 
 À partir d'un zoom moyen, une étiquette apparaît sous le symbole. Elle commence par le numéro du contact, puis ajoute :
 
 - le nom du matériel, dès que le contact est identifié : « C12 Su-35S (Flanker-E) » ;
-- la mention « (relèvement) » pour un contact connu par sa seule direction (section 7.1.4) ;
+- la mention « (position estimée) » pour un contact connu par sa seule direction (section 7.1.4) ;
 - l'ancienneté de la dernière détection, entre parenthèses, quand elle dépasse trente secondes : « C5 (3 min) ».
 
 La touche **\*** masque ou rétablit les étiquettes des contacts en même temps que les noms de vos unités (chapitre 5, section 5.3.3).
@@ -36,11 +36,21 @@ La position d'un contact est une estimation. Quand l'erreur estimée dépasse 20
 
 ### 7.1.4 Le contact connu par son seul relèvement
 
-Certains capteurs donnent une direction sans distance. Un tel contact n'a pas de position : la carte trace alors une **ligne de relèvement** en tirets, qui part de votre unité qui l'a capté et s'étend dans la direction mesurée. Le symbole du contact est dessiné plus pâle, et son étiquette porte la mention « (relèvement) ». Le contact se trouve quelque part sur cette ligne, sans que la carte puisse dire où. L'infobulle le rappelle : « relèvement 047° seul : position inconnue, l'observateur doit manœuvrer ».
+Certains capteurs, comme les détecteurs d'émissions, donnent une direction sans distance. Tant que votre camp n'a pas pu calculer sa position, un tel contact n'a qu'une **position estimée** : son symbole, dessiné plus pâle, est posé sur le dernier relèvement, à une distance supposée, et son étiquette porte la mention « (position estimée) ». L'objet se trouve quelque part dans la direction mesurée, sans que la carte puisse dire à quelle distance.
+
+La carte dessine ce relèvement sous la forme d'un **secteur** qui part de votre unité qui l'a capté : sa largeur est celle de l'incertitude du relèvement (de 0,5° à 15°), et sa teinte s'estompe avec la distance. Jusqu'à trois relèvements plus anciens, pris à une minute d'intervalle, sont tracés en pointillés très fins : quand votre unité se déplace, leurs croisements montrent où se trouve l'émetteur. L'infobulle le rappelle : « position estimée (relèvement 047°), non mesurée ; un aéronef ne peut être visé par un missile air-air qu'une fois sa position mesurée ».
+
+:::conseil
+Pour donner une position à un contact connu par relèvement, faites-le entendre par deux unités éloignées l'une de l'autre, ou faites manœuvrer l'unité qui l'entend : le volume 2 (section 5.2.4) explique ce calcul.
+:::
+
+<!-- CAPTURE À FAIRE : décommenter la ligne suivante quand img/contact-bearing.webp existe.
+![Un contact connu par son seul relèvement : le secteur qui part de l'unité qui l'entend et s'estompe avec la distance, les relèvements plus anciens en pointillés fins, le symbole pâle avec la mention « position estimée »](img/contact-bearing.webp)
+-->
 
 ### 7.1.5 Le contact qui vieillit
 
-Un contact que plus aucun de vos capteurs ne détecte n'est pas effacé tout de suite. Il reste à sa dernière position estimée et s'**estompe** peu à peu : son symbole et sa ligne de relèvement pâlissent au fil des minutes, jusqu'à ne garder qu'une faible opacité au bout d'une dizaine de minutes. Son étiquette affiche l'ancienneté de la dernière détection. Quand votre camp abandonne la piste, le contact disparaît de la carte et de la fenêtre Contacts.
+Un contact que plus aucun de vos capteurs ne détecte n'est pas effacé tout de suite. Il reste à sa dernière position estimée et s'**estompe** peu à peu : son symbole et son secteur de relèvement pâlissent au fil des minutes, jusqu'à ne garder qu'une faible opacité au bout d'une dizaine de minutes. Son étiquette affiche l'ancienneté de la dernière détection. Quand votre camp abandonne la piste, le contact disparaît de la carte et de la fenêtre Contacts.
 
 :::attention
 Un contact estompé indique où se trouvait l'objet lors de sa dernière détection, pas où il est maintenant. Un avion rapide a pu parcourir des dizaines de kilomètres depuis.
@@ -54,7 +64,7 @@ Quand la carte est inclinée et que **Affichage › Avions en altitude (vue incl
 
 Survoler un contact affiche une infobulle de trois lignes :
 
-1. le titre « Contact C12 », suivi du stade de classification et, selon ce qui est connu, du nom du matériel ou du milieu : « Contact C12 — identifié : Su-35S (Flanker-E) », « Contact C7 — classé : surface ». Pour un contact pas encore identifié qui ne répond pas à l'interrogation d'identification, la ligne ajoute « hostile (IFF sans réponse) » ;
+1. le titre « Contact C12 », suivi du stade de classification et, selon ce qui est connu, du nom du matériel ou du milieu : « Contact C12 — identifié : Su-35S (Flanker-E) », « Contact C7 — classé : surface ». Pour un contact pas encore identifié qui ne répond pas à l'interrogation d'identification, la ligne ajoute « hostile (IFF sans réponse) » ; pour un raid, le nombre d'avions (« 3 avions », section 7.1.9) ;
 2. l'erreur de position, la vitesse en nœuds et le cap : « erreur ± 240 m · 477 kt · cap 340° » ; pour un contact connu par son seul relèvement, la phrase du relèvement (section 7.1.4) ;
 3. les capteurs qui le suivent à cet instant (radar, ESM, visuel, IR, sonar passif, sonar actif), ou « aucun capteur à l'instant », puis l'ancienneté : « vu il y a 45 s ».
 
@@ -64,10 +74,13 @@ L'infobulle disparaît dès que le pointeur quitte le contact.
 
 Un clic sur un contact n'est jamais un ordre de déplacement, même si une de vos unités est sélectionnée.
 
-- Sur un contact **identifié**, le clic ouvre la fenêtre **Fiche d'unité** et y affiche la fiche du contact (section 7.3). La sélection de vos unités est levée.
-- Sur un contact qui n'est pas encore identifié, un message indique « Contact non identifié : pas de fiche ».
+Le clic ouvre la fenêtre **Fiche d'unité** et y affiche la fiche du contact (section 7.3) : une fiche complète pour un contact **identifié**, une fiche courte pour un contact qui ne l'est pas encore. La sélection de vos unités est levée. L'entrée **Fiche du contact** de son menu fait de même.
 
 Le clic droit et l'appui long ouvrent les menus d'un contact, décrits au chapitre 6 (section 6.3.1).
+
+### 7.1.9 Les raids
+
+Des avions qui volent plus près les uns des autres que vos capteurs ne savent les séparer ne forment qu'un seul contact : un **raid**. L'infobulle, la fiche du contact et la colonne **Type** de la fenêtre Contacts donnent alors le nombre d'avions qu'il réunit : « 2 avions », « 3 avions », puis « 4+ avions ». Le nombre suit les avions qui rejoignent le raid ou le quittent ; un avion qui s'en écarte devient un nouveau contact. Les règles de ce regroupement sont au volume 2 (section 5.4.4).
 
 Les marques qui apparaissent sous un contact que vos armes ont frappé (évaluation des coups) sont décrites au chapitre 8.
 
@@ -86,10 +99,10 @@ Son titre est suivi du nombre de contacts que votre camp tient à cet instant. L
 | Colonne | Ce qu'elle affiche |
 |---|---|
 | **N°** | le numéro du contact (C1, C2…), dans une couleur qui suit son stade : gris pour un contact détecté, couleur « inconnu » pour un contact classé, couleur hostile pour un contact identifié |
-| **Type** | le nom du matériel pour un contact identifié ; le milieu (aérien, surface, sous-marin, terrestre) pour un contact classé ; « inconnu » sinon |
+| **Type** | le nom du matériel pour un contact identifié ; le milieu (aérien, surface, sous-marin, terrestre) pour un contact classé ; « inconnu » sinon ; pour un raid, le nombre d'avions (« · 3 avions ») |
 | **Classe** | le stade de classification : « détecté », « classé » ou « identifié » (section 7.4) |
 | **Vitesse · cap** | la vitesse estimée et le cap, par exemple « 477 kt · 340° » ; un tiret pour un contact immobile ou connu par son seul relèvement |
-| **Erreur** | l'erreur estimée de la position, en mètres ou en kilomètres ; « relèvement » pour un contact sans position |
+| **Erreur** | l'erreur estimée de la position, en mètres ou en kilomètres ; « position estimée » pour un contact sans position mesurée |
 | **Capteurs** | les capteurs de votre camp qui le suivent à cet instant ; un tiret si aucun |
 | **Âge** | « actif » quand le contact vient d'être mis à jour, sinon le temps écoulé depuis la dernière détection, en secondes puis en minutes |
 
@@ -124,13 +137,24 @@ La palette de commandes (**Ctrl+K**, chapitre 3, section 3.6) liste aussi les co
 
 ### 7.3.1 Ce qui a une fiche
 
-Seul un contact **identifié** a une fiche, parce que seul son matériel est connu. Un clic sur lui dans la carte ouvre la fenêtre **Fiche d'unité** (**F2**) et y affiche sa fiche à la place de celle de vos unités (section 7.1.8). La fiche se rafraîchit d'elle-même tant que le contact reste suivi.
+Tout contact a une fiche. Un clic sur lui dans la carte, ou l'entrée **Fiche du contact** de son menu, ouvre la fenêtre **Fiche d'unité** (**F2**) et y affiche sa fiche à la place de celle de vos unités (section 7.1.8). La fiche se rafraîchit d'elle-même tant que le contact reste suivi. Elle n'a ni onglets ni commandes : seule votre **posture** envers le contact s'y modifie.
 
-Si le contact est perdu, ou s'il n'est plus identifié, la fiche est remplacée par le message « Contact perdu ou plus identifié. » Sélectionner une de vos unités rend à la fenêtre sa fiche habituelle (chapitre 6, section 6.2).
+- Un contact **identifié** a une fiche complète, décrite ci-dessous, parce que son matériel est connu.
+- Un contact **détecté** ou **classé** a une fiche courte : son milieu, la mention « contact non identifié », le bandeau de sa piste, puis les lignes **Posture**, **Contact** (numéro, stade et milieu) et **Position**. Une note dit comment l'identifier : « Pour l'identifier, approchez un avion à moins de 5 km, à la même altitude : un contact vu de loin ou par en dessous reste classé. »
 
-### 7.3.2 L'en-tête
+Si le contact est perdu, la fiche est remplacée par le message « Contact perdu ou plus identifié. » Sélectionner une de vos unités rend à la fenêtre sa fiche habituelle (chapitre 6, section 6.2).
 
-L'en-tête porte une vignette du matériel, son nom et la mention « contact identifié ». Quand la base a une photo du matériel, elle s'affiche sous l'en-tête, avec son auteur et sa licence, comme sur la fiche de vos unités (chapitre 6, section 6.2).
+### 7.3.2 L'en-tête et le bandeau de la piste
+
+L'en-tête porte une vignette du matériel, son nom et la mention « contact identifié », suivie du nombre d'avions pour un raid (section 7.1.9). Quand la base a une photo du matériel, elle s'affiche sous l'en-tête, avec son auteur et sa licence, comme sur la fiche de vos unités (chapitre 6, section 6.2).
+
+Sous l'en-tête, un **bandeau** en lecture seule résume ce que dit la piste :
+
+| Case | Contenu |
+|---|---|
+| **Altitude** | pour un aéronef : l'altitude estimée et le niveau de vol (FL) ; **Immersion** pour un sous-marin en plongée ; **Classe** (le stade de classification) pour les autres |
+| **Vitesse** et **Cap** | la vitesse et le cap estimés ; un tiret, avec la mention « position estimée », pour un contact connu par son seul relèvement |
+| **Piste** | l'erreur de position (« ± 240 m ») et l'ancienneté de la dernière mise à jour (« vu il y a 12 s ») |
 
 ### 7.3.3 Le tableau
 
@@ -138,13 +162,11 @@ Le tableau donne, de haut en bas :
 
 | Ligne | Contenu |
 |---|---|
+| **Posture** | votre attitude envers ce contact, modifiable ici (volume 2, 6.1.9) |
 | **Type** | le nom du matériel, suivi des pays qui l'emploient |
 | **Classe** | la classe du bâtiment ou du véhicule, quand la base en donne une |
-| **Contact** | le numéro du contact, l'ancienneté de la dernière mise à jour (« vu il y a 12 s ») et l'erreur de position (« ± 240 m ») |
+| **Contact** | le numéro du contact |
 | **Position** | la position estimée, en latitude et longitude |
-| **Altitude** | pour un aéronef : l'altitude estimée et le niveau de vol (FL) |
-| **Immersion** | pour un sous-marin en plongée : la profondeur estimée |
-| **Vitesse** et **Cap** | la vitesse et le cap estimés |
 | **Capteurs** | les capteurs que la base attribue à ce matériel, avec leur nature |
 | **Armement** | les armes que la base attribue à ce matériel, avec leur nature |
 | **Communications** | les moyens de communication du matériel |
@@ -182,7 +204,7 @@ L'interface connaît trois stades, dont les libellés apparaissent dans la colon
 | **classé** | symbole hostile du milieu | numéro dans la couleur « inconnu », Type = milieu | aucune |
 | **identifié** | symbole hostile du matériel ; étiquette avec son nom | numéro dans la couleur hostile, Type = nom du matériel | fiche complète (section 7.3) |
 
-Un contact peut aussi perdre son identification : le symbole et la ligne de la liste reviennent alors au stade inférieur, et la fiche affiche « Contact perdu ou plus identifié. » Ce qui fait passer un contact d'un stade à l'autre relève du volume 2, section 5.4.
+Un contact peut aussi perdre son identification : le symbole et la ligne de la liste reviennent alors au stade inférieur, et sa fiche redevient la fiche courte d'un contact non identifié. Ce qui fait passer un contact d'un stade à l'autre relève du volume 2, section 5.4.
 
 La mention « hostile (IFF sans réponse) », dans l'infobulle d'un contact détecté ou classé, signale un contact qui n'a pas répondu à l'interrogation d'identification ami-ennemi. Elle ne remplace pas l'identification : le contact garde son stade.
 

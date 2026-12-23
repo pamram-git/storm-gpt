@@ -95,6 +95,17 @@ Les munitions en vol sont dessinées comme un petit point suivi d'une traînée 
 
 Une de vos unités touchée porte sous son symbole une **barre d'état**, verte, jaune, orange ou rouge selon ce qui lui reste, et de petits pictogrammes pour les capacités perdues (radar, armes, mobilité, incendie, hors service). Une unité détruite laisse une **épave** barrée qui s'estompe en deux minutes. Sous un contact que vos tirs ont frappé, une évaluation des coups s'affiche. Ces marques sont décrites au chapitre 8 ; le fonctionnement des dégâts relève du volume 2.
 
+### 5.3.5 Les piles d'unités
+
+Quand plusieurs unités d'un même camp se recouvrent à l'écran (moins d'une quinzaine de pixels entre leurs symboles), la carte les réunit en une **pile** : un seul symbole porte le nom de la pile, et une marque donne le nombre d'unités.
+
+- En **NTDS**, deux symboles au plus sont dessinés en décalé derrière le premier, et la marque s'écrit « ×3 ». En **APP-6**, rien n'est décalé : un disque compteur porte le nombre.
+- Le symbole du dessus est une unité sélectionnée de la pile s'il y en a une, sinon celle de plus petit numéro. Quand une partie seulement de la pile est sélectionnée, la marque l'indique : « 2/5 ».
+- Le nom de la pile est celui de leur mission commune suivi de la racine commune de leurs noms (« CAP-2 · Jastrząb »), sinon cette racine seule, sinon « 5 unités ».
+- Le vecteur vitesse de la pile suit le cap moyen de ses unités en mouvement, à leur vitesse moyenne ; une pile à l'arrêt n'en a pas.
+
+Un clic sur une pile de vos unités les sélectionne toutes ; un second clic ne sélectionne que celle du dessus. **Ctrl** + clic ajoute ou retire toute la pile. Zoomez pour séparer les symboles.
+
 ## 5.4 Les couches
 
 Le menu **Affichage** allume ou éteint chaque couche ; la case est cochée quand la couche est affichée. Chaque choix est conservé d'une session à l'autre.

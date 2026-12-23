@@ -45,7 +45,7 @@ Si vous changez d'avis en cours de route, rien n'est perdu : vous pouvez relance
 À l'ouverture de STORM, l'écran d'accueil s'affiche par-dessus la carte (chapitre 1, section 1.5). S'il est fermé, rouvrez-le par **STORM › Accueil**.
 
 1. Cliquez sur **Nouvelle simulation**, à gauche, si la liste des scénarios n'est pas déjà affichée.
-2. Dans la liste **Scénarios intégrés**, cliquez sur **Raid sur la Baltique**. Le résumé apparaît dans la colonne de droite : nom, date, description, vos forces, la mention « forces adverses scriptées » pour le camp rouge, la météo et « Aucun objectif fixé par le scénario ».
+2. Sous l'onglet **Scénarios**, cliquez sur **Raid sur la Baltique**. Le résumé apparaît dans la colonne de droite : nom, date, description, vos forces, la mention « forces adverses scriptées » pour le camp rouge, la météo et « Aucun objectif fixé par le scénario ».
 3. Cliquez sur **Lancer la simulation** (un double-clic sur la ligne fait la même chose).
 
 Un écran de chargement s'affiche, la carte se cadre sur vos forces, puis la fenêtre **Briefing** s'ouvre. La simulation est **en pause** : rien ne bouge tant que vous ne lancez pas le temps.
@@ -83,14 +83,13 @@ Dans l'ordre de bataille, **double-cliquez** sur **Sachsen** : le navire est sé
 
 Ouvrez la **fiche d'unité** avec **F2** (chapitre 6, section 6.2). Elle se lit de haut en bas :
 
-- l'en-tête, avec la vignette, le nom et la classe du navire, puis la présentation repliable et la photo ;
-- le tableau : **Type**, **Tâche** (ce que fait le navire en ce moment), **Position**, **Vitesse** et **Cap**, **Capteurs**, **Armement**… ;
-- la jauge de carburant, puis le bloc **État** avec le schéma des compartiments ;
-- en bas, les commandes : **Conduite**, **Règles**, **Émissions**.
+- l'en-tête, avec la vignette, le nom et la classe du navire ;
+- le bandeau d'état : **Tâche** (ce que fait le navire en ce moment), **État**, **Vitesse**, **Cap**, **Armement** et la jauge de carburant ;
+- quatre onglets : **Situation** (raisonnement de l'unité, position, bloc **État** avec le schéma des compartiments), **Commandes** (**Conduite**), **Tactique** (**Armement**, **Règles**, **Émissions**, **Capteurs**) et **Matériel** (type, présentation repliable et photo). Cliquez sur chacun pour en faire le tour.
 
 Les noms soulignés, comme celui d'une arme ou d'un capteur, ouvrent la fiche du matériel dans la base. Ce que valent ces capteurs et ces armes est décrit dans le volume 2 (chapitres 5 et 6).
 
-Essayez ensuite **Début** et **Fin** : ces touches sélectionnent l'unité suivante ou précédente de votre camp et centrent la carte sur elle. La fiche suit la sélection. En passant sur **Viking 1**, regardez sa ligne **Tâche** : les deux Gripen ont reçu du scénario une patrouille aérienne au sud de Gotland. Leur fiche montre aussi une ligne **Altitude** et un repère de retour sur la jauge de carburant, propres aux aéronefs (chapitre 6, section 6.2.4).
+Essayez ensuite **Début** et **Fin** : ces touches sélectionnent l'unité suivante ou précédente de votre camp et centrent la carte sur elle. La fiche suit la sélection. En passant sur **Viking 1**, regardez la case **Tâche** du bandeau : les deux Gripen ont reçu du scénario une patrouille aérienne au sud de Gotland. Leur bandeau montre aussi une case **Altitude** et un repère de retour sur la jauge de carburant, propres aux aéronefs (chapitre 6, section 6.2.1).
 
 Pour voir ce que couvre une unité, cochez **Affichage › Portées de l'unité sélectionnée** : des cercles de portée de ses capteurs et de ses armes s'affichent autour d'elle (chapitre 5, section 5.4.2). Décochez-la quand vous avez vu.
 

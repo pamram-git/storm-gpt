@@ -67,9 +67,11 @@ Pour lisser le bruit, l'image tactique regroupe les relèvements successifs d'un
 Tant que la position n'est pas résolue :
 
 - le contact est posé **sur son dernier relèvement**, à mi-portée du capteur (au plus 100 km), avec une zone d'incertitude aussi grande que cette distance supposée ;
-- l'infobulle affiche « relèvement {0}° seul : position inconnue, l'observateur doit manœuvrer » ;
-- la colonne Erreur de la fenêtre Contacts indique « relèvement » et la vitesse n'est pas affichée ;
-- la carte trace la direction (légende « Relèvement passif (direction seule) »).
+- c'est une **position estimée** : l'étiquette et la colonne Erreur de la fenêtre Contacts l'indiquent (« position estimée »), et la vitesse n'est pas affichée ;
+- l'infobulle affiche « position estimée (relèvement {0}°), non mesurée ; un aéronef ne peut être visé par un missile air-air qu'une fois sa position mesurée » ;
+- la carte trace le dernier relèvement en **secteur**, de la largeur de son incertitude (deux écarts types de chaque côté, de 0,5° à 15°), qui s'estompe avec la distance, et jusqu'à trois relèvements plus anciens, pris à une minute d'intervalle, en pointillés fins (légende « Relèvement passif (direction seule) »).
+
+Un avion ne tire pas de missile air-air sur un contact dont la position n'est pas mesurée, même sur ordre d'attaque (2.8).
 
 ### 5.2.4 La trajectographie
 

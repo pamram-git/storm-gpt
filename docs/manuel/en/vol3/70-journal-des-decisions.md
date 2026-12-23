@@ -13,9 +13,9 @@ Four windows report what the units are doing; they do not show the same thing.
 | **Unit reasoning** | Windows, F10, and unit card | What each selected unit is doing right now and why it fires or does not fire | yes |
 | **Debriefing**, “AI intentions” tab | STORM menu, Debriefing | The whole decision log since the start, all sides, with a filter by level | yes (see 7.6) |
 
-The decision log does not contain only the decisions of the AI commander. The engine also writes into it the automatic decisions of the crews and squadrons of **all sides**, including yours: air tactics and air logistics (volume 2, 2.5 and 2.6), automatic depth of submarines (volume 2, 3.4.5), resupply of bases by transport aircraft of an AI side. The lines specific to air tactics and air logistics are described in volume 2; this chapter catalogues all the others (7.8).
+The decision log does not contain only the decisions of the AI commander. The engine also writes into it the automatic decisions of the crews and squadrons of **all sides**, including yours: air tactics and air logistics (volume 2, 2.5 and 2.6), automatic depth of submarines (volume 2, 3.4.5), departures and returns of strike aircraft and the end of these missions (7.8.16), escort jamming, resupply of bases by transport aircraft of an AI side. The lines specific to air tactics and air logistics are described in volume 2; this chapter catalogues all the others (7.8).
 
-:::info
+:::conseil
 **Automatic decisions of your units.** The automatic lines of **your** units (air tactics, air logistics, submarine automatic depth, resupply of bases) can also be read without Ares mode, in the **engagement log** (F4), filter "automatic". They name your units by their names and the contacts as "C12", as on the map. The opponent's lines and the AI's intentions stay for Ares mode and the end of the simulation.
 :::
 
@@ -250,6 +250,12 @@ These words do not form a line on their own; they complete other lines.
 | Ta | “Satellite link jammer switched off: our satellite-steered drones operate within {0} km.” | friendly satellite-steered drones operate within the radius, with no air threat |
 | O | “Mission {0}: full jamming zone, one more aircraft (satellite-guided weapons less precise).” | strike or suppression towards a known jammed zone, with satellite-guided weapons on board |
 | O | “Mission {0}: jammed zone, drones kept out.” | drones that would lose their navigation in the zone are excluded from the mission |
+| Ta | “Radar jammer switched on: enemy aircraft or ship within {0} km.” | an enemy aircraft or ship is known within 100 km of a unit carrying a radar jammer (except an escort that jams or an electronic support) |
+| Ta | “Radar jammer switched off: no enemy aircraft or ship within {0} km any more.” | none left within this radius |
+| Ta | “Communications jammer switched on: enemy force within {0} km.” | an enemy surface or land force is known within 30 km |
+| Ta | “Communications jammer switched off: no enemy force within {0} km any more.” | none left within this radius |
+| Ta | “Aircraft {0} (escort {1}): radar jammer on, the escorted package enters a known air defence (track {2}).” | escort jamming of an escort, of every side, yours included (volume 2, 2.4.6) |
+| Ta | “Aircraft {0} (escort {1}): radar jammer off, the escorted package is no longer inside a known air defence.” | the package has left the known defences and its last munitions have arrived; the line names the escort even once it has ended |
 
 ### 7.8.10 Naval missions
 
@@ -321,3 +327,26 @@ These lines are written by the crews' **depth reflex**, for the submarines of **
 | Lvl | Line | What triggers it |
 |---|---|---|
 | O | “Resupply of {0} from {1}: {2} rounds” | a base of the AI side has fallen below half its initial stock of a munition; a LOG-n transport mission leaves from the base that can spare the most (beyond half of its own initial stock). Checked every 10 min, one resupply at a time per base |
+
+### 7.8.16 Strikes and suppressions: departures, returns and end
+
+These lines follow each aircraft of the strikes and suppressions of air defences, the AI's as well as yours. {0} is the aircraft's number, {1} the mission's name.
+
+| Lvl | Line | What triggers it |
+|---|---|---|
+| O | “Aircraft {0} ({1}): leaves for the strike zone, {2} km away.” | the aircraft starts its transit; {2} is the distance to the edge of the zone |
+| O | “Aircraft {0} ({1}, coordination group): leaves for the strike zone, {2} km away, time on target in {3} min.” | same departure for a mission of a coordination group, with the common time |
+| O | “Aircraft {0} ({1}): going home, rounds fired at its targets ({2} left, altitude {3} m).” | the aircraft has no rounds left against the targeted domains |
+| O | “Aircraft {0} ({1}): going home, 5 min in the zone without a shot at its targets ({2} rounds left, altitude {3} m).” | nothing to fire at for 5 min in the zone: targets unknown, outside the zone or too imprecise |
+| O | “Aircraft {0} ({1}): going home outside the zone, fuel or recall ({2} rounds left, altitude {3} m).” | fuel threshold, aircraft damaged or mission cancelled before reaching or after leaving the zone |
+| O | “Aircraft {0} ({1}) — departing for the release line.” | stand-off strike: departure |
+| O | “Aircraft {0} ({1}) — release line reached.” | the aircraft opens its firing window |
+| O | “Aircraft {0} ({1}) — released, returning to base.” | it has fired at least one round against the targeted domains |
+| O | “Aircraft {0} ({1}) — returning without release.” | no target within reach from the line, or aircraft already inside |
+| O | “Mission {0} done: at least one shot at its targets.” | the mission ends accomplished |
+| O | “Mission {0} failed: its aircraft came home without a shot at its targets.” | the mission ends without one shot against its domains |
+| O | “Mission {0} failed: all its aircraft are lost.” | no aircraft came back |
+
+:::conseil
+A strike that goes home after “5 min in the zone without a shot” lacked known targets: send a reconnaissance, or check that the targets are indeed inside the zone drawn (a strike does not fire beyond its edge).
+:::

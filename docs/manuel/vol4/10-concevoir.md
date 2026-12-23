@@ -113,7 +113,7 @@ Au sol, l'IA ne manœuvre que des **formations** : une unité terrestre isolée 
 
 ### 1.2.4 Les objectifs
 
-Les objectifs disent ce que chaque camp doit obtenir ; ils décident du score et du vainqueur (chapitre 10) et, pour un camp IA, de **tout son plan** : sans objectif dans la phase en cours, l'IA ne crée aucune mission. Six types existent : tenir, prendre, interdire, détruire, protéger, durer. Donnez-en à chaque camp, avec des **valeurs** qui disent leur importance relative, et pensez aux **phases** si le scénario doit s'enchaîner (prendre un pont, puis exploiter au-delà).
+Les objectifs disent ce que chaque camp doit obtenir ; ils décident du score et du vainqueur (chapitre 10) et, pour un camp IA, de **tout son plan** : sans objectif dans la phase en cours, l'IA ne crée aucune mission. Sept types existent : tenir, prendre, interdire, détruire, neutraliser, protéger, durer. Donnez-en à chaque camp, avec des **valeurs** qui disent leur importance relative, et pensez aux **phases** si le scénario doit s'enchaîner (prendre un pont, puis exploiter au-delà).
 
 Un objectif se juge sur l'état réel du monde : il doit donc être **atteignable** et **vérifiable**. « Tenir » une zone vide d'ennemis est acquis d'avance ; « détruire » des navires hors de portée de vos armes est perdu d'avance. L'essai de dix minutes et quelques simulations complètes le montrent vite.
 

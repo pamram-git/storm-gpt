@@ -161,7 +161,7 @@ The "Weapon employment" section sets, for the side and by target domain ("air", 
 | "Rounds per target" | "default ({0})", then "1 round(s)" to "8 round(s)" |
 | "Firing distance (share of the reach)" | "default ({0} %)", then 100 %, 90 %, 80 %, 70 %, 60 %, 50 %, 40 %, 30 % |
 
-The default values (STORM assumptions): 2 rounds against an aircraft, a salvo of 4 against a ship, 1 round against a land target or a submarine; 85 % of the reach against an aircraft, 90 % otherwise. Their effect on the distance at which fire opens is described in 6.2.3.
+The default values (STORM assumptions): 2 rounds against an aircraft, a salvo of 4 against a ship, 1 round against a land target or a submarine; 85 % of the reach against an aircraft, 90 % otherwise; an aircraft firing at an aircraft takes 45 % of the reach head-on and 25 % in a tail chase (2.8.1). Their effect on the distance at which fire opens is described in 6.2.3.
 
 A unit's setting wins over the side's; it can only be set in the scenario file (6.1.7). There is no mission or formation level for weapon employment.
 

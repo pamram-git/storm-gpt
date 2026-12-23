@@ -91,6 +91,19 @@ Three keys give a movement order:
 
 `route` combines neither with `patrol` nor with `goto`: `unit …: route with patrol or goto`. Also avoid combining `patrol` and `goto`; the editor flags it as an error.
 
+**Ground alert: `alert`.** A based aircraft (key `base`) can start **on alert**: `alert = true` (`alerte` is accepted). Armed and fuelled, it waits on the ground for an order from the player or the AI (destination, attack, escort, mission) and takes off at once, without turnaround delay (volume 2, 2.1.2). It is the posture of an air policing alert. The key excludes `lat`/`lon`, `patrol`, `route` and `goto`.
+
+```toml
+# (extract)
+[[unit]]
+name = "Rambo"
+platform = "dbs:aircraft:eurofighter-typhoon"
+side = "blue"
+count = 4
+base = "Ämari"
+alert = true
+```
+
 During the simulation, any movement order given to the unit by the player or the AI (destination, stop, mission, return to base) ends the route. A unit placed in a scenario mission (chapter 6) obeys its mission.
 
 ### 5.2.4 The delay: `delay_min`
@@ -133,6 +146,8 @@ stores = [{ weapon = "dbs:munition:r-77-1", count = 4 }, { weapon = "dbs:munitio
 **`loadout`** chooses a **published configuration** of the platform, by its key or by part of its name (ignoring case): the weapon numbers of the configuration replace the load. Only the configurations allowed to the unit's nation are searched. If none matches, the message lists those that exist, with their key and name.
 
 If `stores` and `loadout` are given together, `stores` wins and `loadout` is ignored.
+
+**Drop tanks.** Drop tanks are stores like the others, filed in the database among the munitions: `{ weapon = "dbs:munition:fuel-tank-1000l-eurofighter", count = 2 }`, for example. Their fuel is added to the aircraft's at the start of the simulation and at each take-off. The published configurations of the combat aircraft that carry them in service already include them (volume 2, 2.1.2).
 
 :::conseil
 To find out a platform's compatible stores and configurations, open its card in the editor (Forces tab): the Stores heading lists each compatible weapon with its default number and the capacity of shared launchers, the Published configuration menu lists the configurations. Set them in the editor, then read the saved file.
@@ -199,6 +214,9 @@ Other capabilities come from the platform alone, without a key: a transport airc
 | `unit …: embarked_in …: cannot be carried by it` | the unit would carry itself, or already carries its carrier |
 | `unit …: disembark_at and airdrop_at need a single unit` | `disembark_at` or `airdrop_at` on a unit with a `count` greater than 1 |
 | `unit …: give disembark_at or airdrop_at, not both` | both keys on the same unit |
+| `unit …: airdrop_at is for an aircraft (disembark_at for a vehicle or a ship)` | `airdrop_at` on a unit that is not an aircraft |
+| `unit …: disembark_at is not for a fixed-wing aircraft (airdrop_at)` | `disembark_at` on a fixed-wing aircraft |
+| `unit …: alert is for an aircraft at its base, with no position, patrol, route or goto` | `alert` on a unit that is not a based aircraft, or with a position or a departure order |
 | `…: store "…" not compatible (compatible: …)` | weapon in `stores` outside the platform's stores |
 | `…: store "…" not used by …` | weapon reserved to other nations |
 | `…: n stores in "…", which holds … (…)` | shared launcher or magazine overfilled |
@@ -219,7 +237,7 @@ A land unit can start **aboard** a carrier: an infantry team or section in its p
 
 Conditions for `embarked_in`: the carried unit is a single land unit (`count = 1`); the carrier is a single unit of the same side, written anywhere in the file, whose platform publishes a transport capacity; there is enough room aboard (persons, payload mass, number of vehicles). The carried unit's position has no effect: it takes that of its carrier.
 
-`disembark_at` and `airdrop_at` are written on the **carrier**, a single unit, one or the other. Both orders are given at the start of the simulation and wait for the carrier to pass the point: give it a destination or a route that leads there (`goto`, `route`, `patrol`). `disembark_at` has no effect on a fixed-wing aircraft, and `airdrop_at` none on a unit that is not an aircraft; the loader does not report it.
+`disembark_at` and `airdrop_at` are written on the **carrier**, a single unit, one or the other. Both orders are given at the start of the simulation and wait for the carrier to pass the point: give it a destination or a route that leads there (`goto`, `route`, `patrol`). `disembark_at` is not accepted on a fixed-wing aircraft, nor `airdrop_at` on a unit that is not an aircraft: the loader refuses the file (5.2.8).
 
 ```toml
 # (excerpt)

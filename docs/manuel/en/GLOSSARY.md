@@ -80,3 +80,20 @@ Rules for every translator of the manual. Consistency across the four volumes ma
 | déclencheur, effet | trigger, effect |
 | objectif (tenir, interdire, détruire, protéger) | objective (hold, deny, destroy, protect — use en.toml) |
 | Conseil / Attention (blocks) | rendered automatically as Tip / Caution |
+| objectif neutraliser | neutralise objective |
+| onglets de la fiche : Situation, Commandes, Tactique, Matériel | card tabs: Situation, Controls, Tactic, Platform |
+| bandeau d'état (de la fiche) | status band |
+| Missions et objectifs (fenêtre), aéronefs disponibles, paquet | Missions and objectives (window), available aircraft, package |
+| Nouvelle frappe (bouton) | Re-attack (button) |
+| tir à distance de sécurité, ligne de largage, distance de largage, durée de vol des munitions | stand-off release, release line, release distance, munition flight time |
+| brouillage d'accompagnement | escort jamming |
+| ordre d'escorte, escorter | escort order, escort |
+| alerte au sol | ground alert |
+| réservoir largable | drop tank |
+| raid (contact de plusieurs avions) | raid |
+| position estimée (contact sur relèvement) | estimated position |
+| pile (d'unités sur la carte) | stack |
+| vitesses types (Attente, Croisière, Militaire, Max…) | typical speeds (Loiter, Cruise, Military, Max…) |
+| règle forfaitaire (missiles air-air) | flat rule |
+| tutoriel, fiche illustrée | tutorial, illustrated guide |
+| défense de zone (radar de 80 km et plus) | area air defence |

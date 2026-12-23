@@ -15,11 +15,12 @@ Les règles décrites ici s'appliquent **de la même façon aux deux camps**. Un
 | Hélicoptères et drones | Modèle simplifié pour les voilures tournantes (vol stationnaire) ; drones à batterie ; liaison de l'opérateur | 2.1 |
 | Bases | Pistes, abris durcis, hangars, parkings, dépôts de munitions, réservoirs de carburant, remise en œuvre, déroutement | 2.2 |
 | Porte-avions | Catapultes ou tremplin, cadence de lancement, appontage un par un, état de la mer, soute à munitions | 2.2 |
-| Missions | Patrouille, balayage, frappe, escorte, suppression des défenses, reconnaissance, guet aérien, ravitaillement en vol, transport ; heure sur l'objectif, patrouilles et seuil de départ, enchaînements | 2.3 |
+| Missions | Patrouille, balayage, frappe, escorte, suppression des défenses, reconnaissance, guet aérien, ravitaillement en vol, transport ; heure sur l'objectif, patrouilles et seuil de départ, enchaînements ; tir à distance de sécurité | 2.3 |
 | Plan de vol | Plan généré par le moteur, modifiable point par point sur la carte et dans un tableau (altitude, vitesse, régime) | 2.4 |
 | Réflexes et tactiques | Esquive de missile, leurres, tir puis dégagement (crank), mise en faisceau (notch), coupure des émissions selon la menace, profils d'attaque | 2.5 |
 | Logistique aérienne | Choix de l'armement au réarmement, patrouille continue avec relève, relève par la base, ravitaillement en vol | 2.6 |
 | IA | Missions créées, ravitailleurs et guet aérien planifiés, coordination selon la difficulté, journal des décisions | 2.7 |
+| Combat air-air | Quand un avion tire (part de la portée, qualité de la piste, un missile par avion ennemi), règle forfaitaire du missile en vol, tirs air-sol automatiques | 2.8 |
 
 ### 2.0.2 Les grandeurs et leur origine
 

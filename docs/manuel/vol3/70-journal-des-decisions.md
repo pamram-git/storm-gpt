@@ -13,9 +13,9 @@ Quatre fenêtres parlent de ce que font les unités ; elles ne montrent pas la m
 | **Raisonnement de l'unité** | Fenêtres, F10, et fiche d'unité | Ce que fait à l'instant chaque unité sélectionnée et pourquoi elle tire ou ne tire pas | oui |
 | **Débriefing**, onglet « Intentions de l'IA » | menu STORM, Débriefing | Tout le journal des décisions depuis le début, tous camps, avec un filtre par niveau | oui (voir 7.6) |
 
-Le journal des décisions ne contient pas que les décisions du commandant IA. Le moteur y écrit aussi les décisions automatiques des équipages et des escadrons de **tous les camps**, y compris le vôtre : tactiques aériennes et logistique aérienne (volume 2, 2.5 et 2.6), immersion automatique des sous-marins (volume 2, 3.4.5), ravitaillement des bases par avion de transport d'un camp IA. Les lignes propres aux tactiques et à la logistique aérienne sont décrites au volume 2 ; ce chapitre catalogue toutes les autres (7.8).
+Le journal des décisions ne contient pas que les décisions du commandant IA. Le moteur y écrit aussi les décisions automatiques des équipages et des escadrons de **tous les camps**, y compris le vôtre : tactiques aériennes et logistique aérienne (volume 2, 2.5 et 2.6), immersion automatique des sous-marins (volume 2, 3.4.5), départs et retours des avions de frappe et la fin de ces missions (7.8.16), brouillage d'accompagnement des escortes, ravitaillement des bases par avion de transport d'un camp IA. Les lignes propres aux tactiques et à la logistique aérienne sont décrites au volume 2 ; ce chapitre catalogue toutes les autres (7.8).
 
-:::info
+:::conseil
 **Décisions automatiques de vos unités.** Les lignes automatiques de **vos** unités (tactiques aériennes, logistique aérienne, immersion automatique des sous-marins, ravitaillement des bases) se lisent aussi sans le mode Ares, dans le **journal des engagements** (F4), filtre « automatismes ». Elles y nomment vos unités par leur nom et les contacts sous la forme « C12 », comme sur la carte. Les lignes de l'adversaire et les intentions de l'IA restent réservées au mode Ares et à la fin de la simulation.
 :::
 
@@ -250,6 +250,12 @@ Ces mots ne forment pas une ligne à eux seuls ; ils complètent d'autres lignes
 | Ta | « Brouilleur des liaisons satellite éteint : nos drones pilotés par satellite opèrent à moins de {0} km. » | des drones amis pilotés par satellite opèrent dans le rayon, sans menace aérienne |
 | O | « Mission {0} : zone de plein brouillage, un avion de plus (armes guidées par satellite moins précises). » | frappe ou suppression vers une zone brouillée connue, avec des armes guidées par satellite à bord |
 | O | « Mission {0} : zone brouillée, drones écartés. » | les drones qui perdraient leur navigation dans la zone sont exclus de la mission |
+| Ta | « Brouilleur radar allumé : avion ou navire ennemi à moins de {0} km. » | un avion ou un navire ennemi est connu à moins de 100 km d'une unité qui porte un brouilleur de radar (sauf escorte qui brouille ou soutien électronique) |
+| Ta | « Brouilleur radar éteint : plus d'avion ni de navire ennemi à moins de {0} km. » | plus aucun dans ce rayon |
+| Ta | « Brouilleur de communications allumé : force ennemie à moins de {0} km. » | une force ennemie de surface ou terrestre est connue à moins de 30 km |
+| Ta | « Brouilleur de communications éteint : plus de force ennemie à moins de {0} km. » | plus aucune dans ce rayon |
+| Ta | « Aéronef {0} (escorte {1}) : brouilleur radar allumé, le dispositif escorté entre dans une défense aérienne connue (piste {2}). » | brouillage d'accompagnement d'une escorte, de tous les camps, y compris les vôtres (volume 2, 2.4.6) |
+| Ta | « Aéronef {0} (escorte {1}) : brouilleur radar éteint, le dispositif escorté n'est plus dans une défense aérienne connue. » | le dispositif est sorti des défenses connues et ses dernières munitions sont arrivées ; la ligne nomme l'escorte même terminée |
 
 ### 7.8.10 Missions navales
 
@@ -321,3 +327,26 @@ Ces lignes sont écrites par le **réflexe d'immersion** des équipages, pour le
 | Niv. | Ligne | Ce qui la provoque |
 |---|---|---|
 | O | « Ravitaillement de {0} depuis {1} : {2} munitions » | une base du camp IA est tombée sous la moitié de son stock initial d'une munition ; une mission LOG-n de transport part de la base qui peut en céder le plus (au-delà de la moitié de son propre stock initial). Examen toutes les 10 min, un ravitaillement à la fois par base |
+
+### 7.8.16 Frappes et suppressions : départs, retours et fin
+
+Ces lignes suivent chaque avion des frappes et des suppressions des défenses, celles de l'IA comme les vôtres. {0} est le numéro de l'avion, {1} le nom de la mission.
+
+| Niv. | Ligne | Ce qui la provoque |
+|---|---|---|
+| O | « Aéronef {0} ({1}) : départ vers la zone de frappe, à {2} km. » | l'avion commence son transit ; {2} est la distance au bord de la zone |
+| O | « Aéronef {0} ({1}, groupe de coordination) : départ vers la zone de frappe, à {2} km, heure sur l'objectif dans {3} min. » | même départ pour une mission d'un groupe de coordination, avec l'heure commune |
+| O | « Aéronef {0} ({1}) : retour, munitions tirées sur ses cibles ({2} restantes, altitude {3} m). » | l'avion n'a plus de munitions contre les domaines visés |
+| O | « Aéronef {0} ({1}) : retour, 5 min dans la zone sans tir sur ses cibles ({2} munitions restantes, altitude {3} m). » | rien à tirer depuis 5 min dans la zone : cibles inconnues, hors de la zone ou trop imprécises |
+| O | « Aéronef {0} ({1}) : retour hors de la zone, carburant ou rappel ({2} munitions restantes, altitude {3} m). » | seuil de carburant, avion endommagé ou mission annulée avant d'avoir atteint ou après avoir quitté la zone |
+| O | « Aéronef {0} ({1}) — départ vers la ligne de largage. » | frappe à distance de sécurité : départ |
+| O | « Aéronef {0} ({1}) — ligne de largage atteinte. » | l'avion ouvre sa fenêtre de tir |
+| O | « Aéronef {0} ({1}) — largage effectué, retour à la base. » | il a tiré au moins une munition contre les domaines visés |
+| O | « Aéronef {0} ({1}) — retour sans largage. » | aucune cible à portée depuis la ligne, ou avion déjà à l'intérieur |
+| O | « Mission {0} terminée : au moins un tir sur ses cibles. » | la mission s'achève accomplie |
+| O | « Mission {0} échouée : ses avions sont rentrés sans tir sur ses cibles. » | la mission s'achève sans un tir contre ses domaines |
+| O | « Mission {0} échouée : tous ses avions sont perdus. » | aucun avion n'est revenu |
+
+:::conseil
+Une frappe qui rentre « 5 min dans la zone sans tir » manquait de cibles connues : envoyez une reconnaissance, ou vérifiez que les cibles sont bien dans la zone tracée (une frappe ne tire pas au-delà de son bord).
+:::

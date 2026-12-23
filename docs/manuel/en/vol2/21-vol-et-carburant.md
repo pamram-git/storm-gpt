@@ -111,7 +111,7 @@ The instantaneous fuel flow is interpolated in the database tables according to 
 :::fiche Return level (bingo)
 **Trigger**: recomputed every second for any aircraft that has a home base.
 **What the unit does**: as soon as its fuel covers only the return trip, the aircraft goes home to its base, whatever it is doing: patrol, transit, loitering over a target, player order. An evasion in progress is completed first. An aircraft that is joining a tanker or refuelling does not go home at its bingo: it is air logistics that sends it back if the refuelling fails (2.6).
-**Values**: bingo = fuel to cover the great-circle distance to the base at the cruise speed for the current altitude, increased by 15 % (wind, descent, approach), plus a reserve of 10 % of the tanks. An aircraft on a mission is sent back a little earlier, at 1.05 times its bingo.
+**Values**: bingo = fuel to cover the great-circle distance to the base at the cruise speed for the current altitude, increased by 15 % (wind, descent, approach), plus a reserve of 10 % of the tanks. An aircraft on a mission is sent back a little earlier, at 1.05 times its bingo. When its mission's flight plan has egress points, the way home is counted through them, and the aircraft flies them to return.
 **Setting**: automatic. The unit card displays the threshold: “Return to base: automatic at bingo ({0} kg)”, or “impossible: no home base”. The automatic stop “fuel at threshold” (Time › Automatic stops menu) pauses the simulation: “{0} at fuel threshold”.
 **AI**: identical.
 **Log**: Unit reasoning window: “Going home: fuel at the return threshold (bingo).”
@@ -162,6 +162,36 @@ A reconnaissance aircraft is grouped with the large airframes if the database gi
 **AI**: identical.
 **Log**: none.
 **Limits**: the range obtained in flight differs slightly from the published range: wind, climb, turns and the actual flight altitude. For an aircraft without a published range on internal fuel, the group's mean factor cannot give more than its published ferry range.
+:::
+
+:::fiche Drop tanks
+**Trigger**: an aircraft whose stores include drop tanks (published configurations of the combat aircraft that carry them in service, or stores set by the scenario).
+**What the unit does**: it takes off with full tanks: their fuel is added to that of the internal tanks, at the start of the simulation and at each take-off. It burns the drop tanks' fuel first. While some is left, it carries their empty mass and their drag; once empty, they are dropped and the aircraft regains its clean drag. An aircraft evading a missile drops its tanks at once, even full: the fuel they held is lost. Air-to-air refuelling also fills the tanks still carried.
+**Values**: fuel and empty mass: database data (a pair of 1,000 l tanks carries about 1,600 kg of fuel); parasite drag: +10 % of the clean aircraft's per tank carried (STORM assumption).
+**Setting**: the aircraft's stores (configuration chosen, or the scenario's `stores` key).
+**AI**: identical.
+**Log**: the fuel gauge of the card counts the drop tanks; they appear in the weapons under the name “drop tank”.
+**Limits**: tanks are dropped only once empty or when evading; no drop on order.
+:::
+
+:::fiche Ground alert
+**Trigger**: aircraft put on alert at its base by the scenario.
+**What the unit does**: armed and fuelled, it waits on the ground for an order, with no time limit. As soon as it receives one (go to a point, attack, escort, mission), it takes off with no turnaround delay. Back at its base, it is turned around like any aircraft (2.2).
+**Values**: not applicable.
+**Setting**: key `alert = true` of a based air unit (volume 4, 5.2.3).
+**AI**: identical.
+**Log**: task “on the ground · on alert, awaiting an order”; Unit reasoning “On the ground, on alert: takes off as soon as it is given an order (Go to, take-off, mission).”
+**Limits**: none.
+:::
+
+:::fiche Escort order
+**Trigger**: **Escort** order given to an aircraft, a ship or a submarine, on a unit of its side or on a contact (volume 1, 6.9).
+**What the unit does**: every second, it heads for its station, aiming at where its target will be a minute later, at the target's speed plus what closes the gap in a minute (within a catch-up margin, without exceeding its maximum speed); an aircraft takes its target's altitude. An aircraft on ground alert takes off to join it. If the escorted contact disappears from the side's picture, the escort heads for its last position, for 3 min at most, and takes up the nearest contact of the same domain that appears there, under another number, within a 30 km radius that widens by 300 m per second lost.
+**Values**: an aircraft's station 1 km from an intercepted aircraft, on its right rear quarter (1.5 km from a friendly aircraft); ship 3 km astern of its target, submarine 5 km; catch-up at most +60 m/s for an aircraft, +6 m/s for a ship (STORM assumptions).
+**Setting**: menu of a contact or of one of your units, “Escort” entry.
+**AI**: the AI does not give this order.
+**Log**: task “Escorting {0}”; message area “{0} unit(s) escorting {1}”.
+**Limits**: the order ends when the target is lost for good, destroyed or gone home, when the escort goes home or is destroyed, and at any other order (route, speed, heading, attack, mission). The escort does not change the rules of engagement.
 :::
 
 ### 2.1.3 Helicopters

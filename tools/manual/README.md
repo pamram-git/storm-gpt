@@ -20,3 +20,5 @@ closed by `:::`. No reference to development (lots, commits, registry) in the te
 ## Bibliothèque technique (page d'aide)
 
 `python3 tools/manual/library.py --out <dossier>` construit les quatre volumes et `index.html`, la page d'accueil de l'aide : étagère de classeurs (un par volume, couleur codée), ouverture sur les intercalaires, recherche dans les quatre volumes, accès rapides, bulletin de révision, liste des chapitres en vigueur. Volumes nommés `storm-manual-vol<n>_<LANG>.html` (LANG = FR, EN) ; tous les fichiers vont ensemble (liens relatifs). Édition et bulletin : constantes `EDITION` et `REVISIONS` de `library.py`.
+
+Pictures: `docs/manuel/<vol>/img/<name>.webp`, shared by both languages, referenced as `![caption](img/<name>.webp)`. A picture not taken yet stays in the source as an HTML comment (`<!-- CAPTURE À FAIRE … -->` in French, `<!-- SCREENSHOT TO TAKE … -->` in English) holding the ready-made image line: once the `.webp` file exists, uncomment the line (a missing file stops the build).

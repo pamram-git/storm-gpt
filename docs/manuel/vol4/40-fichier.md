@@ -206,7 +206,7 @@ La description de l'en-tête résume le scénario dans la liste de l'accueil. Le
 | `fr` | chaîne | briefing du camp en français |
 | `en` | chaîne | briefing du camp en anglais |
 
-STORM affiche le briefing de votre camp, sous la rubrique **Ordres** de la fenêtre Briefing, dans la langue de l'interface, ou dans l'autre langue s'il n'est écrit que dans celle-là. Quand le camp bleu est confié à l'IA (vous regardez la simulation), les deux briefings s'affichent, chacun sous le nom de son camp. Sans briefing, seule la description s'affiche. Une chaîne entre triples guillemets garde ses retours à la ligne.
+STORM affiche le briefing de votre camp, sous la rubrique **Ordres** de la fenêtre Briefing, dans la langue de l'interface, ou dans l'autre langue s'il n'est écrit que dans celle-là. Quand le camp bleu est confié à l'IA (vous regardez la simulation), les deux briefings s'affichent, chacun sous le nom de son camp. Sans briefing, seule la description s'affiche. Une chaîne entre triples guillemets garde ses retours à la ligne. Un passage encadré de deux astérisques doubles (`**Ne tirez pas**`) s'affiche en gras.
 
 ```toml
 [briefing.blue]
@@ -221,7 +221,16 @@ Do not cross into Russian territorial waters."""
 fr = "Interdisez le passage au groupe aéronaval."
 ```
 
-## 4.5 Ce que l'éditeur réécrit
+## 4.5 Les tutoriels : fichiers `tuto-…` et fiche illustrée
+
+Un tutoriel est un scénario ordinaire, guidé par des événements (chapitre 9) qui affichent des consignes et arrêtent la simulation aux moments utiles. Deux conventions le font reconnaître par STORM :
+
+- **Le nom du fichier** commence par `tuto-` : `tuto-ta-02-escorte.toml`. Placé dans le dossier `Documents\STORM\scenarios`, il apparaît sur l'écran d'accueil sous l'onglet **Tutoriels**, et non sous **Les vôtres**, rangé avec les autres tutoriels dans l'ordre alphabétique des noms de fichiers. Numérotez donc vos tutoriels dans le nom (`tuto-ta-01…`, `tuto-ta-02…`) pour fixer leur ordre.
+- **La fiche illustrée** est une page HTML qui porte le même nom que le scénario, avec l'extension `.html`, dans le même dossier : `tuto-ta-02-escorte.html`. Le briefing montre alors un bouton **Fiche illustrée** qui l'ouvre dans le navigateur du joueur. La page est autonome : mettez-y les images en ligne (données `data:`) ou dans des fichiers à côté d'elle, avec des liens relatifs. Le bouton n'existe que pour un scénario du dossier du joueur.
+
+Livrez toujours le `.toml` et le `.html` ensemble. La fiche illustrée n'est pas lue par l'éditeur et n'est pas modifiée quand il réécrit le scénario.
+
+## 4.6 Ce que l'éditeur réécrit
 
 Quand l'éditeur enregistre un fichier, il le relit, puis le réécrit entièrement :
 

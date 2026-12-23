@@ -25,7 +25,7 @@ By default, a simple click on an empty part of the map **does not move** the sel
 
 ### 6.1.2 From the windows
 
-- In the **order of battle** (**F6**), a click on a unit selects it, a double click selects it and centres the map on it; a click on the name of a formation selects the whole formation (chapter 5, section 5.9).
+- In the **order of battle** (**F6**), a click on a unit selects it, a double click selects it and centres the map on it; **Shift** + click (**⌘** + click on a Mac) adds it to the selection or removes it; a click on the name of a formation selects the whole formation (chapter 5, section 5.9).
 - In the **formation view** (**F7**), a click on a row selects that unit and centres the map on it (section 6.8).
 - In the unit card, the **Formation** line bears a **Select** button that selects the unit's formation.
 
@@ -50,75 +50,80 @@ The selection can therefore be **a unit**, **a formation** or **a group** of sev
 
 The unit card opens with **F2** or with **Windows › Unit card**. It shows the current selection and updates itself while the simulation is running. With nothing selected, it displays “Select a unit on the map.”
 
-It has no tabs: it is a single column that reads from top to bottom, and some parts of which appear only if they concern the unit (a ship has no altitude line, an aircraft has no compartments). Four keys open the card directly at a particular part: **F5** and **F8** the weapons, **F9** the sensors, **F10** the state; the part concerned is briefly highlighted.
+The card of one of your units reads in three tiers: the **header**, a **status band** always in view, then four **tabs**, **Situation**, **Controls**, **Tactic** and **Platform**. The tab you choose stays open when you move from one unit to another, and the width of the card does not change from one tab to the next. Some lines appear only if they concern the unit (a ship has no altitude, an aircraft has no compartments).
+
+Four keys open the card directly at a particular part and briefly highlight it: **F5** and **F8** the weapons and **F9** the sensors (**Tactic** tab), **F10** the state (**Situation** tab).
 
 Underlined names (type, sensors, weapons, communication means) open the equipment sheet in the database (**Ctrl+I**).
 
-### 6.2.1 The header and the general information
+<!-- SCREENSHOT TO TAKE: uncomment the next line once img/card-air-tabs.webp exists.
+![The card of one of your aircraft: the header, the status band (task and mission, altitude, speed, heading, main weapons, fuel gauge with the bingo threshold) and the four tabs, open on Situation](img/card-air-tabs.webp)
+-->
 
-![The top of a ship's card: header with thumbnail, name and class, “General information” block expanded, photo with its credit, “Sources and justification” block collapsed](img/card-info.webp)
+### 6.2.1 The header and the status band
 
-- **The header** gives a thumbnail of the platform, the name of the unit, its class or type, and its side.
-- **General information** is a collapsible block: a presentation of the platform in a few paragraphs. It stays open or closed from one unit to the next, as you left it.
-- **The photo** of the platform, with its author and its licence.
+**The header** gives a thumbnail of the platform, the name of the unit, its class or type, and its side.
+
+**The status band** sums the unit up at a glance:
+
+| Cell | What it shows |
+|---|---|
+| Task | what the unit is doing at the moment, followed by the name of its mission |
+| Altitude | for an aircraft: altitude, flight level and an arrow if it is climbing or descending |
+| Depth | for a submerged submarine |
+| State | for the other units: their integrity as a percentage |
+| Speed, Heading | current speed and heading |
+| Weapons | the two longest-reaching weapons that still have rounds, with their ready rounds; for a land vehicle without missiles, **Main gun**: its gun and its shells |
+| Fuel | quantity, maximum and percentage (or the battery of an electric aircraft); for an aircraft, the return threshold (bingo) is marked on the bar |
+
+The fuel bar turns amber below 25 %, red at the return threshold.
+
+### 6.2.2 The Situation tab
+
+- **Unit reasoning**: why the unit is acting as it does, in sentences (chapter 9, section 9.6);
+- **Situation**: the position, the formation (with a **Select** button), the network (with a **Radio silence** button), order delays, satellite navigation (GNSS), and depending on the unit the cargo, the units carried, the embarked air base, the dipping sonar, the mines, the air logistics;
+- the **State** block: integrity bar, equipment by group and, for a ship, a diagram of the **compartments**. Their meaning is explained in volume 2.
+
+### 6.2.3 The Controls tab
+
+- **Battery**, **AIP**: a submarine's reserves, with how long they last;
+- **Return to base**: for an aircraft, automatic return at the fuel threshold (bingo);
+- **Rearming**: the configuration the aircraft will take at its rearmings (chapter 11);
+- **Conduct**: speed, altitude or depth, heading (section 6.4).
+
+A dot **●** on the tab title warns that an aircraft is nearing its return threshold (fuel below 125 % of bingo).
+
+### 6.2.4 The Tactic tab
+
+- **Attacking**: present only during an attack; it gives the targeted contact and a **Cancel the attack** button (section 6.6);
+- **Engagement**: the **Weapons**, each weapon with its ready rounds (and in reserve) and a **Fire** button;
+- **Rules**: the unit's rules of engagement, **Free**, **Tight** or **Hold**, with their origin, an **inherit** button when the unit has its own setting, and a choice per contact domain (air, surface, subsurface, land). Setting them is described in chapter 8;
+- **Air tactics** for an aircraft, **Submarine depth** for a submarine, **Artillery** for an artillery piece: settings specific to the unit, each on “inherit”, “on” or “off”; their effect is explained in volume 2;
+- **Emissions** (section 6.7), then the **Sensors** line (solid square: in service, hollow square: switched off, amber colour: it is emitting), **Reflexes** and **Jamming** (one on/off button per family of jammers when the unit carries several, volume 2, 8.2).
+
+A dot **●** on the tab title warns that the unit reasoning holds an alert (fire withheld by its rules, out of rounds, evasion…).
+
+### 6.2.5 The Platform tab
+
+![The contents of a ship's Platform tab: “General information” block expanded, photo with its credit, “Sources and justification” block collapsed](img/card-info.webp)
+
+- **Type**: category and nations that use the equipment; **Communications**: its communication means; for a land vehicle, its class, its armour and its protection systems;
+- **General information**, a collapsible block: a presentation of the platform in a few paragraphs. It stays open or closed from one unit to the next, as you left it;
+- **the photo** of the platform, with its author and its licence; a click enlarges it;
 - **Sources and justification**, also a collapsible block, indicates where the platform's values in the database come from; its title gives the number of traced values.
 
-### 6.2.2 The unit table
+### 6.2.6 The card of a formation or a group
 
-Next come the unit's lines. Here are those most often encountered, in their order of appearance:
+The card of a **formation** (company, battalion) or of a **group** of selected units has the same band and the same tabs, without the Platform tab:
 
-| Line | What it shows |
-|---|---|
-| Type | category and nations that use the equipment |
-| Task | what the unit is doing at the moment |
-| Position | latitude and longitude |
-| Altitude | for an aircraft: altitude, flight level and, if it is climbing or descending, its vertical speed |
-| Depth | for a submerged submarine |
-| Speed, Heading | current speed and heading |
-| Sensors | each sensor and its kind; solid square: in service, hollow square: switched off, amber colour: it is emitting |
-| Formation | the unit's formation, with a **Select** button |
-| Mission | the mission to which it belongs |
-| Reflexes | automatic reflexes active or disabled for the side |
-| Return to base | for an aircraft: automatic return at the fuel threshold (bingo) |
-| Network | its place in the communication network, with a **Radio silence** button |
-| Communications | its communication means |
-| GNSS | quality of satellite navigation |
-| Jamming | for a unit carrying a jammer: an on/off button |
-| Weapons | each weapon, with its ready rounds (and in reserve), and a **Fire** button |
-
-Other lines are added depending on the unit (battery, cargo, dipping sonar, mines, order delays…); a land vehicle also shows its class, its armour, its protection systems and its crew.
-
-Below the table, a segmented gauge gives the **fuel** (or the battery) in quantity and as a percentage; for an aircraft, a marker indicates the return threshold. The **State** block follows: integrity bar, equipment by group and, for a ship, a diagram of the **compartments**. Their meaning is explained in volume 2.
-
-### 6.2.3 The card controls
-
-![A ship's card, lower part: fuel, state and compartments, unit reasoning, conduct (speed and heading), rules of engagement by domain, emissions](img/card-ship-2.webp)
-
-The bottom of the card groups the controls. They appear only for a unit of your side that is still in service:
-
-- **Unit reasoning**: why the unit is acting as it does (chapter 9);
-- **Attacking**: present only during an attack; it gives the targeted contact and a **Cancel the attack** button (section 6.6);
-- **Conduct**: speed, altitude or depth, heading (section 6.4);
-- **Rules**: the unit's rules of engagement, **Free**, **Tight** or **Hold**, with their origin, an **inherit** button when the unit has its own setting, and a choice per contact domain (air, surface, subsurface, land). Setting them is described in chapter 8;
-- **Air tactics** for an aircraft, **Submarine depth** for a submarine: settings specific to the unit, each on “inherit”, “on” or “off”; their effect is explained in volume 2;
-- **Emissions**: section 6.7.
-
-### 6.2.4 An aircraft's card and a formation's card
-
-![An aircraft's card: altitude and flight level, automatic return at the bingo threshold, weapons, fuel gauge with the bingo marker, conduct with altitude slider and preset altitudes](img/card-air-2.webp)
-
-An **aircraft**'s card follows the same layout, with in addition the altitude, the return to base and the bingo marker.
-
-![A land formation's card: rules, Stop and Smoke, route by roads or across country, group conduct (speed held to that of the slowest vehicle, heading, Move off on the heading), vehicles and composition](img/card-formation.webp)
-
-The card of a **formation** (or of a group) is shorter. It gives:
-
-- the common **rules**, with the **Stop** and **Smoke** buttons;
-- for land units, the **route**: **roads** or **across country**;
-- the **group conduct**: a speed slider limited to that of the slowest unit (its name is recalled below), the heading with buttons from −90° to +90° around the average heading, and, if the group includes aircraft or submarines, their altitude or their depth; the **Move off on the heading** and **Stop** buttons;
-- the number of **vehicles** in service and moving, and the **composition** by type, with the damaged units.
+- the band gives the **Strength** (units in service out of the total, and the number of types), the number of units **Moving**, their mean **Speed** and **Heading**;
+- **Situation**: the number of **vehicles** in service and moving, and the **composition** by type, with the damaged units;
+- **Controls**: the **group conduct** (a speed slider limited to that of the slowest unit, whose name is recalled below, that unit's typical speeds, the heading with buttons from −90° to +90° around the average heading and, if the group includes aircraft or submarines, their altitude or their depth; the **Move off on the heading** and **Stop** buttons), then forming and dissolving groups (section 6.8.3);
+- **Tactic**: the common **rules**, the **route** of land units (**roads** or **across country**) and the **Smoke** button.
 
 A lit button indicates the choice shared by all the units; a half-marked button, a choice that only some of them have.
+
+A **contact**'s card has neither controls nor tabs: it is described in chapter 7 (section 7.3).
 
 ## 6.3 The context menu and the radial menu
 
@@ -139,9 +144,12 @@ The title is the number of the contact (“Contact C9”). The entries:
 
 | Entry | Effect |
 |---|---|
+| Escort (N units) | the aircraft, ships and submarines of the selection escort this contact (section 6.9); greyed out with nothing selected |
 | Attack (N) | the selection attacks this contact; N is the number of your units selected; greyed out with nothing selected |
 | Attack with… | choice of weapon and salvo (section 6.6); only when a single unit is selected |
 | Centre | centres the map on the contact |
+| Contact card | opens the contact's card, a short one until it is identified (section 7.3) |
+| Posture | your attitude to this contact: **Hostile**, **Neutral**, **Assumed friend**, **Ignore** or **As classified**; it stands in for its classification in the automatic fire of your units (volume 2, 6.1.9) |
 | Cyber operation | only when geopolitics is active: list of the possible operations against the unit behind the contact (chapter 15) |
 
 ### 6.3.2 On one of your units
@@ -155,8 +163,11 @@ The title is the name of the unit. If it is part of the selection, the menu acts
 | Its formation | selects its formation (greyed out if it has none) |
 | Conduct | list: speed ¼, ½, ¾ or max; altitudes from 150 to 9,000 m for aircraft; depth surface, periscope, 100 m or 200 m for submarines; route roads or across country for land units |
 | Mission | list of your side's active missions to join, and **Leave its mission** |
+| New mission | list of the mission types these units can carry out; the choice opens the Missions and objectives window on the creation of that type (section 9.1.2) |
 | Stop | stops the units where they are |
 | Cancel the attack (N) | cancels the attacks in progress; greyed out if there are none |
+
+When the selection holds aircraft, ships or submarines other than the unit pointed at, the entry **Escort *Name* (N units)** sets them to escort it (section 6.9).
 
 An additional entry, **Replenish N ship(s) alongside**, appears on a ship carrying fuel: the other surface ships of the selection come alongside it to replenish.
 
@@ -181,7 +192,7 @@ When the selection holds carriers with units aboard, **Set down here (N)** is ad
 
 The **Conduct** part of the card (section 6.2.3) sets a unit's movement:
 
-- **Speed**: a slider from zero to the unit's maximum speed, in knots at sea and in the air, in km/h on land. The chosen value is displayed while you drag the slider; the order is sent when you release it.
+- **Speed**: a slider from zero to the unit's maximum speed, in knots at sea and in the air, in km/h on land. The chosen value is displayed while you drag the slider; the order is sent when you release it. Under the slider, buttons give the unit's **typical speeds**, taken from its own model: **Loiter**, **Cruise**, **Military** and **Max** for an aircraft; **Economic** and **Max** for a ship; **Silent** and **AIP** for a submarine; **Off road** and **Road** for a vehicle; **Walk** for infantry. The button of the ordered speed is lit; a button's tooltip gives its value. For a group, they are the speeds of the slowest unit.
 - **Altitude** (aircraft): a slider up to the aircraft's ceiling, with the altitude and flight level, and preset buttons **150 m**, **1,000 m**, **3,000 m**, **6,000 m**, **9,000 m** and **ceiling** (only those that remain below the ceiling are offered).
 - **Depth** (submarines): a slider up to the maximum depth, and buttons **surface**, **periscope**, **50 m**, **100 m**, **200 m** and **max**. When the bottom is too close, a line indicates the depth limited by the bottom.
 - **Route** (land units): **roads** or **across country**.
@@ -198,7 +209,7 @@ Two actions give a destination:
 - **Insert** (**Command › Go to**), then a click on the map: the pointer changes and a message invites you to click the destination; **Esc** cancels it;
 - **Go here** in the radial menu, opened on the desired point (section 6.3.3).
 
-Each order sets a single destination. A **group** keeps its shape: each unit goes to the target point offset by its position relative to the centre of the group. A land **formation** takes its own route, by road or across country depending on the setting in its card.
+An aircraft sent this way keeps its ordered speed, or takes its cruise speed if it has none: it does not set off at full power. Each order sets a single destination. A **group** keeps its shape: each unit goes to the target point offset by its position relative to the centre of the group. A land **formation** takes its own route, by road or across country depending on the setting in its card.
 
 To stop: **L** (**Command › Stop (selection)**), the **Stop** entry of a unit's menu, or the **Stop** button of a formation card. **Ctrl+L** stops all your units. **U** removes the selection from its mission.
 
@@ -282,3 +293,22 @@ During the simulation, you can gather your units into **groups** commanded like 
 **Adding units.** Select the group and the units to add (Shift + click), then, in the card of the selection, choose the group under **Add to** and click **Add**. A unit belongs to one group only: joining one takes it out of the other. **Take out of their group (n)** takes the selected units out of their group. The last member taken out dissolves the group.
 
 The scenario's formations are changed in the same way. Groups and their settings are recorded with the save.
+
+## 6.9 Escorting
+
+The **Escort** order puts an aircraft, a ship or a submarine on station on a unit of your side or on a contact, and keeps it there: it is the gesture of the interception (seeing an intercepted aircraft out of your airspace) or of shadowing a ship.
+
+- **On a contact**: select your units, then choose **Escort (N units)** in the contact's menu (section 6.3.1).
+- **On one of your units**: select the escorts and the unit to escort, then open the menu of the latter and choose **Escort *Name* (N units)** (section 6.3.2).
+
+The message area confirms the order: “2 unit(s) escorting C14”. The land units of the selection are not concerned.
+
+**The station.** An aircraft takes station 1 km from an intercepted aircraft, on its right rear quarter, in sight of its crew (1.5 km from a friendly aircraft), at the same altitude. A ship takes station 3 km astern of its target, a submarine 5 km. The escort matches its target's speed, a little faster while it has to catch up. An aircraft on ground alert takes off at once to join its target.
+
+**The card.** During the escort, the unit's task is “Escorting *Name*”, and under the speed slider of the Controls tab a line recalls: “Escorting *Name*: speed and heading follow it; an order of speed or heading ends the escort.”
+
+**The end of the escort.** It ends when the target is lost (contact dropped by your side, unit destroyed or gone home), when the escort goes home or is destroyed, and as soon as you give it another order: move, speed, heading, attack or mission. If the escorted contact disappears from your picture for a moment and comes back under another number, the escort takes it up again by itself, searching the farther the longer it has lost it.
+
+:::conseil
+To see an intercepted aircraft out, first set your fighters' rules of engagement to **Hold**: the escort does not change their rules, and an aircraft with weapons free close to a hostile contact fires as soon as it can.
+:::

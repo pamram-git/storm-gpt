@@ -31,7 +31,7 @@ Le niveau théâtre ne voit pas des unités mais des **secteurs** : les objectif
 :::fiche Notation des secteurs
 **Déclenchement** : cycle de théâtre, changement de phase ou surprise.
 **Ce que fait l'IA** : elle mesure, dans la zone du secteur agrandie de 20 km, les forces amies et ennemies estimées (chapitre 2, 2.7), puis calcule une note :
-- secteur **offensif** (prendre, détruire) : valeur × poids offensif × (1 + forces amies) / (1 + forces ennemies) ;
+- secteur **offensif** (prendre, détruire, neutraliser) : valeur × poids offensif × (1 + forces amies) / (1 + forces ennemies) ;
 - secteur **défensif** (tenir, interdire, protéger) : valeur × (forces ennemies + 0,5) / (forces amies + 1) / poids offensif.
 Elle ne note que les premiers secteurs de la phase, dans l'ordre du scénario : 2 pour une recrue, 4 pour un vétéran, tous pour un expert.
 **Valeurs** : poids offensif 1,4 (agressif), 0,7 (prudent), 1,0 (méthodique), 1,1 (opportuniste) ; marge de 20 km (hypothèses STORM).

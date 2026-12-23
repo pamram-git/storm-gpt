@@ -75,7 +75,7 @@ Flight tendencies, all derived from the flight model, summarize as follows:
 - against an approaching target, range extends by the path the target covers;
 - air-breathing missiles (ramjet, turbojet) fly farther at high altitude than low.
 
-Example: The AIM-120C AMRAAM has a published range of 90 km (database data), calibrated to the reference air-air shot. A fighter at 10,000 m and 300 m/s, facing an aircraft approaching at the same level and speed, reproduces these conditions: its kinematic range is ~90 km, and with the default firing distance of 85% (6.2.3), it autonomously fires at ~76 km. The same fighter, lower/slower, or vs a retreating aircraft, must wait much closer, even though its range circle still shows 90 km.
+Example: The AIM-120C AMRAAM has a published range of 90 km (database data), calibrated to the reference air-air shot. A fighter at 10,000 m and 300 m/s, facing an aircraft approaching at the same level and speed, reproduces these conditions: its kinematic range is ~90 km; an aircraft firing at an aircraft takes 45% of this reach (2.8.1): it autonomously fires at ~40 km. A surface-to-air battery firing the same missile, with the default firing distance of 85% (6.2.3), would engage at ~76 km. The same fighter, lower/slower, or vs a retreating aircraft, must wait much closer, even though its range circle still shows 90 km.
 
 :::attention
 The published range always bounds automatic fire: even if the calculated kinematic range exceeds it (very high launch, rapidly approaching target), the unit will not fire beyond the published range.
@@ -92,9 +92,10 @@ The published range always bounds automatic fire: even if the calculated kinemat
 | Missile, glide or guided bomb (flight-model munition) | shortest of: published range, firing distance × kinematic range |
 | Wire-guided torpedo & other non-flight-model weapons | firing distance × published range |
 | Wireless torpedo | published range × min(firing distance, 33%) |
+| Air-to-air missile fired by an aircraft at an aircraft | shortest of published range and kinematic range, × 45% on a closing target, × 25% on an opening one (2.8.1) |
 
 It never fires below minimum range.
-**Values**: default firing distance (STORM assumption): 85% vs aircraft (which can still evade), 90% vs ship, ground target, or submarine. Adjustable 30–100%.
+**Values**: default firing distance (STORM assumption): 85% vs aircraft (which can still evade), 90% vs ship, ground target, or submarine; an aircraft firing at an aircraft follows its own shares, 45% and 25% (2.8.1). Adjustable 30–100%; against air, the value set also replaces an aircraft's 45%.
 **Adjustment**: Doctrine & ROE window, “Weapon Employment” section, row “Firing Distance (% of range)” per target domain; scenario table `[[weapon_doctrine]]` (keys `side`, optional `unit`, `domain`, `rounds`, `range_pct`), unit setting overriding faction setting.
 **AI**: identical, same defaults.
 **Log**: Unit Reasoning window, e.g., “Free weapons: engages {0} contact(s) in range.”.

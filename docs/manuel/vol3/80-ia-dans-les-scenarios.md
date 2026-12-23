@@ -69,6 +69,7 @@ L'IA ne poursuit que les objectifs de son camp **dans la phase en cours** (table
 | `prendre` (`take`) | la zone | offensif | terre | attaque terrestre si le rapport de forces le permet ; frappes sur les cibles terrestres connues ; reconnaissance |
 | `interdire` (`deny`) | la zone | défensif | ceux de la clé `domains` | en mer (`surface`, `sous-marin`) : patrouille navale (anti-sous-marine avec `sous-marin`), minage défensif, chasse aux mines ; sur terre : comme « tenir » ; en l'air seul : patrouille de chasse (OTAN) |
 | `detruire` (`destroy`) | la zone | offensif | surface si la zone est en mer, terre si elle est à terre (les deux si la carte du camp ne le dit pas) | frappes sur les cibles de ces domaines ; minage offensif si la zone est en mer et l'escalade le permet ; attaque terrestre par les formations libres si elle est à terre |
+| `neutraliser` (`neutralise`) | la zone | offensif | comme `detruire` | comme `detruire` : l'IA ne fait pas de différence entre détruire et mettre hors de combat |
 | `proteger` (`protect`) | cercle de 20 km autour du barycentre des unités à protéger encore vivantes | défensif | ceux des unités protégées | garnisons (au départ), patrouille de chasse (OTAN), patrouille navale, minage défensif si le centre est en mer, reconnaissance |
 | `durer` (`endure`) | aucun | — | — | ignoré par la planification |
 

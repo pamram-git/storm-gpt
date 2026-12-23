@@ -71,6 +71,8 @@ En mode Ares, l'en-tête donne le titre **Décisions de l'IA**, le nombre de dé
 
 Les décisions du niveau **théâtre** (prise de commandement, effort principal, changement d'effort) s'écrivent en caractères plus marqués, et leur heure dans une couleur à part. Les décisions des niveaux opératif et tactique (missions créées, enchaînées, annulées ou terminées, demandes de prises de vue aux satellites, immersion des sous-marins, brouilleurs allumés ou éteints, tirs d'artillerie) s'écrivent en caractères ordinaires.
 
+Le journal suit aussi, pas à pas, les **frappes et suppressions des défenses**, celles de l'IA comme les vôtres : le départ de chaque avion (« Aéronef 12 (STRIKE-1) : départ vers la zone de frappe, à 140 km. »), son retour et sa cause (munitions tirées, 5 min dans la zone sans tir, carburant ou rappel), puis la fin de la mission (« Mission STRIKE-1 terminée : au moins un tir sur ses cibles. »). Une frappe à distance de sécurité y note le départ vers la ligne de largage, son atteinte, le largage ou le retour sans largage. Le brouillage d'accompagnement d'une escorte y note chaque mise en marche et chaque arrêt de ses brouilleurs.
+
 ![La fenêtre Décisions de l'IA (ici en anglais) : prise de commandement de 60 unités, effort principal à l'ouest, puis les missions créées pour le servir](img/ai.webp)
 
 La fenêtre garde les **80 dernières décisions** et se met à jour toutes les 2 secondes. Elle n'a ni filtre ni tri. Pour filtrer par niveau (Toutes, Théâtre, Opératif, Tactique) ou pour relire toutes les décisions depuis le début, ouvrez l'onglet **Intentions de l'IA** du débriefing (chapitre 16, section 16.5).

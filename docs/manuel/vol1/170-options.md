@@ -217,7 +217,7 @@ La section **Dossiers** indique où STORM lit ses données géographiques et éc
 
 ## 17.8 Son
 
-STORM signale par de brefs sons quelques événements importants, sans fond sonore ni bruitage : ce sont des alertes de poste de commandement, fabriquées par le programme lui-même (aucun enregistrement n'est joué). Elles ne portent que sur ce que votre camp sait : un contact que vos capteurs n'ont pas détecté, ou une munition adverse que personne n'a vue partir, reste silencieux (en mode Ares, tout s'entend, comme tout se voit). Pendant le rejeu, aucun son n'est joué.
+STORM signale par de brefs sons quelques événements importants, sans bruitage : ce sont des alertes de poste de commandement, fabriquées par le programme lui-même (aucun enregistrement n'est joué). Elles ne portent que sur ce que votre camp sait : un contact que vos capteurs n'ont pas détecté, ou une munition adverse que personne n'a vue partir, reste silencieux (en mode Ares, tout s'entend, comme tout se voit). Pendant le rejeu, aucune alerte n'est jouée. Une musique d'ambiance discrète, jouée en boucle, peut s'y ajouter (section 17.8.2).
 
 ### 17.8.1 Les alertes
 
@@ -237,10 +237,15 @@ STORM signale par de brefs sons quelques événements importants, sans fond sono
 | Réglage | Choix | Par défaut |
 |---|---|---|
 | Volume général | 0, 25, 50, 75, 100 % | 60 % |
+| Musique d'ambiance | marche ou arrêt, volume de 0 à 100 % | marche, 15 % |
 | Alertes | marche ou arrêt, volume de 0 à 100 % | marche, 70 % |
 | Chacune des huit alertes | marche ou arrêt, bouton **Écouter** | marche |
 
-Le volume général à 0 % coupe tous les sons. Sous les deux premières lignes, la fenêtre présente la liste des huit alertes du tableau 17.8.1, avec pour chacune ce qui la déclenche, un réglage marche ou arrêt et un bouton **Écouter** qui la joue aussitôt (pour la menace entrante, le missile puis la torpille). Les réglages s'appliquent aussitôt.
+Le volume général à 0 % coupe tous les sons, musique comprise.
+
+**La musique d'ambiance** est un fichier audio joué en boucle, très bas, par la fenêtre de la carte. STORM joue d'abord votre propre musique : placez un fichier audio (mp3, ogg, wav ou flac) dans le dossier `Documents\STORM\musique` ; il est pris au prochain lancement. Sinon, il joue celle livrée avec l'application. La note sous le réglage dit quel fichier est joué et depuis quel dossier ; retirez votre fichier de ce dossier pour revenir à la musique de STORM.
+
+Sous les trois premières lignes, la fenêtre présente la liste des huit alertes du tableau 17.8.1, avec pour chacune ce qui la déclenche, un réglage marche ou arrêt et un bouton **Écouter** qui la joue aussitôt (pour la menace entrante, le missile puis la torpille). Les réglages s'appliquent aussitôt.
 
 ### 17.8.3 Quand le son se tait
 

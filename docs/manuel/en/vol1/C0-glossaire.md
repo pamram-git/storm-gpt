@@ -16,9 +16,11 @@ This glossary defines the terms you meet on screen and in this volume, as the in
 
 **Ares (mode)** — The umpire's view: all the units of both sides and the intentions of the AI. It is activated through **View › Ares mode**, after an access code requested once per launch; the **ARES** indicator is then shown in the top banner. Chapter 10.
 
-**Attacking** — Block of the unit card present during an attack: it gives the targeted contact and a button to cancel the attack. Section 6.2.3.
+**Attacking** — Block of the unit card present during an attack: it gives the targeted contact and a button to cancel the attack. Section 6.2.4.
 
 **Automatic stop** — Suspension of time decided by STORM when an event occurs that you have chosen to watch for (new contact, loss of a unit, enemy weapon inbound…). An inset gives the reason. Section 4.2.
+
+**Available aircraft** — Box of the Missions and objectives window showing your aircraft without a mission, by base and state (airborne, ready, ready in N min, on the ground); you drag them onto a mission. Section 9.1.4.
 
 #### B
 
@@ -33,6 +35,8 @@ This glossary defines the terms you meet on screen and in this volume, as the in
 **Built-in scenario** — Scenario supplied with STORM and offered on the home screen. Appendix B.
 
 #### C
+
+**Card tabs** — **Situation**, **Controls**, **Tactic** and **Platform**: the four parts of the card of one of your units; a formation or a group has no Platform tab. Section 6.2.
 
 **Chronology** — Tab of the debriefing that lists the events of the simulation in order. Section 16.4.
 
@@ -72,6 +76,8 @@ This glossary defines the terms you meet on screen and in this volume, as the in
 
 **Doctrine** — The way the units of a side behave when you do not give them a specific order. **Doctrine and ROE** window (**Ctrl+F9**). Chapter 9; volume 2.
 
+**Drop tank** — External tank of an aircraft, burnt first and dropped once empty or when evading; the fuel gauge counts it. Volume 2, 2.1.2.
+
 #### E
 
 **Emissions** — Part of the unit card that sets what the unit emits, in four states: **Silent**, **Nav.**, **Radars**, **All active**. Section 6.7; effects in volume 2, chapter 5.
@@ -88,9 +94,13 @@ This glossary defines the terms you meet on screen and in this volume, as the in
 
 **Escalation** — Ladder of levels which, in a geopolitical scenario, caps the actions allowed to each side. **Geopolitics and cyber** window, **Escalation** tab. Chapter 15.
 
+**Escort (order)** — Order that puts an aircraft, a ship or a submarine on station on one of your units or on a contact, until the target is lost or another order is given. Section 6.9.
+
+**Estimated position** — Assumed position of a contact known only by its bearing, placed on that bearing; no air-to-air missile can be aimed at such a contact. Section 7.1.4.
+
 #### F
 
-**Flight level** — Altitude of an aircraft expressed in hundreds of feet, shown on its card next to the altitude. Section 6.2.2.
+**Flight level** — Altitude of an aircraft expressed in hundreds of feet, shown on its card next to the altitude. Section 6.2.1.
 
 **Flight plan** — Multi-waypoint route of an air mission, editable on the map from the missions window. Section 6.5.2.
 
@@ -108,13 +118,15 @@ This glossary defines the terms you meet on screen and in this volume, as the in
 
 **Go to** — Move order towards a point: **Insert** then a click on the map, or **Go here** in the radial menu. Section 6.5.
 
+**Ground alert** — Posture of an aircraft that the scenario places armed and fuelled at its base: it takes off without delay as soon as it is given an order. Section 11.3; volume 2, 2.1.2.
+
 **Group** — Several units selected together. A group can be stored under a digit (**Ctrl** + 1 to 9). Section 6.1. Also a group formed during the simulation and commanded like a formation. Section 6.8.3.
 
 #### H
 
 **Held compression** — Compression actually achieved, shown as “held ×…” next to the step; it may be lower than the step requested when the simulation is very heavily loaded. Section 4.1.3.
 
-**Home (screen)** — The screen that opens when STORM is launched: commands on the left, list of built-in scenarios, summary of the chosen scenario. You return to it through **STORM › Home**. Section 1.5.
+**Home (screen)** — The screen that opens when STORM is launched: commands on the left, scenarios sorted under three tabs (Scenarios, Tutorials, Yours), summary of the chosen scenario. You return to it through **STORM › Home**. Section 1.5.
 
 **Hostile** — Affiliation of a contact recognised as enemy; it gives the symbol its colour. Section 5.3.2.
 
@@ -122,9 +134,11 @@ This glossary defines the terms you meet on screen and in this volume, as the in
 
 **Identified** — Last stage of knowledge of a contact: its equipment type is known. Chapter 7.
 
+**Illustrated guide** — HTML page that comes with a tutorial in your scenarios folder; the **Illustrated guide** button of the briefing opens it in the web browser. Section 1.5.6.
+
 **Impact flashes** — Brief marks drawn on the map at the location of an impact; the **Impact flashes on the map** option of the Options menu switches them on or off. Chapter 17.
 
-**Inherit** — Choice of a unit that takes the setting of its mission or its side (rules of engagement, tactics) instead of a setting of its own. Section 6.2.3.
+**Inherit** — Choice of a unit that takes the setting of its mission or its side (rules of engagement, tactics) instead of a setting of its own. Section 6.2.4.
 
 #### J
 
@@ -156,6 +170,8 @@ This glossary defines the terms you meet on screen and in this volume, as the in
 
 **Network** — Links that connect your units to their command. The unit card gives its place in it; the **Communication networks** layer draws them. Chapter 13; volume 2, chapter 8.
 
+**Neutralise** — Kind of objective a scenario can set: the targeted enemy units of a zone all destroyed or out of action. Section 9.3.1; volume 4, chapter 10.
+
 **NTDS** — Plain symbology inherited from naval combat systems: a small sign per unit and a speed leader. Chosen in **View › Symbols**. Section 5.3.
 
 #### O
@@ -167,6 +183,8 @@ This glossary defines the terms you meet on screen and in this volume, as the in
 #### P
 
 **Pack** — Archive of geographic data covering a large area, to be installed according to your needs. Section 1.3.2.
+
+**Package** — Missions of one coordination group, which share a time on target; the Missions and objectives window sorts them into one box. Section 9.1.3.
 
 **Pause** — Simulation time suspended; **Space** sets or releases it. You can give orders while paused. Section 4.1.1.
 
@@ -180,13 +198,19 @@ This glossary defines the terms you meet on screen and in this volume, as the in
 
 **Radio silence** — Button of the **Network** row of the card: the unit stops transmitting on its links; **Transmit** lifts it. Section 6.7.
 
+**Raid** — Contact that gathers several aircraft too close for the sensors to separate; its number of aircraft is shown. Section 7.1.9.
+
 **Range circle** — Circle drawn around the selected unit for a sensor or a weapon, when the **Ranges of the selected unit** layer is ticked. Section 5.4.2; what it represents in volume 2, chapter 6.
 
 **Realism** — Section of the options that sets command networks, order delays, reflexes, space and geopolitics; its settings apply to the next simulation. Section 17.2.
 
+**Re-attack** — Button of the detail of a strike or a suppression of air defences, and entry of its zone's menu: creates a new strike on the same zone. Section 9.1.5.
+
 **Red** — The opposing side, led by the AI or by orders written into the scenario. Section 1.1.1.
 
 **Reflexes** — Automatic reactions of the crews (evading a missile, returning home without ammunition…), applied without any order from you. They are activated in the options. Section 17.2; volume 2, section 2.5.
+
+**Release line** — Circle around the centre of the zone of a stand-off strike, from which its aircraft fire before going home; drawn dashed on the map. Sections 9.1.6 and 9.1.9.
 
 **Replay** — New playback of the simulation on the map, from its start, with the umpire's view or a side's. Section 16.7.
 
@@ -218,7 +242,13 @@ This glossary defines the terms you meet on screen and in this volume, as the in
 
 **Speed leader** — Line pointing in a unit's direction of travel, in NTDS symbology. Section 5.3.1.
 
+**Stack** — Single symbol that gathers on the map several units of a side too close to be told apart, with their number; a click selects the whole stack. Section 5.3.5.
+
+**Stand-off release** — Setting of a strike: its aircraft fire from a release line and go home without entering the zone. Section 9.1.6; volume 2, 2.3.7.
+
 **State** — Block of the unit card: integrity bar, equipment by group and, for a ship, compartments. **F10** leads to it. Section 6.2.2.
+
+**Status band** — Top of the card of one of your units, always in view: task and mission, altitude or state, speed, heading, main weapons, fuel. Section 6.2.1.
 
 **Status bar** — Coloured bar (green, yellow, orange, red) shown under the symbol of one of your units that has been hit, with small pictograms for the capabilities lost. Section 5.3.4.
 
@@ -237,6 +267,10 @@ This glossary defines the terms you meet on screen and in this volume, as the in
 **Time banner** — Left part of the top banner: date-time group, pause button, compression buttons, step and held compression. Section 3.3.
 
 **To do** — Window (**Shift+F8**) that gathers what requires your attention. Chapter 9.
+
+**Tutorial** — Scenario that guides step by step; tutorials are gathered under the **Tutorials** tab of the home screen. Section 1.5.6.
+
+**Typical speeds** — Buttons of the conduct giving the unit's own speeds: loiter, cruise, military, max for an aircraft, and their equivalents for the others. Section 6.4.
 
 #### U
 

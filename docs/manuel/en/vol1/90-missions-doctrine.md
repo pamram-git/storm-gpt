@@ -15,11 +15,47 @@ The keys are those of the default key set; appendix A also gives those of the �
 
 ## 9.1 The Missions and objectives window
 
-The window bears the title **Missions and objectives**, followed by the current **phase** of the scenario (“phase 1”). It reads from top to bottom in four parts: **New mission**, the drag-and-drop strip when units are selected, the **Missions** list, then **Objectives** (section 9.3).
+<!-- SCREENSHOT TO TAKE: uncomment the next line once img/missions-window.webp exists.
+![The Missions and objectives window: the objectives by phase on the left, the missions sorted by package in the centre with the available aircraft below, the detail of the chosen mission on the right](img/missions-window.webp)
+-->
 
-### 9.1.1 Creating a mission
+The **Missions and objectives** window gathers everything about your side's missions and objectives. It opens with **F11**, with the **Missions…** button of the briefing, from the menus (table above) or from the map (section 9.1.9). It reads in three columns, from left to right:
 
-The **New mission** part offers twenty-one types, one button each. The lit button is the type chosen.
+- the **Objectives**, sorted by phase (section 9.1.1);
+- the **Missions**, sorted by package, and below them the **Available aircraft** (sections 9.1.3 and 9.1.4);
+- the **detail** of the chosen mission (sections 9.1.5 to 9.1.8).
+
+**The top bar** carries the title, the date-time group and the current phase (“phase 1”), a **Search…** field that filters missions and objectives by name, four domain buttons, **All**, **Air**, **Sea** and **Land**, that filter the missions by type, and the **+ Mission** button.
+
+**The bottom bar** recalls that “Changes apply as you make them”: the window has no “Apply” button, each setting is sent as soon as you change it (a number, as soon as you stop typing it). When the simulation refuses an order, the reason is shown in its place for a few seconds (for instance “Order refused: an aircraft cannot hold, delay or screen ground (ground mission).”). On the right, the window's shortcuts:
+
+| Key | Effect |
+|---|---|
+| N | opens the creation of a mission |
+| O | opens the creation of an objective |
+| Escape | closes the creation in progress, otherwise the window |
+
+These keys act only when the window has the focus and no text field is being typed in.
+
+### 9.1.1 The objectives
+
+The left column, **Objectives**, carries the number of your side's objectives and the **+ Objective** button (section 9.3.2). The objectives are sorted by **phase**, in boxes that a click on their title folds or unfolds; the current phase is marked “current” and open by default.
+
+Each objective takes a few lines:
+
+- a **padlock** before the name of a scenario objective, the **Mine** pill after the name of an objective you created;
+- the **⌖** button (**Locate**), which centres the map on its zone, and, for your objectives, the **✕** button that removes it;
+- its type, its value and its state: **pending**, **achieved** or **failed**;
+- the **missions that serve it** (section 9.1.8), one button each, followed by ⏹ for those that will stop once the objective is decided; a click opens the mission's detail;
+- for a pending objective that no mission serves any longer, the mention **⚠ No mission serves it** and the **Plan mission** button, which opens the creation of a **strike** mission attached to this objective.
+
+**A click on an objective filters the missions**: the centre column then shows only those that serve it, and its title carries the name of the objective followed by **✕**, which removes the filter. A second click on the objective removes it too.
+
+### 9.1.2 Creating a mission
+
+The **+ Mission** button (or the **N** key) opens a **New mission** creation panel over the window. Its types are sorted in three groups, **Air**, **Sea** and **Land** (reconnaissance is with air, base resupply with land). The lit button is the type chosen. When units of your side are selected and the **assign the selection to it** box is ticked, only the types these units can carry out are offered; the others are greyed out.
+
+Opened by an objective's **Plan mission** button, the creation panel carries the name of the objective after the sign ◎: the mission created will be attached to it.
 
 | Button | Domain | What creation requires |
 |---|---|---|
@@ -47,7 +83,7 @@ The **New mission** part offers twenty-one types, one button each. The lit butto
 
 Depending on the type, rows are added under the buttons:
 
-- **Altitude**, for air types with a zone: five buttons, **150 m**, **1,000 m**, **3,000 m**, **6,000 m** (default choice) and **9,000 m**. Choosing **airborne early warning** or **electronic support** lights 9,000 m by itself. A **strike** has six buttons, with **300 m** in addition, lit by itself when you choose this type. The altitude lit is the one given to the mission.
+- **Altitude**, for air types with a zone: five buttons, **150 m**, **1,000 m**, **3,000 m**, **6,000 m** (default choice) and **9,000 m**. Choosing **airborne early warning** or **electronic support** lights 9,000 m by itself; choosing **strike** or **suppression of air defences**, 3,000 m. A **strike** has six buttons, with **300 m** in addition. The altitude lit is the one given to the mission.
 - **Targets**, for a strike: two boxes, **surface** and **land**, ticked by default.
 - For an **electronic support**: **Station**, two buttons **Zone** (default) and **Axis**; **Speed (kt)**, empty for the patrol speed; **Jammers on in (min)** and **End in (min)**, counted from now and empty by default. Without a start time, the jammers go on when a linked mission is under way, else as soon as the aircraft are on station; without an end, the mission ends with its linked missions or when cancelled (volume 2, 2.3.2).
 - For a **mine laying**: **Mines**, from 1 to 500 (20 by default), and **Spacing (m)**, from 50 to 2,000 (150 by default).
@@ -55,16 +91,16 @@ Depending on the type, rows are added under the buttons:
 - For the four naval types of mine laying, mine clearance and convoy, a row recalls what the units assigned do (volume 2, 3.5.8 and 3.6.4).
 - **assign the selection to it (n)**: box ticked by default; in brackets, the number of units of your side selected. When ticked, it assigns these units to the mission as soon as it is created.
 
-The action button depends on the type:
+The action button, at the bottom right, depends on the type; **Cancel** closes the creation panel without creating anything:
 
 - **Draw the zone on the map**, for all types with a zone. The cursor becomes a cross and a message reminds you of the gesture: **press at the centre** of the zone, **drag** to set its radius (displayed while dragging, “Radius 35 km”), **release**. A simple click gives a zone with a 20 km radius. **Escape** abandons the drawing. For a **delaying action**, a second message then asks you to **click the fallback point**. For a **convoy**, the centre of the zone is the gathering point; a second message then asks you to **click the destination**. For an **electronic support** with the **Axis** station, click the points of the axis and end with a double click: the first and last points are the ends of the racetrack. For a **screen**, the gesture draws a line: **press** at one end, **release** at the other (a simple click gives a 10 km line to the east), then **click the fallback point**. Two boxes come before the drawing: **Depth (m)**, 2,000 by default, and **Fall-back ratio**, 3 by default.
 - **Create the fire support**, for a fire support. The **Mission supported** row offers your side's active or waiting missions, other fire supports excepted.
-- **Create the escort**, for an escort. The **Escorted mission** row offers the list of your side's active air missions; if there are none, the button is greyed out and the window says so.
+- **Create the escort**, for an escort. The **Escorted mission** row offers your side's active air missions, other escorts excepted; if there are none, the button is greyed out and the window says so.
 - **Create the resupply**, for a resupply: the window shows a **From … to …** form (two lists of your air bases), the ammunition stock of the departure base with a quantity box per weapon, and the **Rotations until cancelled** box. The button stays greyed out as long as no quantity is entered, or beyond four weapons. At least two air bases of your side are required; chapter 11 describes this form.
 
-The message area confirms the creation. The mission receives a short name made of a code and a number, for example **CAP-1** for a combat air patrol.
+The mission created receives a short name made of a code and a number, for example **CAP-1** for a combat air patrol; it takes its place in the list and its detail is shown. While you draw on the map, the window shrinks if it filled the whole screen. An **escort** or a **fire support** joins the package (coordination group, section 9.1.7) of the mission it follows.
 
-The window is not the only way to create a mission: the radial menu, on a point of the map, offers **New mission here**, which creates a mission with a 20 km radius centred on that point and assigns the selection to it (section 6.3.3). Its list offers fourteen types: combat air patrol, fighter sweep, strike, airborne early warning, air-to-air refuelling, electronic support, reconnaissance, surface patrol, anti-submarine patrol, mine laying, mine hunting, mine sweeping, attack and defence. The settings take their default value. The other types (suppression of air defences, escort, delaying action, screen, fire support, convoy, resupply) are created only in the window.
+The window is not the only way to create a mission: the radial menu, on a point of the map, offers **New mission here**, which creates a mission with a 20 km radius centred on that point and assigns the selection to it (section 6.3.3). Its list offers fourteen types: combat air patrol, fighter sweep, strike, airborne early warning, air-to-air refuelling, electronic support, reconnaissance, surface patrol, anti-submarine patrol, mine laying, mine hunting, mine sweeping, attack and defence. The settings take their default value. The menu of one of your units and the information bubble of a point of the map also open the creation (section 9.1.9).
 
 #### Screen and fire support
 
@@ -72,58 +108,83 @@ The window is not the only way to create a mission: the radial menu, on a point 
 
 **Fire support.** The artillery units (guns and rocket launchers reaching 100 km at most) assigned to a fire support fire first for the units of the mission supported, then for your side's other ground units. A call for fire is an enemy land contact known to your side, located within 500 m, within 4 km of a friendly ground unit and more than 400 m from any friendly unit. Each call gets the nearest ready unit that reaches it within three quarters of its range, through an ordinary attack order: the fire, its effects and the damage assessment are the engine's. The rules of engagement in force apply (weapons tight: an identified or IFF-hostile contact; weapons hold: no fire), and so does the escalation level allowed when geopolitics are on. Each fire given for the mission supported is written in the log. The log also says, once at each change, that a unit serves a unit other than the mission supported, and, when a unit leaves an attack order you gave it for a call of the mission supported, that your order was replaced. The fire support ends (accomplished) when the mission supported ends, and its units stop. The AI gives no fire order to the units of a fire support.
 
-### 9.1.2 The mission on the map
+### 9.1.3 The list of missions
 
-![The zone of mission CAP-1 on the map: a circle in the colour of your side, with its name, its type and its number of units](img/mission-map.webp)
+The centre column, **Missions**, carries the number of missions shown. They are sorted as follows:
 
-The zones of your missions are drawn permanently on the map, in the colour of your side, with a label in the centre: name, type and, in brackets, the number of units. A zone without units is paler. A waiting mission is drawn dashed, paler still, with the mention “waiting”. A thin dashed line links the zone of a mission to that of each mission chained after it (section 9.1.6). Air-to-air refuelling and airborne early warning racetracks have their own outline, described by the map legend (section 5.8).
+- one box per **package** (coordination group, section 9.1.7), titled **⇄ Package *name***, with the common time on target (“ToT 1042Z”) and, in amber, the greatest delay of its missions;
+- the **No package** box for the other active or waiting missions;
+- **Completed · n**, folded by default: a click unfolds it and shows the missions accomplished, failed or cancelled.
 
-The **Missions** layer of the **View** menu adds, in Ares mode only, the zones of the other side's missions, dashed in its colour (chapter 10).
+Each mission takes one line:
 
-### 9.1.3 Assigning units
-
-Three gestures assign units to an existing mission:
-
-- in the window, when units are selected, the **Drag onto a mission:** strip shows a **the whole selection (n)** chip and one chip per unit (six at most). **Press** on a chip, **move** the pointer to a mission in the list, which lights up, and **release**;
-- in the detail of a mission (section 9.1.4), the **Assign the selection (n)** button;
-- on the map, the **Mission** entry in the context menu of one of your units, which lists your side's active missions (section 6.3.2).
-
-To remove a unit from its mission: **U** (**Command › Leave its mission**), or **Leave its mission** in the context menu.
-
-### 9.1.4 The list of missions
-
-The **Missions** list shows active and waiting missions. The **ended and cancelled** box, to the right of the title, adds the others. Each mission fits on one row:
-
-- its **name**;
-- its **type**, followed by the altitude for an air mission, or by the name of the escorted mission for an escort;
-- its **state** and its number of units: **active**, **waiting**, **done**, **failed** or **cancelled**;
-- for a waiting mission, what it is waiting for (“waits for CAP-1 to be accomplished, then 10 min”), or “will not start” if its condition can no longer be met;
-- **badges**: **→ name** for each mission chained after it, **⇄ group** for its coordination group, **✕ if name** for a linked cancellation, **ToT hh:mm** for the time on target in force, **⚠ late** in amber, **waiting for n aircraft**, **flights of n**, **launchers n**.
-
-A click on the row opens the mission's **detail**; a second click closes it. The detail begins with the list of its units (a click on a name selects the unit and centres the map on it), then, for an active or waiting mission, four buttons:
-
-| Button | Effect |
+| Element | Contents |
 |---|---|
-| Assign the selection (n) | adds the selected units to the mission |
-| Select its units | selects all the units of the mission |
-| Centre | centres the map on the mission's zone |
-| Cancel the mission | cancels the mission, without confirmation |
+| icon | the family of the mission (strike, reconnaissance, station, mines, sea, land…) |
+| name | “CAP-1”, “STRIKE-2”… |
+| state | **active**, **waiting**, **done**, **failed** or **cancelled**; in amber when something is wrong |
+| units | “4 F-35A” when they are aircraft of one type, otherwise “3 units” |
+| times | the start time and, after ◆, the time on target; for a mission that has ended, the time it ended |
+| bar | the progress between the start and the time on target |
+| buttons | **Locate** centres the map on its zone; **Abort** cancels it, after confirmation |
 
-Then come, depending on the type, the **Planning**, **Air logistics**, **Flight plan** and **Links** parts, described below. An ended or cancelled mission shows only its units.
+The tooltip of a line gives the type of the mission, what it waits for if it is waiting (“waiting for CAP-1 to be accomplished, then 10 min”) and its alerts: **late**, **waiting for n aircraft**, “will not leave”, **No unit assigned**. A click on the line opens its detail on the right.
 
 :::attention
-**Cancel the mission** acts immediately: the window does not ask for confirmation. A cancelled mission cannot be restored; you must create a new one.
+A cancelled mission cannot be restored: you have to create a new one. The window asks for confirmation before cancelling.
 :::
 
-### 9.1.5 Planning, air logistics and flight plan
+### 9.1.4 Available aircraft
 
-For a strike, a suppression of air defences and the other air missions, the detail shows additional settings. Their role is explained in volume 2: planning and time on target in section 2.3, flight plan in section 2.4, air logistics in section 2.6.
+Under the list, the **Available aircraft** box shows your aircraft without a mission, to **drag onto a mission**:
 
-- **Planning**: the fields **Aircraft per flight** (0 to 48) and **Aircraft ready before launch** (0 to 96) for an air mission; for a strike, **Time on target**: a **chosen** box brings up a date and time field and three buttons **+30 min**, **+60 min**, **+120 min**, and an **In force** row shows the time applied. A mission in a coordination group also has a **Time of group** row. The **Apply** and **Remove** buttons send or clear these settings. The **Launchers** list enumerates the units that will fire from their position, with their planned shots; a click on a name selects the unit.
-- **Air logistics**: four settings at most, **Automatic loadout**, **Continuous patrol**, **Air-to-air refuelling** and **Relief from the base** (the middle two for station missions only). Each shows its state in force and a list **inherited**, **on**, **off**. Under **Imposed loadout**, one list per aircraft type of the mission: **free (automatic choice)** or one of its published loadouts.
-- **Flight plan**: a table with one point per row (**Point**, **Position**, **Alt. (m)**, **Speed (kt)**, **Throttle**, **Leg**), marked **generated** or **edited**, and the planned time from departure to return. The altitude, speed and throttle fields can be changed in the table. The **Edit on the map** button opens point editing (section 6.5.2); **Finish editing** closes it; **Back to the generated plan** clears your changes. An escort's plan is shown without being editable.
+- the **Selection** row, when units of your side are selected: a **the whole selection (n)** chip and one chip per unit (six at most);
+- then one row per base (**No base** for the aircraft that have none), with one chip per type and state: “2 F-35A · ready”; the states are **airborne**, **ready** (on the ground, on alert), **ready in 12 min** (being turned around), **on the ground** and **at base** (before the first moment of the simulation).
 
-### 9.1.6 Links between missions
+**Press** on a chip, **move** the pointer to a mission of the list or to the detail, which lights up, and **release**: the aircraft are assigned to the mission. A press without a move selects these aircraft. When none is free, the box reads “No unassigned aircraft”.
+
+Two other gestures assign units to an existing mission: the **Assign the selection (n)** button of the **Units** section of the detail (section 9.1.5), and, on the map, the **Mission** entry of the menu of one of your units (section 6.3.2) or **Add aircraft** in the zone's menu (section 9.1.9). To take a unit out of its mission: **U** (**Command › Leave its mission**), or **Leave its mission** in a unit's menu.
+
+An assignment the simulation refuses is explained in the bottom bar: an aircraft cannot be given a land defence, delaying action or screen mission, and only a tanker can fly an air-to-air refuelling mission.
+
+### 9.1.5 The detail of a mission
+
+The right column shows the mission chosen in the list (by default, the first active one).
+
+**The header** gives its name, its state, the objective it serves (◎ *name*, a click filters the list on that objective) and the **Locate** button.
+
+**The timeline.** When the mission has a time on target, a strip places its start, the present moment and that time: “start 0930Z”, “now 0948Z”, “ToT 1015Z”.
+
+**The fixed settings** are recalled with the moment they take effect:
+
+| Setting | Takes effect |
+|---|---|
+| **Type** (followed by the escorted mission for an escort) | — |
+| **Altitude** | Set at creation |
+| **Zone** (radius) | Set at creation |
+| **Loadout *type***: one list per aircraft type, **free (automatic choice)** or a published configuration | After landing |
+
+**The state.** A line says whether all is well (“● Plan OK”, or what a waiting mission waits for) or lists what is wrong, after ⚠: lateness, missing aircraft, impossible condition, mission without units. A click unfolds it: time on target in force and where it comes from (chosen or computed by the departures), the mission's links, the progress of a naval mission, the launchers selected, the date-time group of the start.
+
+**The sections**, which fold, come next according to the type: **Planning**, **Air logistics**, **Flight plan** (section 9.1.6), **Links** (9.1.7), **Objective** (9.1.8), then **Units · n**, open by default. The latter carries the **Assign the selection (n)** and **Select its units** buttons, and a table of its units (**Unit**, **Fuel**, **Ammo**, **Task**); a click on a line selects the unit and centres the map on it. A mission that has ended shows only its units.
+
+**The footer** carries **Abort mission** (immediate effect, after confirmation) and, for a strike or a suppression of air defences, **Re-attack**: a new strike on the same zone, with the same radius and at the same altitude, attached to the same objective. The button stays on offer when the mission has ended: it is the quickest way to strike a missed target again.
+
+### 9.1.6 Planning, air logistics and flight plan
+
+For a strike, a suppression of air defences and the other air missions, the detail shows these sections. Their role is explained in volume 2: planning and time on target in section 2.3, stand-off release in section 2.3.7, flight plan in section 2.4, air logistics in section 2.6.
+
+- **Planning**: the **Aircraft per flight** (0 to 48) and **Aircraft ready before launch** (0 to 96) fields for an air mission; for a strike, **Time on target**: a **chosen** box brings up a date and time field and three buttons **+30 min**, **+60 min**, **+120 min**; an **In force** line recalls the time applied. A mission of a coordination group also has a **Time of group** line. The **Remove** button clears these settings. The **Launchers (fire from where they are)** list names the units that will fire from where they are, with their planned shots; a click on a name selects the unit.
+- **Stand-off release**, in a strike's planning: a box, **on** or **off**. When on, it brings up **Release distance (km)**, from 1 to 2,000 (by default three times the radius of the zone, 20 km at least), and **Munition flight time (min)**, optional: the aircraft then release this long before the time on target. The aircraft fly to the **release line**, a circle of that radius around the centre of the zone, fire there at the zone's targets and turn home without crossing it; those already inside turn home. The line is drawn on the map (section 9.1.9). Volume 2, section 2.3.7.
+
+<!-- SCREENSHOT TO TAKE: uncomment the next line once img/mission-standoff.webp exists.
+![The Planning section of a strike: aircraft per flight, chosen time on target, and the stand-off release switched on with its release distance and munition flight time](img/mission-standoff.webp)
+-->
+
+- **Air logistics**: four settings at most, **Automatic loadout**, **Continuous patrol**, **Air-to-air refuelling** and **Relief from the base** (the two in the middle for station missions only), one per line. Each shows its state in force and a list **inherited**, **on**, **off**. The choice of loadout per aircraft type is made in the fixed settings, at the top of the detail (section 9.1.5). When the database has no published configuration for these aircraft, a note says so: they keep the weapons the scenario gives them.
+- **Flight plan**: a table of one point per line (**Point**, **Position**, **Alt. (m)**, **Speed (kt)**, **Throttle**, **Leg**), marked **generated** or **edited**, and the planned duration from departure to return. The altitude, speed and throttle fields can be changed in the table. The **Edit on the map** button opens point editing (section 6.5.2); **Finish editing** closes it; **Back to the generated plan** clears your changes. An escort's plan is shown without it being possible to edit it; it carries the **Escort jamming** box: its aircraft carrying a radar jammer switch it on when an aircraft of the escorted package enters a known air defence (volume 2, 2.4.6). A stand-off strike has no editable plan: its aircraft go straight to the release line.
+
+### 9.1.7 Links between missions
 
 The **Links** part, in the detail of any active or waiting mission, links this mission to others:
 
@@ -136,18 +197,52 @@ The **Links** part, in the detail of any active or waiting mission, links this m
 | Linked cancellation | **none**, or the mission whose failure or cancellation will cancel this one |
 | Coordination group | a free name; the list offers the groups already created |
 
-**Apply links** sends everything; **Remove links** clears the three links. For a mission already active with units, the first four fields are greyed out and a note points this out: only the linked cancellation and the coordination group can still be changed. A message under the buttons confirms the sending or explains a refusal.
+Each change is sent at once; **Remove links** clears the three links and the group. For a mission already active with units, the first four fields are greyed out and a note points this out: only the linked cancellation and the coordination group can still be changed. A message under the button confirms the sending or explains a refusal.
 
-### 9.1.7 The objective of a mission
+### 9.1.8 The objective of a mission
 
 The **Objective** section, in the detail of any active or waiting mission, attaches the mission to an objective of your side (section 9.3): choose it in the list, or **none** to take the attachment off. Once an objective is chosen, the **Once decided** row offers two buttons:
 
 - **Continue** (the default): the mission goes on when the objective is decided;
 - **Stop**: the mission ends as soon as the objective is decided, **accomplished** if it is achieved, **cancelled** if it failed. Its aircraft return to their base, its other units stop, and the log says so (“Mission … ended: objective … achieved”).
 
-A **hold** or **deny** objective is achieved once it has held for one hour without a break; any objective of a phase already passed counts as achieved; a **protect** objective fails when a protected unit is lost and is achieved only when its phase is passed. A mission accomplished on its objective fires the chained missions that wait for it (9.1.6).
+A **hold** or **deny** objective is achieved once it has held for one hour without a break; any objective of a phase already passed counts as achieved; a **protect** objective fails when a protected unit is lost and is achieved only when its phase is passed. A mission accomplished on its objective fires the chained missions that wait for it (9.1.7).
 
-In the list, an attached mission shows the name of its objective after the sign ◎, followed by ⏹ if it is to stop. The missions the opposing AI creates attach themselves to the objective of their side nearest to their zone.
+In the header of the detail, an attached mission shows the name of its objective after the sign ◎, followed by ⏹ if it is to stop; the objectives column names it under its objective. The missions the opposing AI creates attach themselves to the objective of their side nearest to their zone.
+
+### 9.1.9 Missions on the map
+
+![The zone of mission CAP-1 on the map: a circle in your side's colour, with its name, its type and its number of units](img/mission-map.webp)
+
+The zones of your missions are drawn permanently on the map, in your side's colour, with a label at the centre: name, type and, in brackets, the number of units. A zone without units is paler. A waiting mission is dashed, paler still, with the mention “waiting”. A thin dashed line links a mission's zone to that of each mission chained after it (section 9.1.7). Air-to-air refuelling and airborne early warning racetracks have their own outline, described by the map legend (section 5.8).
+
+**The release line.** A stand-off strike (section 9.1.6) adds a thin dashed circle around the centre of its zone, at the radius of the release distance, with a small label at its northern point: “Release line · STRIKE-1 · 40 km”.
+
+<!-- SCREENSHOT TO TAKE: uncomment the next line once img/release-line.webp exists.
+![A stand-off strike on the map: the mission's zone and, around it, the dashed circle of the release line with its label](img/release-line.webp)
+-->
+
+The **Missions** layer of the **View** menu adds, in Ares mode only, the zones of the other side's missions, dashed in its colour (chapter 10).
+
+**A zone's menu.** A **right click** inside the zone of one of your active or waiting missions (or on the line of a screen, the axis of an electronic support, the route of a convoy) opens its menu, titled with the mission's name; when several zones overlap, the smallest one answers:
+
+| Entry | Effect |
+|---|---|
+| Edit | opens the Missions and objectives window on the mission's detail |
+| Add aircraft (n selected) | assigns the selected units to the mission (“Add units” for a mission that is not an air mission); greyed out with nothing selected |
+| Re-attack | for a strike or a suppression of air defences: a new strike on the same zone (section 9.1.5) |
+| Abort mission | cancels the mission, after confirmation |
+
+<!-- SCREENSHOT TO TAKE: uncomment the next line once img/zone-menu.webp exists.
+![A mission zone's menu opened by a right click: Edit, Add aircraft, Re-attack and Abort mission](img/zone-menu.webp)
+-->
+
+**Creating from the map.** Two other gestures open the creation in the window:
+
+- in the menu of one of your units, **New mission** lists the types the selection can carry out; the choice opens the creation on that type (section 6.3.2);
+- a right click on an empty point of the map opens its information bubble, which carries two buttons at the top, **New mission here…** and **New objective here…**.
+
+In both cases, the zone is then drawn on the map, as from the window.
 
 ## 9.2 The mission plan
 
@@ -165,27 +260,29 @@ Under the legend, two lists: **Conflicts**, the aircraft planned in two missions
 
 ## 9.3 Objectives and phases
 
-The **Objectives and phases** entries of the Windows and Command menus open the Missions and objectives window. Its last part, **Objectives**, lists those of your side and lets you add more.
+The **Objectives and phases** entries of the Windows and Command menus open the Missions and objectives window. Its left column, **Objectives**, lists those of your side and lets you add more.
 
 ### 9.3.1 Reading the objectives
 
-Each objective fits on one row: its **name**, its **type**, its **phase** and its **value**, then its state, **pending**, **achieved** or **failed**. An objective of a phase still to come is dimmed. A click on the name of a zone objective centres the map on that zone. The objectives you have created carry a **✕** button that removes them; those of the scenario cannot be removed. With no objective, the window shows “No objective in this scenario”.
+The objectives are sorted by phase, the current phase open (section 9.1.1). Each gives its **name**, its **type**, its **value** and its state, **pending**, **achieved** or **failed**. The **⌖** button of a zone objective centres the map on that zone. The objectives you created carry the **Mine** pill and a **✕** button that removes them; those of the scenario, marked with a padlock, cannot be removed. Without any objective, the column reads “No objective in this scenario”.
 
-Under an objective, the **Missions:** row names the missions that work towards it (section 9.1.7), followed by ⏹ for those that will stop once the objective is decided; a click on one of them opens its detail.
+Under an objective, one button per mission that serves it (section 9.1.8), followed by ⏹ for those that will stop once the objective is decided; a click on one of them opens its detail. A pending objective that no mission serves says so and offers the **Plan mission** button.
 
-The current phase is shown in the window's title. The scenario's objectives are also presented at the briefing (chapter 1) and judged at the debriefing (chapter 16).
+The current phase is recalled in the window's top bar. The scenario's objectives are also presented in the briefing (chapter 1) and judged in the debriefing (chapter 16). A scenario may also set **neutralise** objectives (putting the sites of a zone out of action); you cannot create them yourself (volume 4, chapter 10).
 
 ### 9.3.2 Creating an objective
 
-The **New objective** part offers six types: **hold**, **take**, **deny**, **destroy**, **protect** and **endure**. Two fields accompany them all: **Value** (0 to 1,000, in steps of 10; 100 by default), which weighs in the score, and **Phase** (0 to 9).
+The **+ Objective** button (or the **O** key) opens the **New objective** creation panel. It offers six types: **hold**, **take**, **deny**, **destroy**, **protect** and **endure**. Two fields go with all of them: **Value** (0 to 1,000, in steps of 10; 100 by default), which weighs in the score, and **Phase** (0 to 9, the current phase by default). A line recalls what the type chosen asks for (“Keep the zone free of enemy ground units” for hold, for instance).
 
-- **hold**, **take**, **deny** and **destroy** apply to a zone: the **Draw the zone on the map** button lets you draw the zone as for a mission (press at the centre, drag for the radius); the message area confirms “Objective created”. For **deny**, the **Domains denied** row offers four boxes: air, surface, subsurface, land.
-- **protect** applies to the selected units: the **Protect the selection (n)** button creates one objective per unit; it is greyed out without a selection.
-- **endure** requires a **Duration (min)** and is created with **Create the objective**.
+- **hold**, **take**, **deny** and **destroy** concern a zone: the **Draw the zone on the map** button has the zone drawn as for a mission (press at the centre, drag for the radius); the message area confirms “Objective created”. For **deny**, four boxes choose the domains denied: air, surface, subsurface, land.
+- **protect** concerns the selected units: the **Protect the selection (n)** button creates one objective per unit; it is greyed out with nothing selected.
+- **endure** asks for a **Duration (min)** and is created with **Create the objective**.
+
+The information bubble of a point of the map also offers **New objective here…** (section 9.1.9). **Cancel** or **Escape** closes the creation.
 
 ## 9.4 Doctrine and ROE
 
-The **Doctrine and ROE** window sets the instructions at three levels: the **side**, each **mission** and each **formation**. The fourth level, the unit, is set in its card (section 6.2.3). Its title indicates how many units have their own setting.
+The **Doctrine and ROE** window sets the instructions at three levels: the **side**, each **mission** and each **formation**. The fourth level, the unit, is set in its card (Tactic tab, section 6.2.4). Its title indicates how many units have their own setting.
 
 ### 9.4.1 Inheritance
 
@@ -234,4 +331,4 @@ The **Unit reasoning** window explains, line by line, what each selected unit of
 
 For each unit, its name (a click centres the map on it), then a list of sentences preceded by a small square: grey for information, green when the unit fires or can fire (attack within range, weapons free, last shot), amber for an alert (unit destroyed, orders awaiting a link, evasion of a missile, out of rounds, fire withheld by its rules of engagement). The sentences cover in particular the stage of its mission, the current attack with ranges, the contacts within range against its rules of engagement, the return on fuel and the last shot. A unit with nothing in particular shows “Nothing to report.” The window is updated every second.
 
-The same text appears in the unit card, in the **Unit reasoning** part (section 6.2.3). The behaviours these sentences describe are explained in volume 2.
+The same text appears in the unit card, at the top of the **Situation** tab (section 6.2.2). The behaviours these sentences describe are explained in volume 2.

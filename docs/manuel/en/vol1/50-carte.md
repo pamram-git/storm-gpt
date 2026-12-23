@@ -95,6 +95,17 @@ Munitions in flight are drawn as a small dot followed by a short trail, in the c
 
 One of your units that has been hit bears a **status bar** under its symbol, green, yellow, orange or red according to what it has left, and small pictograms for the capabilities lost (radar, weapons, mobility, fire, out of action). A destroyed unit leaves a crossed-out **wreck** that fades in two minutes. Under a contact that your shots have struck, a damage assessment is displayed. These marks are described in chapter 8; how damage works is a matter for volume 2.
 
+### 5.3.5 Unit stacks
+
+When several units of the same side overlap on screen (less than about fifteen pixels between their symbols), the map gathers them into a **stack**: a single symbol carries the name of the stack, and a mark gives the number of units.
+
+- In **NTDS**, at most two symbols are drawn staggered behind the first one, and the mark reads “×3”. In **APP-6**, nothing is staggered: a counter disc carries the number.
+- The top symbol is a selected unit of the stack if there is one, otherwise the one with the lowest number. When only part of the stack is selected, the mark says so: “2/5”.
+- The name of the stack is that of their common mission followed by the common stem of their names (“CAP-2 · Jastrząb”), otherwise that stem alone, otherwise “5 units”.
+- The stack's speed vector follows the mean heading of its moving units, at their mean speed; a stack at rest has none.
+
+A click on a stack of your units selects them all; a second click selects only the one on top. **Ctrl** + click adds or removes the whole stack. Zoom in to separate the symbols.
+
 ## 5.4 The layers
 
 The **View** menu turns each layer on or off; the box is ticked when the layer is displayed. Each choice is kept from one session to the next.

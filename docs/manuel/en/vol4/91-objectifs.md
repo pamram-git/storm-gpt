@@ -24,13 +24,13 @@ The referee examines each objective once per second, on the real state of the wo
 | `kind` | string | — | required | type (10.2.1) |
 | `zone` | zone (6.2.3) | — | — | zone of the objective: circle or polygon |
 | `domains` | list | — | empty | “deny”: denied domains |
-| `platforms` | list of keys or names | — | empty | “destroy”: targeted platforms |
+| `platforms` | list of keys or names | — | empty | “destroy”, “neutralise”: targeted platforms |
 | `units` | list of unit names | — | empty | “protect”: units to protect |
 | `until_min` | number | min | — | “endure”: deadline, in minutes after the start |
 | `value` | number | points | 1 | weight in the score and in the choice of the AI's effort |
 | `phase` | integer | — | 1 | phase to which the objective belongs |
 
-### 10.2.1 The six types
+### 10.2.1 The seven types
 
 | `kind` (accepted forms) | Achieved when… | Missed when… | Specific keys |
 |---|---|---|---|
@@ -38,6 +38,7 @@ The referee examines each objective once per second, on the real state of the wo
 | `prendre` (`take`) | land units of the side are in the zone and no enemy land unit is there | at the end, if it is not achieved | `zone` |
 | `interdire` (`deny`) | no enemy unit of the chosen domains in the zone | at the end, if it is not achieved | `zone`, `domains` |
 | `detruire` (`détruire`, `destroy`) | no targeted enemy unit left in the zone | at the end, if it is not achieved | `zone`, `platforms` |
+| `neutraliser` (`neutralise`, `neutralize`) | no targeted enemy unit in the zone is in action: all are destroyed or out of action; judged at every moment | at the end, if it is not achieved at that moment | `zone`, `platforms` |
 | `proteger` (`protéger`, `protect`) | all the named units are alive | one of them is destroyed | `units` |
 | `durer` (`endure`) | the deadline is reached | at the end, if the deadline is not reached | `until_min` |
 
@@ -45,7 +46,7 @@ The referee examines each objective once per second, on the real state of the wo
 
 **“Deny”** judges the domains of `domains`: `air`, `surface`, `sous-marin` (`subsurface`), `terre` (`land`). A “deny” objective **without** a domain denies every domain.
 
-**“Destroy”** targets the enemy units present in the zone, of all platforms or only of those listed in `platforms` (database keys, or exact names). The objective is achieved when none are left in the zone: destroyed, or gone out of the zone. The editor does not set `platforms`: a “destroy” drawn in the editor targets all enemy units in the zone.
+**“Destroy”** targets the enemy units present in the zone, of all platforms or only of those listed in `platforms` (database keys, or exact names). The objective is achieved when none are left in the zone: destroyed, or gone out of the zone. In the editor, `platforms` is set with the **Platforms targeted** list.
 
 ```toml
 # (extract)
@@ -56,6 +57,19 @@ kind = "detruire"
 zone = { lat = 44.63, lon = 33.30, radius_km = 25 }
 platforms = ["dbs:surface:ropucha"]
 value = 10
+```
+
+**“Neutralise”** targets, like “destroy”, the enemy units of the zone (all, or those of `platforms`), but is content to put them **out of action**: a site struck by cruise missiles is more often out of action than destroyed. A unit only damaged still counts as in action. The objective is judged **at every moment**, without the one-hour hold of “hold”: it is achieved as long as all the targeted units are out of action or destroyed, and becomes pending again when one of them is repaired. While it is achieved, it counts for the phases, for the missions attached to it and for the scenario events; but it is never settled before the end and does not enter the running score. At the end, it is achieved if it is achieved at that moment.
+
+```toml
+# (extract)
+[[objective]]
+side = "blue"
+name = "Neutralise the S-400 batteries"
+kind = "neutraliser"
+zone = { lat = 54.88, lon = 21.10, radius_km = 15 }
+platforms = ["dbs:ground:s-400-tel", "dbs:ground:92n6e"]
+value = 20
 ```
 
 **“Protect”** names units by their name (numbered for a unit with a `count` greater than 1). The objective is missed as soon as one of them is destroyed. For an AI side, it designates a defensive zone of 20 km around the units to protect that are still alive (volume 3, 8.3.1).
@@ -144,8 +158,8 @@ Balance the values between the sides. If only one side has objectives, the other
 | Message | Cause |
 |---|---|
 | `objective …: unknown side "…"` | unknown side |
-| `objective …: unknown kind "…" (tenir, prendre, interdire, detruire, proteger, durer; hold, take, deny, destroy, protect, endure)` | unknown type |
-| `objective …: zone needed` | zone missing for “hold”, “take”, “deny” or “destroy” |
+| `objective …: unknown kind "…" (tenir, prendre, interdire, detruire, neutraliser, proteger, durer; hold, take, deny, destroy, neutralise, protect, endure)` | unknown type |
+| `objective …: zone needed` | zone missing for “hold”, “take”, “deny”, “destroy” or “neutralise” |
 | `objective …: zone radius_km … (more than 0; or a polygon of 3 points or more)` | circle of zero or negative radius |
 | `objective …: a polygon zone needs at least 3 points [lat, lon] (… given)` | polygon of one or two points (it was ignored) |
 | `objective …: value … (0 or more)` | negative value |

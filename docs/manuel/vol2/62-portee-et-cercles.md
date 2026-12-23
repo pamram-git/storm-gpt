@@ -75,7 +75,7 @@ Les tendances, toutes établies par le modèle de vol, se résument ainsi :
 - contre une cible qui arrive de face, elle s'allonge du chemin que fait la cible ;
 - un missile aérobie (statoréacteur, turboréacteur) vole plus loin en altitude qu'à basse altitude.
 
-Exemple : l'AIM-120C AMRAAM a une portée publiée de 90 km (donnée de la base), calée sur le tir de référence air-air. Un chasseur à 10 000 m et 300 m/s, face à un avion qui vient vers lui au même niveau et à la même vitesse, retrouve ces conditions : sa portée cinématique vaut environ 90 km, et avec la distance de tir par défaut de 85 % (6.2.3), il tire de lui-même vers 76 km. Le même chasseur, plus bas et plus lent, ou face à un avion qui s'éloigne, attend d'être bien plus près, alors que son cercle de portée affiche toujours 90 km.
+Exemple : l'AIM-120C AMRAAM a une portée publiée de 90 km (donnée de la base), calée sur le tir de référence air-air. Un chasseur à 10 000 m et 300 m/s, face à un avion qui vient vers lui au même niveau et à la même vitesse, retrouve ces conditions : sa portée cinématique vaut environ 90 km ; un avion tirant sur un avion prend 45 % de cette portée (2.8.1) : il tire de lui-même vers 40 km. Une batterie sol-air qui tire le même missile, avec la distance de tir par défaut de 85 % (6.2.3), l'engagerait vers 76 km. Le même chasseur, plus bas et plus lent, ou face à un avion qui s'éloigne, attend d'être bien plus près, alors que son cercle de portée affiche toujours 90 km.
 
 :::attention
 La portée publiée borne toujours le tir automatique : même si la portée cinématique calculée la dépasse (tir de très haut, cible rapide arrivant de face), l'unité ne tire pas au-delà de la portée publiée.
@@ -92,9 +92,10 @@ La portée publiée borne toujours le tir automatique : même si la portée cin�
 | Missile, bombe planante ou guidée (munition à modèle de vol) | la plus courte de : portée publiée, distance de tir × portée cinématique |
 | Torpille filoguidée et autres armes sans modèle de vol | distance de tir × portée publiée |
 | Torpille sans fil | portée publiée × la plus petite valeur entre la distance de tir et 33 % |
+| Missile air-air tiré par un avion sur un avion | la plus courte de la portée publiée et de la portée cinématique, × 45 % sur une cible qui se rapproche, × 25 % sur une cible qui s'éloigne (2.8.1) |
 
 Elle ne tire jamais sous la portée minimale.
-**Valeurs** : distance de tir par défaut (hypothèse STORM) : 85 % contre un aéronef (qui peut encore se dérober), 90 % contre un navire, une cible terrestre ou un sous-marin. Réglable de 30 à 100 %.
+**Valeurs** : distance de tir par défaut (hypothèse STORM) : 85 % contre un aéronef (qui peut encore se dérober), 90 % contre un navire, une cible terrestre ou un sous-marin ; un avion qui tire sur un avion suit ses propres parts, 45 % et 25 % (2.8.1). Réglable de 30 à 100 % ; contre l'aérien, la valeur réglée remplace aussi les 45 % d'un avion.
 **Réglage** : fenêtre Doctrine et ROE, rubrique « Emploi des armes », ligne « Distance de tir (part de la portée) » par domaine de la cible ; table de scénario `[[weapon_doctrine]]` (clés `side`, `unit` facultative, `domain`, `rounds`, `range_pct`), le réglage d'une unité l'emportant sur celui du camp.
 **IA** : identique, avec les mêmes valeurs par défaut.
 **Journal** : fenêtre Raisonnement de l'unité, par exemple « Armes libres : engage les {0} contact(s) à portée. ».

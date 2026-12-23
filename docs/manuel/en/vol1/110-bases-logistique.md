@@ -69,7 +69,7 @@ An aircraft on the ground at its base remains a unit of your side, visible in th
 
 ![The card of a transport aircraft on the ground: the Task line (“on the ground · take-off in 40 min”) gives the delay before departure and the mission; the Unit reasoning (“On the ground, refuelling”) repeats it; the Return to base line shows the bingo threshold](img/tuto-herkules.webp)
 
-The useful lines for following an aircraft at its base are as follows:
+The card is laid out as a status band and four tabs (section 6.2): the task and the fuel gauge are in the band, the return to base and rearming under the **Controls** tab, the weapons under **Tactic**. The useful lines for following an aircraft at its base are as follows:
 
 | Card line | What it displays |
 |---|---|
@@ -81,13 +81,15 @@ The useful lines for following an aircraft at its base are as follows:
 | **Fuel** gauge | quantity and percentage, with a mark at the return threshold (bingo) |
 | **Fuel available to give** | for an air-to-air refuelling tanker only: what it can still give |
 
-The **Unit reasoning**, at the bottom of the card or in its own window (**F10**, section 9.6), gives the same information in sentences: “On the ground, refuelling: off again in N min.” during turnaround; “Going home: fuel at the return threshold (bingo).” or “Going home.” during the return.
+The **Unit reasoning**, at the top of the card's **Situation** tab or in its own window (**Shift+F10**, section 9.6), gives the same information in sentences: “On the ground, refuelling: off again in N min.” during turnaround; “Going home: fuel at the return threshold (bingo).” or “Going home.” during the return.
+
+**Aircraft on ground alert.** A scenario may put aircraft **on alert** at their base: armed and fuelled, they wait for your order. Their task reads “on the ground · on alert, awaiting an order”, and the unit reasoning: “On the ground, on alert: takes off as soon as it is given an order (Go to, take-off, mission).” They leave with no turnaround delay as soon as you give them a move order, an attack, an escort or a mission. In the Missions and objectives window they are listed among the available aircraft as “ready” (section 9.1.4).
 
 ### 11.3.2 In the formation view and the To do window
 
 Select all the aircraft of a base (with a selection box, or with **Similar units** in the radial menu, section 6.3) and open the **formation view** (**F7**, section 6.8): the **Activity** column displays “on the ground (refuelling)” for those being turned around, and the **Fuel** and **Rounds** columns let you compare them at a glance.
 
-The **To do** window (**F8**, section 9.5) flags the aircraft that need your attention: **fuel at threshold**, **out of rounds**, **idle, no order nor mission**.
+The **To do** window (**Shift+F8**, section 9.5) flags the aircraft that need your attention: **fuel at threshold**, **out of rounds**, **idle, no order nor mission**.
 
 ## 11.4 Taking off, returning, changing loadout
 
@@ -95,7 +97,7 @@ The interface has no “Take off” button, no “Return to base” order and no
 
 ### 11.4.1 Sending an aircraft off
 
-An aircraft on the ground leaves when it has something to do: an order given as in flight (“Go to”, steering, attack: chapter 6) or a mission to which you assign it (chapter 9). The **Task** line of its card shows how many minutes it still needs before it can leave. For a planned strike, each aircraft's departure time appears in the **mission plan** (section 9.2).
+An aircraft on the ground leaves when it has something to do: an order given as in flight (“Go to”, steering, attack: chapter 6) or a mission to which you assign it (chapter 9). The **Task** line of its card's status band shows how many minutes it still needs before it can leave. For a planned strike, each aircraft's departure time appears in the **mission plan** (section 9.2).
 
 ### 11.4.2 The return
 
@@ -140,7 +142,7 @@ A **resupply** mission carries munitions from one of your bases to another, by t
 
 ### 11.5.1 The form
 
-Open the **Missions and objectives** window (**F9**, section 9.1) and choose the **resupply** type in the row of types. The lower part of the creation area becomes a form:
+Open the **Missions and objectives** window (**F11**, section 9.1), click **+ Mission** and choose the **resupply** type in the **Land** group. With a selection and the **assign the selection to it** box ticked, the type is offered only if it includes aircraft: select your transport aircraft, or untick the box. The creation panel becomes a form:
 
 | Element | Role |
 |---|---|

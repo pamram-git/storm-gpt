@@ -93,7 +93,7 @@ Les fenêtres Espace (satellites), Plan des missions et Objectifs et phases n'on
 
 ## A.6 Fiche d'unité
 
-Dans le jeu Wargame, quatre touches ouvrent la fiche de l'unité sélectionnée directement sur une de ses parties (section 6.2). Le jeu STORM d'origine les attribue à des fenêtres (tableau A.5).
+Dans le jeu Wargame, quatre touches ouvrent la fiche de l'unité sélectionnée directement sur une de ses parties et sur l'onglet qui la contient (section 6.2) : **Tactique** pour les armes et les capteurs, **Situation** pour l'état. Le jeu STORM d'origine les attribue à des fenêtres (tableau A.5).
 
 | Action | Wargame | STORM d'origine |
 |---|---|---|
@@ -133,6 +133,9 @@ Ces touches ne dépendent pas du jeu choisi et ne se modifient pas.
 | Saisie d'une heure (« Avancer jusqu'à… ») | Entrée / Échap | valide / referme le champ |
 | Réaffectation d'une touche (options) | Suppr / Échap | retire le raccourci / annule la saisie |
 | Une fenêtre de dialogue ouverte (données géographiques, sauvegardes, photo agrandie) | Échap | la referme |
+| Fenêtre Missions et objectifs | N | ouvre la création d'une mission |
+| Fenêtre Missions et objectifs | O | ouvre la création d'un objectif |
+| Fenêtre Missions et objectifs, création ouverte | Échap | referme la création |
 
 ## A.9 Éditeur de scénario
 
@@ -156,12 +159,15 @@ L'éditeur de scénario a ses propres raccourcis, actifs quand sa fenêtre a le 
 | Clic sur une de vos unités | la sélectionne, seule |
 | Clic sur le symbole d'une formation | sélectionne la formation entière |
 | Ctrl + clic sur une unité ou une formation | l'ajoute à la sélection, ou l'en retire |
+| Clic sur une pile de vos unités | les sélectionne toutes ; un second clic, celle du dessus (section 5.3.5) |
+| Maj + clic (⌘ + clic sur Mac) dans l'ordre de bataille | ajoute l'unité à la sélection, ou l'en retire |
+| Clic droit dans la zone d'une de vos missions | ouvre le menu de la mission (section 9.1.9) |
 | Maj + glisser sur la carte | trace un cadre de sélection |
 | Glisser sur la carte | déplace la carte |
 | Molette | zoom avant ou arrière |
 | Appui long sur la carte | ouvre le menu radial (délai réglable, section 17.3) |
 | Clic droit sur un contact ou une de vos unités | ouvre le menu contextuel des ordres |
-| Clic droit sur un point vide | ouvre la bulle d'information du terrain ou de la mer |
+| Clic droit sur un point vide | ouvre la bulle d'information du terrain ou de la mer, avec **Nouvelle mission ici…** et **Nouvel objectif ici…** |
 | Clic droit, règle active | retire le dernier point de la mesure |
 | Clic droit sur un point d'un plan de vol en modification | supprime ce point |
 | Double-clic, pendant un tracé | termine le tracé |

@@ -4,7 +4,11 @@ Ce glossaire définit les termes que vous rencontrez à l'écran et dans ce volu
 
 #### A
 
-**Accueil (écran d')** — L'écran qui s'ouvre au lancement de STORM : commandes à gauche, liste des scénarios intégrés, résumé du scénario choisi. On y revient par **STORM › Accueil**. Section 1.5.
+**Accueil (écran d')** — L'écran qui s'ouvre au lancement de STORM : commandes à gauche, scénarios rangés sous trois onglets (Scénarios, Tutoriels, Les vôtres), résumé du scénario choisi. On y revient par **STORM › Accueil**. Section 1.5.
+
+**Aéronefs disponibles** — Cadre de la fenêtre Missions et objectifs qui montre vos aéronefs sans mission, par base et par état (en vol, prêt(s), prêt(s) dans N min, au sol) ; on les glisse sur une mission. Section 9.1.4.
+
+**Alerte au sol** — Posture d'un aéronef que le scénario place armé et plein à sa base : il décolle sans délai dès qu'il reçoit un ordre. Section 11.3 ; volume 2, 2.1.2.
 
 **Aller à** — Ordre de déplacement vers un point : **Inser** puis un clic sur la carte, ou **Aller ici** dans le menu radial. Section 6.5.
 
@@ -18,11 +22,13 @@ Ce glossaire définit les termes que vous rencontrez à l'écran et dans ce volu
 
 **À traiter** — Fenêtre (**Shift+F8**) qui rassemble ce qui demande votre attention. Chapitre 9.
 
-**Attaque en cours** — Bloc de la fiche d'unité présent pendant une attaque : il donne le contact visé et un bouton pour annuler l'attaque. Section 6.2.3.
+**Attaque en cours** — Bloc de la fiche d'unité présent pendant une attaque : il donne le contact visé et un bouton pour annuler l'attaque. Section 6.2.4.
 
 **Avancer jusqu'à…** — Commande du menu Temps qui laisse la simulation tourner jusqu'à une échéance (15 min, 1 h, 3 h, 6 h ou une heure précise), puis la suspend. Section 4.3.
 
 #### B
+
+**Bandeau d'état** — Haut de la fiche d'une de vos unités, toujours visible : tâche et mission, altitude ou état, vitesse, cap, armement principal, carburant. Section 6.2.1.
 
 **Bandeau du temps** — Partie gauche du bandeau supérieur : groupe date-heure, bouton de pause, boutons de compression, palier et compression tenue. Section 3.3.
 
@@ -92,6 +98,8 @@ Ce glossaire définit les termes que vous rencontrez à l'écran et dans ce volu
 
 **Escalade** — Échelle de niveaux qui, dans un scénario géopolitique, plafonne les actions autorisées à chaque camp. Fenêtre **Géopolitique et cyber**, onglet **Escalade**. Chapitre 15.
 
+**Escorter** — Ordre qui met un aéronef, un navire ou un sous-marin en station sur une de vos unités ou sur un contact, jusqu'à ce que la cible soit perdue ou qu'un autre ordre soit donné. Section 6.9.
+
 **État** — Bloc de la fiche d'unité : barre d'intégrité, équipements par groupe et, pour un navire, compartiments. **F10** y conduit. Section 6.2.2.
 
 **États d'armes** — Les trois règles d'engagement d'une unité : **armes libres**, **armes restreintes**, **armes tenues**. Elles se règlent dans la fiche, la vue formation ou la doctrine. Voir **Règles d'engagement**. Chapitre 8.
@@ -103,6 +111,8 @@ Ce glossaire définit les termes que vous rencontrez à l'écran et dans ce volu
 **Fiche d'unité** — Fenêtre (**F2**) qui décrit l'unité sélectionnée et regroupe ses commandes : conduite, règles, émissions, armement. Section 6.2.
 
 **Fiche du matériel** — Fiche d'une plateforme, d'un capteur ou d'une arme de la base, ouverte par **Recherche dans la base** (**Ctrl+I**) ou par un nom souligné de la fiche d'unité. Section 6.2.
+
+**Fiche illustrée** — Page HTML qui accompagne un tutoriel dans votre dossier de scénarios ; le bouton **Fiche illustrée** du briefing l'ouvre dans le navigateur. Section 1.5.6.
 
 **Fin de la simulation** — Moment où une condition de fin du scénario est atteinte : STORM suspend le temps et affiche la raison et le verdict. Section 4.4.
 
@@ -122,7 +132,7 @@ Ce glossaire définit les termes que vous rencontrez à l'écran et dans ce volu
 
 #### H
 
-**Hériter** — Choix d'une unité qui reprend le réglage de sa mission ou de son camp (règles d'engagement, tactiques) au lieu d'un réglage propre. Section 6.2.3.
+**Hériter** — Choix d'une unité qui reprend le réglage de sa mission ou de son camp (règles d'engagement, tactiques) au lieu d'un réglage propre. Section 6.2.4.
 
 **Hostile** — Affiliation d'un contact reconnu comme ennemi ; elle donne sa couleur au symbole. Section 5.3.2.
 
@@ -152,6 +162,8 @@ Ce glossaire définit les termes que vous rencontrez à l'écran et dans ce volu
 
 **Légende** — Encadré de la carte qui rappelle les symboles et les couleurs d'affiliation ; **Affichage › Légende**. Section 5.8.
 
+**Ligne de largage** — Cercle autour du centre de la zone d'une frappe à distance de sécurité, d'où ses avions tirent avant de rentrer ; tracé en tirets sur la carte. Sections 9.1.6 et 9.1.9.
+
 **Ligne d'environnement** — Ligne en haut à gauche de la carte qui résume les conditions au centre de la carte : soleil, lune, vent, visibilité, température. Section 5.4.1.
 
 #### M
@@ -164,7 +176,11 @@ Ce glossaire définit les termes que vous rencontrez à l'écran et dans ce volu
 
 #### N
 
-**Niveau de vol** — Altitude d'un aéronef exprimée en centaines de pieds, affichée dans sa fiche à côté de l'altitude. Section 6.2.2.
+**Neutraliser** — Type d'objectif qu'un scénario peut fixer : les unités ennemies visées d'une zone toutes détruites ou hors de combat. Section 9.3.1 ; volume 4, chapitre 10.
+
+**Niveau de vol** — Altitude d'un aéronef exprimée en centaines de pieds, affichée dans sa fiche à côté de l'altitude. Section 6.2.1.
+
+**Nouvelle frappe** — Bouton du détail d'une frappe ou d'une suppression des défenses, et entrée du menu de sa zone : crée une nouvelle frappe sur la même zone. Section 9.1.5.
 
 **NTDS** — Symbologie sobre héritée des systèmes de combat navals : un petit signe par unité et un trait de vitesse. Se choisit dans **Affichage › Symboles**. Section 5.3.
 
@@ -173,6 +189,8 @@ Ce glossaire définit les termes que vous rencontrez à l'écran et dans ce volu
 **Objectif** — But fixé à un camp, qui lui rapporte des points : tenir, prendre, interdire, détruire, protéger ou durer. Les objectifs figurent dans le briefing, la fenêtre **Objectifs et phases** et le débriefing. Chapitres 9 et 16.
 
 **Occupation du sol** — Couche qui colore la couverture du sol : forêts, cultures, zones bâties, eau. Section 5.4.
+
+**Onglets de la fiche** — **Situation**, **Commandes**, **Tactique** et **Matériel** : les quatre parties de la fiche d'une de vos unités ; une formation ou un groupe n'a pas l'onglet Matériel. Section 6.2.
 
 **Ordre de bataille** — Fenêtre (**F6**) qui présente vos unités en arborescence, par formation. Section 5.9.
 
@@ -184,7 +202,11 @@ Ce glossaire définit les termes que vous rencontrez à l'écran et dans ce volu
 
 **Palier** — Niveau de compression choisi : ×1, ×2, ×5, ×15, ×30, ×60 ou **max**. Section 4.1.2.
 
+**Paquet** — Missions d'un même groupe de coordination, qui partagent une heure sur l'objectif ; la fenêtre Missions et objectifs les range dans un même cadre. Section 9.1.3.
+
 **Pause** — Temps de la simulation suspendu ; **Espace** la met ou la lève. Vous pouvez donner des ordres en pause. Section 4.1.1.
+
+**Pile** — Symbole unique qui réunit sur la carte plusieurs unités d'un camp trop proches pour être distinguées, avec leur nombre ; un clic sélectionne toute la pile. Section 5.3.5.
 
 **Plan de vol** — Itinéraire à plusieurs points de route d'une mission aérienne, modifiable sur la carte depuis la fenêtre des missions. Section 6.5.2.
 
@@ -192,9 +214,13 @@ Ce glossaire définit les termes que vous rencontrez à l'écran et dans ce volu
 
 **Point de route** — Point d'un plan de vol. Il se déplace par glisser, s'insère par un clic sur une branche et se supprime par un clic droit. Section 6.5.2.
 
+**Position estimée** — Position supposée d'un contact connu par son seul relèvement, posée sur ce relèvement ; aucun missile air-air ne peut viser un tel contact. Section 7.1.4.
+
 **Posture** — Jugement que vous portez sur un contact (hostile, neutre, ami supposé, à ignorer) ; il remplace sa classification pour le tir automatique de vos unités. Volume 2, 6.1.9.
 
 #### R
+
+**Raid** — Contact qui réunit plusieurs avions trop proches pour être séparés par les capteurs ; son nombre d'avions est affiché. Section 7.1.9.
 
 **Raisonnement de l'unité** — Fenêtre (**Shift+F10**) qui explique pourquoi l'unité sélectionnée agit comme elle le fait. Chapitre 9.
 
@@ -215,6 +241,8 @@ Ce glossaire définit les termes que vous rencontrez à l'écran et dans ce volu
 **Relief en 3D** — Affichage du relief en volume (**Affichage › Relief en 3D**), qu'on regarde en inclinant la carte. Section 5.5.
 
 **Réseau** — Liaisons qui relient vos unités à leur commandement. La fiche d'unité en donne la place ; la couche **Réseaux de communication** les dessine. Chapitre 13 ; volume 2, chapitre 8.
+
+**Réservoir largable** — Réservoir externe d'un avion, brûlé en premier et largué une fois vide ou en esquive ; la jauge de carburant le compte. Volume 2, 2.1.2.
 
 **Rouge** — Le camp adverse, conduit par l'IA ou par des ordres écrits dans le scénario. Section 1.1.1.
 
@@ -238,13 +266,19 @@ Ce glossaire définit les termes que vous rencontrez à l'écran et dans ce volu
 
 **Thème** — Jeu de couleurs de la carte ou de l'interface (**Affichage › Thème de la carte**, **Thème de l'interface**). Section 5.2.
 
+**Tir à distance de sécurité** — Réglage d'une frappe : ses avions tirent depuis une ligne de largage et rentrent sans entrer dans la zone. Section 9.1.6 ; volume 2, 2.3.7.
+
 **Trait de vitesse** — Trait orienté dans le sens de la marche d'une unité, en symbologie NTDS. Section 5.3.1.
 
 **Trait munition – tireur** — Trait pointillé fin qui relie une munition en vol à son tireur ; une option l'affiche ou non. Section 5.3.4.
 
+**Tutoriel** — Scénario qui guide pas à pas ; les tutoriels sont réunis sous l'onglet **Tutoriels** de l'écran d'accueil. Section 1.5.6.
+
 #### V
 
 **Verdict** — Issue de la simulation : match nul, victoire ou victoire décisive d'un camp. Il figure dans l'encart de fin et dans le débriefing. Section 16.2.3.
+
+**Vitesses types** — Boutons de la conduite qui donnent les vitesses propres à l'unité : attente, croisière, militaire, max pour un aéronef, et leurs équivalents pour les autres. Section 6.4.
 
 **Vue formation** — Fenêtre (**F7**) qui présente la sélection en tableau, une ligne par unité, avec des ordres communs au-dessus. Section 6.8.2.
 

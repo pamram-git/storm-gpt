@@ -171,7 +171,8 @@ The **AI decisions** window (Windows menu) shows nothing in normal play: “The 
 
 - **theatre**: taking command (“Taking command: {0} units; {1} doctrine, {2} profile, {3} difficulty.”), main effort and its changes;
 - **operational**: creation, end and repair of missions, links, groups, times on target, tankers, and air logistics decisions (loadouts, reliefs, refuelling) — including those of **your** squadrons;
-- **tactical**: air tactics (crank, notch, silence, profiles), here again for all sides.
+- **operational** again: the departure of each strike or suppression aircraft, its return with the reason, and the end of the mission, done or failed (volume 3, 7.8.16);
+- **tactical**: air tactics (crank, notch, silence, profiles), escort jamming, here again for all sides.
 
 :::conseil
 To understand a lost simulation, open the debriefing: all the decisions are there, in order. A sequence “Mission STRIKE-…: 4 unit(s)” followed by “Mission … chained after suppression …” then “Group ia:…: time on target in 34 min” tells you exactly when the enemy raid was decided and when it was due to strike. Ares mode during the simulation reveals everything: keep it for learning.

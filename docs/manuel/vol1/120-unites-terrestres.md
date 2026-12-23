@@ -54,7 +54,7 @@ Quand une formation est sélectionnée, le bandeau de sélection affiche son nom
 
 ## 12.3 La fiche d'une formation
 
-La fiche d'une formation (**F2**) est présentée à la section 6.2.4. Pour une formation terrestre, elle se lit ainsi.
+La fiche d'une formation (**F2**) est présentée à la section 6.2.6. Pour une formation terrestre, elle se lit ainsi.
 
 **L'en-tête** donne le nom de la formation et son échelon : **section**, **compagnie** ou **bataillon**.
 

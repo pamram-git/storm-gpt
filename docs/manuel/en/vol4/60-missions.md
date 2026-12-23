@@ -181,6 +181,35 @@ units = ["Fulcrum 1", "Fulcrum 2"]
 delay_min = 30
 ```
 
+The strike fires only at the targets that are inside its zone, planned targets first; a suppression aims first at the emitting radars of its zone (volume 2, 2.3.6). So draw the zone around the targets you want, without making it too small for track errors (a 500 m margin is allowed).
+
+**Stand-off release.** A strike can fire from a **release line**, a circle around the centre of its zone, without entering it (volume 2, 2.3.7):
+
+| Key | Type | Default | Role |
+|---|---|---|---|
+| `standoff` | boolean | `false` | switches the stand-off release on (strike only) |
+| `release_distance_km` | number, km | required with `standoff` | radius of the release line around the centre of the zone |
+| `munition_transit_min` | number, min | 0 | munition flight time: with a time on target (`tot_min` or coordination group), the aircraft release this long before it |
+| `release_policy` | string | `"strict"` | release rule; only `"strict"` exists: one firing window on the line, then the return without crossing it |
+
+The last three keys require `standoff = true`. Choose the distance within the reach of your aircraft's weapons against the zone's targets: the engine does not check it.
+
+```toml
+# (extract)
+[[mission]]
+side = "blue"
+name = "Stand-off strike"
+kind = "frappe"
+domains = ["terre"]
+zone = { lat = 54.70, lon = 20.51, radius_km = 5 }
+units = ["Rafale 1", "Rafale 2"]
+alt = 9000
+tot_min = 60
+standoff = true
+release_distance_km = 150
+munition_transit_min = 12
+```
+
 ### 6.3.3 Launch planning
 
 | Key | Type | Default | Role |
@@ -590,6 +619,12 @@ All mission messages begin with `mission` followed by the name of the mission.
 | `mission …: speed_kt … (1 to 40)`, `mission …: loss_pct … (0 to 100)`, `mission …: route point … outside the globe` | convoy: speed, threshold or itinerary point out of bounds |
 | `mission …: escort "…" is not a unit of the mission` | escort missing from `units` |
 | `mission …: escort_jam is for escort missions` | `escort_jam` (or `brouillage`) set on a mission that is not an escort |
+| `mission …: missing release_distance_km` | `standoff = true` without a release distance |
+| `mission …: standoff requires a strike mission` | `standoff` on a mission that is not a strike |
+| `mission …: invalid release distance` | release distance zero or negative |
+| `mission …: only strict release_policy is supported` | `release_policy` other than `"strict"` |
+| `mission …: invalid munition_transit_min` | munition flight time negative or out of bounds |
+| `mission …: release settings require standoff = true` | `release_distance_km`, `release_policy` or `munition_transit_min` without `standoff = true` |
 | `mission …: keys of another kind of mission (…)` | key of another kind of naval mission |
 | `mission …: air keys and waypoints are not for a naval mission` | air logistics or waypoints on a naval mission |
 | `mission …: line needs 2 points [lat, lon] (… given)` | screen without a line, or a line without exactly two points |

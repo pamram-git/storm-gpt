@@ -79,6 +79,10 @@ Exemple : un Rafale vu de face présente 2,45 m² (donnée de la base). Contre u
 
 Deux règles physiques, communes à tous les camps, donnent leur sens au crank et au notch.
 
+:::attention
+Un missile air-air tiré par un avion sur un contact, et un missile sol-air ou mer-air à guidage radar tiré sur un contact aérien, suivent la **règle forfaitaire** (2.8.2) : guidés vers l'avion derrière le contact, ils ne sont ni leurrés ni perdus dans le creux Doppler, et leur issue est tirée au sort d'un coup. Les règles détaillées de ce sous-chapitre (leurres, creux Doppler, soutien par le radar du tireur) valent pour les autres tirs. Le crank, le notch et l'esquive restent utiles : ils changent la géométrie du tir et l'énergie qu'il reste au missile.
+:::
+
 :::fiche Soutien d'un missile par le radar du tireur
 **Déclenchement** : un avion a tiré un missile air-air qui a encore besoin de lui : semi-actif jusqu'à l'impact, actif jusqu'à l'accrochage de son autodirecteur, guidé par commande toujours.
 **Ce que fait l'unité** : le missile ne reçoit ses mises à jour (et un semi-actif son illumination) que tant que le radar air du tireur est allumé, garde la cible dans la limite de son antenne et dans sa portée, et — pour un radar Doppler qui regarde vers le bas — ne la perd pas dans le creux Doppler. Sinon, le missile vole vers le dernier point reçu et son autodirecteur cherche là.

@@ -113,7 +113,7 @@ On the ground, the AI only manoeuvres **formations**: an isolated land unit keep
 
 ### 1.2.4 The objectives
 
-The objectives say what each side must achieve; they decide the score and the winner (chapter 10) and, for an AI side, **its whole plan**: with no objective in the current phase, the AI creates no mission. There are six types: hold, take, deny, destroy, protect, endure. Give some to each side, with **values** that state their relative importance, and think about **phases** if the scenario must unfold in sequence (take a bridge, then exploit beyond it).
+The objectives say what each side must achieve; they decide the score and the winner (chapter 10) and, for an AI side, **its whole plan**: with no objective in the current phase, the AI creates no mission. There are seven types: hold, take, deny, destroy, neutralise, protect, endure. Give some to each side, with **values** that state their relative importance, and think about **phases** if the scenario must unfold in sequence (take a bridge, then exploit beyond it).
 
 An objective is judged on the real state of the world: it must therefore be **achievable** and **verifiable**. “Holding” an area empty of enemies is won in advance; “destroying” ships beyond the range of your weapons is lost in advance. The ten-minute trial and a few complete simulations soon show it.
 

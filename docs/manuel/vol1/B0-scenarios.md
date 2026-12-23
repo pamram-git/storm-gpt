@@ -1,6 +1,6 @@
 # B. Scénarios intégrés
 
-STORM est livré avec douze scénarios. Ils figurent sur l'écran d'accueil sous **Scénarios intégrés**, dans l'ordre de cette annexe (section 1.5.2). Tous se déroulent en Baltique, autour de Kaliningrad et du couloir de Suwałki : le pack de données géographiques « Europe du Nord – flanc nord de l'OTAN » les couvre tous (section 1.3.2).
+STORM est livré avec douze scénarios et un tutoriel. Les scénarios figurent sur l'écran d'accueil sous l'onglet **Scénarios**, dans l'ordre de cette annexe (section 1.5.2) ; le tutoriel, sous l'onglet **Tutoriels** (section B.3). Tous se déroulent en Baltique, autour de Kaliningrad et du couloir de Suwałki : le pack de données géographiques « Europe du Nord – flanc nord de l'OTAN » les couvre tous (section 1.3.2).
 
 Un scénario intégré ne se modifie pas. **Modifier une copie** l'ouvre dans l'éditeur sous la forme d'une copie enregistrée dans votre dossier (volume 4).
 
@@ -171,4 +171,21 @@ Chaque fiche donne ce que montrent l'écran d'accueil et le briefing, puis ce qu
 
 :::attention
 **Crise sur la Baltique** demande le réglage **Géopolitique et cyber** sur « oui » (section 17.2), réglage par défaut. Sur « non », la simulation se déroule sans échelle d'escalade, sans jauges et sans opérations cyber.
+:::
+
+## B.3 Le tutoriel intégré
+
+:::fiche Aérien 1 : police du ciel balte
+**Situation** : la mission de police du ciel de l'OTAN en Estonie. Un avion de renseignement russe Il-20M, escorté de deux Su-30SM, longe l'espace aérien estonien depuis Kaliningrad ; plus tard, trois MiG-31BM venus de Saint-Pétersbourg y pénètrent près de l'île de Vaindloo.
+**Début** : 10 mars 2027, 09:00 Z.
+**Fin prévue** : au bout de 3 h.
+**Votre camp** : quatre Typhoon allemands en alerte au sol à Ämari, avec leurs réservoirs largables ; un radar de veille estonien ; un avion radar E-3 Sentry parti de Šiauliai ; les installations de la base d'Ämari.
+**Camp rouge** : vols écrits par le scénario ; la réaction est confiée à l'IA.
+**Vos objectifs** : interdire l'espace aérien estonien ; protéger l'avion radar.
+**Fonctions** : géopolitique (niveau de crise). Une zone de tir interdit couvre l'espace aérien estonien.
+**À découvrir** : le décollage sur alerte (section 11.3), l'interception et l'identification d'un contact (chapitre 7), l'ordre d'escorte (section 6.9), la consommation des réservoirs largables (volume 2, 2.1.2).
+:::
+
+:::attention
+Le tutoriel se gagne sans tirer. Un tir sur un avion russe en temps de crise fait perdre la simulation : c'est une défaite politique.
 :::

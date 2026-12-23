@@ -4,11 +4,9 @@ STORM simulates four families of jammers: **radar jammers** (noise), **communica
 
 ### 8.2.1 Switching a jammer on
 
-All of a unit's jammers start **off**. They are switched on and off together with the “Jamming” button on the unit card (“off — switch on” / “on — switch off”). The order follows order delays (8.1).
+All of a unit's jammers start **off**. They are switched on and off with the “Jamming” line of the unit card, Tactic tab (“off — switch on” / “on — switch off”). A unit carrying several families of jammers has a general button (“all off — switch all on” / “on — switch all off”) and one button per family: radar jammer, communications jammer, GNSS jammer, satellite link jammer, dazzling laser. The order follows order delays (8.1).
 
-:::attention
-The “Jamming” button controls **all** of the unit's jammers at once: radar jammer, communications jammer, GNSS jammer, satellite link jammer, and even a satellite-dazzling laser. A unit carrying a GNSS jammer and a communications jammer cannot switch on one without the other.
-:::
+**Dedicated jammers.** The database describes the jammers of electronic warfare platforms (the EA-37B Compass Call and its two jammers, radar and communications; the land systems Krasukha-4 against radars, Borisoglebsk-2 against HF, VHF and UHF communications, Murmansk-BN against short waves…) with their power, gain and band; when these values are not published, they are computed by a STORM model. A radar jammer is not a radar: it detects nothing. A communications jammer is recognised as such whatever its band.
 
 | Family | Who is hampered | Your side too? |
 |---|---|---|
@@ -28,7 +26,7 @@ A radar jammer emits noise. Its useful power is the **effective radiated power t
 **What the unit does**: each enemy radar looking at it has its signal-to-noise ratio replaced by signal to (noise + jamming), the jamming entering through the main lobe. As it closes in, the radar eventually burns through the jamming: the jamming-to-signal ratio decreases as the square of the distance.
 **Values**: power, gain and bandwidth of the jammer (database values); radar receiver band 1 MHz; processing gain 30 dB (STORM assumptions). Example from 5.1.9: 10 W in band bring the range of a 100 kW radar against a 5 m² target down to 50 %, at about 20 km.
 **Setting**: “Jamming” button.
-**AI**: the AI does not switch on its radar jammers by itself (except when they are carried by a unit whose GNSS or satellite link jammer it controls, since the button is shared).
+**AI**: the AI switches a unit's radar jammer on when an enemy aircraft or ship is within 100 km, and off otherwise (“Radar jammer switched on: enemy aircraft or ship within 100 km.”); it leaves to their mission the jammers of an escort that jams or of an electronic support.
 **Log**: unit card: “Jamming: on”.
 **Limits**: noise jamming only (no deception, false targets or range-gate pull-off); a jammer hampers all radars whatever their frequency; no power or sector management.
 :::
@@ -78,7 +76,7 @@ where P is the power of the weaker transmitter of the two ends (50 W for a radio
 **What the unit does**: enemy links in its band and below its horizon are degraded or cut according to their margin. A long link is more fragile than a short one (the margin grows as the square of the length).
 **Values**: effective radiated power and band of the jammer (database values; without a published band, all bands); antenna height of a land jammer 15 m (telescopic mast); thresholds 0.1 and 1; 20 dB gain of a resistant means (STORM assumptions).
 **Setting**: “Jamming” button. The “Communication networks” layer shows known jammers and the links that hold.
-**AI**: the AI does not switch on its communications jammers by itself (same reservation as for radar jammers).
+**AI**: the AI switches a unit's communications jammer on when an enemy surface or land force is within 30 km, and off otherwise (“Communications jammer switched on: enemy force within 30 km.”); it leaves to its mission that of an electronic support aircraft.
 **Log**: none; cut links disappear from the layer, isolated units are marked “isolated” on their card.
 **Limits**: transmitter power is a STORM assumption per type of means; jamming does not take into account relief between the jammer and the unit; no jamming of weapon links.
 :::

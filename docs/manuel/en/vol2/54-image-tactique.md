@@ -45,9 +45,17 @@ The estimated speed is capped by the domain's maximum speed allowed: a wrong ass
 
 ### 5.4.4 Merging and duplicates
 
-**Formations.** Nothing tells the association which object a measurement comes from. Two aircraft in close formation, whose measured positions fall within the same gate, make only one contact; a contact may pass from one object to the other when they separate.
+**Raids.** Aircraft closer together than the sensors can tell apart form a single contact, a **raid**, which carries the number of aircraft in it (volume 1, 7.1.9). Two aircraft located by the side in the same second are measured as one when less than 1.5 km apart, or less than 3 km if they were already in the same contact: a pair at the limit does not split and join every second. The raid's position is the mean of theirs, weighted by their accuracy; its classification level, the best of theirs. When an aircraft leaves the raid, the larger group keeps the number, and the aircraft that left opens a new contact.
+
+**Air contact and covered aircraft.** A located air contact with an error below 5 km follows only the aircraft or raid it covers; it passes to another aircraft only if that one is within its gate (3 km at least). A less accurate contact is shared, as before, by the aircraft that fall within its gate. A bearing from an emitter the contact does not cover neither moves it nor gives it its object.
+
+**Fast aircraft.** The contact of a fast aircraft allows twice the domain's usual acceleration above 400 m/s (progressively from 200 m/s): a fighter turning at 1,500 km/h between two radar looks keeps its contact.
+
+**Continuity of air surveillance radars.** An air surveillance radar keeps its own track of an aircraft over 2 minutes of missed sweeps (half a minute in the other domains): an aircraft at the edge of range keeps its number.
 
 **Ground vehicles.** Optical and thermal sights separate each vehicle (5.3.6): when two vehicles seen by them in the same second would choose the same contact, the nearest keeps it and the other opens its own contact. A radar, on the other hand, may merge a column into a single contact.
+
+**Contact lost then found.** A contact no longer fed drifts on its last estimate, with a growing error. When a new contact appears where the old one would have got to had it kept its heading and speed (within two standard deviations, the old one's error up to 60 km), the two are merged: the object found takes back its old number. The missiles fired at the dropped contact pass to the one kept.
 
 **Duplicates.** A measurement that falls just outside a contact's gate opens a second one on the same object. STORM merges every second two located contacts that clearly describe the same object:
 
@@ -68,7 +76,7 @@ The estimated speed is capped by the domain's maximum speed allowed: a wrong ass
 **Setting**: none.
 **AI**: identical: the AI's picture is built in the same way.
 **Log**: none; a merged duplicate disappears from the Contacts window.
-**Limits**: no multi-hypothesis association; two ships side by side with small errors remain distinct, a close formation of aircraft makes one contact.
+**Limits**: no multi-hypothesis association; two ships side by side with small errors remain distinct, a close formation of aircraft makes a raid.
 :::
 
 ### 5.4.5 Classification and identification
@@ -113,7 +121,7 @@ The Contacts window greys out contacts seen more than 60 s ago; their Age column
 
 ### 5.4.7 Planned targets
 
-A fixed installation that your intelligence located before the start of the scenario is a **planned target**: an identified contact, with an error of 50 m, which does not move, never ages and is known to all units of the side, with no need for a link. It disappears only when the installation is destroyed.
+A fixed installation that your intelligence located before the start of the scenario is a **planned target**: an identified contact, with an error of 50 m, which does not move, never ages and is known to all units of the side, with no need for a link. It disappears only when the installation is destroyed. It keeps its surveyed position and its object: bearings of other emitters, cross-fixed near it, neither move it nor rename it. Strikes aim at it before the other contacts of their zone (2.3.6).
 
 ### 5.4.8 What the AI sees
 

@@ -69,6 +69,7 @@ The AI pursues only the objectives of its side **in the current phase** (`[[obje
 | `prendre` (`take`) | the zone | offensive | land | ground attack if the force ratio allows; strikes on the known land targets; reconnaissance |
 | `interdire` (`deny`) | the zone | defensive | those of the `domains` key | at sea (`surface`, `sous-marin`): naval patrol (anti-submarine with `sous-marin`), defensive mining, mine hunting; on land: as “hold”; in the air alone: fighter patrol (NATO) |
 | `detruire` (`destroy`) | the zone | offensive | surface if the zone is at sea, land if ashore (both when the side's map does not tell) | strikes on the targets of these domains; offensive mining if the zone is at sea and escalation allows; ground attack by the free formations if ashore |
+| `neutraliser` (`neutralise`) | the zone | offensive | as `detruire` | as `detruire`: the AI makes no difference between destroying and putting out of action |
 | `proteger` (`protect`) | circle of 20 km around the barycentre of the units to protect still alive | defensive | those of the protected units | garrisons (at the start), fighter patrol (NATO), naval patrol, defensive mining if the centre is at sea, reconnaissance |
 | `durer` (`endure`) | none | — | — | ignored by planning |
 

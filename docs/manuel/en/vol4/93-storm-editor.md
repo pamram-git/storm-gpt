@@ -52,7 +52,7 @@ On start, the editor loads the equipment base (the window says so until it is re
 
 **Description and briefing.** The description sums up the scenario in STORM's list. The briefing gives each side its orders: the *Blue* / *Red* chips choose the side, *English* / *Français* the language, and a tick marks what is already written. STORM shows your side's briefing in the language of its interface, else in the other one (4.4.1).
 
-**Objectives and victory.** The *Hold*, *Take*, *Deny*, *Destroy*, *Protect* and *Endure* buttons lay an objective for the chosen side, with a 25 km zone at the centre of the map (none for endure). Its card sets the side, the value in points, the phase, the radius or the deadline, and the domains for deny. Its zone is moved by the centre handle and resized by the edge handle. Chapter 10 describes each kind.
+**Objectives and victory.** The *Hold*, *Take*, *Deny*, *Destroy*, *Neutralise*, *Protect* and *Endure* buttons lay an objective for the chosen side, with a 25 km zone at the centre of the map (none for endure). Its card sets the side, the value in points, the phase, the radius or the deadline, and the domains for deny. Its zone is moved by the centre handle and resized by the edge handle. Chapter 10 describes each kind.
 
 **End.** Duration in hours, objectives that end the scenario (those of one side, of either, of both), score margin, random seed (4.4).
 

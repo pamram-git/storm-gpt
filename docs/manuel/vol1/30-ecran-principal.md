@@ -209,7 +209,7 @@ La recherche de mise à jour ne fonctionne que si STORM a été installé par so
 
 La partie gauche du bandeau est consacrée au temps.
 
-**Le groupe date-heure.** En grands caractères, l'heure de la simulation est écrite à la manière militaire : jour, heure et minutes, lettre du fuseau, mois et année, par exemple `151043Z FEB 27`, suivis des secondes en petit. La lettre **Z** désigne l'heure Zulu (temps universel) ; si vous avez choisi l'heure locale dans les options, la lettre change (A pour UTC+1, B pour UTC+2…) et la mention sous l'heure devient « groupe date-heure, heure locale ». Un scénario sans date de départ affiche le temps écoulé sous la forme `J+0 00:00:00`.
+**Le groupe date-heure.** En grands caractères, l'heure de la simulation est écrite à la manière militaire : jour, heure et minutes, lettre du fuseau, mois et année, par exemple `151043Z FEB 27`, suivis des secondes en petit. La lettre **Z** désigne l'heure Zulu (temps universel) ; si vous avez choisi l'heure locale dans les options, la lettre change (A pour UTC+1, B pour UTC+2…). Sous l'heure, une petite ligne donne le temps écoulé depuis le début du scénario : `T+05:42:10`, puis `T+1 j 02:03:04` au-delà d'un jour. Un scénario sans date de départ affiche le temps écoulé sous la forme `J+0 00:00:00`.
 
 **Les trois boutons.** Au centre, **▶** lance le temps et devient **❚❚** quand il s'écoule ; un clic le suspend. Les boutons **−** et **+** encadrent ce bouton et font descendre ou monter la compression d'un palier, comme les touches − et +.
 

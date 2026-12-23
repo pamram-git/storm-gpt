@@ -24,13 +24,13 @@ L'arbitre examine chaque objectif une fois par seconde, sur l'état réel du mon
 | `kind` | chaîne | — | obligatoire | type (10.2.1) |
 | `zone` | zone (6.2.3) | — | — | zone de l'objectif : cercle ou polygone |
 | `domains` | liste | — | vide | « interdire » : milieux interdits |
-| `platforms` | liste de clés ou de noms | — | vide | « détruire » : plateformes visées |
+| `platforms` | liste de clés ou de noms | — | vide | « détruire », « neutraliser » : plateformes visées |
 | `units` | liste de noms d'unités | — | vide | « protéger » : unités à protéger |
 | `until_min` | nombre | min | — | « durer » : échéance, en minutes après le début |
 | `value` | nombre | points | 1 | poids dans le score et dans le choix de l'effort de l'IA |
 | `phase` | entier | — | 1 | phase à laquelle l'objectif appartient |
 
-### 10.2.1 Les six types
+### 10.2.1 Les sept types
 
 | `kind` (formes admises) | Atteint quand… | Manqué quand… | Clés propres |
 |---|---|---|---|
@@ -38,6 +38,7 @@ L'arbitre examine chaque objectif une fois par seconde, sur l'état réel du mon
 | `prendre` (`take`) | des unités terrestres du camp sont dans la zone et aucune unité terrestre ennemie n'y est | à la fin, s'il n'est pas atteint | `zone` |
 | `interdire` (`deny`) | aucune unité ennemie des milieux choisis dans la zone | à la fin, s'il n'est pas atteint | `zone`, `domains` |
 | `detruire` (`détruire`, `destroy`) | plus aucune unité ennemie visée dans la zone | à la fin, s'il n'est pas atteint | `zone`, `platforms` |
+| `neutraliser` (`neutralise`, `neutralize`) | aucune unité ennemie visée dans la zone n'est en action : toutes sont détruites ou hors de combat ; jugé à chaque instant | à la fin, s'il n'est pas atteint à ce moment | `zone`, `platforms` |
 | `proteger` (`protéger`, `protect`) | toutes les unités citées sont en vie | l'une d'elles est détruite | `units` |
 | `durer` (`endure`) | l'échéance est atteinte | à la fin, si l'échéance n'est pas atteinte | `until_min` |
 
@@ -45,7 +46,7 @@ L'arbitre examine chaque objectif une fois par seconde, sur l'état réel du mon
 
 **« Interdire »** juge les milieux de `domains` : `air`, `surface`, `sous-marin` (`subsurface`), `terre` (`land`). Un objectif « interdire » **sans** milieu interdit tous les milieux.
 
-**« Détruire »** vise les unités ennemies présentes dans la zone, de toutes plateformes ou seulement de celles que liste `platforms` (clés de la base, ou noms exacts). L'objectif est atteint quand il n'en reste plus dans la zone : détruites, ou sorties de la zone. L'éditeur ne règle pas `platforms` : un « détruire » tracé dans l'éditeur vise toutes les unités ennemies de la zone.
+**« Détruire »** vise les unités ennemies présentes dans la zone, de toutes plateformes ou seulement de celles que liste `platforms` (clés de la base, ou noms exacts). L'objectif est atteint quand il n'en reste plus dans la zone : détruites, ou sorties de la zone. Dans l'éditeur, `platforms` se règle par la liste **Matériels visés**.
 
 ```toml
 # (extrait)
@@ -56,6 +57,19 @@ kind = "detruire"
 zone = { lat = 44.63, lon = 33.30, radius_km = 25 }
 platforms = ["dbs:surface:ropucha"]
 value = 10
+```
+
+**« Neutraliser »** vise, comme « détruire », les unités ennemies de la zone (toutes, ou celles de `platforms`), mais se contente de les mettre **hors de combat** : un site frappé par des missiles de croisière est plus souvent hors de combat que détruit. Une unité seulement endommagée compte encore comme en action. L'objectif est jugé **à chaque instant**, sans la tenue d'une heure de « tenir » : il est atteint tant que toutes les unités visées sont hors de combat ou détruites, et redevient en cours quand l'une d'elles est remise en état. Tant qu'il est atteint, il compte pour les phases, pour les missions qui lui sont rattachées et pour les événements du scénario ; mais il n'est jamais acquis avant la fin et n'entre pas dans le score courant. À la fin, il est atteint s'il l'est à ce moment-là.
+
+```toml
+# (extrait)
+[[objective]]
+side = "blue"
+name = "Neutraliser les batteries S-400"
+kind = "neutraliser"
+zone = { lat = 54.88, lon = 21.10, radius_km = 15 }
+platforms = ["dbs:ground:s-400-tel", "dbs:ground:92n6e"]
+value = 20
 ```
 
 **« Protéger »** cite des unités par leur nom (numéroté pour une unité de `count` supérieur à 1). L'objectif est manqué dès que l'une d'elles est détruite. Pour un camp IA, il désigne une zone défensive de 20 km autour des unités à protéger encore vivantes (volume 3, 8.3.1).
@@ -144,8 +158,8 @@ Exemple : bleu a deux objectifs de valeur 10 et 5, rouge un objectif de valeur 5
 | Message | Cause |
 |---|---|
 | `objective …: unknown side "…"` | camp inconnu |
-| `objective …: unknown kind "…" (tenir, prendre, interdire, detruire, proteger, durer; hold, take, deny, destroy, protect, endure)` | type inconnu |
-| `objective …: zone needed` | zone absente pour « tenir », « prendre », « interdire » ou « détruire » |
+| `objective …: unknown kind "…" (tenir, prendre, interdire, detruire, neutraliser, proteger, durer; hold, take, deny, destroy, neutralise, protect, endure)` | type inconnu |
+| `objective …: zone needed` | zone absente pour « tenir », « prendre », « interdire », « détruire » ou « neutraliser » |
 | `objective …: zone radius_km … (more than 0; or a polygon of 3 points or more)` | cercle de rayon nul ou négatif |
 | `objective …: a polygon zone needs at least 3 points [lat, lon] (… given)` | polygone d'un ou deux points (il était ignoré) |
 | `objective …: value … (0 or more)` | valeur négative |

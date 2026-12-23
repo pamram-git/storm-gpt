@@ -4,11 +4,9 @@ STORM simule quatre familles de brouilleurs : les **brouilleurs de radar** (brui
 
 ### 8.2.1 Allumer un brouilleur
 
-Tous les brouilleurs d'une unité partent **éteints**. Ils s'allument et s'éteignent ensemble par le bouton « Brouillage » de la fiche d'unité (« arrêté — mettre en marche » / « en marche — arrêter »). L'ordre suit les délais d'ordres (8.1).
+Tous les brouilleurs d'une unité partent **éteints**. Ils s'allument et s'éteignent par la ligne « Brouillage » de la fiche d'unité, onglet Tactique (« arrêté — mettre en marche » / « en marche — arrêter »). Une unité qui porte plusieurs familles de brouilleurs a un bouton général (« tous arrêtés — tout mettre en marche » / « en marche — tout arrêter ») et un bouton par famille : brouilleur radar, brouilleur de communications, brouilleur GNSS, brouilleur des liaisons satellite, laser d'éblouissement. L'ordre suit les délais d'ordres (8.1).
 
-:::attention
-Le bouton « Brouillage » commande **tous** les brouilleurs de l'unité à la fois : brouilleur de radar, de communications, GNSS, de liaisons satellite, et même un laser d'éblouissement de satellites. Une unité qui porte un brouilleur GNSS et un brouilleur de communications ne peut pas allumer l'un sans l'autre.
-:::
+**Les brouilleurs dédiés.** La base décrit les brouilleurs des plateformes de guerre électronique (le Compass Call EA-37B et ses deux brouilleurs, radar et communications ; les systèmes terrestres Krasukha-4 contre les radars, Borisoglebsk-2 contre les communications HF, VHF et UHF, Murmansk-BN contre les ondes courtes…) avec leur puissance, leur gain et leur bande ; quand ces valeurs ne sont pas publiées, elles sont calculées par un modèle de STORM. Un brouilleur de radar n'est pas un radar : il ne détecte rien. Un brouilleur de communications est reconnu comme tel quelle que soit sa bande.
 
 | Famille | Qui est gêné | Votre camp aussi ? |
 |---|---|---|
@@ -28,7 +26,7 @@ Un brouilleur de radar émet du bruit. Sa puissance utile est la **puissance app
 **Ce que fait l'unité** : chaque radar ennemi qui la regarde voit son rapport signal sur bruit remplacé par signal sur (bruit + brouillage), le brouillage entrant par le lobe principal. En se rapprochant, le radar finit par brûler le brouillage : le rapport brouillage sur signal décroît comme le carré de la distance.
 **Valeurs** : puissance, gain et largeur de bande du brouilleur (données de la base) ; bande du récepteur radar 1 MHz ; gain de traitement 30 dB (hypothèses STORM). Exemple de 5.1.9 : 10 W dans la bande ramènent la portée à 50 % d'un radar de 100 kW à environ 20 km contre une cible de 5 m².
 **Réglage** : bouton « Brouillage ».
-**IA** : l'IA n'allume pas d'elle-même ses brouilleurs de radar (sauf s'ils sont portés par une unité dont elle commande le brouilleur GNSS ou de liaisons satellite, puisque le bouton est commun).
+**IA** : l'IA allume le brouilleur de radar d'une unité quand un avion ou un navire ennemi est à moins de 100 km, et l'éteint sinon (« Brouilleur radar allumé : avion ou navire ennemi à moins de 100 km. ») ; elle laisse à leur mission les brouilleurs d'une escorte qui brouille ou d'un soutien électronique.
 **Journal** : fiche d'unité : « Brouillage : en marche ».
 **Limites** : brouillage de bruit seulement (pas de déception, de fausses cibles ni de vol de porte) ; un brouilleur gêne tous les radars quelle que soit leur fréquence ; pas de gestion de puissance ni de secteur.
 :::
@@ -78,7 +76,7 @@ où P est la puissance de l'émetteur le plus faible des deux extrémités (50 W
 **Ce que fait l'unité** : les liaisons ennemies dans sa bande et sous son horizon sont dégradées ou coupées selon leur marge. Une liaison longue est plus fragile qu'une liaison courte (la marge croît comme le carré de la longueur).
 **Valeurs** : puissance apparente rayonnée et bande du brouilleur (données de la base ; sans bande publiée, toutes les bandes) ; hauteur d'antenne d'un brouilleur terrestre 15 m (mât télescopique) ; seuils 0,1 et 1 ; gain de 20 dB d'un moyen résistant (hypothèses STORM).
 **Réglage** : bouton « Brouillage ». Le calque « Réseaux de communication » montre les brouilleurs connus et les liaisons qui tiennent.
-**IA** : l'IA n'allume pas d'elle-même ses brouilleurs de communications (même réserve que pour les brouilleurs de radar).
+**IA** : l'IA allume le brouilleur de communications d'une unité quand une force ennemie de surface ou terrestre est à moins de 30 km, et l'éteint sinon (« Brouilleur de communications allumé : force ennemie à moins de 30 km. ») ; elle laisse à sa mission celui d'un avion de soutien électronique.
 **Journal** : aucun ; les liaisons coupées disparaissent du calque, les unités isolées sont signalées « isolé » sur leur fiche.
 **Limites** : la puissance des émetteurs est une hypothèse STORM par type de moyen ; le brouillage ne tient pas compte du relief entre le brouilleur et l'unité ; pas de brouillage des liaisons d'armes.
 :::

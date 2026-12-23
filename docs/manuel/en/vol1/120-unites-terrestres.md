@@ -54,7 +54,7 @@ When a formation is selected, the selection banner displays its name and its num
 
 ## 12.3 A formation's card
 
-The card of a formation (**F2**) is presented in section 6.2.4. For a land formation, it reads as follows.
+The card of a formation (**F2**) is presented in section 6.2.6. For a land formation, it reads as follows.
 
 **The header** gives the name of the formation and its echelon: **platoon**, **company** or **battalion**.
 

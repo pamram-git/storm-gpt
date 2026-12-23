@@ -292,7 +292,8 @@ Each objective has a **Name**, a **Side**, a **Kind**, a **Value** (1 by default
 | hold | no enemy land unit in the zone | zone |
 | take | land units of the side are in the zone and the enemy has none left there | zone |
 | deny | no enemy unit of the ticked domains in the zone | zone, Domains |
-| destroy | no enemy unit left in the zone | zone |
+| destroy | no enemy unit left in the zone | zone, Platforms targeted |
+| neutralise | no enemy unit of the zone is in action: all are destroyed or out of action | zone, Platforms targeted |
 | protect | the ticked units are still alive | Units |
 | endure | the given time is reached | Until (min) |
 
@@ -303,7 +304,7 @@ Each objective has a **Name**, a **Side**, a **Kind**, a **Value** (1 by default
 
 ![Drawing a polygon on the map: three corners placed, the polygon closes on the pointer, the instruction at the top right](img/ed-draw-polygon.webp)
 
-The umpire judges the objective on the exact polygon. The **value** weighs in the score; the **phase** chains objectives (phase 1, then 2…). A “destroy” objective drawn in the editor targets all the enemy units in the zone; to target only certain platforms, add the `platforms` key in the file (10.2.4). Chapter 10 details how objectives are judged, the score and the verdict.
+The umpire judges the objective on the exact polygon. The **value** weighs in the score; the **phase** chains objectives (phase 1, then 2…). A “destroy” or “neutralise” objective targets all the enemy units in the zone; to target only certain platforms, tick them in **Platforms targeted** (`platforms` key of the file, 10.2.1). Chapter 10 details how objectives are judged, the score and the verdict.
 
 ## 2.8 Missions tab
 

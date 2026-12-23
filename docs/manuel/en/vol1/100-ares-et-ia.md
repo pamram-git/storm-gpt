@@ -71,6 +71,8 @@ In Ares mode, the header gives the title **AI decisions**, the number of decisio
 
 **Theatre**-level decisions (taking command, main effort, change of effort) are written in bolder characters, with their time in a separate colour. Decisions at the operational and tactical levels (missions created, chained, cancelled or completed, imaging requests to satellites, submarine depth, jammers switched on or off, artillery fire) are written in ordinary characters.
 
+The log also follows, step by step, the **strikes and suppressions of air defences**, the AI's as well as yours: each aircraft's departure (“Aircraft 12 (STRIKE-1): leaves for the strike zone, 140 km away.”), its return and why (rounds fired, 5 min in the zone without a shot, fuel or recall), then the end of the mission (“Mission STRIKE-1 done: at least one shot at its targets.”). A stand-off strike records the departure for the release line, reaching it, the release or the return without release. An escort's escort jamming records each time its jammers are switched on and off.
+
 ![The AI decisions window (here in English): taking command of 60 units, main effort to the west, then the missions created to serve it](img/ai.webp)
 
 The window keeps the **last 80 decisions** and updates every 2 seconds. It has no filter and no sorting. To filter by level (All, Theatre, Operational, Tactical) or to read all decisions again from the beginning, open the **AI intentions** tab of the debriefing (chapter 16, section 16.5).

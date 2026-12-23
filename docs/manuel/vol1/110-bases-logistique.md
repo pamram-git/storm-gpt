@@ -69,7 +69,7 @@ Un avion posé à sa base reste une unité de votre camp, visible dans l'ordre d
 
 ![La fiche d'un avion de transport au sol : la ligne Tâche (« on the ground · take-off in 40 min », au sol · départ dans 40 min) donne le délai avant départ et la mission ; le Raisonnement de l'unité (« On the ground, refuelling », au sol, ravitaillement) le répète ; la ligne Return to base (Retour à la base) indique le seuil bingo](img/tuto-herkules.webp)
 
-Les lignes utiles pour suivre un avion à sa base sont les suivantes :
+La fiche se présente en un bandeau d'état et quatre onglets (section 6.2) : la tâche et la jauge de carburant sont dans le bandeau, le retour à la base et le réarmement sous l'onglet **Commandes**, l'armement sous **Tactique**. Les lignes utiles pour suivre un avion à sa base sont les suivantes :
 
 | Ligne de la fiche | Ce qu'elle affiche |
 |---|---|
@@ -81,13 +81,15 @@ Les lignes utiles pour suivre un avion à sa base sont les suivantes :
 | jauge de **carburant** | quantité et pourcentage, avec un repère au seuil de retour (bingo) |
 | **Carburant cessible** | pour un ravitailleur en vol seulement : ce qu'il peut encore donner |
 
-Le **Raisonnement de l'unité**, en bas de la fiche ou dans sa fenêtre (**F10**, section 9.6), donne la même information en phrases : « Au sol, ravitaillement : repart dans N min. » pendant la remise en œuvre ; « Rentre à sa base : carburant au seuil de retour (bingo). » ou « Rentre à sa base. » pendant le retour.
+Le **Raisonnement de l'unité**, en tête de l'onglet **Situation** de la fiche ou dans sa fenêtre (**Maj+F10**, section 9.6), donne la même information en phrases : « Au sol, ravitaillement : repart dans N min. » pendant la remise en œuvre ; « Rentre à sa base : carburant au seuil de retour (bingo). » ou « Rentre à sa base. » pendant le retour.
+
+**Les avions en alerte au sol.** Un scénario peut placer des avions **en alerte** à leur base : armés et pleins, ils attendent votre ordre. Leur tâche affiche « au sol · en alerte, attend un ordre », et le raisonnement de l'unité : « Au sol, en alerte : décolle dès qu'il reçoit un ordre (Aller à, décollage, mission). » Ils partent sans délai de remise en œuvre dès que vous leur donnez un ordre de déplacement, une attaque, une escorte ou une mission. Dans la fenêtre Missions et objectifs, ils figurent parmi les aéronefs disponibles avec la mention « prêt(s) » (section 9.1.4).
 
 ### 11.3.2 Dans la vue formation et la fenêtre À traiter
 
 Sélectionnez tous les avions d'une base (au cadre, ou par **Semblables** dans le menu radial, section 6.3) et ouvrez la **vue formation** (**F7**, section 6.8) : la colonne **Activité** affiche « au sol (ravitaillement) » pour ceux qui sont remis en œuvre, et les colonnes **Carburant** et **Munitions** permettent de les comparer d'un coup d'œil.
 
-La fenêtre **À traiter** (**F8**, section 9.5) signale les avions qui demandent votre attention : **carburant au seuil**, **munitions épuisées**, **inactive, sans ordre ni mission**.
+La fenêtre **À traiter** (**Maj+F8**, section 9.5) signale les avions qui demandent votre attention : **carburant au seuil**, **munitions épuisées**, **inactive, sans ordre ni mission**.
 
 ## 11.4 Décoller, rentrer, changer d'armement
 
@@ -140,7 +142,7 @@ Une mission de **ravitaillement** transporte des munitions d'une de vos bases à
 
 ### 11.5.1 Le formulaire
 
-Ouvrez la fenêtre **Missions et objectifs** (**F9**, section 9.1) et choisissez le type **ravitaillement** dans la rangée des types. La partie basse de la zone de création devient un formulaire :
+Ouvrez la fenêtre **Missions et objectifs** (**F11**, section 9.1), cliquez sur **+ Mission** et choisissez le type **ravitaillement** dans le groupe **Terre**. Avec une sélection et la case **y affecter la sélection** cochée, le type n'est proposé que si elle compte des aéronefs : sélectionnez vos avions de transport, ou décochez la case. La fenêtre de création devient un formulaire :
 
 | Élément | Rôle |
 |---|---|

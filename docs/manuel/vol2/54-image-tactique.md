@@ -45,9 +45,17 @@ La vitesse estimée est bornée par la vitesse maximale admise du milieu : une m
 
 ### 5.4.4 Fusion et doublons
 
-**Formations.** Rien ne dit à l'association de quel objet vient une mesure. Deux avions en formation serrée, dont les positions mesurées tombent dans la même porte, ne font qu'un contact ; un contact peut passer d'un objet à l'autre quand ils se séparent.
+**Raids.** Des avions plus proches les uns des autres que les capteurs ne savent les séparer forment un seul contact, un **raid**, qui porte le nombre d'avions qu'il réunit (volume 1, 7.1.9). Deux avions localisés par le camp dans la même seconde sont mesurés comme un seul quand moins de 1,5 km les sépare, ou moins de 3 km s'ils étaient déjà dans le même contact : une paire à la limite ne se sépare pas et ne se rejoint pas à chaque seconde. La position du raid est la moyenne des leurs, pondérée par leur précision ; son niveau de classement, le meilleur des leurs. Quand un avion quitte le raid, le groupe le plus nombreux garde le numéro, et l'avion parti ouvre un nouveau contact.
+
+**Contact aérien et avions couverts.** Un contact aérien localisé, d'une erreur inférieure à 5 km, ne suit que l'avion ou le raid qu'il couvre ; il ne passe à un autre avion que si celui-ci est dans sa porte (3 km au moins). Un contact plus imprécis est partagé, comme avant, par les avions qui tombent dans sa porte. Un relèvement venu d'un émetteur que le contact ne couvre pas ne le déplace pas et ne lui donne pas son objet.
+
+**Avions rapides.** Le contact d'un avion rapide admet deux fois l'accélération ordinaire du milieu au-dessus de 400 m/s (à partir de 200 m/s, progressivement) : un chasseur qui vire à 1 500 km/h entre deux passages de radar garde son contact.
+
+**Continuité des radars de veille.** Un radar de veille aérienne garde sa propre piste d'un avion pendant 2 minutes de balayages manqués (une demi-minute dans les autres milieux) : un avion à la limite de portée garde son numéro.
 
 **Véhicules au sol.** Les viseurs optiques et thermiques séparent chaque véhicule (5.3.6) : quand deux véhicules vus par eux dans la même seconde choisiraient le même contact, le plus proche le garde et l'autre ouvre son propre contact. Un radar peut en revanche fondre une colonne en un seul contact.
+
+**Contact perdu puis retrouvé.** Un contact qui n'est plus alimenté dérive sur sa dernière estimation, avec une erreur qui grandit. Quand un nouveau contact apparaît là où l'ancien serait arrivé s'il avait gardé son cap et sa vitesse (à moins de deux écarts types, erreur de l'ancien jusqu'à 60 km), les deux sont fusionnés : l'objet retrouvé reprend son ancien numéro. Les missiles tirés sur le contact abandonné passent au contact gardé.
 
 **Doublons.** Une mesure qui tombe juste hors de la porte d'un contact en ouvre un second sur le même objet. STORM fusionne chaque seconde deux contacts localisés qui décrivent manifestement le même objet :
 
@@ -68,7 +76,7 @@ La vitesse estimée est bornée par la vitesse maximale admise du milieu : une m
 **Réglage** : aucun.
 **IA** : identique : l'image de l'IA est fabriquée de la même façon.
 **Journal** : aucun ; un doublon fusionné disparaît de la fenêtre Contacts.
-**Limites** : pas d'association multi-hypothèses ; deux navires côte à côte avec de petites erreurs restent distincts, une formation serrée d'avions fait un contact.
+**Limites** : pas d'association multi-hypothèses ; deux navires côte à côte avec de petites erreurs restent distincts, une formation serrée d'avions fait un raid.
 :::
 
 ### 5.4.5 Classement et identification
@@ -113,7 +121,7 @@ La fenêtre Contacts grise les contacts vus il y a plus de 60 s ; leur colonne �
 
 ### 5.4.7 Les objectifs planifiés
 
-Une installation fixe que votre renseignement a localisée avant le début du scénario est un **objectif planifié** : un contact identifié, d'une erreur de 50 m, qui ne bouge pas, ne vieillit jamais et est connu de toutes les unités du camp, sans besoin de liaison. Il disparaît seulement quand l'installation est détruite.
+Une installation fixe que votre renseignement a localisée avant le début du scénario est un **objectif planifié** : un contact identifié, d'une erreur de 50 m, qui ne bouge pas, ne vieillit jamais et est connu de toutes les unités du camp, sans besoin de liaison. Il disparaît seulement quand l'installation est détruite. Il garde sa position relevée et son objet : les relèvements d'autres émetteurs, recoupés près de lui, ne le déplacent pas et ne le renomment pas. Les frappes le visent avant les autres contacts de leur zone (2.3.6).
 
 ### 5.4.8 Ce que l'IA voit
 

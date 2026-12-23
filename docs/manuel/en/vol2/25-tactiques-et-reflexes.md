@@ -79,6 +79,10 @@ Example: a Rafale seen from the front presents 2.45 m² (database value). Agains
 
 Two physical rules, common to all sides, give the crank and the notch their meaning.
 
+:::attention
+An air-to-air missile fired by an aircraft at a contact, and a radar-guided surface-to-air or ship-to-air missile fired at an air contact, follow the **flat rule** (2.8.2): steered to the aircraft behind the contact, they are neither decoyed nor lost in the Doppler notch, and their outcome is drawn in one go. The detailed rules of this sub-chapter (decoys, Doppler notch, support by the shooter's radar) apply to the other shots. Crank, notch and evasion remain useful: they change the geometry of the shot and the energy the missile has left.
+:::
+
 :::fiche Support of a missile by the shooter's radar
 **Trigger**: an aircraft has fired an air-to-air missile that still needs it: semi-active until impact, active until its seeker locks on, command-guided always.
 **What the unit does**: the missile receives its updates (and a semi-active missile its illumination) only as long as the shooter's air radar is on, keeps the target within its antenna limit and within its range, and — for a Doppler radar looking down — does not lose it in the Doppler notch. Otherwise, the missile flies towards the last point received and its seeker searches there.

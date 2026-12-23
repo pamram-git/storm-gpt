@@ -217,7 +217,7 @@ The **Folders** section tells where STORM reads its geographic data and writes i
 
 ## 17.8 Sound
 
-STORM reports a few important events with short sounds, with no background or sound effects: these are command-post alerts made by the program itself (no recording is played). They concern only what your side knows: a contact your sensors have not detected, or a hostile munition nobody saw leave, stays silent (in Ares mode everything is heard, as everything is seen). During the replay, no sound is played.
+STORM reports a few important events with short sounds, with no sound effects: these are command-post alerts made by the program itself (no recording is played). They concern only what your side knows: a contact your sensors have not detected, or a hostile munition nobody saw leave, stays silent (in Ares mode everything is heard, as everything is seen). During the replay, no alert is played. A discreet background music, looped, may be added (section 17.8.2).
 
 ### 17.8.1 The alerts
 
@@ -237,10 +237,15 @@ STORM reports a few important events with short sounds, with no background or so
 | Setting | Choices | Default |
 |---|---|---|
 | Master volume | 0, 25, 50, 75, 100 % | 60 % |
+| Background music | on or off, volume from 0 to 100 % | on, 15 % |
 | Alerts | on or off, volume from 0 to 100 % | on, 70 % |
 | Each of the eight alerts | on or off, **Listen** button | on |
 
-A master volume of 0 % turns every sound off. Below the first two lines, the window lists the eight alerts of table 17.8.1, each with what sets it off, an on/off setting and a **Listen** button that plays it at once (for the incoming threat, the missile then the torpedo). Settings apply at once.
+A master volume of 0 % turns every sound off, music included.
+
+**The background music** is an audio file looped, very low, by the map window. STORM first plays your own music: put an audio file (mp3, ogg, wav or flac) in the `Documents\STORM\musique` folder; it is taken at the next start. Otherwise it plays the one supplied with the application. The note under the setting says which file is played and from which folder; remove your file from that folder to go back to STORM's music.
+
+Below the first three lines, the window lists the eight alerts of table 17.8.1, each with what sets it off, an on/off setting and a **Listen** button that plays it at once (for the incoming threat, the missile then the torpedo). Settings apply at once.
 
 ### 17.8.3 When the sound goes quiet
 
