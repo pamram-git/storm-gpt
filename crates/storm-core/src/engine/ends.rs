@@ -14,7 +14,9 @@
 //! decided before the end ("tenir", "interdire", "protéger", "durer" before its time, decision 4
 //! of P) are judged on the state of the world at that moment. For condition A (point 27.40),
 //! "tenir" and "interdire" count as decided once held for `missions::HOLD_S` without a break,
-//! "protéger" once lost or once every other objective of its side is decided.
+//! "protéger" once lost or once every other objective of its side is decided, "neutraliser"
+//! (lot P26) while its targets are all out of action (judged on the moment, never decided for
+//! good before the end: it does not count in the running score).
 //!
 //! Checked once a second (phase 85), from the truth only: deterministic, saved (format 21).
 

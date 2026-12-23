@@ -71,7 +71,7 @@ function xeSetCountrySide(d, c, target, own) {
 }
 
 /** Kinds of objective of the file (decision 4 of lot P8), with their names in the editor. */
-const XE_OBJ_KINDS = [['tenir', 'Hold'], ['prendre', 'Take'], ['interdire', 'Deny'], ['detruire', 'Destroy'], ['proteger', 'Protect'], ['durer', 'Endure']];
+const XE_OBJ_KINDS = [['tenir', 'Hold'], ['prendre', 'Take'], ['interdire', 'Deny'], ['detruire', 'Destroy'], ['neutraliser', 'Neutralise'], ['proteger', 'Protect'], ['durer', 'Endure']];
 
 /** A new objective of `kind` for `side` around (lat, lon): a zone of 25 km (none to endure). */
 function xeNewObjective(d, kind, side, lat, lon, untilMin) {

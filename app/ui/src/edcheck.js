@@ -2,7 +2,7 @@
 // 01/12/2026). Plain functions on the scenario data, kept apart from panels.js so that a future
 // dedicated scenario builder (decision of P, 01/12/2026) can reuse them. Needs t() from the page.
 
-const EDCK_ZONE_OBJ = ['tenir', 'prendre', 'interdire', 'detruire'];
+const EDCK_ZONE_OBJ = ['tenir', 'prendre', 'interdire', 'detruire', 'neutraliser'];
 const EDCK_NO_ZONE_MIS = ['escorte', 'ravitaillement', 'convoi', 'couverture', 'soutien'];
 const EDCK_STRIKE_MIS = ['frappe', 'suppression'];
 // Point 26.15: alternative names of the mission kinds that the scenario loader accepts

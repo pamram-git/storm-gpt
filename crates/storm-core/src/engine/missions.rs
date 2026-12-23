@@ -12,6 +12,16 @@
 //!
 //! Engagement itself is left to the rules of engagement and the automatic engagement of lot P5:
 //! a strike sets its aircraft to weapons free and takes them within range.
+//!
+//! Lot P26, objective "neutraliser" (`ObjectiveKind::Neutralize`). Hypothesis (H, to be validated
+//! by P): a hardened site hit by cruise missiles is more often put out of action than destroyed,
+//! so "détruire" stays pending; "neutraliser" asks only that no enemy unit of the platforms in the
+//! zone be in action (destroyed or out of action, `Engine::status`; damaged still counts as in
+//! action). A site comes back into action when its repair ends, so the objective is judged on
+//! the moment, with no `HOLD_S` hold (it is not a "tenir" kind): achieved for the phases, the
+//! missions attached and the scenario events while the targets are down, pending again when one
+//! is repaired; never decided for good before the end (not counted in the running score), and
+//! achieved at the end if it is achieved at that moment.
 
 use super::sense::{AIR, LAND, SUBSURFACE, SURFACE};
 use super::{Command, Engine, Motion, Task, Tick, Unit, UnitId};
@@ -49,6 +59,10 @@ pub enum ObjectiveKind {
     Protect { units: Vec<UnitId> },
     /// Last until this tick.
     Endure { until: Tick },
+    /// Lot P26 ("neutraliser"): no enemy unit of these platforms (any if empty) in the zone in
+    /// action, i.e. each one destroyed or out of action (`Engine::status`). Appended last (save
+    /// format 61). Judged on the moment: see `Engine::objective_decided_now`.
+    Neutralize { zone: Zone, platforms: Vec<u32> },
 }
 
 /// Objective the player defines during the simulation (lot P9.4), carried by an order (hence
@@ -928,6 +942,14 @@ impl Engine {
                 if list.iter().all(|id| self.unit(*id).is_some_and(|u| u.alive)) { Status::Achieved } else { Status::Failed }
             }
             ObjectiveKind::Endure { until } => if self.tick() >= *until { Status::Achieved } else { Status::Pending },
+            ObjectiveKind::Neutralize { zone, platforms } => {
+                // Lot P26: a unit counts while in action (operational or merely damaged); one
+                // destroyed or out of action (repair under way, vehicle immobilised or disarmed)
+                // does not.
+                let left = units.iter().filter(enemy).any(|u| (platforms.is_empty() || platforms.contains(&u.platform)) && zin(zone, u.lat, u.lon)
+                    && matches!(self.status(u.id), Some(super::damage::Status::Operational | super::damage::Status::Damaged)));
+                if left { Status::Pending } else { Status::Achieved }
+            }
         }
     }
 
@@ -953,8 +975,16 @@ impl Engine {
     /// objectives (point 27.40). A "tenir" or "interdire" objective is achieved once held for
     /// `HOLD_S` without a break (`objective_held`), and pending before; the others as the referee
     /// judges them on the moment (`objective_verdict`, not the last one).
+    ///
+    /// Lot P26 (H, to be validated by P): a "neutraliser" objective is judged on the moment,
+    /// without the `HOLD_S` hold of "tenir": it is achieved here as long as every target is out of
+    /// action, and pending again once one is back in action at the end of its repair (missions
+    /// attached to it are then released, events fire, condition A counts it). It is never
+    /// decided for good before the end (`objective_verdict`, not the last one: pending, so the
+    /// running score does not count it); at the end it is achieved if achieved at that moment.
     pub fn objective_decided_now(&self, o: &Objective) -> Status {
         if Self::is_hold_kind(o) { return if self.objective_held(o) { Status::Achieved } else { Status::Pending }; }
+        if matches!(o.kind, ObjectiveKind::Neutralize { .. }) { return self.objective_status(o); }
         self.objective_verdict(o, false)
     }
 

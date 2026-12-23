@@ -63,6 +63,26 @@ impl Engine {
         Ok(())
     }
 
+    /// Lot P26: `Command::SetReleaseLine`, the player's change of a strike mission's stand-off
+    /// release during the game: only an open (active or waiting) strike mission; the distance
+    /// positive and finite. Taking it off sends the aircraft holding at the line on into the zone
+    /// (stage 1, the ordinary strike from there).
+    pub fn order_release_line(&mut self, id: u32, line: Option<ReleaseLine>) -> Result<(), String> {
+        let Some(m) = self.missions().get(&id) else { return Err("no such mission".into()) };
+        if !matches!(m.state, MissionState::Active | MissionState::Waiting) { return Err("mission ended".into()); }
+        match line {
+            Some(l) => self.set_release_line(id, l.radius_m, l.transit),
+            None => {
+                if !matches!(m.kind, MissionKind::Strike { .. }) { return Err("standoff requires a strike mission".into()); }
+                self.world.resource_mut::<ReleaseLines>().0.remove(&id);
+                if let Some(m) = self.world.resource_mut::<Plans>().missions.get_mut(&id) {
+                    for leg in m.legs.values_mut() { if leg.stage == RELEASING { leg.stage = 1; } }
+                }
+                Ok(())
+            }
+        }
+    }
+
     pub(super) fn air_leg(&self, mid: u32, mut zone: Zone) -> (Zone, f64) {
         if let Some(line) = self.release_line(mid) {
             zone.radius = line.radius_m;

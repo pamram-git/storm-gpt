@@ -588,6 +588,7 @@ function StrikePlanEdit({ m, v }) {
     ${m.strike ? html`<div class="row"><span class="k"></span><span class="hint">${p.tot_force != null ? t('sp.in_force', fmtDtg(p.tot_force), t(p.tot_chosen ? 'sp.chosen' : 'sp.computed')) : t('sp.none_yet')}</span>
       ${p.late != null ? html`<span class="lk late" title=${t('sp.late_tip')}>⚠ ${t('sp.late', fmtLate(p.late))}</span>` : ''}</div>` : ''}
     <div class="row"><span class="seg"><button onClick=${clear}>${t('sp.clear')}</button></span></div>
+    ${m.standoff ? html`<${StandoffEdit} m=${m} setMsg=${setMsg} />` : ''}
     ${m.strike && m.coord ? html`<div class="row"><span class="k" title=${t('sp.group_hint')}>${t('sp.group_tot', m.coord)}</span><${TotPicker} value=${gtot} now=${now} onChange=${changeGroup} /></div>
       <div class="row"><span class="k"></span><span class="seg"><button onClick=${() => { setGtot(null); group(() => sendGroup(null), true); }}>${t('sp.clear')}</button></span><span class="hint">${t('sp.group_hint')}</span></div>` : ''}
     ${msg ? html`<div class="row"><span class="hint">${msg}</span></div>` : ''}
@@ -598,6 +599,33 @@ function StrikePlanEdit({ m, v }) {
         : html`<span class="fp none">${t('sp.no_launch')}</span>`}</li>`;
     })}</ul>` : ''}</div>`;
 }
+/** Lot P26: stand-off release of a strike mission: on or off, release distance (km) and the
+ *  declared flight time of the munitions (minutes, optional, schedule only); sent at once (the
+ *  numbers once typing stops), no Apply button. The aircraft fly to the release line, release
+ *  there and turn home (strict policy). */
+function StandoffEdit({ m, setMsg }) {
+  const s0 = m.standoff;
+  const [on, setOn] = useState(s0.on);
+  const [km, setKm] = useState(s0.distance_km != null ? Math.round(s0.distance_km * 10) / 10 : Math.max(20, Math.round((m.radius_km || 0) * 3)));
+  const [mn, setMn] = useState(s0.transit_min ? Math.round(s0.transit_min * 10) / 10 : null);
+  const later = useDebounced();
+  const send = (n) => invoke('sim_standoff', { seq: 0, id: m.id, on: n.on, distanceKm: n.on ? n.km : null, transitMin: n.on ? n.mn : null, policy: 'strict' })
+    .then(() => setMsg(t(n.on ? 'so.applied' : 'so.removed', m.name))).catch((e) => setMsg(String(e)));
+  const change = (patch, now = false) => {
+    const n = { on, km, mn, ...patch };
+    setOn(n.on); setKm(n.km); setMn(n.mn);
+    if (n.on && !(n.km > 0)) { setMsg(t('so.err_distance')); return; }
+    later(() => send(n), now);
+  };
+  return html`<div class="row"><span class="k" title=${t('so.hint')}>${t('so.title')}</span>
+      <label><input type="checkbox" checked=${on} onChange=${(e) => change({ on: e.target.checked }, true)} /> ${t(on ? 'so.on' : 'so.off')}</label></div>
+    ${on ? html`<div class="row"><span class="k">${t('so.distance')}</span><input type="number" min="1" max="2000" step="1" value=${km}
+        onInput=${(e) => change({ km: Number(e.target.value) })} /></div>
+      <div class="row"><span class="k" title=${t('so.transit_hint')}>${t('so.transit')}</span><input type="number" min="0" max="600" step="0.5" placeholder="—" value=${mn ?? ''}
+        onInput=${(e) => change({ mn: e.target.value === '' ? null : Math.max(0, Number(e.target.value) || 0) })} /><span class="hint">${t('so.transit_hint')}</span></div>` : ''}
+    <div class="row"><span class="k"></span><span class="hint">${t('so.hint')}</span></div>`;
+}
+
 /** Lot V0d (F-41): objective of the player's side a mission works towards, and whether it stops
  *  once that objective is decided (achieved: done; failed: cancelled) or continues. */
 function ObjectiveEdit({ m, objectives }) {
@@ -2509,7 +2537,7 @@ function edLand(m, i, change, nbr, posBtn, pick, sel, others, fallbackBtns) {
 }
 
 const ED_TABS = [['general', 'ed.tab_general'], ['forces', 'ed.tab_forces'], ['map', 'ed.tab_map'], ['objectives', 'ed.tab_objectives'], ['missions', 'ed.tab_missions'], ['timeline', 'ed.tab_timeline'], ['command', 'ed.tab_command'], ['file', 'ed.tab_file']];
-const OBJ_KINDS = ['tenir', 'prendre', 'interdire', 'detruire', 'proteger', 'durer'];
+const OBJ_KINDS = ['tenir', 'prendre', 'interdire', 'detruire', 'proteger', 'durer', 'neutraliser'];
 const MIS_KINDS = ['patrouille-aerienne', 'balayage', 'frappe', 'escorte', 'suppression', 'guet-aerien', 'ravitailleur', 'soutien-electronique', 'patrouille-navale', 'anti-sous-marine', 'minage', 'deminage', 'convoi', 'attaque', 'defense', 'freinage', 'couverture', 'soutien', 'reconnaissance', 'ravitaillement'];
 // Requirement F-31: ground missions without a zone (a screen holds a line, a support follows a mission).
 const MIS_LAND = ['couverture', 'soutien'];
@@ -3504,7 +3532,7 @@ function Editor() {
   } else if (tab === 'objectives') {
     const rows = (d.objective || []).map((o, i) => {
       const key = `objective:${i}`;
-      const zoneKind = ['tenir', 'prendre', 'interdire', 'detruire'].includes(o.kind);
+      const zoneKind = ['tenir', 'prendre', 'interdire', 'detruire', 'neutraliser'].includes(o.kind);
       return html`${head(key, o.name, `${t(sideOf(o.side) ? 'side.red' : 'side.blue')} · ${t(`ed.obj_${o.kind}`)} · ${t('deb.value', fmtNum(o.value ?? 1))}`, () => change((x) => { x.objective.splice(i, 1); }))}
         ${open === key ? html`<div class="grid body">
           ${txt('ed.name', o.name, (v) => change((x) => { x.objective[i].name = v; }))}
@@ -3519,7 +3547,7 @@ function Editor() {
           ${zoneKind ? radius(circleOf(o.zone), (v) => change((x) => { x.objective[i].zone.radius_km = v || 1; })) : null}
           ${o.kind === 'interdire' ? html`<span class="f wide"><span>${t('ed.domains')}</span><span class="row">${DOMS.map((k) => html`<label class="ck"><input type="checkbox" checked=${(o.domains || []).includes(k)} onChange=${(e) => change((x) => { const l = new Set(x.objective[i].domains || []); if (e.target.checked) l.add(k); else l.delete(k); x.objective[i].domains = [...l]; })} />${t(`ed.dom_${k}`)}</label>`)}</span></span>` : null}
           ${o.kind === 'proteger' ? html`<span class="f wide"><span>${t('ed.units')}</span><span class="row wrap">${unitLabels(d, sideOf(o.side)).map((n) => html`<label class="ck"><input type="checkbox" checked=${(o.units || []).includes(n)} onChange=${(e) => change((x) => { const l = new Set(x.objective[i].units || []); if (e.target.checked) l.add(n); else l.delete(n); x.objective[i].units = [...l]; })} />${n}</label>`)}</span></span>` : null}
-          ${o.kind === 'detruire' ? html`<span class="f wide" title=${t('ed.obj_platforms_hint')}><span>${t('ed.obj_platforms')}</span><span class="row wrap">
+          ${o.kind === 'detruire' || o.kind === 'neutraliser' ? html`<span class="f wide" title=${t('ed.obj_platforms_hint')}><span>${t('ed.obj_platforms')}</span><span class="row wrap">
             ${(o.platforms || []).map((k, j) => html`<span class="chip">${k}<button class="del" title=${t('ed.delete')} onClick=${() => change((x) => { x.objective[i].platforms.splice(j, 1); })}>✕</button></span>`)}
             <input class="q" placeholder=${t('ed.search')} onInput=${(e) => search('platform')(e.target.value)} /></span></span>
             ${found.what === 'platform' && found.list.length ? html`<div class="found wide">${found.list.map((p) => html`<button onClick=${() => { change((x) => { const l = (x.objective[i].platforms ||= []); if (!l.includes(p.key)) l.push(p.key); }); setFound({ what: null, list: [] }); }}><b>${p.name}</b><small>${t(DOM_KEY[p.domain] || p.domain)} · ${p.key}</small></button>`)}</div>` : null}` : null}

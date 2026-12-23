@@ -148,7 +148,8 @@ impl Engine {
         let mut best: Option<(bool, f64, u32)> = None;
         for o in self.objectives().iter().filter(|o| o.side == side && o.phase >= ph) {
             let (lat, lon, r) = match &o.kind {
-                ObjectiveKind::Hold { zone } | ObjectiveKind::Take { zone } | ObjectiveKind::Deny { zone, .. } | ObjectiveKind::Destroy { zone, .. } => (zone.lat, zone.lon, zone.radius),
+                ObjectiveKind::Hold { zone } | ObjectiveKind::Take { zone } | ObjectiveKind::Deny { zone, .. } | ObjectiveKind::Destroy { zone, .. }
+                | ObjectiveKind::Neutralize { zone, .. } => (zone.lat, zone.lon, zone.radius),
                 ObjectiveKind::Protect { units } => match units.iter().filter_map(|u| self.unit(*u)).find(|u| u.alive) { Some(u) => (u.lat, u.lon, 0.0), None => continue },
                 ObjectiveKind::Endure { .. } => continue,
             };

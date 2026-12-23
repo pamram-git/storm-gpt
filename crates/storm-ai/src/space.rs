@@ -151,7 +151,7 @@ impl SpaceAi {
             self.asked_objectives = true;
             use storm_core::engine::missions::ObjectiveKind as K;
             for o in view.objectives() {
-                if let K::Hold { zone } | K::Take { zone } | K::Deny { zone, .. } | K::Destroy { zone, .. } = &o.kind { targets.push((zone.lat, zone.lon)); }
+                if let K::Hold { zone } | K::Take { zone } | K::Deny { zone, .. } | K::Destroy { zone, .. } | K::Neutralize { zone, .. } = &o.kind { targets.push((zone.lat, zone.lon)); }
             }
         }
         let t = view.tick();

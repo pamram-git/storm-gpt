@@ -436,6 +436,10 @@ pub enum Command {
     /// a unit of its side or a contact of its side's picture, keeping station on it until the
     /// target is lost, it goes home, or another order of route, attack or mission. Appended last.
     Follow { unit: UnitId, target: follow::FollowTarget },
+    /// Lot P26: stand-off release of a strike mission (strict policy): the release circle around
+    /// the zone centre and the declared munition transit, `None` to take it off; see
+    /// `Engine::set_release_line`. Planning at the headquarters: no order delay. Appended last.
+    SetReleaseLine { id: u32, line: Option<strikes::ReleaseLine> },
 }
 
 /// Kinds of jammers of `Command::SetJammer` (lot M30a, point 27.22).
@@ -474,7 +478,7 @@ impl Command {
             | Command::SpaceRequest { .. } | Command::SpaceCancel { .. } | Command::SetSpaceRoe { .. } | Command::AsatCancel { .. }
             | Command::RequestEscalation { .. } | Command::RequestDeescalation { .. } | Command::GeoDecision { .. }
             | Command::CyberStart { .. } | Command::CyberCancel { .. } | Command::SetCyberPosture { .. } | Command::SetMissionLinks { .. } | Command::DefineCoordGroup { .. }
-            | Command::SetStrikePlan { .. } | Command::SetGroupTot { .. } | Command::SetAirLogistics { .. } | Command::SetMissionLoadout { .. } | Command::EditFlightPlan { .. } | Command::SetEscortJam { .. }
+            | Command::SetStrikePlan { .. } | Command::SetGroupTot { .. } | Command::SetAirLogistics { .. } | Command::SetMissionLoadout { .. } | Command::EditFlightPlan { .. } | Command::SetEscortJam { .. } | Command::SetReleaseLine { .. }
             | Command::DelegateUnit { .. } | Command::Delegate { .. } | Command::DeclareChannel { .. } | Command::RetaskMission { .. }
             | Command::DefineRoeZone { .. } | Command::AddRoeZonePoint { .. } | Command::RemoveRoeZone { .. } | Command::SetPosture { .. } => UnitId(u32::MAX),
             | Command::SetMissionObjective { .. } | Command::FormGroup { .. } | Command::GroupAdd { .. } | Command::GroupRemove { .. }
@@ -2268,6 +2272,7 @@ impl Engine {
         if let Command::SetSubReflex { side, unit, on } = c { return self.set_sub_reflex(side, unit, on); }
         if let Command::SetShootScoot { side, unit, on } = c { return self.set_shoot_scoot(side, unit, on); }
         if let Command::SetEscortJam { id, on } = c { return self.set_escort_jam(id, on); }
+        if let Command::SetReleaseLine { id, line } = c { return self.order_release_line(id, line).is_ok(); }
         if let Command::AirRefuel { unit, mission } = c { return self.air_refuel(unit, mission, t); }
         if let Command::SetMissionLoadout { id, platform, loadout } = c { return self.set_mission_loadout(id, platform, loadout); }
         if let Command::SetUnitLoadout { unit, loadout } = c { return self.set_unit_loadout(unit, loadout); }
@@ -3129,7 +3134,7 @@ fn apply(u: &mut Unit, c: Command) {
         | Command::CyberStart { .. } | Command::CyberCancel { .. } | Command::SetCyberPosture { .. } | Command::SetWeaponDoctrine { .. } | Command::SetMissionLinks { .. } | Command::DefineCoordGroup { .. } | Command::Follow { .. }
         | Command::SetStrikePlan { .. } | Command::SetGroupTot { .. } | Command::SetAirTactic { .. } | Command::SetAirLogistics { .. } | Command::SetMissionLoadout { .. } | Command::SetSubReflex { .. } | Command::EditFlightPlan { .. } | Command::DemolishBridge { .. }
         | Command::DelegateUnit { .. } | Command::Delegate { .. } | Command::DeclareChannel { .. } | Command::RetaskMission { .. }
-        | Command::SetShootScoot { .. } | Command::SetEscortJam { .. } | Command::AirRefuel { .. }
+        | Command::SetShootScoot { .. } | Command::SetEscortJam { .. } | Command::SetReleaseLine { .. } | Command::AirRefuel { .. }
         | Command::StayOnGround { .. } | Command::TakeOff { .. } | Command::LaunchUuv { .. } | Command::RecoverUuv { .. } | Command::SetUnitLoadout { .. } | Command::Embark { .. } | Command::Disembark { .. } | Command::Airdrop { .. } | Command::DisembarkAt { .. }
         | Command::DefineRoeZone { .. } | Command::AddRoeZonePoint { .. } | Command::RemoveRoeZone { .. } | Command::SetPosture { .. } => {} // applied by `exec`
         | Command::SetMissionObjective { .. } | Command::FormGroup { .. } | Command::GroupAdd { .. } | Command::GroupRemove { .. }
@@ -3201,3 +3206,5 @@ mod tests_v0d_landmis;
 mod tests_h5;
 #[cfg(test)]
 mod tests_cover;
+#[cfg(test)]
+mod tests_p26;

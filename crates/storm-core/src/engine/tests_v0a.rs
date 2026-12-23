@@ -381,3 +381,38 @@ fn standoff_holds_fire_until_the_line_then_turns_home_even_without_a_target() {
         assert_eq!(e.engagements().iter().any(|ev| matches!(ev, weapons::Event::Launch { .. })), !sites.is_empty());
     }
 }
+
+#[test]
+fn p26_release_line_is_set_and_cleared_by_a_journaled_command() {
+    use super::strikes::ReleaseLine;
+    let zone = missions::Zone { lat: 55.12 * DEG, lon: 18.0 * DEG, radius: 2_000.0 };
+    let mut e = ta05_flight(missions::MissionKind::Strike { zone, domains: sense::LAND, alt: 6_000.0 },
+        weapons::SeekerKind::Optical, true, &[(10, 55.12, 0.0)]);
+    let line = ReleaseLine { radius_m: 7_000.0, transit: Tick(6_000) };
+    // Refused: bad distances, unknown mission.
+    for r in [0.0, -1.0, f64::NAN, f64::INFINITY] {
+        assert!(!e.exec(e.tick(), Command::SetReleaseLine { id: 1, line: Some(ReleaseLine { radius_m: r, transit: Tick(0) }) }), "{r}");
+    }
+    assert!(!e.exec(e.tick(), Command::SetReleaseLine { id: 99, line: Some(line) }));
+    assert_eq!(e.release_line(1), None);
+    // Through the journal, as the player's order.
+    e.submit(Command::SetReleaseLine { id: 1, line: Some(line) });
+    e.run_until(Tick(e.tick().0 + 10));
+    assert_eq!(e.release_line(1), Some(line));
+    assert!(e.journal().iter().any(|j| matches!(j.command, Command::SetReleaseLine { id: 1, line: Some(_) })));
+    e.submit(Command::SetReleaseLine { id: 1, line: None });
+    e.run_until(Tick(e.tick().0 + 10));
+    assert_eq!(e.release_line(1), None);
+    e.submit(Command::SetReleaseLine { id: 1, line: Some(line) });
+    for _ in 0..55 {
+        e.run_until(Tick(e.tick().0 + 100));
+        let u = e.unit(UnitId(1)).unwrap();
+        assert!(zone.dist(u.lat, u.lon) >= 7_000.0);
+        if u.task == Task::ReturnToBase { break; }
+    }
+    assert_eq!(e.unit(UnitId(1)).unwrap().task, Task::ReturnToBase);
+    // Not on another kind of mission.
+    let mut s = ta05_flight(missions::MissionKind::Sead { zone, alt: 6_000.0 }, weapons::SeekerKind::AntiRadiation, true, &[(10, 55.12, 0.0)]);
+    assert!(!s.exec(s.tick(), Command::SetReleaseLine { id: 1, line: Some(line) }));
+    assert!(!s.exec(s.tick(), Command::SetReleaseLine { id: 1, line: None }));
+}

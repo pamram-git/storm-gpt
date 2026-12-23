@@ -803,8 +803,9 @@ impl ZoneFileSpec {
 
 /// An objective (decision 4 of lot P8): kind "tenir", "prendre", "interdire" (with `domains`:
 /// "air", "surface", "sous-marin", "terre"; every domain when absent, point 27.38), "detruire"
-/// (with `platforms`, keys or names; any if absent), "proteger" (with `units`) or "durer" (with
-/// `until_min`, minutes from the start). `value` 0 or more (1 by default), `phase` from 1.
+/// (with `platforms`, keys or names; any if absent), "neutraliser" (lot P26, like "detruire": the
+/// targets destroyed or out of action), "proteger" (with `units`) or "durer" (with `until_min`,
+/// minutes from the start). `value` 0 or more (1 by default), `phase` from 1.
 #[derive(Debug, Deserialize, serde::Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct ObjectiveFileSpec {
@@ -2075,17 +2076,20 @@ fn load_inner(text: &str, base: &Base, opts: LoadOptions, seed: Option<u64>, giv
             if !o.value.is_finite() || o.value < 0.0 { return Err(format!("{what}: value {} (0 or more)", o.value)); }
             if o.phase == 0 { return Err(format!("{what}: phase 0 (phases count from 1)")); }
             let zone = || match o.zone.as_ref() { Some(z) => { z.check(&what, false)?; Ok(z.zone()) } None => Err(format!("{what}: zone needed")) };
+            let platforms = || o.platforms.iter().map(|k| {
+                base.platforms.iter().position(|p| p.key == *k || p.name == *k).map(|i| i as u32).ok_or_else(|| format!("{what}: no platform {k:?} in the base"))
+            }).collect::<Result<Vec<_>, _>>();
             let kind = match o.kind.as_str() {
                 "tenir" | "hold" => ObjectiveKind::Hold { zone: zone()? },
                 "prendre" | "take" => ObjectiveKind::Take { zone: zone()? },
                 // Point 27.38: "interdire" without domains denies every domain (it was always achieved).
                 "interdire" | "deny" => ObjectiveKind::Deny { zone: zone()?, domains: if o.domains.is_empty() { ALL_DOMAINS } else { domain_bits(&o.domains, &what)? } },
-                "detruire" | "détruire" | "destroy" => ObjectiveKind::Destroy { zone: zone()?, platforms: o.platforms.iter().map(|k| {
-                    base.platforms.iter().position(|p| p.key == *k || p.name == *k).map(|i| i as u32).ok_or_else(|| format!("{what}: no platform {k:?} in the base"))
-                }).collect::<Result<Vec<_>, _>>()? },
+                "detruire" | "détruire" | "destroy" => ObjectiveKind::Destroy { zone: zone()?, platforms: platforms()? },
+                // Lot P26: the targets destroyed or out of action.
+                "neutraliser" | "neutralise" | "neutralize" => ObjectiveKind::Neutralize { zone: zone()?, platforms: platforms()? },
                 "proteger" | "protéger" | "protect" => ObjectiveKind::Protect { units: o.units.iter().map(|n| by_name.get(n.as_str()).map(|&id| UnitId(id)).ok_or_else(|| format!("{what}: no unit named {n:?}"))).collect::<Result<Vec<_>, _>>()? },
                 "durer" | "endure" => ObjectiveKind::Endure { until: storm_core::time::Tick((o.until_min.ok_or_else(|| format!("{what}: until_min needed"))? * 6000.0).round() as u64) },
-                x => return Err(format!("{what}: unknown kind {x:?} (tenir, prendre, interdire, detruire, proteger, durer; hold, take, deny, destroy, protect, endure)")),
+                x => return Err(format!("{what}: unknown kind {x:?} (tenir, prendre, interdire, detruire, neutraliser, proteger, durer; hold, take, deny, destroy, neutralise, protect, endure)")),
             };
             e.add_objective(Objective { id: i as u32 + 1, side, name: o.name.clone(), kind, value: o.value, phase: o.phase }).map_err(|x| ctx(&what, x))?;
             if let Some(p) = o.zone.as_ref().and_then(|z| z.poly()) { e.set_objective_polygon(i as u32 + 1, p); }
@@ -3400,6 +3404,24 @@ precip_mm_h = 6
         assert_eq!(e.mission_of(UnitId(2)), Some(1 << 24 | 2));
         let bad = text.replace("lead = \"CAP\"", "lead = \"Nope\"");
         assert!(load(&bad, &base()).err().unwrap().contains("lead must name"));
+    }
+
+    #[test]
+    fn neutralise_objectives_are_read() {
+        use storm_core::engine::missions::ObjectiveKind;
+        let obj = |name: &str, kind: &str, platforms: &str| format!("[[objective]]\nside = \"blue\"\nname = \"{name}\"\nkind = \"{kind}\"\nzone = {{ lat = 54.7, lon = 20.5, radius_km = 20 }}\n{platforms}value = 5\n\n");
+        let text = format!("{TEXT}{}{}{}", obj("Sites", "neutraliser", "platforms = [\"dbs:aircraft:1\"]\n"), obj("Any", "neutralize", ""), obj("Also", "neutralise", ""));
+        let e = load(&text, &base()).unwrap().engine;
+        assert_eq!(e.objectives().len(), 3);
+        let ObjectiveKind::Neutralize { zone, platforms } = &e.objectives()[0].kind else { panic!("{:?}", e.objectives()[0].kind) };
+        assert_eq!(platforms.len(), 1);
+        assert!((zone.radius - 20_000.0).abs() < 1e-6);
+        assert_eq!(e.objectives()[1].kind, ObjectiveKind::Neutralize { zone: *zone, platforms: vec![] });
+        assert!(matches!(e.objectives()[2].kind, ObjectiveKind::Neutralize { .. }));
+        let bad = text.replace("platforms = [\"dbs:aircraft:1\"]", "platforms = [\"nope\"]");
+        assert!(load(&bad, &base()).err().unwrap().contains("no platform \"nope\""));
+        let nozone = format!("{TEXT}[[objective]]\nside = \"blue\"\nname = \"X\"\nkind = \"neutraliser\"\n");
+        assert!(load(&nozone, &base()).err().unwrap().contains("zone needed"));
     }
 
     #[test]

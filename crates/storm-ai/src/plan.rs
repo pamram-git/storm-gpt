@@ -77,7 +77,7 @@ pub fn sectors(view: &SideView) -> Vec<Sector> {
             ObjectiveKind::Deny { zone, domains } => (*zone, false, *domains),
             // Point 27.24: a zone to clear at sea is a surface one, on land a land one (both
             // when the side has no map of the place); formations were sent to sea zones.
-            ObjectiveKind::Destroy { zone, .. } => (*zone, true, destroy_domains(view, zone)),
+            ObjectiveKind::Destroy { zone, .. } | ObjectiveKind::Neutralize { zone, .. } => (*zone, true, destroy_domains(view, zone)),
             // Point 27.24: the domains of the units protected (a patrol at sea only for ships).
             ObjectiveKind::Protect { units } => {
                 let alive: Vec<_> = units.iter().filter_map(|id| view.unit(*id)).collect();

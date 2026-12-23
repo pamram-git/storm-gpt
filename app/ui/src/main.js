@@ -2404,6 +2404,15 @@ function drawPlans(v) {
     const pt = (f) => [a.lon + (b.lon - a.lon) * f, a.lat + (b.lat - a.lat) * f];
     chain.push({ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: d > (a.radius_km + b.radius_km) * 1000 ? [pt(f0), pt(f1)] : [[a.lon, a.lat], [b.lon, b.lat]] } });
   }
+  // Lot P26: the release line of each live strike mission with a stand-off release: a thin
+  // dashed circle around the zone centre, labelled small at its northern point.
+  const rel = [], relLabels = [];
+  for (const m of (v ? v.missions : []).filter((x) => (x.state === 'active' || x.state === 'waiting') && x.standoff && x.standoff.on && x.standoff.distance_km > 0)) {
+    const r = m.standoff.distance_km * 1000;
+    rel.push({ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: ring(m.lon, m.lat, r) } });
+    relLabels.push({ type: 'Feature', properties: { t: `${t('so.line')} · ${m.name} · ${fmtNum(m.standoff.distance_km, 0)} km` },
+      geometry: { type: 'Point', coordinates: [m.lon, m.lat + r / 110540] } });
+  }
   const c = SIDE_C()[0] || '#86a6bf';
   // Lot P10.96: zones searched by the player's loitering munitions, dashed.
   const lz = v && v.loiter ? v.loiter : [];
@@ -2503,6 +2512,19 @@ function drawPlans(v) {
       map.getSource('plan_links').setData(fc(chain));
       map.setPaintProperty('plan_wait', 'line-color', c);
       map.setPaintProperty('plan_links', 'line-color', c);
+    }
+    if (!map.getSource('plan_release')) {
+      const before = map.getLayer('plan_labels') ? 'plan_labels' : undefined;
+      map.addSource('plan_release', { type: 'geojson', data: fc(rel) });
+      map.addSource('plan_release_labels', { type: 'geojson', data: fc(relLabels) });
+      map.addLayer({ id: 'plan_release', type: 'line', source: 'plan_release', paint: { 'line-color': c, 'line-width': 0.8, 'line-dasharray': [4, 3], 'line-opacity': 0.6 } }, before);
+      map.addLayer({ id: 'plan_release_labels', type: 'symbol', source: 'plan_release_labels', layout: { 'text-field': ['get', 't'], 'text-size': 10, 'text-font': ['Noto Sans Regular'], 'text-offset': [0, -0.8] },
+        paint: { 'text-color': c, 'text-opacity': 0.8, ...OVERLAY_HALO(1) } }, before);
+    } else {
+      map.getSource('plan_release').setData(fc(rel));
+      map.getSource('plan_release_labels').setData(fc(relLabels));
+      map.setPaintProperty('plan_release', 'line-color', c);
+      map.setPaintProperty('plan_release_labels', 'text-color', c);
     }
   } catch { /* style being replaced: redrawn at the next refresh */ }
   if (SIM.frame) drawAar(SIM.frame);

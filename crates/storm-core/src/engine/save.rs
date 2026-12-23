@@ -127,7 +127,9 @@ const MAGIC: &[u8; 8] = b"STORMSAV";
 /// field); the journal may hold `Command::Follow` (appended last). Read as none for formats 38
 /// to 58.
 /// Format 60 appends optional strike release lines.
-pub const SAVE_FORMAT: u32 = 60;
+/// Format 61 (lot P26): the objectives may be "neutraliser" ones (`ObjectiveKind::Neutralize`,
+/// appended last); same layout as format 60, whose files are read unchanged.
+pub const SAVE_FORMAT: u32 = 61;
 /// End mark of the trailer holding the initial image (format 54).
 const ORIGIN_MAGIC: &[u8; 8] = b"STORMORG";
 /// First format that may carry the initial image.

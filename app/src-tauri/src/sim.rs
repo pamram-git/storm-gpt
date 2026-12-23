@@ -1357,7 +1357,7 @@ pub fn sim_debrief(sim: tauri::State<'_, Sim>, god: Option<bool>) -> Result<Debr
         let shown = |side: u8| !hidden || side == PLAYER_SIDE;
         let objectives: Vec<DebriefObjective> = e.objectives().iter().filter(|o| shown(o.side)).map(|o| DebriefObjective {
             side: o.side, name: crate::names::tx(&o.name),
-            kind: match o.kind { O::Hold { .. } => "obj.hold", O::Take { .. } => "obj.take", O::Deny { .. } => "obj.deny", O::Destroy { .. } => "obj.destroy", O::Protect { .. } => "obj.protect", O::Endure { .. } => "obj.endure" }.into(),
+            kind: match o.kind { O::Hold { .. } => "obj.hold", O::Take { .. } => "obj.take", O::Deny { .. } => "obj.deny", O::Destroy { .. } => "obj.destroy", O::Protect { .. } => "obj.protect", O::Endure { .. } => "obj.endure", O::Neutralize { .. } => "obj.neutralize" }.into(),
             status: status_key(e, o).into(),
             value: o.value, phase: o.phase,
         }).collect();
@@ -4205,6 +4205,41 @@ pub fn sim_strike_plan(sim: tauri::State<'_, Sim>, seq: u32, id: u32, flight_siz
     sim.send(Ctl::Order(seq, Command::SetStrikePlan { id, plan }))
 }
 
+/// Lot P26: stand-off release of one of the player's strike missions: `on` with the release
+/// distance (km, positive) and the declared munition flight time (minutes, optional, schedule
+/// only); `policy` "strict" (the only one). Off takes the line away. Sent as
+/// `Command::SetReleaseLine`, journaled; checked here first so that the player reads why it is refused.
+#[tauri::command(async)]
+pub fn sim_standoff(sim: tauri::State<'_, Sim>, seq: u32, id: u32, on: bool, distance_km: Option<f64>, transit_min: Option<f64>, policy: Option<String>) -> Result<(), String> {
+    use storm_core::engine::missions::{MissionKind as K, MissionState as S};
+    if policy.as_deref().is_some_and(|p| p != "strict") { return Err(t("so.err_policy", &[])); }
+    let line = if on {
+        let km = distance_km.filter(|x| x.is_finite() && *x > 0.0 && *x <= 2_000.0).ok_or_else(|| t("so.err_distance", &[]))?;
+        let min = transit_min.unwrap_or(0.0);
+        if !min.is_finite() || !(0.0..=600.0).contains(&min) { return Err(t("so.err_transit", &[])); }
+        Some(storm_core::engine::strikes::ReleaseLine { radius_m: km * 1000.0, transit: storm_core::time::Tick((min * 60.0 / TICK_S).round() as u64) })
+    } else { None };
+    sim.inspect(move |e| -> Result<(), String> {
+        let m = e.missions().get(&id).filter(|m| m.side == PLAYER_SIDE).ok_or_else(|| t("link.err_none", &[]))?;
+        let nm = crate::names::tx(&m.name);
+        if !matches!(m.state, S::Active | S::Waiting) { return Err(t("link.err_ended", &[&nm])); }
+        if !matches!(m.kind, K::Strike { .. }) { return Err(t("so.err_kind", &[&nm])); }
+        Ok(())
+    })??;
+    sim.send(Ctl::Order(seq, Command::SetReleaseLine { id, line }))
+}
+
+/// Lot P26: stand-off release of a strike mission as the window and the map show it: on or off,
+/// the release distance (km) and the declared munition flight time (minutes).
+#[derive(serde::Serialize)]
+pub struct StandoffView { on: bool, distance_km: Option<f64>, transit_min: Option<f64> }
+
+fn standoff_view(e: &Engine, m: &storm_core::engine::missions::MissionRec) -> Option<StandoffView> {
+    if !matches!(m.kind, storm_core::engine::missions::MissionKind::Strike { .. }) { return None; }
+    let l = e.release_line(m.id);
+    Some(StandoffView { on: l.is_some(), distance_km: l.map(|l| l.radius_m / 1000.0), transit_min: l.map(|l| l.transit.0 as f64 * TICK_S / 60.0) })
+}
+
 /// Chosen time on target of one of the player's coordination groups, by name (`tot` a tick, None
 /// to take it off). Sent as `Command::SetGroupTot`, journaled, checked here first.
 #[tauri::command(async)]
@@ -4454,6 +4489,8 @@ pub struct PlanMission {
     /// Requirement F-31: a screen's line (two [lat, lon] points, degrees) and fallback point, the
     /// contacts it reported (None for the other kinds).
     screen: Option<ScreenView>,
+    /// Lot P26: stand-off release of a strike mission (None for the other kinds).
+    standoff: Option<StandoffView>,
 }
 
 /// Lot V0d: an electronic support mission as the map and the window show it: the ends of its
@@ -4724,13 +4761,14 @@ pub fn sim_plans(sim: tauri::State<'_, Sim>) -> Result<PlansView, String> {
                 ew: ew_view(e, m),
                 screen: match m.kind { K::Screen { a, b, fallback, depth, ratio } => Some(ScreenView { line: [[a.0 / DEG, a.1 / DEG], [b.0 / DEG, b.1 / DEG]],
                     fallback: [fallback.0 / DEG, fallback.1 / DEG], depth_m: depth, ratio, reported: e.screen_reports(m.id).len() as u32 }), _ => None },
+                standoff: standoff_view(e, m),
             }
         }).collect();
         let objectives = e.objectives().iter().filter(|o| o.side == PLAYER_SIDE).map(|o| PlanObjective {
             id: o.id, own: o.id & storm_core::engine::missions::PLAYER_OBJECTIVE != 0,
-            zone: match &o.kind { O::Hold { zone } | O::Take { zone } | O::Deny { zone, .. } | O::Destroy { zone, .. } => Some((zone.lat / DEG, zone.lon / DEG, zone.radius / 1000.0)), _ => None },
+            zone: match &o.kind { O::Hold { zone } | O::Take { zone } | O::Deny { zone, .. } | O::Destroy { zone, .. } | O::Neutralize { zone, .. } => Some((zone.lat / DEG, zone.lon / DEG, zone.radius / 1000.0)), _ => None },
             name: crate::names::tx(&o.name),
-            kind: match o.kind { O::Hold { .. } => "obj.hold", O::Take { .. } => "obj.take", O::Deny { .. } => "obj.deny", O::Destroy { .. } => "obj.destroy", O::Protect { .. } => "obj.protect", O::Endure { .. } => "obj.endure" }.into(),
+            kind: match o.kind { O::Hold { .. } => "obj.hold", O::Take { .. } => "obj.take", O::Deny { .. } => "obj.deny", O::Destroy { .. } => "obj.destroy", O::Protect { .. } => "obj.protect", O::Endure { .. } => "obj.endure", O::Neutralize { .. } => "obj.neutralize" }.into(),
             status: status_key(e, o).into(),
             value: o.value, phase: o.phase, missions: e.objective_missions(o.id),
         }).collect();
