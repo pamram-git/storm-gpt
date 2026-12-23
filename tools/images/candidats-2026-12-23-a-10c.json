@@ -1,0 +1,24 @@
+[
+ {
+  "key": "dbs:aircraft:a-10c",
+  "n": 0,
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/fe/Fighters_conduct_training_sorties_in_the_USCENTCOM_AOR_%288734750%29.jpg/960px-Fighters_conduct_training_sorties_in_the_USCENTCOM_AOR_%288734750%29.jpg",
+  "file": "air_a-10c_0.jpg",
+  "title": "File:Fighters conduct training sorties in the USCENTCOM AOR (8734750).jpg",
+  "license": "Public domain",
+  "licenseurl": "",
+  "author": "U.S. Air Force AFCENT photo by Airman 1st Class Zeeshan Naeem",
+  "page": "https://commons.wikimedia.org/wiki/File:Fighters_conduct_training_sorties_in_the_USCENTCOM_AOR_(8734750).jpg"
+ },
+ {
+  "key": "dbs:aircraft:a-10c",
+  "n": 1,
+  "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/fe/Fairchild_A-10C_Thunderbolt_II.JPG/960px-Fairchild_A-10C_Thunderbolt_II.JPG",
+  "file": "air_a-10c_1.jpg",
+  "title": "File:Fairchild A-10C Thunderbolt II.JPG",
+  "license": "Public domain",
+  "licenseurl": "",
+  "author": "U.S. Air Force photo by Staff Sgt. Joely Santiago",
+  "page": "https://commons.wikimedia.org/wiki/File:Fairchild_A-10C_Thunderbolt_II.JPG"
+ }
+]
