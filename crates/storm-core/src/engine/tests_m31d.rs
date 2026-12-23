@@ -293,3 +293,38 @@ fn ta05_escort_jams_until_the_last_round_of_the_package_arrives() {
     assert!(e.munitions().is_empty());
     assert!(!jammer_on(&e));
 }
+
+/// An identified red contact of unit `src` in blue's picture.
+fn identified(e: &mut Engine, contact: u32, src: u32, lat: f64, lon: f64) {
+    let now = e.tick();
+    let mut pics = e.world.resource_mut::<sense::Pictures>();
+    pics.0.entry(0).or_default().tracks.insert(contact, sense::Track { contact, first: now, last: now, lat: lat * DEG, lon: lon * DEG, alt: 0.0, hdg: 0.0, spd: 0.0,
+        error: 100.0, class: sense::Class::Identified, domain: sense::LAND, by: 0, hits: 9, vn: 0.0, ve: 0.0, cpv: 0.0, cvv: 0.0, fix: now, solved: true,
+        sensed: sense::LAND, bearings: Vec::new(), src: UnitId(src), covered: Default::default() });
+}
+
+#[test]
+fn ta05_a_battery_known_by_its_radar_alone_is_a_known_air_defence() {
+    let mut e = world(7);
+    let tank = e.add_ground_model(crate::ground::test_tank());
+    let ground = |id: u32, platform: u32, lat: f64| UnitSpec { id: UnitId(id), side: 1, platform, lat: lat * DEG, lon: 18.0 * DEG, alt: 0.0, hdg: 0.0,
+        max_speed: 15.0, motion: Motion::Ground(tank), spd: 0.0, fuel: 1000.0, home: None };
+    // A command radar (platform 92, no weapon) and a launcher 10 km south (platform 93, 40 km).
+    e.spawn(ground(900, 92, 56.0)).unwrap();
+    e.spawn(ground(901, 93, 56.0 - 10_000.0 / 111_195.0)).unwrap();
+    let w = e.add_weapon_model(weapons::WeaponModel { name: "test sam".into(), kind: weapons::WeaponKind::Missile, range_min: [0.0; 4],
+        range_max: [40_000.0, 0.0, 0.0, 0.0], speed: 1000.0, explosive: 100.0, pok: [0.0; 4], needs_channel: true, kin: None,
+        profile: crate::missile::Profile { cruise_alt: 0.0, terminal_alt: 0.0, terminal_range: 0.0 }, stage: None, seeker: None,
+        lethal_radius: 10.0, decoy: None, cep: [10.0, 0.0], rounds: 1, torpedo: None, wire: false, damage: 100.0, rcs: 0.1 });
+    e.fit_weapons(UnitId(901), weapons::Arsenal { launchers: vec![super::tests::launcher(w, 4, 0, 2, 2)], stores: vec![], channels: 0 }).unwrap();
+    e.add_battery(weapons::Battery { name: "SA".into(), cp: Some(UnitId(900)), members: vec![UnitId(900), UnitId(901)] }).unwrap();
+    // Points 55 km and 65 km north of the radar (threat: 40 km reach + 20 km margin).
+    let north = |km: f64| (56.0 * DEG + km * 1000.0 / 6_371_000.0, 18.0 * DEG);
+    identified(&mut e, 7_000, 900, 56.0, 18.0);
+    assert_eq!(e.known_air_defence(0, &[north(55.0)]), Some(7_000), "the radar stands for its battery");
+    assert_eq!(e.known_air_defence(0, &[north(65.0)]), None);
+    // The launcher identified too: its own bubble only (65 km from the point).
+    identified(&mut e, 7_001, 901, 56.0 - 10_000.0 / 111_195.0, 18.0);
+    assert_eq!(e.known_air_defence(0, &[north(55.0)]), None);
+    assert_eq!(e.known_air_defence(0, &[north(45.0)]), Some(7_001));
+}

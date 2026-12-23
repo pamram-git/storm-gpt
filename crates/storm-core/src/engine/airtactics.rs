@@ -43,6 +43,13 @@
 //!   `sense::NOTCH` cannot acquire it, and loses a lock with the probability `SEEKER_NOTCH_LOSS`
 //!   per second (one draw a tick on `Stream::Notch`).
 //!
+//! Known air defences for the escort jamming (`known_air_defence`, lot M31d, point 26.10): the
+//! bubbles above, and (TA-05, H) a battery whose command post or radar the side's picture holds
+//! identified, but none of its launchers (they do not emit), counts as an air defence centred on
+//! that unit with the air reach of the battery's launchers (the largest of their types): its type
+//! tells which battery it serves. Once a launcher of the battery is identified, only the bubbles
+//! above count. The emission control and the attack profile do not use this rule.
+//!
 //! Each start and end of a behaviour is written to the decision log (level tactical) with its
 //! reason. Everything uses the side's picture (an honest crew), except what the warning receiver
 //! tells (bearing of a radar guiding a missile on the aircraft, as the evasion of lot P8.4).
@@ -50,7 +57,7 @@
 //! Hypotheses (H): `GIMBAL`, `CRANK_ANGLE`, `TACTICAL_N`, `NOTCH_BELOW`, `NOTCH_FLOOR`,
 //! `SEEKER_NOTCH_LOSS`, `AIR_THREAT`, `ESM_THREAT`, `THREAT_MARGIN`, `AEW_RANGE`, `LOW_INGRESS`,
 //! `LOW_AGL`, `TF_AHEAD`, `POPUP_LEAD`, `DETOUR_MAX`, `DETOUR_CLEAR`, `FIRE_LEAD`, `EMCON_HOLD`, the reaches assumed for
-//! unidentified defences, the defaults (`DEFAULTS`).
+//! unidentified defences, the reach of a battery known only by its command post or radar (TA-05), the defaults (`DEFAULTS`).
 
 use super::ai::{Decision, Level};
 use super::missions::MissionKind;
@@ -489,8 +496,36 @@ impl Engine {
     pub(crate) fn known_air_defence(&self, side: u8, pts: &[(f64, f64)]) -> Option<u32> {
         if pts.is_empty() { return None; }
         let types = self.type_threats();
-        let th = self.side_threats(side, &types);
+        let mut th = self.side_threats(side, &types);
+        th.bubbles.extend(self.battery_bubbles(side, &types));
         th.bubbles.iter().find(|b| pts.iter().any(|&(la, lo)| super::motion::distance(b.lat, b.lon, la, lo) <= b.r + THREAT_MARGIN)).map(|b| b.contact)
+    }
+
+    /// TA-05 (H, escort jamming only): the batteries of which the side's picture holds an identified
+    /// command post or radar but no identified launcher. Each such known unit stands for its
+    /// battery: a bubble centred on it with the air reach of the battery's launchers (the largest of
+    /// their types). A battery with an identified launcher is left to `side_threats`.
+    fn battery_bubbles(&self, side: u8, types: &BTreeMap<u32, (f64, bool)>) -> Vec<Bubble> {
+        let mut out = Vec::new();
+        let bats = &self.world.resource::<super::weapons::Batteries>().0;
+        if bats.is_empty() { return out; }
+        let Some(p) = self.world.resource::<sense::Pictures>().0.get(&side) else { return out };
+        // Identified contacts of the picture by the unit they stand for (lowest contact first).
+        let mut known: BTreeMap<UnitId, &sense::Track> = BTreeMap::new();
+        for tr in p.confirmed().filter(|tr| tr.solved && tr.class == sense::Class::Identified && !self.neutral_track(tr)) {
+            known.entry(tr.src).and_modify(|k| if tr.contact < k.contact { *k = tr }).or_insert(tr);
+        }
+        let reach_of = |id: &UnitId| self.unit(*id).and_then(|u| types.get(&u.platform)).map_or(0.0, |k| k.0);
+        for b in bats {
+            let units: Vec<UnitId> = b.cp.iter().chain(&b.members).copied().collect();
+            let reach = units.iter().map(reach_of).fold(0.0, f64::max);
+            if reach <= 0.0 || units.iter().any(|id| reach_of(id) > 0.0 && known.contains_key(id)) { continue; }
+            let mut seen = BTreeSet::new();
+            for id in units.iter().filter(|id| seen.insert(**id)) {
+                if let Some(tr) = known.get(id) { out.push(Bubble { lat: tr.lat, lon: tr.lon, r: reach, contact: tr.contact }); }
+            }
+        }
+        out
     }
 
     /// Whether an aircraft needs its radar for its task (H): combat air patrol, standing patrol,
