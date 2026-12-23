@@ -276,7 +276,7 @@ $ScenarioHashes = [ordered]@{
   'crepuscule-baltique' = '76b1600ac5fa5158'; 'espace-baltique' = 'd9486011e9246902'; 'frappe-antinavire' = 'f796b8360b0284ed'; 'frappe-mixte' = 'd5aef074faddb488'
   'groupe-aeronaval' = '3f969f5ed26700b3'; 'ia-kaliningrad' = '1355edb8988c9945'; 'raid-baltique' = '52b77049f7f3c1e1'
   'raid-sebastopol' = '31f22d48aef45ae3'; 'reseaux-baltique' = '9801f2147dc5ea19'; 'suwalki-bataillon' = '35fc0bb89cd62828'
-  'test-ia-contre-ia' = 'ca4c60cfdfb68703'; 'tempete-baltique' = '13b587b5e4673c8b'; 'crise-baltique' = 'f1997f4825087005'
+  'test-ia-contre-ia' = 'ca4c60cfdfb68703'; 'tempete-baltique' = '3357c83c919652a8'; 'crise-baltique' = 'f1997f4825087005'
   'tuto-ta-01-police-du-ciel' = '689add934b87a93f'
 }
 # Same check with space switched on (lot P11.2, STORM_SPACE=1).

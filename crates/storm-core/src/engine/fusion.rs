@@ -695,6 +695,11 @@ fn new_track(c: u32, g: &Group, t: Tick) -> Track {
 }
 
 fn apply(tr: &mut Track, g: &Group, t: Tick) {
+    // A planned target is a surveyed fixed site (`predict`): a measurement associated with it
+    // refreshes it but neither moves it nor gives it another object (TA-05, 22/12/2026: bearings
+    // of S-400 radars dragged the planned headquarters 13 to 60 km away and renamed it, so a
+    // stand-off strike found nothing in its zone).
+    let pin = tr.planned().then_some((tr.lat, tr.lon, tr.alt, tr.src, tr.sensed));
     let fresh = tr.hits == 0;
     // Registry 26.28 (c): what a lone bearing must not change on a located contact (below).
     let before = (tr.last, tr.src, tr.class, tr.domain, tr.covered.clone());
@@ -826,6 +831,12 @@ fn apply(tr: &mut Track, g: &Group, t: Tick) {
     if v > vmax { tr.vn *= vmax / v; tr.ve *= vmax / v; }
     tr.spd = sqrt(sq(tr.vn) + sq(tr.ve));
     tr.hdg = if tr.spd > 0.1 { math::wrap_tau(math::atan2(tr.ve, tr.vn)) } else { tr.hdg };
+    if let Some((lat, lon, alt, src, sensed)) = pin {
+        (tr.lat, tr.lon, tr.alt, tr.src, tr.sensed) = (lat, lon, alt, src, sensed);
+        (tr.vn, tr.ve, tr.spd, tr.cpv, tr.cvv) = (0.0, 0.0, 0.0, 0.0, 0.0);
+        tr.error = tr.error.min(PLANNED_ERROR);
+        tr.solved = true;
+    }
 }
 
 /// Target motion analysis of a list of bearings at `t`: position, velocity (north, east) and
@@ -1087,6 +1098,31 @@ mod cover_tests {
         let mut pic = picture_with(track(10, 40.0, &[10]));
         predict(&mut pic, 0, Tick(1100), &far);
         assert!(pic.tracks.is_empty());
+    }
+
+    /// TA-05 (22/12/2026): a planned target (a surveyed fixed site) keeps its place and its
+    /// object when the bearings of another emitter 1.5 km away (a Tor beside a headquarters),
+    /// cross-fixed by two listeners 250 km off with a wide error, are associated with it.
+    #[test]
+    fn a_planned_target_is_not_moved_by_another_emitters_bearings() {
+        use super::super::sense::PLANNED_HITS;
+        let objs: BTreeMap<UnitId, Obj> = [(UnitId(10), obj(LAT, true)), (UnitId(20), obj(north(1_500.0), true))].into();
+        let mut pics = Pictures::default();
+        pics.0.insert(0, picture_with(Track { hits: PLANNED_HITS, error: PLANNED_ERROR, fix: Tick(0), class: Class::Identified, ..track(10, 40.0, &[]) }));
+        let esm = |observer: u32, lon: f64| {
+            let lat = north(-250_000.0);
+            let brg = bearing_to(lat, lon, north(1_500.0), LON);
+            Seen { side: 0, observer: UnitId(observer), target: UnitId(20), kind: SensorKind::Esm, domain: LAND, class: Class::Detected,
+                   meas: Meas::Bearing { lat, lon, brg, sigma: 0.01, reach: 400_000.0 } }
+        };
+        let east = 20_000.0 / (R_EARTH * math::cos(LAT));
+        for s in 1..=30u64 {
+            update(&mut pics, vec![esm(1, LON - east), esm(2, LON + east)], Tick(100 * s), &objs);
+        }
+        let tr = &pics.0[&0].tracks[&1];
+        assert!(tr.planned());
+        assert_eq!(tr.src, UnitId(10));
+        assert!(dist(tr.lat, tr.lon, LAT, LON) < 1.0 && tr.error <= PLANNED_ERROR, "{tr:?}");
     }
 
     /// An object whose measurement goes to another contact leaves the set of the first; the set
