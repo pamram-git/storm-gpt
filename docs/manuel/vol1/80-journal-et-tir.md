@@ -13,7 +13,7 @@ Elles se règlent à trois niveaux. L'unité reprend le réglage de sa mission o
 | **Fiche d'unité** (F2), ligne **Règles** | trois boutons **Libres**, **Restreintes**, **Tenues**, le bouton allumé étant le réglage en vigueur ; l'origine du réglage écrite à côté du titre ; un bouton **hériter** quand l'unité a son propre réglage ; une liste par milieu de contact (aérien, surface, sous-marin, terrestre) |
 | **Fiche d'une formation** ou d'un groupe | les trois mêmes boutons, appliqués à toutes les unités vivantes ; un bouton reste allumé quand toutes les unités ont ce réglage |
 | **Vue formation** (F7) | la barre d'outils au-dessus du tableau, pour toute la sélection ; la colonne **ROE** donne le réglage de chaque unité |
-| **Doctrine et ROE** (F11) | les niveaux camp et mission (chapitre 9, section 9.4) |
+| **Doctrine et ROE** (Ctrl+F9) | les niveaux camp et mission (chapitre 9, section 9.4) |
 | **Palette de commandes** (Ctrl+K) | les entrées « Règles : Libres », « Règles : Restreintes », « Règles : Tenues » pour la sélection |
 
 Le bouton **hériter** abandonne le réglage propre de l'unité et reprend celui de sa formation, de sa mission ou du camp. Une unité adverse identifiée affiche son état d'armes dans sa fiche, sans bouton.

@@ -13,7 +13,7 @@ They are set at three levels. The unit takes the setting of its mission or its f
 | **Unit card** (F2), **Rules** row | three buttons **Free**, **Tight**, **Hold**, the lit button being the setting in force; the origin of the setting written next to the title; an **inherit** button when the unit has its own setting; a list per contact domain (air, surface, subsurface, land) |
 | **Card of a formation** or of a group | the same three buttons, applied to all living units; a button stays lit when all units have that setting |
 | **Formation view** (F7) | the toolbar above the table, for the whole selection; the **ROE** column gives each unit's setting |
-| **Doctrine and ROE** (F11) | the side and mission levels (chapter 9, section 9.4) |
+| **Doctrine and ROE** (Ctrl+F9) | the side and mission levels (chapter 9, section 9.4) |
 | **Command palette** (Ctrl+K) | the entries “Rules: Free”, “Rules: Tight”, “Rules: Hold” for the selection |
 
 The **inherit** button drops the unit's own setting and takes that of its formation, its mission or the side. An identified enemy unit shows its weapons state on its card, without buttons.
