@@ -231,6 +231,11 @@ pub struct WeaponDoctrine {
     pub units: BTreeMap<UnitId, Employ>,
 }
 
+/// TA-07 (P 24/12/2026): rounds of a weapon a unit keeps from its own automatic fire, by
+/// (unit, weapon); an attack order of the player may spend them (save format 63).
+#[derive(bevy_ecs::prelude::Resource, Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct FireReserve(pub BTreeMap<(UnitId, u32), u32>);
+
 /// Rounds per target and firing distance (% of the reach) by target domain; 0 inherits.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Employ { pub rounds: [u8; 4], pub range_pct: [u8; 4] }
@@ -2483,8 +2488,8 @@ pub const BALLISTIC_MARGIN: f64 = 0.4;
 pub(crate) fn auto_engage(q: Query<&Unit, Without<super::transport::Aboard>>, clock: Res<Clock>, models: Res<WeaponModels>, pics: Res<Pictures>, threats: Res<sense::Threats>,
                           roe: Res<Roe>, mun: Res<Munitions>, bats: Res<Batteries>, fits: Res<sense::Fits>, smodels: Res<sense::SensorModels>,
                           mut arsenals: ResMut<Arsenals>, mut reach: ResMut<ReachCache>, comms: Res<super::comms::Comms>, harms: Res<Harms>,
-                          (attacks, doc, dr, log, loiter, hulls, ew, vehicles, direct_models, (geo, grid, plans, st, wdoc, rx, shapes, lines)): (Res<Attacks>, Res<Doctrine>, Res<DomainRoe>, Res<EngageLog>, Res<Loiterers>, Res<super::damage::Hulls>, Res<super::early_warning::EarlyWarning>, Res<super::combat::Vehicles>, Res<super::combat::DirectModels>,
-                              (Res<super::geopol::Geopolitics>, Res<super::geopol::GeoGrid>, Res<super::missions::Plans>, Res<super::damage::Structures>, Res<WeaponDoctrine>, Res<RoeExt>, Res<super::shapes::Shapes>, Res<super::strikes::ReleaseLines>))) {
+                          (attacks, doc, dr, log, loiter, hulls, ew, vehicles, direct_models, (geo, grid, plans, st, wdoc, rx, shapes, lines, keep)): (Res<Attacks>, Res<Doctrine>, Res<DomainRoe>, Res<EngageLog>, Res<Loiterers>, Res<super::damage::Hulls>, Res<super::early_warning::EarlyWarning>, Res<super::combat::Vehicles>, Res<super::combat::DirectModels>,
+                              (Res<super::geopol::Geopolitics>, Res<super::geopol::GeoGrid>, Res<super::missions::Plans>, Res<super::damage::Structures>, Res<WeaponDoctrine>, Res<RoeExt>, Res<super::shapes::Shapes>, Res<super::strikes::ReleaseLines>, Res<FireReserve>))) {
     use super::comms::{Q_AAW, Q_PICTURE};
     let reach = std::cell::RefCell::new(&mut reach.0);
     if arsenals.0.is_empty() { return; }
@@ -2874,6 +2879,11 @@ pub(crate) fn auto_engage(q: Query<&Unit, Without<super::transport::Aboard>>, cl
                 let air_defence = models.0.get(l.weapon as usize)
                     .is_some_and(|m| matches!(m.kind, WeaponKind::Missile | WeaponKind::Gun) && m.range_max[0] > 0.0);
                 let n = if !forced && air_defence { n.min(a.auto_available(l.weapon)) } else { n };
+                // TA-07: the rounds the scenario keeps back are spent only on an order.
+                let n = match keep.0.get(&(id, l.weapon)) {
+                    Some(&k) if !forced => n.min(a.rounds(l.weapon).saturating_sub(k).saturating_sub(a.auto_allocated(l.weapon))),
+                    _ => n,
+                };
 				if n == 0 { break; }
 				
                 // Lot P10.106: against a small craft every gun within reach takes a burst, rather than

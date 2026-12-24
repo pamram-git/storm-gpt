@@ -715,6 +715,7 @@ impl Engine {
         world.insert_resource(weapons::Attacks::default());
         world.insert_resource(follow::Follows::default());
         world.insert_resource(strikes::ReleaseLines::default());
+        world.insert_resource(weapons::FireReserve::default());
         world.insert_resource(weapons::Doctrine::default());
         world.insert_resource(weapons::DomainRoe::default());
         world.insert_resource(weapons::WeaponDoctrine::default());
@@ -1388,6 +1389,21 @@ impl Engine {
         Ok(())
     }
     pub fn arsenal(&self, unit: UnitId) -> Option<&weapons::Arsenal> { self.world.resource::<weapons::Arsenals>().0.get(&unit) }
+    /// TA-07 (P 24/12/2026): the unit keeps `pct` % of each weapon it carries now (rounded up)
+    /// from its own automatic fire; an attack order may spend them. 0 clears it.
+    pub fn set_fire_reserve(&mut self, unit: UnitId, pct: u8) {
+        let mut keep: Vec<((UnitId, u32), u32)> = Vec::new();
+        if let Some(a) = self.arsenal(unit) {
+            let mut ws: Vec<u32> = a.launchers.iter().map(|l| l.weapon).chain(a.stores.iter().map(|s| s.weapon)).collect();
+            ws.sort_unstable();
+            ws.dedup();
+            keep = ws.into_iter().map(|w| ((unit, w), (a.rounds(w) * u32::from(pct)).div_ceil(100))).collect();
+        }
+        let r = &mut self.world.resource_mut::<weapons::FireReserve>().0;
+        r.retain(|(u, _), _| *u != unit);
+        if pct > 0 { r.extend(keep.into_iter().filter(|(_, k)| *k > 0)); }
+    }
+    pub fn fire_reserve(&self) -> &weapons::FireReserve { self.world.resource::<weapons::FireReserve>() }
     /// Registry 46.1: fuel (kg) the drop tanks fitted to a unit hold full.
     pub fn drop_tank_fuel(&self, unit: UnitId) -> f64 { weapons::drop_tanks(self.arsenal(unit), &self.world.resource::<weapons::WeaponModels>().0).0 }
     /// Munitions in flight, in id order.

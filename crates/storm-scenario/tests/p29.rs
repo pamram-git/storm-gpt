@@ -120,3 +120,33 @@ fn p29_report() {
             e.tick().0 / 6000, launched.len(), count("p28_blocked"), count("p28_lost"), launched.intersection(&hits).count(), lost(0), lost(1), kord.len(), e.fingerprint());
     }
 }
+
+/// TA-07 (P 24/12/2026): a scout keeps 20 % of its Hellfire (2 of 8) from its own fire; an attack
+/// order spends them. The reserve survives a save.
+#[test]
+fn fire_reserve_keeps_rounds_for_an_order() {
+    let mut scene = String::from(&SCENE[..SCENE.find("[[unit]]\nname = \"Tank\"").unwrap()]);
+    for i in 0..9 {
+        scene.push_str(&format!("[[unit]]\nname = \"Tank {i}\"\nplatform = \"dbs:ground:t-90m\"\nside = \"red\"\nlat = {}\nlon = 0.01\n\n", 0.004 * i as f64));
+    }
+    scene = scene.replace("alt_m = 6000\n", "alt_m = 6000\npatrol = \"Orbit\"\n");
+    scene.push_str("[[route]]\nname = \"Orbit\"\npoints = [[-0.02, 0.0], [0.05, 0.02]]\n\n[[event]]\nname = \"Free\"\ntrigger = { type = \"time\", after_min = 0.05 }\nroe = { side = \"blue\", level = \"libres\" }\n\n");
+    scene.push_str("[[fire_reserve]]\nunits = [\"Scout\"]\npct = 20\n");
+    let mut e = load(&scene, &base()).unwrap().engine;
+    let hellfire = e.arsenal(UnitId(1)).unwrap().launchers.iter().find(|l| e.weapon_model(l.weapon).unwrap().name.contains("Hellfire")).unwrap().weapon;
+    assert_eq!(e.fire_reserve().0.get(&(UnitId(1), hellfire)), Some(&2));
+    e.run_until(Tick(100 * 600));
+    let fired = e.engagements().iter().filter(|ev| matches!(ev, Event::Launch { shooter: UnitId(1), .. })).count();
+    assert!(fired >= 1, "the scout fires on its own");
+    assert!(e.arsenal(UnitId(1)).unwrap().rounds(hellfire) >= 2);
+    let back = storm_core::engine::Engine::from_snapshot(&storm_core::engine::save::Snapshot::from_bytes(&e.snapshot().to_bytes()).unwrap()).unwrap();
+    assert_eq!(back.fire_reserve(), e.fire_reserve());
+    let left = e.arsenal(UnitId(1)).unwrap().rounds(hellfire);
+    let launcher = e.arsenal(UnitId(1)).unwrap().launchers.iter().position(|l| l.weapon == hellfire).unwrap();
+    let target = (2..11).map(UnitId).find(|&u| e.unit(u).is_some_and(|u| u.alive)).expect("a tank left");
+    e.submit(Command::Fire { unit: UnitId(1), launcher: launcher.try_into().unwrap(), aim: Aim::Unit(target), salvo: 1 });
+    e.run_until(Tick(100 * 640));
+    let d: Vec<_> = e.decisions().iter().rev().take(6).map(|d| d.text.clone()).collect();
+    let n = e.engagements().iter().filter(|ev| matches!(ev, Event::Launch { shooter: UnitId(1), .. })).count();
+    assert!(e.arsenal(UnitId(1)).unwrap().rounds(hellfire) < left, "the order spends a kept round: left {left}, launches {n}, target {target:?} {d:?}");
+}

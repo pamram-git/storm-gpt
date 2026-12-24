@@ -142,6 +142,9 @@ pub struct ScenarioFile {
     /// Air tactics (point 7.2): crank, notch, emission control by threat, attack profile.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub air_tactics: Vec<AirTacticsFileSpec>,
+    /// TA-07 (P 24/12/2026): share of their load (%) units keep from their own automatic fire.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub fire_reserve: Vec<FireReserveFileSpec>,
     /// Air logistics (point 7.4, IA2.4): choice of the loadout, continuous patrols, refuelling.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub air_logistics: Vec<AirLogisticsFileSpec>,
@@ -362,6 +365,15 @@ pub struct WeaponDoctrineFileSpec {
     pub rounds: Option<u8>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub range_pct: Option<u8>,
+}
+
+/// Rounds a group of units keeps back (TA-07): `pct` % of each weapon carried at the start
+/// (rounded up), fired only on an attack order of the player.
+#[derive(Debug, Deserialize, serde::Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct FireReserveFileSpec {
+    pub units: Vec<String>,
+    pub pct: u8,
 }
 
 /// Geopolitics of a scenario (lot P12.1). The section turns the module on (with Geopolitics on
@@ -2416,6 +2428,14 @@ fn load_inner(text: &str, base: &Base, opts: LoadOptions, seed: Option<u64>, giv
             return Err(format!("weapon_doctrine: two lines for side {}{}, domain {}", wd.side, wd.unit.as_ref().map(|n| format!(", unit {n:?}")).unwrap_or_default(), wd.domain));
         }
         e.schedule(Tick(0), Command::SetWeaponDoctrine { side, unit, domain, rounds, range_pct });
+    }
+    // TA-07: rounds kept from automatic fire.
+    for fr in &f.fire_reserve {
+        if fr.pct == 0 || fr.pct > 100 { return Err(format!("fire_reserve: pct {} (1 to 100)", fr.pct)); }
+        for n in &fr.units {
+            let id = by_name.get(n.as_str()).map(|&id| UnitId(id)).ok_or_else(|| format!("fire_reserve: no unit named {n:?}"))?;
+            e.set_fire_reserve(id, fr.pct);
+        }
     }
     // F-34: zones of engagement, numbered in the file's order from 1.
     for (i, rz) in f.roe_zone.iter().enumerate() {
