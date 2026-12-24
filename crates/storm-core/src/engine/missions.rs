@@ -1141,6 +1141,13 @@ impl Engine {
         }
     }
 
+    /// The scenario retained a fixed mount omitted from an aircraft configuration.
+    pub fn note_fixed_mount(&mut self, unit: UnitId, name: &str, count: u32) {
+        if let Some(u) = self.unit(unit) {
+            self.note_mission(self.tick(), u.side, note_msg("mis.fixed_mount", &[&unit.0, &name, &count]));
+        }
+    }
+
     /// P, 21/12/2026 (TA-04): a decision of a mission, in the AI log (operational level).
     fn note_mission(&mut self, t: Tick, side: u8, text: String) {
         self.world.resource_mut::<super::ai::AiData>().log.push(super::ai::Decision { tick: t, side, level: super::ai::Level::Operational, text });

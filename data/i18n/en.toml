@@ -2965,6 +2965,7 @@
 "mis.line_ready" = "Aircraft {0} ({1}) — release line reached."
 "mis.line_fired" = "Aircraft {0} ({1}) — released, returning to base."
 "mis.line_abort" = "Aircraft {0} ({1}) — returning without release."
+"mis.fixed_mount" = "Aircraft {0} — fixed gun {1} retained with {2} rounds."
 "mis.strike_go" = "Aircraft {0} ({1}): leaves for the strike zone, {2} km away."
 "mis.strike_go_group" = "Aircraft {0} ({1}, coordination group): leaves for the strike zone, {2} km away, time on target in {3} min."
 "mis.strike_spent" = "Aircraft {0} ({1}): going home, rounds fired at its targets ({2} left, altitude {3} m)."

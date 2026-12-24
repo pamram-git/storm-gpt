@@ -64,3 +64,20 @@ fn a_configuration_by_part_of_its_name_or_none() {
     let err = storm_scenario::file::load(&one("dbs:aircraft:jas-39e", "nuclear"), &b).err().unwrap();
     assert!(err.contains("air-supremacy"), "{err}");
 }
+
+#[test]
+fn p28_fixed_inventory_survives_loadouts_and_explicit_stores() {
+    let b = base();
+    for (platform, config, gun) in [("a-10c", "appui-rapproche-2017", "GAU-8"), ("f-35a", "frappe-interne", "GAU-22"), ("ah-64e", "anti-armor", "M230")] {
+        let key = format!("dbs:aircraft:{platform}");
+        let text = one(&key, config);
+        let prefix = text.split_once("loadout =").unwrap().0;
+        let counts = |s: &str| ready(s, &b).into_iter().filter(|(name, _)| name.contains(gun)).map(|(_, n)| n).collect::<Vec<_>>();
+        let original = counts(prefix);
+        assert!(original.len() == 1 && original[0] > 0, "{key}: {:?}", ready(prefix, &b));
+        assert_eq!(counts(&text), original, "{key}");
+        assert_eq!(counts(&format!("{prefix}stores = []")), original, "{key}");
+        let fixed = b.physics[&key].stores.iter().find(|s| b.weapons.iter().any(|w| w.key == s.weapon && w.name.contains(gun))).unwrap();
+        assert_eq!(counts(&format!("{prefix}stores = [{{weapon = \"{}\", count = 1}}]", fixed.weapon)), [1], "{key}");
+    }
+}

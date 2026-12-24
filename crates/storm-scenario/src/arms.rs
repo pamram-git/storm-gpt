@@ -1,5 +1,8 @@
 //! Weapons of the units, built from the compiled equipment base (lot P5.2).
 //!
+//! P28 (H): an aircraft configuration replaces external stores. Fixed mounts and
+//! countermeasures retain the platform inventory unless the list explicitly names them.
+//!
 //! One launcher per weapon type carried, with its published number (lot P10.3); an aircraft carries
 //! the stores named by the scenario or one of its published configurations (lot P10.107). The
 //! path of the imported base (mounts, magazines and loadouts of the detailed weapon and platform
@@ -32,6 +35,8 @@ pub fn weapon_model_phys(name: &str, w: &storm_data::WeaponPhysics) -> Option<We
     // A decoy is released at the dispensing unit: no envelope.
     // A contact charge reaches what its carrier touches (lot P10.103 ter).
     let range = if is_decoy || kind == WeaponKind::DropTank { 1.0 } else if kind == WeaponKind::Contact { storm_core::engine::weapons::RAM_RADIUS }
+        // P28 (H): a fixed gun with no published range remains in inventory only.
+        else if kind == WeaponKind::Gun && w.range_max.is_none() { 0.0 }
         else { w.range_max.as_ref().map(|r| r.value).filter(|r| *r > 0.0)? };
     let rmin = w.range_min.as_ref().map(|r| r.value).unwrap_or(0.0);
     let pick = |on: bool, v: f64| if on { v } else { 0.0 };
@@ -315,10 +320,16 @@ pub fn fit_weapons(e: &mut Engine, base: &Base, cache: &mut BTreeMap<String, Opt
         Some(list) => {
             let mut fits = loadout_stores_of(p, ph, list, ok_store, nation)?;
             check_payload(p, base, &fits)?;
-            // Decoys are not part of the loadout: the base load stays unless the list names them.
+            // Built-in equipment is not part of the payload selected above.
             let decoy = |k: &str| base.weapon_physics.get(k).is_some_and(|w| matches!(w.class, Some(storm_data::WeaponClass::Chaff | storm_data::WeaponClass::Flare | storm_data::WeaponClass::AcousticDecoy)));
             for s in ph.map(|ph| ph.stores.as_slice()).unwrap_or_default() {
-                if decoy(&s.weapon) && ok_store(&s.weapon) && !list.iter().any(|x| x.weapon == s.weapon) { fits.push((s.weapon.clone(), s.count.value)); }
+                let fixed = p.domain == storm_data::Domain::Air && s.weapon.starts_with("dbs:weapon:");
+                if (fixed || decoy(&s.weapon)) && ok_store(&s.weapon) && !list.iter().any(|x| x.weapon == s.weapon) {
+                    fits.push((s.weapon.clone(), s.count.value));
+                    if fixed && s.count.value > 0 && let Some(w) = base.weapons.iter().find(|w| w.key == s.weapon) {
+                        e.note_fixed_mount(unit, &w.name, s.count.value);
+                    }
+                }
             }
             fits
         }
@@ -329,6 +340,8 @@ pub fn fit_weapons(e: &mut Engine, base: &Base, cache: &mut BTreeMap<String, Opt
         let mut kit = kit.clone();
         for a in &mut kit.ammo {
             let n = fits.iter().find(|(w, _)| *w == a.weapon).map_or(0, |(_, n)| *n);
+            // Preserve the published split for an inherited fixed mount.
+            if a.weapon.starts_with("dbs:weapon:") && n == a.he + a.ap + a.heat + a.sabot { continue; }
             if a.heat > 0 { a.heat = n; } else if a.he + a.ap > 0 { a.he = n; a.ap = 0; }
         }
         let v = crate::ground::vehicle(e, base, cache, p, &kit);
