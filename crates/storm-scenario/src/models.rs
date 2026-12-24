@@ -531,6 +531,8 @@ pub fn fit_sensors(e: &mut storm_core::engine::Engine, base: &storm_data::Base, 
     }
     // Satellite ground station (lot P11.8): an installation whose loss delays the side's products.
     if p.key == "dbs:facility:satellite-ground-station" && let Some(side) = e.unit(unit).map(|u| u.side) { e.add_ground_station(unit, side); }
+    // P29: use the platform class, not the current stores or a display name.
+    if p.domain == Domain::Air && p.class == "male-drone" { e.set_surveillance_profile(unit); }
     // Uncrewed aircraft (lot P11.5.f): inertial drift without satellites.
     if p.crew.as_ref().is_some_and(|c| c.value == 0) && e.unit(unit).is_some_and(|u| matches!(u.motion, storm_core::engine::Motion::Air(_))) { e.set_gnss_drone(unit); }
     // ESM able to intercept communications (lot P7.7): a band reaching down to 500 MHz or below

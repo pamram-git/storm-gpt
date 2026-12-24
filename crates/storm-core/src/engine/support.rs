@@ -1,6 +1,7 @@
-//! Hypothesis H, lot P28. Simple game rules for air support. A mark is a team
-//! ability, sampled once a simulation second. Any eligible friendly aircraft
-//! may maintain it. No path planning, armour geometry or new persistent state.
+//! Air support (P28). Hypothesis H, lot P29: a passive sight is a team
+//! ability independent of emission settings. Check terrain at release and
+//! arrival only. In between, a living carrier must stay within the game
+//! radius. Prefer the shooter, then the lowest friendly unit id.
 //! The compiled catalogue has no marker flag, so only the listed display
 //! labels grant the ability. Other optical equipment is unaffected.
 
@@ -8,6 +9,15 @@ use super::{Epoch, Unit, UnitId, ai, sense};
 use crate::time::{Tick, TICK_S};
 
 pub const DARK_SHARE: f64 = 0.5;
+/// Hypothesis H, lot P29: horizontal game radii in metres.
+pub const MARK_DAY: f64 = 15_000.0;
+pub const MARK_NIGHT: f64 = MARK_DAY * 0.5;
+
+#[derive(Clone, Copy)]
+pub enum Mark<'a> {
+    Endpoint(&'a Unit),
+    Transit(f64, f64),
+}
 pub const BURST: u32 = 20;
 pub const BURST_CHANCE: f64 = 0.4;
 pub const LOW_PASS: f64 = 500.0;
@@ -38,18 +48,21 @@ pub struct Markers<'a> {
 }
 
 impl Markers<'_> {
-    /// An active sight in the game visibility envelope with an unobstructed
-    /// view. The lowest unit id breaks ties independently of ECS iteration.
-    pub fn provider<'a>(&self, units: impl Iterator<Item=&'a Unit>, side: u8, target: &Unit, night: bool) -> Option<UnitId> {
-        units.filter(|u| u.alive && u.side == side && sense::domain_of(u) == sense::AIR)
-            .filter(|u| self.fits.0.get(&u.id).is_some_and(|fs| fs.iter().filter(|f| f.on)
+    pub fn provider<'a>(&self, units: impl Iterator<Item=&'a Unit>, shooter: &Unit, mark: Mark<'_>, night: bool) -> Option<UnitId> {
+        let (lat, lon) = match mark { Mark::Endpoint(t) => (t.lat, t.lon), Mark::Transit(lat, lon) => (lat, lon) };
+        let limit = if night { MARK_NIGHT } else { MARK_DAY };
+        units.filter(|u| u.alive && u.side == shooter.side && sense::domain_of(u) == sense::AIR)
+            .filter(|u| self.fits.0.get(&u.id).is_some_and(|fs| fs.iter()
                 .filter_map(|f| self.models.0.get(f.model as usize)).any(|s| {
-                    let eligible = matches!(s.kind, sense::SensorKind::Visual | sense::SensorKind::Infrared)
+                    matches!(s.kind, sense::SensorKind::Visual | sense::SensorKind::Infrared)
                         && (!night || s.kind == sense::SensorKind::Infrared)
-                        && ["Sniper ATP", "AAS-52", "EOTS", "TADS", "(laser)"].iter().any(|label| s.name.contains(label));
-                    eligible && super::combat::range(u, target) <= s.range_max * if night { DARK_SHARE } else { 1.0 }
+                        && ["Sniper", "AAS-52", "EOTS", "TADS", "(laser)"].iter().any(|label| s.name.contains(label))
                 })))
-            .filter(|u| !sense::ground_masked(self.land, self.memo, u, target, 0.0, 1.0))
-            .map(|u| u.id).min()
+            .filter(|u| super::motion::distance(u.lat, u.lon, lat, lon) <= limit)
+            .filter(|u| match mark {
+                Mark::Endpoint(target) => !sense::ground_masked(self.land, self.memo, u, target, 0.0, 1.0),
+                Mark::Transit(..) => true,
+            })
+            .map(|u| u.id).min_by_key(|&id| (id != shooter.id, id))
     }
 }

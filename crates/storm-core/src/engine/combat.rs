@@ -586,7 +586,7 @@ pub(crate) fn resolve_shots(mut q: Query<&mut Unit, Without<super::transport::Ab
             let Some(m) = models.0.get(shot.model as usize).filter(|m| support::laser(&m.name)) else { return true };
             let Some(s) = q.iter().find(|u| u.id == shot.shooter) else { return true };
             let Some(tg) = q.iter().find(|u| u.id == shot.target) else { return true };
-            if markers.provider(q.iter(), s.side, tg, support::dark(&epoch, t, tg.lat, tg.lon)).is_some() { return true; }
+            if markers.provider(q.iter(), s, support::Mark::Transit(tg.lat, tg.lon), support::dark(&epoch, t, tg.lat, tg.lon)).is_some() { return true; }
             support::note(&mut notes, t, s, "lost", &m.name);
             log.push(super::weapons::Event::DirectResult { t, shot: shot.id, shooter: shot.shooter, target: shot.target, result: HitResult::Lost });
             false
@@ -605,7 +605,7 @@ pub(crate) fn resolve_shots(mut q: Query<&mut Unit, Without<super::transport::Ab
         let guided = match m.kind {
             _ if support::laser(&m.name) => s.as_ref().zip(units.get(&shot.target)).is_some_and(|(s, tg)| {
                 let markers = support::Markers { fits: &fits, models: &sensors, land: land.0.as_ref(), memo: &memo };
-                let ok = markers.provider(units.values().map(|u| &**u), s.side, tg, support::dark(&epoch, t, tg.lat, tg.lon)).is_some();
+                let ok = markers.provider(units.values().map(|u| &**u), s, support::Mark::Endpoint(tg), support::dark(&epoch, t, tg.lat, tg.lon)).is_some();
                 if !ok { support::note(&mut notes, t, s, "lost", &m.name); }
                 ok
             }),
@@ -780,7 +780,7 @@ pub(crate) fn auto_fire(q: Query<&Unit, Without<super::transport::Aboard>>, cloc
                 let night = airborne && support::dark(&epoch, t, tg.lat, tg.lon);
                 let marker = if support::laser(&m.name) {
                     let markers = support::Markers { fits: &fits, models: &sensors, land: land.0.as_ref(), memo: &memo };
-                    let Some(provider) = markers.provider(units.values().copied(), s.side, tg, night) else {
+                    let Some(provider) = markers.provider(units.values().copied(), s, support::Mark::Endpoint(tg), night) else {
                         support::note(&mut notes, t, s, "blocked", &m.name);
                         continue;
                     };

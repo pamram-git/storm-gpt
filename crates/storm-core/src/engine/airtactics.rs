@@ -2,6 +2,8 @@
 //! crew does on its own beyond the missile evasion of lot P8.4, for the units of every side (the
 //! player's as the AI's), each behaviour switched on or off for a side or a unit
 //! (`Command::SetAirTactic`, scenario table `[[air_tactics]]`). All four are on by default.
+//! Hypothesis H, lot P29: surveillance drones start with the attack profile
+//! off. Their mission controls altitude, including on an armed sortie.
 //!
 //! - **Crank** (`CRANK`): after launching a radar-guided air-to-air missile that still needs its
 //!   help (semi-active homing to the end; active homing until its seeker has locked; command
@@ -287,6 +289,13 @@ impl Engine {
         e[k] = code;
         if *e == [0; TACTICS] { match unit { Some(id) => { at.units.remove(&id); } None => { at.sides.remove(&side); } } }
         true
+    }
+
+    /// Use the saved per-unit setting so a scenario or player can override it.
+    pub fn set_surveillance_profile(&mut self, unit: UnitId) {
+        if let Some(u) = self.unit(unit) && self.set_air_tactic(u.side, Some(unit), PROFILE, Some(false)) {
+            self.note_tactic(self.tick(), u.side, msg("air.profile_scout", &[&unit.0]));
+        }
     }
 
     /// Air tactics options and states.
