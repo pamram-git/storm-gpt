@@ -254,7 +254,9 @@ pub struct EventMessageFileSpec {
 pub struct EventRoeFileSpec { pub side: String, pub level: String }
 
 /// A trigger or condition of an event, by `type`:
-/// - "time" ("heure"): `at` (UTC time) or `after_min` (minutes after the start);
+/// - "time" ("heure"): `at` (UTC time) or `after_min` (minutes after the start), and
+///   `jitter_min`: a random offset of up to that many minutes either way, drawn once from the
+///   scenario's seed (the same seed gives the same time);
 /// - "units_lost" ("unites_perdues"): `units` (names of unit lines, formations or units), `count`
 ///   lost among them (all by default);
 /// - "side_losses" ("pertes"): `side`, `count` units lost, `domains` (all by default);
@@ -271,6 +273,8 @@ pub struct EventCondFileSpec {
     pub at: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub after_min: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub jitter_min: Option<f64>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub units: Vec<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -2570,7 +2574,7 @@ fn setup_events(list: &[EventFileSpec], e: &mut Engine, named: &BTreeMap<String,
     let mission_of = |e: &Engine, what: &str, n: &str| -> Result<u32, String> {
         e.missions().values().find(|m| m.name == n).map(|m| m.id).ok_or_else(|| format!("{what}: no mission named {n:?}"))
     };
-    let cond = |e: &Engine, c: &EventCondFileSpec, what: &str| -> Result<Cond, String> {
+    let cond = |e: &Engine, c: &EventCondFileSpec, what: &str, draw: u64| -> Result<Cond, String> {
         let count = |d: u32| -> Result<u32, String> { match c.count { Some(0) => Err(format!("{what}: count must be 1 or more")), Some(n) => Ok(n), None => Ok(d) } };
         let side = || -> Result<u8, String> { side_of(c.side.as_deref().ok_or_else(|| format!("{what}: side needed"))?, what) };
         let domains = || if c.domains.is_empty() { Ok(0) } else { domain_bits(&c.domains, what) };
@@ -2586,6 +2590,15 @@ fn setup_events(list: &[EventFileSpec], e: &mut Engine, named: &BTreeMap<String,
                     (None, Some(m)) if m >= 0.0 && m.is_finite() => tick_of_min(m),
                     (None, Some(m)) => return Err(format!("{what}: after_min {m} (0 or more)")),
                     (None, None) => return Err(format!("{what}: a time needs at or after_min")),
+                };
+                let at = match c.jitter_min {
+                    None => at,
+                    Some(j) if j >= 0.0 && j.is_finite() => {
+                        let u = storm_core::rng::uniform(e.seed(), storm_core::rng::Stream::Events, draw, 0, 0);
+                        let off = ((2.0 * u - 1.0) * j * 60.0 / TICK_S).round() as i64;
+                        Tick((at.0 as i64 + off).max(0) as u64)
+                    }
+                    Some(j) => return Err(format!("{what}: jitter_min {j} (0 or more)")),
                 };
                 Cond::Time { at }
             }
@@ -2623,11 +2636,11 @@ fn setup_events(list: &[EventFileSpec], e: &mut Engine, named: &BTreeMap<String,
             x => return Err(format!("{what}: unknown type {x:?} (time, units_lost, side_losses, zone_entered, objective; heure, unites_perdues, pertes, zone, objectif)")),
         })
     };
-    for ev in list {
+    for (n, ev) in list.iter().enumerate() {
         let what = format!("event {}", ev.name);
         if !seen.insert(ev.name.as_str()) { return Err(format!("{what}: name given to another event")); }
-        let trigger = cond(e, &ev.trigger, &format!("{what}: trigger"))?;
-        let conditions = ev.condition.iter().map(|c| cond(e, c, &format!("{what}: condition"))).collect::<Result<Vec<_>, _>>()?;
+        let trigger = cond(e, &ev.trigger, &format!("{what}: trigger"), 1000 * n as u64)?;
+        let conditions = ev.condition.iter().enumerate().map(|(k, c)| cond(e, c, &format!("{what}: condition"), 1000 * n as u64 + 1 + k as u64)).collect::<Result<Vec<_>, _>>()?;
         let (message_en, message_fr) = match &ev.message {
             None => (String::new(), String::new()),
             Some(m) => match (&m.en, &m.fr) {
@@ -3505,6 +3518,22 @@ end = "draw"
 type = "heure"
 after_min = 5
 "#;
+
+    #[test]
+    fn a_time_trigger_with_jitter_moves_within_its_range_and_follows_the_seed() {
+        use storm_core::engine::events::Cond;
+        let ev = "\n[[event]]\nname = \"Wave\"\ntrigger = { type = \"time\", after_min = 60, jitter_min = 15 }\nmessage = { en = \"Wave\" }\n";
+        let at = |seed: u64| {
+            let l = load_seeded(&format!("{TEXT}{ev}"), &base(), LoadOptions::default(), Some(seed)).unwrap();
+            match l.engine.scenario_events().events[0].trigger { Cond::Time { at } => at.0, ref c => panic!("{c:?}") }
+        };
+        let ticks: Vec<u64> = (1..=8).map(at).collect();
+        assert!(ticks.iter().all(|&t| (45 * 6000..=75 * 6000).contains(&t)), "{ticks:?}");
+        assert!(ticks.iter().any(|&t| t != ticks[0]), "the offset changes with the seed: {ticks:?}");
+        assert_eq!(at(3), at(3), "the same seed gives the same time");
+        let bad = format!("{TEXT}\n[[event]]\nname = \"W\"\ntrigger = {{ type = \"time\", after_min = 60, jitter_min = -1 }}\nend = \"red\"\n");
+        assert!(load(&bad, &base()).unwrap_err().contains("jitter_min"));
+    }
 
     #[test]
     fn scenario_events_load_and_fire() {

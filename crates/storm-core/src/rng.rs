@@ -53,6 +53,8 @@ pub enum Stream {
     /// Shoot and scoot of the artillery: distance and bearing of each displacement (lot M31d).
     /// (17, not 16: left to a parallel lot.)
     ShootScoot = 17,
+    /// Scenario events: random offset of a time trigger (`jitter_min`, lot TA-07).
+    Events = 18,
 }
 
 /// Order-independent hash accumulator for state fingerprints.
