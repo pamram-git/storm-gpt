@@ -1,0 +1,123 @@
+[scenario]
+name = "P28 diag"
+description = "CAS against an armoured column, Suwalki gap"
+start = "2027-06-15T10:00:00Z"
+seed = 2028
+
+[[base]]
+name = "Suwalki"
+lat = 54.07
+lon = 22.90
+elevation_m = 170
+
+[[unit]]
+name = "T-90M"
+platform = "dbs:ground:t-90m"
+side = "red"
+count = 4
+lat = 54.20
+lon = 23.20
+
+[[unit]]
+name = "BMP-3"
+platform = "dbs:ground:bmp-3"
+side = "red"
+count = 3
+lat = 54.205
+lon = 23.21
+
+[[unit]]
+name = "BTR-82A"
+platform = "dbs:ground:btr-82a"
+side = "red"
+count = 2
+lat = 54.21
+lon = 23.22
+
+[[unit]]
+name = "Tor"
+platform = "dbs:ground:tor-m2"
+side = "red"
+lat = 54.215
+lon = 23.23
+
+[[unit]]
+name = "Strela"
+platform = "dbs:ground:strela-10"
+side = "red"
+lat = 54.20
+lon = 23.215
+
+[[unit]]
+name = "Verba"
+platform = "dbs:ground:verba-team"
+side = "red"
+count = 2
+lat = 54.202
+lon = 23.205
+
+[[unit]]
+name = "Hog"
+platform = "dbs:aircraft:a-10c"
+side = "blue"
+count = 2
+base = "Suwalki"
+loadout = "appui-rapproche-2017"
+
+[[unit]]
+name = "Apache"
+platform = "dbs:aircraft:ah-64e"
+side = "blue"
+count = 2
+base = "Suwalki"
+loadout = "anti-armor"
+
+[[unit]]
+name = "Reaper"
+platform = "dbs:aircraft:mq-9a"
+side = "blue"
+base = "Suwalki"
+loadout = "hellfire-8"
+
+[[unit]]
+name = "Lightning"
+platform = "dbs:aircraft:f-35a"
+side = "blue"
+base = "Suwalki"
+loadout = "frappe-interne"
+
+[[mission]]
+side = "blue"
+name = "CAS Hog"
+kind = "frappe"
+domains = ["terre"]
+units = ["Hog 1", "Hog 2"]
+zone = { lat = 54.205, lon = 23.21, radius_km = 4 }
+alt = 4000
+
+[[mission]]
+side = "blue"
+name = "Apache"
+kind = "frappe"
+domains = ["terre"]
+units = ["Apache 1", "Apache 2"]
+zone = { lat = 54.205, lon = 23.21, radius_km = 4 }
+alt = 100
+
+[[mission]]
+side = "blue"
+name = "Reaper"
+kind = "frappe"
+domains = ["terre"]
+units = ["Reaper"]
+zone = { lat = 54.205, lon = 23.21, radius_km = 4 }
+alt = 5000
+
+[[mission]]
+side = "blue"
+name = "F-35"
+kind = "frappe"
+domains = ["terre"]
+units = ["Lightning"]
+zone = { lat = 54.205, lon = 23.21, radius_km = 4 }
+alt = 7000
