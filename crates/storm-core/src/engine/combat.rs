@@ -19,7 +19,7 @@
 //! Every draw is counter-based (stream `Direct` for shots, `Effect` for what a hit does), keyed
 //! by shooter, shot number and target: the outcome does not depend on the evaluation order.
 
-use super::{Clock, Unit, UnitId};
+use super::{Clock, Unit, UnitId, support};
 use crate::math::{self, R_EARTH};
 use crate::time::Tick;
 use bevy_ecs::prelude::*;
@@ -395,7 +395,7 @@ pub fn sight(bf: &Battlefield, land: &dyn crate::ground::Land, memo: &super::sen
 /// chance of hitting is below `min_p` is not fired.
 #[allow(clippy::too_many_arguments)]
 pub fn fire(bf: &mut Battlefield, vehicles: &mut Vehicles, models: &DirectModels, land: &dyn crate::ground::Land, memo: &super::sense::LosMemo,
-            t: Tick, s: &Unit, tg: &Unit, gun: usize, round: Option<Round>, min_p: f64) -> Result<Shot, Refusal> {
+            t: Tick, s: &Unit, tg: &Unit, gun: usize, round: Option<Round>, min_p: f64, night: bool) -> Result<Shot, Refusal> {
     if !s.alive || !tg.alive { return Err(Refusal::NoUnit); }
     let tv = vehicles.0.get(&tg.id).cloned().ok_or(Refusal::NoUnit)?;
     let sv = vehicles.0.get(&s.id).ok_or(Refusal::NoUnit)?;
@@ -405,11 +405,13 @@ pub fn fire(bf: &mut Battlefield, vehicles: &mut Vehicles, models: &DirectModels
     if g.next > t { return Err(Refusal::Reloading); }
     let round = match round { Some(r) => r, None => choose_round(&g, m, &tv).ok_or(Refusal::NoRound)? };
     let r = range(s, tg);
-    if r > m.range { return Err(Refusal::OutOfRange); }
+    let air = super::sense::domain_of(s) == super::sense::AIR;
+    if r > m.range || air && m.kind == DKind::Autocannon && r > support::CLOSE { return Err(Refusal::OutOfRange); }
     let hull_down = sight(bf, land, memo, t, s, tg, &tv, super::sense::eye_height(vehicles, s.id)).ok_or(Refusal::NoSight)?;
     let rel = math::wrap_pi(bearing(tg, s) - tg.hdg);
     let cross = tg.spd * math::sin(math::wrap_pi(tg.hdg - bearing(s, tg)));
     let p = p_hit(sv, m, round, r, &tv, rel, hull_down, cross, s.spd > 1.0);
+    let p = if air && night && matches!(m.kind, DKind::Autocannon | DKind::Rocket) { p * support::DARK_SHARE } else { p };
     if p < min_p { return Err(Refusal::LowChance); }
     let sv = vehicles.0.get_mut(&s.id).ok_or(Refusal::NoUnit)?;
     if !take(&mut sv.guns[gun], round) { return Err(Refusal::NoRound); }
@@ -575,8 +577,21 @@ pub fn blast(seed: u64, munition: u32, u: &mut Unit, tv: Option<&mut Vehicle>, r
 /// Shots reaching their target, every 0.1 s.
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn resolve_shots(mut q: Query<&mut Unit, Without<super::transport::Aboard>>, clock: Res<Clock>, land: Res<super::LandData>, memo: Res<super::sense::LosMemo>,
-                            models: Res<DirectModels>, mut vehicles: ResMut<Vehicles>, mut bf: ResMut<Battlefield>, mut log: ResMut<super::weapons::EngageLog>) {
+                            models: Res<DirectModels>, mut vehicles: ResMut<Vehicles>, mut bf: ResMut<Battlefield>, mut log: ResMut<super::weapons::EngageLog>,
+                            fits: Res<super::sense::Fits>, sensors: Res<super::sense::SensorModels>, epoch: Res<super::Epoch>, mut notes: ResMut<super::ai::AiData>) {
     let t = clock.tick;
+    if t.every(100) && !bf.shots.is_empty() {
+        let markers = support::Markers { fits: &fits, models: &sensors, land: land.0.as_ref(), memo: &memo };
+        bf.shots.retain(|shot| {
+            let Some(m) = models.0.get(shot.model as usize).filter(|m| support::laser(&m.name)) else { return true };
+            let Some(s) = q.iter().find(|u| u.id == shot.shooter) else { return true };
+            let Some(tg) = q.iter().find(|u| u.id == shot.target) else { return true };
+            if markers.provider(q.iter(), s.side, tg, support::dark(&epoch, t, tg.lat, tg.lon)).is_some() { return true; }
+            support::note(&mut notes, t, s, "lost", &m.name);
+            log.push(super::weapons::Event::DirectResult { t, shot: shot.id, shooter: shot.shooter, target: shot.target, result: HitResult::Lost });
+            false
+        });
+    }
     if !bf.shots.iter().any(|s| s.impact <= t) { return; }
     let (due, keep): (Vec<Shot>, Vec<Shot>) = bf.shots.iter().partition(|s| s.impact <= t);
     bf.shots = keep;
@@ -588,6 +603,12 @@ pub(crate) fn resolve_shots(mut q: Query<&mut Unit, Without<super::transport::Ab
         let eye = super::sense::eye_height(&vehicles, shot.shooter);
         // A missile guided by its gunner needs him alive and the target in his sight to the end.
         let guided = match m.kind {
+            _ if support::laser(&m.name) => s.as_ref().zip(units.get(&shot.target)).is_some_and(|(s, tg)| {
+                let markers = support::Markers { fits: &fits, models: &sensors, land: land.0.as_ref(), memo: &memo };
+                let ok = markers.provider(units.values().map(|u| &**u), s.side, tg, support::dark(&epoch, t, tg.lat, tg.lon)).is_some();
+                if !ok { support::note(&mut notes, t, s, "lost", &m.name); }
+                ok
+            }),
             DKind::Atgm { command: true } => s.as_ref().zip(units.get(&shot.target)).is_some_and(|(s, tg)| s.alive && sight(&bf, land.0.as_ref(), &memo, t, s, tg, &tv, eye).is_some()),
             _ => true,
         };
@@ -656,7 +677,7 @@ pub(crate) fn auto_fire(q: Query<&Unit, Without<super::transport::Aboard>>, cloc
                         roe: Res<super::weapons::Roe>, pics: Res<super::sense::Pictures>, mut vehicles: ResMut<Vehicles>, mut bf: ResMut<Battlefield>,
                         mut log: ResMut<super::weapons::EngageLog>, comms: Res<super::comms::Comms>, attacks: Res<super::weapons::Attacks>, doc: Res<super::weapons::Doctrine>,
                         dr: Res<super::weapons::DomainRoe>,
-                        (geo, grid, plans, st, rx): (Res<super::geopol::Geopolitics>, Res<super::geopol::GeoGrid>, Res<super::missions::Plans>, Res<super::damage::Structures>, Res<super::weapons::RoeExt>)) {
+                        (geo, grid, plans, st, rx, fits, sensors, epoch, mut notes): (Res<super::geopol::Geopolitics>, Res<super::geopol::GeoGrid>, Res<super::missions::Plans>, Res<super::damage::Structures>, Res<super::weapons::RoeExt>, Res<super::sense::Fits>, Res<super::sense::SensorModels>, Res<super::Epoch>, ResMut<super::ai::AiData>)) {
     use super::weapons::{Event, RoeLevel};
     if vehicles.0.is_empty() { return; }
     let caps = super::geopol::Caps { g: &geo, grid: grid.0.as_deref(), plans: &plans, st: &st };
@@ -671,7 +692,7 @@ pub(crate) fn auto_fire(q: Query<&Unit, Without<super::transport::Aboard>>, cloc
         let cells = targets.entry(*side).or_default();
         for tr in pic.tracks.values() {
             let Some(tg) = units.get(&tr.src) else { continue };
-            // Ground vehicles only: a helicopter firing through the direct-fire chain is not a target of it (lot P10.65).
+            // Only ground targets here. Airborne shooters remain AIR contacts for weapons::auto_engage.
             if !tg.alive || tg.side == *side || !vehicles.0.contains_key(&tg.id) || super::sense::domain_of(tg) & super::sense::LAND == 0 { continue; }
             cells.entry(cell(tg.lat, tg.lon)).or_default().push((tg.id, tr.class == super::sense::Class::Identified, tr.contact, tr.lat, tr.lon));
         }
@@ -679,7 +700,7 @@ pub(crate) fn auto_fire(q: Query<&Unit, Without<super::transport::Aboard>>, cloc
     for id in ids {
         let Some(&s) = units.get(&id) else { continue };
         // Point 26.33: neutral units do not fire.
-        if !s.alive || s.neutral() { continue; }
+        if !s.alive || s.neutral() || matches!(s.task, super::Task::Grounded { .. }) { continue; }
         // Vehicles fire at vehicles: the rules for land contacts (lot P9.5).
         let level = roe.of_domain(s, &doc, &dr, super::sense::LAND);
         // Lot P9.3: the vehicle the player ordered it to attack, whatever the rules, first.
@@ -731,7 +752,13 @@ pub(crate) fn auto_fire(q: Query<&Unit, Without<super::transport::Aboard>>, cloc
             if s.spd > 1.0 { continue; }
         }
         let mut order: Vec<usize> = (0..sv.guns.len()).collect();
-        order.sort_by_key(|&i| (models.0.get(sv.guns[i].model as usize).map_or(9, |m| kind_rank(m.kind)), i));
+        // P28 (H): an airborne direct-fire kit uses the guided slot first
+        // outside the close band. It never consults enemy weapon ranges.
+        let airborne = super::sense::domain_of(s) == super::sense::AIR;
+        let distant = airborne && cands[0].2 > support::CLOSE;
+        order.sort_by_key(|&i| (models.0.get(sv.guns[i].model as usize).map_or(9, |m| {
+            if distant && matches!(m.kind, DKind::Atgm { .. }) { 0 } else { kind_rank(m.kind) + 1 }
+        }), i));
         let mut major = false;
         for gi in order {
             let g = vehicles.0[&id].guns[gi];
@@ -750,7 +777,23 @@ pub(crate) fn auto_fire(q: Query<&Unit, Without<super::transport::Aboard>>, cloc
                 // Missiles are kept for what the main gun cannot do (reach or armour).
                 if matches!(m.kind, DKind::Atgm { .. }) && sv.guns.iter().any(|og| models.0.get(og.model as usize).is_some_and(|om| om.kind == DKind::Gun && r <= om.range
                     && choose_round(og, om, tv).is_some_and(|or| worth(om, or, r, tv, rel)))) { continue; }
-                if let Ok(shot) = fire(&mut bf, &mut vehicles, &models, land.0.as_ref(), &memo, t, s, tg, gi, Some(round), MIN_P) {
+                let night = airborne && support::dark(&epoch, t, tg.lat, tg.lon);
+                let marker = if support::laser(&m.name) {
+                    let markers = support::Markers { fits: &fits, models: &sensors, land: land.0.as_ref(), memo: &memo };
+                    let Some(provider) = markers.provider(units.values().copied(), s.side, tg, night) else {
+                        support::note(&mut notes, t, s, "blocked", &m.name);
+                        continue;
+                    };
+                    Some(provider)
+                } else { None };
+                if let Ok(shot) = fire(&mut bf, &mut vehicles, &models, land.0.as_ref(), &memo, t, s, tg, gi, Some(round), MIN_P, night) {
+                    if let Some(provider) = marker {
+                        support::note(&mut notes, t, s, if night { "thermal" } else { "mark" }, &provider.0.to_string());
+                    }
+                    if airborne {
+                        support::note(&mut notes, t, s, if r > support::CLOSE { "far" } else { "close" }, &m.name);
+                        if night && matches!(m.kind, DKind::Autocannon | DKind::Rocket) { support::note(&mut notes, t, s, "night", &m.name); }
+                    }
                     log.push(Event::DirectShot { t, shot: shot.id, shooter: id, target: tid, model: shot.model, round: shot.round, p_hit: shot.p_hit });
                     major |= is_major;
                     break;

@@ -167,7 +167,20 @@ fn fit_weapons_phys(e: &mut Engine, base: &Base, cache: &mut BTreeMap<String, Op
     // The direct-fire weapons of a ground combat vehicle fight through its ground kit (lot P10.42).
     let direct: Vec<&str> = p.ground.as_ref().map(|g| g.value.ammo.iter().map(|x| x.weapon.as_str()).collect()).unwrap_or_default();
     for (weapon, count) in fits.iter().filter(|(w, n)| *n > 0 && !direct.contains(&w.as_str())) {
-        let idx = weapon_index(e, base, cache, weapon);
+        // Hypothesis H, lot P28: the attack role unlocks ground bursts.
+        // Keep a separate model so a shared gun never changes another role.
+        let idx = if p.class == "attack" && p.domain == storm_data::Domain::Air
+            && base.weapon_physics.get(weapon).is_some_and(|w| w.class == Some(storm_data::WeaponClass::Gun)) {
+            let key = format!("attack:{weapon}");
+            if let Some(i) = cache.get(&key) { *i } else {
+                let i = weapon_index(e, base, cache, weapon).and_then(|i| e.weapon_model(i).cloned()).map(|mut m| {
+                    m.range_max[2] = m.range_max[0];
+                    e.add_weapon_model(m)
+                });
+                cache.insert(key, i);
+                i
+            }
+        } else { weapon_index(e, base, cache, weapon) };
         let Some(w) = idx else { continue };
         let rof = base.weapon_physics.get(weapon).and_then(|x| x.rate_of_fire.as_ref()).map(|r| r.value).filter(|r| *r > 0.0);
         let cycle = rof.map(|r| 1.0 / r).unwrap_or(2.0);

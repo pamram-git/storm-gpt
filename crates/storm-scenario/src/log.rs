@@ -81,6 +81,7 @@ pub fn lines(e: &Engine, names: &BTreeMap<u32, String>, platform_name: &dyn Fn(u
                     // Point 3.18 (Test 1 Naval, 02/12/2026): a miss says so, and why a round had no
                     // effect; a gun burst with no round on target is not a "pass at 0 m".
                     Outcome::Unharmed => match by.and_then(|(_, w)| e.weapon_model(w)).map(|m| (m.kind, m.rounds)) {
+                        Some((WeaponKind::Gun, 0 | 1)) => t("log.missed", &[]),
                         Some((WeaponKind::Gun, r)) => t("log.gun_missed", &[&r.max(1).to_string()]),
                         Some((WeaponKind::Missile | WeaponKind::Bomb | WeaponKind::Rocket | WeaponKind::Torpedo | WeaponKind::Indirect | WeaponKind::Contact, _)) | None => t("log.missed", &[]),
                         Some(_) => t("log.no_model", &[]),

@@ -5184,3 +5184,115 @@ fn p28_vehicle_machine_gun_is_not_a_munition_interceptor() {
         assert_eq!(fired, kind != DKind::MachineGun, "{kind:?}: {:?}", e.engagements());
     }
 }
+
+fn p28_game(name: &str, kind: WeaponKind, height: f64) -> Engine {
+    let mut e = ground_pair(0.8, false);
+    let mut u = e.world.get_mut::<Unit>(e.index[&UnitId(1)]).unwrap();
+    u.motion = Motion::Kinematic;
+    u.alt = height;
+    let w = e.add_weapon_model(WeaponModel { name: name.into(), kind, speed: 100.0,
+        range_max: [0.0, 0.0, 2_000.0, 0.0], ..sam(2000.0, false) });
+    e.fit_weapons(UnitId(1), Arsenal { launchers: vec![launcher(w, 40, 0, 1, 1)], stores: vec![], channels: 0 }).unwrap();
+    e.submit(Command::Fire { unit: UnitId(1), launcher: 0, aim: Aim::Unit(UnitId(2)), salvo: 1 });
+    e
+}
+
+fn p28_sight(e: &mut Engine, id: u32, kind: SensorKind, range: f64) {
+    let model = e.add_sensor_model(SensorModel { name: "test (laser)".into(), ..test_sensor(kind, LAND, range, 1.0) });
+    e.fit_sensors(UnitId(id), vec![Fit { model, on: true }]).unwrap();
+}
+
+#[test]
+fn p28_ground_burst_requires_low_pass_and_consumes_one_burst() {
+    for (alt, left) in [(100.0, 20), (900.0, 40)] {
+        let mut e = p28_game("test gun", WeaponKind::Gun, alt);
+        e.run_until(Tick(30));
+        assert_eq!(e.arsenal(UnitId(1)).unwrap().launchers[0].ready, left);
+        assert_eq!(e.decisions().iter().any(|d| d.text.contains("p28_burst")), left == 20);
+    }
+}
+
+#[test]
+fn p28_laser_needs_a_mark_and_accepts_a_friendly_relay() {
+    let mut e = p28_game("GBU-12 test", WeaponKind::Bomb, 100.0);
+    e.run_until(Tick(30));
+    assert!(launches(&e).is_empty());
+    assert!(e.decisions().iter().any(|d| d.text.contains("p28_blocked")));
+    assert_eq!(e.arsenal(UnitId(1)).unwrap().launchers[0].ready, 40);
+    let mut e = p28_game("GBU-12 test", WeaponKind::Bomb, 100.0);
+    p28_sight(&mut e, 1, SensorKind::Visual, 2000.0);
+    e.run_until(Tick(30));
+    assert_eq!(launches(&e).len(), 1);
+    e.fit_sensors(UnitId(1), vec![]).unwrap();
+    e.spawn(UnitSpec { id: UnitId(3), side: 0, platform: 0, lat: 55.0 * DEG, lon: 20.0 * DEG,
+        alt: 100.0, hdg: 0.0, max_speed: 100.0, motion: Motion::Kinematic, spd: 0.0, fuel: 1.0, home: None }).unwrap();
+    p28_sight(&mut e, 3, SensorKind::Visual, 2000.0);
+    e.run_until(Tick(110));
+    assert_eq!(e.munitions().len(), 1);
+    e.fit_sensors(UnitId(3), vec![]).unwrap();
+    e.run_until(Tick(210));
+    assert!(e.munitions().is_empty());
+    assert!(e.decisions().iter().any(|d| d.text.contains("p28_lost")));
+}
+
+#[test]
+fn p28_night_mark_requires_thermal_with_reduced_range() {
+    for (kind, range, allowed) in [(SensorKind::Visual, 2000.0, false), (SensorKind::Infrared, 1200.0, false), (SensorKind::Infrared, 2000.0, true)] {
+        let mut e = p28_game("AGM-65E test", WeaponKind::Missile, 100.0);
+        e.set_start(crate::astro::unix_time(2027, 12, 21, 23, 0, 0.0));
+        p28_sight(&mut e, 1, kind, range);
+        e.run_until(Tick(30));
+        assert_eq!(!launches(&e).is_empty(), allowed);
+    }
+    let mut e = p28_game("AGM-65G test", WeaponKind::Missile, 100.0);
+    e.run_until(Tick(30));
+    assert_eq!(launches(&e).len(), 1);
+}
+
+#[test]
+fn p28_direct_air_shooter_remains_an_air_target() {
+    let mut e = ground_pair(2.0, false);
+    let mut u = e.world.get_mut::<Unit>(e.index[&UnitId(1)]).unwrap();
+    u.motion = Motion::Kinematic;
+    u.alt = 100.0;
+    let mut v = test_vehicle(0);
+    for model in [DirectModel { name: "AGM-114R test".into(), ..test_atgm_model() },
+                  DirectModel { kind: DKind::Autocannon, ..test_gun_model() }] {
+        v.guns.push(Gun { model: e.add_direct_model(model), he: 0, ap: 4, heat: 0, sabot: 0, next: Tick(0) });
+    }
+    e.set_vehicle(UnitId(1), v).unwrap();
+    p28_sight(&mut e, 1, SensorKind::Visual, 5000.0);
+    let w = e.add_weapon_model(sam(5000.0, false));
+    e.fit_weapons(UnitId(2), Arsenal { launchers: vec![launcher(w, 1, 0, 1, 1)], stores: vec![], channels: 0 }).unwrap();
+    assert_eq!(e.fire_at(UnitId(1), UnitId(2), 1, None, Tick(0)), Err(cb::Refusal::OutOfRange));
+    e.submit(Command::FireAt { unit: UnitId(1), target: UnitId(2), gun: 0, round: None });
+    e.submit(Command::Fire { unit: UnitId(2), launcher: 0, aim: Aim::Unit(UnitId(1)), salvo: 1 });
+    e.run_until(Tick(30));
+    assert_eq!(shots(&e), 1);
+    assert_eq!(launches(&e).len(), 1);
+    e.fit_sensors(UnitId(1), vec![]).unwrap();
+    e.run_until(Tick(110));
+    assert_eq!(results(&e), vec![HitResult::Lost]);
+}
+
+#[test]
+fn p28_direct_night_penalty_only_affects_air_support() {
+    let chance = |night: bool, airborne: bool, kind| {
+        let mut e = ground_pair(0.8, false);
+        if airborne {
+            let mut u = e.world.get_mut::<Unit>(e.index[&UnitId(1)]).unwrap();
+            u.motion = Motion::Kinematic;
+            u.alt = 100.0;
+        }
+        if night { e.set_start(crate::astro::unix_time(2027, 12, 21, 23, 0, 0.0)); }
+        let mut v = test_vehicle(0);
+        let model = e.add_direct_model(DirectModel { kind, ..test_gun_model() });
+        v.guns.push(Gun { model, he: 4, ap: 4, heat: 0, sabot: 0, next: Tick(0) });
+        e.set_vehicle(UnitId(1), v).unwrap();
+        e.fire_at(UnitId(1), UnitId(2), 0, Some(Round::He), Tick(0)).unwrap().p_hit
+    };
+    for kind in [DKind::Autocannon, DKind::Rocket] {
+        assert_eq!(chance(true, true, kind), 0.5 * chance(false, true, kind));
+        assert_eq!(chance(true, false, kind), chance(false, false, kind));
+    }
+}

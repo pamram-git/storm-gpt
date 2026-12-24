@@ -23,6 +23,7 @@ pub mod flightplan;
 pub mod follow;
 mod fusion;
 pub mod combat;
+mod support;
 pub mod comms;
 pub mod logistics;
 pub mod missions;
@@ -900,11 +901,29 @@ impl Engine {
         let land = self.world.resource::<LandData>().0.clone();
         let memo = self.world.resource::<sense::LosMemo>().clone();
         let models = self.world.resource::<combat::DirectModels>().clone();
+        let night = sense::domain_of(&s) == sense::AIR && support::dark(self.world.resource(), t, tg.lat, tg.lon);
+        let marker = if let Some(m) = self.vehicle(unit).and_then(|v| v.guns.get(gun)).and_then(|g| models.0.get(g.model as usize)).filter(|m| support::laser(&m.name)) {
+            let markers = support::Markers { fits: self.world.resource(), models: self.world.resource(), land: land.as_ref(), memo: &memo };
+            let Some(provider) = markers.provider(self.units().iter(), s.side, &tg, night) else {
+                support::note(&mut self.world.resource_mut(), t, &s, "blocked", &m.name);
+                return Err(combat::Refusal::NoSight);
+            };
+            Some(provider)
+        } else { None };
         let r = self.world.resource_scope(|w, mut bf: Mut<combat::Battlefield>| {
             let mut vs = w.resource_mut::<combat::Vehicles>();
-            combat::fire(&mut bf, &mut vs, &models, land.as_ref(), &memo, t, &s, &tg, gun, round, 0.0)
+            combat::fire(&mut bf, &mut vs, &models, land.as_ref(), &memo, t, &s, &tg, gun, round, 0.0, night)
         });
         if let Ok(shot) = r {
+            if let Some(provider) = marker {
+                support::note(&mut self.world.resource_mut(), t, &s, if night { "thermal" } else { "mark" }, &provider.0.to_string());
+            }
+            if sense::domain_of(&s) == sense::AIR && let Some(m) = models.0.get(shot.model as usize) {
+                support::note(&mut self.world.resource_mut(), t, &s, if shot.range > support::CLOSE { "far" } else { "close" }, &m.name);
+                if night && matches!(m.kind, combat::DKind::Autocannon | combat::DKind::Rocket) {
+                    support::note(&mut self.world.resource_mut(), t, &s, "night", &m.name);
+                }
+            }
             self.world.resource_mut::<weapons::EngageLog>().push(weapons::Event::DirectShot { t, shot: shot.id, shooter: unit, target, model: shot.model, round: shot.round, p_hit: shot.p_hit });
         }
         r

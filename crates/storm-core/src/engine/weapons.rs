@@ -32,6 +32,7 @@ use super::{Clock, Unit, UnitId};
 use crate::math;
 use crate::missile;
 use crate::time::Tick;
+use super::support;
 use bevy_ecs::prelude::*;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
@@ -1360,8 +1361,9 @@ pub(crate) fn accept_fire(world: &mut World, unit: UnitId, launcher: u16, aim: A
     let Some(d) = domain_for(dom, m) else { return false };
     let (dist, brg) = super::motion::distance_bearing(shooter.lat, shooter.lon, la, lo);
     if m.range_max[d] <= 0.0 || !in_arcs(l.arcs, shooter, brg) { return false; }
-    if dist > m.range_max[d] || dist < m.range_min[d] {
-        let (min, max) = (m.range_min[d], m.range_max[d]);
+    let max = if d == 0 && tank_mg(unit, m, world.resource(), world.resource()) { m.range_max[d].min(support::MG_LIMIT) } else { m.range_max[d] };
+    if dist > max || dist < m.range_min[d] {
+        let min = m.range_min[d];
         world.resource_mut::<EngageLog>().push(Event::OutOfEnvelope { t, unit, aim, weapon: l.weapon, dist, min, max });
         return false;
     }
@@ -1375,13 +1377,24 @@ pub(crate) fn accept_fire(world: &mut World, unit: UnitId, launcher: u16, aim: A
 #[allow(clippy::too_many_arguments, clippy::type_complexity)]
 pub(crate) fn step(q: Query<&Unit, Without<super::transport::Aboard>>, clock: Res<Clock>, models: Res<WeaponModels>, pics: Res<Pictures>,
                    sigs: Res<sense::Signatures>, fits: Res<sense::Fits>, smodels: Res<sense::SensorModels>, air: Res<super::AirModels>,
-                   jammers: Res<sense::Jammers>, acoustics: Res<sense::Acoustics>, epoch: Res<super::Epoch>, (threats, bats, comms, structs, loiter, vehicles, hulls, (gjam, ggrid, gspace, seas), (geo, geogrid, plans, emp)): (Res<sense::Threats>, Res<Batteries>, Res<super::comms::Comms>, Res<super::damage::Structures>, Res<Loiterers>, Res<super::combat::Vehicles>, Res<super::damage::Hulls>, (Res<super::gnss::GnssJam>, Res<super::gnss::GnssGrid>, Res<super::space::Space>, Res<super::SeaModels>), (Res<super::geopol::Geopolitics>, Res<super::geopol::GeoGrid>, Res<super::missions::Plans>, Res<super::emplace::Emplacement>)), mut arsenals: ResMut<Arsenals>, mut mun: ResMut<Munitions>, mut log: ResMut<EngageLog>, mut pending: ResMut<PendingEffects>) {
+                   jammers: Res<sense::Jammers>, acoustics: Res<sense::Acoustics>, epoch: Res<super::Epoch>, (threats, bats, comms, structs, loiter, vehicles, hulls, (gjam, ggrid, gspace, seas), (geo, geogrid, plans, emp, land, memo, mut notes, direct_models)): (Res<sense::Threats>, Res<Batteries>, Res<super::comms::Comms>, Res<super::damage::Structures>, Res<Loiterers>, Res<super::combat::Vehicles>, Res<super::damage::Hulls>, (Res<super::gnss::GnssJam>, Res<super::gnss::GnssGrid>, Res<super::space::Space>, Res<super::SeaModels>), (Res<super::geopol::Geopolitics>, Res<super::geopol::GeoGrid>, Res<super::missions::Plans>, Res<super::emplace::Emplacement>, Res<super::LandData>, Res<sense::LosMemo>, ResMut<super::ai::AiData>, Res<super::combat::DirectModels>)), mut arsenals: ResMut<Arsenals>, mut mun: ResMut<Munitions>, mut log: ResMut<EngageLog>, mut pending: ResMut<PendingEffects>) {
     let t = clock.tick;
     // Nothing to do (the usual case outside combat): no round in flight, no salvo, nothing to reload.
     let busy = !mun.live.is_empty() || !mun.decoys.is_empty() || arsenals.0.values().any(|a| a.launchers.iter().any(|l| l.salvo.is_some() || l.loading.is_some()
         || (l.ready < l.capacity && (l.reserve > 0 || a.stores.iter().any(|s| s.weapon == l.weapon && s.count > 0)))));
     if !busy { return; }
     let units: BTreeMap<UnitId, &Unit> = q.iter().map(|u| (u.id, u)).collect();
+    let markers = support::Markers { fits: &fits, models: &smodels, land: land.0.as_ref(), memo: &memo };
+    let mark = |side: u8, aim: Aim| {
+        let target = match aim {
+            Aim::Unit(id) => units.get(&id)?,
+            Aim::Contact(c) => units.get(&pics.0.get(&side)?.tracks.get(&c)?.src)?,
+            _ => return None,
+        };
+        if !target.alive { return None; }
+        let night = support::dark(&epoch, t, target.lat, target.lon);
+        markers.provider(units.values().copied(), side, target, night).map(|id| (id, night))
+    };
     // Footprint of an installation (lot P10.92): a munition arriving anywhere on it strikes it.
     let footprint = |id: UnitId| structs.rules.get(&id).filter(|r| r.function != super::damage::Function::GroundSystem).map_or(0.0, |r| r.radius);
     let mpos = mun_positions(&mun);
@@ -1443,6 +1456,21 @@ pub(crate) fn step(q: Query<&Unit, Without<super::transport::Aboard>>, clock: Re
                 let st = missile::State { v: u.spd, gamma: 0.0, psi: brg, h: u.alt, t: 0.0, impulse: 0.0 };
                 if missile::fall_range(p, &st, al.max(0.0)) < dist0 { continue; }
             }
+            let burst = d == 2 && m.kind == WeaponKind::Gun && sense::domain_of(u) == AIR;
+            if burst && (u.alt - al > support::LOW_PASS || l.ready < support::BURST)
+                || d == 0 && dist0 > support::MG_LIMIT && tank_mg(id, m, &vehicles, &direct_models) {
+                a.launchers[li].salvo = None;
+                continue;
+            }
+            if d == 2 && support::laser(&m.name) {
+                let Some((provider, night)) = mark(u.side, sv.aim) else {
+                    support::note(&mut notes, t, u, "blocked", &m.name);
+                    a.launchers[li].salvo = None;
+                    continue;
+                };
+                support::note(&mut notes, t, u, if night { "thermal" } else { "mark" }, &provider.0.to_string());
+            }
+            if burst { support::note(&mut notes, t, u, "burst", &m.name); }
             let mid = mun.next_id;
             mun.next_id += 1;
             let alt = if m.kind == WeaponKind::Torpedo { u.alt.min(-5.0) } else if m.kin.is_some() { u.alt.max(10.0) } else { u.alt };
@@ -1489,9 +1517,9 @@ pub(crate) fn step(q: Query<&Unit, Without<super::transport::Aboard>>, clock: Re
             log.push(Event::Launch { t, munition: mid, shooter: id, weapon: w, aim: sv.aim });
             if let Some(ev) = geo_aimed(&geo, t, mid, u, sv.aim, &units, &pics) { log.push(ev); }
             let l = &mut a.launchers[li];
-            l.ready -= 1;
-            l.next = Tick(t.0 + l.cycle.max(1));
-            l.salvo = if sv.left > 1 { Some(Salvo { aim: sv.aim, left: sv.left - 1, auto: sv.auto }) } else { None };
+            l.ready -= if burst { support::BURST } else { 1 };
+            l.next = Tick(t.0 + if burst { l.cycle.max(100) } else { l.cycle.max(1) });
+            l.salvo = if !burst && sv.left > 1 { Some(Salvo { aim: sv.aim, left: sv.left - 1, auto: sv.auto }) } else { None };
         }
     }
 
@@ -1520,6 +1548,11 @@ pub(crate) fn step(q: Query<&Unit, Without<super::transport::Aboard>>, clock: Re
     let mun_decoys = mun.decoys.clone();
     for (&mid, m) in mun.live.iter_mut() {
         let Some(wm) = models.0.get(m.weapon as usize) else { ended.push((mid, Err(Loss::Missed))); continue };
+        if m.domain == 2 && t.every(100) && t != m.launched && support::laser(&wm.name) && mark(m.side, m.aim).is_none() {
+            if let Some(u) = units.get(&m.shooter) { support::note(&mut notes, t, u, "lost", &wm.name); }
+            ended.push((mid, Err(Loss::Missed)));
+            continue;
+        }
         // Indirect fire (lot P10.64): along the great circle to the fixed aim point, height on the lob.
         if wm.kind == WeaponKind::Indirect {
             let (la, lo, al) = m.aim_point;
@@ -1794,8 +1827,13 @@ pub(crate) fn step(q: Query<&Unit, Without<super::transport::Aboard>>, clock: Re
             }
         };
         let Some((cpa, id)) = hit else { log.push(Event::Lost { t, munition: mid, why: Loss::Missed }); continue };
-        log.push(Event::Arrival { t, munition: mid, target: id, miss: cpa });
         let (Some(u), Some(wm)) = (units.get(&id), models.0.get(m.weapon as usize)) else { continue };
+        if m.domain == 2 && support::laser(&wm.name) && mark(m.side, Aim::Unit(id)).is_none() {
+            if let Some(s) = units.get(&m.shooter) { support::note(&mut notes, t, s, "lost", &wm.name); }
+            log.push(Event::Lost { t, munition: mid, why: Loss::Missed });
+            continue;
+        }
+        log.push(Event::Arrival { t, munition: mid, target: id, miss: cpa });
         let draw = |k: u64| crate::rng::uniform(clock.seed, crate::rng::Stream::Kill, mid as u64, id.0 as u64, k);
         let is_air = sense::domain_of(u) == AIR;
         // Point 3.17 (Test 1 Naval, 02/12/2026): a ship is hit within half the width of its hull as
@@ -1805,7 +1843,22 @@ pub(crate) fn step(q: Query<&Unit, Without<super::transport::Aboard>>, clock: Re
             _ => HIT_RADIUS_SURFACE,
         };
         let n_target = match u.motion { super::Motion::Air(i) if is_air => air.0.get(i as usize).map(|a| a.n_max).unwrap_or(5.0), _ => 0.0 };
-        let (miss, outcome, pok, hits) = if designated == Some(id) {
+        let shooter = units.get(&m.shooter).copied();
+        let burst = m.domain == 2 && wm.kind == WeaponKind::Gun && shooter.is_some_and(|s| matches!(s.motion, super::Motion::Air(_)) || sense::domain_of(s) == AIR);
+        let rocket = wm.kind == WeaponKind::Rocket || wm.name.starts_with("Hydra ");
+        let dark = m.domain == 2 && (burst || rocket) && shooter.is_some_and(|s| sense::domain_of(s) == AIR)
+            && support::dark(&epoch, t, u.lat, u.lon);
+        if dark && let Some(s) = shooter { support::note(&mut notes, t, s, "night", &wm.name); }
+        let (miss, outcome, pok, hits) = if burst {
+            let p = support::BURST_CHANCE * if dark { support::DARK_SHARE } else { 1.0 };
+            let hit = draw(0) < p;
+            (cpa, if hit { Outcome::Impact } else { Outcome::Unharmed }, None, u32::from(hit))
+        } else if dark && draw(82) >= support::DARK_SHARE {
+            (cpa, Outcome::Unharmed, None, 0)
+        } else if is_air && tank_mg(m.shooter, wm, &vehicles, &direct_models) {
+            let hit = draw(0) < support::MG_CHANCE;
+            (cpa, if hit { Outcome::Damaged } else { Outcome::Unharmed }, None, u32::from(hit))
+        } else if designated == Some(id) {
             // Against a ship, the land CEP when no sea one is given (GPS bombs publish one CEP).
             let (reach, cep) = if m.domain == 1 { (HIT_RADIUS_SURFACE, if wm.cep[1] > 0.0 { wm.cep[1] } else { wm.cep[0] }) }
                 else { (HIT_RADIUS_LAND.max(wm.lethal_radius).max(footprint(id) + wm.lethal_radius), wm.cep[0]) };
@@ -2555,6 +2608,9 @@ pub(crate) fn auto_engage(q: Query<&Unit, Without<super::transport::Aboard>>, cl
                 if m.decoy.is_some() || !matches!(m.kind, WeaponKind::Missile | WeaponKind::Gun | WeaponKind::Torpedo | WeaponKind::Rocket | WeaponKind::Indirect) { continue; }
                 if !allow_arm && anti_radiation(m) { continue; }
                 if defence && !interceptor(m) { continue; }
+                if d == 0 && dist > support::MG_LIMIT && tank_mg(id, m, &vehicles, &direct_models) { continue; }
+                if d == 2 && m.kind == WeaponKind::Gun && sense::domain_of(u) == AIR
+                    && (l.ready < support::BURST || u.alt - target_alt > support::LOW_PASS) { continue; }
                 if small && d == 1 && (m.kind == WeaponKind::Torpedo || (m.kind == WeaponKind::Missile && m.range_max[0] <= 0.0 && m.explosive > SMALL_CRAFT_HEAVY)) { continue; }
                 if m.range_max[d] <= 0.0 || dist < m.range_min[d] || !in_arcs(l.arcs, u, brg) { continue; }
                 // A missile fires within what it can actually fly from here (launch altitude and

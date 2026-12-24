@@ -99,3 +99,56 @@ lon = 0.0
 "#, &base()).unwrap();
     assert!(l.engine.decisions().iter().any(|d| d.text.starts_with("@mis.mg_no_intercept|") && d.text.contains("Kord")), "{:?}", l.engine.decisions());
 }
+
+#[test]
+fn p28_only_attack_aircraft_get_a_ground_burst() {
+    let b = base();
+    for (platform, config, ground) in [("a-10c", "appui-rapproche-2017", true), ("f-35a", "frappe-interne", false)] {
+        let l = storm_scenario::file::load(&one(&format!("dbs:aircraft:{platform}"), config), &b).unwrap();
+        let id = UnitId(*l.names.keys().next().unwrap());
+        let gun = l.engine.arsenal(id).unwrap().launchers.iter().find_map(|x| {
+            l.engine.weapon_model(x.weapon).filter(|m| m.name.starts_with("GAU-"))
+        }).unwrap();
+        assert_eq!(gun.range_max[2] > 0.0, ground);
+        if ground { assert_eq!(gun.range_max[2], gun.range_max[0]); }
+    }
+}
+
+#[test]
+fn p28_direct_kit_does_not_hide_aircraft_from_air_defence() {
+    use storm_core::engine::{Command, weapons::{Aim, Event}};
+    use storm_core::time::Tick;
+    let b = base();
+    for platform in ["tor-m2", "strela-10", "verba-team"] {
+        let text = format!(r#"
+[scenario]
+name = "Air domain"
+start = "2027-03-10T12:00:00Z"
+seed = 1
+
+[[unit]]
+name = "A"
+platform = "dbs:aircraft:ah-64e"
+loadout = "anti-armor"
+side = "blue"
+lat = 0.0
+lon = 0.0
+alt_m = 100
+
+[[unit]]
+name = "B"
+platform = "dbs:ground:{platform}"
+side = "red"
+lat = 0.02
+lon = 0.0
+"#);
+        let mut e = storm_scenario::file::load(&text, &b).unwrap().engine;
+        let gun = e.vehicle(UnitId(1)).unwrap().guns.iter().position(|g| e.direct_model(g.model).unwrap().name.contains("Hellfire")).unwrap();
+        e.submit(Command::FireAt { unit: UnitId(1), target: UnitId(2), gun: gun.try_into().unwrap(), round: None });
+        e.submit(Command::Fire { unit: UnitId(2), launcher: 0, aim: Aim::Unit(UnitId(1)), salvo: 1 });
+        e.run_until(Tick(30));
+        assert!(e.engagements().iter().any(|ev| matches!(ev, Event::DirectShot { shooter: UnitId(1), .. })), "{platform}: {:?}", e.engagements());
+        assert!(e.engagements().iter().any(|ev| matches!(ev, Event::Launch { shooter: UnitId(2), aim: Aim::Unit(UnitId(1)), .. })), "{platform}: {:?}", e.engagements());
+        assert!(e.decisions().iter().any(|d| d.text.starts_with("@mis.p28_mark|")));
+    }
+}
