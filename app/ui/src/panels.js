@@ -4766,10 +4766,14 @@ function stateBlock(u) {
       return `<div class="pg"><span class="k">${t(`state.group.${g}`)}</span><ul>${list.map((p) => `<li class="${p.state}" title="${esc(st[p.state])}">${esc(p.name)}${p.state === 'ok' ? '' : ` <i>${esc(st[p.state])}</i>`}</li>`).join('')}</ul></div>`;
     }).join('') + '</div>';
   }
-  if (v && v.shape) h += vehDiagram(v.shape, { v });
+  // An attack helicopter keeps a direct-fire damage state (lot P10.65) but is not drawn as a ground
+  // vehicle: no top view, no mobility line, and its systems are listed under "Aircraft".
+  const air = u.kind === 'air';
+  if (v && v.shape && !air) h += vehDiagram(v.shape, { v });
   if (v) {
-    const items = [[t('state.mobility'), v.immobilised], [t('state.weapons'), v.weapons_out], [t('state.optics'), v.optics_out]];
-    h += `<div class="parts"><div class="pg"><span class="k">${t('state.vehicle')}</span><ul>${items.map(([l, out]) => `<li class="${out ? 'destroyed' : 'ok'}">${esc(l)}${out ? ` <i>${st.destroyed}</i>` : ''}</li>`).join('')}`
+    const items = air ? [[t('state.weapons'), v.weapons_out], [t('state.optics'), v.optics_out]]
+      : [[t('state.mobility'), v.immobilised], [t('state.weapons'), v.weapons_out], [t('state.optics'), v.optics_out]];
+    h += `<div class="parts"><div class="pg"><span class="k">${t(air ? 'state.aircraft' : 'state.vehicle')}</span><ul>${items.map(([l, out]) => `<li class="${out ? 'destroyed' : 'ok'}">${esc(l)}${out ? ` <i>${st.destroyed}</i>` : ''}</li>`).join('')}`
       + `<li class="${v.crew_lost ? 'down' : 'ok'}">${t('state.crew', v.crew - v.crew_lost, v.crew)}</li><li class="ok">${t('state.hits', v.hits)}</li></ul></div></div>`;
   }
   return h;

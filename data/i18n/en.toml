@@ -1241,6 +1241,7 @@
 "state.group.weapon" = "Weapons"
 "state.group.command" = "Command"
 "state.vehicle" = "Vehicle"
+"state.aircraft" = "Aircraft"
 "state.mobility" = "mobility"
 "state.weapons" = "armament"
 "state.optics" = "optics"
