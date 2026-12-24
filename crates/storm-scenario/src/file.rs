@@ -3532,7 +3532,7 @@ after_min = 5
         assert!(ticks.iter().any(|&t| t != ticks[0]), "the offset changes with the seed: {ticks:?}");
         assert_eq!(at(3), at(3), "the same seed gives the same time");
         let bad = format!("{TEXT}\n[[event]]\nname = \"W\"\ntrigger = {{ type = \"time\", after_min = 60, jitter_min = -1 }}\nend = \"red\"\n");
-        assert!(load(&bad, &base()).unwrap_err().contains("jitter_min"));
+        assert!(load(&bad, &base()).err().is_some_and(|m| m.contains("jitter_min")));
     }
 
     #[test]
