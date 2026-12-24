@@ -1,0 +1,418 @@
+# STORM — Tutoriel aérien TA-07 : appui aérien rapproché dans la trouée de Suwałki (24/12/2026).
+# Choix de P : AH-64E, A-10C, MQ-9, F-35A ; défense rouge moyenne (Tor-M2, Strela-10, Verba) ;
+# jour puis nuit ; le joueur crée ses missions, plus une variante bis. Rééquilibrage (P, 24/12/2026) :
+# distance, colonne inconnue au départ, défense étagée, radars silencieux, chasse rouge.
+
+[scenario]
+name = "Aérien 7 bis : appui aérien rapproché, missions prêtes"
+description = "Variante de l'Aérien 7, missions préparées en trois vagues : trouver puis arrêter une colonne blindée russe qui marche sur Suwałki, sous une défense sol-air étagée et une patrouille de Su-35S, de jour puis de nuit ; septième tutoriel aérien"
+start = "2027-10-14T14:00:00Z"
+seed = 20271014
+
+[end]
+hours = 4
+
+[weather]
+wind_from = 250
+wind_kt = 12
+cloud_cover = 0.4
+cloud_base_m = 1800
+cloud_top_m = 2600
+visibility_km = 20
+temperature_c = 9
+
+[[base]]
+name = "Łask"
+lat = 51.551
+lon = 19.179
+elevation_m = 193
+stock = [{ weapon = "dbs:munition:gbu-12", count = 16 }, { weapon = "dbs:munition:agm-65g", count = 8 }, { weapon = "dbs:munition:hydra-70-m151", count = 56 }, { weapon = "dbs:munition:aim-9m", count = 8 }, { weapon = "dbs:munition:gbu-31", count = 4 }, { weapon = "dbs:munition:aim-120d", count = 4 }]
+[[base]]
+name = "Białystok"
+lat = 53.102
+lon = 23.170
+elevation_m = 150
+stock = [{ weapon = "dbs:munition:agm-114r", count = 32 }]
+[[base]]
+name = "Baranavitchy"
+lat = 53.111
+lon = 26.047
+elevation_m = 190
+
+[[route]]
+name = "Orbite Mazurie"
+points = [[53.45, 20.40], [53.75, 20.90]]
+[[route]]
+name = "Orbite drone"
+points = [[53.65, 22.15], [53.90, 22.35]]
+[[route]]
+name = "CAP Grodno"
+points = [[53.75, 24.20], [54.05, 24.40]]
+
+[[ai]]
+side = "red"
+doctrine = "russie"
+profile = "agressif"
+difficulty = "veteran"
+nations = ["RU"]
+
+[[objective]]
+side = "blue"
+name = "Arrêter la colonne"
+kind = "interdire"
+zone = { lat = 54.10, lon = 22.93, radius_km = 12 }
+domains = ["terre"]
+value = 6
+[[objective]]
+side = "blue"
+name = "Détruire le Tor de la colonne"
+kind = "detruire"
+zone = { lat = 53.92, lon = 23.35, radius_km = 50 }
+platforms = ["dbs:ground:tor-m2"]
+value = 3
+[[objective]]
+side = "blue"
+name = "Protéger les Apache"
+kind = "proteger"
+units = ["Apache 1", "Apache 2", "Apache 3", "Apache 4"]
+value = 2
+[[objective]]
+side = "red"
+name = "Prendre Suwałki"
+kind = "prendre"
+zone = { lat = 54.10, lon = 22.93, radius_km = 12 }
+value = 6
+
+# --- Rouge : colonne en marche depuis le Bélarus ----------------------------------------------------
+[[formation]]
+name = "1re cie de chars"
+formation = "dbs:formation:ru-t-90m-company"
+side = "red"
+lat = 53.760
+lon = 23.700
+heading = 300
+goto = [54.085, 22.950]
+speed_kt = 10
+roe = "free"
+[[formation]]
+name = "2e cie de BMP"
+formation = "dbs:formation:ru-bmp-3-company"
+side = "red"
+lat = 53.745
+lon = 23.725
+heading = 300
+goto = [54.095, 22.975]
+speed_kt = 10
+roe = "free"
+[[unit]]
+name = "Tor"
+platform = "dbs:ground:tor-m2"
+side = "red"
+lat = 53.752
+lon = 23.712
+goto = [54.090, 22.962]
+speed_kt = 10
+roe = "free"
+[[unit]]
+name = "Strela"
+platform = "dbs:ground:strela-10"
+side = "red"
+count = 2
+lat = 53.758
+lon = 23.705
+goto = [54.087, 22.955]
+speed_kt = 10
+roe = "free"
+# Équipes Verba en embuscade le long de l'itinéraire.
+[[unit]]
+name = "Verba Sejny"
+platform = "dbs:ground:verba-team"
+side = "red"
+count = 2
+lat = 54.000
+lon = 23.250
+roe = "free"
+[[unit]]
+name = "Verba Augustów"
+platform = "dbs:ground:verba-team"
+side = "red"
+count = 2
+lat = 53.900
+lon = 23.450
+roe = "free"
+# Couverture lointaine : batterie Buk-M3 restée au Bélarus, radar silencieux.
+[[unit]]
+name = "Kupol"
+platform = "dbs:ground:9s18m1"
+side = "red"
+lat = 53.700
+lon = 23.900
+roe = "free"
+emcon = "silence"
+[[unit]]
+name = "Buk"
+platform = "dbs:ground:buk-m3"
+side = "red"
+count = 2
+lat = 53.705
+lon = 23.890
+roe = "free"
+emcon = "silence"
+[[battery]]
+name = "Batterie Buk"
+cp = "Kupol"
+members = ["Kupol", "Buk 1", "Buk 2"]
+[[unit]]
+name = "Flanker"
+platform = "dbs:aircraft:su-35s"
+side = "red"
+count = 2
+base = "Baranavitchy"
+lat = 53.90
+lon = 24.30
+patrol = "CAP Grodno"
+alt_m = 8000
+stores = [{ weapon = "dbs:munition:r-77-1", count = 6 }, { weapon = "dbs:munition:r-73", count = 2 }]
+
+# --- Bleu (joueur) ---------------------------------------------------------------------------------
+[[unit]]
+name = "Sentry"
+platform = "dbs:aircraft:e-3-sentry"
+side = "blue"
+base = "Łask"
+lat = 53.60
+lon = 20.60
+patrol = "Orbite Mazurie"
+alt_m = 9000
+[[unit]]
+name = "Reaper"
+platform = "dbs:aircraft:mq-9a"
+side = "blue"
+count = 2
+base = "Łask"
+nation = "US"
+lat = 53.75
+lon = 22.25
+patrol = "Orbite drone"
+alt_m = 6000
+loadout = "hellfire-8"
+[[unit]]
+name = "Hog"
+platform = "dbs:aircraft:a-10c"
+side = "blue"
+count = 4
+base = "Łask"
+nation = "US"
+alert = true
+alt_m = 4000
+loadout = "appui-rapproche-2017"
+[[unit]]
+name = "Lightning"
+platform = "dbs:aircraft:f-35a"
+side = "blue"
+count = 2
+base = "Łask"
+nation = "US"
+alert = true
+alt_m = 9000
+loadout = "frappe-interne"
+[[unit]]
+name = "Apache"
+platform = "dbs:aircraft:ah-64e"
+side = "blue"
+count = 4
+base = "Białystok"
+nation = "PL"
+alert = true
+alt_m = 100
+loadout = "anti-armor"
+[[unit]]
+name = "Obserwator"
+platform = "dbs:ground:pl-mechanised-section"     # équipe d'observation polonaise postée à la frontière
+side = "blue"
+nation = "PL"
+lat = 53.935
+lon = 23.470
+roe = "hold"
+
+# Les Su-35S n'arrivent qu'à T+60.
+[[event]]
+name = "Chasse russe"
+trigger = { type = "time", after_min = 60 }
+reinforce = ["Flanker"]
+
+[[mission]]
+side = "blue"
+name = "Reco Reaper"
+kind = "reconnaissance"
+units = ["Reaper 1", "Reaper 2"]
+zone = { lat = 53.85, lon = 23.45, radius_km = 25 }
+alt = 6000
+[[mission]]
+side = "blue"
+name = "Couverture F-35"
+kind = "patrouille-aerienne"
+units = ["Lightning 1", "Lightning 2"]
+zone = { lat = 53.90, lon = 23.60, radius_km = 30 }
+alt = 9000
+[[mission]]
+side = "blue"
+name = "Attaque Apache 1"
+kind = "frappe"
+domains = ["terre"]
+units = ["Apache 1", "Apache 2", "Apache 3", "Apache 4"]
+zone = { lat = 53.843, lon = 23.491, radius_km = 8 }
+alt = 100
+delay_min = 20
+[[mission]]
+side = "blue"
+name = "Appui A-10 1"
+kind = "frappe"
+domains = ["terre"]
+units = ["Hog 1", "Hog 2", "Hog 3", "Hog 4"]
+zone = { lat = 53.852, lon = 23.473, radius_km = 8 }
+alt = 4000
+delay_min = 25
+[[mission]]
+side = "blue"
+name = "Attaque Apache 2"
+kind = "frappe"
+domains = ["terre"]
+units = ["Apache 1", "Apache 2", "Apache 3", "Apache 4"]
+zone = { lat = 53.962, lon = 23.226, radius_km = 8 }
+alt = 100
+delay_min = 95
+[[mission]]
+side = "blue"
+name = "Appui A-10 2"
+kind = "frappe"
+domains = ["terre"]
+units = ["Hog 1", "Hog 2", "Hog 3", "Hog 4"]
+zone = { lat = 53.979, lon = 23.188, radius_km = 8 }
+alt = 4000
+delay_min = 100
+[[mission]]
+side = "blue"
+name = "Attaque Apache 3"
+kind = "frappe"
+domains = ["terre"]
+units = ["Apache 1", "Apache 2", "Apache 3", "Apache 4"]
+zone = { lat = 54.08, lon = 22.961, radius_km = 8 }
+alt = 100
+delay_min = 165
+[[mission]]
+side = "blue"
+name = "Appui A-10 3"
+kind = "frappe"
+domains = ["terre"]
+units = ["Hog 1", "Hog 2", "Hog 3", "Hog 4"]
+zone = { lat = 54.085, lon = 22.95, radius_km = 8 }
+alt = 4000
+delay_min = 170
+
+# --- Seconde vague rouge (P, 24/12/2026) : une compagnie de T-72B3 et une de BTR-82A suivent la
+# colonne ; elles entrent à T+60 min, à ±15 min près (tirage de la graine du scénario).
+[[formation]]
+name = "3e cie de chars"
+formation = "dbs:formation:ru-t-72b3-company"
+side = "red"
+lat = 53.700
+lon = 23.800
+heading = 300
+goto = [54.090, 22.940]
+speed_kt = 10
+roe = "free"
+[[formation]]
+name = "4e cie de BTR"
+formation = "dbs:formation:ru-btr-82a-company"
+side = "red"
+lat = 53.690
+lon = 23.820
+heading = 300
+goto = [54.100, 22.960]
+speed_kt = 10
+roe = "free"
+[[unit]]
+name = "Strela arrière"
+platform = "dbs:ground:strela-10"
+side = "red"
+lat = 53.695
+lon = 23.810
+goto = [54.095, 22.950]
+speed_kt = 10
+roe = "free"
+[[event]]
+name = "Seconde vague"
+trigger = { type = "time", after_min = 60, jitter_min = 15 }
+reinforce = ["3e cie de chars", "4e cie de BTR", "Strela arrière"]
+[event.message]
+fr = "L'observation signale une seconde vague à la frontière : une compagnie de T-72B3, une de BTR-82A et un Strela-10. Elle suit la même route que la première colonne. Gardez des avions et des munitions pour elle."
+en = "The observers report a second wave at the border: a T-72B3 company, a BTR-82A company and a Strela-10. It follows the same road as the first column. Keep aircraft and munitions for it."
+
+# --- Consignes pas à pas ---------------------------------------------------------------------------
+[[event]]
+name = "Tir libre"
+trigger = { type = "time", after_min = 0.05 }
+roe = { side = "blue", level = "libres" }
+[[event]]
+name = "Tir libre russe"
+trigger = { type = "time", after_min = 0.05 }
+roe = { side = "red", level = "libres" }
+[[event]]
+name = "Bienvenue"
+trigger = { type = "time", after_min = 0.1 }
+[event.message]
+fr = "Mettez en pause (Espace) et ouvrez la fenêtre Missions et objectifs (F11). Toutes les missions sont prêtes : la reconnaissance des deux Reaper, la patrouille des F-35A, et trois vagues de frappes (Apache puis A-10C), chacune posée sur la position prévue de la colonne à l'arrivée des avions. Si la colonne n'est pas où on l'attendait, déplacez la zone de la vague suivante. Relancez le temps (Espace) et accélérez."
+en = "Pause (Space) and open the Missions and objectives window (F11). All missions are ready: the two Reapers' reconnaissance, the F-35As' patrol, and three waves of strikes (Apaches then A-10Cs), each placed on the column's expected position when the aircraft arrive. If the column is not where it was expected, move the next wave's zone. Start the time again (Space) and speed up."
+[[event]]
+name = "La colonne"
+trigger = { type = "zone_entered", side = "red", zone = { lat = 53.93, lon = 23.47, radius_km = 12 }, domains = ["terre"], count = 6 }
+[event.message]
+fr = "La colonne est en vue : deux compagnies (T-90M et BMP-3), un Tor-M2 et deux Strela-10. Les Apache tirent leurs Hellfire de loin, hors de portée des Verba ; les A-10 désignent leurs GBU-12 avec leur nacelle et finissent au canon, en passe basse."
+en = "The column is in sight: two companies (T-90M and BMP-3), a Tor-M2 and two Strela-10s. The Apaches fire their Hellfires from afar, out of the Verbas' reach; the A-10s designate their GBU-12s with their pod and finish with the gun, on a low pass."
+[[event]]
+name = "La nuit"
+trigger = { type = "time", after_min = 90 }
+[event.message]
+fr = "Le soleil se couche. De nuit, les nacelles passent en voie thermique et ne voient qu'à demi-portée ; le canon et les roquettes sont deux fois moins précis."
+en = "The sun is setting. At night the pods switch to their thermal channel and see only half as far; the gun and the rockets are half as accurate."
+[[event]]
+name = "Suwałki menacée"
+trigger = { type = "zone_entered", side = "red", zone = { lat = 54.10, lon = 22.93, radius_km = 20 }, domains = ["terre"] }
+[event.message]
+fr = "La tête de la colonne est à 20 km de Suwałki. Si des blindés russes sont dans la ville à la fin, l'objectif « Arrêter la colonne » est manqué."
+en = "The head of the column is 20 km from Suwałki. If Russian armour is in the town at the end, the objective “Stop the column” is failed."
+[[event]]
+name = "Fin"
+trigger = { type = "time", after_min = 230 }
+[event.message]
+fr = "Fin de la simulation dans dix minutes. Le débriefing fera le point sur la colonne, son Tor et vos Apache."
+en = "The simulation ends in ten minutes. The debriefing will review the column, its Tor and your Apaches."
+
+[briefing.blue]
+fr = '''
+**Situation.** Octobre 2027, en fin d'après-midi. Une colonne blindée russe a franchi la frontière du Bélarus et marche sur Suwałki, au cœur de la trouée qui relie la Pologne aux pays baltes. Elle est protégée par une défense sol-air courte portée qui roule avec elle ; une batterie Buk reste en arrière, au Bélarus, radar éteint ; des Su-35S sont signalés sur la base de Baranavitchy.
+
+**Vos moyens.** Deux MQ-9A « Reaper » en orbite à l'ouest, armés de Hellfire ; quatre A-10C « Hog » et deux F-35A « Lightning » à Łask, à 330 km ; quatre AH-64E polonais « Apache » à Białystok ; l'E-3 « Sentry » ; une équipe d'observation, « Obserwator », à la frontière.
+
+**Mission.** Trouver la colonne, puis l'arrêter avant Suwałki, ainsi que la seconde vague qui la suit vers T+1 h ; détruire son Tor ; ne pas perdre vos Apache. La position de la colonne n'est pas connue au départ.
+
+**Règles d'engagement.** Tir libre.
+
+**Ce que ce tutoriel apprend.** Trouver une cible mobile avec des drones, poser une frappe en avant d'une colonne, l'appui aérien rapproché (hélicoptères d'attaque, A-10 au canon), la désignation laser, le combat de nuit, la couverture des avions d'appui par la chasse.
+
+**Variante.** Toutes les missions sont déjà préparées, en trois vagues. Pour les créer vous-même, jouez « Aérien 7 : appui aérien rapproché dans la trouée de Suwałki ».
+'''
+en = '''
+**Situation.** October 2027, late afternoon. A Russian armoured column has crossed the border from Belarus and is marching on Suwałki, at the heart of the gap that links Poland to the Baltic states. It is protected by a short-range air defence driving with it; a Buk battery stays behind in Belarus, radar off; Su-35Ss are reported at Baranavichy air base.
+
+**Your forces.** Two MQ-9A “Reaper” circling to the west, armed with Hellfires; four A-10C “Hog” and two F-35A “Lightning” at Łask, 330 km away; four Polish AH-64E “Apache” at Białystok; the E-3 “Sentry”; an observation team, “Obserwator”, on the border.
+
+**Mission.** Find the column, then stop it before Suwałki, together with the second wave that follows it at about T+1 h; destroy its Tor; do not lose your Apaches. The column's position is not known at the start.
+
+**Rules of engagement.** Weapons free.
+
+**What this tutorial teaches.** Finding a moving target with drones, placing a strike ahead of a column, close air support (attack helicopters, A-10s on the gun), laser designation, night combat, covering support aircraft with fighters.
+
+**Variant.** All missions are already prepared, in three waves. To create them yourself, play “Air 7: close air support in the Suwałki gap”.
+'''

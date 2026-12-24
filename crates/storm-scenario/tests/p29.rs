@@ -80,7 +80,7 @@ fn p29_report() {
     use storm_scenario::file::{LoadOptions, load_seeded};
     storm_ai::install();
     let b = base();
-    let scene = include_str!("../../../gpt/p29/tuto-ta-07b-appui-suwalki-preparee.toml");
+    let scene = include_str!("data/ta-07b-appui-suwalki.toml");
     for seed in 20271014..=20271016 {
         let mut e = load_seeded(scene, &b, LoadOptions { space: false, geopolitics: true }, Some(seed)).unwrap().engine;
         let mut spans = [(f64::INFINITY, f64::NEG_INFINITY); 2];
