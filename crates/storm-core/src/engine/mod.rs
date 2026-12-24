@@ -1351,6 +1351,14 @@ impl Engine {
         if let Some(w) = a.launchers.iter().map(|l| l.weapon).chain(a.stores.iter().map(|s| s.weapon)).find(|w| *w as usize >= n) {
             return Err(format!("unit {}: unknown weapon model {w}", unit.0));
         }
+        // P28: explain the restriction once per fitting, not once per incoming round.
+        if let Some(w) = a.launchers.iter().filter_map(|l| self.weapon_model(l.weapon))
+            .find(|w| weapons::tank_mg(unit, w, self.world.resource(), self.world.resource()))
+            && let Some(u) = self.unit(unit) {
+            let text = format!("@mis.mg_no_intercept|{}|{}", unit.0, w.name.replace('|', "/"));
+            let tick = self.tick();
+            self.world.resource_mut::<ai::AiData>().log.push(ai::Decision { tick, side: u.side, level: ai::Level::Operational, text });
+        }
         // Registry 46.1: an aircraft fitted (at the start of a scenario) with drop tanks has them
         // full: its fuel is its internal tanks plus theirs.
         let tanks = weapons::drop_tanks(Some(&a), &self.world.resource::<weapons::WeaponModels>().0).0;

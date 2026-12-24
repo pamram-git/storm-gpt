@@ -2966,6 +2966,7 @@
 "mis.line_fired" = "Aéronef {0} ({1}) — largage effectué, retour à la base."
 "mis.line_abort" = "Aéronef {0} ({1}) — retour sans largage."
 "mis.fixed_mount" = "Aéronef {0} — canon fixe {1} conservé avec {2} obus."
+"mis.mg_no_intercept" = "Char {0} — la mitrailleuse {1} ne peut pas intercepter les munitions en vol."
 "mis.strike_go" = "Aéronef {0} ({1}) : départ vers la zone de frappe, à {2} km."
 "mis.strike_go_group" = "Aéronef {0} ({1}, groupe de coordination) : départ vers la zone de frappe, à {2} km, heure sur l'objectif dans {3} min."
 "mis.strike_spent" = "Aéronef {0} ({1}) : retour, munitions tirées sur ses cibles ({2} restantes, altitude {3} m)."

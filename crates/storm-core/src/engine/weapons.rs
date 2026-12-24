@@ -1,5 +1,8 @@
 //! Engagements (lot P5.2): weapons fitted to units, fire orders, munitions in flight.
 //!
+//! P28 (H): the air-only copy of a tank machine gun is not a point-defence
+//! interceptor. A dedicated gun on the same platform keeps its own role.
+//!
 //! - TA-05 (H): an emitting radar covering air out to at least 80 km stands for area air
 //!   defence (the sensor catalogue has no fire-control role). SEAD assigns one ARM per emitter
 //!   in the mission area before reusing a target, area defence first, then distance and unit id.
@@ -1302,6 +1305,16 @@ fn in_arcs(arcs: u16, shooter: &Unit, brg: f64) -> bool {
     arcs & (1 << sector) != 0
 }
 
+/// Both views of a vehicle mount carry the same catalogue name. Check the
+/// direct-fire class on this vehicle only, never a substring or a burst size.
+pub(super) fn tank_mg(unit: UnitId, w: &WeaponModel, vehicles: &super::combat::Vehicles, direct: &super::combat::DirectModels) -> bool {
+    use super::combat::{DKind, VClass};
+    w.kind == WeaponKind::Gun && vehicles.0.get(&unit).is_some_and(|v| {
+        matches!(v.class, VClass::Tank { .. }) && v.guns.iter().any(|g| direct.0.get(g.model as usize)
+            .is_some_and(|d| d.kind == DKind::MachineGun && d.name == w.name))
+    })
+}
+
 /// Check a fire order and queue its salvo; false when it cannot be fired (journaled anyway).
 pub(crate) fn accept_fire(world: &mut World, unit: UnitId, launcher: u16, aim: Aim, salvo: u32) -> bool {
     let t = world.resource::<Clock>().tick;
@@ -1314,6 +1327,7 @@ pub(crate) fn accept_fire(world: &mut World, unit: UnitId, launcher: u16, aim: A
     let Some(l) = arsenal.launchers.get(launcher as usize).copied() else { return false };
     if arsenal.rounds(l.weapon) == 0 { return false; }
     let Some(m) = world.resource::<WeaponModels>().0.get(l.weapon as usize) else { return false };
+    if matches!(aim, Aim::Munition(_)) && tank_mg(unit, m, world.resource(), world.resource()) { return false; }
     // Rules of engagement: none under hold, identified hostile contacts only under tight;
     // self-defence against munitions always (lot P5.9).
     let ext = world.resource::<RoeExt>();
@@ -2399,7 +2413,7 @@ pub const BALLISTIC_MARGIN: f64 = 0.4;
 pub(crate) fn auto_engage(q: Query<&Unit, Without<super::transport::Aboard>>, clock: Res<Clock>, models: Res<WeaponModels>, pics: Res<Pictures>, threats: Res<sense::Threats>,
                           roe: Res<Roe>, mun: Res<Munitions>, bats: Res<Batteries>, fits: Res<sense::Fits>, smodels: Res<sense::SensorModels>,
                           mut arsenals: ResMut<Arsenals>, mut reach: ResMut<ReachCache>, comms: Res<super::comms::Comms>, harms: Res<Harms>,
-                          (attacks, doc, dr, log, loiter, hulls, ew, (geo, grid, plans, st, wdoc, rx, shapes, lines)): (Res<Attacks>, Res<Doctrine>, Res<DomainRoe>, Res<EngageLog>, Res<Loiterers>, Res<super::damage::Hulls>, Res<super::early_warning::EarlyWarning>,
+                          (attacks, doc, dr, log, loiter, hulls, ew, vehicles, direct_models, (geo, grid, plans, st, wdoc, rx, shapes, lines)): (Res<Attacks>, Res<Doctrine>, Res<DomainRoe>, Res<EngageLog>, Res<Loiterers>, Res<super::damage::Hulls>, Res<super::early_warning::EarlyWarning>, Res<super::combat::Vehicles>, Res<super::combat::DirectModels>,
                               (Res<super::geopol::Geopolitics>, Res<super::geopol::GeoGrid>, Res<super::missions::Plans>, Res<super::damage::Structures>, Res<WeaponDoctrine>, Res<RoeExt>, Res<super::shapes::Shapes>, Res<super::strikes::ReleaseLines>))) {
     use super::comms::{Q_AAW, Q_PICTURE};
     let reach = std::cell::RefCell::new(&mut reach.0);
@@ -2528,6 +2542,8 @@ pub(crate) fn auto_engage(q: Query<&Unit, Without<super::transport::Aboard>>, cl
         // on the unit's own; before, these weapons needed weapons free.
         let free_somewhere = if rx.zones.is_empty() { roe.any_open(u, &doc, &dr) } else { roe.any_open_ext(u, &doc, &dr, &rx) };
         let a = arsenals.0.get_mut(&id).expect("key just read");
+        let interceptor = |w: &WeaponModel| matches!(w.kind, WeaponKind::Missile | WeaponKind::Gun)
+            && !tank_mg(id, w, &vehicles, &direct_models);
         // Choose a free launcher covering a point at `dist` (3D) on bearing `brg` in domain `d`.
         // `target_alt`: altitude of what is engaged; `margin`: share of the reach used.
         // `small`: a small craft (lot P10.104), left to guns, rockets and light missiles.
@@ -2538,7 +2554,7 @@ pub(crate) fn auto_engage(q: Query<&Unit, Without<super::transport::Aboard>>, cl
                 let Some(m) = models.0.get(l.weapon as usize) else { continue };
                 if m.decoy.is_some() || !matches!(m.kind, WeaponKind::Missile | WeaponKind::Gun | WeaponKind::Torpedo | WeaponKind::Rocket | WeaponKind::Indirect) { continue; }
                 if !allow_arm && anti_radiation(m) { continue; }
-                if defence && !matches!(m.kind, WeaponKind::Missile | WeaponKind::Gun) { continue; }
+                if defence && !interceptor(m) { continue; }
                 if small && d == 1 && (m.kind == WeaponKind::Torpedo || (m.kind == WeaponKind::Missile && m.range_max[0] <= 0.0 && m.explosive > SMALL_CRAFT_HEAVY)) { continue; }
                 if m.range_max[d] <= 0.0 || dist < m.range_min[d] || !in_arcs(l.arcs, u, brg) { continue; }
                 // A missile fires within what it can actually fly from here (launch altitude and
@@ -2572,7 +2588,7 @@ pub(crate) fn auto_engage(q: Query<&Unit, Without<super::transport::Aboard>>, cl
         // surely farther, from the latitudes alone, could not be engaged and is not measured; a
         // unit without such a weapon skips the list. Same shots as before.
         let air_reach = a.launchers.iter().filter_map(|l| models.0.get(l.weapon as usize))
-            .filter(|m| matches!(m.kind, WeaponKind::Missile | WeaponKind::Gun)).map(|m| m.range_max[0]).fold(0.0, f64::max);
+            .filter(|m| interceptor(m)).map(|m| m.range_max[0]).fold(0.0, f64::max);
         if defends && air_reach > 0.0 && let Some(seen) = threats.0.get(&u.side) {
             let mut list: Vec<(f64, u32, f64)> = seen.keys().filter(|&&mid| threats.seen(u.side, mid, t)).filter_map(|&mid| {
                 let m = mun.live.get(&mid)?;

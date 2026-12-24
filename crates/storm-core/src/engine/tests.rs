@@ -5160,3 +5160,27 @@ fn land_is_searched_out_to_the_limit() {
     assert!(p.0 > 54.0255 * DEG);
     assert!(e.land_near(54.0 * DEG, 14.0 * DEG, 2_000.0).is_none());
 }
+
+#[test]
+fn p28_vehicle_machine_gun_is_not_a_munition_interceptor() {
+    for kind in [DKind::Autocannon, DKind::MachineGun] {
+        let mut e = ground_pair(1.0, false);
+        let mut v = test_vehicle(0);
+        let model = e.add_direct_model(DirectModel { name: "test mount".into(), kind, ..test_gun_model() });
+        v.guns.push(Gun { model, he: 10, ap: 0, heat: 0, sabot: 0, next: Tick(0) });
+        e.set_vehicle(UnitId(1), v).unwrap();
+        let gun = e.add_weapon_model(WeaponModel { name: "test mount".into(), kind: WeaponKind::Gun, range_min: [0.0; 4],
+            range_max: [5_000.0, 0.0, 0.0, 0.0], ..sam(5_000.0, false) });
+        let dummy = e.add_weapon_model(WeaponModel { range_max: [0.0, 0.0, 5_000.0, 0.0], speed: 10.0, ..sam(5_000.0, false) });
+        for (id, w) in [(1, gun), (2, dummy)] {
+            e.fit_weapons(UnitId(id), Arsenal { launchers: vec![launcher(w, 10, 0, 1, 1)], stores: vec![], channels: 0 }).unwrap();
+        }
+        e.submit(Command::Fire { unit: UnitId(2), launcher: 0, aim: Aim::Unit(UnitId(1)), salvo: 1 });
+        e.run_until(Tick(30));
+        let mid = e.munitions()[0].id;
+        e.world.resource_mut::<sense::Threats>().0.entry(0).or_default().insert(mid, Tick(30));
+        e.run_until(Tick(150));
+        let fired = e.engagements().iter().any(|ev| matches!(ev, Event::Launch { shooter: UnitId(1), aim: Aim::Munition(_), .. }));
+        assert_eq!(fired, kind != DKind::MachineGun, "{kind:?}: {:?}", e.engagements());
+    }
+}

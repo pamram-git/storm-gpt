@@ -81,3 +81,21 @@ fn p28_fixed_inventory_survives_loadouts_and_explicit_stores() {
         assert_eq!(counts(&format!("{prefix}stores = [{{weapon = \"{}\", count = 1}}]", fixed.weapon)), [1], "{key}");
     }
 }
+
+#[test]
+fn p28_kord_has_a_visible_non_interceptor_role() {
+    let l = storm_scenario::file::load(r#"
+[scenario]
+name = "Inventory"
+start = "2027-03-10T10:00:00Z"
+seed = 1
+
+[[unit]]
+name = "Tank"
+platform = "dbs:ground:t-90m"
+side = "blue"
+lat = 0.0
+lon = 0.0
+"#, &base()).unwrap();
+    assert!(l.engine.decisions().iter().any(|d| d.text.starts_with("@mis.mg_no_intercept|") && d.text.contains("Kord")), "{:?}", l.engine.decisions());
+}
