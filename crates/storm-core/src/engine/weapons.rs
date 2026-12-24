@@ -1316,6 +1316,12 @@ pub(super) fn tank_mg(unit: UnitId, w: &WeaponModel, vehicles: &super::combat::V
     })
 }
 
+/// P29: the P28 tank burst limit includes height, even for an aircraft
+/// directly above the vehicle. Other weapons retain their own range rules.
+fn burst_distance(horizontal: f64, dz: f64) -> f64 {
+    math::sqrt(horizontal * horizontal + dz * dz)
+}
+
 /// Check a fire order and queue its salvo; false when it cannot be fired (journaled anyway).
 pub(crate) fn accept_fire(world: &mut World, unit: UnitId, launcher: u16, aim: Aim, salvo: u32) -> bool {
     let t = world.resource::<Clock>().tick;
@@ -1357,11 +1363,13 @@ pub(crate) fn accept_fire(world: &mut World, unit: UnitId, launcher: u16, aim: A
     // Lot P10.96: only a loitering munition is sent to search a zone.
     if matches!(aim, Aim::Area { .. }) && !world.resource::<Loiterers>().0.contains_key(&l.weapon) { return false; }
     let mpos = mun_positions(world.resource::<Munitions>());
-    let Some((la, lo, _, dom)) = aim_point(aim, shooter.side, &map, world.resource::<Pictures>(), t, &mpos, world.resource::<sense::Threats>()) else { return false };
+    let Some((la, lo, al, dom)) = aim_point(aim, shooter.side, &map, world.resource::<Pictures>(), t, &mpos, world.resource::<sense::Threats>()) else { return false };
     let Some(d) = domain_for(dom, m) else { return false };
     let (dist, brg) = super::motion::distance_bearing(shooter.lat, shooter.lon, la, lo);
     if m.range_max[d] <= 0.0 || !in_arcs(l.arcs, shooter, brg) { return false; }
-    let max = if d == 0 && tank_mg(unit, m, world.resource(), world.resource()) { m.range_max[d].min(support::MG_LIMIT) } else { m.range_max[d] };
+    let (dist, max) = if d == 0 && tank_mg(unit, m, world.resource(), world.resource()) {
+        (burst_distance(dist, al - shooter.alt), m.range_max[d].min(support::MG_LIMIT))
+    } else { (dist, m.range_max[d]) };
     if dist > max || dist < m.range_min[d] {
         let min = m.range_min[d];
         world.resource_mut::<EngageLog>().push(Event::OutOfEnvelope { t, unit, aim, weapon: l.weapon, dist, min, max });
@@ -1385,7 +1393,9 @@ pub(crate) fn step(q: Query<&Unit, Without<super::transport::Aboard>>, clock: Re
     if !busy { return; }
     let units: BTreeMap<UnitId, &Unit> = q.iter().map(|u| (u.id, u)).collect();
     let markers = support::Markers { fits: &fits, models: &smodels, land: land.0.as_ref(), memo: &memo };
-    let mark = |side: u8, aim: Aim| {
+    let mark = |shooter: UnitId, aim: Aim| {
+        let source = *units.get(&shooter)?;
+        let side = source.side;
         let target = match aim {
             Aim::Unit(id) => units.get(&id)?,
             Aim::Contact(c) => units.get(&pics.0.get(&side)?.tracks.get(&c)?.src)?,
@@ -1393,7 +1403,7 @@ pub(crate) fn step(q: Query<&Unit, Without<super::transport::Aboard>>, clock: Re
         };
         if !target.alive { return None; }
         let night = support::dark(&epoch, t, target.lat, target.lon);
-        markers.provider(units.values().copied(), side, target, night).map(|id| (id, night))
+        markers.provider(units.values().copied(), source, support::Mark::Endpoint(target), night).map(|id| (id, night))
     };
     // Footprint of an installation (lot P10.92): a munition arriving anywhere on it strikes it.
     let footprint = |id: UnitId| structs.rules.get(&id).filter(|r| r.function != super::damage::Function::GroundSystem).map_or(0.0, |r| r.radius);
@@ -1458,12 +1468,12 @@ pub(crate) fn step(q: Query<&Unit, Without<super::transport::Aboard>>, clock: Re
             }
             let burst = d == 2 && m.kind == WeaponKind::Gun && sense::domain_of(u) == AIR;
             if burst && (u.alt - al > support::LOW_PASS || l.ready < support::BURST)
-                || d == 0 && dist0 > support::MG_LIMIT && tank_mg(id, m, &vehicles, &direct_models) {
+                || d == 0 && tank_mg(id, m, &vehicles, &direct_models) && burst_distance(dist0, al - u.alt) > support::MG_LIMIT.min(m.range_max[d]) {
                 a.launchers[li].salvo = None;
                 continue;
             }
             if d == 2 && support::laser(&m.name) {
-                let Some((provider, night)) = mark(u.side, sv.aim) else {
+                let Some((provider, night)) = mark(u.id, sv.aim) else {
                     support::note(&mut notes, t, u, "blocked", &m.name);
                     a.launchers[li].salvo = None;
                     continue;
@@ -1548,10 +1558,17 @@ pub(crate) fn step(q: Query<&Unit, Without<super::transport::Aboard>>, clock: Re
     let mun_decoys = mun.decoys.clone();
     for (&mid, m) in mun.live.iter_mut() {
         let Some(wm) = models.0.get(m.weapon as usize) else { ended.push((mid, Err(Loss::Missed))); continue };
-        if m.domain == 2 && t.every(100) && t != m.launched && support::laser(&wm.name) && mark(m.side, m.aim).is_none() {
-            if let Some(u) = units.get(&m.shooter) { support::note(&mut notes, t, u, "lost", &wm.name); }
-            ended.push((mid, Err(Loss::Missed)));
-            continue;
+        // P29: a stale contact number is not evidence that the carrier
+        // disappeared. Sample coverage at the last known aim until arrival.
+        if m.domain == 2 && t.every(100) && t != m.launched && support::laser(&wm.name)
+            && let Some(u) = units.get(&m.shooter) {
+            let (lat, lon, _) = m.aim_point;
+            let night = support::dark(&epoch, t, lat, lon);
+            if markers.provider(units.values().copied(), u, support::Mark::Transit(lat, lon), night).is_none() {
+                support::note(&mut notes, t, u, "lost", &wm.name);
+                ended.push((mid, Err(Loss::Missed)));
+                continue;
+            }
         }
         // Indirect fire (lot P10.64): along the great circle to the fixed aim point, height on the lob.
         if wm.kind == WeaponKind::Indirect {
@@ -1828,7 +1845,7 @@ pub(crate) fn step(q: Query<&Unit, Without<super::transport::Aboard>>, clock: Re
         };
         let Some((cpa, id)) = hit else { log.push(Event::Lost { t, munition: mid, why: Loss::Missed }); continue };
         let (Some(u), Some(wm)) = (units.get(&id), models.0.get(m.weapon as usize)) else { continue };
-        if m.domain == 2 && support::laser(&wm.name) && mark(m.side, Aim::Unit(id)).is_none() {
+        if m.domain == 2 && support::laser(&wm.name) && mark(m.shooter, Aim::Unit(id)).is_none() {
             if let Some(s) = units.get(&m.shooter) { support::note(&mut notes, t, s, "lost", &wm.name); }
             log.push(Event::Lost { t, munition: mid, why: Loss::Missed });
             continue;
@@ -2608,7 +2625,11 @@ pub(crate) fn auto_engage(q: Query<&Unit, Without<super::transport::Aboard>>, cl
                 if m.decoy.is_some() || !matches!(m.kind, WeaponKind::Missile | WeaponKind::Gun | WeaponKind::Torpedo | WeaponKind::Rocket | WeaponKind::Indirect) { continue; }
                 if !allow_arm && anti_radiation(m) { continue; }
                 if defence && !interceptor(m) { continue; }
-                if d == 0 && dist > support::MG_LIMIT && tank_mg(id, m, &vehicles, &direct_models) { continue; }
+                let dist = if d == 0 && tank_mg(id, m, &vehicles, &direct_models) {
+                    let slant = burst_distance(dist, target_alt - u.alt);
+                    if slant > support::MG_LIMIT { continue; }
+                    slant
+                } else { dist };
                 if d == 2 && m.kind == WeaponKind::Gun && sense::domain_of(u) == AIR
                     && (l.ready < support::BURST || u.alt - target_alt > support::LOW_PASS) { continue; }
                 if small && d == 1 && (m.kind == WeaponKind::Torpedo || (m.kind == WeaponKind::Missile && m.range_max[0] <= 0.0 && m.explosive > SMALL_CRAFT_HEAVY)) { continue; }

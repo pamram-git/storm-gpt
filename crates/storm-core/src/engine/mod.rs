@@ -904,7 +904,7 @@ impl Engine {
         let night = sense::domain_of(&s) == sense::AIR && support::dark(self.world.resource(), t, tg.lat, tg.lon);
         let marker = if let Some(m) = self.vehicle(unit).and_then(|v| v.guns.get(gun)).and_then(|g| models.0.get(g.model as usize)).filter(|m| support::laser(&m.name)) {
             let markers = support::Markers { fits: self.world.resource(), models: self.world.resource(), land: land.as_ref(), memo: &memo };
-            let Some(provider) = markers.provider(self.units().iter(), s.side, &tg, night) else {
+            let Some(provider) = markers.provider(self.units().iter(), &s, support::Mark::Endpoint(&tg), night) else {
                 support::note(&mut self.world.resource_mut(), t, &s, "blocked", &m.name);
                 return Err(combat::Refusal::NoSight);
             };

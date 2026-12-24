@@ -5237,12 +5237,20 @@ fn p28_laser_needs_a_mark_and_accepts_a_friendly_relay() {
 
 #[test]
 fn p28_night_mark_requires_thermal_with_reduced_range() {
-    for (kind, range, allowed) in [(SensorKind::Visual, 2000.0, false), (SensorKind::Infrared, 1200.0, false), (SensorKind::Infrared, 2000.0, true)] {
+    // P29: test the game radius, independent of the sensor catalogue range.
+    for (kind, km, allowed) in [(SensorKind::Visual, 0.8, false), (SensorKind::Infrared, 7.6, false), (SensorKind::Infrared, 7.4, true)] {
         let mut e = p28_game("AGM-65E test", WeaponKind::Missile, 100.0);
         e.set_start(crate::astro::unix_time(2027, 12, 21, 23, 0, 0.0));
-        p28_sight(&mut e, 1, kind, range);
+        p28_sight(&mut e, 1, kind, 100.0);
+        let mut provider = e.unit(UnitId(1)).unwrap();
+        let target = e.unit(UnitId(2)).unwrap();
+        provider.lat = target.lat + km / 111.2 * DEG;
+        let markers = support::Markers { fits: e.world.resource(), models: e.world.resource(),
+            land: e.world.resource::<LandData>().0.as_ref(), memo: e.world.resource() };
+        assert_eq!(markers.provider([&provider].into_iter(), &provider, support::Mark::Endpoint(&target), true).is_some(), allowed);
+        // The shot below stays at 800 m, inside both game radii.
         e.run_until(Tick(30));
-        assert_eq!(!launches(&e).is_empty(), allowed);
+        assert_eq!(!launches(&e).is_empty(), kind == SensorKind::Infrared);
     }
     let mut e = p28_game("AGM-65G test", WeaponKind::Missile, 100.0);
     e.run_until(Tick(30));
@@ -5294,5 +5302,46 @@ fn p28_direct_night_penalty_only_affects_air_support() {
     for kind in [DKind::Autocannon, DKind::Rocket] {
         assert_eq!(chance(true, true, kind), 0.5 * chance(false, true, kind));
         assert_eq!(chance(true, false, kind), chance(false, false, kind));
+    }
+}
+
+#[test]
+fn p29_terrain_is_checked_at_both_ends_only() {
+    struct Ridge;
+    impl crate::ground::Land for Ridge {
+        fn elevation(&self, _: f64, _: f64) -> f64 { 500.0 }
+        fn cover(&self, _: f64, _: f64) -> crate::ground::Cover { crate::ground::Cover::Grass }
+    }
+    for blocked_at_release in [true, false] {
+        let mut e = p28_game("GBU-12 test", WeaponKind::Bomb, 100.0);
+        p28_sight(&mut e, 1, SensorKind::Visual, 1.0);
+        if blocked_at_release { e.set_land(std::sync::Arc::new(Ridge)); }
+        e.run_until(Tick(30));
+        if blocked_at_release {
+            assert!(launches(&e).is_empty());
+            assert!(e.decisions().iter().any(|d| d.text.contains("p28_blocked")));
+            continue;
+        }
+        assert_eq!(launches(&e).len(), 1);
+        e.set_land(std::sync::Arc::new(Ridge));
+        e.run_until(Tick(210));
+        assert_eq!(e.munitions().len(), 1);
+        e.run_until(Tick(1000));
+        assert!(e.decisions().iter().any(|d| d.text.contains("p28_lost")));
+    }
+}
+
+#[test]
+fn p29_without_an_airborne_provider_in_range_the_mark_ends() {
+    for destroyed in [true, false] {
+        let mut e = p28_game("GBU-12 test", WeaponKind::Bomb, 100.0);
+        p28_sight(&mut e, 1, SensorKind::Visual, 50_000.0);
+        e.run_until(Tick(30));
+        assert_eq!(e.munitions().len(), 1);
+        let mut u = e.world.get_mut::<Unit>(e.index[&UnitId(1)]).unwrap();
+        if destroyed { u.alive = false; } else { u.lat -= 0.15 * DEG; }
+        e.run_until(Tick(110));
+        assert!(e.munitions().is_empty());
+        assert!(e.decisions().iter().any(|d| d.text.contains("p28_lost")));
     }
 }
