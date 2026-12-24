@@ -3542,6 +3542,7 @@ function Editor() {
             y.kind = v;
             // Point 27.38: « interdire » without domains is always met; it starts with all four.
             if (v === 'interdire' && !(y.domains || []).length) y.domains = [...DOMS];
+            if (v !== 'interdire') delete y.allowed;
           }))}
           ${zoneKind ? zoneBtns(`objective:${i}:zone`, o.zone) : null}
           ${zoneKind ? radius(circleOf(o.zone), (v) => change((x) => { x.objective[i].zone.radius_km = v || 1; })) : null}
@@ -3552,6 +3553,7 @@ function Editor() {
             <input class="q" placeholder=${t('ed.search')} onInput=${(e) => search('platform')(e.target.value)} /></span></span>
             ${found.what === 'platform' && found.list.length ? html`<div class="found wide">${found.list.map((p) => html`<button onClick=${() => { change((x) => { const l = (x.objective[i].platforms ||= []); if (!l.includes(p.key)) l.push(p.key); }); setFound({ what: null, list: [] }); }}><b>${p.name}</b><small>${t(DOM_KEY[p.domain] || p.domain)} · ${p.key}</small></button>`)}</div>` : null}` : null}
           ${o.kind === 'durer' ? nbr('ed.until_min', o.until_min, (v) => change((x) => { x.objective[i].until_min = v; })) : null}
+          ${o.kind === 'interdire' ? html`<span title=${t('ed.obj_allowed_hint')}>${nbr('ed.obj_allowed', o.allowed ?? 0, (v) => change((x) => { const n = Math.max(0, Math.round(v || 0)); if (n) x.objective[i].allowed = n; else delete x.objective[i].allowed; }))}</span>` : null}
           ${nbr('ed.value', o.value ?? 1, (v) => change((x) => { x.objective[i].value = v ?? 1; }))}
           ${nbr('ed.phase', o.phase ?? 1, (v) => change((x) => { x.objective[i].phase = Math.max(1, v || 1); }))}
         </div>` : null}`;

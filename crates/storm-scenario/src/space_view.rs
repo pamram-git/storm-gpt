@@ -89,7 +89,7 @@ pub fn regions(e: &Engine, viewer: Option<u8>) -> Vec<RegionView> {
     let mut out: Vec<RegionView> = Vec::new();
     for o in e.objectives().iter().filter(|o| viewer.is_none_or(|v| o.side == v)) {
         use storm_core::engine::missions::ObjectiveKind as K;
-        let z = match &o.kind { K::Hold { zone } | K::Take { zone } | K::Deny { zone, .. } | K::Destroy { zone, .. } | K::Neutralize { zone, .. } => *zone, K::Protect { .. } | K::Endure { .. } => continue };
+        let z = match &o.kind { K::Hold { zone } | K::Take { zone } | K::Deny { zone, .. } | K::DenyAtMost { zone, .. } | K::Destroy { zone, .. } | K::Neutralize { zone, .. } => *zone, K::Protect { .. } | K::Endure { .. } => continue };
         if out.iter().any(|r| r.name == o.name) { continue; }
         out.push(RegionView { name: o.name.clone(), lat: z.lat / DEG, lon: z.lon / DEG });
     }

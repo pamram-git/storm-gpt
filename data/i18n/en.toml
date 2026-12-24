@@ -1674,6 +1674,8 @@
 "ed.obj_durer" = "endure"
 "ed.obj_neutraliser" = "neutralise"
 "ed.until_min" = "Until (min)"
+"ed.obj_allowed" = "Enemy units tolerated"
+"ed.obj_allowed_hint" = "The objective holds while at most this many enemy units stand in the zone (0: none)."
 "ed.value" = "Value"
 "ed.phase" = "Phase"
 "ed.objectives" = "Objectives"

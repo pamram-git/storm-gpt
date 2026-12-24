@@ -74,7 +74,7 @@ pub fn sectors(view: &SideView) -> Vec<Sector> {
         let (zone, offensive, domains) = match &o.kind {
             ObjectiveKind::Hold { zone } => (*zone, false, LAND),
             ObjectiveKind::Take { zone } => (*zone, true, LAND),
-            ObjectiveKind::Deny { zone, domains } => (*zone, false, *domains),
+            ObjectiveKind::Deny { zone, domains } | ObjectiveKind::DenyAtMost { zone, domains, .. } => (*zone, false, *domains),
             // Point 27.24: a zone to clear at sea is a surface one, on land a land one (both
             // when the side has no map of the place); formations were sent to sea zones.
             ObjectiveKind::Destroy { zone, .. } | ObjectiveKind::Neutralize { zone, .. } => (*zone, true, destroy_domains(view, zone)),

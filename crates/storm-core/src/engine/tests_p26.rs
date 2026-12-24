@@ -97,7 +97,7 @@ fn a_save_keeps_a_neutralise_objective_and_format_60_saves_are_read() {
     e.run_until(Tick(100 * 2));
     let snap = e.snapshot();
     let bytes = snap.to_bytes();
-    assert_eq!(SAVE_FORMAT, 61);
+    const { assert!(SAVE_FORMAT >= 61) };
     assert_eq!(u32::from_le_bytes([bytes[8], bytes[9], bytes[10], bytes[11]]), SAVE_FORMAT);
     let back = Snapshot::from_bytes(&bytes).unwrap();
     assert_eq!(back, snap);
@@ -114,6 +114,6 @@ fn a_save_keeps_a_neutralise_objective_and_format_60_saves_are_read() {
     assert_eq!(Snapshot::from_bytes(&old).unwrap(), old_snap);
     // A later format is refused.
     let mut later = bytes.clone();
-    later[8..12].copy_from_slice(&62u32.to_le_bytes());
+    later[8..12].copy_from_slice(&(SAVE_FORMAT + 1).to_le_bytes());
     assert!(Snapshot::from_bytes(&later).is_err());
 }

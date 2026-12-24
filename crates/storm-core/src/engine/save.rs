@@ -129,7 +129,9 @@ const MAGIC: &[u8; 8] = b"STORMSAV";
 /// Format 60 appends optional strike release lines.
 /// Format 61 (lot P26): the objectives may be "neutraliser" ones (`ObjectiveKind::Neutralize`,
 /// appended last); same layout as format 60, whose files are read unchanged.
-pub const SAVE_FORMAT: u32 = 61;
+/// Format 62 (TA-07): the objectives may be "interdire" ones with a tolerance
+/// (`ObjectiveKind::DenyAtMost`, appended last); same layout as format 61, read unchanged.
+pub const SAVE_FORMAT: u32 = 62;
 /// End mark of the trailer holding the initial image (format 54).
 const ORIGIN_MAGIC: &[u8; 8] = b"STORMORG";
 /// First format that may carry the initial image.

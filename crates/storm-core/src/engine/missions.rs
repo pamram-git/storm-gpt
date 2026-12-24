@@ -63,6 +63,9 @@ pub enum ObjectiveKind {
     /// action, i.e. each one destroyed or out of action (`Engine::status`). Appended last (save
     /// format 61). Judged on the moment: see `Engine::objective_decided_now`.
     Neutralize { zone: Zone, platforms: Vec<u32> },
+    /// "interdire" with a tolerance (TA-07, P 24/12/2026): achieved while at most `allowed`
+    /// enemy units of the domains are in the zone. Appended last (save format 62).
+    DenyAtMost { zone: Zone, domains: u8, allowed: u32 },
 }
 
 /// Objective the player defines during the simulation (lot P9.4), carried by an order (hence
@@ -934,6 +937,10 @@ impl Engine {
             ObjectiveKind::Deny { zone, domains } => {
                 if units.iter().filter(enemy).any(|u| super::sense::domain_of(u) & domains != 0 && zin(zone, u.lat, u.lon)) { Status::Pending } else { Status::Achieved }
             }
+            ObjectiveKind::DenyAtMost { zone, domains, allowed } => {
+                let n = units.iter().filter(enemy).filter(|u| super::sense::domain_of(u) & domains != 0 && zin(zone, u.lat, u.lon)).count();
+                if n as u64 > u64::from(*allowed) { Status::Pending } else { Status::Achieved }
+            }
             ObjectiveKind::Destroy { zone, platforms } => {
                 let left = units.iter().filter(enemy).any(|u| (platforms.is_empty() || platforms.contains(&u.platform)) && zin(zone, u.lat, u.lon));
                 if left { Status::Pending } else { Status::Achieved }
@@ -954,7 +961,7 @@ impl Engine {
     }
 
     /// Objectives "tenir" and "interdire" judged on the state of the moment (point 27.39).
-    pub fn is_hold_kind(o: &Objective) -> bool { matches!(o.kind, ObjectiveKind::Hold { .. } | ObjectiveKind::Deny { .. }) }
+    pub fn is_hold_kind(o: &Objective) -> bool { matches!(o.kind, ObjectiveKind::Hold { .. } | ObjectiveKind::Deny { .. } | ObjectiveKind::DenyAtMost { .. }) }
 
     /// Point 27.39: the objective achieved for the phases and the end on objectives. A "tenir" or
     /// "interdire" one must have held for `HOLD_S` without a break, counted in its own phase

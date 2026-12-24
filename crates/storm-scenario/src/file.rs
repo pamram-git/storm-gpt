@@ -826,6 +826,9 @@ pub struct ObjectiveFileSpec {
     pub units: Vec<String>,
     #[serde(default)]
     pub until_min: Option<f64>,
+    /// "interdire" only: how many enemy units may stand in the zone (0 by default).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub allowed: Option<u32>,
     #[serde(default = "unit_value")]
     pub value: f64,
     #[serde(default = "one")]
@@ -2083,11 +2086,16 @@ fn load_inner(text: &str, base: &Base, opts: LoadOptions, seed: Option<u64>, giv
             let platforms = || o.platforms.iter().map(|k| {
                 base.platforms.iter().position(|p| p.key == *k || p.name == *k).map(|i| i as u32).ok_or_else(|| format!("{what}: no platform {k:?} in the base"))
             }).collect::<Result<Vec<_>, _>>();
+            if o.allowed.is_some() && !matches!(o.kind.as_str(), "interdire" | "deny") { return Err(format!("{what}: allowed is for interdire only")); }
             let kind = match o.kind.as_str() {
                 "tenir" | "hold" => ObjectiveKind::Hold { zone: zone()? },
                 "prendre" | "take" => ObjectiveKind::Take { zone: zone()? },
                 // Point 27.38: "interdire" without domains denies every domain (it was always achieved).
-                "interdire" | "deny" => ObjectiveKind::Deny { zone: zone()?, domains: if o.domains.is_empty() { ALL_DOMAINS } else { domain_bits(&o.domains, &what)? } },
+                "interdire" | "deny" => {
+                    let (zone, domains) = (zone()?, if o.domains.is_empty() { ALL_DOMAINS } else { domain_bits(&o.domains, &what)? });
+                    // TA-07 (P 24/12/2026): `allowed`, how many enemy units may stand in the zone.
+                    match o.allowed { None | Some(0) => ObjectiveKind::Deny { zone, domains }, Some(allowed) => ObjectiveKind::DenyAtMost { zone, domains, allowed } }
+                }
                 "detruire" | "détruire" | "destroy" => ObjectiveKind::Destroy { zone: zone()?, platforms: platforms()? },
                 // Lot P26: the targets destroyed or out of action.
                 "neutraliser" | "neutralise" | "neutralize" => ObjectiveKind::Neutralize { zone: zone()?, platforms: platforms()? },
@@ -3417,6 +3425,24 @@ precip_mm_h = 6
         assert_eq!(e.mission_of(UnitId(2)), Some(1 << 24 | 2));
         let bad = text.replace("lead = \"CAP\"", "lead = \"Nope\"");
         assert!(load(&bad, &base()).err().unwrap().contains("lead must name"));
+    }
+
+    /// TA-07 (P 24/12/2026): "interdire" with `allowed` holds while at most that many enemy units
+    /// stand in the zone; `allowed` is refused on another kind.
+    #[test]
+    fn deny_objectives_take_a_tolerance() {
+        use storm_core::engine::missions::{ObjectiveKind, Status};
+        let obj = |allowed: &str| format!("{TEXT}[[objective]]\nside = \"blue\"\nname = \"Home\"\nkind = \"interdire\"\nzone = {{ lat = 54.7, lon = 20.4, radius_km = 5 }}\n{allowed}");
+        let e = load(&obj(""), &base()).unwrap().engine;
+        assert!(matches!(e.objectives()[0].kind, ObjectiveKind::Deny { .. }));
+        assert_eq!(e.objective_status(&e.objectives()[0]), Status::Pending);
+        let e = load(&obj("allowed = 1\n"), &base()).unwrap().engine;
+        assert!(matches!(e.objectives()[0].kind, ObjectiveKind::DenyAtMost { allowed: 1, .. }));
+        assert_eq!(e.objective_status(&e.objectives()[0]), Status::Pending, "two Sokol at home");
+        let e = load(&obj("allowed = 5\n"), &base()).unwrap().engine;
+        assert_eq!(e.objective_status(&e.objectives()[0]), Status::Achieved);
+        let bad = obj("allowed = 2\n").replace("kind = \"interdire\"", "kind = \"tenir\"");
+        assert!(load(&bad, &base()).err().is_some_and(|m| m.contains("allowed")));
     }
 
     #[test]

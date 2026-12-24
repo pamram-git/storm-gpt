@@ -217,7 +217,7 @@ impl NavalAi {
         let mut taken = self.reserved();
         let ships: Vec<&Unit> = own.values().filter(|u| matches!(u.motion, Motion::Sea(_))).collect();
         // Lot M30a (point 27.12): defensive fields only in the zones to deny, never around units to protect.
-        let deny: BTreeSet<u32> = view.objectives().into_iter().filter(|o| matches!(o.kind, ObjectiveKind::Deny { .. })).map(|o| o.id).collect();
+        let deny: BTreeSet<u32> = view.objectives().into_iter().filter(|o| matches!(o.kind, ObjectiveKind::Deny { .. } | ObjectiveKind::DenyAtMost { .. })).map(|o| o.id).collect();
         for s in sectors(view) {
             if self.fields.contains_key(&s.objective) { continue; }
             let defensive = !s.offensive && s.domains & (SURFACE | SUBSURFACE) != 0 && deny.contains(&s.objective);

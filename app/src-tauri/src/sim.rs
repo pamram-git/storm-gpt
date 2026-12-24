@@ -1357,7 +1357,7 @@ pub fn sim_debrief(sim: tauri::State<'_, Sim>, god: Option<bool>) -> Result<Debr
         let shown = |side: u8| !hidden || side == PLAYER_SIDE;
         let objectives: Vec<DebriefObjective> = e.objectives().iter().filter(|o| shown(o.side)).map(|o| DebriefObjective {
             side: o.side, name: crate::names::tx(&o.name),
-            kind: match o.kind { O::Hold { .. } => "obj.hold", O::Take { .. } => "obj.take", O::Deny { .. } => "obj.deny", O::Destroy { .. } => "obj.destroy", O::Protect { .. } => "obj.protect", O::Endure { .. } => "obj.endure", O::Neutralize { .. } => "obj.neutralize" }.into(),
+            kind: match o.kind { O::Hold { .. } => "obj.hold", O::Take { .. } => "obj.take", O::Deny { .. } | O::DenyAtMost { .. } => "obj.deny", O::Destroy { .. } => "obj.destroy", O::Protect { .. } => "obj.protect", O::Endure { .. } => "obj.endure", O::Neutralize { .. } => "obj.neutralize" }.into(),
             status: status_key(e, o).into(),
             value: o.value, phase: o.phase,
         }).collect();
@@ -4766,9 +4766,9 @@ pub fn sim_plans(sim: tauri::State<'_, Sim>) -> Result<PlansView, String> {
         }).collect();
         let objectives = e.objectives().iter().filter(|o| o.side == PLAYER_SIDE).map(|o| PlanObjective {
             id: o.id, own: o.id & storm_core::engine::missions::PLAYER_OBJECTIVE != 0,
-            zone: match &o.kind { O::Hold { zone } | O::Take { zone } | O::Deny { zone, .. } | O::Destroy { zone, .. } | O::Neutralize { zone, .. } => Some((zone.lat / DEG, zone.lon / DEG, zone.radius / 1000.0)), _ => None },
+            zone: match &o.kind { O::Hold { zone } | O::Take { zone } | O::Deny { zone, .. } | O::DenyAtMost { zone, .. } | O::Destroy { zone, .. } | O::Neutralize { zone, .. } => Some((zone.lat / DEG, zone.lon / DEG, zone.radius / 1000.0)), _ => None },
             name: crate::names::tx(&o.name),
-            kind: match o.kind { O::Hold { .. } => "obj.hold", O::Take { .. } => "obj.take", O::Deny { .. } => "obj.deny", O::Destroy { .. } => "obj.destroy", O::Protect { .. } => "obj.protect", O::Endure { .. } => "obj.endure", O::Neutralize { .. } => "obj.neutralize" }.into(),
+            kind: match o.kind { O::Hold { .. } => "obj.hold", O::Take { .. } => "obj.take", O::Deny { .. } | O::DenyAtMost { .. } => "obj.deny", O::Destroy { .. } => "obj.destroy", O::Protect { .. } => "obj.protect", O::Endure { .. } => "obj.endure", O::Neutralize { .. } => "obj.neutralize" }.into(),
             status: status_key(e, o).into(),
             value: o.value, phase: o.phase, missions: e.objective_missions(o.id),
         }).collect();
