@@ -1,0 +1,778 @@
+2026-12-24 12:46:09.293Z [start] STORM v0.0.208 (094b433 du 2026-12-24) · macos aarch64 · log /Users/pamram/Documents/STORM/journaux/storm-20261224-124609.log
+2026-12-24 12:46:09.295Z [geo] geographic data: /Users/pamram/Library/Application Support/eu.stormengine.storm/geo
+2026-12-24 12:46:09.295Z [orbits] orbit file /Users/pamram/Documents/STORM/orbites/gp-2026-12-10.tle
+2026-12-24 12:46:09.607Z [load] load.base (2 %)
+2026-12-24 12:46:09.607Z [start] equipment base built-in reconstructed base
+2026-12-24 12:46:09.633Z [load] load.scenario (8 %)
+2026-12-24 12:46:09.639Z [load] load.land (15 %)
+2026-12-24 12:46:09.650Z [load] load.roads (25 %)
+2026-12-24 12:46:10.244Z [load] load.ocean (35 %)
+2026-12-24 12:46:25.520Z [ocean] baltic-sound.stl: 821475 precomputed sonar tables
+2026-12-24 12:46:25.520Z [ocean] black-sea-sound.stl: 16647873 precomputed sonar tables
+2026-12-24 12:46:25.520Z [load] load.units (95 %)
+2026-12-24 12:46:25.520Z [start] scenario "suwalki" « Bataillon près de Suwałki »: 69 units, seed 20270615, land true, roads true, ocean true
+2026-12-24 12:46:25.520Z [load] load.ready (100 %)
+2026-12-24 12:46:41.837Z [load] load.scenario (5 %)
+2026-12-24 12:46:42.207Z [world] new simulation "/Users/pamram/Documents/STORM/scenarios/tuto-ta-07b-appui-suwalki-preparee.toml" « Aérien 7 bis : appui aérien rapproché, missions prêtes », seed 20271014, networks Some("full"), delays None, reflexes Some(true), space Some(true), intel delay Some("priority")
+2026-12-24 12:46:42.207Z [load] load.land (15 %)
+2026-12-24 12:46:42.217Z [load] load.roads (25 %)
+2026-12-24 12:46:42.217Z [load] load.ocean (35 %)
+2026-12-24 12:46:42.217Z [ocean] climatology and sonar tables kept from the previous load
+2026-12-24 12:46:42.217Z [load] load.units (95 %)
+2026-12-24 12:46:42.217Z [load] load.ready (100 %)
+2026-12-24 12:46:42.232Z [world] new world: 45 units, tick 0, fingerprint 570594ac99cf3654
+2026-12-24 12:46:42.318Z [time] preview of paused orders built in 85 ms
+2026-12-24 12:46:46.143Z [time] run at tick 0
+2026-12-24 12:46:47.669Z [event] tick 95 « La colonne »
+2026-12-24 12:46:47.671Z [ai] tick 75 side 1 Theatre: Prise de commandement : 31 unités ; doctrine Russie, profil agressif, difficulté vétéran.
+2026-12-24 12:46:47.671Z [ai] tick 75 side 1 Theatre: Doctrine du camp : logistique aérienne « patrouilles continues » activée.
+2026-12-24 12:46:47.671Z [ai] tick 75 side 1 Theatre: Doctrine du camp : logistique aérienne « relève par les aéronefs de la base » activée.
+2026-12-24 12:46:47.671Z [ai] tick 75 side 1 Theatre: Effort principal : Prendre Suwałki (offensif ; forces estimées 1.0 amies contre 0.0 ennemies).
+2026-12-24 12:46:47.671Z [ai] tick 75 side 1 Operational: Débordement de Prendre Suwałki par la gauche (point de passage à 28 km de l'objectif) : ennemi estimé 0.0 à gauche, 0.0 à droite. Effort principal : 2e cie de BMP, #1, 1re cie de chars, #2, #3 ; fixation : #4, #5, #6, #7, qui attaque la première.
+2026-12-24 12:46:47.671Z [ai] tick 75 side 1 Operational: Point de débordement de Prendre Suwałki déplacé de 143 m sur la route la plus proche.
+2026-12-24 12:46:47.671Z [ai] tick 75 side 1 Operational: Flanc de Prendre Suwałki choisi selon le terrain (gauche) : la situation montre deux flancs semblables ; praticabilité à gauche 0.74, à droite 0.68.
+2026-12-24 12:46:47.671Z [ai] tick 75 side 1 Operational: Opération sur Prendre Suwałki : 4 formation(s) de fixation, 5 en débordement, 1 en réserve.
+2026-12-24 12:46:47.671Z [ai] tick 75 side 1 Operational: Réserve #8 tenue en arrière de Prendre Suwałki, à 17 km de l'objectif.
+2026-12-24 12:46:47.671Z [ai] tick 75 side 1 Operational: Mission ATK-1 : 1 unité(s) pour Prendre Suwałki.
+2026-12-24 12:46:47.671Z [ai] tick 75 side 1 Operational: Mission ATK-2 : 1 unité(s) pour Prendre Suwałki.
+2026-12-24 12:46:47.671Z [ai] tick 75 side 1 Operational: Mission ATK-3 : 1 unité(s) pour Prendre Suwałki.
+2026-12-24 12:46:47.671Z [ai] tick 75 side 1 Operational: Mission ATK-4 : 1 unité(s) pour Prendre Suwałki.
+2026-12-24 12:46:47.671Z [ai] tick 75 side 1 Operational: Mission ATK-5 : 11 unité(s) pour Prendre Suwałki.
+2026-12-24 12:46:47.671Z [ai] tick 75 side 1 Operational: Mission ATK-6 : 1 unité(s) pour Prendre Suwałki.
+2026-12-24 12:46:47.671Z [ai] tick 75 side 1 Operational: Mission ATK-7 : 10 unité(s) pour Prendre Suwałki.
+2026-12-24 12:46:47.671Z [ai] tick 75 side 1 Operational: Mission ATK-8 : 1 unité(s) pour Prendre Suwałki.
+2026-12-24 12:46:47.671Z [ai] tick 75 side 1 Operational: Mission ATK-9 : 1 unité(s) pour Prendre Suwałki.
+2026-12-24 12:46:47.671Z [ai] tick 75 side 1 Operational: Mission DEF-10 : 1 unité(s) pour Prendre Suwałki.
+2026-12-24 12:46:47.671Z [ai] tick 75 side 1 Operational: 1 demandes de prises de vue aux satellites
+2026-12-24 12:46:50.703Z [event] tick 395 « Tir libre », rules of engagement of side 0: Free
+2026-12-24 12:46:50.703Z [event] tick 395 « Tir libre russe », rules of engagement of side 1: Free
+2026-12-24 12:46:51.840Z [time] level 1 at tick 569
+2026-12-24 12:46:52.046Z [time] level 2 at tick 609
+2026-12-24 12:46:52.558Z [time] level 3 at tick 865
+2026-12-24 12:46:52.725Z [event] tick 695 « Bienvenue »
+2026-12-24 12:46:52.744Z [time] level 4 at tick 1141
+2026-12-24 12:46:58.694Z [images] picture folder /Users/pamram/STORM-build/storm-gpt/target/release/bundle/macos/STORM.app/Contents/Resources/images (650 platforms)
+2026-12-24 12:46:58.698Z [ui] main photo dbs:aircraft:ah-64e: air/ah-64e.webp
+2026-12-24 12:46:58.720Z [ui] card photo dbs:aircraft:ah-64e: air/ah-64e.webp
+2026-12-24 12:47:00.057Z [ui] main photo dbs:aircraft:mq-9a: air/mq-9a.webp
+2026-12-24 12:47:00.085Z [ui] card photo dbs:aircraft:mq-9a: air/mq-9a.webp
+2026-12-24 12:47:10.844Z [ai] tick 54075 side 1 Operational: 1 nouveau(x) contact(s) pris en compte dans la situation (délai de réaction moyen 30 s, niveau vétéran).
+2026-12-24 12:47:10.844Z [ai] tick 55060 side 0 Tactical: Unité 15 — désignation laser assurée par l’unité 14.
+2026-12-24 12:47:10.844Z [shot] tick 55060 m0 launch AGM-114R Hellfire II by unit 15 (side 0) at Contact(3) [unit 7 alt 125 m, track alt 124 m, off 120 m, error 321 m, age 0 s; shooter alt 6000 m, range 7.7 km]
+2026-12-24 12:47:10.844Z [fire] 1 launches or shots
+2026-12-24 12:47:11.852Z [ai] tick 56760 side 0 Tactical: Unité 14 — désignation laser assurée par l’unité 14.
+2026-12-24 12:47:11.852Z [ai] tick 57060 side 0 Tactical: Unité 14 — désignation laser assurée par l’unité 14.
+2026-12-24 12:47:11.852Z [shot] tick 56760 m1 launch AGM-114R Hellfire II by unit 14 (side 0) at Contact(4) [unit 6 gone, track age 0 s]
+2026-12-24 12:47:11.852Z [shot] tick 57000 m0 lock unit 7 (side 1)
+2026-12-24 12:47:11.852Z [shot] tick 57030 m0 arrival on unit 7 miss 46.3 m
+2026-12-24 12:47:11.852Z [shot] tick 57030 m0 effect on unit 7 miss 46.4 m: Unharmed
+2026-12-24 12:47:11.852Z [shot] tick 57060 m2 launch AGM-114R Hellfire II by unit 14 (side 0) at Contact(3) [unit 7 alt 126 m, track alt 125 m, off 86 m, error 166 m, age 0 s; shooter alt 6000 m, range 5.8 km]
+2026-12-24 12:47:11.852Z [shot] tick 58440 m1 arrival on unit 6 miss 0.0 m
+2026-12-24 12:47:11.852Z [shot] tick 58440 m1 effect on unit 6 miss 7.0 m: Impact
+2026-12-24 12:47:11.852Z [fire] 2 launches or shots
+2026-12-24 12:47:12.868Z [ai] tick 58860 side 0 Tactical: Unité 14 — tir de AGM-114R Hellfire II refusé, aucune désignation alliée.
+2026-12-24 12:47:12.868Z [shot] tick 58810 m2 arrival on unit 7 miss 0.0 m
+2026-12-24 12:47:12.868Z [shot] tick 58810 m2 effect on unit 7 miss 4.5 m: Impact
+2026-12-24 12:47:12.868Z [shot] tick 59960 m3 launch 9M338 (Tor-M2) by unit 1 (side 1) at Contact(1) [unit 14 alt 5496 m, track alt 5801 m, off 528 m, error 176 m, age 0 s; shooter alt 176 m, range 11.6 km]
+2026-12-24 12:47:12.868Z [fire] 1 launches or shots
+2026-12-24 12:47:13.885Z [shot] tick 62170 m3 lost: Spent
+2026-12-24 12:47:22.385Z [save] storm-auto-2.stormsav (113 KB)
+2026-12-24 12:47:22.385Z [save] Automatic save: storm-auto-2.stormsav (J0-001500).
+2026-12-24 12:47:22.988Z [ai] tick 90075 side 1 Operational: 1 nouveau(x) contact(s) pris en compte dans la situation (délai de réaction moyen 30 s, niveau vétéran).
+2026-12-24 12:47:26.010Z [status] tick 100922 (T+1009 s), running, level X(30), achieved ×30.0, engine 0.89 ms/frame, 43/45 units alive, 1 subscribers
+2026-12-24 12:47:30.028Z [ui] main photo dbs:aircraft:e-3-sentry: air/e-3-sentry.webp
+2026-12-24 12:47:30.045Z [ui] card photo dbs:aircraft:e-3-sentry: air/e-3-sentry.webp
+2026-12-24 12:47:33.055Z [ai] tick 120081 side 0 Operational: Aéronef 22 : prend la configuration « Antichar » pour la mission Attaque Apache 1 (mieux adaptée à la mission) : 16 munitions adaptées au lieu de 0.
+2026-12-24 12:47:33.055Z [ai] tick 120081 side 0 Operational: Aéronef 23 : prend la configuration « Antichar » pour la mission Attaque Apache 1 (mieux adaptée à la mission) : 16 munitions adaptées au lieu de 0.
+2026-12-24 12:47:35.071Z [shot] tick 127260 m4 launch 9M338 (Tor-M2) by unit 1 (side 1) at Contact(9) [unit 15 alt 5837 m, track alt 5869 m, off 146 m, error 101 m, age 0 s; shooter alt 132 m, range 10.7 km]
+2026-12-24 12:47:35.071Z [fire] 1 launches or shots
+2026-12-24 12:47:36.081Z [shot] tick 129240 m4 arrival on unit 15 miss 69.2 m
+2026-12-24 12:47:36.081Z [shot] tick 129240 m4 effect on unit 15 miss 69.3 m: Unharmed
+2026-12-24 12:47:36.081Z [shot] tick 129960 m5 launch 9M338 (Tor-M2) by unit 1 (side 1) at Contact(9) [unit 15 alt 5334 m, track alt 5454 m, off 95 m, error 195 m, age 0 s; shooter alt 145 m, range 10.7 km]
+2026-12-24 12:47:36.081Z [fire] 1 launches or shots
+2026-12-24 12:47:37.092Z [shot] tick 131960 m5 arrival on unit 15 miss 429.3 m
+2026-12-24 12:47:37.092Z [shot] tick 131960 m5 effect on unit 15 miss 429.3 m: Unharmed
+2026-12-24 12:47:37.092Z [shot] tick 133160 m6 launch 9M338 (Tor-M2) by unit 1 (side 1) at Contact(1) [unit 14 alt 5800 m, track alt 5847 m, off 45 m, error 143 m, age 0 s; shooter alt 139 m, range 10.6 km]
+2026-12-24 12:47:37.092Z [shot] tick 133360 m7 launch 9M338 (Tor-M2) by unit 1 (side 1) at Contact(9) [unit 15 alt 5345 m, track alt 5398 m, off 96 m, error 143 m, age 0 s; shooter alt 139 m, range 10.6 km]
+2026-12-24 12:47:37.092Z [fire] 2 launches or shots
+2026-12-24 12:47:38.105Z [shot] tick 135160 m6 arrival on unit 14 miss 465.6 m
+2026-12-24 12:47:38.105Z [shot] tick 135160 m6 effect on unit 14 miss 465.6 m: Unharmed
+2026-12-24 12:47:38.105Z [shot] tick 135270 m7 arrival on unit 15 miss 57.0 m
+2026-12-24 12:47:38.105Z [shot] tick 135270 m7 effect on unit 15 miss 57.6 m: Unharmed
+2026-12-24 12:47:38.105Z [shot] tick 136360 m8 launch 9M338 (Tor-M2) by unit 1 (side 1) at Contact(1) [unit 14 alt 5520 m, track alt 5535 m, off 123 m, error 73 m, age 0 s; shooter alt 126 m, range 10.5 km]
+2026-12-24 12:47:38.105Z [shot] tick 136560 m9 launch 9M338 (Tor-M2) by unit 1 (side 1) at Contact(9) [unit 15 alt 5342 m, track alt 5354 m, off 42 m, error 73 m, age 0 s; shooter alt 126 m, range 10.7 km]
+2026-12-24 12:47:38.105Z [fire] 2 launches or shots
+2026-12-24 12:47:39.110Z [ai] tick 139160 side 0 Tactical: Unité 15 — désignation laser assurée par l’unité 14.
+2026-12-24 12:47:39.110Z [ai] tick 139560 side 0 Tactical: Unité 15 — désignation laser assurée par l’unité 14.
+2026-12-24 12:47:39.110Z [shot] tick 138350 m8 arrival on unit 14 miss 307.5 m
+2026-12-24 12:47:39.110Z [shot] tick 138350 m8 effect on unit 14 miss 307.6 m: Unharmed
+2026-12-24 12:47:39.110Z [shot] tick 138480 m9 arrival on unit 15 miss 97.2 m
+2026-12-24 12:47:39.110Z [shot] tick 138480 m9 effect on unit 15 miss 97.3 m: Unharmed
+2026-12-24 12:47:39.110Z [shot] tick 139160 m10 launch AGM-114R Hellfire II by unit 15 (side 0) at Contact(165) [unit 30 alt 128 m, track alt 130 m, off 532 m, error 137 m, age 0 s; shooter alt 5504 m, range 7.7 km]
+2026-12-24 12:47:39.110Z [shot] tick 139560 m11 launch 9M338 (Tor-M2) by unit 1 (side 1) at Munition(10)
+2026-12-24 12:47:39.110Z [shot] tick 139560 m12 launch AGM-114R Hellfire II by unit 15 (side 0) at Contact(158) [unit 34 alt 128 m, track alt 131 m, off 556 m, error 150 m, age 0 s; shooter alt 5504 m, range 8.0 km]
+2026-12-24 12:47:39.110Z [shot] tick 139760 m13 launch 9M338 (Tor-M2) by unit 1 (side 1) at Munition(10)
+2026-12-24 12:47:39.110Z [shot] tick 139960 m14 launch 9M338 (Tor-M2) by unit 1 (side 1) at Contact(1) [unit 14 alt 5565 m, track alt 5619 m, off 175 m, error 143 m, age 0 s; shooter alt 133 m, range 10.6 km]
+2026-12-24 12:47:39.111Z [shot] tick 140160 m15 launch 9M338 (Tor-M2) by unit 1 (side 1) at Contact(9) [unit 15 alt 5504 m, track alt 5348 m, off 104 m, error 143 m, age 0 s; shooter alt 133 m, range 10.5 km]
+2026-12-24 12:47:39.111Z [fire] 6 launches or shots
+2026-12-24 12:47:40.113Z [ai] tick 140260 side 0 Tactical: Unité 15 — désignation laser assurée par l’unité 14.
+2026-12-24 12:47:40.113Z [ai] tick 140460 side 0 Tactical: Unité 15 — désignation laser assurée par l’unité 14.
+2026-12-24 12:47:40.113Z [ai] tick 140660 side 0 Tactical: Unité 15 — désignation laser assurée par l’unité 14.
+2026-12-24 12:47:40.113Z [ai] tick 141700 side 0 Tactical: Unité 15 — désignation perdue en vol, AGM-114R Hellfire II manque sa cible.
+2026-12-24 12:47:40.113Z [ai] tick 141760 side 0 Tactical: Unité 15 — désignation laser assurée par l’unité 14.
+2026-12-24 12:47:40.113Z [ai] tick 142400 side 0 Tactical: Unité 15 — désignation perdue en vol, AGM-114R Hellfire II manque sa cible.
+2026-12-24 12:47:40.113Z [shot] tick 140260 m16 launch AGM-114R Hellfire II by unit 15 (side 0) at Contact(152) [unit 3 alt 117 m, track alt 123 m, off 742 m, error 125 m, age 0 s; shooter alt 5076 m, range 9.5 km]
+2026-12-24 12:47:40.113Z [shot] tick 140460 m17 launch AGM-114R Hellfire II by unit 15 (side 0) at Contact(162) [unit 33 alt 118 m, track alt 126 m, off 730 m, error 125 m, age 0 s; shooter alt 5076 m, range 9.6 km]
+2026-12-24 12:47:40.113Z [shot] tick 140490 m10 lost: Intercepted
+2026-12-24 12:47:40.113Z [shot] tick 140560 m18 launch 9M338 (Tor-M2) by unit 1 (side 1) at Munition(12)
+2026-12-24 12:47:40.113Z [shot] tick 140660 m19 launch AGM-114R Hellfire II by unit 15 (side 0) at Contact(165) [contact unknown]
+2026-12-24 12:47:40.113Z [shot] tick 140690 m13 lost: Missed
+2026-12-24 12:47:40.113Z [shot] tick 140760 m20 launch 9M338 (Tor-M2) by unit 1 (side 1) at Munition(12)
+2026-12-24 12:47:40.113Z [shot] tick 141360 m21 launch 9M338 (Tor-M2) by unit 1 (side 1) at Munition(12)
+2026-12-24 12:47:40.113Z [shot] tick 141460 m22 launch 9M37 / 9M37M (Strela-10, SA-13) by unit 3 (side 1) at Munition(16)
+2026-12-24 12:47:40.113Z [shot] tick 141480 m12 lock unit 30 (side 1)
+2026-12-24 12:47:40.113Z [shot] tick 141560 m23 launch 9M338 (Tor-M2) by unit 1 (side 1) at Munition(12)
+2026-12-24 12:47:40.113Z [shot] tick 141660 m24 launch 9M37 / 9M37M (Strela-10, SA-13) by unit 3 (side 1) at Munition(16)
+2026-12-24 12:47:40.113Z [shot] tick 141690 m12 arrival on unit 30 miss 0.4 m
+2026-12-24 12:47:40.113Z [shot] tick 141690 m12 effect on unit 30 miss 1.6 m: Impact
+2026-12-24 12:47:40.113Z [shot] tick 141700 m19 lost: Missed
+2026-12-24 12:47:40.113Z [shot] tick 141760 m25 launch AGM-114R Hellfire II by unit 15 (side 0) at Contact(158) [contact unknown]
+2026-12-24 12:47:40.113Z [shot] tick 141860 m26 launch 9M37 / 9M37M (Strela-10, SA-13) by unit 3 (side 1) at Munition(17)
+2026-12-24 12:47:40.113Z [shot] tick 141960 m27 launch 9M37 / 9M37M (Strela-10, SA-13) by unit 2 (side 1) at Munition(17)
+2026-12-24 12:47:40.113Z [shot] tick 141960 m14 arrival on unit 14 miss 351.8 m
+2026-12-24 12:47:40.113Z [shot] tick 141960 m14 effect on unit 14 miss 351.9 m: Unharmed
+2026-12-24 12:47:40.113Z [shot] tick 141970 m21 lost: Missed
+2026-12-24 12:47:40.113Z [shot] tick 142060 m28 launch 9M338 (Tor-M2) by unit 1 (side 1) at Munition(16)
+2026-12-24 12:47:40.113Z [shot] tick 142140 m16 lock unit 34 (side 1)
+2026-12-24 12:47:40.113Z [shot] tick 142160 m29 launch 9M37 / 9M37M (Strela-10, SA-13) by unit 2 (side 1) at Munition(16)
+2026-12-24 12:47:40.113Z [shot] tick 142160 m23 lost: Missed
+2026-12-24 12:47:40.113Z [shot] tick 142290 m17 lost: Intercepted
+2026-12-24 12:47:40.113Z [shot] tick 142390 m16 arrival on unit 34 miss 0.8 m
+2026-12-24 12:47:40.114Z [shot] tick 142390 m16 effect on unit 34 miss 1.5 m: Impact
+2026-12-24 12:47:40.114Z [shot] tick 142400 m25 lost: Missed
+2026-12-24 12:47:40.114Z [shot] tick 142410 m28 lost: Crashed
+2026-12-24 12:47:40.114Z [shot] tick 142760 m15 lost: Spent
+2026-12-24 12:47:40.114Z [shot] tick 142820 m27 lost: Missed
+2026-12-24 12:47:40.114Z [shot] tick 142890 m29 lost: Missed
+2026-12-24 12:47:40.114Z [fire] 14 launches or shots
+2026-12-24 12:47:41.130Z [ai] tick 146160 side 0 Tactical: Unité 14 — désignation laser assurée par l’unité 14.
+2026-12-24 12:47:41.130Z [ai] tick 146260 side 0 Tactical: Unité 15 — désignation laser assurée par l’unité 14.
+2026-12-24 12:47:41.130Z [shot] tick 146160 m30 launch AGM-114R Hellfire II by unit 14 (side 0) at Contact(152) [unit 3 alt 119 m, track alt 120 m, off 633 m, error 120 m, age 0 s; shooter alt 5503 m, range 8.4 km]
+2026-12-24 12:47:41.130Z [shot] tick 146260 m31 launch AGM-114R Hellfire II by unit 15 (side 0) at Contact(162) [unit 33 alt 119 m, track alt 119 m, off 623 m, error 120 m, age 0 s; shooter alt 5512 m, range 8.4 km]
+2026-12-24 12:47:41.130Z [fire] 2 launches or shots
+2026-12-24 12:47:42.140Z [ai] tick 146760 side 0 Tactical: Unité 14 — désignation laser assurée par l’unité 14.
+2026-12-24 12:47:42.140Z [shot] tick 146760 m32 launch AGM-114R Hellfire II by unit 14 (side 0) at Contact(176) [unit 47 alt 128 m, track alt 127 m, off 805 m, error 150 m, age 0 s; shooter alt 5582 m, range 9.4 km]
+2026-12-24 12:47:42.140Z [shot] tick 147360 m33 launch 9M37 / 9M37M (Strela-10, SA-13) by unit 3 (side 1) at Munition(30)
+2026-12-24 12:47:42.140Z [shot] tick 147560 m34 launch 9M37 / 9M37M (Strela-10, SA-13) by unit 3 (side 1) at Munition(30)
+2026-12-24 12:47:42.140Z [shot] tick 147760 m35 launch 9M37 / 9M37M (Strela-10, SA-13) by unit 2 (side 1) at Munition(31)
+2026-12-24 12:47:42.140Z [shot] tick 147760 m36 launch 9M37 / 9M37M (Strela-10, SA-13) by unit 3 (side 1) at Munition(31)
+2026-12-24 12:47:42.140Z [shot] tick 147910 m30 lost: Intercepted
+2026-12-24 12:47:42.140Z [shot] tick 147960 m37 launch 9M37 / 9M37M (Strela-10, SA-13) by unit 3 (side 1) at Munition(32)
+2026-12-24 12:47:42.140Z [shot] tick 148110 m34 lost: Missed
+2026-12-24 12:47:42.140Z [shot] tick 148150 m31 lost: Intercepted
+2026-12-24 12:47:42.140Z [shot] tick 148160 m38 launch 9M37 / 9M37M (Strela-10, SA-13) by unit 3 (side 1) at Munition(32)
+2026-12-24 12:47:42.140Z [shot] tick 148560 m39 launch 9M37 / 9M37M (Strela-10, SA-13) by unit 2 (side 1) at Munition(32)
+2026-12-24 12:47:42.140Z [shot] tick 148590 m35 lost: Missed
+2026-12-24 12:47:42.140Z [shot] tick 148670 m32 lost: Intercepted
+2026-12-24 12:47:42.140Z [fire] 8 launches or shots
+2026-12-24 12:47:43.158Z [shot] tick 149550 m39 lost: Missed
+2026-12-24 12:47:45.166Z [ai] tick 156075 side 1 Operational: 1 nouveau(x) contact(s) pris en compte dans la situation (délai de réaction moyen 30 s, niveau vétéran).
+2026-12-24 12:47:49.209Z [ai] tick 167875 side 1 Theatre: Effort maintenu sur Prendre Suwałki (surprise : l'ennemi se renforce à Prendre Suwałki).
+2026-12-24 12:47:52.397Z [save] storm-auto-3.stormsav (172 KB)
+2026-12-24 12:47:52.397Z [save] Automatic save: storm-auto-3.stormsav (J0-003000).
+2026-12-24 12:47:53.248Z [ai] tick 180080 side 0 Operational: Aéronef 24 (Attaque Apache 1) : départ vers la zone de frappe, à 77 km.
+2026-12-24 12:47:53.248Z [ai] tick 180080 side 0 Operational: Aéronef 25 (Attaque Apache 1) : départ vers la zone de frappe, à 77 km.
+2026-12-24 12:47:57.262Z [ai] tick 194460 side 0 Tactical: Unité 14 — désignation laser assurée par l’unité 14.
+2026-12-24 12:47:57.262Z [ai] tick 194660 side 0 Tactical: Unité 14 — désignation laser assurée par l’unité 14.
+2026-12-24 12:47:57.262Z [shot] tick 194460 m40 launch AGM-114R Hellfire II by unit 14 (side 0) at Contact(152) [unit 3 alt 140 m, track alt 146 m, off 269 m, error 159 m, age 0 s; shooter alt 6000 m, range 8.0 km]
+2026-12-24 12:47:57.262Z [shot] tick 194660 m41 launch AGM-114R Hellfire II by unit 14 (side 0) at Contact(162) [unit 33 alt 139 m, track alt 145 m, off 278 m, error 192 m, age 0 s; shooter alt 6000 m, range 8.0 km]
+2026-12-24 12:47:57.262Z [fire] 2 launches or shots
+2026-12-24 12:47:58.279Z [ai] tick 194860 side 0 Tactical: Unité 14 — désignation laser assurée par l’unité 14.
+2026-12-24 12:47:58.279Z [ai] tick 195060 side 0 Tactical: Unité 14 — désignation laser assurée par l’unité 14.
+2026-12-24 12:47:58.279Z [shot] tick 194860 m42 launch AGM-114R Hellfire II by unit 14 (side 0) at Contact(159) [unit 36 alt 129 m, track alt 139 m, off 276 m, error 145 m, age 0 s; shooter alt 6000 m, range 7.6 km]
+2026-12-24 12:47:58.279Z [shot] tick 195060 m43 launch AGM-114R Hellfire II by unit 14 (side 0) at Contact(157) [contact unknown]
+2026-12-24 12:47:58.279Z [shot] tick 195660 m44 launch 9M37 / 9M37M (Strela-10, SA-13) by unit 3 (side 1) at Munition(40)
+2026-12-24 12:47:58.279Z [shot] tick 195760 m45 launch 9M37 / 9M37M (Strela-10, SA-13) by unit 2 (side 1) at Munition(40)
+2026-12-24 12:47:58.279Z [shot] tick 195860 m46 launch 9M37 / 9M37M (Strela-10, SA-13) by unit 3 (side 1) at Munition(41)
+2026-12-24 12:47:58.279Z [shot] tick 195960 m47 launch 9M37 / 9M37M (Strela-10, SA-13) by unit 2 (side 1) at Munition(41)
+2026-12-24 12:47:58.279Z [shot] tick 196060 m48 launch 9M37 / 9M37M (Strela-10, SA-13) by unit 3 (side 1) at Munition(42)
+2026-12-24 12:47:58.279Z [shot] tick 196160 m49 launch 9M37 / 9M37M (Strela-10, SA-13) by unit 2 (side 1) at Munition(42)
+2026-12-24 12:47:58.279Z [shot] tick 196260 m50 launch 9M37 / 9M37M (Strela-10, SA-13) by unit 3 (side 1) at Munition(43)
+2026-12-24 12:47:58.279Z [shot] tick 196360 m51 launch 9M37 / 9M37M (Strela-10, SA-13) by unit 2 (side 1) at Munition(40)
+2026-12-24 12:47:58.279Z [shot] tick 196400 m40 lock unit 3 (side 1)
+2026-12-24 12:47:58.279Z [shot] tick 196560 m52 launch 9M37 / 9M37M (Strela-10, SA-13) by unit 2 (side 1) at Munition(40)
+2026-12-24 12:47:58.279Z [shot] tick 196590 m41 lock unit 3 (side 1)
+2026-12-24 12:47:58.279Z [shot] tick 196690 m40 arrival on unit 3 miss 0.8 m
+2026-12-24 12:47:58.279Z [shot] tick 196690 m40 effect on unit 3 miss 2.4 m: Impact
+2026-12-24 12:47:58.279Z [shot] tick 196700 m41 lock lost
+2026-12-24 12:47:58.279Z [shot] tick 196700 m51 lost: Missed
+2026-12-24 12:47:58.279Z [shot] tick 196740 m41 lock unit 33 (side 1)
+2026-12-24 12:47:58.279Z [shot] tick 196760 m53 launch 9M37 / 9M37M (Strela-10, SA-13) by unit 2 (side 1) at Munition(41)
+2026-12-24 12:47:58.279Z [shot] tick 196790 m43 lost: Intercepted
+2026-12-24 12:47:58.279Z [shot] tick 196830 m42 lock unit 33 (side 1)
+2026-12-24 12:47:58.279Z [shot] tick 196890 m41 arrival on unit 33 miss 0.6 m
+2026-12-24 12:47:58.279Z [shot] tick 196890 m41 effect on unit 33 miss 1.2 m: Impact
+2026-12-24 12:47:58.279Z [shot] tick 196900 m42 lock lost
+2026-12-24 12:47:58.279Z [shot] tick 196900 m52 lost: Missed
+2026-12-24 12:47:58.279Z [shot] tick 196930 m42 lock unit 29 (side 1)
+2026-12-24 12:47:58.279Z [shot] tick 197060 m54 launch 9M37 / 9M37M (Strela-10, SA-13) by unit 2 (side 1) at Munition(42)
+2026-12-24 12:47:58.279Z [shot] tick 197090 m42 arrival on unit 29 miss 0.7 m
+2026-12-24 12:47:58.279Z [shot] tick 197090 m42 effect on unit 29 miss 1.5 m: Impact
+2026-12-24 12:47:58.279Z [shot] tick 197100 m53 lost: Missed
+2026-12-24 12:47:58.279Z [shot] tick 197350 m54 lost: Missed
+2026-12-24 12:47:58.279Z [fire] 13 launches or shots
+2026-12-24 12:47:59.284Z [shot] tick 199460 m55 launch GBU-31 JDAM (Mk 84) by unit 20 (side 0) at Contact(167) [unit 39 alt 126 m, track alt 129 m, off 296 m, error 204 m, age 0 s; shooter alt 9000 m, range 15.6 km]
+2026-12-24 12:47:59.284Z [shot] tick 199460 m56 launch GBU-31 JDAM (Mk 84) by unit 21 (side 0) at Contact(169) [unit 38 alt 127 m, track alt 128 m, off 274 m, error 205 m, age 0 s; shooter alt 9000 m, range 15.7 km]
+2026-12-24 12:47:59.284Z [shot] tick 199660 m57 launch GBU-31 JDAM (Mk 84) by unit 20 (side 0) at Contact(170) [unit 37 alt 126 m, track alt 126 m, off 309 m, error 180 m, age 0 s; shooter alt 9000 m, range 15.6 km]
+2026-12-24 12:47:59.284Z [shot] tick 199660 m58 launch GBU-31 JDAM (Mk 84) by unit 21 (side 0) at Contact(163) [unit 1 alt 126 m, track alt 127 m, off 258 m, error 200 m, age 0 s; shooter alt 9000 m, range 16.1 km]
+2026-12-24 12:47:59.284Z [fire] 4 launches or shots
+2026-12-24 12:48:01.305Z [ai] tick 205585 side 0 Tactical: Aéronef 24 : descente à 100 m du sol, défense sol-air connue (C163) à 56 km.
+2026-12-24 12:48:01.305Z [ai] tick 205585 side 0 Tactical: Aéronef 25 : descente à 100 m du sol, défense sol-air connue (C163) à 56 km.
+2026-12-24 12:48:02.322Z [ai] tick 209385 side 0 Tactical: Aéronef 24 : fin du profil d'attaque (hors de la menace).
+2026-12-24 12:48:02.322Z [ai] tick 209385 side 0 Tactical: Aéronef 25 : fin du profil d'attaque (hors de la menace).
+2026-12-24 12:48:02.322Z [shot] tick 207060 m59 launch 9M37 / 9M37M (Strela-10, SA-13) by unit 2 (side 1) at Munition(57)
+2026-12-24 12:48:02.322Z [shot] tick 207840 m57 lost: Intercepted
+2026-12-24 12:48:02.322Z [shot] tick 209140 m55 arrival on unit 39 miss 0.0 m
+2026-12-24 12:48:02.322Z [shot] tick 209140 m55 effect on unit 39 miss 6.3 m: Impact
+2026-12-24 12:48:02.322Z [shot] tick 209190 m56 arrival on unit 41 miss 0.0 m
+2026-12-24 12:48:02.322Z [shot] tick 209190 m56 effect on unit 41 miss 2.6 m: Impact
+2026-12-24 12:48:02.322Z [shot] tick 209340 m58 arrival on unit 1 miss 0.0 m
+2026-12-24 12:48:02.322Z [shot] tick 209340 m58 effect on unit 1 miss 6.6 m: Impact
+2026-12-24 12:48:02.322Z [fire] 1 launches or shots
+2026-12-24 12:48:03.340Z [ai] tick 209875 side 1 Operational: 1 nouveau(x) contact(s) pris en compte dans la situation (délai de réaction moyen 30 s, niveau vétéran).
+2026-12-24 12:48:03.340Z [ai] tick 210080 side 0 Operational: Aéronef 16 (Appui A-10 1) : départ vers la zone de frappe, à 378 km.
+2026-12-24 12:48:03.340Z [ai] tick 210080 side 0 Operational: Aéronef 17 (Appui A-10 1) : départ vers la zone de frappe, à 378 km.
+2026-12-24 12:48:03.340Z [ai] tick 210080 side 0 Operational: Aéronef 18 (Appui A-10 1) : départ vers la zone de frappe, à 378 km.
+2026-12-24 12:48:03.340Z [ai] tick 210080 side 0 Operational: Aéronef 19 (Appui A-10 1) : départ vers la zone de frappe, à 378 km.
+2026-12-24 12:48:03.340Z [ai] tick 212775 side 1 Theatre: Effort maintenu sur Prendre Suwałki (surprise : l'ennemi se renforce à Prendre Suwałki).
+2026-12-24 12:48:03.340Z [ai] tick 212775 side 1 Operational: 1 nouveau(x) contact(s) pris en compte dans la situation (délai de réaction moyen 30 s, niveau vétéran).
+2026-12-24 12:48:04.350Z [ai] tick 213085 side 0 Tactical: Aéronef 24 : descente à 100 m du sol, défense sol-air connue (C511) à 49 km.
+2026-12-24 12:48:04.350Z [ai] tick 213085 side 0 Tactical: Aéronef 25 : descente à 100 m du sol, défense sol-air connue (C511) à 49 km.
+2026-12-24 12:48:04.350Z [ai] tick 213185 side 0 Tactical: Aéronef 24 : fin du profil d'attaque (hors de la menace).
+2026-12-24 12:48:04.350Z [ai] tick 213185 side 0 Tactical: Aéronef 25 : fin du profil d'attaque (hors de la menace).
+2026-12-24 12:48:05.364Z [ai] tick 218185 side 0 Tactical: Aéronef 24 : descente à 100 m du sol, défense sol-air connue (C154) à 45 km.
+2026-12-24 12:48:05.364Z [ai] tick 218185 side 0 Tactical: Aéronef 25 : descente à 100 m du sol, défense sol-air connue (C154) à 45 km.
+2026-12-24 12:48:13.398Z [ai] tick 240180 side 0 Operational: Aéronef 22 (Attaque Apache 1) : départ vers la zone de frappe, à 77 km.
+2026-12-24 12:48:13.398Z [ai] tick 240180 side 0 Operational: Aéronef 23 (Attaque Apache 1) : départ vers la zone de frappe, à 77 km.
+2026-12-24 12:48:13.398Z [ai] tick 242775 side 1 Theatre: Effort maintenu sur Prendre Suwałki (surprise : l'ennemi se renforce à Prendre Suwałki).
+2026-12-24 12:48:15.415Z [ai] tick 246985 side 0 Tactical: Aéronef 22 : descente à 100 m du sol, défense sol-air connue (C549) à 77 km.
+2026-12-24 12:48:15.415Z [ai] tick 246985 side 0 Tactical: Aéronef 23 : descente à 100 m du sol, défense sol-air connue (C549) à 77 km.
+2026-12-24 12:48:16.422Z [shot] tick 251860 m60 launch Kord 12,7 mm (6P50-3, affût naval 6U16) by unit 28 (side 1) at Unit(UnitId(15))
+2026-12-24 12:48:16.422Z [shot] tick 251960 m61 launch Kord 12,7 mm (6P50-3, affût naval 6U16) by unit 28 (side 1) at Unit(UnitId(15))
+2026-12-24 12:48:16.422Z [shot] tick 251970 m60 arrival on unit 15 miss 0.0 m
+2026-12-24 12:48:16.422Z [shot] tick 251970 m60 effect on unit 15 miss 0.0 m: Unharmed
+2026-12-24 12:48:16.422Z [shot] tick 252060 m62 launch Kord 12,7 mm (6P50-3, affût naval 6U16) by unit 28 (side 1) at Unit(UnitId(15))
+2026-12-24 12:48:16.422Z [shot] tick 252070 m61 arrival on unit 15 miss 0.0 m
+2026-12-24 12:48:16.422Z [shot] tick 252070 m61 effect on unit 15 miss 0.0 m: Unharmed
+2026-12-24 12:48:16.422Z [fire] 3 launches or shots
+2026-12-24 12:48:17.428Z [shot] tick 252160 m63 launch Kord 12,7 mm (6P50-3, affût naval 6U16) by unit 28 (side 1) at Unit(UnitId(15))
+2026-12-24 12:48:17.428Z [shot] tick 252170 m62 arrival on unit 15 miss 0.0 m
+2026-12-24 12:48:17.428Z [shot] tick 252170 m62 effect on unit 15 miss 0.0 m: Unharmed
+2026-12-24 12:48:17.428Z [shot] tick 252260 m63 arrival on unit 15 miss 0.0 m
+2026-12-24 12:48:17.428Z [shot] tick 252260 m63 effect on unit 15 miss 0.0 m: Unharmed
+2026-12-24 12:48:17.428Z [shot] tick 252660 m64 launch Kord 12,7 mm (6P50-3, affût naval 6U16) by unit 27 (side 1) at Unit(UnitId(15))
+2026-12-24 12:48:17.428Z [shot] tick 252760 m65 launch Kord 12,7 mm (6P50-3, affût naval 6U16) by unit 27 (side 1) at Unit(UnitId(15))
+2026-12-24 12:48:17.428Z [shot] tick 252760 m64 arrival on unit 15 miss 0.0 m
+2026-12-24 12:48:17.428Z [shot] tick 252760 m64 effect on unit 15 miss 0.0 m: Unharmed
+2026-12-24 12:48:17.428Z [shot] tick 252860 m66 launch Kord 12,7 mm (6P50-3, affût naval 6U16) by unit 27 (side 1) at Unit(UnitId(15))
+2026-12-24 12:48:17.428Z [shot] tick 252860 m65 arrival on unit 15 miss 0.0 m
+2026-12-24 12:48:17.428Z [shot] tick 252860 m65 effect on unit 15 miss 0.0 m: Unharmed
+2026-12-24 12:48:17.428Z [shot] tick 252950 m66 arrival on unit 15 miss 0.0 m
+2026-12-24 12:48:17.428Z [shot] tick 252950 m66 effect on unit 15 miss 0.0 m: Unharmed
+2026-12-24 12:48:17.428Z [shot] tick 252960 m67 launch Kord 12,7 mm (6P50-3, affût naval 6U16) by unit 27 (side 1) at Unit(UnitId(15))
+2026-12-24 12:48:17.428Z [shot] tick 253050 m67 arrival on unit 15 miss 0.0 m
+2026-12-24 12:48:17.428Z [shot] tick 253050 m67 effect on unit 15 miss 0.0 m: Unharmed
+2026-12-24 12:48:17.428Z [shot] tick 253060 m68 launch Kord 12,7 mm (6P50-3, affût naval 6U16) by unit 27 (side 1) at Unit(UnitId(15))
+2026-12-24 12:48:17.428Z [shot] tick 253150 m68 arrival on unit 15 miss 0.0 m
+2026-12-24 12:48:17.428Z [shot] tick 253150 m68 effect on unit 15 miss 0.0 m: Unharmed
+2026-12-24 12:48:17.428Z [shot] tick 253160 m69 launch Kord 12,7 mm (6P50-3, affût naval 6U16) by unit 27 (side 1) at Unit(UnitId(15))
+2026-12-24 12:48:17.428Z [shot] tick 253250 m69 arrival on unit 15 miss 0.0 m
+2026-12-24 12:48:17.428Z [shot] tick 253250 m69 effect on unit 15 miss 0.0 m: Unharmed
+2026-12-24 12:48:17.428Z [shot] tick 253260 m70 launch Kord 12,7 mm (6P50-3, affût naval 6U16) by unit 27 (side 1) at Unit(UnitId(15))
+2026-12-24 12:48:17.428Z [shot] tick 253350 m70 arrival on unit 15 miss 0.0 m
+2026-12-24 12:48:17.428Z [shot] tick 253350 m70 effect on unit 15 miss 0.0 m: Unharmed
+2026-12-24 12:48:17.428Z [shot] tick 253360 m71 launch Kord 12,7 mm (6P50-3, affût naval 6U16) by unit 27 (side 1) at Unit(UnitId(15))
+2026-12-24 12:48:17.428Z [shot] tick 253450 m71 arrival on unit 15 miss 0.0 m
+2026-12-24 12:48:17.428Z [shot] tick 253450 m71 effect on unit 15 miss 0.0 m: Unharmed
+2026-12-24 12:48:17.428Z [shot] tick 253660 m72 launch Kord 12,7 mm (6P50-3, affût naval 6U16) by unit 27 (side 1) at Unit(UnitId(15))
+2026-12-24 12:48:17.428Z [shot] tick 253750 m72 arrival on unit 15 miss 0.0 m
+2026-12-24 12:48:17.428Z [shot] tick 253750 m72 effect on unit 15 miss 0.0 m: Unharmed
+2026-12-24 12:48:17.428Z [shot] tick 253760 m73 launch Kord 12,7 mm (6P50-3, affût naval 6U16) by unit 27 (side 1) at Unit(UnitId(15))
+2026-12-24 12:48:17.428Z [shot] tick 253850 m73 arrival on unit 15 miss 0.0 m
+2026-12-24 12:48:17.428Z [shot] tick 253850 m73 effect on unit 15 miss 0.0 m: Unharmed
+2026-12-24 12:48:17.428Z [shot] tick 253860 m74 launch Kord 12,7 mm (6P50-3, affût naval 6U16) by unit 27 (side 1) at Unit(UnitId(15))
+2026-12-24 12:48:17.428Z [shot] tick 253950 m74 arrival on unit 15 miss 0.0 m
+2026-12-24 12:48:17.428Z [shot] tick 253950 m74 effect on unit 15 miss 0.0 m: Unharmed
+2026-12-24 12:48:17.428Z [shot] tick 253960 m75 launch Kord 12,7 mm (6P50-3, affût naval 6U16) by unit 27 (side 1) at Unit(UnitId(15))
+2026-12-24 12:48:17.428Z [shot] tick 254060 m76 launch Kord 12,7 mm (6P50-3, affût naval 6U16) by unit 27 (side 1) at Unit(UnitId(15))
+2026-12-24 12:48:17.428Z [shot] tick 254060 m75 arrival on unit 15 miss 0.0 m
+2026-12-24 12:48:17.428Z [shot] tick 254060 m75 effect on unit 15 miss 0.0 m: Unharmed
+2026-12-24 12:48:17.428Z [shot] tick 254160 m77 launch Kord 12,7 mm (6P50-3, affût naval 6U16) by unit 27 (side 1) at Unit(UnitId(15))
+2026-12-24 12:48:17.428Z [shot] tick 254160 m76 arrival on unit 15 miss 0.0 m
+2026-12-24 12:48:17.428Z [shot] tick 254160 m76 effect on unit 15 miss 0.0 m: Unharmed
+2026-12-24 12:48:17.428Z [shot] tick 254260 m78 launch Kord 12,7 mm (6P50-3, affût naval 6U16) by unit 27 (side 1) at Unit(UnitId(15))
+2026-12-24 12:48:17.428Z [shot] tick 254260 m77 arrival on unit 15 miss 0.0 m
+2026-12-24 12:48:17.428Z [shot] tick 254260 m77 effect on unit 15 miss 0.0 m: Unharmed
+2026-12-24 12:48:17.428Z [shot] tick 254360 m79 launch Kord 12,7 mm (6P50-3, affût naval 6U16) by unit 27 (side 1) at Unit(UnitId(15))
+2026-12-24 12:48:17.428Z [shot] tick 254360 m78 arrival on unit 15 miss 0.0 m
+2026-12-24 12:48:17.428Z [shot] tick 254360 m78 effect on unit 15 miss 0.0 m: Unharmed
+2026-12-24 12:48:17.428Z [shot] tick 254460 m80 launch Kord 12,7 mm (6P50-3, affût naval 6U16) by unit 27 (side 1) at Unit(UnitId(15))
+2026-12-24 12:48:17.428Z [shot] tick 254460 m79 arrival on unit 15 miss 0.0 m
+2026-12-24 12:48:17.428Z [shot] tick 254460 m79 effect on unit 15 miss 0.0 m: Unharmed
+2026-12-24 12:48:17.428Z [shot] tick 254560 m80 arrival on unit 15 miss 0.0 m
+2026-12-24 12:48:17.428Z [shot] tick 254560 m80 effect on unit 15 miss 0.0 m: Unharmed
+2026-12-24 12:48:17.428Z [fire] 18 launches or shots
+2026-12-24 12:48:21.454Z [ai] tick 266450 side 0 Tactical: Unité 24 — désignation laser assurée par l’unité 14.
+2026-12-24 12:48:21.454Z [ai] tick 266450 side 0 Tactical: Unité 24 — tir à distance de AGM-114R Hellfire II, riposte antiaérienne possible.
+2026-12-24 12:48:21.454Z [ai] tick 266450 side 0 Tactical: Unité 25 — désignation laser assurée par l’unité 14.
+2026-12-24 12:48:21.454Z [ai] tick 266450 side 0 Tactical: Unité 25 — tir à distance de AGM-114R Hellfire II, riposte antiaérienne possible.
+2026-12-24 12:48:21.454Z [fire] 2 launches or shots
+2026-12-24 12:48:22.408Z [save] storm-auto-1.stormsav (279 KB)
+2026-12-24 12:48:22.408Z [save] Automatic save: storm-auto-1.stormsav (J0-004500).
+2026-12-24 12:48:22.461Z [ai] tick 267950 side 0 Tactical: Unité 24 — désignation laser assurée par l’unité 14.
+2026-12-24 12:48:22.461Z [ai] tick 267950 side 0 Tactical: Unité 24 — tir à distance de AGM-114R Hellfire II, riposte antiaérienne possible.
+2026-12-24 12:48:22.461Z [ai] tick 267950 side 0 Tactical: Unité 25 — désignation laser assurée par l’unité 14.
+2026-12-24 12:48:22.461Z [ai] tick 267950 side 0 Tactical: Unité 25 — tir à distance de AGM-114R Hellfire II, riposte antiaérienne possible.
+2026-12-24 12:48:22.461Z [fire] 2 launches or shots
+2026-12-24 12:48:26.495Z [status] tick 282376 (T+2823 s), running, level X(30), achieved ×30.0, engine 1.12 ms/frame, 34/45 units alive, 1 subscribers
+2026-12-24 12:48:32.562Z [ai] tick 297980 side 0 Operational: Aéronef 24 (Attaque Apache 1) : retour, 5 min dans la zone sans tir sur ses cibles (1214 munitions restantes, altitude 224 m).
+2026-12-24 12:48:32.562Z [ai] tick 297980 side 0 Operational: Aéronef 25 (Attaque Apache 1) : retour, 5 min dans la zone sans tir sur ses cibles (1214 munitions restantes, altitude 224 m).
+2026-12-24 12:48:32.562Z [ai] tick 297985 side 0 Tactical: Aéronef 24 : fin du profil d'attaque (fin de la phase d'attaque).
+2026-12-24 12:48:32.562Z [ai] tick 297985 side 0 Tactical: Aéronef 25 : fin du profil d'attaque (fin de la phase d'attaque).
+2026-12-24 12:48:35.583Z [ai] tick 308750 side 0 Tactical: Unité 24 — désignation laser assurée par l’unité 14.
+2026-12-24 12:48:35.583Z [ai] tick 308750 side 0 Tactical: Unité 24 — tir à distance de AGM-114R Hellfire II, riposte antiaérienne possible.
+2026-12-24 12:48:35.583Z [ai] tick 308750 side 0 Tactical: Unité 25 — désignation laser assurée par l’unité 14.
+2026-12-24 12:48:35.583Z [ai] tick 308750 side 0 Tactical: Unité 25 — tir à distance de AGM-114R Hellfire II, riposte antiaérienne possible.
+2026-12-24 12:48:35.583Z [fire] 2 launches or shots
+2026-12-24 12:48:36.589Z [ai] tick 310250 side 0 Tactical: Unité 24 — désignation laser assurée par l’unité 14.
+2026-12-24 12:48:36.589Z [ai] tick 310250 side 0 Tactical: Unité 24 — tir à distance de AGM-114R Hellfire II, riposte antiaérienne possible.
+2026-12-24 12:48:36.589Z [ai] tick 310250 side 0 Tactical: Unité 25 — désignation laser assurée par l’unité 14.
+2026-12-24 12:48:36.589Z [ai] tick 310250 side 0 Tactical: Unité 25 — tir à distance de AGM-114R Hellfire II, riposte antiaérienne possible.
+2026-12-24 12:48:36.589Z [ai] tick 312250 side 0 Tactical: Unité 24 — désignation laser assurée par l’unité 14.
+2026-12-24 12:48:36.589Z [ai] tick 312250 side 0 Tactical: Unité 24 — tir à distance de AGM-114R Hellfire II, riposte antiaérienne possible.
+2026-12-24 12:48:36.589Z [ai] tick 312250 side 0 Tactical: Unité 25 — désignation laser assurée par l’unité 14.
+2026-12-24 12:48:36.589Z [ai] tick 312250 side 0 Tactical: Unité 25 — tir à distance de AGM-114R Hellfire II, riposte antiaérienne possible.
+2026-12-24 12:48:36.589Z [fire] 4 launches or shots
+2026-12-24 12:48:37.600Z [ai] tick 313750 side 0 Tactical: Unité 24 — désignation laser assurée par l’unité 14.
+2026-12-24 12:48:37.600Z [ai] tick 313750 side 0 Tactical: Unité 24 — tir à distance de AGM-114R Hellfire II, riposte antiaérienne possible.
+2026-12-24 12:48:37.600Z [ai] tick 313750 side 0 Tactical: Unité 25 — désignation laser assurée par l’unité 14.
+2026-12-24 12:48:37.600Z [ai] tick 313750 side 0 Tactical: Unité 25 — tir à distance de AGM-114R Hellfire II, riposte antiaérienne possible.
+2026-12-24 12:48:37.600Z [ai] tick 315250 side 0 Tactical: Unité 24 — désignation laser assurée par l’unité 14.
+2026-12-24 12:48:37.600Z [ai] tick 315250 side 0 Tactical: Unité 24 — tir à distance de AGM-114R Hellfire II, riposte antiaérienne possible.
+2026-12-24 12:48:37.600Z [ai] tick 315250 side 0 Tactical: Unité 25 — désignation laser assurée par l’unité 14.
+2026-12-24 12:48:37.600Z [ai] tick 315250 side 0 Tactical: Unité 25 — tir à distance de AGM-114R Hellfire II, riposte antiaérienne possible.
+2026-12-24 12:48:37.600Z [fire] 4 launches or shots
+2026-12-24 12:48:38.604Z [ai] tick 316750 side 0 Tactical: Unité 24 — désignation laser assurée par l’unité 14.
+2026-12-24 12:48:38.604Z [ai] tick 316750 side 0 Tactical: Unité 24 — tir à distance de AGM-114R Hellfire II, riposte antiaérienne possible.
+2026-12-24 12:48:38.604Z [ai] tick 316750 side 0 Tactical: Unité 25 — désignation laser assurée par l’unité 14.
+2026-12-24 12:48:38.604Z [ai] tick 316750 side 0 Tactical: Unité 25 — tir à distance de AGM-114R Hellfire II, riposte antiaérienne possible.
+2026-12-24 12:48:38.604Z [ai] tick 318250 side 0 Tactical: Unité 24 — désignation laser assurée par l’unité 14.
+2026-12-24 12:48:38.604Z [ai] tick 318250 side 0 Tactical: Unité 24 — tir à distance de AGM-114R Hellfire II, riposte antiaérienne possible.
+2026-12-24 12:48:38.604Z [ai] tick 318250 side 0 Tactical: Unité 25 — désignation laser assurée par l’unité 14.
+2026-12-24 12:48:38.604Z [ai] tick 318250 side 0 Tactical: Unité 25 — tir à distance de AGM-114R Hellfire II, riposte antiaérienne possible.
+2026-12-24 12:48:38.604Z [fire] 4 launches or shots
+2026-12-24 12:48:39.622Z [ai] tick 319750 side 0 Tactical: Unité 24 — désignation laser assurée par l’unité 14.
+2026-12-24 12:48:39.622Z [ai] tick 319750 side 0 Tactical: Unité 24 — tir à distance de AGM-114R Hellfire II, riposte antiaérienne possible.
+2026-12-24 12:48:39.622Z [ai] tick 319750 side 0 Tactical: Unité 25 — désignation laser assurée par l’unité 14.
+2026-12-24 12:48:39.622Z [ai] tick 319750 side 0 Tactical: Unité 25 — tir à distance de AGM-114R Hellfire II, riposte antiaérienne possible.
+2026-12-24 12:48:39.622Z [ai] tick 320775 side 1 Operational: Pause opérationnelle sur Prendre Suwałki : 50 % de la puissance de l'attaque perdus (seuil 50 %) ; les formations tiennent sur place.
+2026-12-24 12:48:39.622Z [ai] tick 320775 side 1 Operational: Mission ATK-1 changée sur place en défense : la formation change de rôle sans nouvelle mission.
+2026-12-24 12:48:39.622Z [ai] tick 320775 side 1 Operational: Mission ATK-2 changée sur place en défense : la formation change de rôle sans nouvelle mission.
+2026-12-24 12:48:39.622Z [ai] tick 320775 side 1 Operational: Mission ATK-7 changée sur place en défense : la formation change de rôle sans nouvelle mission.
+2026-12-24 12:48:39.622Z [ai] tick 320775 side 1 Operational: Mission ATK-5 changée sur place en défense : la formation change de rôle sans nouvelle mission.
+2026-12-24 12:48:39.622Z [ai] tick 320775 side 1 Operational: Mission ATK-8 changée sur place en défense : la formation change de rôle sans nouvelle mission.
+2026-12-24 12:48:39.622Z [ai] tick 321250 side 0 Tactical: Unité 24 — désignation laser assurée par l’unité 14.
+2026-12-24 12:48:39.622Z [ai] tick 321250 side 0 Tactical: Unité 24 — tir à distance de AGM-114R Hellfire II, riposte antiaérienne possible.
+2026-12-24 12:48:39.622Z [ai] tick 321250 side 0 Tactical: Unité 25 — désignation laser assurée par l’unité 14.
+2026-12-24 12:48:39.622Z [ai] tick 321250 side 0 Tactical: Unité 25 — tir à distance de AGM-114R Hellfire II, riposte antiaérienne possible.
+2026-12-24 12:48:39.622Z [fire] 4 launches or shots
+2026-12-24 12:48:40.640Z [ai] tick 322360 side 0 Tactical: Unité 22 — désignation laser assurée par l’unité 14.
+2026-12-24 12:48:40.640Z [shot] tick 322360 m81 launch AGM-114R Hellfire II by unit 22 (side 0) at Unit(UnitId(36))
+2026-12-24 12:48:40.640Z [shot] tick 324140 m81 lock unit 36 (side 1)
+2026-12-24 12:48:40.640Z [shot] tick 324450 m81 arrival on unit 36 miss 0.2 m
+2026-12-24 12:48:40.640Z [shot] tick 324450 m81 effect on unit 36 miss 1.3 m: Impact
+2026-12-24 12:48:40.640Z [fire] 1 launches or shots
+2026-12-24 12:48:51.748Z [ai] tick 356480 side 0 Operational: Aéronef 22 (Attaque Apache 1) : retour, 5 min dans la zone sans tir sur ses cibles (1231 munitions restantes, altitude 224 m).
+2026-12-24 12:48:51.748Z [ai] tick 356480 side 0 Operational: Aéronef 23 (Attaque Apache 1) : retour, 5 min dans la zone sans tir sur ses cibles (1232 munitions restantes, altitude 224 m).
+2026-12-24 12:48:51.748Z [ai] tick 356480 side 0 Operational: Mission Attaque Apache 1 terminée : au moins un tir sur ses cibles.
+2026-12-24 12:48:51.748Z [ai] tick 356485 side 0 Tactical: Aéronef 22 : fin du profil d'attaque (fin de la phase d'attaque).
+2026-12-24 12:48:51.748Z [ai] tick 356485 side 0 Tactical: Aéronef 23 : fin du profil d'attaque (fin de la phase d'attaque).
+2026-12-24 12:48:51.748Z [ai] tick 357885 side 0 Tactical: Aéronef 16 : descente à 100 m du sol, défense sol-air connue (C465) à 110 km.
+2026-12-24 12:48:51.748Z [ai] tick 357885 side 0 Tactical: Aéronef 17 : descente à 100 m du sol, défense sol-air connue (C465) à 110 km.
+2026-12-24 12:48:51.748Z [ai] tick 357885 side 0 Tactical: Aéronef 18 : descente à 100 m du sol, défense sol-air connue (C465) à 110 km.
+2026-12-24 12:48:51.748Z [ai] tick 357885 side 0 Tactical: Aéronef 19 : descente à 100 m du sol, défense sol-air connue (C465) à 110 km.
+2026-12-24 12:48:52.440Z [save] storm-auto-2.stormsav (120 KB)
+2026-12-24 12:48:52.440Z [save] Automatic save: storm-auto-2.stormsav (J0-010001).
+2026-12-24 12:48:52.755Z [event] tick 360095 « Chasse russe »
+2026-12-24 12:48:53.756Z [ai] tick 362775 side 1 Operational: Mission CAP-11 : 2 unité(s) pour Prendre Suwałki.
+2026-12-24 12:48:55.772Z [ai] tick 367665 side 1 Tactical: Aéronef 11 : mise en faisceau (cap 350°) face au radar qui guide le missile 82.
+2026-12-24 12:48:55.772Z [ai] tick 368775 side 1 Operational: 3 nouveau(x) contact(s) pris en compte dans la situation (délai de réaction moyen 30 s, niveau vétéran).
+2026-12-24 12:48:55.772Z [ai] tick 369260 side 0 Tactical: Unité 22 — désignation laser assurée par l’unité 14.
+2026-12-24 12:48:55.772Z [ai] tick 369460 side 0 Tactical: Unité 22 — désignation laser assurée par l’unité 14.
+2026-12-24 12:48:55.772Z [ai] tick 369550 side 0 Tactical: Unité 22 — désignation laser assurée par l’unité 14.
+2026-12-24 12:48:55.772Z [ai] tick 369550 side 0 Tactical: Unité 22 — tir à distance de AGM-114R Hellfire II, riposte antiaérienne possible.
+2026-12-24 12:48:55.772Z [ai] tick 369550 side 0 Tactical: Unité 23 — désignation laser assurée par l’unité 14.
+2026-12-24 12:48:55.772Z [ai] tick 369550 side 0 Tactical: Unité 23 — tir à distance de AGM-114R Hellfire II, riposte antiaérienne possible.
+2026-12-24 12:48:55.772Z [ai] tick 369660 side 0 Tactical: Unité 22 — désignation laser assurée par l’unité 14.
+2026-12-24 12:48:55.772Z [shot] tick 367660 m82 launch AIM-120D AMRAAM by unit 20 (side 0) at Contact(907) [unit 11 alt 7896 m, track alt 8000 m, off 2857 m, error 1985 m, age 0 s; shooter alt 9000 m, range 48.0 km]
+2026-12-24 12:48:55.772Z [shot] tick 367660 m82 lock unit 11 (side 1)
+2026-12-24 12:48:55.772Z [shot] tick 369260 m83 launch AGM-114R Hellfire II by unit 22 (side 0) at Contact(160) [unit 27 alt 123 m, track alt 123 m, off 20 m, error 219 m, age 0 s; shooter alt 280 m, range 7.7 km]
+2026-12-24 12:48:55.772Z [shot] tick 369460 m84 launch AGM-114R Hellfire II by unit 22 (side 0) at Contact(117) [unit 31 alt 123 m, track alt 123 m, off 6 m, error 173 m, age 0 s; shooter alt 280 m, range 7.8 km]
+2026-12-24 12:48:55.772Z [shot] tick 369660 m85 launch AGM-114R Hellfire II by unit 22 (side 0) at Contact(159) [unit 36 alt 123 m, track alt 123 m, off 12 m, error 170 m, age 0 s; shooter alt 280 m, range 7.8 km]
+2026-12-24 12:48:55.772Z [fire] 6 launches or shots
+2026-12-24 12:48:56.781Z [ai] tick 370245 side 1 Tactical: Aéronef 11 : fin de la mise en faisceau (missile 82, relais pris par l'esquive à courte portée).
+2026-12-24 12:48:56.781Z [ai] tick 371050 side 0 Tactical: Unité 22 — désignation laser assurée par l’unité 14.
+2026-12-24 12:48:56.781Z [ai] tick 371050 side 0 Tactical: Unité 22 — tir à distance de AGM-114R Hellfire II, riposte antiaérienne possible.
+2026-12-24 12:48:56.781Z [ai] tick 371050 side 0 Tactical: Unité 23 — désignation laser assurée par l’unité 14.
+2026-12-24 12:48:56.781Z [ai] tick 371050 side 0 Tactical: Unité 23 — tir à distance de AGM-114R Hellfire II, riposte antiaérienne possible.
+2026-12-24 12:48:56.781Z [ai] tick 371360 side 0 Tactical: Unité 22 — désignation laser assurée par l’unité 14.
+2026-12-24 12:48:56.781Z [ai] tick 371560 side 0 Tactical: Unité 22 — désignation laser assurée par l’unité 14.
+2026-12-24 12:48:56.781Z [ai] tick 371760 side 0 Tactical: Unité 22 — désignation laser assurée par l’unité 14.
+2026-12-24 12:48:56.781Z [ai] tick 371800 side 0 Tactical: Unité 22 — désignation perdue en vol, AGM-114R Hellfire II manque sa cible.
+2026-12-24 12:48:56.781Z [ai] tick 372000 side 0 Tactical: Unité 22 — désignation perdue en vol, AGM-114R Hellfire II manque sa cible.
+2026-12-24 12:48:56.781Z [ai] tick 372060 side 0 Tactical: Unité 22 — désignation laser assurée par l’unité 14.
+2026-12-24 12:48:56.781Z [ai] tick 372550 side 0 Tactical: Unité 22 — désignation laser assurée par l’unité 14.
+2026-12-24 12:48:56.781Z [ai] tick 372550 side 0 Tactical: Unité 22 — tir à distance de AGM-114R Hellfire II, riposte antiaérienne possible.
+2026-12-24 12:48:56.781Z [ai] tick 372550 side 0 Tactical: Unité 23 — désignation laser assurée par l’unité 14.
+2026-12-24 12:48:56.781Z [ai] tick 372550 side 0 Tactical: Unité 23 — tir à distance de AGM-114R Hellfire II, riposte antiaérienne possible.
+2026-12-24 12:48:56.781Z [ai] tick 372765 side 1 Tactical: Aéronef 12 : mise en faisceau (cap 331°) face au radar qui guide le missile 90.
+2026-12-24 12:48:56.781Z [shot] tick 370970 m83 lock unit 27 (side 1)
+2026-12-24 12:48:56.781Z [shot] tick 371160 m84 lock unit 27 (side 1)
+2026-12-24 12:48:56.781Z [shot] tick 371330 m83 arrival on unit 27 miss 0.0 m
+2026-12-24 12:48:56.781Z [shot] tick 371330 m83 effect on unit 27 miss 1.8 m: Impact
+2026-12-24 12:48:56.781Z [shot] tick 371350 m85 lock unit 27 (side 1)
+2026-12-24 12:48:56.781Z [shot] tick 371360 m86 launch AGM-114R Hellfire II by unit 22 (side 0) at Contact(160) [contact unknown]
+2026-12-24 12:48:56.781Z [shot] tick 371520 m84 arrival on unit 27 miss 0.0 m
+2026-12-24 12:48:56.781Z [shot] tick 371520 m84 effect on unit 27 miss 2.1 m: Impact
+2026-12-24 12:48:56.781Z [shot] tick 371560 m87 launch AGM-114R Hellfire II by unit 22 (side 0) at Contact(117) [unit 31 alt 123 m, track alt 123 m, off 38 m, error 170 m, age 0 s; shooter alt 287 m, range 7.1 km]
+2026-12-24 12:48:56.781Z [shot] tick 371710 m85 arrival on unit 27 miss 0.0 m
+2026-12-24 12:48:56.781Z [shot] tick 371710 m85 effect on unit 27 miss 1.5 m: Impact
+2026-12-24 12:48:56.781Z [shot] tick 371760 m88 launch AGM-114R Hellfire II by unit 22 (side 0) at Contact(159) [unit 36 alt 123 m, track alt 123 m, off 16 m, error 185 m, age 0 s; shooter alt 287 m, range 7.1 km]
+2026-12-24 12:48:56.781Z [shot] tick 371800 m86 lost: Missed
+2026-12-24 12:48:56.781Z [shot] tick 372000 m87 lost: Missed
+2026-12-24 12:48:56.781Z [shot] tick 372060 m89 launch AGM-114R Hellfire II by unit 22 (side 0) at Contact(117) [unit 31 alt 123 m, track alt 123 m, off 38 m, error 170 m, age 0 s; shooter alt 287 m, range 7.1 km]
+2026-12-24 12:48:56.781Z [shot] tick 372760 m90 launch AIM-120D AMRAAM by unit 21 (side 0) at Contact(912) [unit 12 alt 8000 m, track alt 8000 m, off 1081 m, error 1177 m, age 0 s; shooter alt 9000 m, range 33.2 km]
+2026-12-24 12:48:56.781Z [shot] tick 372760 m90 lock unit 12 (side 1)
+2026-12-24 12:48:56.781Z [fire] 9 launches or shots
+2026-12-24 12:48:57.795Z [ai] tick 373600 side 0 Tactical: Unité 22 — désignation perdue en vol, AGM-114R Hellfire II manque sa cible.
+2026-12-24 12:48:57.795Z [ai] tick 373715 side 1 Tactical: Aéronef 12 : fin de la mise en faisceau (missile 90, relais pris par l'esquive à courte portée).
+2026-12-24 12:48:57.795Z [ai] tick 373960 side 0 Tactical: Unité 22 — tir de AGM-114R Hellfire II refusé, aucune désignation alliée.
+2026-12-24 12:48:57.795Z [ai] tick 374060 side 0 Tactical: Unité 22 — désignation laser assurée par l’unité 14.
+2026-12-24 12:48:57.795Z [ai] tick 374200 side 0 Tactical: Unité 22 — désignation perdue en vol, AGM-114R Hellfire II manque sa cible.
+2026-12-24 12:48:57.795Z [ai] tick 374360 side 0 Tactical: Unité 22 — désignation laser assurée par l’unité 14.
+2026-12-24 12:48:57.795Z [ai] tick 374600 side 0 Tactical: Unité 22 — désignation perdue en vol, AGM-114R Hellfire II manque sa cible.
+2026-12-24 12:48:57.795Z [ai] tick 374760 side 0 Tactical: Unité 22 — désignation laser assurée par l’unité 14.
+2026-12-24 12:48:57.795Z [ai] tick 375400 side 0 Tactical: Unité 22 — désignation perdue en vol, AGM-114R Hellfire II manque sa cible.
+2026-12-24 12:48:57.795Z [ai] tick 375560 side 0 Tactical: Unité 22 — désignation laser assurée par l’unité 14.
+2026-12-24 12:48:57.795Z [ai] tick 375800 side 0 Tactical: Unité 22 — désignation perdue en vol, AGM-114R Hellfire II manque sa cible.
+2026-12-24 12:48:57.795Z [ai] tick 375860 side 0 Tactical: Unité 22 — désignation laser assurée par l’unité 14.
+2026-12-24 12:48:57.795Z [shot] tick 373320 m88 lock unit 31 (side 1)
+2026-12-24 12:48:57.795Z [shot] tick 373600 m88 lost: Missed
+2026-12-24 12:48:57.795Z [shot] tick 373610 m89 lock unit 31 (side 1)
+2026-12-24 12:48:57.795Z [shot] tick 373910 m89 arrival on unit 31 miss 0.0 m
+2026-12-24 12:48:57.795Z [shot] tick 373910 m89 effect on unit 31 miss 1.9 m: Impact
+2026-12-24 12:48:57.795Z [shot] tick 373950 m82 arrival on unit 11 miss 0.2 m
+2026-12-24 12:48:57.795Z [shot] tick 373950 m82 effect on unit 11 miss 0.2 m: Killed
+2026-12-24 12:48:57.795Z [shot] tick 374060 m91 launch AGM-114R Hellfire II by unit 22 (side 0) at Contact(117) [unit 36 gone, track age 0 s]
+2026-12-24 12:48:57.795Z [shot] tick 374200 m91 lost: Missed
+2026-12-24 12:48:57.795Z [shot] tick 374360 m92 launch AGM-114R Hellfire II by unit 22 (side 0) at Contact(117) [unit 36 gone, track age 0 s]
+2026-12-24 12:48:57.795Z [shot] tick 374600 m92 lost: Missed
+2026-12-24 12:48:57.795Z [shot] tick 374760 m93 launch AGM-114R Hellfire II by unit 22 (side 0) at Contact(117) [unit 36 gone, track age 0 s]
+2026-12-24 12:48:57.795Z [shot] tick 375400 m93 lost: Missed
+2026-12-24 12:48:57.795Z [shot] tick 375560 m94 launch AGM-114R Hellfire II by unit 22 (side 0) at Contact(117) [unit 36 gone, track age 0 s]
+2026-12-24 12:48:57.795Z [shot] tick 375800 m94 lost: Missed
+2026-12-24 12:48:57.795Z [shot] tick 375860 m95 launch AGM-114R Hellfire II by unit 22 (side 0) at Contact(117) [unit 36 gone, track age 0 s]
+2026-12-24 12:48:57.795Z [loss] tick 373950 unit 11 (side 1) destroyed
+2026-12-24 12:48:57.795Z [fire] 5 launches or shots
+2026-12-24 12:48:58.797Z [ai] tick 376200 side 0 Tactical: Unité 22 — désignation perdue en vol, AGM-114R Hellfire II manque sa cible.
+2026-12-24 12:48:58.797Z [ai] tick 376360 side 0 Tactical: Unité 22 — désignation laser assurée par l’unité 14.
+2026-12-24 12:48:58.797Z [ai] tick 376600 side 0 Tactical: Unité 22 — désignation perdue en vol, AGM-114R Hellfire II manque sa cible.
+2026-12-24 12:48:58.797Z [ai] tick 376760 side 0 Tactical: Unité 22 — désignation laser assurée par l’unité 14.
+2026-12-24 12:48:58.797Z [ai] tick 377400 side 0 Tactical: Unité 22 — désignation perdue en vol, AGM-114R Hellfire II manque sa cible.
+2026-12-24 12:48:58.797Z [ai] tick 377460 side 0 Tactical: Unité 22 — tir de AGM-114R Hellfire II refusé, aucune désignation alliée.
+2026-12-24 12:48:58.797Z [ai] tick 377560 side 0 Tactical: Unité 22 — désignation laser assurée par l’unité 14.
+2026-12-24 12:48:58.797Z [ai] tick 377800 side 0 Tactical: Unité 22 — désignation perdue en vol, AGM-114R Hellfire II manque sa cible.
+2026-12-24 12:48:58.797Z [ai] tick 377860 side 0 Tactical: Unité 23 — désignation laser assurée par l’unité 14.
+2026-12-24 12:48:58.797Z [ai] tick 378200 side 0 Tactical: Unité 23 — désignation perdue en vol, AGM-114R Hellfire II manque sa cible.
+2026-12-24 12:48:58.797Z [ai] tick 378260 side 0 Tactical: Unité 23 — désignation laser assurée par l’unité 14.
+2026-12-24 12:48:58.797Z [ai] tick 378500 side 0 Tactical: Unité 23 — désignation perdue en vol, AGM-114R Hellfire II manque sa cible.
+2026-12-24 12:48:58.797Z [ai] tick 378560 side 0 Tactical: Unité 23 — tir de AGM-114R Hellfire II refusé, aucune désignation alliée.
+2026-12-24 12:48:58.797Z [ai] tick 378660 side 0 Tactical: Unité 23 — désignation laser assurée par l’unité 14.
+2026-12-24 12:48:58.797Z [shot] tick 376200 m95 lost: Missed
+2026-12-24 12:48:58.797Z [shot] tick 376360 m96 launch AGM-114R Hellfire II by unit 22 (side 0) at Contact(117) [unit 31 alt 123 m, track alt 123 m, off 26 m, error 154 m, age 0 s; shooter alt 296 m, range 7.5 km]
+2026-12-24 12:48:58.797Z [shot] tick 376360 m90 arrival on unit 12 miss 0.7 m
+2026-12-24 12:48:58.797Z [shot] tick 376360 m90 effect on unit 12 miss 0.7 m: Unharmed
+2026-12-24 12:48:58.797Z [shot] tick 376600 m96 lost: Missed
+2026-12-24 12:48:58.797Z [shot] tick 376760 m97 launch AGM-114R Hellfire II by unit 22 (side 0) at Contact(117) [unit 31 alt 123 m, track alt 123 m, off 26 m, error 154 m, age 0 s; shooter alt 296 m, range 7.5 km]
+2026-12-24 12:48:58.797Z [shot] tick 377400 m97 lost: Missed
+2026-12-24 12:48:58.797Z [shot] tick 377560 m98 launch AGM-114R Hellfire II by unit 22 (side 0) at Contact(117) [unit 31 alt 123 m, track alt 123 m, off 26 m, error 154 m, age 0 s; shooter alt 296 m, range 7.5 km]
+2026-12-24 12:48:58.797Z [shot] tick 377800 m98 lost: Missed
+2026-12-24 12:48:58.797Z [shot] tick 377860 m99 launch AGM-114R Hellfire II by unit 23 (side 0) at Contact(117) [unit 31 alt 123 m, track alt 123 m, off 26 m, error 154 m, age 0 s; shooter alt 296 m, range 7.5 km]
+2026-12-24 12:48:58.797Z [shot] tick 378200 m99 lost: Missed
+2026-12-24 12:48:58.797Z [shot] tick 378260 m100 launch AGM-114R Hellfire II by unit 23 (side 0) at Contact(117) [unit 31 alt 123 m, track alt 123 m, off 26 m, error 154 m, age 0 s; shooter alt 296 m, range 7.5 km]
+2026-12-24 12:48:58.797Z [shot] tick 378500 m100 lost: Missed
+2026-12-24 12:48:58.797Z [shot] tick 378660 m101 launch AGM-114R Hellfire II by unit 23 (side 0) at Contact(117) [unit 31 alt 123 m, track alt 123 m, off 26 m, error 154 m, age 0 s; shooter alt 296 m, range 7.5 km]
+2026-12-24 12:48:58.797Z [fire] 6 launches or shots
+2026-12-24 12:48:59.811Z [ai] tick 379400 side 0 Tactical: Unité 23 — désignation perdue en vol, AGM-114R Hellfire II manque sa cible.
+2026-12-24 12:48:59.811Z [ai] tick 379560 side 0 Tactical: Unité 23 — désignation laser assurée par l’unité 14.
+2026-12-24 12:48:59.811Z [ai] tick 380775 side 1 Operational: 1 nouveau(x) contact(s) pris en compte dans la situation (délai de réaction moyen 30 s, niveau vétéran).
+2026-12-24 12:48:59.811Z [shot] tick 379400 m101 lost: Missed
+2026-12-24 12:48:59.811Z [shot] tick 379560 m102 launch AGM-114R Hellfire II by unit 23 (side 0) at Contact(117) [contact unknown]
+2026-12-24 12:48:59.811Z [shot] tick 381230 m102 lock unit 31 (side 1)
+2026-12-24 12:48:59.811Z [shot] tick 381510 m102 arrival on unit 31 miss 0.0 m
+2026-12-24 12:48:59.811Z [shot] tick 381510 m102 effect on unit 31 miss 2.3 m: Impact
+2026-12-24 12:48:59.811Z [fire] 1 launches or shots
+2026-12-24 12:49:06.868Z [ai] tick 400475 side 1 Operational: Passage d'un satellite d'observation adverse : 2 unités terrestres s'arrêtent et se taisent (environ 3 min)
+2026-12-24 12:49:11.922Z [ai] tick 417675 side 1 Theatre: Effort maintenu sur Prendre Suwałki (surprise : l'ennemi se renforce à Prendre Suwałki).
+2026-12-24 12:49:12.927Z [ai] tick 421475 side 1 Operational: Fin du passage : 2 unités reprennent leur route et leurs émissions
+2026-12-24 12:49:15.966Z [ai] tick 430280 side 0 Operational: Aéronef 16 (Appui A-10 1) : retour, 5 min dans la zone sans tir sur ses cibles (1161 munitions restantes, altitude 228 m).
+2026-12-24 12:49:15.967Z [ai] tick 430280 side 0 Operational: Aéronef 17 (Appui A-10 1) : retour, 5 min dans la zone sans tir sur ses cibles (1161 munitions restantes, altitude 228 m).
+2026-12-24 12:49:15.967Z [ai] tick 430280 side 0 Operational: Aéronef 18 (Appui A-10 1) : retour, 5 min dans la zone sans tir sur ses cibles (1161 munitions restantes, altitude 228 m).
+2026-12-24 12:49:15.967Z [ai] tick 430280 side 0 Operational: Aéronef 19 (Appui A-10 1) : retour, 5 min dans la zone sans tir sur ses cibles (1161 munitions restantes, altitude 228 m).
+2026-12-24 12:49:15.967Z [ai] tick 430280 side 0 Operational: Mission Appui A-10 1 échouée : ses avions sont rentrés sans tir sur ses cibles.
+2026-12-24 12:49:15.967Z [ai] tick 430285 side 0 Tactical: Aéronef 16 : fin du profil d'attaque (fin de la phase d'attaque).
+2026-12-24 12:49:15.967Z [ai] tick 430285 side 0 Tactical: Aéronef 17 : fin du profil d'attaque (fin de la phase d'attaque).
+2026-12-24 12:49:15.967Z [ai] tick 430285 side 0 Tactical: Aéronef 18 : fin du profil d'attaque (fin de la phase d'attaque).
+2026-12-24 12:49:15.967Z [ai] tick 430285 side 0 Tactical: Aéronef 19 : fin du profil d'attaque (fin de la phase d'attaque).
+2026-12-24 12:49:15.967Z [shot] tick 430360 m103 launch AGM-65G Maverick (IIR) by unit 16 (side 0) at Contact(149) [unit 5 alt 128 m, track alt 128 m, off 29 m, error 1024 m, age 1 s; shooter alt 527 m, range 23.9 km]
+2026-12-24 12:49:15.967Z [shot] tick 430360 m104 launch AGM-65G Maverick (IIR) by unit 17 (side 0) at Contact(154) [unit 2 alt 126 m, track alt 126 m, off 8 m, error 365 m, age 0 s; shooter alt 527 m, range 8.2 km]
+2026-12-24 12:49:15.967Z [shot] tick 430360 m105 launch AGM-65G Maverick (IIR) by unit 18 (side 0) at Contact(911) [unit 38 alt 128 m, track alt 128 m, off 14 m, error 368 m, age 0 s; shooter alt 527 m, range 8.6 km]
+2026-12-24 12:49:15.967Z [shot] tick 430360 m106 launch AGM-65G Maverick (IIR) by unit 19 (side 0) at Contact(1039) [unit 37 alt 129 m, track alt 129 m, off 3 m, error 369 m, age 0 s; shooter alt 527 m, range 8.6 km]
+2026-12-24 12:49:15.967Z [fire] 4 launches or shots
+2026-12-24 12:49:16.973Z [shot] tick 431540 m106 lock unit 38 (side 1)
+2026-12-24 12:49:16.973Z [shot] tick 431550 m105 lock unit 37 (side 1)
+2026-12-24 12:49:16.973Z [shot] tick 431610 m104 lock unit 37 (side 1)
+2026-12-24 12:49:16.973Z [shot] tick 431660 m107 launch Hydra 70 (Mk 66, tête M151) by unit 16 (side 0) at Contact(1045) [unit 45 alt 128 m, track alt 128 m, off 12 m, error 364 m, age 0 s; shooter alt 1753 m, range 6.3 km]
+2026-12-24 12:49:16.973Z [shot] tick 431760 m108 launch Hydra 70 (Mk 66, tête M151) by unit 17 (side 0) at Contact(1041) [unit 42 alt 127 m, track alt 127 m, off 3 m, error 364 m, age 0 s; shooter alt 1753 m, range 6.4 km]
+2026-12-24 12:49:16.973Z [shot] tick 431760 m109 launch Hydra 70 (Mk 66, tête M151) by unit 18 (side 0) at Contact(1049) [unit 43 alt 127 m, track alt 127 m, off 13 m, error 381 m, age 0 s; shooter alt 1753 m, range 6.3 km]
+2026-12-24 12:49:16.973Z [shot] tick 431860 m110 launch Hydra 70 (Mk 66, tête M151) by unit 16 (side 0) at Contact(1040) [unit 40 alt 128 m, track alt 128 m, off 1 m, error 365 m, age 0 s; shooter alt 1753 m, range 6.4 km]
+2026-12-24 12:49:16.973Z [shot] tick 432640 m104 arrival on unit 37 miss 0.0 m
+2026-12-24 12:49:16.973Z [shot] tick 432640 m104 effect on unit 37 miss 4.2 m: Impact
+2026-12-24 12:49:16.973Z [shot] tick 432640 m105 arrival on unit 37 miss 0.0 m
+2026-12-24 12:49:16.973Z [shot] tick 432640 m105 effect on unit 37 miss 3.6 m: Impact
+2026-12-24 12:49:16.973Z [shot] tick 432640 m106 arrival on unit 38 miss 0.0 m
+2026-12-24 12:49:16.973Z [shot] tick 432640 m106 effect on unit 38 miss 2.6 m: Impact
+2026-12-24 12:49:16.973Z [shot] tick 432660 m111 launch Hydra 70 (Mk 66, tête M151) by unit 17 (side 0) at Contact(154) [unit 2 alt 126 m, track alt 126 m, off 13 m, error 364 m, age 0 s; shooter alt 1753 m, range 6.0 km]
+2026-12-24 12:49:16.973Z [shot] tick 432660 m112 launch Hydra 70 (Mk 66, tête M151) by unit 18 (side 0) at Contact(911) [unit 38 alt 128 m, track alt 128 m, off 11 m, error 365 m, age 0 s; shooter alt 1753 m, range 6.4 km]
+2026-12-24 12:49:16.973Z [shot] tick 433020 m107 arrival on unit 45 miss 0.0 m
+2026-12-24 12:49:16.973Z [shot] tick 433020 m107 effect on unit 45 miss 20.8 m: Unharmed
+2026-12-24 12:49:16.973Z [shot] tick 433060 m113 launch Hydra 70 (Mk 66, tête M151) by unit 16 (side 0) at Contact(1045) [unit 45 alt 128 m, track alt 128 m, off 12 m, error 364 m, age 0 s; shooter alt 1753 m, range 6.3 km]
+2026-12-24 12:49:16.973Z [shot] tick 433110 m108 arrival on unit 42 miss 0.0 m
+2026-12-24 12:49:16.973Z [shot] tick 433110 m108 effect on unit 42 miss 14.8 m: Unharmed
+2026-12-24 12:49:16.973Z [shot] tick 433110 m109 arrival on unit 43 miss 0.0 m
+2026-12-24 12:49:16.973Z [shot] tick 433110 m109 effect on unit 43 miss 9.3 m: Unharmed
+2026-12-24 12:49:16.973Z [shot] tick 433160 m114 launch Hydra 70 (Mk 66, tête M151) by unit 17 (side 0) at Contact(1041) [unit 42 alt 127 m, track alt 127 m, off 3 m, error 364 m, age 0 s; shooter alt 1753 m, range 6.4 km]
+2026-12-24 12:49:16.973Z [shot] tick 433160 m115 launch Hydra 70 (Mk 66, tête M151) by unit 18 (side 0) at Contact(1049) [unit 43 alt 127 m, track alt 127 m, off 13 m, error 381 m, age 0 s; shooter alt 1753 m, range 6.3 km]
+2026-12-24 12:49:16.973Z [shot] tick 433200 m110 arrival on unit 40 miss 0.0 m
+2026-12-24 12:49:16.973Z [shot] tick 433200 m110 effect on unit 40 miss 7.8 m: Unharmed
+2026-12-24 12:49:16.973Z [shot] tick 433260 m116 launch Hydra 70 (Mk 66, tête M151) by unit 16 (side 0) at Contact(1040) [unit 40 alt 128 m, track alt 128 m, off 1 m, error 365 m, age 0 s; shooter alt 1753 m, range 6.4 km]
+2026-12-24 12:49:16.973Z [fire] 10 launches or shots
+2026-12-24 12:49:17.983Z [shot] tick 433770 m111 arrival on unit 2 miss 0.0 m
+2026-12-24 12:49:17.983Z [shot] tick 433770 m111 effect on unit 2 miss 17.7 m: Unharmed
+2026-12-24 12:49:17.983Z [shot] tick 433860 m117 launch Hydra 70 (Mk 66, tête M151) by unit 17 (side 0) at Contact(154) [unit 2 alt 126 m, track alt 126 m, off 1 m, error 363 m, age 0 s; shooter alt 2759 m, range 3.5 km]
+2026-12-24 12:49:17.983Z [shot] tick 433860 m112 arrival on unit 38 miss 0.0 m
+2026-12-24 12:49:17.983Z [shot] tick 433860 m112 effect on unit 38 miss 5.7 m: Unharmed
+2026-12-24 12:49:17.983Z [shot] tick 433960 m118 launch Hydra 70 (Mk 66, tête M151) by unit 18 (side 0) at Contact(911) [unit 38 alt 128 m, track alt 128 m, off 7 m, error 363 m, age 0 s; shooter alt 2759 m, range 3.8 km]
+2026-12-24 12:49:17.983Z [shot] tick 434180 m113 arrival on unit 45 miss 0.0 m
+2026-12-24 12:49:17.983Z [shot] tick 434180 m113 effect on unit 45 miss 8.0 m: Unharmed
+2026-12-24 12:49:17.983Z [shot] tick 434260 m119 launch Hydra 70 (Mk 66, tête M151) by unit 16 (side 0) at Contact(1045) [contact unknown]
+2026-12-24 12:49:17.983Z [shot] tick 434270 m114 arrival on unit 42 miss 0.0 m
+2026-12-24 12:49:17.983Z [shot] tick 434270 m114 effect on unit 42 miss 6.3 m: Unharmed
+2026-12-24 12:49:17.983Z [shot] tick 434270 m115 arrival on unit 43 miss 0.0 m
+2026-12-24 12:49:17.983Z [shot] tick 434270 m115 effect on unit 43 miss 11.7 m: Unharmed
+2026-12-24 12:49:17.983Z [shot] tick 434360 m120 launch Hydra 70 (Mk 66, tête M151) by unit 17 (side 0) at Contact(1041) [unit 42 alt 127 m, track alt 127 m, off 11 m, error 363 m, age 0 s; shooter alt 2759 m, range 3.8 km]
+2026-12-24 12:49:17.983Z [shot] tick 434360 m121 launch Hydra 70 (Mk 66, tête M151) by unit 18 (side 0) at Contact(1049) [unit 43 alt 127 m, track alt 127 m, off 7 m, error 364 m, age 0 s; shooter alt 2759 m, range 3.8 km]
+2026-12-24 12:49:17.983Z [shot] tick 434360 m116 arrival on unit 40 miss 0.0 m
+2026-12-24 12:49:17.983Z [shot] tick 434360 m116 effect on unit 40 miss 3.9 m: Impact
+2026-12-24 12:49:17.983Z [shot] tick 434800 m117 arrival on unit 2 miss 0.0 m
+2026-12-24 12:49:17.983Z [shot] tick 434800 m117 effect on unit 2 miss 11.2 m: Unharmed
+2026-12-24 12:49:17.983Z [shot] tick 434860 m122 launch Hydra 70 (Mk 66, tête M151) by unit 16 (side 0) at Contact(154) [unit 2 alt 126 m, track alt 126 m, off 1 m, error 363 m, age 0 s; shooter alt 2759 m, range 3.5 km]
+2026-12-24 12:49:17.983Z [shot] tick 434960 m118 arrival on unit 38 miss 0.0 m
+2026-12-24 12:49:17.983Z [shot] tick 434960 m118 effect on unit 38 miss 4.5 m: Impact
+2026-12-24 12:49:17.983Z [shot] tick 435060 m123 launch Hydra 70 (Mk 66, tête M151) by unit 17 (side 0) at Contact(911) [unit 38 alt 128 m, track alt 128 m, off 7 m, error 363 m, age 0 s; shooter alt 2759 m, range 3.8 km]
+2026-12-24 12:49:17.983Z [shot] tick 435210 m119 arrival on unit 45 miss 0.0 m
+2026-12-24 12:49:17.983Z [shot] tick 435210 m119 effect on unit 45 miss 24.4 m: Unharmed
+2026-12-24 12:49:17.983Z [shot] tick 435260 m124 launch 9M336 (Verba) by unit 5 (side 1) at Munition(103)
+2026-12-24 12:49:17.983Z [shot] tick 435260 m125 launch Hydra 70 (Mk 66, tête M151) by unit 16 (side 0) at Contact(1045) [contact unknown]
+2026-12-24 12:49:17.983Z [shot] tick 435300 m120 arrival on unit 42 miss 0.0 m
+2026-12-24 12:49:17.983Z [shot] tick 435300 m120 effect on unit 42 miss 10.6 m: Unharmed
+2026-12-24 12:49:17.983Z [shot] tick 435300 m121 arrival on unit 43 miss 0.0 m
+2026-12-24 12:49:17.983Z [shot] tick 435300 m121 effect on unit 43 miss 7.0 m: Unharmed
+2026-12-24 12:49:17.983Z [shot] tick 435360 m126 launch 9M336 (Verba) by unit 4 (side 1) at Munition(103)
+2026-12-24 12:49:17.983Z [shot] tick 435360 m127 launch Hydra 70 (Mk 66, tête M151) by unit 17 (side 0) at Contact(1041) [unit 42 alt 127 m, track alt 127 m, off 11 m, error 363 m, age 0 s; shooter alt 2759 m, range 3.8 km]
+2026-12-24 12:49:17.983Z [shot] tick 435360 m128 launch Hydra 70 (Mk 66, tête M151) by unit 18 (side 0) at Contact(1049) [unit 43 alt 127 m, track alt 127 m, off 7 m, error 364 m, age 0 s; shooter alt 2759 m, range 3.8 km]
+2026-12-24 12:49:17.983Z [shot] tick 435680 m122 arrival on unit 2 miss 0.0 m
+2026-12-24 12:49:17.983Z [shot] tick 435680 m122 effect on unit 2 miss 13.1 m: Unharmed
+2026-12-24 12:49:17.983Z [shot] tick 435760 m129 launch Hydra 70 (Mk 66, tête M151) by unit 18 (side 0) at Contact(154) [unit 2 alt 126 m, track alt 126 m, off 1 m, error 363 m, age 0 s; shooter alt 2759 m, range 3.5 km]
+2026-12-24 12:49:17.983Z [shot] tick 435930 m123 arrival on unit 38 miss 0.0 m
+2026-12-24 12:49:17.983Z [shot] tick 435930 m123 effect on unit 38 miss 11.1 m: Unharmed
+2026-12-24 12:49:17.983Z [shot] tick 435960 m130 launch Hydra 70 (Mk 66, tête M151) by unit 19 (side 0) at Contact(911) [unit 38 alt 128 m, track alt 128 m, off 7 m, error 363 m, age 0 s; shooter alt 2759 m, range 3.8 km]
+2026-12-24 12:49:17.983Z [shot] tick 436090 m125 arrival on unit 45 miss 0.0 m
+2026-12-24 12:49:17.983Z [shot] tick 436090 m125 effect on unit 45 miss 1.5 m: Impact
+2026-12-24 12:49:17.983Z [shot] tick 436180 m127 arrival on unit 42 miss 0.0 m
+2026-12-24 12:49:17.983Z [shot] tick 436180 m127 effect on unit 42 miss 15.0 m: Unharmed
+2026-12-24 12:49:17.983Z [shot] tick 436180 m128 arrival on unit 43 miss 0.0 m
+2026-12-24 12:49:17.983Z [shot] tick 436180 m128 effect on unit 43 miss 10.7 m: Unharmed
+2026-12-24 12:49:17.983Z [shot] tick 436260 m131 launch Hydra 70 (Mk 66, tête M151) by unit 19 (side 0) at Contact(1041) [unit 42 alt 127 m, track alt 127 m, off 11 m, error 363 m, age 0 s; shooter alt 2759 m, range 3.8 km]
+2026-12-24 12:49:17.983Z [shot] tick 436270 m103 lock unit 5 (side 1)
+2026-12-24 12:49:17.983Z [shot] tick 436490 m129 arrival on unit 2 miss 0.0 m
+2026-12-24 12:49:17.983Z [shot] tick 436490 m129 effect on unit 2 miss 24.7 m: Unharmed
+2026-12-24 12:49:17.983Z [fire] 15 launches or shots
+2026-12-24 12:49:18.996Z [ai] tick 437060 side 0 Tactical: Unité 16 — désignation laser assurée par l’unité 15.
+2026-12-24 12:49:18.996Z [shot] tick 436730 m130 arrival on unit 38 miss 0.0 m
+2026-12-24 12:49:18.996Z [shot] tick 436730 m130 effect on unit 38 miss 4.5 m: Impact
+2026-12-24 12:49:18.996Z [shot] tick 436760 m132 launch GBU-31 JDAM (Mk 84) by unit 16 (side 0) at Contact(154) [contact unknown]
+2026-12-24 12:49:18.996Z [shot] tick 436760 m133 launch GBU-31 JDAM (Mk 84) by unit 17 (side 0) at Contact(911) [unit 38 alt 128 m, track alt 128 m, off 5 m, error 376 m, age 0 s; shooter alt 3699 m, range 1.3 km]
+2026-12-24 12:49:18.996Z [shot] tick 436760 m134 launch GBU-31 JDAM (Mk 84) by unit 18 (side 0) at Contact(1049) [unit 43 alt 127 m, track alt 127 m, off 9 m, error 376 m, age 0 s; shooter alt 3699 m, range 1.1 km]
+2026-12-24 12:49:18.997Z [shot] tick 437000 m131 arrival on unit 42 miss 0.0 m
+2026-12-24 12:49:18.997Z [shot] tick 437000 m131 effect on unit 42 miss 10.4 m: Unharmed
+2026-12-24 12:49:18.997Z [shot] tick 437060 m135 launch GBU-12 Paveway II (Mk 82) by unit 16 (side 0) at Contact(1041) [unit 42 alt 127 m, track alt 127 m, off 9 m, error 375 m, age 0 s; shooter alt 3699 m, range 1.2 km]
+2026-12-24 12:49:18.997Z [shot] tick 437350 m103 arrival on unit 5 miss 0.0 m
+2026-12-24 12:49:18.997Z [shot] tick 437350 m103 effect on unit 5 miss 3.2 m: Impact
+2026-12-24 12:49:18.997Z [shot] tick 438050 m135 lock unit 2 (side 1)
+2026-12-24 12:49:18.997Z [shot] tick 439620 m132 arrival on unit 2 miss 0.0 m
+2026-12-24 12:49:18.997Z [shot] tick 439620 m132 effect on unit 2 miss 11.0 m: Impact
+2026-12-24 12:49:18.997Z [shot] tick 439630 m135 lock lost
+2026-12-24 12:49:18.997Z [shot] tick 439650 m135 lock unit 43 (side 1)
+2026-12-24 12:49:18.997Z [fire] 4 launches or shots
+2026-12-24 12:49:20.006Z [ai] tick 441660 side 0 Tactical: Unité 16 — tir de GBU-12 Paveway II (Mk 82) refusé, aucune désignation alliée.
+2026-12-24 12:49:20.006Z [shot] tick 439830 m134 arrival on unit 43 miss 0.0 m
+2026-12-24 12:49:20.006Z [shot] tick 439830 m134 effect on unit 43 miss 6.9 m: Impact
+2026-12-24 12:49:20.006Z [shot] tick 439840 m135 lock lost
+2026-12-24 12:49:20.006Z [shot] tick 439850 m135 lock unit 42 (side 1)
+2026-12-24 12:49:20.006Z [shot] tick 439900 m133 arrival on unit 38 miss 0.0 m
+2026-12-24 12:49:20.006Z [shot] tick 439900 m133 effect on unit 38 miss 6.8 m: Impact
+2026-12-24 12:49:20.006Z [shot] tick 440850 m135 arrival on unit 42 miss 0.0 m
+2026-12-24 12:49:20.006Z [shot] tick 440850 m135 effect on unit 42 miss 1.9 m: Impact
+2026-12-24 12:49:22.458Z [save] storm-auto-3.stormsav (108 KB)
+2026-12-24 12:49:22.458Z [save] Automatic save: storm-auto-3.stormsav (J0-011501).
+2026-12-24 12:49:25.708Z [ui] main photo dbs:aircraft:a-10c: air/a-10c.webp
+2026-12-24 12:49:25.736Z [ui] card photo dbs:aircraft:a-10c: air/a-10c.webp
+2026-12-24 12:49:27.077Z [status] tick 464011 (T+4640 s), running, level X(30), achieved ×30.0, engine 0.88 ms/frame, 19/47 units alive, 1 subscribers
+2026-12-24 12:49:30.115Z [ai] tick 471175 side 1 Operational: Passage d'un satellite d'observation adverse : 2 unités terrestres s'arrêtent et se taisent (environ 6 min)
+2026-12-24 12:49:42.229Z [ai] tick 507875 side 1 Operational: Fin du passage : 2 unités reprennent leur route et leurs émissions
+2026-12-24 12:49:42.678Z [ui] main photo dbs:aircraft:f-35a: air/f-35a.webp
+2026-12-24 12:49:42.703Z [ui] card photo dbs:aircraft:f-35a: air/f-35a.webp
+2026-12-24 12:49:48.258Z [ui] main photo dbs:ground:pl-mechanised-section: ground/pl-mechanised-section.webp
+2026-12-24 12:49:48.299Z [ui] card photo dbs:ground:pl-mechanised-section: ground/pl-mechanised-section.webp
+2026-12-24 12:49:52.464Z [save] storm-auto-1.stormsav (106 KB)
+2026-12-24 12:49:52.464Z [save] Automatic save: storm-auto-1.stormsav (J0-013001).
+2026-12-24 12:49:53.310Z [event] tick 540095 « La nuit »
+2026-12-24 12:50:06.427Z [ai] tick 581575 side 1 Operational: Passage d'un satellite d'observation adverse : 2 unités terrestres s'arrêtent et se taisent (environ 7 min)
+2026-12-24 12:50:12.507Z [ai] tick 597675 side 1 Theatre: Effort maintenu sur Prendre Suwałki.
+2026-12-24 12:50:12.508Z [ai] tick 600080 side 0 Operational: Aéronef 16 (Appui A-10 2) : retour hors de la zone, carburant ou rappel (1151 munitions restantes, altitude 9000 m).
+2026-12-24 12:50:12.508Z [ai] tick 600080 side 0 Operational: Aéronef 17 (Appui A-10 2) : retour hors de la zone, carburant ou rappel (1152 munitions restantes, altitude 9000 m).
+2026-12-24 12:50:12.508Z [ai] tick 600080 side 0 Operational: Aéronef 18 (Appui A-10 2) : retour hors de la zone, carburant ou rappel (1152 munitions restantes, altitude 9000 m).
+2026-12-24 12:50:12.508Z [ai] tick 600080 side 0 Operational: Aéronef 19 (Appui A-10 2) : retour hors de la zone, carburant ou rappel (1158 munitions restantes, altitude 9000 m).
+2026-12-24 12:50:12.508Z [ai] tick 600080 side 0 Operational: Mission Appui A-10 2 terminée : au moins un tir sur ses cibles.
+2026-12-24 12:50:22.498Z [save] storm-auto-2.stormsav (104 KB)
+2026-12-24 12:50:22.498Z [save] Automatic save: storm-auto-2.stormsav (J0-014501).
+2026-12-24 12:50:22.605Z [ai] tick 629575 side 1 Operational: Fin du passage : 2 unités reprennent leur route et leurs émissions
+2026-12-24 12:50:22.605Z [ai] tick 630080 side 0 Operational: Aéronef 22 (Attaque Apache 2) : départ vers la zone de frappe, à 88 km.
+2026-12-24 12:50:22.605Z [ai] tick 630080 side 0 Operational: Aéronef 23 (Attaque Apache 2) : départ vers la zone de frappe, à 88 km.
+2026-12-24 12:50:22.605Z [ai] tick 630080 side 0 Operational: Aéronef 24 (Attaque Apache 2) : départ vers la zone de frappe, à 88 km.
+2026-12-24 12:50:22.605Z [ai] tick 630080 side 0 Operational: Aéronef 25 (Attaque Apache 2) : départ vers la zone de frappe, à 88 km.
+2026-12-24 12:50:22.605Z [ai] tick 630085 side 0 Tactical: Aéronef 22 : descente à 100 m du sol, défense sol-air connue (C465) à 83 km.
+2026-12-24 12:50:22.605Z [ai] tick 630085 side 0 Tactical: Aéronef 23 : descente à 100 m du sol, défense sol-air connue (C465) à 83 km.
+2026-12-24 12:50:22.605Z [ai] tick 630085 side 0 Tactical: Aéronef 24 : descente à 100 m du sol, défense sol-air connue (C465) à 83 km.
+2026-12-24 12:50:22.605Z [ai] tick 630085 side 0 Tactical: Aéronef 25 : descente à 100 m du sol, défense sol-air connue (C465) à 83 km.
+2026-12-24 12:50:27.654Z [status] tick 645643 (T+6456 s), running, level X(30), achieved ×30.0, engine 1.11 ms/frame, 19/47 units alive, 1 subscribers
+2026-12-24 12:50:39.754Z [ai] tick 681775 side 1 Operational: Passage d'un satellite d'observation adverse : 2 unités terrestres s'arrêtent et se taisent (environ 9 min)
+2026-12-24 12:50:51.217Z [time] level 5 at tick 716280
+2026-12-24 12:50:51.859Z [save] storm-auto-3.stormsav (102 KB)
+2026-12-24 12:50:51.859Z [save] Automatic save: storm-auto-3.stormsav (J0-020002).
+2026-12-24 12:50:54.894Z [ai] tick 735875 side 1 Operational: Fin du passage : 2 unités reprennent leur route et leurs émissions
+2026-12-24 12:50:56.910Z [ai] tick 746760 side 0 Tactical: Unité 23 — tir de AGM-114R Hellfire II refusé, aucune désignation alliée.
+2026-12-24 12:50:56.911Z [ai] tick 749760 side 0 Tactical: Unité 23 — tir de AGM-114R Hellfire II refusé, aucune désignation alliée.
+2026-12-24 12:50:57.923Z [ai] tick 752760 side 0 Tactical: Unité 23 — tir de AGM-114R Hellfire II refusé, aucune désignation alliée.
+2026-12-24 12:50:57.923Z [ai] tick 755760 side 0 Tactical: Unité 23 — tir de AGM-114R Hellfire II refusé, aucune désignation alliée.
+2026-12-24 12:50:58.932Z [ai] tick 758760 side 0 Tactical: Unité 23 — tir de AGM-114R Hellfire II refusé, aucune désignation alliée.
+2026-12-24 12:50:58.932Z [ai] tick 761360 side 0 Tactical: Unité 23 — désignation thermique de nuit par l’unité 22, portée réduite.
+2026-12-24 12:50:58.932Z [ai] tick 761700 side 0 Tactical: Unité 23 — désignation perdue en vol, AGM-114R Hellfire II manque sa cible.
+2026-12-24 12:50:58.932Z [ai] tick 761760 side 0 Tactical: Unité 23 — tir de AGM-114R Hellfire II refusé, aucune désignation alliée.
+2026-12-24 12:50:58.932Z [shot] tick 761360 m136 launch AGM-114R Hellfire II by unit 23 (side 0) at Unit(UnitId(4))
+2026-12-24 12:50:58.932Z [shot] tick 761700 m136 lost: Missed
+2026-12-24 12:50:58.932Z [fire] 1 launches or shots
+2026-12-24 12:50:59.946Z [ai] tick 763160 side 0 Tactical: Unité 23 — désignation thermique de nuit par l’unité 22, portée réduite.
+2026-12-24 12:50:59.946Z [ai] tick 764280 side 0 Operational: Aéronef 22 (Attaque Apache 2) : retour, 5 min dans la zone sans tir sur ses cibles (1213 munitions restantes, altitude 243 m).
+2026-12-24 12:50:59.946Z [ai] tick 764280 side 0 Operational: Aéronef 24 (Attaque Apache 2) : retour, 5 min dans la zone sans tir sur ses cibles (1205 munitions restantes, altitude 243 m).
+2026-12-24 12:50:59.946Z [ai] tick 764280 side 0 Operational: Aéronef 25 (Attaque Apache 2) : retour, 5 min dans la zone sans tir sur ses cibles (1205 munitions restantes, altitude 243 m).
+2026-12-24 12:50:59.946Z [ai] tick 764285 side 0 Tactical: Aéronef 22 : fin du profil d'attaque (fin de la phase d'attaque).
+2026-12-24 12:50:59.946Z [ai] tick 764285 side 0 Tactical: Aéronef 24 : fin du profil d'attaque (fin de la phase d'attaque).
+2026-12-24 12:50:59.946Z [ai] tick 764285 side 0 Tactical: Aéronef 25 : fin du profil d'attaque (fin de la phase d'attaque).
+2026-12-24 12:50:59.946Z [shot] tick 763160 m137 launch AGM-114R Hellfire II by unit 23 (side 0) at Unit(UnitId(4))
+2026-12-24 12:50:59.946Z [shot] tick 763680 m137 lock unit 4 (side 1)
+2026-12-24 12:50:59.946Z [shot] tick 763680 m137 arrival on unit 4 miss 0.0 m
+2026-12-24 12:50:59.946Z [shot] tick 763680 m137 effect on unit 4 miss 2.1 m: Impact
+2026-12-24 12:50:59.946Z [fire] 1 launches or shots
+2026-12-24 12:51:00.957Z [ai] tick 769760 side 0 Tactical: Unité 23 — tir de AGM-114R Hellfire II refusé, aucune désignation alliée.
+2026-12-24 12:51:00.957Z [ai] tick 772760 side 0 Tactical: Unité 23 — tir de AGM-114R Hellfire II refusé, aucune désignation alliée.
+2026-12-24 12:51:01.973Z [ai] tick 777675 side 1 Theatre: Effort maintenu sur Prendre Suwałki.
+2026-12-24 12:51:05.003Z [ai] tick 793180 side 0 Operational: Aéronef 23 (Attaque Apache 2) : retour, 5 min dans la zone sans tir sur ses cibles (1223 munitions restantes, altitude 240 m).
+2026-12-24 12:51:05.003Z [ai] tick 793180 side 0 Operational: Mission Attaque Apache 2 terminée : au moins un tir sur ses cibles.
+2026-12-24 12:51:05.003Z [ai] tick 793185 side 0 Tactical: Aéronef 23 : fin du profil d'attaque (fin de la phase d'attaque).
+2026-12-24 12:51:06.887Z [save] storm-auto-1.stormsav (102 KB)
+2026-12-24 12:51:06.887Z [save] Automatic save: storm-auto-1.stormsav (J0-021502).
+2026-12-24 12:51:16.105Z [ai] tick 861675 side 1 Operational: Reprise de l'opération sur Prendre Suwałki après 90 min de pause : nouvelle répartition des forces.
+2026-12-24 12:51:16.105Z [ai] tick 861675 side 1 Operational: Opération sur Prendre Suwałki : 1 formation(s) de fixation, 0 en débordement, 0 en réserve.
+2026-12-24 12:51:16.105Z [ai] tick 861675 side 1 Operational: Mission DEF-10 changée sur place en attaque : la formation change de rôle sans nouvelle mission.
+2026-12-24 12:51:21.915Z [save] storm-auto-2.stormsav (102 KB)
+2026-12-24 12:51:21.915Z [save] Automatic save: storm-auto-2.stormsav (J0-023003).
+2026-12-24 12:51:28.239Z [status] tick 938319 (T+9383 s), running, level X(60), achieved ×60.0, engine 1.34 ms/frame, 18/47 units alive, 1 subscribers
+2026-12-24 12:51:32.264Z [ai] tick 957675 side 1 Theatre: Effort maintenu sur Prendre Suwałki.
+2026-12-24 12:51:32.264Z [ai] tick 962075 side 1 Operational: Passage d'un satellite d'observation adverse : 2 unités terrestres s'arrêtent et se taisent (environ 10 min)
+2026-12-24 12:51:36.926Z [save] storm-auto-3.stormsav (102 KB)
+2026-12-24 12:51:36.926Z [save] Automatic save: storm-auto-3.stormsav (J0-024504).
+2026-12-24 12:51:42.387Z [ai] tick 1020080 side 0 Operational: Aéronef 16 (Appui A-10 3) : départ vers la zone de frappe, à 371 km.
+2026-12-24 12:51:42.387Z [ai] tick 1020080 side 0 Operational: Aéronef 17 (Appui A-10 3) : départ vers la zone de frappe, à 371 km.
+2026-12-24 12:51:42.387Z [ai] tick 1020080 side 0 Operational: Aéronef 18 (Appui A-10 3) : départ vers la zone de frappe, à 371 km.
+2026-12-24 12:51:42.387Z [ai] tick 1020080 side 0 Operational: Aéronef 19 (Appui A-10 3) : départ vers la zone de frappe, à 371 km.
+2026-12-24 12:51:43.390Z [ai] tick 1023375 side 1 Operational: Fin du passage : 2 unités reprennent leur route et leurs émissions
+2026-12-24 12:51:47.432Z [ai] tick 1050080 side 0 Operational: Aéronef 22 (Attaque Apache 3) : départ vers la zone de frappe, à 102 km.
+2026-12-24 12:51:47.432Z [ai] tick 1050080 side 0 Operational: Aéronef 23 (Attaque Apache 3) : départ vers la zone de frappe, à 102 km.
+2026-12-24 12:51:47.432Z [ai] tick 1050080 side 0 Operational: Aéronef 24 (Attaque Apache 3) : départ vers la zone de frappe, à 102 km.
+2026-12-24 12:51:47.432Z [ai] tick 1050080 side 0 Operational: Aéronef 25 (Attaque Apache 3) : départ vers la zone de frappe, à 102 km.
+2026-12-24 12:51:51.935Z [save] storm-auto-1.stormsav (103 KB)
+2026-12-24 12:51:51.935Z [save] Automatic save: storm-auto-1.stormsav (J0-030004).
+2026-12-24 12:52:01.596Z [ai] tick 1137675 side 1 Theatre: Effort maintenu sur Prendre Suwałki.
+2026-12-24 12:52:04.619Z [ai] tick 1154575 side 1 Operational: Passage d'un satellite d'observation adverse : 2 unités terrestres s'arrêtent et se taisent (environ 10 min)
+2026-12-24 12:52:04.714Z [time] level 6 at tick 1157025
+2026-12-24 12:52:04.948Z [save] storm-auto-2.stormsav (103 KB)
+2026-12-24 12:52:04.948Z [save] Automatic save: storm-auto-2.stormsav (J0-031513).
+2026-12-24 12:52:05.619Z [ai] tick 1163465 side 1 Tactical: Aéronef 12 : mise en faisceau (cap 68°) face au radar qui guide le missile 138.
+2026-12-24 12:52:05.620Z [ai] tick 1165865 side 1 Tactical: Aéronef 12 : fin de la mise en faisceau (missile 138, relais pris par l'esquive à courte portée).
+2026-12-24 12:52:05.620Z [ai] tick 1173675 side 1 Operational: Mission CAP-11 échouée.
+2026-12-24 12:52:05.620Z [ai] tick 1202380 side 0 Operational: Aéronef 22 (Attaque Apache 3) : retour, 5 min dans la zone sans tir sur ses cibles (1213 munitions restantes, altitude 344 m).
+2026-12-24 12:52:05.620Z [ai] tick 1202380 side 0 Operational: Aéronef 23 (Attaque Apache 3) : retour, 5 min dans la zone sans tir sur ses cibles (1223 munitions restantes, altitude 343 m).
+2026-12-24 12:52:05.620Z [ai] tick 1202380 side 0 Operational: Aéronef 24 (Attaque Apache 3) : retour, 5 min dans la zone sans tir sur ses cibles (1205 munitions restantes, altitude 344 m).
+2026-12-24 12:52:05.620Z [ai] tick 1202380 side 0 Operational: Aéronef 25 (Attaque Apache 3) : retour, 5 min dans la zone sans tir sur ses cibles (1205 munitions restantes, altitude 344 m).
+2026-12-24 12:52:05.620Z [ai] tick 1202380 side 0 Operational: Mission Attaque Apache 3 terminée : au moins un tir sur ses cibles.
+2026-12-24 12:52:05.620Z [ai] tick 1214975 side 1 Operational: Fin du passage : 2 unités reprennent leur route et leurs émissions
+2026-12-24 12:52:05.620Z [ai] tick 1215675 side 1 Operational: Attaque de Prendre Suwałki arrêtée : rapport de forces estimé 0.00, sous le seuil de maintien 0.63.
+2026-12-24 12:52:05.620Z [shot] tick 1163460 m138 launch AIM-120D AMRAAM by unit 20 (side 0) at Contact(985) [contact unknown]
+2026-12-24 12:52:05.620Z [shot] tick 1163460 m138 lock unit 12 (side 1)
+2026-12-24 12:52:05.620Z [shot] tick 1169030 m138 arrival on unit 12 miss 1.6 m
+2026-12-24 12:52:05.620Z [shot] tick 1169030 m138 effect on unit 12 miss 1.6 m: Killed
+2026-12-24 12:52:05.620Z [shot] tick 1203860 m139 launch GBU-31 JDAM (Mk 84) by unit 20 (side 0) at Contact(1551) [contact unknown]
+2026-12-24 12:52:05.620Z [shot] tick 1210800 m139 arrival on unit 8 miss 0.0 m
+2026-12-24 12:52:05.620Z [shot] tick 1210800 m139 effect on unit 8 miss 3.6 m: Impact
+2026-12-24 12:52:05.620Z [loss] tick 1169030 unit 12 (side 1) destroyed
+2026-12-24 12:52:05.620Z [fire] 2 launches or shots
+2026-12-24 12:52:06.228Z [save] storm-auto-3.stormsav (102 KB)
+2026-12-24 12:52:06.228Z [save] Automatic save: storm-auto-3.stormsav (J0-033016).
+2026-12-24 12:52:06.621Z [ai] tick 1237680 side 0 Operational: Aéronef 16 (Appui A-10 3) : retour, 5 min dans la zone sans tir sur ses cibles (1161 munitions restantes, altitude 4000 m).
+2026-12-24 12:52:06.622Z [ai] tick 1237680 side 0 Operational: Aéronef 17 (Appui A-10 3) : retour, 5 min dans la zone sans tir sur ses cibles (1161 munitions restantes, altitude 4000 m).
+2026-12-24 12:52:06.622Z [ai] tick 1237680 side 0 Operational: Aéronef 18 (Appui A-10 3) : retour, 5 min dans la zone sans tir sur ses cibles (1161 munitions restantes, altitude 4000 m).
+2026-12-24 12:52:06.622Z [ai] tick 1237680 side 0 Operational: Aéronef 19 (Appui A-10 3) : retour, 5 min dans la zone sans tir sur ses cibles (1161 munitions restantes, altitude 4000 m).
+2026-12-24 12:52:06.622Z [ai] tick 1237680 side 0 Operational: Mission Appui A-10 3 terminée : au moins un tir sur ses cibles.
+2026-12-24 12:52:06.622Z [ai] tick 1257575 side 1 Operational: Passage d'un satellite d'observation adverse : 2 unités terrestres s'arrêtent et se taisent (environ 9 min)
+2026-12-24 12:52:07.495Z [save] storm-auto-1.stormsav (102 KB)
+2026-12-24 12:52:07.495Z [save] Automatic save: storm-auto-1.stormsav (J0-034517).
+2026-12-24 12:52:07.630Z [ai] tick 1315875 side 1 Operational: Fin du passage : 2 unités reprennent leur route et leurs émissions
+2026-12-24 12:52:07.630Z [ai] tick 1317675 side 1 Theatre: Effort maintenu sur Prendre Suwałki.
+2026-12-24 12:52:08.641Z [event] tick 1380095 « Fin »
+2026-12-24 12:52:08.643Z [ai] tick 1369275 side 1 Operational: Passage d'un satellite d'observation adverse : 2 unités terrestres s'arrêtent et se taisent (environ 8 min)
+2026-12-24 12:52:08.643Z [ai] tick 1418975 side 1 Operational: Fin du passage : 2 unités reprennent leur route et leurs émissions
+2026-12-24 12:52:08.643Z [ai] tick 1422075 side 1 Operational: Passage d'un satellite d'observation adverse : 2 unités terrestres s'arrêtent et se taisent (environ 9 min)
+2026-12-24 12:52:08.679Z [time] end of the simulation at tick 1440086: Some(Time)
+2026-12-24 12:52:28.835Z [status] tick 1440086 (T+14400 s), paused, level Max, achieved ×0.0, engine 0.00 ms/frame, 16/47 units alive, 1 subscribers
