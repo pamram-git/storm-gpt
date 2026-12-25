@@ -721,9 +721,11 @@ fn diag_events(e: &Engine, seen_ai: &mut usize, seen_events: &mut usize, seen_fi
                 Event::Lock { t, munition, target } => Some(format!("tick {} m{munition} lock unit {} (side {})", t.0, target.0, side(target))),
                 Event::LockLost { t, munition } => Some(format!("tick {} m{munition} lock lost", t.0)),
                 Event::Seduced { t, munition, decoy } => Some(format!("tick {} m{munition} seduced by decoy {decoy}", t.0)),
-                Event::Lost { t, munition, why } => Some(format!("tick {} m{munition} lost: {why:?}", t.0)),
+                Event::Lost { .. } | Event::Effect { .. } | Event::Intercept { .. } =>
+                    storm_scenario::log::shot_end(x).map(|(_, line)| line),
                 Event::Arrival { t, munition, target, miss } => Some(format!("tick {} m{munition} arrival on unit {} miss {miss:.1} m", t.0, target.0)),
-                Event::Effect { t, munition, target, miss, outcome, .. } => Some(format!("tick {} m{munition} effect on unit {} miss {miss:.1} m: {outcome:?}", t.0, target.0)),
+                Event::OutOfAction { t, unit, until } => Some(format!("tick {} unit {} out of action until tick {}", t.0, unit.0, until.0)),
+                Event::BackInAction { t, unit } => Some(format!("tick {} unit {} back in action", t.0, unit.0)),
                 _ => None,
             };
             if let Some(l) = line { crate::diag::log("shot", &l); }

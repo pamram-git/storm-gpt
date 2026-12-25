@@ -205,6 +205,7 @@
 "log.loss.spent" = "out of energy"
 "log.loss.crashed" = "crashed into the ground"
 "log.loss.decoyed" = "decoyed"
+"log.loss.target_gone" = "target gone"
 "log.loss.intercepted" = "shot down"
 "log.intercept_kill" = "{0} from {1} shoots down {2} (miss distance {3} m)"
 "log.intercept_miss" = "{0} from {1} misses {2} (miss distance {3} m)"
