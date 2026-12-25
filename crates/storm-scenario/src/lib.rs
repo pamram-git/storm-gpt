@@ -12,6 +12,7 @@ pub mod orbits;
 pub mod ground;
 pub mod i18n;
 pub mod log;
+pub mod sound;
 pub mod models;
 pub mod space_view;
 pub mod intel_view;

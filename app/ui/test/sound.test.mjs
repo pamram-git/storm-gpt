@@ -1,11 +1,11 @@
-// STORM sound alerts (lot P21, sober version), run with `node --test test/sound.test.mjs` (npm test) in app/ui.
+// STORM sound alerts (lot P21, recorded sounds of lot P21 bis), run with `node --test test/sound.test.mjs` (npm test) in app/ui.
 // The synthesis is checked with a fake AudioContext (nodes that record what is asked of them); what
 // is heard is judged by ear in the application.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 
-const { createSound, soundDiff, soundSnapshot, SOUND_CATALOG } = createRequire(import.meta.url)('../src/sound.js');
+const { createSound, soundDiff, soundSnapshot, soundTakeoff, soundMunition, soundActive, SOUND_CATALOG, SOUND_DOMAINS, SOUND_EVENTS, SOUND_VOICES } = createRequire(import.meta.url)('../src/sound.js');
 
 /** A parameter that accepts every Web Audio call. */
 const param = () => ({ value: 0, setValueAtTime() {}, linearRampToValueAtTime() {}, exponentialRampToValueAtTime() {}, setTargetAtTime() {}, cancelScheduledValues() {} });
@@ -30,7 +30,7 @@ function engine(prefs = {}) {
   const timers = [];
   const clock = { t: 1000 };
   const log = [];
-  const env = { AudioContext: audio.Ctx, storage: { getItem: (k) => (store.has(k) ? store.get(k) : null), setItem: (k, v) => store.set(k, String(v)) },
+  const env = { AudioContext: audio.Ctx, storage: { getItem: (k) => (store.has(k) ? store.get(k) : null), setItem: (k, v) => store.set(k, String(v)), removeItem: (k) => store.delete(k) },
     now: () => clock.t, setTimeout: (f, ms) => { timers.push({ f, at: clock.t + ms }); return timers.length; }, clearTimeout: () => {}, log };
   const s = createSound(env);
   s.unlock();
@@ -39,112 +39,235 @@ function engine(prefs = {}) {
 }
 const frame = (o = {}) => ({ tick: 0, paused: false, units: [], contacts: [], munitions: [], ...o });
 
-test('defaults are low: master 60 %, alerts 70 %, one family only', () => {
+
+test('defaults are low: master 60 %, alerts 70 %, Standard profile, every domain on', () => {
   const { s } = engine();
   assert.deepEqual(s.SOUND_FAMILIES, ['alerts']);
   const p = s.prefs();
   assert.equal(p.master, 60);
   assert.equal(p.alerts.vol, 70);
   assert.equal(p.alerts.on, true);
+  assert.equal(p.profile, 'standard');
+  assert.equal(p.custom, false);
+  for (const d of SOUND_DOMAINS) assert.deepEqual(p.domains[d], { on: true, vol: 100 });
 });
 
-test('only the eight alerts exist: no map, ambience or interface sounds', () => {
-  assert.deepEqual(Object.keys(SOUND_CATALOG).sort(), ['contact_hostile', 'end', 'loss_own', 'message', 'order_refused', 'sonar', 'stop', 'threat']);
-  const { s } = engine();
-  for (const gone of ['select', 'window_open', 'speed', 'pause', 'click', 'impact', 'blip', 'launch_own', 'kill_enemy', 'contact']) assert.equal(s.play(gone), 'off');
+test('the catalogue: 68 sounds in ten domains, 16 critical, 27 necessary, 25 wished, each with a fallback voice', () => {
+  assert.equal(SOUND_EVENTS.length, 68);
+  assert.equal(new Set(SOUND_EVENTS.map((e) => e[0])).size, 68);
+  const n = { C: 0, N: 0, S: 0 };
+  for (const [id, l, v] of SOUND_EVENTS) {
+    n[l]++;
+    assert.ok(SOUND_DOMAINS.includes(id.split('/')[0]), id);
+    assert.ok(SOUND_VOICES[v], `${id}: ${v}`);
+    assert.match(id, /^[a-z-]+\/[a-z0-9-]+$/);
+  }
+  assert.deepEqual(n, { C: 16, N: 27, S: 25 });
+  assert.equal(SOUND_CATALOG.stop, undefined);   // the generic automatic stop sound is gone (P, 24/12/2026)
+});
+
+test('the catalogue matches the shipped files data/sons/<domain>/<event>.mp3', async () => {
+  const fs = await import('node:fs');
+  const root = new URL('../../../data/sons/', import.meta.url);
+  for (const [id] of SOUND_EVENTS) assert.ok(fs.existsSync(new URL(`${id}.mp3`, root)), id);
+  let files = 0;
+  for (const d of fs.readdirSync(root)) files += fs.readdirSync(new URL(`${d}/`, root)).length;
+  assert.equal(files, 68);
+});
+
+test('profiles: Sobre keeps the critical sounds, Standard adds the necessary ones, Complet all', () => {
+  assert.equal(soundActive('air/avion-abattu', 'sobre', {}), true);
+  assert.equal(soundActive('air/carburant', 'sobre', {}), false);
+  assert.equal(soundActive('air/carburant', 'standard', {}), true);
+  assert.equal(soundActive('air/decollage-chasseur', 'standard', {}), false);
+  assert.equal(soundActive('air/decollage-chasseur', 'complet', {}), true);
+  assert.equal(soundActive('air/decollage-chasseur', 'standard', { 'air/decollage-chasseur': true }), true);
+  assert.equal(soundActive('nothing/here', 'complet', {}), false);
+});
+
+test('a sound chosen by hand makes the profile custom; a profile puts every sound back', () => {
+  const { s, store, advance } = engine();
+  assert.equal(s.play('air/decollage-chasseur'), 'off');
+  s.setSoundOn('air/decollage-chasseur', true);
+  assert.equal(s.prefs().custom, true);
+  assert.equal(store.get('storm.sound.ev.air/decollage-chasseur'), '1');
+  assert.equal(s.play('air/decollage-chasseur'), 'played');
+  // Back to the profile's own choice: nothing kept.
+  s.setSoundOn('air/decollage-chasseur', false);
+  assert.equal(s.prefs().custom, false);
+  s.setSoundOn('air/avion-abattu', false);
+  assert.equal(s.play('air/avion-abattu'), 'off');
+  s.setProfile('complet');
+  assert.equal(s.prefs().custom, false);
+  advance(5000);
+  assert.equal(s.play('air/avion-abattu'), 'played');
+  assert.equal(s.play('air/decollage-chasseur'), 'played');
+});
+
+test('a domain switched off is silent; the others still play', () => {
+  const { s } = engine({ 'storm.sound.dom.mer.on': '0' });
+  assert.equal(s.play('mer/navire-coule'), 'off');
+  assert.equal(s.play('air/avion-abattu'), 'played');
+  s.setDomainOn('mer', true);
+  assert.equal(s.play('mer/navire-coule'), 'played');
 });
 
 test('no sound before the first gesture (no context), and never a throw', () => {
   const store = new Map();
   const s = createSound({ AudioContext: fakeAudio().Ctx, storage: { getItem: (k) => store.get(k) ?? null, setItem: () => {} }, now: () => 0, setTimeout: () => 0, clearTimeout: () => {} });
-  assert.equal(s.play('message'), 'locked');
+  assert.equal(s.play('missions/message'), 'off');   // wished: not in the Standard profile
+  assert.equal(s.play('missions/mission-accomplie'), 'locked');
   assert.equal(s.unlock(), true);
-  assert.equal(s.play('message'), 'played');
+  assert.equal(s.play('missions/mission-accomplie'), 'played');
 });
 
-test('limiter: a salvo gives the alert once, then once more a moment later at most', () => {
+test('limiter: a salvo gives the sound once, then once more a moment later at most', () => {
   const { s, advance, log } = engine();
-  for (let i = 0; i < 20; i++) s.play('threat');
-  assert.equal(log.filter((n) => n === 'threat').length, 1);
+  for (let i = 0; i < 20; i++) s.play('munitions/munition-approche');
+  assert.equal(log.length, 1);
   advance(2000);
-  assert.equal(log.filter((n) => n === 'threat').length, 2);
+  assert.equal(log.length, 2);
 });
 
-test('high time compression keeps only the important alerts', () => {
-  const { s } = engine();
+test('high time compression keeps only the critical sounds', () => {
+  const { s } = engine({ 'storm.sound.profile': 'complet' });
   s.setSpeed(120, false);
-  assert.equal(s.play('contact_hostile'), 'fast');
-  assert.equal(s.play('message'), 'fast');
-  assert.equal(s.play('threat'), 'played');
-  assert.equal(s.play('sonar'), 'played');
+  assert.equal(s.play('air/raid-hostile'), 'fast');
+  assert.equal(s.play('missions/message'), 'fast');
+  assert.equal(s.play('sous-marin/torpille-detectee'), 'played');
 });
 
 test('switch off, volume 0 or master 0: nothing plays, nothing is kept', () => {
   for (const prefs of [{ 'storm.sound.alerts.on': '0' }, { 'storm.sound.alerts.vol': '0' }, { 'storm.sound.master': '0' }]) {
     const { s, log } = engine(prefs);
-    assert.equal(s.play('threat'), 'off');
+    assert.equal(s.play('munitions/munition-approche'), 'off');
     s.onFrame(frame({ tick: 1 }));
     assert.equal(s.state.snap, null);
     assert.equal(log.length, 0);
   }
 });
 
-test('difference: sonar for a new underwater contact, hostile contact, enemy munition, torpedo apart, decoys ignored', () => {
-  const prev = soundSnapshot(frame({ tick: 1, units: [{ id: 1, side: 0, alive: true }], contacts: [{ contact: 5, posture: null, domain: 1 }] }));
-  const evs = soundDiff(prev, frame({ tick: 2, units: [{ id: 1, side: 0, alive: false }],
-    contacts: [{ contact: 5, posture: 'hostile', domain: 1 }, { contact: 6, posture: null, domain: 4 }, { contact: 7, posture: 'hostile', domain: 2 }],
-    munitions: [{ id: 10, side: 1, kind: 0 }, { id: 11, side: 1, kind: 4 }, { id: 12, side: 1, kind: 5 }, { id: 13, side: 0, kind: 0 }] }));
-  const types = evs.map((e) => e.type + (e.torpedo ? '+t' : ''));
-  assert.deepEqual(types.sort(), ['contact_hostile', 'contact_hostile', 'loss_own', 'sonar', 'threat', 'threat+t'].sort());
+const META = new Map([[1, { domain: 'Air', side: 0, sidc: 'SFAPMFF---' }], [2, { domain: 'Surface', side: 0 }], [3, { domain: 'Ground', side: 0 }], [4, { domain: 'Subsurface', side: 0 }]]);
+const meta = (id) => META.get(id) || null;
+
+test('munitions of the enemy: by kind and by the target the player knows; decoys silent', () => {
+  assert.equal(soundMunition({ kind: 4 }, meta), 'sous-marin/torpille-detectee');
+  assert.equal(soundMunition({ kind: 5 }, meta), null);
+  assert.equal(soundMunition({ kind: 0, target: 1 }, meta), 'air/missile-en-approche');
+  assert.equal(soundMunition({ kind: 0, target: 2 }, meta), 'mer/missile-antinavire');
+  assert.equal(soundMunition({ kind: 1, target: 3 }, meta), 'terre/artillerie-entrante');
+  assert.equal(soundMunition({ kind: 2, target: 3 }, meta), 'terre/artillerie-entrante');
+  assert.equal(soundMunition({ kind: 0, target: 3 }, meta), 'munitions/munition-approche');
+  assert.equal(soundMunition({ kind: 0, target: 99 }, meta), 'munitions/munition-approche');
+  assert.equal(soundMunition({ kind: 0 }, meta), 'munitions/munition-approche');
 });
 
-test('difference: nothing on the first picture, when time goes back, or when nothing changed; enemy losses are silent', () => {
+test('take-offs: by the aircraft symbol; a drone is silent; leaving a deck is a catapult launch', () => {
+  assert.equal(soundTakeoff('SFAPMFF---', false), 'air/decollage-chasseur');
+  assert.equal(soundTakeoff('SFAPMHA---', false), 'air/decollage-helicoptere');
+  assert.equal(soundTakeoff('SFAPMHS---', true), 'air/decollage-helicoptere');
+  assert.equal(soundTakeoff('SFAPMFB---', false), 'air/decollage-porteur');
+  assert.equal(soundTakeoff('SFAPMFC---', false), 'air/decollage-transport');
+  assert.equal(soundTakeoff('SFAPMFK---', false), 'air/decollage-transport');
+  assert.equal(soundTakeoff('SFAPMFQ---', false), null);
+  assert.equal(soundTakeoff('SFAPMFF---', true), 'air/catapultage');
+});
+
+test('difference: contacts by domain, munitions, own losses by domain; enemy losses silent', () => {
+  const u = (id, alive, o = {}) => ({ id, side: 0, alive, aboard: false, alt: 0, spd: 5, ...o });
+  const prev = soundSnapshot(frame({ tick: 1, units: [u(1, true, { alt: 9000, spd: 250 }), u(2, true), u(3, true), u(9, true, { aboard: true }), { id: 50, side: 1, alive: true, alt: 0, spd: 0 }],
+    contacts: [{ contact: 5, posture: null, domain: 1, alt: 5000 }] }));
+  const evs = soundDiff(prev, frame({ tick: 2, units: [u(1, false, { alt: 9000, spd: 250 }), u(2, false), u(3, true), u(9, false, { aboard: true }), { id: 50, side: 1, alive: false, alt: 0, spd: 0 }],
+    contacts: [{ contact: 5, posture: 'hostile', domain: 1, alt: 5000 }, { contact: 6, posture: null, domain: 4 }, { contact: 7, posture: 'hostile', domain: 2 },
+      { contact: 8, posture: 'hostile', domain: 8 }, { contact: 9, posture: 'hostile', domain: 1, alt: 120 }, { contact: 10, posture: null, domain: 2 }],
+    munitions: [{ id: 10, side: 1, kind: 0, target: 3 }, { id: 11, side: 1, kind: 4 }, { id: 12, side: 1, kind: 5 }, { id: 13, side: 0, kind: 0 }] }), meta);
+  assert.deepEqual(evs.map((e) => e.id).sort(), ['air/avion-abattu', 'air/decollage-ennemi', 'air/raid-hostile', 'mer/contact-surface', 'mer/navire-coule',
+    'munitions/munition-approche', 'sous-marin/contact-sonar', 'sous-marin/torpille-detectee', 'terre/contact-terrestre'].sort());
+});
+
+test('difference: a take-off of the player is heard once, from the ground it stood on', () => {
+  let snap = null;
+  const step = (tick, alt, spd, aboard = false) => {
+    const f = frame({ tick, units: [{ id: 1, side: 0, alive: true, aboard, alt, spd }] });
+    const evs = soundDiff(snap, f, meta); snap = soundSnapshot(f, snap); return evs.map((e) => e.id);
+  };
+  assert.deepEqual(step(1, 420, 0), []);       // parked on a base at 420 m
+  assert.deepEqual(step(2, 420, 40), []);      // take-off roll
+  assert.deepEqual(step(3, 440, 80), []);      // 20 m up
+  assert.deepEqual(step(4, 470, 90), ['air/decollage-chasseur']);
+  assert.deepEqual(step(5, 900, 150), []);     // climbing: once only
+  assert.deepEqual(step(6, 9000, 250), []);
+  // From a deck: a catapult launch.
+  snap = null;
+  assert.deepEqual(step(10, 20, 0, true), []);
+  assert.deepEqual(step(11, 80, 70, false), ['air/catapultage']);
+});
+
+test('difference: nothing on the first picture, when time goes back, or when nothing changed', () => {
   const f = frame({ tick: 5, units: [{ id: 2, side: 1, alive: true }], contacts: [{ contact: 1, posture: 'hostile', domain: 1 }] });
   assert.deepEqual(soundDiff(null, f), []);
   assert.deepEqual(soundDiff(soundSnapshot(f), frame({ ...f, tick: 3 })), []);
   assert.deepEqual(soundDiff(soundSnapshot(f), { ...f, tick: 6 }), []);
-  assert.deepEqual(soundDiff(soundSnapshot(f), frame({ tick: 6, units: [{ id: 2, side: 1, alive: false }], contacts: f.contacts })), []);
 });
 
-test('onFrame plays the alerts of the difference; a silent picture forgets the previous one', () => {
+test('onFrame plays the sounds of the difference; a silent picture forgets the previous one', () => {
   const { s, log } = engine();
   s.onFrame(frame({ tick: 1 }));
   s.onFrame(frame({ tick: 2, contacts: [{ contact: 3, posture: null, domain: 4 }] }));
-  assert.deepEqual(log, ['sonar']);
+  assert.deepEqual(log, ['sous-marin/contact-sonar']);
   s.onFrame(frame({ tick: 3 }), null, { silent: true });
   assert.equal(s.state.snap, null);
 });
 
+test('engine sounds: nothing from before the first ask, each event once, all again after a reset', () => {
+  const { s, log, advance } = engine({ 'storm.sound.profile': 'complet' });
+  assert.equal(s.engineSince(500), 500);
+  s.onEngine([{ tick: 501, id: 'mer/mine-explosion' }, { tick: 400, id: 'mer/navire-coule' }]);
+  assert.deepEqual(log, ['mer/mine-explosion']);
+  assert.equal(s.engineSince(600), 501);
+  advance(5000);
+  s.onEngine([{ tick: 501, id: 'mer/mine-explosion' }, { tick: 650, id: 'espace/imagerie-recue' }]);
+  assert.deepEqual(log, ['mer/mine-explosion', 'espace/imagerie-recue']);
+  s.reset();
+  assert.equal(s.engineSince(100), 100);
+});
+
 test('an order: only a refusal makes a sound', async () => {
-  const { s, log } = engine();
+  const { s, log } = engine({ 'storm.sound.profile': 'complet' });
   await s.order(Promise.resolve());
   await s.order(Promise.reject(new Error('no'))).catch(() => {});
   await new Promise((r) => setTimeout(r, 0));
-  assert.deepEqual(log, ['order_refused']);
+  assert.deepEqual(log, ['systeme/ordre-refuse']);
 });
 
-test('every alert of the catalogue plays with the fake audio', () => {
-  const { s, advance } = engine();
-  for (const name of Object.keys(SOUND_CATALOG)) { assert.equal(s.play(name, { torpedo: true }), 'played'); advance(5000); }
+test('every sound plays with the fake audio: its file when decoded, else its fallback', async () => {
+  const { s, advance, audio } = engine({ 'storm.sound.profile': 'complet' });
+  for (const [id] of SOUND_EVENTS) { assert.equal(s.play(id), 'played', id); advance(5000); }
+  assert.ok(audio.made.osc > 68);
 });
 
-test('each alert has its own switch (storm.sound.<name>.on), on by default', () => {
-  const { s } = engine({ 'storm.sound.sonar.on': '0' });
-  assert.equal(s.prefs().sounds.sonar, false);
-  assert.equal(s.prefs().sounds.threat, true);
-  assert.equal(s.play('sonar'), 'off');
-  assert.equal(s.play('threat'), 'played');
-  s.setSoundOn('sonar', true);
-  assert.equal(s.play('sonar'), 'played');
+test('a recorded file is asked for, decoded and played in place of the synthesis', async () => {
+  const store = new Map([['storm.sound.profile', 'complet']]);
+  const audio = fakeAudio();
+  audio.Ctx.prototype.decodeAudioData = function decode(b) { return Promise.resolve({ decoded: b }); };
+  const asked = [];
+  const s = createSound({ AudioContext: audio.Ctx, storage: { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, v) }, now: () => 0,
+    setTimeout: () => 0, clearTimeout: () => {}, loadSound: (id) => { asked.push(id); return Promise.resolve(new ArrayBuffer(4)); } });
+  s.unlock();
+  await new Promise((r) => setTimeout(r, 0));
+  assert.equal(asked.length, 68);   // every sound heard is decoded at once
+  await new Promise((r) => setTimeout(r, 0));
+  const before = audio.made.noise;
+  assert.equal(s.play('air/avion-abattu'), 'played');
+  assert.equal(audio.made.noise, before + 1);   // a buffer source, no oscillator
 });
 
-test('Listen plays one alert at once; the threat plays the missile then the torpedo', () => {
-  const { s, log, advance } = engine();
-  assert.equal(s.preview('stop'), 'played');
-  s.preview('threat');
-  advance(1000);
-  assert.deepEqual(log, ['stop', 'threat', 'threat']);
-  assert.deepEqual(s.SOUND_ORDER.length, 8);
+test('Listen plays one sound at once, whatever its switches', () => {
+  const { s, log, advance } = engine({ 'storm.sound.dom.air.on': '0' });
+  assert.equal(s.preview('air/decollage-chasseur'), 'played');
+  advance(2000);
+  assert.deepEqual(log, ['air/decollage-chasseur']);
+  assert.equal(s.preview('nothing/here'), 'off');
 });
 
 test('background music: on by default at a discreet 15 %, its own switch and volume, under the master', () => {
@@ -157,4 +280,13 @@ test('background music: on by default at a discreet 15 %, its own switch and vol
   s.setAmbienceOn(true);
   s.unlock();
   assert.equal(s.ambienceState(), 'off');
+});
+
+test('every sound and domain has its words in French and English', async () => {
+  const fs = await import('node:fs');
+  for (const lang of ['fr', 'en']) {
+    const txt = fs.readFileSync(new URL(`../../../data/i18n/${lang}.toml`, import.meta.url), 'utf8');
+    for (const [id] of SOUND_EVENTS) assert.ok(txt.includes(`"snd.${id.replace('/', '.')}" = `), `${lang}: ${id}`);
+    for (const d of SOUND_DOMAINS) assert.ok(txt.includes(`"snd.dom.${d}" = `), `${lang}: ${d}`);
+  }
 });

@@ -8,6 +8,7 @@
     "resources": {
       "../../target/release/images": "images",
       "../../data/musique": "musique",
+      "../../data/sons": "sons",
       "../../LICENSE": "LICENSE.txt",
       "../../CREDITS.md": "CREDITS.md",
       "../../target/release/THIRD-PARTY-NOTICES.txt": "THIRD-PARTY-NOTICES.txt"

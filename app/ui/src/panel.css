@@ -972,3 +972,59 @@ a.dblink:hover{color:var(--act)}
 #plan .pl-proj{opacity:.45}
 #plan .pl-lg.wait{background:repeating-linear-gradient(45deg,var(--raised) 0 3px,var(--edge) 3px 5px);border:1px solid var(--edge)}
 #englog .l{cursor:pointer}
+/* Lot P21 bis: the Sounds window (mockup validated by P on 25/12/2026: frames and tables 7px, buttons 5px, level chips 6px, tab counters 5px, switch 7px and knob 5px). */
+#sounds .sbody{padding:12px 16px 16px;display:flex;flex-direction:column;gap:10px}
+#sounds .note{margin:0;color:var(--t2);font-size:13px}
+#sounds .warn{margin:0;color:var(--unT);font-size:13px}
+#sounds button{font:inherit;cursor:pointer}
+#sounds .sbar{display:flex;gap:10px;flex-wrap:wrap}
+#sounds .sbox{display:flex;align-items:center;gap:10px;padding:8px 12px;background:var(--panel);border:1px solid var(--line2);border-radius:7px;min-width:0}
+#sounds .sbox.grow{flex:1}
+#sounds .sbox .lab{color:var(--t2);font-size:13px;white-space:nowrap}
+#sounds .sbox .path{flex:1;min-width:0;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;color:var(--t1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#sounds .sbox button,#sounds .seg button{height:28px;padding:0 10px;border-radius:5px;background:var(--raised);color:var(--t1);border:1px solid var(--edge);font-size:12.5px;white-space:nowrap}
+#sounds .sbox button.quiet{background:transparent;color:var(--t2)}
+#sounds .seg{display:inline-flex;gap:4px;border:0;background:none;padding:0;overflow:visible}
+#sounds .seg button.on{background:var(--fr);color:var(--bg);border-color:var(--fr);font-weight:600}
+#sounds .seg button:disabled:not(.on){opacity:.5;cursor:default}
+#sounds .stabs{display:flex;flex-wrap:wrap;border-bottom:1px solid var(--line2)}
+#sounds .stabs button{background:none;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;padding:8px 7px;color:var(--t2);font-size:13px}
+#sounds .stabs button.on{border-bottom-color:var(--fr);color:var(--t0);font-weight:600}
+#sounds .stabs button.off{color:var(--t4);text-decoration:line-through}
+#sounds .stabs button.mx{margin-left:auto}
+#sounds .stabs i{font-style:normal;margin-left:4px;font-size:10.5px;padding:1px 5px;border-radius:5px;background:var(--raised);color:var(--t2)}
+#sounds .sdom{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#sounds .sdom small{color:var(--t2);font-size:12.5px}
+#sounds .sdom .grow{flex:1}
+#sounds .sw{width:40px;height:22px;padding:2px;border:0;border-radius:7px;background:var(--line2);display:inline-flex;justify-content:flex-start;flex-shrink:0}
+#sounds .sw.on{background:var(--ne);justify-content:flex-end}
+#sounds .sw span{width:18px;height:18px;border-radius:5px;background:#f2f3f4;display:block}
+#sounds .stable,#sounds .smatrix{border:1px solid var(--line2);border-radius:7px;overflow:hidden}
+#sounds .stable.dim{opacity:.45}
+#sounds .sh,#sounds .sr{display:grid;grid-template-columns:52px minmax(0,1fr) 108px minmax(0,230px) 48px;align-items:center}
+#sounds .sh,#sounds .mh{height:32px;background:var(--panel);color:var(--t2);font-size:12px;border-bottom:1px solid var(--line2)}
+#sounds .sh span:first-child,#sounds .sr span:first-child{text-align:center}
+#sounds .sr{height:31px;border-bottom:1px solid var(--line);font-size:13px}
+#sounds .sr:last-child,#sounds .mr:last-child{border-bottom:0}
+#sounds .sr.mute{opacity:.62}
+#sounds .sr .ev{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:10px}
+#sounds .sr .file{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11.5px;color:var(--t2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#sounds .sr .file em{font-style:normal;font-family:inherit;color:var(--neT)}
+#sounds .sr .file em.miss{color:var(--hoT)}
+#sounds .sr input[type=checkbox]{accent-color:var(--fr);width:15px;height:15px;margin:0}
+#sounds .play{width:32px;height:24px;border-radius:5px;border:1px solid var(--edge);background:var(--raised);color:var(--t0);display:inline-flex;align-items:center;justify-content:center}
+#sounds .chip{font-size:11.5px;padding:1px 8px;border-radius:6px;border:1px solid currentColor;white-space:nowrap}
+#sounds .chip.crit{color:var(--ho)}
+#sounds .chip.need{color:var(--un)}
+#sounds .chip.wish{color:var(--fr)}
+#sounds .mh,#sounds .mr{display:grid;grid-template-columns:minmax(0,1fr) 70px repeat(3,104px) 84px;align-items:center;padding:0 12px}
+#sounds .mr{height:34px;border-bottom:1px solid var(--line);font-size:13px}
+#sounds .mr.dim{opacity:.5}
+#sounds .mr a{color:var(--t0);text-decoration:none}
+#sounds .mr a:hover{color:var(--frT)}
+#sounds .slegend{display:flex;flex-wrap:wrap;gap:6px 20px;color:var(--t2);font-size:12px}
+#sounds .slegend span{display:flex;align-items:center;gap:6px}
+#sounds .slegend b{color:var(--t0);font-weight:600}
+#sounds .slegend i{width:9px;height:9px;border-radius:999px;display:inline-block}
+#sounds .slegend i.crit{background:var(--ho)}#sounds .slegend i.need{background:var(--un)}#sounds .slegend i.wish{background:var(--fr)}
+#sounds input[type=range]{accent-color:var(--fr);width:120px}
