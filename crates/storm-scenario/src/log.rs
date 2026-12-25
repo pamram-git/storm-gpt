@@ -13,6 +13,22 @@ use storm_core::time::Tick;
 
 use crate::i18n::{tr, Lang};
 
+/// Terminal session diagnostics for a single munition. Arrival is a
+/// waypoint in the log, followed by the effect. A failed interception is
+/// still a terminal event for the interceptor, never for the target.
+pub fn shot_end(event: &Event) -> Option<(u32, String)> {
+    match *event {
+        Event::Lost { t, munition, why } => Some((munition, format!("tick {} m{munition} lost: {why:?}", t.0))),
+        Event::Effect { t, munition, target, miss, outcome, .. } =>
+            Some((munition, format!("tick {} m{munition} effect on unit {} miss {miss:.1} m: {outcome:?}", t.0, target.0))),
+        Event::Intercept { t, munition, target, kill, .. } => {
+            let verb = if kill { "intercepted" } else { "missed" };
+            Some((munition, format!("tick {} m{munition} {verb} munition m{target}", t.0)))
+        }
+        _ => None,
+    }
+}
+
 /// Warning ahead of an adverse satellite pass (s), lot P11.3.
 pub const SPACE_LEAD_S: f64 = 600.0;
 
@@ -105,7 +121,7 @@ pub fn lines(e: &Engine, names: &BTreeMap<u32, String>, platform_name: &dyn Fn(u
                 } else {
                     if !mine(s) { continue; }
                     let why = match why { Loss::Missed => "log.loss.missed", Loss::OutOfRange => "log.loss.out_of_range", Loss::Spent => "log.loss.spent",
-                        Loss::Crashed => "log.loss.crashed", Loss::Decoyed => "log.loss.decoyed", Loss::Intercepted => "log.loss.intercepted" };
+                        Loss::Crashed => "log.loss.crashed", Loss::Decoyed => "log.loss.decoyed", Loss::Intercepted => "log.loss.intercepted", Loss::TargetGone => "log.loss.target_gone" };
                     (*at, true, "perdu", t("log.lost", &[&weapon(w), &unit_name(s), &t(why, &[])]))
                 }
             }

@@ -1107,7 +1107,11 @@ pub struct Munition {
 
 /// Why a munition ended without reaching a unit.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
-pub enum Loss { Missed, OutOfRange, Spent, Crashed, Decoyed, Intercepted }
+pub enum Loss {
+    Missed, OutOfRange, Spent, Crashed, Decoyed, Intercepted,
+    /// P32b: the assigned munition has already ended. Append only (save format 63).
+    TargetGone,
+}
 
 /// Engagement log entry.
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
@@ -1766,6 +1770,12 @@ pub(crate) fn step(q: Query<&Unit, Without<super::transport::Aboard>>, clock: Re
     };
     for (mid, arrived) in ended {
         let Some(m) = mun.live.remove(&mid) else { continue };
+        // Preserve flight timing and channel occupancy. Classify the result
+        // only at the end, including kills already credited in this tick.
+        if let Aim::Munition(tid) = m.aim && (!mun.live.contains_key(&tid) || intercepted.contains(&tid)) {
+            log.push(Event::Lost { t, munition: mid, why: Loss::TargetGone });
+            continue;
+        }
         if let Err(why) = arrived { log.push(Event::Lost { t, munition: mid, why }); continue; }
         // Indirect fire (lot P10.64): the round bursts around its aim point with its dispersion and
         // harms every ground unit within reach, whatever its side.
@@ -1789,7 +1799,7 @@ pub(crate) fn step(q: Query<&Unit, Without<super::transport::Aboard>>, clock: Re
         // Interception of a munition (lot P5.9): missile endgame against a small weaving target,
         // or gun burst on a missile-sized area.
         if let Aim::Munition(tid) = m.aim {
-            let (Some(cpa), Some(wm), true) = (m.miss, models.0.get(m.weapon as usize), mun.live.contains_key(&tid)) else { log.push(Event::Lost { t, munition: mid, why: Loss::Missed }); continue };
+            let (Some(cpa), Some(wm)) = (m.miss, models.0.get(m.weapon as usize)) else { log.push(Event::Lost { t, munition: mid, why: Loss::Missed }); continue };
             let draw = |k: u64| crate::rng::uniform(clock.seed, crate::rng::Stream::Kill, mid as u64, 0xFFFF_0000 | tid as u64, k);
             let (miss, kill) = match (&wm.kin, wm.kind) {
                 (Some(p), _) => {
