@@ -1,0 +1,618 @@
+2026-12-25 16:50:33.494Z [start] STORM v0.0.217 (1f343e2 du 2026-12-25) · macos aarch64 · log /Users/pamram/Documents/STORM/journaux/storm-20261225-165033.log
+2026-12-25 16:50:33.495Z [geo] geographic data: /Users/pamram/STORM-build/storm/target/release/geo
+2026-12-25 16:50:33.495Z [orbits] orbit file /Users/pamram/Documents/STORM/orbites/gp-2026-12-10.tle
+2026-12-25 16:50:33.778Z [load] load.base (2 %)
+2026-12-25 16:50:33.778Z [start] equipment base built-in reconstructed base
+2026-12-25 16:50:33.804Z [load] load.scenario (8 %)
+2026-12-25 16:50:33.809Z [load] load.land (15 %)
+2026-12-25 16:50:33.816Z [load] load.roads (25 %)
+2026-12-25 16:50:34.352Z [load] load.ocean (35 %)
+2026-12-25 16:50:48.765Z [ocean] baltic-sound.stl: 821475 precomputed sonar tables
+2026-12-25 16:50:48.765Z [ocean] black-sea-sound.stl: 16647873 precomputed sonar tables
+2026-12-25 16:50:48.765Z [load] load.units (95 %)
+2026-12-25 16:50:48.765Z [start] scenario "suwalki" « Bataillon près de Suwałki »: 69 units, seed 20270615, land true, roads true, ocean true
+2026-12-25 16:50:48.765Z [load] load.ready (100 %)
+2026-12-25 16:50:59.626Z [sound] background music /Users/pamram/STORM-build/storm/target/release/musique/storm-ambiance.mp3 (3006 kB)
+2026-12-25 16:51:02.624Z [load] load.scenario (5 %)
+2026-12-25 16:51:02.941Z [world] new simulation "/Users/pamram/Documents/STORM/scenarios/tuto-ta-09-saturation-varsovie.toml" « Aérien 9 : frappe de saturation sur Varsovie », seed 20271118, networks Some("full"), delays None, reflexes Some(true), space Some(true), intel delay Some("priority")
+2026-12-25 16:51:02.941Z [load] load.land (15 %)
+2026-12-25 16:51:02.949Z [load] load.roads (25 %)
+2026-12-25 16:51:02.949Z [load] load.ocean (35 %)
+2026-12-25 16:51:02.950Z [ocean] climatology and sonar tables kept from the previous load
+2026-12-25 16:51:02.950Z [load] load.units (95 %)
+2026-12-25 16:51:02.950Z [load] load.ready (100 %)
+2026-12-25 16:51:02.968Z [world] new world: 36 units, tick 0, fingerprint 9ed554552d0e43af
+2026-12-25 16:51:05.577Z [time] run at tick 0
+2026-12-25 16:51:06.924Z [ai] tick 75 side 1 Theatre: Prise de commandement : 6 unités ; doctrine Russie, profil agressif, difficulté vétéran.
+2026-12-25 16:51:06.924Z [ai] tick 75 side 1 Theatre: Doctrine du camp : logistique aérienne « patrouilles continues » activée.
+2026-12-25 16:51:06.924Z [ai] tick 75 side 1 Theatre: Doctrine du camp : logistique aérienne « relève par les aéronefs de la base » activée.
+2026-12-25 16:51:08.967Z [ui] main pause asked at tick 332 (frame running)
+2026-12-25 16:51:08.978Z [time] pause at tick 340
+2026-12-25 16:51:49.323Z [status] tick 340 (T+3 s), paused, level X(1), achieved ×0.0, engine 0.04 ms/frame, 36/36 units alive, 1 subscribers
+2026-12-25 16:52:36.678Z [order] tick 340 seq 1 DefineMission { id: 1, side: 0, kind: AirPatrol { zone: Zone { lat: 0.9104737057555353, lon: 0.3888414914104191, radius: 15689.921936223127 }, alt: 6000.0 } }
+2026-12-25 16:52:49.913Z [status] tick 340 (T+3 s), paused, level X(1), achieved ×0.0, engine 0.00 ms/frame, 36/36 units alive, 1 subscribers
+2026-12-25 16:53:50.496Z [status] tick 340 (T+3 s), paused, level X(1), achieved ×0.0, engine 0.00 ms/frame, 36/36 units alive, 1 subscribers
+2026-12-25 16:54:43.864Z [images] picture folder /Users/pamram/STORM-build/storm/target/release/images (650 platforms)
+2026-12-25 16:54:43.868Z [ui] main photo dbs:aircraft:f-16c-block-52: air/f-16c-block-52.webp
+2026-12-25 16:54:43.891Z [ui] card photo dbs:aircraft:f-16c-block-52: air/f-16c-block-52.webp
+2026-12-25 16:54:50.989Z [status] tick 340 (T+3 s), paused, level X(1), achieved ×0.0, engine 0.00 ms/frame, 36/36 units alive, 1 subscribers
+2026-12-25 16:54:56.942Z [order] tick 340 seq 0 AssignMission { unit: UnitId(25), mission: 1 }
+2026-12-25 16:54:59.061Z [order] tick 340 seq 0 AssignMission { unit: UnitId(26), mission: 1 }
+2026-12-25 16:55:37.943Z [order] tick 340 seq 0 SetAirLogistics { side: 0, mission: Some(1), option: 1, on: Some(true) }
+2026-12-25 16:55:51.607Z [status] tick 340 (T+3 s), paused, level X(1), achieved ×0.0, engine 0.00 ms/frame, 36/36 units alive, 1 subscribers
+2026-12-25 16:56:46.824Z [order] tick 340 seq 2 DefineMission { id: 2, side: 0, kind: AirPatrol { zone: Zone { lat: 0.8999506036925932, lon: 0.38161832778062316, radius: 23296.847981456125 }, alt: 6000.0 } }
+2026-12-25 16:56:47.136Z [order] tick 340 seq 3 AssignMission { unit: UnitId(25), mission: 2 }
+2026-12-25 16:56:47.136Z [order] tick 340 seq 3 AssignMission { unit: UnitId(26), mission: 2 }
+2026-12-25 16:56:47.136Z [order] tick 340 seq 3 AssignMission { unit: UnitId(27), mission: 2 }
+2026-12-25 16:56:47.136Z [order] tick 340 seq 3 AssignMission { unit: UnitId(28), mission: 2 }
+2026-12-25 16:56:47.136Z [order] tick 340 seq 3 AssignMission { unit: UnitId(29), mission: 2 }
+2026-12-25 16:56:47.136Z [order] tick 340 seq 3 AssignMission { unit: UnitId(30), mission: 2 }
+2026-12-25 16:56:52.108Z [status] tick 340 (T+3 s), paused, level X(1), achieved ×0.0, engine 0.00 ms/frame, 36/36 units alive, 1 subscribers
+2026-12-25 16:56:55.359Z [order] tick 340 seq 0 AssignMission { unit: UnitId(27), mission: 2 }
+2026-12-25 16:56:57.996Z [order] tick 340 seq 0 AssignMission { unit: UnitId(28), mission: 2 }
+2026-12-25 16:57:40.475Z [order] tick 340 seq 0 SetAirLogistics { side: 0, mission: Some(2), option: 1, on: Some(true) }
+2026-12-25 16:57:52.655Z [status] tick 340 (T+3 s), paused, level X(1), achieved ×0.0, engine 0.00 ms/frame, 36/36 units alive, 1 subscribers
+2026-12-25 16:57:53.119Z [ui] main run asked at tick 340 (frame paused)
+2026-12-25 16:57:53.121Z [time] run at tick 340
+2026-12-25 16:57:53.670Z [event] tick 395 « Tir libre », rules of engagement of side 0: Free
+2026-12-25 16:57:53.670Z [event] tick 395 « Tir libre russe », rules of engagement of side 1: Free
+2026-12-25 16:57:54.100Z [time] level 1 at tick 437
+2026-12-25 16:57:54.291Z [time] level 2 at tick 474
+2026-12-25 16:57:54.688Z [time] level 3 at tick 673
+2026-12-25 16:57:55.687Z [event] tick 695 « Bienvenue »
+2026-12-25 16:58:02.024Z [time] level 4 at tick 11673
+2026-12-25 16:58:02.625Z [time] level 5 at tick 13485
+2026-12-25 16:58:02.921Z [time] level 6 at tick 15248
+2026-12-25 16:58:03.771Z [ai] tick 60281 side 0 Operational: Aéronef 28 : gardé au sol en réserve de la patrouille continue CAP-2 (3 en station sur 3).
+2026-12-25 16:58:03.771Z [ai] tick 60281 side 0 Operational: Aéronef 29 : gardé au sol en réserve de la patrouille continue CAP-2 (3 en station sur 3).
+2026-12-25 16:58:03.771Z [ai] tick 60281 side 0 Operational: Aéronef 30 : gardé au sol en réserve de la patrouille continue CAP-2 (3 en station sur 3).
+2026-12-25 16:58:03.925Z [save] storm-auto-1.stormsav (79 KB)
+2026-12-25 16:58:03.925Z [save] Automatic save: storm-auto-1.stormsav (J0-001509).
+2026-12-25 16:58:05.157Z [save] storm-auto-2.stormsav (79 KB)
+2026-12-25 16:58:05.157Z [save] Automatic save: storm-auto-2.stormsav (J0-003012).
+2026-12-25 16:58:06.392Z [save] storm-auto-3.stormsav (79 KB)
+2026-12-25 16:58:06.392Z [save] Automatic save: storm-auto-3.stormsav (J0-004517).
+2026-12-25 16:58:06.812Z [event] tick 240095 « Bombardiers »
+2026-12-25 16:58:07.985Z [ai] tick 330080 side 1 Operational: Aéronef 31 (Frappe Varsovie, groupe de coordination) : départ vers la zone de frappe, à 0 km, heure sur l'objectif dans 45 min.
+2026-12-25 16:58:07.985Z [ai] tick 330080 side 1 Operational: Aéronef 32 (Frappe Varsovie, groupe de coordination) : départ vers la zone de frappe, à 0 km, heure sur l'objectif dans 45 min.
+2026-12-25 16:58:07.985Z [ai] tick 330080 side 1 Operational: Aéronef 33 (Frappe Varsovie, groupe de coordination) : départ vers la zone de frappe, à 0 km, heure sur l'objectif dans 45 min.
+2026-12-25 16:58:07.985Z [ai] tick 330080 side 1 Operational: Aéronef 34 (Frappe Varsovie, groupe de coordination) : départ vers la zone de frappe, à 0 km, heure sur l'objectif dans 45 min.
+2026-12-25 16:58:07.985Z [ai] tick 330080 side 1 Operational: Aéronef 35 (Frappe Kozienice, groupe de coordination) : départ vers la zone de frappe, à 0 km, heure sur l'objectif dans 45 min.
+2026-12-25 16:58:07.985Z [ai] tick 330080 side 1 Operational: Aéronef 36 (Frappe Kozienice, groupe de coordination) : départ vers la zone de frappe, à 0 km, heure sur l'objectif dans 45 min.
+2026-12-25 16:58:07.985Z [ai] tick 330080 side 1 Operational: Aéronef 31 (Frappe Varsovie) — ligne de largage atteinte.
+2026-12-25 16:58:07.985Z [ai] tick 330080 side 1 Operational: Aéronef 32 (Frappe Varsovie) — ligne de largage atteinte.
+2026-12-25 16:58:07.985Z [ai] tick 330080 side 1 Operational: Aéronef 33 (Frappe Varsovie) — ligne de largage atteinte.
+2026-12-25 16:58:07.985Z [ai] tick 330080 side 1 Operational: Aéronef 34 (Frappe Varsovie) — ligne de largage atteinte.
+2026-12-25 16:58:07.985Z [ai] tick 330080 side 1 Operational: Aéronef 35 (Frappe Kozienice) — ligne de largage atteinte.
+2026-12-25 16:58:07.985Z [ai] tick 330080 side 1 Operational: Aéronef 36 (Frappe Kozienice) — ligne de largage atteinte.
+2026-12-25 16:58:09.332Z [shot] tick 330160 m0 launch Kh-101 by unit 31 (side 1) at Contact(3) [unit 3 alt 0 m, track alt 0 m, off 0 m, error 50 m, age 3301 s; now: shooter alt 9000 m, range 454.0 km; at launch: range 454.0 km, shooter alt 9000 m at 197 m/s, target alt 0 m closing at 0 m/s]
+2026-12-25 16:58:09.333Z [shot] tick 330160 m1 launch Kh-101 by unit 32 (side 1) at Contact(3) [unit 3 alt 0 m, track alt 0 m, off 0 m, error 50 m, age 3301 s; now: shooter alt 9000 m, range 454.0 km; at launch: range 454.0 km, shooter alt 9000 m at 197 m/s, target alt 0 m closing at 0 m/s]
+2026-12-25 16:58:09.333Z [shot] tick 330160 m2 launch Kh-101 by unit 33 (side 1) at Contact(3) [unit 3 alt 0 m, track alt 0 m, off 0 m, error 50 m, age 3301 s; now: shooter alt 9000 m, range 454.0 km; at launch: range 454.0 km, shooter alt 9000 m at 197 m/s, target alt 0 m closing at 0 m/s]
+2026-12-25 16:58:09.333Z [shot] tick 330160 m3 launch Kh-101 by unit 34 (side 1) at Contact(3) [unit 3 alt 0 m, track alt 0 m, off 0 m, error 50 m, age 3301 s; now: shooter alt 9000 m, range 454.0 km; at launch: range 454.0 km, shooter alt 9000 m at 197 m/s, target alt 0 m closing at 0 m/s]
+2026-12-25 16:58:09.333Z [shot] tick 330160 m4 launch Kh-101 by unit 35 (side 1) at Contact(1) [unit 1 alt 0 m, track alt 0 m, off 0 m, error 50 m, age 3301 s; now: shooter alt 7754 m, range 450.0 km; at launch: range 450.0 km, shooter alt 6806 m at 268 m/s, target alt 0 m closing at 0 m/s]
+2026-12-25 16:58:09.333Z [shot] tick 330160 m5 launch Kh-101 by unit 36 (side 1) at Contact(1) [unit 1 alt 0 m, track alt 0 m, off 0 m, error 50 m, age 3301 s; now: shooter alt 7754 m, range 450.0 km; at launch: range 450.0 km, shooter alt 6806 m at 268 m/s, target alt 0 m closing at 0 m/s]
+2026-12-25 16:58:09.333Z [shot] tick 330360 m6 launch Kh-101 by unit 31 (side 1) at Contact(7) [unit 7 alt 0 m, track alt 0 m, off 0 m, error 50 m, age 3303 s; now: shooter alt 9000 m, range 439.9 km; at launch: range 439.9 km, shooter alt 9000 m at 197 m/s, target alt 0 m closing at 0 m/s]
+2026-12-25 16:58:09.333Z [shot] tick 330360 m7 launch Kh-101 by unit 32 (side 1) at Contact(7) [unit 7 alt 0 m, track alt 0 m, off 0 m, error 50 m, age 3303 s; now: shooter alt 9000 m, range 439.9 km; at launch: range 439.9 km, shooter alt 9000 m at 197 m/s, target alt 0 m closing at 0 m/s]
+2026-12-25 16:58:09.333Z [shot] tick 330360 m8 launch Kh-101 by unit 33 (side 1) at Contact(7) [unit 7 alt 0 m, track alt 0 m, off 0 m, error 50 m, age 3303 s; now: shooter alt 9000 m, range 439.9 km; at launch: range 439.9 km, shooter alt 9000 m at 197 m/s, target alt 0 m closing at 0 m/s]
+2026-12-25 16:58:09.333Z [shot] tick 330360 m9 launch Kh-101 by unit 34 (side 1) at Contact(7) [unit 7 alt 0 m, track alt 0 m, off 0 m, error 50 m, age 3303 s; now: shooter alt 9000 m, range 439.9 km; at launch: range 439.9 km, shooter alt 9000 m at 197 m/s, target alt 0 m closing at 0 m/s]
+2026-12-25 16:58:09.333Z [shot] tick 330360 m10 launch Kh-101 by unit 35 (side 1) at Contact(2) [unit 2 alt 0 m, track alt 0 m, off 150 m, error 50 m, age 3303 s; now: shooter alt 7754 m, range 449.4 km; at launch: range 449.4 km, shooter alt 6970 m at 262 m/s, target alt 0 m closing at 0 m/s]
+2026-12-25 16:58:09.333Z [shot] tick 330360 m11 launch Kh-101 by unit 36 (side 1) at Contact(2) [unit 2 alt 0 m, track alt 0 m, off 150 m, error 50 m, age 3303 s; now: shooter alt 7754 m, range 449.4 km; at launch: range 449.4 km, shooter alt 6970 m at 262 m/s, target alt 0 m closing at 0 m/s]
+2026-12-25 16:58:09.333Z [shot] tick 330560 m12 launch Kh-101 by unit 31 (side 1) at Contact(8) [unit 8 alt 0 m, track alt 0 m, off 0 m, error 50 m, age 3305 s; now: shooter alt 9000 m, range 439.4 km; at launch: range 439.4 km, shooter alt 9000 m at 198 m/s, target alt 0 m closing at 0 m/s]
+2026-12-25 16:58:09.333Z [shot] tick 330560 m13 launch Kh-101 by unit 32 (side 1) at Contact(8) [unit 8 alt 0 m, track alt 0 m, off 0 m, error 50 m, age 3305 s; now: shooter alt 9000 m, range 439.4 km; at launch: range 439.4 km, shooter alt 9000 m at 198 m/s, target alt 0 m closing at 0 m/s]
+2026-12-25 16:58:09.333Z [shot] tick 330560 m14 launch Kh-101 by unit 33 (side 1) at Contact(8) [unit 8 alt 0 m, track alt 0 m, off 0 m, error 50 m, age 3305 s; now: shooter alt 9000 m, range 439.4 km; at launch: range 439.4 km, shooter alt 9000 m at 198 m/s, target alt 0 m closing at 0 m/s]
+2026-12-25 16:58:09.333Z [shot] tick 330560 m15 launch Kh-101 by unit 34 (side 1) at Contact(8) [unit 8 alt 0 m, track alt 0 m, off 0 m, error 50 m, age 3305 s; now: shooter alt 9000 m, range 439.4 km; at launch: range 439.4 km, shooter alt 9000 m at 198 m/s, target alt 0 m closing at 0 m/s]
+2026-12-25 16:58:09.333Z [shot] tick 330760 m16 launch Kh-101 by unit 31 (side 1) at Contact(9) [unit 9 alt 0 m, track alt 0 m, off 0 m, error 50 m, age 3307 s; now: shooter alt 9000 m, range 461.6 km; at launch: range 461.6 km, shooter alt 9000 m at 198 m/s, target alt 0 m closing at 0 m/s]
+2026-12-25 16:58:09.333Z [shot] tick 330760 m17 launch Kh-101 by unit 32 (side 1) at Contact(9) [unit 9 alt 0 m, track alt 0 m, off 0 m, error 50 m, age 3307 s; now: shooter alt 9000 m, range 461.6 km; at launch: range 461.6 km, shooter alt 9000 m at 198 m/s, target alt 0 m closing at 0 m/s]
+2026-12-25 16:58:09.333Z [shot] tick 330760 m18 launch Kh-101 by unit 33 (side 1) at Contact(9) [unit 9 alt 0 m, track alt 0 m, off 0 m, error 50 m, age 3307 s; now: shooter alt 9000 m, range 461.5 km; at launch: range 461.5 km, shooter alt 9000 m at 198 m/s, target alt 0 m closing at 0 m/s]
+2026-12-25 16:58:09.333Z [shot] tick 330760 m19 launch Kh-101 by unit 34 (side 1) at Contact(9) [unit 9 alt 0 m, track alt 0 m, off 0 m, error 50 m, age 3307 s; now: shooter alt 9000 m, range 461.5 km; at launch: range 461.5 km, shooter alt 9000 m at 198 m/s, target alt 0 m closing at 0 m/s]
+2026-12-25 16:58:09.333Z [fire] 20 launches or shots
+2026-12-25 16:58:09.731Z [save] storm-auto-1.stormsav (82 KB)
+2026-12-25 16:58:09.731Z [save] Automatic save: storm-auto-1.stormsav (J0-010022).
+2026-12-25 16:58:10.336Z [ai] tick 342080 side 1 Operational: Aéronef 31 (Frappe Varsovie) — largage effectué, retour à la base.
+2026-12-25 16:58:10.336Z [ai] tick 342080 side 1 Operational: Aéronef 32 (Frappe Varsovie) — largage effectué, retour à la base.
+2026-12-25 16:58:10.336Z [ai] tick 342080 side 1 Operational: Aéronef 33 (Frappe Varsovie) — largage effectué, retour à la base.
+2026-12-25 16:58:10.336Z [ai] tick 342080 side 1 Operational: Aéronef 34 (Frappe Varsovie) — largage effectué, retour à la base.
+2026-12-25 16:58:10.336Z [ai] tick 342080 side 1 Operational: Mission Frappe Varsovie terminée : au moins un tir sur ses cibles.
+2026-12-25 16:58:10.336Z [ai] tick 342080 side 1 Operational: Aéronef 35 (Frappe Kozienice) — largage effectué, retour à la base.
+2026-12-25 16:58:10.336Z [ai] tick 342080 side 1 Operational: Aéronef 36 (Frappe Kozienice) — largage effectué, retour à la base.
+2026-12-25 16:58:10.336Z [ai] tick 342080 side 1 Operational: Mission Frappe Kozienice terminée : au moins un tir sur ses cibles.
+2026-12-25 16:58:11.419Z [event] tick 450095 « Corvettes »
+2026-12-25 16:58:11.483Z [save] storm-auto-2.stormsav (84 KB)
+2026-12-25 16:58:11.483Z [save] Automatic save: storm-auto-2.stormsav (J0-011527).
+2026-12-25 16:58:12.429Z [shot] tick 450160 m20 launch 3M-14 Kalibr (SS-N-30A) by unit 37 (side 1) at Unit(UnitId(4))
+2026-12-25 16:58:12.429Z [shot] tick 450160 m21 launch 3M-14 Kalibr (SS-N-30A) by unit 38 (side 1) at Unit(UnitId(4))
+2026-12-25 16:58:12.429Z [shot] tick 450360 m22 launch 3M-14 Kalibr (SS-N-30A) by unit 37 (side 1) at Unit(UnitId(4))
+2026-12-25 16:58:12.429Z [shot] tick 450360 m23 launch 3M-14 Kalibr (SS-N-30A) by unit 38 (side 1) at Unit(UnitId(6))
+2026-12-25 16:58:12.429Z [shot] tick 450560 m24 launch 3M-14 Kalibr (SS-N-30A) by unit 37 (side 1) at Unit(UnitId(4))
+2026-12-25 16:58:12.429Z [shot] tick 450560 m25 launch 3M-14 Kalibr (SS-N-30A) by unit 38 (side 1) at Unit(UnitId(6))
+2026-12-25 16:58:12.429Z [shot] tick 450760 m26 launch 3M-14 Kalibr (SS-N-30A) by unit 37 (side 1) at Unit(UnitId(4))
+2026-12-25 16:58:12.429Z [shot] tick 450760 m27 launch 3M-14 Kalibr (SS-N-30A) by unit 38 (side 1) at Unit(UnitId(6))
+2026-12-25 16:58:12.429Z [shot] tick 450960 m28 launch 3M-14 Kalibr (SS-N-30A) by unit 37 (side 1) at Unit(UnitId(4))
+2026-12-25 16:58:12.429Z [shot] tick 450960 m29 launch 3M-14 Kalibr (SS-N-30A) by unit 38 (side 1) at Unit(UnitId(6))
+2026-12-25 16:58:12.429Z [shot] tick 451160 m30 launch 3M-14 Kalibr (SS-N-30A) by unit 37 (side 1) at Unit(UnitId(5))
+2026-12-25 16:58:12.429Z [shot] tick 451160 m31 launch 3M-14 Kalibr (SS-N-30A) by unit 38 (side 1) at Unit(UnitId(5))
+2026-12-25 16:58:12.429Z [shot] tick 451360 m32 launch 3M-14 Kalibr (SS-N-30A) by unit 37 (side 1) at Unit(UnitId(5))
+2026-12-25 16:58:12.429Z [shot] tick 451560 m33 launch 3M-14 Kalibr (SS-N-30A) by unit 37 (side 1) at Unit(UnitId(5))
+2026-12-25 16:58:12.429Z [fire] 14 launches or shots
+2026-12-25 16:58:13.442Z [event] tick 528095 « Missiles »
+2026-12-25 16:58:13.442Z [ai] tick 538981 side 0 Operational: Aéronef 28 : décolle de la réserve, il manque un avion à la patrouille CAP-2 (1 en station sur 3).
+2026-12-25 16:58:13.442Z [ai] tick 538981 side 0 Operational: Aéronef 29 : décolle de la réserve, il manque un avion à la patrouille CAP-2 (2 en station sur 3).
+2026-12-25 16:58:13.442Z [shot] tick 505160 m34 launch Aster 30 Block 1 by unit 14 (side 0) at Munition(1)
+2026-12-25 16:58:13.442Z [shot] tick 505260 m35 launch Aster 30 Block 1 by unit 13 (side 0) at Munition(1)
+2026-12-25 16:58:13.442Z [shot] tick 505360 m36 launch Aster 30 Block 1 by unit 14 (side 0) at Munition(2)
+2026-12-25 16:58:13.442Z [shot] tick 505460 m37 launch Aster 30 Block 1 by unit 13 (side 0) at Munition(2)
+2026-12-25 16:58:13.442Z [shot] tick 505560 m38 launch Aster 30 Block 1 by unit 12 (side 0) at Munition(0)
+2026-12-25 16:58:13.442Z [shot] tick 505560 m39 launch Aster 30 Block 1 by unit 14 (side 0) at Munition(0)
+2026-12-25 16:58:13.442Z [shot] tick 505760 m40 launch Aster 30 Block 1 by unit 12 (side 0) at Munition(7)
+2026-12-25 16:58:13.442Z [shot] tick 505760 m41 launch Aster 30 Block 1 by unit 13 (side 0) at Munition(3)
+2026-12-25 16:58:13.442Z [shot] tick 505760 m42 launch Aster 30 Block 1 by unit 14 (side 0) at Munition(7)
+2026-12-25 16:58:13.442Z [shot] tick 505860 m43 launch Aster 30 Block 1 by unit 11 (side 0) at Munition(3)
+2026-12-25 16:58:13.442Z [shot] tick 505960 m44 launch Aster 30 Block 1 by unit 12 (side 0) at Munition(6)
+2026-12-25 16:58:13.442Z [shot] tick 505960 m45 launch Aster 30 Block 1 by unit 13 (side 0) at Munition(6)
+2026-12-25 16:58:13.442Z [shot] tick 506060 m46 launch Aster 30 Block 1 by unit 14 (side 0) at Munition(13)
+2026-12-25 16:58:13.442Z [shot] tick 506160 m47 launch Aster 30 Block 1 by unit 11 (side 0) at Munition(8)
+2026-12-25 16:58:13.442Z [shot] tick 506160 m48 launch Aster 30 Block 1 by unit 12 (side 0) at Munition(9)
+2026-12-25 16:58:13.442Z [shot] tick 506160 m49 launch Aster 30 Block 1 by unit 13 (side 0) at Munition(9)
+2026-12-25 16:58:13.442Z [shot] tick 506260 m50 launch Aster 30 Block 1 by unit 14 (side 0) at Munition(8)
+2026-12-25 16:58:13.442Z [shot] tick 506360 m51 launch Aster 30 Block 1 by unit 11 (side 0) at Munition(12)
+2026-12-25 16:58:13.442Z [shot] tick 506360 m52 launch Aster 30 Block 1 by unit 12 (side 0) at Munition(12)
+2026-12-25 16:58:13.442Z [shot] tick 506360 m53 launch Aster 30 Block 1 by unit 13 (side 0) at Munition(13)
+2026-12-25 16:58:13.442Z [shot] tick 506460 m54 launch Aster 30 Block 1 by unit 14 (side 0) at Munition(14)
+2026-12-25 16:58:13.442Z [shot] tick 506560 m55 launch Aster 30 Block 1 by unit 11 (side 0) at Munition(14)
+2026-12-25 16:58:13.442Z [shot] tick 506860 m56 launch Aster 30 Block 1 by unit 11 (side 0) at Munition(15)
+2026-12-25 16:58:13.442Z [shot] tick 506860 m57 launch Aster 30 Block 1 by unit 12 (side 0) at Munition(15)
+2026-12-25 16:58:13.442Z [shot] tick 510060 m58 launch Aster 30 Block 1 by unit 14 (side 0) at Munition(17)
+2026-12-25 16:58:13.442Z [shot] tick 510360 m59 launch Aster 30 Block 1 by unit 13 (side 0) at Munition(17)
+2026-12-25 16:58:13.442Z [shot] tick 510560 m60 launch Aster 30 Block 1 by unit 12 (side 0) at Munition(16)
+2026-12-25 16:58:13.442Z [shot] tick 510560 m61 launch Aster 30 Block 1 by unit 13 (side 0) at Munition(18)
+2026-12-25 16:58:13.442Z [shot] tick 510760 m62 launch Aster 30 Block 1 by unit 12 (side 0) at Munition(16)
+2026-12-25 16:58:13.442Z [shot] tick 510860 m63 launch Aster 30 Block 1 by unit 11 (side 0) at Munition(19)
+2026-12-25 16:58:13.442Z [shot] tick 511060 m64 launch Aster 30 Block 1 by unit 11 (side 0) at Munition(18)
+2026-12-25 16:58:13.442Z [shot] tick 511760 m65 launch Aster 30 Block 1 by unit 11 (side 0) at Munition(19)
+2026-12-25 16:58:13.442Z [shot] tick 515210 m35 lost: Spent
+2026-12-25 16:58:13.442Z [shot] tick 515320 m2 lost: Intercepted
+2026-12-25 16:58:13.442Z [shot] tick 515410 m39 lost: Spent
+2026-12-25 16:58:13.442Z [shot] tick 515580 m37 lost: Missed
+2026-12-25 16:58:13.442Z [shot] tick 515600 m3 lost: Intercepted
+2026-12-25 16:58:13.442Z [shot] tick 515610 m38 lost: Spent
+2026-12-25 16:58:13.442Z [shot] tick 515630 m7 lost: Intercepted
+2026-12-25 16:58:13.442Z [shot] tick 515910 m40 lost: Missed
+2026-12-25 16:58:13.442Z [shot] tick 515930 m9 lost: Intercepted
+2026-12-25 16:58:13.442Z [shot] tick 515950 m43 lost: Missed
+2026-12-25 16:58:13.442Z [shot] tick 515960 m8 lost: Intercepted
+2026-12-25 16:58:13.442Z [shot] tick 516080 m48 lost: Missed
+2026-12-25 16:58:13.442Z [shot] tick 516310 m47 lost: Missed
+2026-12-25 16:58:13.442Z [shot] tick 516440 m12 lost: Intercepted
+2026-12-25 16:58:13.442Z [shot] tick 516640 m15 lost: Intercepted
+2026-12-25 16:58:13.442Z [shot] tick 516780 m56 lost: Missed
+2026-12-25 16:58:13.442Z [shot] tick 520160 m58 lost: Spent
+2026-12-25 16:58:13.442Z [shot] tick 520390 m60 lost: Spent
+2026-12-25 16:58:13.442Z [shot] tick 520460 m59 lost: Spent
+2026-12-25 16:58:13.442Z [shot] tick 520500 m61 lost: Spent
+2026-12-25 16:58:13.442Z [shot] tick 520740 m62 lost: Spent
+2026-12-25 16:58:13.442Z [shot] tick 520920 m63 lost: Spent
+2026-12-25 16:58:13.442Z [shot] tick 520950 m64 lost: Spent
+2026-12-25 16:58:13.442Z [shot] tick 521600 m65 lost: Spent
+2026-12-25 16:58:13.442Z [shot] tick 533360 m66 launch AIM-120C AMRAAM by unit 25 (side 0) at Munition(4)
+2026-12-25 16:58:13.442Z [shot] tick 533360 m67 launch AIM-120C AMRAAM by unit 26 (side 0) at Munition(4)
+2026-12-25 16:58:13.442Z [shot] tick 533360 m68 launch AIM-120C AMRAAM by unit 27 (side 0) at Munition(5)
+2026-12-25 16:58:13.442Z [shot] tick 533560 m69 launch AIM-120C AMRAAM by unit 25 (side 0) at Munition(5)
+2026-12-25 16:58:13.442Z [shot] tick 533560 m70 launch AIM-120C AMRAAM by unit 26 (side 0) at Munition(10)
+2026-12-25 16:58:13.442Z [shot] tick 533560 m71 launch AIM-120C AMRAAM by unit 27 (side 0) at Munition(10)
+2026-12-25 16:58:13.442Z [shot] tick 533760 m72 launch AIM-120C AMRAAM by unit 25 (side 0) at Munition(11)
+2026-12-25 16:58:13.442Z [shot] tick 533760 m73 launch AIM-120C AMRAAM by unit 26 (side 0) at Munition(11)
+2026-12-25 16:58:13.442Z [shot] tick 536660 m74 launch AIM-120C AMRAAM by unit 25 (side 0) at Munition(4)
+2026-12-25 16:58:13.442Z [shot] tick 536660 m75 launch AIM-120C AMRAAM by unit 26 (side 0) at Munition(4)
+2026-12-25 16:58:13.442Z [shot] tick 536660 m76 launch AIM-120C AMRAAM by unit 27 (side 0) at Munition(5)
+2026-12-25 16:58:13.442Z [shot] tick 536690 m5 lost: Intercepted
+2026-12-25 16:58:13.442Z [shot] tick 536770 m11 lost: Intercepted
+2026-12-25 16:58:13.442Z [shot] tick 536860 m77 launch AIM-120C AMRAAM by unit 25 (side 0) at Munition(10)
+2026-12-25 16:58:13.442Z [shot] tick 536860 m78 launch AIM-120C AMRAAM by unit 26 (side 0) at Munition(10)
+2026-12-25 16:58:13.442Z [shot] tick 538060 m79 launch IRIS-T SL (IRIS-T SLM) by unit 22 (side 0) at Munition(1)
+2026-12-25 16:58:13.442Z [shot] tick 538260 m80 launch IRIS-T SL (IRIS-T SLM) by unit 22 (side 0) at Munition(1)
+2026-12-25 16:58:13.442Z [shot] tick 538360 m81 launch IRIS-T SL (IRIS-T SLM) by unit 21 (side 0) at Munition(19)
+2026-12-25 16:58:13.442Z [shot] tick 538460 m82 launch IRIS-T SL (IRIS-T SLM) by unit 22 (side 0) at Munition(0)
+2026-12-25 16:58:13.442Z [shot] tick 538560 m83 launch IRIS-T SL (IRIS-T SLM) by unit 21 (side 0) at Munition(19)
+2026-12-25 16:58:13.442Z [shot] tick 538660 m84 launch IRIS-T SL (IRIS-T SLM) by unit 20 (side 0) at Munition(18)
+2026-12-25 16:58:13.442Z [shot] tick 538660 m85 launch IRIS-T SL (IRIS-T SLM) by unit 22 (side 0) at Munition(0)
+2026-12-25 16:58:13.442Z [shot] tick 538760 m86 launch IRIS-T SL (IRIS-T SLM) by unit 21 (side 0) at Munition(18)
+2026-12-25 16:58:13.442Z [shot] tick 538860 m87 launch IRIS-T SL (IRIS-T SLM) by unit 20 (side 0) at Munition(17)
+2026-12-25 16:58:13.442Z [shot] tick 538860 m88 launch IRIS-T SL (IRIS-T SLM) by unit 22 (side 0) at Munition(17)
+2026-12-25 16:58:13.442Z [shot] tick 538860 m89 launch AIM-120C AMRAAM by unit 25 (side 0) at Munition(4)
+2026-12-25 16:58:13.442Z [shot] tick 538860 m90 launch AIM-120C AMRAAM by unit 26 (side 0) at Munition(4)
+2026-12-25 16:58:13.442Z [shot] tick 538960 m91 launch IRIS-T SL (IRIS-T SLM) by unit 21 (side 0) at Munition(16)
+2026-12-25 16:58:13.442Z [shot] tick 538980 m76 lost: Missed
+2026-12-25 16:58:13.442Z [shot] tick 538980 m10 lost: Intercepted
+2026-12-25 16:58:13.442Z [shot] tick 539060 m92 launch IRIS-T SL (IRIS-T SLM) by unit 20 (side 0) at Munition(16)
+2026-12-25 16:58:13.442Z [shot] tick 539060 m93 launch IRIS-T SL (IRIS-T SLM) by unit 22 (side 0) at Munition(6)
+2026-12-25 16:58:13.442Z [shot] tick 539160 m94 launch IRIS-T SL (IRIS-T SLM) by unit 21 (side 0) at Munition(6)
+2026-12-25 16:58:13.442Z [shot] tick 539260 m95 launch IRIS-T SL (IRIS-T SLM) by unit 22 (side 0) at Munition(14)
+2026-12-25 16:58:13.442Z [shot] tick 539360 m96 launch IRIS-T SL (IRIS-T SLM) by unit 21 (side 0) at Munition(14)
+2026-12-25 16:58:13.442Z [shot] tick 539460 m97 launch IRIS-T SL (IRIS-T SLM) by unit 22 (side 0) at Munition(13)
+2026-12-25 16:58:13.442Z [shot] tick 539560 m98 launch IRIS-T SL (IRIS-T SLM) by unit 21 (side 0) at Munition(13)
+2026-12-25 16:58:13.442Z [shot] tick 540580 m4 lost: Intercepted
+2026-12-25 16:58:13.442Z [shot] tick 542560 m99 launch IRIS-T SL (IRIS-T SLM) by unit 20 (side 0) at Munition(1)
+2026-12-25 16:58:13.442Z [shot] tick 542590 m1 lost: Intercepted
+2026-12-25 16:58:13.442Z [shot] tick 542660 m19 lost: Intercepted
+2026-12-25 16:58:13.442Z [shot] tick 542760 m100 launch IRIS-T SL (IRIS-T SLM) by unit 20 (side 0) at Munition(0)
+2026-12-25 16:58:13.442Z [shot] tick 542850 m83 lost: Missed
+2026-12-25 16:58:13.442Z [shot] tick 542860 m0 lost: Intercepted
+2026-12-25 16:58:13.442Z [shot] tick 542910 m17 lost: Intercepted
+2026-12-25 16:58:13.442Z [shot] tick 542940 m18 lost: Intercepted
+2026-12-25 16:58:13.442Z [shot] tick 543150 m87 lost: Missed
+2026-12-25 16:58:13.442Z [shot] tick 543160 m101 launch IRIS-T SL (IRIS-T SLM) by unit 20 (side 0) at Munition(16)
+2026-12-25 16:58:13.442Z [shot] tick 543210 m16 lost: Intercepted
+2026-12-25 16:58:13.442Z [shot] tick 543450 m6 lost: Intercepted
+2026-12-25 16:58:13.442Z [fire] 68 launches or shots
+2026-12-25 16:58:13.443Z [save] storm-auto-3.stormsav (86 KB)
+2026-12-25 16:58:13.443Z [save] Automatic save: storm-auto-3.stormsav (J0-013034).
+2026-12-25 16:58:14.457Z [ai] tick 571380 side 1 Operational: Mission Frappe Płock terminée : au moins un tir sur ses cibles.
+2026-12-25 16:58:14.457Z [shot] tick 543700 m94 lost: Missed
+2026-12-25 16:58:14.457Z [shot] tick 543760 m102 launch IRIS-T SL (IRIS-T SLM) by unit 20 (side 0) at Munition(14)
+2026-12-25 16:58:14.457Z [shot] tick 543960 m103 launch IRIS-T SL (IRIS-T SLM) by unit 20 (side 0) at Munition(13)
+2026-12-25 16:58:14.457Z [shot] tick 543960 m104 launch IRIS-T SL (IRIS-T SLM) by unit 21 (side 0) at Munition(14)
+2026-12-25 16:58:14.457Z [shot] tick 547140 m99 lost: Missed
+2026-12-25 16:58:14.457Z [shot] tick 547170 m14 lost: Intercepted
+2026-12-25 16:58:14.457Z [shot] tick 547210 m100 lost: Missed
+2026-12-25 16:58:14.457Z [shot] tick 547250 m104 lost: Missed
+2026-12-25 16:58:14.457Z [shot] tick 547260 m101 lost: Missed
+2026-12-25 16:58:14.457Z [shot] tick 548150 m13 arrival on unit 8 miss 0.0 m
+2026-12-25 16:58:14.457Z [shot] tick 548150 m13 effect on unit 8 miss 23.1 m: Impact
+2026-12-25 16:58:14.457Z [shot] tick 564190 m21 lock unit 4 (side 0)
+2026-12-25 16:58:14.457Z [shot] tick 564200 m20 lock unit 4 (side 0)
+2026-12-25 16:58:14.457Z [shot] tick 564320 m23 lock unit 6 (side 0)
+2026-12-25 16:58:14.457Z [shot] tick 564330 m22 lock unit 4 (side 0)
+2026-12-25 16:58:14.457Z [shot] tick 564510 m24 lock unit 4 (side 0)
+2026-12-25 16:58:14.457Z [shot] tick 564600 m25 lock unit 6 (side 0)
+2026-12-25 16:58:14.457Z [shot] tick 564670 m20 arrival on unit 4 miss 0.0 m
+2026-12-25 16:58:14.457Z [shot] tick 564670 m20 effect on unit 4 miss 7.6 m: Impact
+2026-12-25 16:58:14.457Z [shot] tick 564670 m21 arrival on unit 4 miss 0.0 m
+2026-12-25 16:58:14.457Z [shot] tick 564670 m21 effect on unit 4 miss 1.8 m: Impact
+2026-12-25 16:58:14.457Z [shot] tick 564680 m22 lock lost
+2026-12-25 16:58:14.457Z [shot] tick 564680 m24 lock lost
+2026-12-25 16:58:14.457Z [shot] tick 564680 m27 lock unit 6 (side 0)
+2026-12-25 16:58:14.457Z [shot] tick 564870 m22 lost: Missed
+2026-12-25 16:58:14.457Z [shot] tick 564870 m23 arrival on unit 6 miss 0.0 m
+2026-12-25 16:58:14.457Z [shot] tick 564870 m23 effect on unit 6 miss 4.0 m: Impact
+2026-12-25 16:58:14.457Z [shot] tick 564880 m25 lock lost
+2026-12-25 16:58:14.457Z [shot] tick 564880 m27 lock lost
+2026-12-25 16:58:14.457Z [shot] tick 565070 m24 lost: Missed
+2026-12-25 16:58:14.457Z [shot] tick 565070 m25 lost: Missed
+2026-12-25 16:58:14.457Z [shot] tick 565090 m31 lock unit 5 (side 0)
+2026-12-25 16:58:14.457Z [shot] tick 565150 m30 lock unit 5 (side 0)
+2026-12-25 16:58:14.457Z [shot] tick 565270 m26 lost: Missed
+2026-12-25 16:58:14.457Z [shot] tick 565270 m27 lost: Missed
+2026-12-25 16:58:14.457Z [shot] tick 565380 m32 lock unit 5 (side 0)
+2026-12-25 16:58:14.457Z [shot] tick 565470 m28 lost: Missed
+2026-12-25 16:58:14.457Z [shot] tick 565470 m29 lost: Missed
+2026-12-25 16:58:14.457Z [shot] tick 565520 m33 lock unit 5 (side 0)
+2026-12-25 16:58:14.457Z [shot] tick 565670 m30 arrival on unit 5 miss 0.0 m
+2026-12-25 16:58:14.457Z [shot] tick 565670 m30 effect on unit 5 miss 9.1 m: Impact
+2026-12-25 16:58:14.457Z [shot] tick 565670 m31 arrival on unit 5 miss 0.0 m
+2026-12-25 16:58:14.457Z [shot] tick 565670 m31 effect on unit 5 miss 5.3 m: Impact
+2026-12-25 16:58:14.457Z [shot] tick 565680 m32 lock lost
+2026-12-25 16:58:14.457Z [shot] tick 565680 m33 lock lost
+2026-12-25 16:58:14.457Z [shot] tick 565870 m32 lost: Missed
+2026-12-25 16:58:14.457Z [shot] tick 566070 m33 lost: Missed
+2026-12-25 16:58:14.457Z [shot] tick 571460 m105 launch 3M-14 Kalibr (SS-N-30A) by unit 38 (side 1) at Contact(1) [unit 1 alt 0 m, track alt 0 m, off 0 m, error 50 m, age 5714 s; now: shooter alt 0 m, range 394.1 km; at launch: range 394.1 km, shooter alt 0 m at 0 m/s, target alt 0 m closing at 0 m/s]
+2026-12-25 16:58:14.457Z [shot] tick 571660 m106 launch 3M-14 Kalibr (SS-N-30A) by unit 38 (side 1) at Contact(2) [unit 2 alt 0 m, track alt 0 m, off 150 m, error 50 m, age 5716 s; now: shooter alt 0 m, range 394.1 km; at launch: range 394.1 km, shooter alt 0 m at 0 m/s, target alt 0 m closing at 0 m/s]
+2026-12-25 16:58:14.457Z [loss] tick 548150 unit 8 (side 0) destroyed
+2026-12-25 16:58:14.457Z [loss] tick 564670 unit 4 (side 0) destroyed
+2026-12-25 16:58:14.457Z [loss] tick 564870 unit 6 (side 0) destroyed
+2026-12-25 16:58:14.457Z [loss] tick 565670 unit 5 (side 0) destroyed
+2026-12-25 16:58:14.457Z [fire] 5 launches or shots
+2026-12-25 16:58:14.964Z [save] storm-auto-1.stormsav (84 KB)
+2026-12-25 16:58:14.964Z [save] Automatic save: storm-auto-1.stormsav (J0-014536).
+2026-12-25 16:58:16.414Z [save] storm-auto-2.stormsav (85 KB)
+2026-12-25 16:58:16.414Z [save] Automatic save: storm-auto-2.stormsav (J0-020041).
+2026-12-25 16:58:16.480Z [shot] tick 726060 m107 launch AIM-120C AMRAAM by unit 16 (side 0) at Munition(105)
+2026-12-25 16:58:16.480Z [shot] tick 726060 m108 launch AIM-120C AMRAAM by unit 17 (side 0) at Munition(105)
+2026-12-25 16:58:16.480Z [shot] tick 726260 m109 launch AIM-120C AMRAAM by unit 16 (side 0) at Munition(106)
+2026-12-25 16:58:16.480Z [shot] tick 726460 m110 launch AIM-120C AMRAAM by unit 16 (side 0) at Munition(106)
+2026-12-25 16:58:16.480Z [fire] 4 launches or shots
+2026-12-25 16:58:17.495Z [shot] tick 728660 m111 launch AIM-120C AMRAAM by unit 16 (side 0) at Munition(105)
+2026-12-25 16:58:17.495Z [shot] tick 728660 m112 launch AIM-120C AMRAAM by unit 17 (side 0) at Munition(105)
+2026-12-25 16:58:17.495Z [shot] tick 728860 m113 launch AIM-120C AMRAAM by unit 16 (side 0) at Munition(106)
+2026-12-25 16:58:17.495Z [shot] tick 729060 m114 launch AIM-120C AMRAAM by unit 16 (side 0) at Munition(106)
+2026-12-25 16:58:17.495Z [shot] tick 730360 m115 launch AIM-120C AMRAAM by unit 17 (side 0) at Munition(105)
+2026-12-25 16:58:17.495Z [shot] tick 730360 m105 lost: Intercepted
+2026-12-25 16:58:17.495Z [shot] tick 730560 m116 launch AIM-120C AMRAAM by unit 17 (side 0) at Munition(106)
+2026-12-25 16:58:17.495Z [shot] tick 730760 m117 launch AIM-120C AMRAAM by unit 17 (side 0) at Munition(106)
+2026-12-25 16:58:17.495Z [shot] tick 731800 m106 lost: Intercepted
+2026-12-25 16:58:17.495Z [shot] tick 732000 m117 lost: Missed
+2026-12-25 16:58:17.495Z [shot] tick 732060 m115 lost: Missed
+2026-12-25 16:58:17.495Z [fire] 7 launches or shots
+2026-12-25 16:58:17.733Z [save] storm-auto-3.stormsav (85 KB)
+2026-12-25 16:58:17.733Z [save] Automatic save: storm-auto-3.stormsav (J0-021548).
+2026-12-25 16:58:19.211Z [event] tick 846395 « Lancement des drones »
+2026-12-25 16:58:20.222Z [ai] tick 851181 side 0 Operational: Aéronef 30 : décolle pour relever l'aéronef 27 en patrouille CAP-2 (son bingo dans 17 min, relève sur place dans 12 min).
+2026-12-25 16:58:20.222Z [ai] tick 891381 side 0 Operational: Aéronef 25 : gardé au sol en réserve de la patrouille continue CAP-2 (4 en station sur 3).
+2026-12-25 16:58:20.222Z [ai] tick 891381 side 0 Operational: Aéronef 26 : gardé au sol en réserve de la patrouille continue CAP-2 (4 en station sur 3).
+2026-12-25 16:58:20.222Z [shot] tick 846460 m118 launch Shahed-136 / Geran-2 by unit 39 (side 1) at Contact(1) [unit 1 alt 0 m, track alt 0 m, off 0 m, error 50 m, age 8464 s; now: shooter alt 0 m, range 353.1 km; at launch: range 353.1 km, shooter alt 0 m at 0 m/s, target alt 0 m closing at 0 m/s]
+2026-12-25 16:58:20.222Z [shot] tick 846460 m119 launch Shahed-136 / Geran-2 by unit 40 (side 1) at Contact(1) [unit 1 alt 0 m, track alt 0 m, off 0 m, error 50 m, age 8464 s; now: shooter alt 0 m, range 353.6 km; at launch: range 353.6 km, shooter alt 0 m at 0 m/s, target alt 0 m closing at 0 m/s]
+2026-12-25 16:58:20.222Z [shot] tick 846460 m120 launch Shahed-136 / Geran-2 by unit 41 (side 1) at Contact(1) [unit 1 alt 0 m, track alt 0 m, off 0 m, error 50 m, age 8464 s; now: shooter alt 0 m, range 354.2 km; at launch: range 354.2 km, shooter alt 0 m at 0 m/s, target alt 0 m closing at 0 m/s]
+2026-12-25 16:58:20.222Z [shot] tick 846460 m121 launch Shahed-136 / Geran-2 by unit 42 (side 1) at Contact(1) [unit 1 alt 0 m, track alt 0 m, off 0 m, error 50 m, age 8464 s; now: shooter alt 0 m, range 354.7 km; at launch: range 354.7 km, shooter alt 0 m at 0 m/s, target alt 0 m closing at 0 m/s]
+2026-12-25 16:58:20.222Z [shot] tick 846460 m122 launch Shahed-136 / Geran-2 by unit 43 (side 1) at Contact(2) [unit 2 alt 0 m, track alt 0 m, off 150 m, error 50 m, age 8464 s; now: shooter alt 0 m, range 354.7 km; at launch: range 354.7 km, shooter alt 0 m at 0 m/s, target alt 0 m closing at 0 m/s]
+2026-12-25 16:58:20.222Z [shot] tick 846460 m123 launch Shahed-136 / Geran-2 by unit 44 (side 1) at Contact(2) [unit 2 alt 0 m, track alt 0 m, off 150 m, error 50 m, age 8464 s; now: shooter alt 0 m, range 355.2 km; at launch: range 355.2 km, shooter alt 0 m at 0 m/s, target alt 0 m closing at 0 m/s]
+2026-12-25 16:58:20.222Z [shot] tick 846460 m124 launch Shahed-136 / Geran-2 by unit 45 (side 1) at Contact(2) [unit 2 alt 0 m, track alt 0 m, off 150 m, error 50 m, age 8464 s; now: shooter alt 0 m, range 535.1 km; at launch: range 535.1 km, shooter alt 0 m at 0 m/s, target alt 0 m closing at 0 m/s]
+2026-12-25 16:58:20.222Z [shot] tick 846460 m125 launch Shahed-136 / Geran-2 by unit 46 (side 1) at Contact(2) [unit 2 alt 0 m, track alt 0 m, off 150 m, error 50 m, age 8464 s; now: shooter alt 0 m, range 535.7 km; at launch: range 535.7 km, shooter alt 0 m at 0 m/s, target alt 0 m closing at 0 m/s]
+2026-12-25 16:58:20.222Z [shot] tick 846460 m126 launch Shahed-136 / Geran-2 by unit 47 (side 1) at Contact(3) [unit 3 alt 0 m, track alt 0 m, off 0 m, error 50 m, age 8464 s; now: shooter alt 0 m, range 573.3 km; at launch: range 573.3 km, shooter alt 0 m at 0 m/s, target alt 0 m closing at -0 m/s]
+2026-12-25 16:58:20.222Z [shot] tick 846460 m127 launch Shahed-136 / Geran-2 by unit 48 (side 1) at Contact(3) [unit 3 alt 0 m, track alt 0 m, off 0 m, error 50 m, age 8464 s; now: shooter alt 0 m, range 573.9 km; at launch: range 573.9 km, shooter alt 0 m at 0 m/s, target alt 0 m closing at -0 m/s]
+2026-12-25 16:58:20.222Z [shot] tick 846460 m128 launch Shahed-136 / Geran-2 by unit 49 (side 1) at Contact(3) [unit 3 alt 0 m, track alt 0 m, off 0 m, error 50 m, age 8464 s; now: shooter alt 0 m, range 574.5 km; at launch: range 574.5 km, shooter alt 0 m at 0 m/s, target alt 0 m closing at -0 m/s]
+2026-12-25 16:58:20.222Z [shot] tick 846460 m129 launch Shahed-136 / Geran-2 by unit 50 (side 1) at Contact(3) [unit 3 alt 0 m, track alt 0 m, off 0 m, error 50 m, age 8464 s; now: shooter alt 0 m, range 575.1 km; at launch: range 575.1 km, shooter alt 0 m at 0 m/s, target alt 0 m closing at -0 m/s]
+2026-12-25 16:58:20.222Z [shot] tick 846660 m130 launch Shahed-136 / Geran-2 by unit 39 (side 1) at Contact(7) [unit 7 alt 0 m, track alt 0 m, off 0 m, error 50 m, age 8466 s; now: shooter alt 0 m, range 353.3 km; at launch: range 353.3 km, shooter alt 0 m at 0 m/s, target alt 0 m closing at 0 m/s]
+2026-12-25 16:58:20.222Z [shot] tick 846660 m131 launch Shahed-136 / Geran-2 by unit 40 (side 1) at Contact(7) [unit 7 alt 0 m, track alt 0 m, off 0 m, error 50 m, age 8466 s; now: shooter alt 0 m, range 353.9 km; at launch: range 353.9 km, shooter alt 0 m at 0 m/s, target alt 0 m closing at 0 m/s]
+2026-12-25 16:58:20.222Z [shot] tick 846660 m132 launch Shahed-136 / Geran-2 by unit 41 (side 1) at Contact(7) [unit 7 alt 0 m, track alt 0 m, off 0 m, error 50 m, age 8466 s; now: shooter alt 0 m, range 354.4 km; at launch: range 354.4 km, shooter alt 0 m at 0 m/s, target alt 0 m closing at 0 m/s]
+2026-12-25 16:58:20.222Z [shot] tick 846660 m133 launch Shahed-136 / Geran-2 by unit 42 (side 1) at Contact(7) [unit 7 alt 0 m, track alt 0 m, off 0 m, error 50 m, age 8466 s; now: shooter alt 0 m, range 355.0 km; at launch: range 355.0 km, shooter alt 0 m at 0 m/s, target alt 0 m closing at 0 m/s]
+2026-12-25 16:58:20.222Z [shot] tick 846660 m134 launch Shahed-136 / Geran-2 by unit 43 (side 1) at Contact(9) [unit 9 alt 0 m, track alt 0 m, off 0 m, error 50 m, age 8466 s; now: shooter alt 0 m, range 378.3 km; at launch: range 378.3 km, shooter alt 0 m at 0 m/s, target alt 0 m closing at 0 m/s]
+2026-12-25 16:58:20.222Z [shot] tick 846660 m135 launch Shahed-136 / Geran-2 by unit 44 (side 1) at Contact(9) [unit 9 alt 0 m, track alt 0 m, off 0 m, error 50 m, age 8466 s; now: shooter alt 0 m, range 378.9 km; at launch: range 378.9 km, shooter alt 0 m at 0 m/s, target alt 0 m closing at 0 m/s]
+2026-12-25 16:58:20.222Z [shot] tick 846660 m136 launch Shahed-136 / Geran-2 by unit 45 (side 1) at Contact(9) [unit 9 alt 0 m, track alt 0 m, off 0 m, error 50 m, age 8466 s; now: shooter alt 0 m, range 586.7 km; at launch: range 586.7 km, shooter alt 0 m at 0 m/s, target alt 0 m closing at -0 m/s]
+2026-12-25 16:58:20.222Z [shot] tick 846660 m137 launch Shahed-136 / Geran-2 by unit 46 (side 1) at Contact(9) [unit 9 alt 0 m, track alt 0 m, off 0 m, error 50 m, age 8466 s; now: shooter alt 0 m, range 587.2 km; at launch: range 587.2 km, shooter alt 0 m at 0 m/s, target alt 0 m closing at -0 m/s]
+2026-12-25 16:58:20.222Z [fire] 20 launches or shots
+2026-12-25 16:58:20.274Z [save] storm-auto-1.stormsav (88 KB)
+2026-12-25 16:58:20.274Z [save] Automatic save: storm-auto-1.stormsav (J0-023053).
+2026-12-25 16:58:21.872Z [save] storm-auto-2.stormsav (88 KB)
+2026-12-25 16:58:21.873Z [save] Automatic save: storm-auto-2.stormsav (J0-024558).
+2026-12-25 16:58:23.389Z [save] storm-auto-3.stormsav (88 KB)
+2026-12-25 16:58:23.389Z [save] Automatic save: storm-auto-3.stormsav (J0-030103).
+2026-12-25 16:58:24.860Z [save] storm-auto-1.stormsav (89 KB)
+2026-12-25 16:58:24.860Z [save] Automatic save: storm-auto-1.stormsav (J0-031613).
+2026-12-25 16:58:26.310Z [save] storm-auto-2.stormsav (89 KB)
+2026-12-25 16:58:26.311Z [save] Automatic save: storm-auto-2.stormsav (J0-033114).
+2026-12-25 16:58:27.305Z [ai] tick 1295981 side 0 Operational: Aéronef 27 : gardé au sol en réserve de la patrouille continue CAP-2 (3 en station sur 3).
+2026-12-25 16:58:27.305Z [ai] tick 1329881 side 0 Operational: Aéronef 25 : décolle pour relever l'aéronef 28 en patrouille CAP-2 (son bingo dans 17 min, relève sur place dans 12 min).
+2026-12-25 16:58:27.305Z [ai] tick 1329881 side 0 Operational: Aéronef 26 : décolle pour relever l'aéronef 29 en patrouille CAP-2 (son bingo dans 17 min, relève sur place dans 12 min).
+2026-12-25 16:58:27.777Z [save] storm-auto-3.stormsav (89 KB)
+2026-12-25 16:58:27.777Z [save] Automatic save: storm-auto-3.stormsav (J0-034619).
+2026-12-25 16:58:28.317Z [event] tick 1388195 « Leurres »
+2026-12-25 16:58:29.861Z [save] storm-auto-1.stormsav (90 KB)
+2026-12-25 16:58:29.861Z [save] Automatic save: storm-auto-1.stormsav (J0-040122).
+2026-12-25 16:58:31.344Z [ai] tick 1479781 side 0 Operational: Aéronef 27 : décolle de la réserve, il manque un avion à la patrouille CAP-2 (2 en station sur 3).
+2026-12-25 16:58:31.344Z [shot] tick 1478660 m138 launch AIM-120C AMRAAM by unit 30 (side 0) at Munition(118)
+2026-12-25 16:58:31.344Z [shot] tick 1478860 m139 launch AIM-120C AMRAAM by unit 30 (side 0) at Munition(118)
+2026-12-25 16:58:31.344Z [shot] tick 1479060 m140 launch AIM-120C AMRAAM by unit 30 (side 0) at Munition(119)
+2026-12-25 16:58:31.344Z [shot] tick 1479260 m141 launch AIM-120C AMRAAM by unit 30 (side 0) at Munition(119)
+2026-12-25 16:58:31.344Z [shot] tick 1479460 m142 launch AIM-120C AMRAAM by unit 30 (side 0) at Munition(120)
+2026-12-25 16:58:31.344Z [shot] tick 1479660 m143 launch AIM-120C AMRAAM by unit 30 (side 0) at Munition(120)
+2026-12-25 16:58:31.344Z [shot] tick 1480660 m144 launch AIM-120C AMRAAM by unit 25 (side 0) at Munition(123)
+2026-12-25 16:58:31.344Z [shot] tick 1480660 m145 launch AIM-120C AMRAAM by unit 26 (side 0) at Munition(123)
+2026-12-25 16:58:31.344Z [shot] tick 1480960 m146 launch AIM-120C AMRAAM by unit 25 (side 0) at Munition(122)
+2026-12-25 16:58:31.344Z [shot] tick 1480960 m147 launch AIM-120C AMRAAM by unit 26 (side 0) at Munition(122)
+2026-12-25 16:58:31.344Z [shot] tick 1481160 m148 launch AIM-120C AMRAAM by unit 25 (side 0) at Munition(121)
+2026-12-25 16:58:31.344Z [shot] tick 1481160 m149 launch AIM-120C AMRAAM by unit 26 (side 0) at Munition(121)
+2026-12-25 16:58:31.344Z [shot] tick 1481560 m118 lost: Intercepted
+2026-12-25 16:58:31.344Z [shot] tick 1481660 m150 launch Shahed-136 / Geran-2 by unit 47 (side 1) at Contact(1) [unit 1 alt 0 m, track alt 0 m, off 0 m, error 50 m, age 14816 s; now: shooter alt 0 m, range 537.0 km; at launch: range 537.0 km, shooter alt 0 m at 0 m/s, target alt 0 m closing at 0 m/s]
+2026-12-25 16:58:31.344Z [shot] tick 1481700 m139 lost: Missed
+2026-12-25 16:58:31.344Z [shot] tick 1481960 m151 launch AIM-120C AMRAAM by unit 25 (side 0) at Munition(119)
+2026-12-25 16:58:31.344Z [shot] tick 1482160 m152 launch AIM-120C AMRAAM by unit 25 (side 0) at Munition(119)
+2026-12-25 16:58:31.344Z [shot] tick 1482320 m120 lost: Intercepted
+2026-12-25 16:58:31.344Z [shot] tick 1482360 m153 launch Shahed-136 / Geran-2 by unit 48 (side 1) at Contact(1) [unit 1 alt 0 m, track alt 0 m, off 0 m, error 50 m, age 14823 s; now: shooter alt 0 m, range 537.6 km; at launch: range 537.6 km, shooter alt 0 m at 0 m/s, target alt 0 m closing at 0 m/s]
+2026-12-25 16:58:31.344Z [shot] tick 1483560 m154 launch AIM-120C AMRAAM by unit 25 (side 0) at Munition(123)
+2026-12-25 16:58:31.344Z [shot] tick 1483560 m155 launch AIM-120C AMRAAM by unit 26 (side 0) at Munition(123)
+2026-12-25 16:58:31.344Z [shot] tick 1483710 m122 lost: Intercepted
+2026-12-25 16:58:31.344Z [shot] tick 1483760 m156 launch Shahed-136 / Geran-2 by unit 49 (side 1) at Contact(2) [unit 2 alt 0 m, track alt 0 m, off 150 m, error 50 m, age 14837 s; now: shooter alt 0 m, range 537.5 km; at launch: range 537.5 km, shooter alt 0 m at 0 m/s, target alt 0 m closing at 0 m/s]
+2026-12-25 16:58:31.344Z [shot] tick 1483890 m121 lost: Intercepted
+2026-12-25 16:58:31.344Z [shot] tick 1483960 m157 launch Shahed-136 / Geran-2 by unit 50 (side 1) at Contact(1) [unit 1 alt 0 m, track alt 0 m, off 0 m, error 50 m, age 14839 s; now: shooter alt 0 m, range 538.7 km; at launch: range 538.7 km, shooter alt 0 m at 0 m/s, target alt 0 m closing at 0 m/s]
+2026-12-25 16:58:31.344Z [shot] tick 1484560 m158 launch AIM-120C AMRAAM by unit 26 (side 0) at Munition(119)
+2026-12-25 16:58:31.344Z [shot] tick 1484760 m159 launch AIM-120C AMRAAM by unit 26 (side 0) at Munition(119)
+2026-12-25 16:58:31.344Z [shot] tick 1485760 m123 lost: Intercepted
+2026-12-25 16:58:31.344Z [shot] tick 1486520 m119 lost: Intercepted
+2026-12-25 16:58:31.344Z [shot] tick 1486700 m159 lost: Missed
+2026-12-25 16:58:31.344Z [fire] 22 launches or shots
+2026-12-25 16:58:32.157Z [save] storm-auto-2.stormsav (91 KB)
+2026-12-25 16:58:32.157Z [save] Automatic save: storm-auto-2.stormsav (J0-041627).
+2026-12-25 16:58:32.357Z [shot] tick 1534150 m130 arrival on unit 7 miss 0.0 m
+2026-12-25 16:58:32.357Z [shot] tick 1534150 m130 effect on unit 7 miss 7.6 m: Impact
+2026-12-25 16:58:32.357Z [shot] tick 1535290 m131 arrival on unit 7 miss 0.0 m
+2026-12-25 16:58:32.357Z [shot] tick 1535290 m131 effect on unit 7 miss 9.6 m: Impact
+2026-12-25 16:58:32.357Z [shot] tick 1536430 m132 arrival on unit 7 miss 0.0 m
+2026-12-25 16:58:32.357Z [shot] tick 1536430 m132 effect on unit 7 miss 6.2 m: Impact
+2026-12-25 16:58:32.357Z [shot] tick 1537570 m133 arrival on unit 7 miss 0.0 m
+2026-12-25 16:58:32.357Z [shot] tick 1537570 m133 effect on unit 7 miss 9.6 m: Impact
+2026-12-25 16:58:33.370Z [shot] tick 1582770 m134 arrival on unit 9 miss 0.0 m
+2026-12-25 16:58:33.370Z [shot] tick 1582770 m134 effect on unit 9 miss 22.8 m: Impact
+2026-12-25 16:58:33.370Z [shot] tick 1583930 m135 arrival on unit 9 miss 0.0 m
+2026-12-25 16:58:33.370Z [shot] tick 1583930 m135 effect on unit 9 miss 22.9 m: Impact
+2026-12-25 16:58:34.244Z [save] storm-auto-3.stormsav (91 KB)
+2026-12-25 16:58:34.244Z [save] Automatic save: storm-auto-3.stormsav (J0-043134).
+2026-12-25 16:58:35.389Z [ai] tick 1673275 side 1 Operational: Passage d'un satellite d'observation adverse : 12 unités terrestres s'arrêtent et se taisent (environ 4 min)
+2026-12-25 16:58:36.270Z [save] storm-auto-1.stormsav (91 KB)
+2026-12-25 16:58:36.270Z [save] Automatic save: storm-auto-1.stormsav (J0-044634).
+2026-12-25 16:58:36.403Z [ai] tick 1703175 side 1 Operational: Fin du passage : 12 unités reprennent leur route et leurs émissions
+2026-12-25 16:58:38.346Z [save] storm-auto-2.stormsav (92 KB)
+2026-12-25 16:58:38.346Z [save] Automatic save: storm-auto-2.stormsav (J0-050134).
+2026-12-25 16:58:38.428Z [ai] tick 1780875 side 1 Operational: Passage d'un satellite d'observation adverse : 12 unités terrestres s'arrêtent et se taisent (environ 7 min)
+2026-12-25 16:58:38.428Z [shot] tick 1793260 m160 launch AIM-120C AMRAAM by unit 27 (side 0) at Munition(125)
+2026-12-25 16:58:38.428Z [shot] tick 1793460 m161 launch AIM-120C AMRAAM by unit 27 (side 0) at Munition(125)
+2026-12-25 16:58:38.428Z [shot] tick 1793660 m162 launch AIM-120C AMRAAM by unit 27 (side 0) at Munition(124)
+2026-12-25 16:58:38.428Z [shot] tick 1793860 m163 launch AIM-120C AMRAAM by unit 27 (side 0) at Munition(124)
+2026-12-25 16:58:38.428Z [shot] tick 1796100 m125 lost: Intercepted
+2026-12-25 16:58:38.428Z [shot] tick 1796250 m161 lost: Missed
+2026-12-25 16:58:38.428Z [shot] tick 1796360 m124 lost: Intercepted
+2026-12-25 16:58:38.428Z [shot] tick 1796530 m163 lost: Missed
+2026-12-25 16:58:38.428Z [fire] 4 launches or shots
+2026-12-25 16:58:39.442Z [ai] tick 1823375 side 1 Operational: Fin du passage : 12 unités reprennent leur route et leurs émissions
+2026-12-25 16:58:39.443Z [ai] tick 1833081 side 0 Operational: Aéronef 30 : gardé au sol en réserve de la patrouille continue CAP-2 (3 en station sur 3).
+2026-12-25 16:58:39.443Z [ai] tick 1838781 side 0 Operational: Aéronef 25 : gardé au sol en réserve de la patrouille continue CAP-2 (3 en station sur 3).
+2026-12-25 16:58:39.443Z [ai] tick 1838981 side 0 Operational: Aéronef 26 : gardé au sol en réserve de la patrouille continue CAP-2 (3 en station sur 3).
+2026-12-25 16:58:40.475Z [save] storm-auto-3.stormsav (92 KB)
+2026-12-25 16:58:40.475Z [save] Automatic save: storm-auto-3.stormsav (J0-051636).
+2026-12-25 16:58:42.484Z [ai] tick 1979775 side 1 Operational: Passage d'un satellite d'observation adverse : 12 unités terrestres s'arrêtent et se taisent (environ 9 min)
+2026-12-25 16:58:42.484Z [shot] tick 1962100 m126 arrival on unit 3 miss 0.0 m
+2026-12-25 16:58:42.484Z [shot] tick 1962100 m126 effect on unit 3 miss 14.6 m: Impact
+2026-12-25 16:58:42.484Z [shot] tick 1963260 m127 arrival on unit 3 miss 0.0 m
+2026-12-25 16:58:42.484Z [shot] tick 1963260 m127 effect on unit 3 miss 13.5 m: Impact
+2026-12-25 16:58:42.484Z [shot] tick 1964420 m128 arrival on unit 3 miss 0.0 m
+2026-12-25 16:58:42.484Z [shot] tick 1964420 m128 effect on unit 3 miss 18.8 m: Impact
+2026-12-25 16:58:42.484Z [shot] tick 1965580 m129 arrival on unit 3 miss 0.0 m
+2026-12-25 16:58:42.484Z [shot] tick 1965580 m129 effect on unit 3 miss 3.8 m: Impact
+2026-12-25 16:58:42.604Z [save] storm-auto-1.stormsav (97 KB)
+2026-12-25 16:58:42.604Z [save] Automatic save: storm-auto-1.stormsav (J0-053136).
+2026-12-25 16:58:43.497Z [shot] tick 1988200 m136 arrival on unit 9 miss 0.0 m
+2026-12-25 16:58:43.497Z [shot] tick 1988200 m136 effect on unit 9 miss 17.7 m: Impact
+2026-12-25 16:58:43.497Z [shot] tick 1989350 m137 arrival on unit 9 miss 0.0 m
+2026-12-25 16:58:43.497Z [shot] tick 1989350 m137 effect on unit 9 miss 15.2 m: Impact
+2026-12-25 16:58:44.511Z [ai] tick 2034375 side 1 Operational: Fin du passage : 12 unités reprennent leur route et leurs émissions
+2026-12-25 16:58:44.683Z [save] storm-auto-2.stormsav (99 KB)
+2026-12-25 16:58:44.683Z [save] Automatic save: storm-auto-2.stormsav (J0-054642).
+2026-12-25 16:58:46.536Z [ai] tick 2148075 side 1 Operational: 2 demandes de prises de vue aux satellites
+2026-12-25 16:58:46.537Z [ai] tick 2152875 side 1 Operational: Passage d'un satellite d'observation adverse : 12 unités terrestres s'arrêtent et se taisent (environ 9 min)
+2026-12-25 16:58:46.788Z [save] storm-auto-3.stormsav (107 KB)
+2026-12-25 16:58:46.788Z [save] Automatic save: storm-auto-3.stormsav (J0-060145).
+2026-12-25 16:58:48.560Z [ai] tick 2212675 side 1 Operational: Fin du passage : 12 unités reprennent leur route et leurs émissions
+2026-12-25 16:58:48.832Z [save] storm-auto-1.stormsav (115 KB)
+2026-12-25 16:58:48.832Z [save] Automatic save: storm-auto-1.stormsav (J0-061651).
+2026-12-25 16:58:49.572Z [ai] tick 2270081 side 0 Operational: Aéronef 25 : décolle pour relever l'aéronef 27 en patrouille CAP-2 (son bingo dans 17 min, relève sur place dans 12 min).
+2026-12-25 16:58:50.580Z [ai] tick 2324575 side 1 Operational: Passage d'un satellite d'observation adverse : 12 unités terrestres s'arrêtent et se taisent (environ 7 min)
+2026-12-25 16:58:50.885Z [save] storm-auto-2.stormsav (104 KB)
+2026-12-25 16:58:50.885Z [save] Automatic save: storm-auto-2.stormsav (J0-063156).
+2026-12-25 16:58:51.590Z [ai] tick 2352365 side 0 Tactical: Aéronef 25 : tir puis dégagement (crank), cible tenue à 50° du nez pour guider le missile 166.
+2026-12-25 16:58:51.590Z [ai] tick 2352445 side 0 Tactical: Aéronef 25 : fin du dégagement, missile 166 autonome (autodirecteur accroché).
+2026-12-25 16:58:51.590Z [ai] tick 2354365 side 0 Tactical: Aéronef 25 : tir puis dégagement (crank), cible tenue à 50° du nez pour guider le missile 168.
+2026-12-25 16:58:51.590Z [ai] tick 2354465 side 0 Tactical: Aéronef 25 : fin du dégagement, missile 168 autonome (autodirecteur accroché).
+2026-12-25 16:58:51.590Z [ai] tick 2367575 side 1 Operational: Fin du passage : 12 unités reprennent leur route et leurs émissions
+2026-12-25 16:58:51.590Z [ai] tick 2378365 side 0 Tactical: Aéronef 28 : tir puis dégagement (crank), cible tenue à 50° du nez pour guider le missile 173.
+2026-12-25 16:58:51.590Z [ai] tick 2378465 side 0 Tactical: Aéronef 28 : fin du dégagement, missile 173 autonome (autodirecteur accroché).
+2026-12-25 16:58:51.590Z [shot] tick 2345060 m164 launch AIM-120C AMRAAM by unit 28 (side 0) at Contact(12) [unit 66 alt 300 m, track alt 300 m, off 861 m, error 4394 m, age 0 s; now: shooter alt 6000 m, range 17.5 km; at launch: range 11.1 km, shooter alt 6000 m at 220 m/s, target alt 300 m closing at 13 m/s]
+2026-12-25 16:58:51.590Z [shot] tick 2345060 m164 lock unit 59 (side 1)
+2026-12-25 16:58:51.590Z [shot] tick 2346470 m164 arrival on unit 59 miss 1.0 m
+2026-12-25 16:58:51.590Z [shot] tick 2346470 m164 effect on unit 59 miss 1.0 m: Killed
+2026-12-25 16:58:51.590Z [shot] tick 2351260 m165 launch AIM-120C AMRAAM by unit 25 (side 0) at Contact(12) [unit 66 alt 300 m, track alt 300 m, off 861 m, error 4394 m, age 0 s; now: shooter alt 6000 m, range 15.1 km; at launch: range 6.1 km, shooter alt 6000 m at 206 m/s, target alt 300 m closing at -1 m/s]
+2026-12-25 16:58:51.590Z [shot] tick 2351260 m165 lock unit 64 (side 1)
+2026-12-25 16:58:51.590Z [shot] tick 2352260 m165 arrival on unit 64 miss 0.4 m
+2026-12-25 16:58:51.590Z [shot] tick 2352260 m165 effect on unit 64 miss 0.4 m: Killed
+2026-12-25 16:58:51.590Z [shot] tick 2352360 m166 launch AIM-120C AMRAAM by unit 25 (side 0) at Contact(12) [unit 66 alt 300 m, track alt 300 m, off 861 m, error 4394 m, age 0 s; now: shooter alt 6000 m, range 15.1 km; at launch: range 5.1 km, shooter alt 6000 m at 203 m/s, target alt 300 m closing at -0 m/s]
+2026-12-25 16:58:51.590Z [shot] tick 2352440 m166 lock unit 63 (side 1)
+2026-12-25 16:58:51.590Z [shot] tick 2353290 m166 arrival on unit 63 miss 0.8 m
+2026-12-25 16:58:51.590Z [shot] tick 2353290 m166 effect on unit 63 miss 0.8 m: Killed
+2026-12-25 16:58:51.590Z [shot] tick 2353360 m167 launch AIM-120C AMRAAM by unit 25 (side 0) at Contact(12) [unit 66 alt 300 m, track alt 300 m, off 861 m, error 4394 m, age 0 s; now: shooter alt 6000 m, range 15.1 km; at launch: range 4.8 km, shooter alt 6000 m at 186 m/s, target alt 300 m closing at 17 m/s]
+2026-12-25 16:58:51.590Z [shot] tick 2353360 m167 lock unit 65 (side 1)
+2026-12-25 16:58:51.590Z [shot] tick 2354310 m167 arrival on unit 65 miss 0.3 m
+2026-12-25 16:58:51.590Z [shot] tick 2354310 m167 effect on unit 65 miss 0.3 m: Killed
+2026-12-25 16:58:51.590Z [shot] tick 2354360 m168 launch AIM-120C AMRAAM by unit 25 (side 0) at Contact(12) [unit 66 alt 300 m, track alt 300 m, off 861 m, error 4394 m, age 0 s; now: shooter alt 6000 m, range 15.1 km; at launch: range 4.5 km, shooter alt 6000 m at 185 m/s, target alt 300 m closing at -0 m/s]
+2026-12-25 16:58:51.590Z [shot] tick 2354460 m168 lock unit 62 (side 1)
+2026-12-25 16:58:51.590Z [shot] tick 2355300 m168 arrival on unit 62 miss 0.9 m
+2026-12-25 16:58:51.590Z [shot] tick 2355300 m168 effect on unit 62 miss 0.9 m: Unharmed
+2026-12-25 16:58:51.590Z [shot] tick 2355360 m169 launch AIM-120C AMRAAM by unit 25 (side 0) at Contact(12) [unit 66 alt 300 m, track alt 300 m, off 861 m, error 4394 m, age 0 s; now: shooter alt 6000 m, range 15.1 km; at launch: range 5.7 km, shooter alt 6000 m at 165 m/s, target alt 300 m closing at 14 m/s]
+2026-12-25 16:58:51.590Z [shot] tick 2355360 m169 lock unit 62 (side 1)
+2026-12-25 16:58:51.590Z [shot] tick 2356370 m169 arrival on unit 62 miss 0.6 m
+2026-12-25 16:58:51.590Z [shot] tick 2356370 m169 effect on unit 62 miss 0.6 m: Killed
+2026-12-25 16:58:51.590Z [shot] tick 2374260 m170 launch AIM-120C AMRAAM by unit 28 (side 0) at Contact(12) [unit 66 alt 300 m, track alt 300 m, off 861 m, error 4394 m, age 0 s; now: shooter alt 6000 m, range 17.5 km; at launch: range 11.1 km, shooter alt 6000 m at 220 m/s, target alt 300 m closing at 0 m/s]
+2026-12-25 16:58:51.590Z [shot] tick 2374260 m170 lock unit 60 (side 1)
+2026-12-25 16:58:51.590Z [shot] tick 2375660 m170 arrival on unit 60 miss 0.7 m
+2026-12-25 16:58:51.590Z [shot] tick 2375660 m170 effect on unit 60 miss 0.7 m: Unharmed
+2026-12-25 16:58:51.590Z [shot] tick 2375760 m171 launch AIM-120C AMRAAM by unit 28 (side 0) at Contact(12) [unit 66 alt 300 m, track alt 300 m, off 861 m, error 4394 m, age 0 s; now: shooter alt 6000 m, range 17.5 km; at launch: range 9.7 km, shooter alt 6000 m at 220 m/s, target alt 300 m closing at 9 m/s]
+2026-12-25 16:58:51.590Z [shot] tick 2375760 m171 lock unit 60 (side 1)
+2026-12-25 16:58:51.590Z [shot] tick 2377030 m171 arrival on unit 60 miss 0.2 m
+2026-12-25 16:58:51.590Z [shot] tick 2377030 m171 effect on unit 60 miss 0.2 m: Killed
+2026-12-25 16:58:51.590Z [shot] tick 2377060 m172 launch AIM-120C AMRAAM by unit 28 (side 0) at Contact(12) [unit 66 alt 300 m, track alt 300 m, off 861 m, error 4394 m, age 0 s; now: shooter alt 6000 m, range 17.5 km; at launch: range 9.4 km, shooter alt 6000 m at 220 m/s, target alt 300 m closing at 15 m/s]
+2026-12-25 16:58:51.590Z [shot] tick 2377060 m172 lock unit 61 (side 1)
+2026-12-25 16:58:51.590Z [shot] tick 2378300 m172 arrival on unit 61 miss 0.9 m
+2026-12-25 16:58:51.590Z [shot] tick 2378300 m172 effect on unit 61 miss 0.9 m: Killed
+2026-12-25 16:58:51.590Z [shot] tick 2378360 m173 launch AIM-120C AMRAAM by unit 28 (side 0) at Contact(12) [unit 66 alt 300 m, track alt 300 m, off 861 m, error 4394 m, age 0 s; now: shooter alt 6000 m, range 17.5 km; at launch: range 9.2 km, shooter alt 6000 m at 220 m/s, target alt 300 m closing at 0 m/s]
+2026-12-25 16:58:51.590Z [shot] tick 2378460 m173 lock unit 66 (side 1)
+2026-12-25 16:58:51.590Z [shot] tick 2379860 m173 arrival on unit 66 miss 0.7 m
+2026-12-25 16:58:51.590Z [shot] tick 2379860 m173 effect on unit 66 miss 0.7 m: Damaged
+2026-12-25 16:58:51.590Z [loss] tick 2346470 unit 59 (side 1) destroyed
+2026-12-25 16:58:51.590Z [loss] tick 2352260 unit 64 (side 1) destroyed
+2026-12-25 16:58:51.590Z [loss] tick 2353290 unit 63 (side 1) destroyed
+2026-12-25 16:58:51.590Z [loss] tick 2354310 unit 65 (side 1) destroyed
+2026-12-25 16:58:51.590Z [loss] tick 2356370 unit 62 (side 1) destroyed
+2026-12-25 16:58:51.590Z [loss] tick 2377030 unit 60 (side 1) destroyed
+2026-12-25 16:58:51.590Z [loss] tick 2378300 unit 61 (side 1) destroyed
+2026-12-25 16:58:51.590Z [fire] 10 launches or shots
+2026-12-25 16:58:52.604Z [ai] tick 2400075 side 1 Operational: 2 demandes de prises de vue aux satellites
+2026-12-25 16:58:52.604Z [ai] tick 2430481 side 0 Operational: Aéronef 26 : décolle de la réserve, il manque un avion à la patrouille CAP-2 (2 en station sur 3).
+2026-12-25 16:58:52.604Z [shot] tick 2404660 m174 launch AIM-120C AMRAAM by unit 29 (side 0) at Contact(12) [contact unknown]
+2026-12-25 16:58:52.604Z [shot] tick 2404660 m174 lock unit 66 (side 1)
+2026-12-25 16:58:52.604Z [shot] tick 2406050 m174 arrival on unit 66 miss 0.3 m
+2026-12-25 16:58:52.604Z [shot] tick 2406050 m174 effect on unit 66 miss 0.3 m: Killed
+2026-12-25 16:58:52.604Z [shot] tick 2430360 m175 launch AIM-120C AMRAAM by unit 28 (side 0) at Munition(150)
+2026-12-25 16:58:52.604Z [loss] tick 2406050 unit 66 (side 1) destroyed
+2026-12-25 16:58:52.604Z [fire] 2 launches or shots
+2026-12-25 16:58:52.723Z [save] storm-auto-3.stormsav (95 KB)
+2026-12-25 16:58:52.723Z [save] Automatic save: storm-auto-3.stormsav (J0-064704).
+2026-12-25 16:58:53.617Z [ai] tick 2447775 side 1 Operational: Passage d'un satellite d'observation adverse : 12 unités terrestres s'arrêtent et se taisent (environ 10 min)
+2026-12-25 16:58:53.617Z [ai] tick 2450381 side 0 Operational: Aéronef 30 : décolle de la réserve, il manque un avion à la patrouille CAP-2 (2 en station sur 3).
+2026-12-25 16:58:53.617Z [shot] tick 2450260 m176 launch AIM-120C AMRAAM by unit 25 (side 0) at Munition(156)
+2026-12-25 16:58:53.617Z [shot] tick 2453090 m156 lost: Intercepted
+2026-12-25 16:58:53.617Z [shot] tick 2455760 m177 launch AIM-120C AMRAAM by unit 29 (side 0) at Munition(153)
+2026-12-25 16:58:53.617Z [shot] tick 2455960 m178 launch AIM-120C AMRAAM by unit 29 (side 0) at Munition(153)
+2026-12-25 16:58:53.617Z [shot] tick 2456160 m179 launch AIM-120C AMRAAM by unit 29 (side 0) at Munition(157)
+2026-12-25 16:58:53.617Z [shot] tick 2456360 m180 launch AIM-120C AMRAAM by unit 29 (side 0) at Munition(157)
+2026-12-25 16:58:53.617Z [shot] tick 2456560 m181 launch AIM-120C AMRAAM by unit 29 (side 0) at Munition(150)
+2026-12-25 16:58:53.617Z [fire] 6 launches or shots
+2026-12-25 16:58:53.617Z [status] tick 2489776 (T+24897 s), running, level Max, achieved ×495.7, engine 12.09 ms/frame, 54/66 units alive, 1 subscribers
+2026-12-25 16:58:54.456Z [save] storm-auto-1.stormsav (100 KB)
+2026-12-25 16:58:54.456Z [save] Automatic save: storm-auto-1.stormsav (J0-070207).
+2026-12-25 16:58:54.624Z [ai] tick 2508075 side 1 Operational: Fin du passage : 12 unités reprennent leur route et leurs émissions
+2026-12-25 16:58:54.624Z [shot] tick 2494260 m182 launch AIM-120C AMRAAM by unit 26 (side 0) at Munition(150)
+2026-12-25 16:58:54.624Z [shot] tick 2494460 m183 launch AIM-120C AMRAAM by unit 26 (side 0) at Munition(150)
+2026-12-25 16:58:54.624Z [shot] tick 2494660 m184 launch AIM-120C AMRAAM by unit 26 (side 0) at Munition(153)
+2026-12-25 16:58:54.624Z [shot] tick 2494860 m185 launch AIM-120C AMRAAM by unit 26 (side 0) at Munition(153)
+2026-12-25 16:58:54.624Z [shot] tick 2495260 m186 launch AIM-120C AMRAAM by unit 26 (side 0) at Munition(157)
+2026-12-25 16:58:54.624Z [shot] tick 2495460 m187 launch AIM-120C AMRAAM by unit 26 (side 0) at Munition(157)
+2026-12-25 16:58:54.624Z [shot] tick 2497150 m150 lost: Intercepted
+2026-12-25 16:58:54.624Z [shot] tick 2497270 m183 lost: Missed
+2026-12-25 16:58:54.624Z [shot] tick 2497860 m188 launch AIM-120C AMRAAM by unit 18 (side 0) at Munition(153)
+2026-12-25 16:58:54.624Z [shot] tick 2498060 m189 launch AIM-120C AMRAAM by unit 18 (side 0) at Munition(153)
+2026-12-25 16:58:54.624Z [shot] tick 2498160 m157 lost: Intercepted
+2026-12-25 16:58:54.624Z [shot] tick 2498280 m187 lost: Missed
+2026-12-25 16:58:54.624Z [shot] tick 2500360 m190 launch AIM-120C AMRAAM by unit 17 (side 0) at Munition(153)
+2026-12-25 16:58:54.624Z [shot] tick 2500510 m153 lost: Intercepted
+2026-12-25 16:58:54.624Z [shot] tick 2502970 m190 lost: Missed
+2026-12-25 16:58:54.624Z [fire] 9 launches or shots
+2026-12-25 16:58:55.636Z [ai] tick 2554675 side 1 Operational: Passage d'un satellite d'observation adverse : 12 unités terrestres s'arrêtent et se taisent (environ 9 min)
+2026-12-25 16:58:55.995Z [save] storm-auto-2.stormsav (104 KB)
+2026-12-25 16:58:55.995Z [save] Automatic save: storm-auto-2.stormsav (J0-071717).
+2026-12-25 16:58:56.652Z [ai] tick 2612475 side 1 Operational: Fin du passage : 12 unités reprennent leur route et leurs émissions
+2026-12-25 16:58:57.514Z [save] storm-auto-3.stormsav (104 KB)
+2026-12-25 16:58:57.514Z [save] Automatic save: storm-auto-3.stormsav (J0-073218).
+2026-12-25 16:58:58.682Z [ai] tick 2737175 side 1 Operational: Passage d'un satellite d'observation adverse : 12 unités terrestres s'arrêtent et se taisent (environ 8 min)
+2026-12-25 16:58:59.054Z [save] storm-auto-1.stormsav (99 KB)
+2026-12-25 16:58:59.054Z [save] Automatic save: storm-auto-1.stormsav (J0-074719).
+2026-12-25 16:58:59.697Z [ai] tick 2786075 side 1 Operational: Fin du passage : 12 unités reprennent leur route et leurs émissions
+2026-12-25 16:59:00.622Z [save] storm-auto-2.stormsav (103 KB)
+2026-12-25 16:59:00.622Z [save] Automatic save: storm-auto-2.stormsav (J0-080226).
+2026-12-25 16:59:01.721Z [ai] tick 2945875 side 1 Operational: Passage d'un satellite d'observation adverse : 12 unités terrestres s'arrêtent et se taisent (environ 3 min)
+2026-12-25 16:59:02.128Z [save] storm-auto-3.stormsav (100 KB)
+2026-12-25 16:59:02.128Z [save] Automatic save: storm-auto-3.stormsav (J0-081734).
+2026-12-25 16:59:02.735Z [ai] tick 2969075 side 1 Operational: Fin du passage : 12 unités reprennent leur route et leurs émissions
+2026-12-25 16:59:03.705Z [save] storm-auto-1.stormsav (103 KB)
+2026-12-25 16:59:03.705Z [save] Automatic save: storm-auto-1.stormsav (J0-083235).
+2026-12-25 16:59:03.738Z [ai] tick 3030075 side 1 Operational: 4 demandes de prises de vue aux satellites
+2026-12-25 16:59:05.223Z [save] storm-auto-2.stormsav (101 KB)
+2026-12-25 16:59:05.223Z [save] Automatic save: storm-auto-2.stormsav (J0-084739).
+2026-12-25 16:59:06.788Z [save] storm-auto-3.stormsav (105 KB)
+2026-12-25 16:59:06.788Z [save] Automatic save: storm-auto-3.stormsav (J0-090242).
+2026-12-25 16:59:07.771Z [ai] tick 3300581 side 0 Operational: Aéronef 30 : quitte la patrouille CAP-2 sans relève disponible.
+2026-12-25 16:59:08.293Z [save] storm-auto-1.stormsav (101 KB)
+2026-12-25 16:59:08.293Z [save] Automatic save: storm-auto-1.stormsav (J0-091743).
+2026-12-25 16:59:09.780Z [save] storm-auto-2.stormsav (103 KB)
+2026-12-25 16:59:09.780Z [save] Automatic save: storm-auto-2.stormsav (J0-093254).
+2026-12-25 16:59:11.260Z [save] storm-auto-3.stormsav (98 KB)
+2026-12-25 16:59:11.260Z [save] Automatic save: storm-auto-3.stormsav (J0-094800).
+2026-12-25 16:59:12.546Z [save] storm-auto-1.stormsav (98 KB)
+2026-12-25 16:59:12.546Z [save] Automatic save: storm-auto-1.stormsav (J0-100306).
+2026-12-25 16:59:12.814Z [ai] tick 3563881 side 0 Operational: Aéronef 27 : quitte la patrouille CAP-2 sans relève disponible.
+2026-12-25 16:59:13.711Z [save] storm-auto-2.stormsav (99 KB)
+2026-12-25 16:59:13.711Z [save] Automatic save: storm-auto-2.stormsav (J0-101812).
+2026-12-25 16:59:14.890Z [save] storm-auto-3.stormsav (99 KB)
+2026-12-25 16:59:14.890Z [save] Automatic save: storm-auto-3.stormsav (J0-103321).
+2026-12-25 16:59:16.084Z [save] storm-auto-1.stormsav (99 KB)
+2026-12-25 16:59:16.084Z [save] Automatic save: storm-auto-1.stormsav (J0-104832).
+2026-12-25 16:59:16.859Z [ai] tick 3911675 side 1 Operational: Passage d'un satellite d'observation adverse : 12 unités terrestres s'arrêtent et se taisent (environ 7 min)
+2026-12-25 16:59:17.266Z [save] storm-auto-2.stormsav (99 KB)
+2026-12-25 16:59:17.266Z [save] Automatic save: storm-auto-2.stormsav (J0-110344).
+2026-12-25 16:59:17.874Z [ai] tick 3957175 side 1 Operational: Fin du passage : 12 unités reprennent leur route et leurs émissions
+2026-12-25 16:59:18.447Z [save] storm-auto-3.stormsav (99 KB)
+2026-12-25 16:59:18.447Z [save] Automatic save: storm-auto-3.stormsav (J0-111849).
+2026-12-25 16:59:19.631Z [save] storm-auto-1.stormsav (99 KB)
+2026-12-25 16:59:19.631Z [save] Automatic save: storm-auto-1.stormsav (J0-113356).
+2026-12-25 16:59:20.781Z [save] storm-auto-2.stormsav (100 KB)
+2026-12-25 16:59:20.781Z [save] Automatic save: storm-auto-2.stormsav (J0-114904).
+2026-12-25 16:59:20.915Z [event] tick 4260095 « Fin »
+2026-12-25 16:59:21.623Z [time] end of the simulation at tick 4320086: Some(Time)
+2026-12-25 16:59:54.202Z [status] tick 4320086 (T+43200 s), paused, level Max, achieved ×0.0, engine 0.01 ms/frame, 46/66 units alive, 1 subscribers
+2026-12-25 17:00:54.768Z [status] tick 4320086 (T+43200 s), paused, level Max, achieved ×0.0, engine 0.00 ms/frame, 46/66 units alive, 1 subscribers
+2026-12-25 17:01:55.342Z [status] tick 4320086 (T+43200 s), paused, level Max, achieved ×0.0, engine 0.01 ms/frame, 46/66 units alive, 1 subscribers
