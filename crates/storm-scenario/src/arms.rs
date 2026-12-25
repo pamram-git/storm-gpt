@@ -179,14 +179,23 @@ fn fit_weapons_phys(e: &mut Engine, base: &Base, cache: &mut BTreeMap<String, Op
     // The direct-fire weapons of a ground combat vehicle fight through its ground kit (lot P10.42).
     let direct: Vec<&str> = p.ground.as_ref().map(|g| g.value.ammo.iter().map(|x| x.weapon.as_str()).collect()).unwrap_or_default();
     for (weapon, count) in fits.iter().filter(|(w, n)| *n > 0 && !direct.contains(&w.as_str())) {
-        // Hypothesis H, lot P28: the attack role unlocks ground bursts.
-        // Keep a separate model so a shared gun never changes another role.
-        let idx = if p.class == "attack" && p.domain == storm_data::Domain::Air
+        // Hypothesis H: keep role-specific gun domains local to the mount.
+        // P28 adds ground fire for attack aircraft. P33b restores the missing
+        // air domain on the Biala until the catalogue marks its AZP-23 dual-use.
+        let attack = p.class == "attack" && p.domain == storm_data::Domain::Air;
+        let site = p.key == "dbs:ground:zsu-23-4mp-biala" && weapon == "dbs:weapon:azp-23-amur"
+            && base.weapon_physics.get(weapon).is_some_and(|w| !w.targets[0] && w.targets[2]);
+        let idx = if (attack || site)
             && base.weapon_physics.get(weapon).is_some_and(|w| w.class == Some(storm_data::WeaponClass::Gun)) {
-            let key = format!("attack:{weapon}");
+            let key = if site { format!("site:{weapon}") } else { format!("attack:{weapon}") };
             if let Some(i) = cache.get(&key) { *i } else {
                 let i = weapon_index(e, base, cache, weapon).and_then(|i| e.weapon_model(i).cloned()).map(|mut m| {
-                    m.range_max[2] = m.range_max[0];
+                    if site {
+                        m.range_min[0] = m.range_min[2];
+                        m.range_max[0] = m.range_max[2];
+                    } else {
+                        m.range_max[2] = m.range_max[0];
+                    }
                     e.add_weapon_model(m)
                 });
                 cache.insert(key, i);
