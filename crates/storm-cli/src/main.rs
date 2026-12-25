@@ -1059,6 +1059,29 @@ fn scenario_run(args: &[String]) -> Result<(), String> {
     let secs = wall.elapsed().as_secs_f64();
     let minutes = e.tick().0 as f64 * TICK_S / 60.0;
     println!("simulated {minutes:.0} min in {secs:.1} s: {:.1}x real time (fingerprint {:016x})", minutes * 60.0 / secs.max(1e-9), e.fingerprint());
+    // TA-09: launches by side and weapon, and how each ended (STORM_SHOTS=1).
+    if std::env::var("STORM_SHOTS").is_ok_and(|v| v == "1") {
+        use storm_core::engine::weapons::{Event, Outcome};
+        let mut launched: std::collections::BTreeMap<u32, (u8, String)> = std::collections::BTreeMap::new();
+        let mut tally: std::collections::BTreeMap<(u8, String), [u32; 5]> = std::collections::BTreeMap::new();
+        for ev in e.engagements() {
+            match ev {
+                Event::Launch { munition, shooter, weapon, .. } => {
+                    let side = e.unit(*shooter).map_or(9, |u| u.side);
+                    let name = e.weapon_model(*weapon).map_or("?".to_string(), |w| w.name.clone());
+                    tally.entry((side, name.clone())).or_default()[0] += 1;
+                    launched.insert(*munition, (side, name));
+                }
+                Event::Effect { munition, outcome, .. } => if let Some(k) = launched.get(munition) {
+                    let i = match outcome { Outcome::Killed => 1, Outcome::Damaged | Outcome::Impact => 2, _ => 3 };
+                    tally.entry(k.clone()).or_default()[i] += 1;
+                },
+                Event::Intercept { munition, kill: true, .. } => if let Some(k) = launched.get(munition) { tally.entry(k.clone()).or_default()[4] += 1; },
+                _ => {}
+            }
+        }
+        for ((side, name), n) in &tally { println!("   shots side {side} {name:<40} fired {:>4} killed {:>3} hit {:>3} unharmed {:>3} intercepted-by-it {:>3}", n[0], n[1], n[2], n[3], n[4]); }
+    }
     // Registry 50.4: the AI's operational decisions (STORM_AI=1), as the session log has them.
     if std::env::var("STORM_AI").is_ok_and(|v| v == "1") {
         for d in e.decisions().iter().filter(|d| matches!(d.level, storm_core::engine::ai::Level::Operational | storm_core::engine::ai::Level::Theatre)) {

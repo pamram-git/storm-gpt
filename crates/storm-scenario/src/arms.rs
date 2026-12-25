@@ -15,6 +15,10 @@ use storm_core::time::Tick;
 use storm_core::missile::{Band, Params, Profile, Sustain};
 use storm_data::{Base, Platform};
 
+/// TA-09 (H): beyond this range (m) a command-guided missile unable to engage aircraft flies on its
+/// own navigation and holds no fire-control channel.
+pub const COMMAND_CHANNEL_REACH: f64 = 100_000.0;
+
 /// Engine weapon type from the physics of the reconstructed base (format 11, lot P10.3), without
 /// any imported record: family, envelope by target domain, calibrated kinematics, seeker from
 /// the guidance (half field of view 30°, template), lethal radius from the explosive mass.
@@ -69,7 +73,15 @@ pub fn weapon_model_phys(name: &str, w: &storm_data::WeaponPhysics) -> Option<We
         // Lot P10.109: the published single-shot kill probability of a command-guided missile sets
         // its guidance error (command-noise-v1, in the engine's endgame).
         name: name.to_string(), kind, range_min, range_max, speed, explosive, pok: [w.single_shot_pk.as_ref().map(|p| p.value.clamp(0.0, 0.99)).unwrap_or(0.0), 0.0, 0.0, 0.0],
-        needs_channel: matches!(w.guidance, Some(Guidance::SemiActive | Guidance::Command)) && kind == WeaponKind::Missile,
+        // TA-09 (25/12/2026): a guidance the compiler reads as « command » also covers inertial and
+        // satellite navigation (Kh-101, Kh-555, Geran-2, Iskander): such a missile, unable to engage
+        // aircraft and flying far beyond any fire-control radar, needs no channel (a Tu-95MS could
+        // not fire its Kh-101 at all).
+        needs_channel: kind == WeaponKind::Missile && match w.guidance {
+            Some(Guidance::SemiActive) => true,
+            Some(Guidance::Command) => w.targets[0] || range < COMMAND_CHANNEL_REACH,
+            _ => false,
+        },
         kin, profile, stage: None, seeker,
         // Lot M11: a hit-to-kill interceptor kills by striking the target body.
         lethal_radius: if w.guidance == Some(Guidance::HitToKill) { storm_core::engine::weapons::HTK_LETHAL } else { storm_core::engine::weapons::lethal_radius(explosive) },
