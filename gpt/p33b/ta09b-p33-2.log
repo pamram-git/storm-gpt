@@ -1,0 +1,705 @@
+seed 20271112 (given by --seed)
+Aérien 9 bis : frappe de saturation sur Varsovie, défense prête — 40 units, start 1826571600
+   arms   11 Mamba 1                  channels  0: Aster 30 Block 1 ×8
+   arms   12 Mamba 2                  channels  0: Aster 30 Block 1 ×8
+   arms   13 Mamba 3                  channels  0: Aster 30 Block 1 ×8
+   arms   14 Mamba 4                  channels  0: Aster 30 Block 1 ×8
+   arms   16 NASAMS 1                 channels  0: AIM-120C AMRAAM ×6
+   arms   17 NASAMS 2                 channels  0: AIM-120C AMRAAM ×6
+   arms   18 NASAMS 3                 channels  0: AIM-120C AMRAAM ×6
+   arms   20 IRIS 1                   channels  0: IRIS-T SL (IRIS-T SLM) ×8
+   arms   21 IRIS 2                   channels  0: IRIS-T SL (IRIS-T SLM) ×8
+   arms   22 IRIS 3                   channels  0: IRIS-T SL (IRIS-T SLM) ×8
+   arms   24 Sentry                   channels  0: Cartouche de paillettes (aéronef, générique) ×60, Leurre infrarouge (aéronef, générique) ×60
+   arms   25 Jastrząb 1               channels  0: AIM-120C AMRAAM ×6, Cartouche de paillettes (aéronef, générique) ×60, Leurre infrarouge (aéronef, générique) ×60, M61A1 Vulcan 20 mm ×500, Réservoir largable de 370 gallons (F-16, sous voilure) ×2
+   arms   26 Jastrząb 2               channels  0: AIM-120C AMRAAM ×6, Cartouche de paillettes (aéronef, générique) ×60, Leurre infrarouge (aéronef, générique) ×60, M61A1 Vulcan 20 mm ×500, Réservoir largable de 370 gallons (F-16, sous voilure) ×2
+   arms   27 Jastrząb 3               channels  0: AIM-120C AMRAAM ×6, Cartouche de paillettes (aéronef, générique) ×60, Leurre infrarouge (aéronef, générique) ×60, M61A1 Vulcan 20 mm ×500, Réservoir largable de 370 gallons (F-16, sous voilure) ×2
+   arms   28 Jastrząb 4               channels  0: AIM-120C AMRAAM ×6, Cartouche de paillettes (aéronef, générique) ×60, Leurre infrarouge (aéronef, générique) ×60, M61A1 Vulcan 20 mm ×500, Réservoir largable de 370 gallons (F-16, sous voilure) ×2
+   arms   29 Jastrząb 5               channels  0: AIM-120C AMRAAM ×6, Cartouche de paillettes (aéronef, générique) ×60, Leurre infrarouge (aéronef, générique) ×60, M61A1 Vulcan 20 mm ×500, Réservoir largable de 370 gallons (F-16, sous voilure) ×2
+   arms   30 Jastrząb 6               channels  0: AIM-120C AMRAAM ×6, Cartouche de paillettes (aéronef, générique) ×60, Leurre infrarouge (aéronef, générique) ×60, M61A1 Vulcan 20 mm ×500, Réservoir largable de 370 gallons (F-16, sous voilure) ×2
+   arms   31 Bear 1                   channels  0: Cartouche de paillettes (aéronef, générique) ×60, Leurre infrarouge (aéronef, générique) ×60, Kh-101 ×6
+   arms   32 Bear 2                   channels  0: Cartouche de paillettes (aéronef, générique) ×60, Leurre infrarouge (aéronef, générique) ×60, Kh-101 ×6
+   arms   33 Bear 3                   channels  0: Cartouche de paillettes (aéronef, générique) ×60, Leurre infrarouge (aéronef, générique) ×60, Kh-101 ×6
+   arms   34 Bear 4                   channels  0: Cartouche de paillettes (aéronef, générique) ×60, Leurre infrarouge (aéronef, générique) ×60, Kh-101 ×6
+   arms   35 Blackjack 1              channels  0: Cartouche de paillettes (aéronef, générique) ×60, Leurre infrarouge (aéronef, générique) ×60, Kh-101 ×12
+   arms   36 Blackjack 2              channels  0: Cartouche de paillettes (aéronef, générique) ×60, Leurre infrarouge (aéronef, générique) ×60, Kh-101 ×12
+   arms   67 Canon de Mościska        channels  0: Grom ×4, AZP-23 Amur 23 mm (quadritube, ZSU-23-4) ×2000
+   arms   68 Canon de Praga           channels  0: Grom ×4, AZP-23 Amur 23 mm (quadritube, ZSU-23-4) ×2000
+   arms   69 Canon de Modlin          channels  0: Grom ×4, AZP-23 Amur 23 mm (quadritube, ZSU-23-4) ×2000
+   arms   70 Canon de Kozienice       channels  0: Grom ×4, AZP-23 Amur 23 mm (quadritube, ZSU-23-4) ×2000
+tracks blue  0 ( 0 id.,  0 IFF,  0 bearing only) red  9 ( 9 id.,  0 IFF,  0 bearing only)  T+  15 min  sun -55.3°  patrol  1  rtb  0  grounded  4  crashed 0  fuel min 5062 kg
+tracks blue  0 ( 0 id.,  0 IFF,  0 bearing only) red  9 ( 9 id.,  0 IFF,  0 bearing only)  T+  30 min  sun -56.2°  patrol  1  rtb  0  grounded  4  crashed 0  fuel min 4509 kg
+tracks blue  0 ( 0 id.,  0 IFF,  0 bearing only) red  9 ( 9 id.,  0 IFF,  0 bearing only)  T+  45 min  sun -57.0°  patrol  1  rtb  0  grounded  4  crashed 0  fuel min 4014 kg
+tracks blue  0 ( 0 id.,  0 IFF,  0 bearing only) red  9 ( 9 id.,  0 IFF,  0 bearing only)  T+  60 min  sun -57.4°  patrol  1  rtb  6  grounded  4  crashed 0  fuel min 3525 kg
+tracks blue  0 ( 0 id.,  0 IFF,  0 bearing only) red  9 ( 9 id.,  0 IFF,  0 bearing only)  T+  75 min  sun -57.7°  patrol  1  rtb  6  grounded  4  crashed 0  fuel min 3062 kg
+tracks blue  1 ( 0 id.,  0 IFF,  0 bearing only) red  9 ( 9 id.,  0 IFF,  0 bearing only)  T+  90 min  sun -57.6°  patrol  1  rtb  6  grounded  4  crashed 0  fuel min 2649 kg
+tracks blue  1 ( 0 id.,  0 IFF,  0 bearing only) red  6 ( 6 id.,  0 IFF,  0 bearing only)  T+ 105 min  sun -57.3°  patrol  1  rtb  6  grounded  4  crashed 0  fuel min 2244 kg
+tracks blue  1 ( 0 id.,  0 IFF,  0 bearing only) red  6 ( 6 id.,  0 IFF,  0 bearing only)  T+ 120 min  sun -56.7°  patrol  1  rtb  6  grounded  4  crashed 0  fuel min 1845 kg
+tracks blue  1 ( 0 id.,  0 IFF,  0 bearing only) red  6 ( 6 id.,  0 IFF,  0 bearing only)  T+ 135 min  sun -55.9°  patrol  1  rtb  4  grounded  6  crashed 0  fuel min 1452 kg
+tracks blue  1 ( 0 id.,  0 IFF,  0 bearing only) red  6 ( 6 id.,  0 IFF,  0 bearing only)  T+ 150 min  sun -54.8°  patrol  1  rtb  4  grounded  4  crashed 0  fuel min 1062 kg
+tracks blue  1 ( 0 id.,  0 IFF,  0 bearing only) red  6 ( 6 id.,  0 IFF,  0 bearing only)  T+ 165 min  sun -53.6°  patrol  1  rtb  2  grounded  8  crashed 0  fuel min  659 kg
+tracks blue  1 ( 0 id.,  0 IFF,  0 bearing only) red  6 ( 6 id.,  0 IFF,  0 bearing only)  T+ 180 min  sun -52.1°  patrol  1  rtb  0  grounded 10  crashed 0  fuel min 3886 kg
+tracks blue  1 ( 0 id.,  0 IFF,  0 bearing only) red  6 ( 6 id.,  0 IFF,  0 bearing only)  T+ 195 min  sun -50.6°  patrol  1  rtb  0  grounded 10  crashed 0  fuel min 3400 kg
+tracks blue  1 ( 0 id.,  0 IFF,  0 bearing only) red  6 ( 6 id.,  0 IFF,  0 bearing only)  T+ 210 min  sun -48.8°  patrol  1  rtb  0  grounded 10  crashed 0  fuel min 2956 kg
+tracks blue  1 ( 0 id.,  0 IFF,  0 bearing only) red  6 ( 6 id.,  0 IFF,  0 bearing only)  T+ 225 min  sun -47.0°  patrol  1  rtb  0  grounded 10  crashed 0  fuel min 2318 kg
+tracks blue  1 ( 0 id.,  0 IFF,  0 bearing only) red  6 ( 6 id.,  0 IFF,  0 bearing only)  T+ 240 min  sun -45.0°  patrol  1  rtb  1  grounded  9  crashed 0  fuel min    5 kg
+tracks blue  2 ( 0 id.,  0 IFF,  0 bearing only) red  6 ( 6 id.,  0 IFF,  0 bearing only)  T+ 255 min  sun -43.0°  patrol  1  rtb  0  grounded 10  crashed 0  fuel min    5 kg
+tracks blue  1 ( 0 id.,  0 IFF,  0 bearing only) red  6 ( 6 id.,  0 IFF,  0 bearing only)  T+ 270 min  sun -40.9°  patrol  1  rtb  0  grounded 10  crashed 0  fuel min    5 kg
+tracks blue  3 ( 0 id.,  1 IFF,  0 bearing only) red  6 ( 6 id.,  0 IFF,  0 bearing only)  T+ 285 min  sun -38.7°  patrol  1  rtb  1  grounded  9  crashed 0  fuel min    5 kg
+tracks blue  2 ( 0 id.,  1 IFF,  0 bearing only) red  6 ( 6 id.,  0 IFF,  0 bearing only)  T+ 300 min  sun -36.5°  patrol  1  rtb  2  grounded  8  crashed 0  fuel min    4 kg
+tracks blue  3 ( 0 id.,  2 IFF,  0 bearing only) red  6 ( 6 id.,  0 IFF,  0 bearing only)  T+ 315 min  sun -34.2°  patrol  1  rtb  0  grounded 10  crashed 0  fuel min    4 kg
+tracks blue  3 ( 0 id.,  1 IFF,  0 bearing only) red  6 ( 6 id.,  0 IFF,  0 bearing only)  T+ 330 min  sun -31.9°  patrol  1  rtb  0  grounded 10  crashed 0  fuel min    4 kg
+tracks blue  3 ( 0 id.,  2 IFF,  0 bearing only) red  6 ( 6 id.,  0 IFF,  0 bearing only)  T+ 345 min  sun -29.6°  patrol  1  rtb  0  grounded 10  crashed 0  fuel min    4 kg
+tracks blue  3 ( 1 id.,  1 IFF,  0 bearing only) red  6 ( 6 id.,  0 IFF,  0 bearing only)  T+ 360 min  sun -27.3°  patrol  1  rtb  0  grounded  9  crashed 0  fuel min    4 kg
+tracks blue  3 ( 1 id.,  1 IFF,  0 bearing only) red  6 ( 6 id.,  0 IFF,  0 bearing only)  T+ 375 min  sun -25.0°  patrol  1  rtb  1  grounded  9  crashed 0  fuel min    3 kg
+tracks blue  3 ( 1 id.,  1 IFF,  0 bearing only) red  6 ( 6 id.,  0 IFF,  0 bearing only)  T+ 390 min  sun -22.7°  patrol  1  rtb  0  grounded 10  crashed 0  fuel min    3 kg
+tracks blue  3 ( 1 id.,  1 IFF,  0 bearing only) red  6 ( 6 id.,  0 IFF,  0 bearing only)  T+ 405 min  sun -20.4°  patrol  1  rtb  0  grounded 10  crashed 0  fuel min    3 kg
+tracks blue  3 ( 1 id.,  1 IFF,  0 bearing only) red  6 ( 6 id.,  0 IFF,  0 bearing only)  T+ 420 min  sun -18.1°  patrol  1  rtb  0  grounded 10  crashed 0  fuel min    3 kg
+tracks blue  3 ( 0 id.,  2 IFF,  0 bearing only) red  6 ( 6 id.,  0 IFF,  0 bearing only)  T+ 435 min  sun -15.8°  patrol  1  rtb  0  grounded  9  crashed 0  fuel min    2 kg
+tracks blue  3 ( 0 id.,  2 IFF,  0 bearing only) red  6 ( 6 id.,  0 IFF,  0 bearing only)  T+ 450 min  sun -13.5°  patrol  1  rtb  1  grounded  9  crashed 0  fuel min    2 kg
+tracks blue  2 ( 0 id.,  1 IFF,  0 bearing only) red  6 ( 6 id.,  0 IFF,  0 bearing only)  T+ 465 min  sun -11.3°  patrol  1  rtb  0  grounded 10  crashed 0  fuel min    2 kg
+tracks blue  2 ( 0 id.,  1 IFF,  0 bearing only) red  6 ( 6 id.,  0 IFF,  0 bearing only)  T+ 480 min  sun  -9.1°  patrol  1  rtb  0  grounded 10  crashed 0  fuel min    2 kg
+tracks blue  2 ( 0 id.,  1 IFF,  0 bearing only) red  6 ( 6 id.,  0 IFF,  0 bearing only)  T+ 495 min  sun  -6.9°  patrol  1  rtb  0  grounded  9  crashed 0  fuel min    1 kg
+tracks blue  2 ( 0 id.,  1 IFF,  0 bearing only) red  6 ( 6 id.,  0 IFF,  0 bearing only)  T+ 510 min  sun  -4.8°  patrol  1  rtb  1  grounded  9  crashed 0  fuel min    1 kg
+tracks blue  2 ( 0 id.,  1 IFF,  0 bearing only) red  6 ( 6 id.,  0 IFF,  0 bearing only)  T+ 525 min  sun  -2.7°  patrol  1  rtb  0  grounded 10  crashed 0  fuel min    1 kg
+tracks blue  2 ( 0 id.,  1 IFF,  0 bearing only) red  6 ( 6 id.,  0 IFF,  0 bearing only)  T+ 540 min  sun  -0.7°  patrol  1  rtb  0  grounded 10  crashed 0  fuel min    1 kg
+tracks blue  2 ( 0 id.,  1 IFF,  0 bearing only) red  6 ( 6 id.,  0 IFF,  0 bearing only)  T+ 555 min  sun   1.3°  patrol  1  rtb  0  grounded 10  crashed 0  fuel min    1 kg
+tracks blue  2 ( 0 id.,  1 IFF,  0 bearing only) red  6 ( 6 id.,  0 IFF,  0 bearing only)  T+ 570 min  sun   3.1°  patrol  1  rtb  0  grounded  9  crashed 0  fuel min    0 kg
+tracks blue  2 ( 0 id.,  1 IFF,  0 bearing only) red  6 ( 6 id.,  0 IFF,  0 bearing only)  T+ 585 min  sun   5.0°  patrol  1  rtb  1  grounded  9  crashed 0  fuel min    0 kg
+tracks blue  1 ( 0 id.,  0 IFF,  0 bearing only) red  6 ( 6 id.,  0 IFF,  0 bearing only)  T+ 600 min  sun   6.7°  patrol  1  rtb  0  grounded 10  crashed 5  fuel min    0 kg
+tracks blue  1 ( 0 id.,  0 IFF,  0 bearing only) red  6 ( 6 id.,  0 IFF,  0 bearing only)  T+ 615 min  sun   8.3°  patrol  1  rtb  0  grounded 10  crashed 5  fuel min    0 kg
+tracks blue  1 ( 0 id.,  0 IFF,  0 bearing only) red  6 ( 6 id.,  0 IFF,  0 bearing only)  T+ 630 min  sun   9.9°  patrol  1  rtb  0  grounded  9  crashed 5  fuel min    0 kg
+tracks blue  1 ( 0 id.,  0 IFF,  0 bearing only) red  6 ( 6 id.,  0 IFF,  0 bearing only)  T+ 645 min  sun  11.3°  patrol  1  rtb  1  grounded  9  crashed 5  fuel min    0 kg
+tracks blue  1 ( 0 id.,  0 IFF,  0 bearing only) red  6 ( 6 id.,  0 IFF,  0 bearing only)  T+ 660 min  sun  12.7°  patrol  1  rtb  0  grounded 10  crashed 5  fuel min    0 kg
+tracks blue  1 ( 0 id.,  0 IFF,  0 bearing only) red  6 ( 6 id.,  0 IFF,  0 bearing only)  T+ 675 min  sun  13.9°  patrol  1  rtb  0  grounded 10  crashed 5  fuel min    0 kg
+tracks blue  1 ( 0 id.,  0 IFF,  0 bearing only) red  6 ( 6 id.,  0 IFF,  0 bearing only)  T+ 690 min  sun  15.0°  patrol  0  rtb  0  grounded 10  crashed 5  fuel min    0 kg
+tracks blue  1 ( 0 id.,  0 IFF,  0 bearing only) red  6 ( 6 id.,  0 IFF,  0 bearing only)  T+ 705 min  sun  16.0°  patrol  0  rtb  0  grounded 10  crashed 5  fuel min    0 kg
+tracks blue  0 ( 0 id.,  0 IFF,  0 bearing only) red  6 ( 6 id.,  0 IFF,  0 bearing only)  T+ 720 min  sun  16.8°  patrol  0  rtb  1  grounded 10  crashed 5  fuel min    0 kg
+simulated 720 min in 51.8 s: 834.4x real time (fingerprint 29ff95640368186e)
+  1 Centrale de Kozienice 1  51.6650  21.4700 alt      0 spd   0.0 fuel       0 Idle
+  2 Centrale de Kozienice 2  51.6650  21.4787 alt      0 spd   0.0 fuel       0 Idle
+  3 Poste électrique de Mościska  52.2470  20.8660 alt      0 spd   0.0 fuel       0 Idle
+  4 Dépôt de carburant de Płock 1  52.5820  19.7350 alt      0 spd   0.0 fuel       0 Idle
+  5 Dépôt de carburant de Płock 2  52.5820  19.7439 alt      0 spd   0.0 fuel       0 Idle
+  6 Dépôt de carburant de Płock 3  52.5820  19.7527 alt      0 spd   0.0 fuel       0 Idle
+  7 Gare de triage de Praga 1  52.2680  21.0720 alt      0 spd   0.0 fuel       0 Idle
+  8 Gare de triage de Praga 2  52.2680  21.0808 alt      0 spd   0.0 fuel       0 Idle
+  9 Piste de Modlin   52.4510  20.6520 alt      0 spd   0.0 fuel       0 Idle
+ 10 Arabel            52.1500  20.9600 alt      0 spd   0.0 fuel       0 Idle
+ 11 Mamba 1           52.1450  20.9750 alt      0 spd   0.0 fuel       0 Idle
+ 12 Mamba 2           52.1450  20.9838 alt      0 spd   0.0 fuel       0 Idle
+ 13 Mamba 3           52.1450  20.9926 alt      0 spd   0.0 fuel       0 Idle
+ 14 Mamba 4           52.1450  21.0013 alt      0 spd   0.0 fuel       0 Idle
+ 15 Sentinel          51.6900  21.4300 alt      0 spd   0.0 fuel       0 Idle
+ 16 NASAMS 1          51.6800  21.4450 alt      0 spd   0.0 fuel       0 Idle
+ 17 NASAMS 2          51.6800  21.4537 alt      0 spd   0.0 fuel       0 Idle
+ 18 NASAMS 3          51.6800  21.4624 alt      0 spd   0.0 fuel       0 Idle
+ 19 TRML              52.3800  20.8000 alt      0 spd   0.0 fuel       0 Idle
+ 20 IRIS 1            52.3750  20.8150 alt      0 spd   0.0 fuel       0 Idle
+ 21 IRIS 2            52.3750  20.8238 alt      0 spd   0.0 fuel       0 Idle
+ 22 IRIS 3            52.3750  20.8327 alt      0 spd   0.0 fuel       0 Idle
+ 23 Radar Garwolin    51.9000  21.6200 alt      0 spd   0.0 fuel       0 Idle
+ 24 Sentry            51.5510  19.1790 alt    193 spd   0.0 fuel   70371 Grounded { until: Tick(4379620) }
+ 25 Jastrząb 1        52.0545  22.6382 alt   6000 spd 217.2 fuel    4131 Goto { lat: 0.9137209973664523, lon: 0.38659274044262615, speed: 220.0 }
+ 26 Jastrząb 2        51.6792  19.8053 alt   5051 spd 235.0 fuel     524 ReturnToBase
+ 27 Jastrząb 3        51.5510  19.1790 alt    193 spd   0.0 fuel    5415 Grounded { until: Tick(9223372036854775807) }
+ 28 Jastrząb 4        51.8736  21.9195 alt   6000 spd 220.0 fuel    2073 Goto { lat: 0.9058670896663396, lon: 0.3814005726211356, speed: 220.0 }
+ 29 Jastrząb 5        51.5510  19.1790 alt    193 spd   0.0 fuel    5415 Grounded { until: Tick(9223372036854775807) }
+ 30 Jastrząb 6        51.5510  19.1790 alt    193 spd   0.0 fuel    5415 Grounded { until: Tick(9223372036854775807) }
+ 31 Bear 1            51.4810  46.2110 alt     30 spd   0.0 fuel   60517 Grounded { until: Tick(4698075) }
+ 32 Bear 2            51.4810  46.2110 alt     30 spd   0.0 fuel   60517 Grounded { until: Tick(4698075) }
+ 33 Bear 3            51.4810  46.2110 alt     30 spd   0.0 fuel   60517 Grounded { until: Tick(4698075) }
+ 34 Bear 4            51.4810  46.2110 alt     30 spd   0.0 fuel   60517 Grounded { until: Tick(4698075) }
+ 35 Blackjack 1       51.4810  46.2110 alt     30 spd   0.0 fuel   98965 Grounded { until: Tick(4530075) }
+ 36 Blackjack 2       51.4810  46.2110 alt     30 spd   0.0 fuel   98965 Grounded { until: Tick(4530075) }
+ 37 Buyan 1           55.0500  19.7000 alt      0 spd   0.0 fuel   82295 Idle
+ 38 Buyan 2           55.0500  19.7094 alt      0 spd   0.0 fuel   82295 Idle
+ 39 Geran Baranavitchy 1  53.0500  26.1500 alt      0 spd   0.0 fuel       0 Idle
+ 40 Geran Baranavitchy 2  53.0500  26.1590 alt      0 spd   0.0 fuel       0 Idle
+ 41 Geran Baranavitchy 3  53.0500  26.1679 alt      0 spd   0.0 fuel       0 Idle
+ 42 Geran Baranavitchy 4  53.0500  26.1769 alt      0 spd   0.0 fuel       0 Idle
+ 43 Geran Baranavitchy 5  53.0500  26.1859 alt      0 spd   0.0 fuel       0 Idle
+ 44 Geran Baranavitchy 6  53.0500  26.1948 alt      0 spd   0.0 fuel       0 Idle
+ 45 Geran Mazyr 1     52.0500  29.2500 alt      0 spd   0.0 fuel       0 Idle
+ 46 Geran Mazyr 2     52.0500  29.2588 alt      0 spd   0.0 fuel       0 Idle
+ 47 Geran Mazyr 3     52.0500  29.2675 alt      0 spd   0.0 fuel       0 Idle
+ 48 Geran Mazyr 4     52.0500  29.2763 alt      0 spd   0.0 fuel       0 Idle
+ 49 Geran Mazyr 5     52.0500  29.2851 alt      0 spd   0.0 fuel       0 Idle
+ 50 Geran Mazyr 6     52.0500  29.2938 alt      0 spd   0.0 fuel       0 Idle
+ 51 Gerbera nord 1    52.4199  22.1216 alt    300 spd   0.0 fuel       3 Evade { hdg: 4.777185054137725, until: Tick(2352465) }
+ 52 Gerbera nord 2    52.4222  22.0847 alt    223 spd   0.0 fuel       0 Evade { hdg: 4.108392946082182, until: Tick(3567665) }
+ 53 Gerbera nord 3    52.4237  22.0915 alt      0 spd   0.0 fuel       0 Idle
+ 54 Gerbera nord 4    52.4224  22.0828 alt      0 spd   0.0 fuel       0 Idle
+ 55 Gerbera nord 5    52.4228  22.0763 alt      0 spd   0.0 fuel       0 Idle
+ 56 Gerbera nord 6    52.4211  22.0703 alt      0 spd   0.0 fuel       0 Idle
+ 57 Gerbera nord 7    52.4207  22.0567 alt    162 spd   0.0 fuel       0 Evade { hdg: 0.987416115475507, until: Tick(3569065) }
+ 58 Gerbera nord 8    52.4202  22.0577 alt      0 spd   0.0 fuel       0 Idle
+ 59 Gerbera sud 1     51.7056  22.1756 alt    300 spd   0.0 fuel       3 Goto { lat: 0.9023352232810684, lon: 0.37437312455278365, speed: 26.663999999999998 }
+ 60 Gerbera sud 2     51.7077  22.1837 alt    300 spd   0.0 fuel       3 Evade { hdg: 6.153225025192, until: Tick(2241185) }
+ 61 Gerbera sud 3     51.7074  22.1901 alt    300 spd   0.0 fuel       3 Evade { hdg: 6.1778355453549425, until: Tick(2242225) }
+ 62 Gerbera sud 4     51.7071  22.1962 alt    300 spd   0.0 fuel       3 Evade { hdg: 6.187028394880166, until: Tick(2243415) }
+ 63 Gerbera sud 5     51.7033  22.1054 alt    300 spd   0.0 fuel       3 Goto { lat: 0.9023352232810684, lon: 0.37437312455278365, speed: 26.663999999999998 }
+ 64 Gerbera sud 6     51.7062  21.5955 alt    300 spd   0.0 fuel       3 Evade { hdg: 6.030003502554307, until: Tick(2526465) }
+ 65 Gerbera sud 7     51.7061  22.2533 alt    300 spd   0.0 fuel       3 Goto { lat: 0.9023352232810684, lon: 0.37437312455278365, speed: 26.663999999999998 }
+ 66 Gerbera sud 8     51.7126  21.6074 alt    300 spd   0.0 fuel       3 Evade { hdg: 5.995123431443171, until: Tick(2529655) }
+ 67 Canon de Mościska  52.2470  20.8660 alt      0 spd   0.0 fuel       0 Idle
+ 68 Canon de Praga    52.2680  21.0720 alt      0 spd   0.0 fuel       0 Idle
+ 69 Canon de Modlin   52.4510  20.6520 alt      0 spd   0.0 fuel       0 Idle
+ 70 Canon de Kozienice  51.6650  21.4700 alt      0 spd   0.0 fuel       0 Idle
+  T+  55.0 min  Bear 1 tire Kh-101 sur le contact C3
+  T+  55.0 min  Bear 2 tire Kh-101 sur le contact C3
+  T+  55.0 min  Bear 3 tire Kh-101 sur le contact C3
+  T+  55.0 min  Bear 4 tire Kh-101 sur le contact C3
+  T+  55.0 min  Blackjack 1 tire Kh-101 sur le contact C1
+  T+  55.0 min  Blackjack 2 tire Kh-101 sur le contact C1
+  T+  55.1 min  Bear 1 tire Kh-101 sur le contact C7
+  T+  55.1 min  Bear 2 tire Kh-101 sur le contact C7
+  T+  55.1 min  Bear 3 tire Kh-101 sur le contact C7
+  T+  55.1 min  Bear 4 tire Kh-101 sur le contact C7
+  T+  55.1 min  Blackjack 1 tire Kh-101 sur le contact C2
+  T+  55.1 min  Blackjack 2 tire Kh-101 sur le contact C2
+  T+  55.1 min  Bear 1 tire Kh-101 sur le contact C8
+  T+  55.1 min  Bear 2 tire Kh-101 sur le contact C8
+  T+  55.1 min  Bear 3 tire Kh-101 sur le contact C8
+  T+  55.1 min  Bear 4 tire Kh-101 sur le contact C8
+  T+  55.1 min  Bear 1 tire Kh-101 sur le contact C9
+  T+  55.1 min  Bear 2 tire Kh-101 sur le contact C9
+  T+  55.1 min  Bear 3 tire Kh-101 sur le contact C9
+  T+  55.1 min  Bear 4 tire Kh-101 sur le contact C9
+  T+  75.0 min  Buyan 1 tire 3M-14 Kalibr (SS-N-30A) sur Dépôt de carburant de Płock 1
+  T+  75.0 min  Buyan 2 tire 3M-14 Kalibr (SS-N-30A) sur Dépôt de carburant de Płock 1
+  T+  75.1 min  Buyan 1 tire 3M-14 Kalibr (SS-N-30A) sur Dépôt de carburant de Płock 1
+  T+  75.1 min  Buyan 2 tire 3M-14 Kalibr (SS-N-30A) sur Dépôt de carburant de Płock 3
+  T+  75.1 min  Buyan 1 tire 3M-14 Kalibr (SS-N-30A) sur Dépôt de carburant de Płock 1
+  T+  75.1 min  Buyan 2 tire 3M-14 Kalibr (SS-N-30A) sur Dépôt de carburant de Płock 3
+  T+  75.1 min  Buyan 1 tire 3M-14 Kalibr (SS-N-30A) sur Dépôt de carburant de Płock 1
+  T+  75.1 min  Buyan 2 tire 3M-14 Kalibr (SS-N-30A) sur Dépôt de carburant de Płock 3
+  T+  75.2 min  Buyan 1 tire 3M-14 Kalibr (SS-N-30A) sur Dépôt de carburant de Płock 1
+  T+  75.2 min  Buyan 2 tire 3M-14 Kalibr (SS-N-30A) sur Dépôt de carburant de Płock 3
+  T+  75.2 min  Buyan 1 tire 3M-14 Kalibr (SS-N-30A) sur Dépôt de carburant de Płock 2
+  T+  75.2 min  Buyan 2 tire 3M-14 Kalibr (SS-N-30A) sur Dépôt de carburant de Płock 2
+  T+  75.2 min  Buyan 1 tire 3M-14 Kalibr (SS-N-30A) sur Dépôt de carburant de Płock 2
+  T+  75.3 min  Buyan 1 tire 3M-14 Kalibr (SS-N-30A) sur Dépôt de carburant de Płock 2
+  T+  83.5 min  Jastrząb 1 tire AIM-120C AMRAAM sur une munition en approche
+  T+  83.5 min  Jastrząb 1 tire AIM-120C AMRAAM sur une munition en approche
+  T+  83.6 min  Jastrząb 1 tire AIM-120C AMRAAM sur une munition en approche
+  T+  83.6 min  Jastrząb 1 tire AIM-120C AMRAAM sur une munition en approche
+  T+  83.6 min  Jastrząb 1 tire AIM-120C AMRAAM sur une munition en approche
+  T+  83.7 min  Jastrząb 1 tire AIM-120C AMRAAM sur une munition en approche
+  T+  84.0 min  AIM-120C AMRAAM de Jastrząb 1 manque Kh-101 (passage 23 m)
+  T+  84.0 min  AIM-120C AMRAAM de Jastrząb 1 abat Kh-101 (passage 9 m)
+  T+  84.0 min  Kh-101 de Blackjack 2 abattu en vol
+  T+  84.1 min  AIM-120C AMRAAM de Jastrząb 1 manque Kh-101 (passage 11 m)
+  T+  84.1 min  AIM-120C AMRAAM de Jastrząb 1 manque Kh-101 (passage 13 m)
+  T+  84.1 min  AIM-120C AMRAAM de Jastrząb 1 abat Kh-101 (passage 3 m)
+  T+  84.1 min  Kh-101 de Blackjack 2 abattu en vol
+  T+  84.1 min  AIM-120C AMRAAM de Jastrząb 1 : cible disparue
+  T+  84.2 min  Mamba 4 tire Aster 30 Block 1 sur une munition en approche
+  T+  84.2 min  Mamba 3 tire Aster 30 Block 1 sur une munition en approche
+  T+  84.2 min  Mamba 4 tire Aster 30 Block 1 sur une munition en approche
+  T+  84.2 min  Mamba 3 tire Aster 30 Block 1 sur une munition en approche
+  T+  84.2 min  Mamba 4 tire Aster 30 Block 1 sur une munition en approche
+  T+  84.3 min  Mamba 2 tire Aster 30 Block 1 sur une munition en approche
+  T+  84.3 min  Mamba 3 tire Aster 30 Block 1 sur une munition en approche
+  T+  84.3 min  Mamba 4 tire Aster 30 Block 1 sur une munition en approche
+  T+  84.3 min  Mamba 2 tire Aster 30 Block 1 sur une munition en approche
+  T+  84.3 min  Mamba 3 tire Aster 30 Block 1 sur une munition en approche
+  T+  84.3 min  Mamba 4 tire Aster 30 Block 1 sur une munition en approche
+  T+  84.3 min  Mamba 1 tire Aster 30 Block 1 sur une munition en approche
+  T+  84.3 min  Mamba 2 tire Aster 30 Block 1 sur une munition en approche
+  T+  84.3 min  Mamba 3 tire Aster 30 Block 1 sur une munition en approche
+  T+  84.3 min  Mamba 4 tire Aster 30 Block 1 sur une munition en approche
+  T+  84.4 min  Mamba 1 tire Aster 30 Block 1 sur une munition en approche
+  T+  84.4 min  Mamba 2 tire Aster 30 Block 1 sur une munition en approche
+  T+  84.4 min  Mamba 3 tire Aster 30 Block 1 sur une munition en approche
+  T+  84.4 min  Mamba 1 tire Aster 30 Block 1 sur une munition en approche
+  T+  84.4 min  Mamba 2 tire Aster 30 Block 1 sur une munition en approche
+  T+  84.4 min  Mamba 4 tire Aster 30 Block 1 sur une munition en approche
+  T+  84.4 min  Mamba 3 tire Aster 30 Block 1 sur une munition en approche
+  T+  84.4 min  Mamba 1 tire Aster 30 Block 1 sur une munition en approche
+  T+  84.4 min  Mamba 2 tire Aster 30 Block 1 sur une munition en approche
+  T+  85.0 min  Mamba 4 tire Aster 30 Block 1 sur une munition en approche
+  T+  85.1 min  Mamba 3 tire Aster 30 Block 1 sur une munition en approche
+  T+  85.1 min  Mamba 2 tire Aster 30 Block 1 sur une munition en approche
+  T+  85.1 min  Mamba 2 tire Aster 30 Block 1 sur une munition en approche
+  T+  85.1 min  Mamba 1 tire Aster 30 Block 1 sur une munition en approche
+  T+  85.2 min  Mamba 1 tire Aster 30 Block 1 sur une munition en approche
+  T+  85.2 min  Mamba 1 tire Aster 30 Block 1 sur une munition en approche
+  T+  85.2 min  Mamba 1 tire Aster 30 Block 1 sur une munition en approche
+  T+  85.8 min  Aster 30 Block 1 de Mamba 4 abat Kh-101 (passage 2 m)
+  T+  85.8 min  Kh-101 de Bear 1 abattu en vol
+  T+  85.9 min  Aster 30 Block 1 de Mamba 3 abat Kh-101 (passage 10 m)
+  T+  85.9 min  Aster 30 Block 1 de Mamba 4 : cible disparue
+  T+  85.9 min  Kh-101 de Bear 2 abattu en vol
+  T+  85.9 min  Aster 30 Block 1 de Mamba 4 manque Kh-101 (passage 12 m)
+  T+  85.9 min  Aster 30 Block 1 de Mamba 4 manque Kh-101 (passage 14 m)
+  T+  85.9 min  Aster 30 Block 1 de Mamba 3 : cible disparue
+  T+  85.9 min  Aster 30 Block 1 de Mamba 3 manque Kh-101 (passage 8 m)
+  T+  85.9 min  Aster 30 Block 1 de Mamba 2 manque Kh-101 (passage 17 m)
+  T+  85.9 min  Aster 30 Block 1 de Mamba 4 abat Kh-101 (passage 4 m)
+  T+  85.9 min  Kh-101 de Bear 2 abattu en vol
+  T+  85.9 min  Aster 30 Block 1 de Mamba 3 manque Kh-101 (passage 9 m)
+  T+  85.9 min  Aster 30 Block 1 de Mamba 2 abat Kh-101 (passage 11 m)
+  T+  85.9 min  Kh-101 de Bear 1 abattu en vol
+  T+  85.9 min  Aster 30 Block 1 de Mamba 4 abat Kh-101 (passage 6 m)
+  T+  85.9 min  Kh-101 de Bear 4 abattu en vol
+  T+  86.0 min  Aster 30 Block 1 de Mamba 3 manque Kh-101 (passage 16 m)
+  T+  86.0 min  Aster 30 Block 1 de Mamba 1 manque Kh-101 (passage 10 m)
+  T+  86.0 min  Aster 30 Block 1 de Mamba 2 : cible disparue
+  T+  86.0 min  Aster 30 Block 1 de Mamba 4 manque Kh-101 (passage 7 m)
+  T+  86.0 min  Aster 30 Block 1 de Mamba 3 abat Kh-101 (passage 7 m)
+  T+  86.0 min  Kh-101 de Bear 1 abattu en vol
+  T+  86.0 min  Aster 30 Block 1 de Mamba 2 : cible disparue
+  T+  86.0 min  Aster 30 Block 1 de Mamba 2 manque Kh-101 (passage 4 m)
+  T+  86.0 min  Aster 30 Block 1 de Mamba 3 manque Kh-101 (passage 11 m)
+  T+  86.0 min  Aster 30 Block 1 de Mamba 1 : cible disparue
+  T+  86.0 min  Aster 30 Block 1 de Mamba 1 manque Kh-101 (passage 11 m)
+  T+  86.0 min  Aster 30 Block 1 de Mamba 2 abat Kh-101 (passage 4 m)
+  T+  86.0 min  Kh-101 de Bear 4 abattu en vol
+  T+  86.1 min  Aster 30 Block 1 de Mamba 1 : cible disparue
+  T+  86.7 min  Aster 30 Block 1 de Mamba 4 : à court d'énergie
+  T+  86.7 min  Aster 30 Block 1 de Mamba 2 : à court d'énergie
+  T+  86.7 min  Aster 30 Block 1 de Mamba 3 : à court d'énergie
+  T+  86.8 min  Aster 30 Block 1 de Mamba 2 : à court d'énergie
+  T+  86.8 min  Aster 30 Block 1 de Mamba 1 : à court d'énergie
+  T+  86.8 min  Aster 30 Block 1 de Mamba 1 : à court d'énergie
+  T+  86.9 min  Aster 30 Block 1 de Mamba 1 : à court d'énergie
+  T+  86.9 min  Aster 30 Block 1 de Mamba 1 manque Kh-101 (passage 11 m)
+  T+  87.6 min  Jastrząb 3 tire AIM-120C AMRAAM sur une munition en approche
+  T+  87.6 min  Jastrząb 3 tire AIM-120C AMRAAM sur une munition en approche
+  T+  87.7 min  Jastrząb 3 tire AIM-120C AMRAAM sur une munition en approche
+  T+  87.7 min  Jastrząb 3 tire AIM-120C AMRAAM sur une munition en approche
+  T+  88.1 min  AIM-120C AMRAAM de Jastrząb 3 abat Kh-101 (passage 5 m)
+  T+  88.1 min  Kh-101 de Blackjack 1 abattu en vol
+  T+  88.1 min  AIM-120C AMRAAM de Jastrząb 3 : cible disparue
+  T+  88.1 min  AIM-120C AMRAAM de Jastrząb 3 abat Kh-101 (passage 8 m)
+  T+  88.1 min  Kh-101 de Blackjack 1 abattu en vol
+  T+  88.1 min  AIM-120C AMRAAM de Jastrząb 3 : cible disparue
+  T+  89.7 min  IRIS 3 tire IRIS-T SL (IRIS-T SLM) sur une munition en approche
+  T+  89.7 min  IRIS 3 tire IRIS-T SL (IRIS-T SLM) sur une munition en approche
+  T+  89.7 min  IRIS 2 tire IRIS-T SL (IRIS-T SLM) sur une munition en approche
+  T+  89.7 min  IRIS 3 tire IRIS-T SL (IRIS-T SLM) sur une munition en approche
+  T+  89.8 min  IRIS 2 tire IRIS-T SL (IRIS-T SLM) sur une munition en approche
+  T+  89.8 min  IRIS 1 tire IRIS-T SL (IRIS-T SLM) sur une munition en approche
+  T+  89.8 min  IRIS 3 tire IRIS-T SL (IRIS-T SLM) sur une munition en approche
+  T+  89.8 min  IRIS 2 tire IRIS-T SL (IRIS-T SLM) sur une munition en approche
+  T+  89.8 min  IRIS 1 tire IRIS-T SL (IRIS-T SLM) sur une munition en approche
+  T+  89.8 min  IRIS 3 tire IRIS-T SL (IRIS-T SLM) sur une munition en approche
+  T+  89.8 min  IRIS 2 tire IRIS-T SL (IRIS-T SLM) sur une munition en approche
+  T+  89.8 min  IRIS 1 tire IRIS-T SL (IRIS-T SLM) sur une munition en approche
+  T+  89.8 min  IRIS 3 tire IRIS-T SL (IRIS-T SLM) sur une munition en approche
+  T+  89.9 min  IRIS 2 tire IRIS-T SL (IRIS-T SLM) sur une munition en approche
+  T+  89.9 min  IRIS 3 tire IRIS-T SL (IRIS-T SLM) sur une munition en approche
+  T+  89.9 min  IRIS 2 tire IRIS-T SL (IRIS-T SLM) sur une munition en approche
+  T+  89.9 min  IRIS 3 tire IRIS-T SL (IRIS-T SLM) sur une munition en approche
+  T+  89.9 min  IRIS 2 tire IRIS-T SL (IRIS-T SLM) sur une munition en approche
+  T+  90.4 min  IRIS-T SL (IRIS-T SLM) de IRIS 3 abat Kh-101 (passage 4 m)
+  T+  90.4 min  Kh-101 de Bear 4 abattu en vol
+  T+  90.4 min  IRIS-T SL (IRIS-T SLM) de IRIS 3 : cible disparue
+  T+  90.4 min  IRIS-T SL (IRIS-T SLM) de IRIS 2 abat Kh-101 (passage 3 m)
+  T+  90.4 min  Kh-101 de Bear 4 abattu en vol
+  T+  90.5 min  IRIS-T SL (IRIS-T SLM) de IRIS 3 manque Kh-101 (passage 7 m)
+  T+  90.5 min  IRIS 1 tire IRIS-T SL (IRIS-T SLM) sur une munition en approche
+  T+  90.5 min  IRIS-T SL (IRIS-T SLM) de IRIS 2 : cible disparue
+  T+  90.5 min  IRIS-T SL (IRIS-T SLM) de IRIS 3 abat Kh-101 (passage 4 m)
+  T+  90.5 min  Kh-101 de Bear 3 abattu en vol
+  T+  90.5 min  IRIS-T SL (IRIS-T SLM) de IRIS 3 manque Kh-101 (passage 6 m)
+  T+  90.5 min  IRIS-T SL (IRIS-T SLM) de IRIS 2 abat Kh-101 (passage 4 m)
+  T+  90.5 min  Kh-101 de Bear 3 abattu en vol
+  T+  90.5 min  IRIS-T SL (IRIS-T SLM) de IRIS 1 : cible disparue
+  T+  90.5 min  IRIS 1 tire IRIS-T SL (IRIS-T SLM) sur une munition en approche
+  T+  90.5 min  IRIS-T SL (IRIS-T SLM) de IRIS 2 manque Kh-101 (passage 7 m)
+  T+  90.5 min  IRIS-T SL (IRIS-T SLM) de IRIS 1 manque Kh-101 (passage 8 m)
+  T+  90.5 min  IRIS 1 tire IRIS-T SL (IRIS-T SLM) sur une munition en approche
+  T+  90.5 min  IRIS 2 tire IRIS-T SL (IRIS-T SLM) sur une munition en approche
+  T+  90.5 min  IRIS-T SL (IRIS-T SLM) de IRIS 1 abat Kh-101 (passage 6 m)
+  T+  90.5 min  Kh-101 de Bear 1 abattu en vol
+  T+  90.6 min  IRIS-T SL (IRIS-T SLM) de IRIS 3 abat Kh-101 (passage 5 m)
+  T+  90.6 min  Kh-101 de Bear 3 abattu en vol
+  T+  90.6 min  IRIS-T SL (IRIS-T SLM) de IRIS 3 abat Kh-101 (passage 5 m)
+  T+  90.6 min  Kh-101 de Bear 3 abattu en vol
+  T+  90.6 min  IRIS-T SL (IRIS-T SLM) de IRIS 2 : cible disparue
+  T+  90.6 min  IRIS-T SL (IRIS-T SLM) de IRIS 3 manque Kh-101 (passage 12 m)
+  T+  90.6 min  IRIS 1 tire IRIS-T SL (IRIS-T SLM) sur une munition en approche
+  T+  90.7 min  IRIS-T SL (IRIS-T SLM) de IRIS 2 : cible disparue
+  T+  90.7 min  IRIS-T SL (IRIS-T SLM) de IRIS 2 manque Kh-101 (passage 13 m)
+  T+  90.7 min  IRIS 1 tire IRIS-T SL (IRIS-T SLM) sur une munition en approche
+  T+  91.0 min  IRIS-T SL (IRIS-T SLM) de IRIS 1 abat Kh-101 (passage 6 m)
+  T+  91.0 min  Kh-101 de Bear 2 abattu en vol
+  T+  91.0 min  IRIS-T SL (IRIS-T SLM) de IRIS 1 : cible disparue
+  T+  91.2 min  IRIS-T SL (IRIS-T SLM) de IRIS 2 : cible disparue
+  T+  91.2 min  IRIS-T SL (IRIS-T SLM) de IRIS 1 : cible disparue
+  T+  91.2 min  IRIS-T SL (IRIS-T SLM) de IRIS 1 abat Kh-101 (passage 6 m)
+  T+  91.2 min  Kh-101 de Bear 2 abattu en vol
+  T+  91.2 min  IRIS-T SL (IRIS-T SLM) de IRIS 1 : cible disparue
+  T+  94.0 min  3M-14 Kalibr (SS-N-30A) de Buyan 2 accroche Dépôt de carburant de Płock 1
+  T+  94.0 min  3M-14 Kalibr (SS-N-30A) de Buyan 1 accroche Dépôt de carburant de Płock 1
+  T+  94.1 min  3M-14 Kalibr (SS-N-30A) de Buyan 1 accroche Dépôt de carburant de Płock 1
+  T+  94.1 min  3M-14 Kalibr (SS-N-30A) de Buyan 2 accroche Dépôt de carburant de Płock 3
+  T+  94.1 min  3M-14 Kalibr (SS-N-30A) de Buyan 2 accroche Dépôt de carburant de Płock 3
+  T+  94.1 min  3M-14 Kalibr (SS-N-30A) de Buyan 1 accroche Dépôt de carburant de Płock 1
+  T+  94.1 min  3M-14 Kalibr (SS-N-30A) → Dépôt de carburant de Płock 1 : coup au but (passage 7 m)
+  T+  94.1 min  3M-14 Kalibr (SS-N-30A) → Dépôt de carburant de Płock 1 : coup au but (passage 5 m)
+  T+  94.1 min  Dépôt de carburant de Płock 1 est détruit
+  T+  94.1 min  3M-14 Kalibr (SS-N-30A) de Buyan 2 accroche Dépôt de carburant de Płock 3
+  T+  94.1 min  3M-14 Kalibr (SS-N-30A) de Buyan 1 : manqué
+  T+  94.1 min  3M-14 Kalibr (SS-N-30A) → Dépôt de carburant de Płock 3 : coup au but (passage 2 m)
+  T+  94.1 min  Dépôt de carburant de Płock 3 est détruit
+  T+  94.2 min  3M-14 Kalibr (SS-N-30A) de Buyan 1 : manqué
+  T+  94.2 min  3M-14 Kalibr (SS-N-30A) de Buyan 2 : manqué
+  T+  94.2 min  3M-14 Kalibr (SS-N-30A) de Buyan 2 accroche Dépôt de carburant de Płock 2
+  T+  94.2 min  3M-14 Kalibr (SS-N-30A) de Buyan 1 accroche Dépôt de carburant de Płock 2
+  T+  94.2 min  3M-14 Kalibr (SS-N-30A) de Buyan 1 : manqué
+  T+  94.2 min  3M-14 Kalibr (SS-N-30A) de Buyan 2 : manqué
+  T+  94.2 min  3M-14 Kalibr (SS-N-30A) de Buyan 1 accroche Dépôt de carburant de Płock 2
+  T+  94.2 min  3M-14 Kalibr (SS-N-30A) de Buyan 1 : manqué
+  T+  94.2 min  3M-14 Kalibr (SS-N-30A) de Buyan 2 : manqué
+  T+  94.3 min  3M-14 Kalibr (SS-N-30A) de Buyan 1 accroche Dépôt de carburant de Płock 2
+  T+  94.3 min  3M-14 Kalibr (SS-N-30A) → Dépôt de carburant de Płock 2 : coup au but (passage 4 m)
+  T+  94.3 min  3M-14 Kalibr (SS-N-30A) → Dépôt de carburant de Płock 2 : coup au but (passage 3 m)
+  T+  94.3 min  Dépôt de carburant de Płock 2 est détruit
+  T+  94.3 min  3M-14 Kalibr (SS-N-30A) de Buyan 1 : manqué
+  T+  94.3 min  3M-14 Kalibr (SS-N-30A) de Buyan 1 : manqué
+  T+  95.2 min  Buyan 2 tire 3M-14 Kalibr (SS-N-30A) sur le contact C1
+  T+  95.3 min  Buyan 2 tire 3M-14 Kalibr (SS-N-30A) sur le contact C2
+  T+ 118.7 min  3M-14 Kalibr (SS-N-30A) de Buyan 2 accroche Canon de Kozienice
+  T+ 118.9 min  3M-14 Kalibr (SS-N-30A) de Buyan 2 accroche Canon de Kozienice
+  T+ 121.0 min  NASAMS 1 tire AIM-120C AMRAAM sur une munition en approche
+  T+ 121.0 min  NASAMS 2 tire AIM-120C AMRAAM sur une munition en approche
+  T+ 121.0 min  NASAMS 1 tire AIM-120C AMRAAM sur une munition en approche
+  T+ 121.0 min  NASAMS 2 tire AIM-120C AMRAAM sur une munition en approche
+  T+ 121.4 min  AIM-120C AMRAAM de NASAMS 1 manque 3M-14 Kalibr (SS-N-30A) (passage 12 m)
+  T+ 121.4 min  AIM-120C AMRAAM de NASAMS 2 manque 3M-14 Kalibr (SS-N-30A) (passage 21 m)
+  T+ 121.4 min  NASAMS 1 tire AIM-120C AMRAAM sur une munition en approche
+  T+ 121.4 min  NASAMS 2 tire AIM-120C AMRAAM sur une munition en approche
+  T+ 121.5 min  AIM-120C AMRAAM de NASAMS 1 abat 3M-14 Kalibr (SS-N-30A) (passage 6 m)
+  T+ 121.5 min  3M-14 Kalibr (SS-N-30A) de Buyan 2 abattu en vol
+  T+ 121.5 min  AIM-120C AMRAAM de NASAMS 2 : cible disparue
+  T+ 121.7 min  AIM-120C AMRAAM de NASAMS 1 abat 3M-14 Kalibr (SS-N-30A) (passage 1 m)
+  T+ 121.7 min  3M-14 Kalibr (SS-N-30A) de Buyan 2 abattu en vol
+  T+ 121.7 min  AIM-120C AMRAAM de NASAMS 2 : cible disparue
+  T+ 136.7 min  Geran Baranavitchy 1 tire Shahed-136 / Geran-2 sur le contact C1
+  T+ 136.7 min  Geran Baranavitchy 2 tire Shahed-136 / Geran-2 sur le contact C1
+  T+ 136.7 min  Geran Baranavitchy 3 tire Shahed-136 / Geran-2 sur le contact C1
+  T+ 136.7 min  Geran Baranavitchy 4 tire Shahed-136 / Geran-2 sur le contact C1
+  T+ 136.7 min  Geran Baranavitchy 5 tire Shahed-136 / Geran-2 sur le contact C2
+  T+ 136.7 min  Geran Baranavitchy 6 tire Shahed-136 / Geran-2 sur le contact C2
+  T+ 136.7 min  Geran Mazyr 1 tire Shahed-136 / Geran-2 sur le contact C2
+  T+ 136.7 min  Geran Mazyr 2 tire Shahed-136 / Geran-2 sur le contact C2
+  T+ 136.7 min  Geran Mazyr 3 tire Shahed-136 / Geran-2 sur le contact C3
+  T+ 136.7 min  Geran Mazyr 4 tire Shahed-136 / Geran-2 sur le contact C3
+  T+ 136.7 min  Geran Mazyr 5 tire Shahed-136 / Geran-2 sur le contact C3
+  T+ 136.7 min  Geran Mazyr 6 tire Shahed-136 / Geran-2 sur le contact C3
+  T+ 136.7 min  Geran Baranavitchy 1 tire Shahed-136 / Geran-2 sur le contact C7
+  T+ 136.7 min  Geran Baranavitchy 2 tire Shahed-136 / Geran-2 sur le contact C7
+  T+ 136.7 min  Geran Baranavitchy 3 tire Shahed-136 / Geran-2 sur le contact C7
+  T+ 136.7 min  Geran Baranavitchy 4 tire Shahed-136 / Geran-2 sur le contact C7
+  T+ 136.7 min  Geran Baranavitchy 5 tire Shahed-136 / Geran-2 sur le contact C8
+  T+ 136.7 min  Geran Baranavitchy 6 tire Shahed-136 / Geran-2 sur le contact C8
+  T+ 136.7 min  Geran Mazyr 1 tire Shahed-136 / Geran-2 sur le contact C8
+  T+ 136.7 min  Geran Mazyr 2 tire Shahed-136 / Geran-2 sur le contact C8
+  T+ 136.7 min  Geran Mazyr 3 tire Shahed-136 / Geran-2 sur le contact C9
+  T+ 136.7 min  Geran Mazyr 4 tire Shahed-136 / Geran-2 sur le contact C9
+  T+ 136.7 min  Geran Mazyr 5 tire Shahed-136 / Geran-2 sur le contact C9
+  T+ 136.7 min  Geran Mazyr 6 tire Shahed-136 / Geran-2 sur le contact C9
+  T+ 215.9 min  Jastrząb 2 tire M61A1 Vulcan 20 mm sur une munition en approche
+  T+ 215.9 min  M61A1 Vulcan 20 mm de Jastrząb 2 manque Shahed-136 / Geran-2 (passage 0 m)
+  T+ 215.9 min  Jastrząb 2 tire M61A1 Vulcan 20 mm sur une munition en approche
+  T+ 215.9 min  M61A1 Vulcan 20 mm de Jastrząb 2 manque Shahed-136 / Geran-2 (passage 0 m)
+  T+ 215.9 min  Jastrząb 2 tire M61A1 Vulcan 20 mm sur une munition en approche
+  T+ 215.9 min  M61A1 Vulcan 20 mm de Jastrząb 2 manque Shahed-136 / Geran-2 (passage 0 m)
+  T+ 217.3 min  Jastrząb 2 tire M61A1 Vulcan 20 mm sur une munition en approche
+  T+ 217.3 min  M61A1 Vulcan 20 mm de Jastrząb 2 abat Shahed-136 / Geran-2 (passage 0 m)
+  T+ 217.3 min  Shahed-136 / Geran-2 de Geran Baranavitchy 6 abattu en vol
+  T+ 217.3 min  Jastrząb 2 tire M61A1 Vulcan 20 mm sur une munition en approche
+  T+ 217.3 min  M61A1 Vulcan 20 mm de Jastrząb 2 manque Shahed-136 / Geran-2 (passage 0 m)
+  T+ 217.4 min  Jastrząb 2 tire M61A1 Vulcan 20 mm sur une munition en approche
+  T+ 217.4 min  M61A1 Vulcan 20 mm de Jastrząb 2 manque Shahed-136 / Geran-2 (passage 0 m)
+  T+ 217.4 min  Jastrząb 2 tire M61A1 Vulcan 20 mm sur une munition en approche
+  T+ 217.4 min  M61A1 Vulcan 20 mm de Jastrząb 2 manque Shahed-136 / Geran-2 (passage 0 m)
+  T+ 217.4 min  Jastrząb 2 tire M61A1 Vulcan 20 mm sur une munition en approche
+  T+ 217.4 min  M61A1 Vulcan 20 mm de Jastrząb 2 manque Shahed-136 / Geran-2 (passage 0 m)
+  T+ 217.5 min  Jastrząb 2 tire M61A1 Vulcan 20 mm sur une munition en approche
+  T+ 217.5 min  M61A1 Vulcan 20 mm de Jastrząb 2 manque Shahed-136 / Geran-2 (passage 0 m)
+  T+ 217.5 min  Jastrząb 2 tire M61A1 Vulcan 20 mm sur une munition en approche
+  T+ 217.5 min  M61A1 Vulcan 20 mm de Jastrząb 2 manque Shahed-136 / Geran-2 (passage 0 m)
+  T+ 217.5 min  Jastrząb 2 tire M61A1 Vulcan 20 mm sur une munition en approche
+  T+ 217.5 min  M61A1 Vulcan 20 mm de Jastrząb 2 manque Shahed-136 / Geran-2 (passage 0 m)
+  T+ 217.6 min  Jastrząb 2 tire M61A1 Vulcan 20 mm sur une munition en approche
+  T+ 217.6 min  M61A1 Vulcan 20 mm de Jastrząb 2 manque Shahed-136 / Geran-2 (passage 0 m)
+  T+ 217.6 min  Jastrząb 2 tire M61A1 Vulcan 20 mm sur une munition en approche
+  T+ 217.6 min  M61A1 Vulcan 20 mm de Jastrząb 2 manque Shahed-136 / Geran-2 (passage 0 m)
+  T+ 217.6 min  Jastrząb 2 tire M61A1 Vulcan 20 mm sur une munition en approche
+  T+ 217.6 min  M61A1 Vulcan 20 mm de Jastrząb 2 manque Shahed-136 / Geran-2 (passage 0 m)
+  T+ 218.8 min  Jastrząb 2 tire M61A1 Vulcan 20 mm sur une munition en approche
+  T+ 218.8 min  M61A1 Vulcan 20 mm de Jastrząb 2 manque Shahed-136 / Geran-2 (passage 0 m)
+  T+ 218.8 min  Jastrząb 2 tire M61A1 Vulcan 20 mm sur une munition en approche
+  T+ 218.8 min  M61A1 Vulcan 20 mm de Jastrząb 2 manque Shahed-136 / Geran-2 (passage 0 m)
+  T+ 218.9 min  Jastrząb 2 tire M61A1 Vulcan 20 mm sur une munition en approche
+  T+ 218.9 min  M61A1 Vulcan 20 mm de Jastrząb 2 manque Shahed-136 / Geran-2 (passage 0 m)
+  T+ 220.5 min  Jastrząb 2 tire M61A1 Vulcan 20 mm sur une munition en approche
+  T+ 220.5 min  M61A1 Vulcan 20 mm de Jastrząb 2 manque Shahed-136 / Geran-2 (passage 0 m)
+  T+ 220.6 min  Jastrząb 2 tire M61A1 Vulcan 20 mm sur une munition en approche
+  T+ 220.6 min  M61A1 Vulcan 20 mm de Jastrząb 2 manque Shahed-136 / Geran-2 (passage 0 m)
+  T+ 220.6 min  Jastrząb 2 tire M61A1 Vulcan 20 mm sur une munition en approche
+  T+ 220.6 min  M61A1 Vulcan 20 mm de Jastrząb 2 manque Shahed-136 / Geran-2 (passage 0 m)
+  T+ 222.5 min  Jastrząb 2 tire M61A1 Vulcan 20 mm sur une munition en approche
+  T+ 222.5 min  M61A1 Vulcan 20 mm de Jastrząb 2 manque Shahed-136 / Geran-2 (passage 0 m)
+  T+ 222.5 min  Jastrząb 2 tire M61A1 Vulcan 20 mm sur une munition en approche
+  T+ 222.5 min  M61A1 Vulcan 20 mm de Jastrząb 2 manque Shahed-136 / Geran-2 (passage 0 m)
+  T+ 224.4 min  Jastrząb 2 tire M61A1 Vulcan 20 mm sur une munition en approche
+  T+ 224.4 min  M61A1 Vulcan 20 mm de Jastrząb 2 manque Shahed-136 / Geran-2 (passage 0 m)
+  T+ 224.4 min  Jastrząb 2 tire M61A1 Vulcan 20 mm sur une munition en approche
+  T+ 224.4 min  M61A1 Vulcan 20 mm de Jastrząb 2 manque Shahed-136 / Geran-2 (passage 0 m)
+  T+ 226.3 min  Jastrząb 2 tire M61A1 Vulcan 20 mm sur une munition en approche
+  T+ 226.3 min  M61A1 Vulcan 20 mm de Jastrząb 2 manque Shahed-136 / Geran-2 (passage 0 m)
+  T+ 226.3 min  Jastrząb 2 tire AIM-120C AMRAAM sur une munition en approche
+  T+ 226.3 min  AIM-120C AMRAAM de Jastrząb 2 manque Shahed-136 / Geran-2 (passage 144 m)
+  T+ 226.3 min  Jastrząb 2 tire AIM-120C AMRAAM sur une munition en approche
+  T+ 226.3 min  AIM-120C AMRAAM de Jastrząb 2 manque Shahed-136 / Geran-2 (passage 192 m)
+  T+ 226.3 min  Jastrząb 2 tire AIM-120C AMRAAM sur une munition en approche
+  T+ 226.4 min  Jastrząb 2 tire AIM-120C AMRAAM sur une munition en approche
+  T+ 226.4 min  AIM-120C AMRAAM de Jastrząb 2 manque Shahed-136 / Geran-2 (passage 21 m)
+  T+ 226.4 min  Jastrząb 2 tire AIM-120C AMRAAM sur une munition en approche
+  T+ 226.4 min  AIM-120C AMRAAM de Jastrząb 2 manque Shahed-136 / Geran-2 (passage 6 m)
+  T+ 226.4 min  Jastrząb 2 tire AIM-120C AMRAAM sur une munition en approche
+  T+ 226.5 min  AIM-120C AMRAAM de Jastrząb 2 abat Shahed-136 / Geran-2 (passage 8 m)
+  T+ 226.5 min  Shahed-136 / Geran-2 de Geran Baranavitchy 5 abattu en vol
+  T+ 226.5 min  AIM-120C AMRAAM de Jastrząb 2 : cible disparue
+  T+ 227.7 min  Jastrząb 4 tire M61A1 Vulcan 20 mm sur une munition en approche
+  T+ 227.7 min  M61A1 Vulcan 20 mm de Jastrząb 4 abat Shahed-136 / Geran-2 (passage 0 m)
+  T+ 227.7 min  Shahed-136 / Geran-2 de Geran Baranavitchy 1 abattu en vol
+  T+ 227.7 min  Jastrząb 4 tire M61A1 Vulcan 20 mm sur une munition en approche
+  T+ 227.7 min  M61A1 Vulcan 20 mm de Jastrząb 4 manque Shahed-136 / Geran-2 (passage 0 m)
+  T+ 229.0 min  Jastrząb 4 tire M61A1 Vulcan 20 mm sur une munition en approche
+  T+ 229.0 min  M61A1 Vulcan 20 mm de Jastrząb 4 manque Shahed-136 / Geran-2 (passage 0 m)
+  T+ 229.0 min  Jastrząb 4 tire M61A1 Vulcan 20 mm sur une munition en approche
+  T+ 229.0 min  M61A1 Vulcan 20 mm de Jastrząb 4 manque Shahed-136 / Geran-2 (passage 0 m)
+  T+ 229.1 min  Jastrząb 4 tire M61A1 Vulcan 20 mm sur une munition en approche
+  T+ 229.1 min  M61A1 Vulcan 20 mm de Jastrząb 4 manque Shahed-136 / Geran-2 (passage 0 m)
+  T+ 229.1 min  Jastrząb 4 tire M61A1 Vulcan 20 mm sur une munition en approche
+  T+ 229.1 min  M61A1 Vulcan 20 mm de Jastrząb 4 manque Shahed-136 / Geran-2 (passage 0 m)
+  T+ 229.1 min  Jastrząb 4 tire M61A1 Vulcan 20 mm sur une munition en approche
+  T+ 229.1 min  M61A1 Vulcan 20 mm de Jastrząb 4 manque Shahed-136 / Geran-2 (passage 0 m)
+  T+ 229.2 min  Jastrząb 4 tire M61A1 Vulcan 20 mm sur une munition en approche
+  T+ 229.2 min  M61A1 Vulcan 20 mm de Jastrząb 4 abat Shahed-136 / Geran-2 (passage 0 m)
+  T+ 229.2 min  Shahed-136 / Geran-2 de Geran Baranavitchy 2 abattu en vol
+  T+ 230.7 min  Jastrząb 4 tire M61A1 Vulcan 20 mm sur une munition en approche
+  T+ 230.7 min  M61A1 Vulcan 20 mm de Jastrząb 4 manque Shahed-136 / Geran-2 (passage 0 m)
+  T+ 230.7 min  Jastrząb 4 tire M61A1 Vulcan 20 mm sur une munition en approche
+  T+ 230.7 min  M61A1 Vulcan 20 mm de Jastrząb 4 manque Shahed-136 / Geran-2 (passage 0 m)
+  T+ 230.7 min  Jastrząb 4 tire M61A1 Vulcan 20 mm sur une munition en approche
+  T+ 230.7 min  M61A1 Vulcan 20 mm de Jastrząb 4 manque Shahed-136 / Geran-2 (passage 0 m)
+  T+ 230.8 min  Jastrząb 4 tire M61A1 Vulcan 20 mm sur une munition en approche
+  T+ 230.8 min  M61A1 Vulcan 20 mm de Jastrząb 4 manque Shahed-136 / Geran-2 (passage 0 m)
+  T+ 232.1 min  Jastrząb 4 tire M61A1 Vulcan 20 mm sur une munition en approche
+  T+ 232.1 min  M61A1 Vulcan 20 mm de Jastrząb 4 manque Shahed-136 / Geran-2 (passage 0 m)
+  T+ 232.2 min  Jastrząb 4 tire M61A1 Vulcan 20 mm sur une munition en approche
+  T+ 232.2 min  M61A1 Vulcan 20 mm de Jastrząb 4 manque Shahed-136 / Geran-2 (passage 0 m)
+  T+ 232.2 min  Jastrząb 4 tire M61A1 Vulcan 20 mm sur une munition en approche
+  T+ 232.2 min  M61A1 Vulcan 20 mm de Jastrząb 4 manque Shahed-136 / Geran-2 (passage 0 m)
+  T+ 232.2 min  Jastrząb 4 tire M61A1 Vulcan 20 mm sur une munition en approche
+  T+ 232.2 min  M61A1 Vulcan 20 mm de Jastrząb 4 abat Shahed-136 / Geran-2 (passage 0 m)
+  T+ 232.2 min  Shahed-136 / Geran-2 de Geran Baranavitchy 3 abattu en vol
+  T+ 233.6 min  Jastrząb 4 tire M61A1 Vulcan 20 mm sur une munition en approche
+  T+ 233.6 min  M61A1 Vulcan 20 mm de Jastrząb 4 manque Shahed-136 / Geran-2 (passage 0 m)
+  T+ 233.6 min  Jastrząb 4 tire M61A1 Vulcan 20 mm sur une munition en approche
+  T+ 233.6 min  M61A1 Vulcan 20 mm de Jastrząb 4 manque Shahed-136 / Geran-2 (passage 0 m)
+  T+ 233.7 min  Jastrząb 4 tire M61A1 Vulcan 20 mm sur une munition en approche
+  T+ 233.7 min  M61A1 Vulcan 20 mm de Jastrząb 4 manque Shahed-136 / Geran-2 (passage 0 m)
+  T+ 235.0 min  Jastrząb 4 tire M61A1 Vulcan 20 mm sur une munition en approche
+  T+ 235.0 min  M61A1 Vulcan 20 mm de Jastrząb 4 manque Shahed-136 / Geran-2 (passage 0 m)
+  T+ 235.1 min  Jastrząb 4 tire M61A1 Vulcan 20 mm sur une munition en approche
+  T+ 235.1 min  M61A1 Vulcan 20 mm de Jastrząb 4 abat Shahed-136 / Geran-2 (passage 0 m)
+  T+ 235.1 min  Shahed-136 / Geran-2 de Geran Baranavitchy 4 abattu en vol
+  T+ 251.3 min  Shahed-136 / Geran-2 → Gare de triage de Praga 1 : coup au but (passage 5 m)
+  T+ 251.5 min  Shahed-136 / Geran-2 → Gare de triage de Praga 1 : coup au but (passage 8 m)
+  T+ 251.7 min  Shahed-136 / Geran-2 → Gare de triage de Praga 1 : coup au but (passage 3 m)
+  T+ 251.7 min  Gare de triage de Praga 1 hors service (remise en service dans 12 h)
+  T+ 251.9 min  Shahed-136 / Geran-2 → Gare de triage de Praga 1 : coup au but (passage 13 m)
+  T+ 251.9 min  Shahed-136 / Geran-2 → Gare de triage de Praga 2 : coup au but (passage 10 m)
+  T+ 252.1 min  Shahed-136 / Geran-2 → Gare de triage de Praga 2 : coup au but (passage 8 m)
+  T+ 280.2 min  Jastrząb 1 tire M61A1 Vulcan 20 mm sur une munition en approche
+  T+ 280.2 min  M61A1 Vulcan 20 mm de Jastrząb 1 manque Shahed-136 / Geran-2 (passage 0 m)
+  T+ 280.3 min  Jastrząb 1 tire M61A1 Vulcan 20 mm sur une munition en approche
+  T+ 280.3 min  M61A1 Vulcan 20 mm de Jastrząb 1 manque Shahed-136 / Geran-2 (passage 0 m)
+  T+ 280.3 min  Jastrząb 1 tire M61A1 Vulcan 20 mm sur une munition en approche
+  T+ 280.3 min  M61A1 Vulcan 20 mm de Jastrząb 1 manque Shahed-136 / Geran-2 (passage 0 m)
+  T+ 280.3 min  Jastrząb 1 tire M61A1 Vulcan 20 mm sur une munition en approche
+  T+ 280.3 min  M61A1 Vulcan 20 mm de Jastrząb 1 manque Shahed-136 / Geran-2 (passage 0 m)
+  T+ 280.4 min  Jastrząb 1 tire M61A1 Vulcan 20 mm sur une munition en approche
+  T+ 280.4 min  M61A1 Vulcan 20 mm de Jastrząb 1 manque Shahed-136 / Geran-2 (passage 0 m)
+  T+ 280.4 min  Jastrząb 1 tire M61A1 Vulcan 20 mm sur une munition en approche
+  T+ 280.4 min  M61A1 Vulcan 20 mm de Jastrząb 1 abat Shahed-136 / Geran-2 (passage 0 m)
+  T+ 280.4 min  Shahed-136 / Geran-2 de Geran Mazyr 4 abattu en vol
+  T+ 281.9 min  Jastrząb 1 tire M61A1 Vulcan 20 mm sur une munition en approche
+  T+ 281.9 min  M61A1 Vulcan 20 mm de Jastrząb 1 manque Shahed-136 / Geran-2 (passage 0 m)
+  T+ 281.9 min  Jastrząb 1 tire M61A1 Vulcan 20 mm sur une munition en approche
+  T+ 281.9 min  M61A1 Vulcan 20 mm de Jastrząb 1 manque Shahed-136 / Geran-2 (passage 0 m)
+  T+ 284.0 min  Jastrząb 1 tire M61A1 Vulcan 20 mm sur une munition en approche
+  T+ 284.0 min  M61A1 Vulcan 20 mm de Jastrząb 1 manque Shahed-136 / Geran-2 (passage 0 m)
+  T+ 284.0 min  Jastrząb 1 tire M61A1 Vulcan 20 mm sur une munition en approche
+  T+ 284.0 min  M61A1 Vulcan 20 mm de Jastrząb 1 abat Shahed-136 / Geran-2 (passage 0 m)
+  T+ 284.0 min  Shahed-136 / Geran-2 de Geran Mazyr 6 abattu en vol
+  T+ 286.2 min  Jastrząb 1 tire M61A1 Vulcan 20 mm sur une munition en approche
+  T+ 286.2 min  M61A1 Vulcan 20 mm de Jastrząb 1 manque Shahed-136 / Geran-2 (passage 0 m)
+  T+ 286.3 min  Jastrząb 1 tire M61A1 Vulcan 20 mm sur une munition en approche
+  T+ 286.3 min  M61A1 Vulcan 20 mm de Jastrząb 1 manque Shahed-136 / Geran-2 (passage 0 m)
+  T+ 288.4 min  Jastrząb 1 tire M61A1 Vulcan 20 mm sur une munition en approche
+  T+ 288.4 min  M61A1 Vulcan 20 mm de Jastrząb 1 manque Shahed-136 / Geran-2 (passage 0 m)
+  T+ 288.4 min  Jastrząb 1 tire M61A1 Vulcan 20 mm sur une munition en approche
+  T+ 288.4 min  M61A1 Vulcan 20 mm de Jastrząb 1 manque Shahed-136 / Geran-2 (passage 0 m)
+  T+ 289.1 min  Jastrząb 3 tire M61A1 Vulcan 20 mm sur une munition en approche
+  T+ 289.1 min  M61A1 Vulcan 20 mm de Jastrząb 3 manque Shahed-136 / Geran-2 (passage 0 m)
+  T+ 289.2 min  Jastrząb 3 tire M61A1 Vulcan 20 mm sur une munition en approche
+  T+ 289.2 min  M61A1 Vulcan 20 mm de Jastrząb 3 manque Shahed-136 / Geran-2 (passage 0 m)
+  T+ 289.2 min  Jastrząb 3 tire M61A1 Vulcan 20 mm sur une munition en approche
+  T+ 289.2 min  M61A1 Vulcan 20 mm de Jastrząb 3 manque Shahed-136 / Geran-2 (passage 0 m)
+  T+ 290.2 min  Jastrząb 3 tire M61A1 Vulcan 20 mm sur une munition en approche
+  T+ 290.2 min  M61A1 Vulcan 20 mm de Jastrząb 3 manque Shahed-136 / Geran-2 (passage 0 m)
+  T+ 290.3 min  Jastrząb 3 tire M61A1 Vulcan 20 mm sur une munition en approche
+  T+ 290.3 min  M61A1 Vulcan 20 mm de Jastrząb 3 abat Shahed-136 / Geran-2 (passage 0 m)
+  T+ 290.3 min  Shahed-136 / Geran-2 de Geran Mazyr 2 abattu en vol
+  T+ 290.5 min  Jastrząb 1 tire M61A1 Vulcan 20 mm sur une munition en approche
+  T+ 290.5 min  M61A1 Vulcan 20 mm de Jastrząb 1 manque Shahed-136 / Geran-2 (passage 0 m)
+  T+ 290.5 min  Jastrząb 1 tire M61A1 Vulcan 20 mm sur une munition en approche
+  T+ 290.5 min  M61A1 Vulcan 20 mm de Jastrząb 1 manque Shahed-136 / Geran-2 (passage 0 m)
+  T+ 292.0 min  Jastrząb 3 tire M61A1 Vulcan 20 mm sur une munition en approche
+  T+ 292.0 min  M61A1 Vulcan 20 mm de Jastrząb 3 abat Shahed-136 / Geran-2 (passage 0 m)
+  T+ 292.0 min  Shahed-136 / Geran-2 de Geran Mazyr 1 abattu en vol
+  T+ 292.7 min  Jastrząb 1 tire M61A1 Vulcan 20 mm sur une munition en approche
+  T+ 292.7 min  M61A1 Vulcan 20 mm de Jastrząb 1 manque Shahed-136 / Geran-2 (passage 0 m)
+  T+ 292.8 min  Jastrząb 1 tire M61A1 Vulcan 20 mm sur une munition en approche
+  T+ 292.8 min  M61A1 Vulcan 20 mm de Jastrząb 1 manque Shahed-136 / Geran-2 (passage 0 m)
+  T+ 292.8 min  Jastrząb 1 tire M61A1 Vulcan 20 mm sur une munition en approche
+  T+ 292.8 min  M61A1 Vulcan 20 mm de Jastrząb 1 manque Shahed-136 / Geran-2 (passage 0 m)
+  T+ 294.0 min  Jastrząb 1 tire M61A1 Vulcan 20 mm sur une munition en approche
+  T+ 294.0 min  M61A1 Vulcan 20 mm de Jastrząb 1 manque Shahed-136 / Geran-2 (passage 0 m)
+  T+ 294.1 min  Jastrząb 1 tire M61A1 Vulcan 20 mm sur une munition en approche
+  T+ 294.1 min  M61A1 Vulcan 20 mm de Jastrząb 1 manque Shahed-136 / Geran-2 (passage 0 m)
+  T+ 294.1 min  Jastrząb 1 tire M61A1 Vulcan 20 mm sur une munition en approche
+  T+ 294.1 min  M61A1 Vulcan 20 mm de Jastrząb 1 manque Shahed-136 / Geran-2 (passage 0 m)
+  T+ 294.4 min  Jastrząb 1 tire M61A1 Vulcan 20 mm sur une munition en approche
+  T+ 294.4 min  M61A1 Vulcan 20 mm de Jastrząb 1 manque Shahed-136 / Geran-2 (passage 0 m)
+  T+ 295.6 min  Jastrząb 1 tire M61A1 Vulcan 20 mm sur une munition en approche
+  T+ 295.6 min  M61A1 Vulcan 20 mm de Jastrząb 1 manque Shahed-136 / Geran-2 (passage 0 m)
+  T+ 295.6 min  Jastrząb 1 tire M61A1 Vulcan 20 mm sur une munition en approche
+  T+ 295.6 min  M61A1 Vulcan 20 mm de Jastrząb 1 manque Shahed-136 / Geran-2 (passage 0 m)
+  T+ 295.7 min  Jastrząb 1 tire AIM-120C AMRAAM sur une munition en approche
+  T+ 295.7 min  AIM-120C AMRAAM de Jastrząb 1 manque Shahed-136 / Geran-2 (passage 222 m)
+  T+ 295.7 min  Jastrząb 1 tire AIM-120C AMRAAM sur une munition en approche
+  T+ 295.7 min  AIM-120C AMRAAM de Jastrząb 1 manque Shahed-136 / Geran-2 (passage 114 m)
+  T+ 295.7 min  Jastrząb 1 tire AIM-120C AMRAAM sur une munition en approche
+  T+ 295.8 min  Jastrząb 1 tire AIM-120C AMRAAM sur une munition en approche
+  T+ 295.8 min  AIM-120C AMRAAM de Jastrząb 1 manque Shahed-136 / Geran-2 (passage 8 m)
+  T+ 295.8 min  Jastrząb 1 tire AIM-120C AMRAAM sur une munition en approche
+  T+ 295.8 min  AIM-120C AMRAAM de Jastrząb 1 manque Shahed-136 / Geran-2 (passage 276 m)
+  T+ 295.8 min  Jastrząb 1 tire AIM-120C AMRAAM sur une munition en approche
+  T+ 295.8 min  AIM-120C AMRAAM de Jastrząb 1 : écrasé au sol
+  T+ 295.9 min  AIM-120C AMRAAM de Jastrząb 1 manque Shahed-136 / Geran-2 (passage 333 m)
+  T+ 317.5 min  Shahed-136 / Geran-2 → Gare de triage de Praga 2 : coup au but (passage 16 m)
+  T+ 317.5 min  Gare de triage de Praga 2 hors service (remise en service dans 12 h)
+  T+ 317.7 min  Shahed-136 / Geran-2 → Gare de triage de Praga 2 : coup au but (passage 17 m)
+  T+ 322.6 min  Shahed-136 / Geran-2 → Poste électrique de Mościska : coup au but (passage 10 m)
+  T+ 323.0 min  Shahed-136 / Geran-2 → Poste électrique de Mościska : coup au but (passage 16 m)
+  T+ 327.4 min  Shahed-136 / Geran-2 → Piste de Modlin : coup au but (passage 13 m)
+  T+ 327.6 min  Shahed-136 / Geran-2 → Piste de Modlin : coup au but (passage 3 m)
+  T+ 327.8 min  Shahed-136 / Geran-2 → Piste de Modlin : coup au but (passage 10 m)
+  T+ 328.0 min  Shahed-136 / Geran-2 → Piste de Modlin : coup au but (passage 9 m)
+  T+ 343.7 min  Jastrząb 3 tire M61A1 Vulcan 20 mm sur Gerbera sud 1
+  T+ 343.7 min  M61A1 Vulcan 20 mm → Gerbera sud 1 : manqué
+  T+ 343.8 min  Jastrząb 3 tire M61A1 Vulcan 20 mm sur Gerbera sud 1
+  T+ 343.8 min  M61A1 Vulcan 20 mm → Gerbera sud 1 : manqué
+  T+ 370.6 min  Jastrząb 3 tire M61A1 Vulcan 20 mm sur Gerbera sud 7
+  T+ 370.6 min  M61A1 Vulcan 20 mm → Gerbera sud 7 : détruit
+  T+ 370.6 min  Gerbera sud 7 est détruit
+  T+ 371.2 min  Jastrząb 3 tire AIM-120C AMRAAM sur le contact C9
+  T+ 371.2 min  AIM-120C AMRAAM de Jastrząb 3 accroche Gerbera sud 8
+  T+ 371.3 min  AIM-120C AMRAAM → Gerbera sud 8 : manqué (passage 0 m)
+  T+ 372.5 min  Jastrząb 4 tire M61A1 Vulcan 20 mm sur Gerbera sud 1
+  T+ 372.5 min  M61A1 Vulcan 20 mm → Gerbera sud 1 : manqué
+  T+ 372.5 min  Jastrząb 4 tire M61A1 Vulcan 20 mm sur Gerbera sud 1
+  T+ 372.5 min  M61A1 Vulcan 20 mm → Gerbera sud 1 : détruit
+  T+ 372.5 min  Gerbera sud 1 est détruit
+  T+ 372.5 min  Jastrząb 3 tire AIM-120C AMRAAM sur le contact C9
+  T+ 372.5 min  AIM-120C AMRAAM de Jastrząb 3 accroche Gerbera sud 2
+  T+ 372.6 min  AIM-120C AMRAAM → Gerbera sud 2 : détruit (passage 1 m)
+  T+ 372.6 min  Gerbera sud 2 est détruit
+  T+ 372.7 min  Jastrząb 3 tire AIM-120C AMRAAM sur le contact C9
+  T+ 372.7 min  AIM-120C AMRAAM de Jastrząb 3 accroche Gerbera sud 3
+  T+ 372.8 min  AIM-120C AMRAAM → Gerbera sud 3 : détruit (passage 0 m)
+  T+ 372.8 min  Gerbera sud 3 est détruit
+  T+ 372.8 min  Jastrząb 3 tire AIM-120C AMRAAM sur le contact C9
+  T+ 372.9 min  AIM-120C AMRAAM de Jastrząb 3 accroche Gerbera sud 4
+  T+ 373.0 min  AIM-120C AMRAAM → Gerbera sud 4 : détruit (passage 0 m)
+  T+ 373.0 min  Gerbera sud 4 est détruit
+  T+ 373.0 min  Jastrząb 4 tire AIM-120C AMRAAM sur le contact C9
+  T+ 373.0 min  AIM-120C AMRAAM de Jastrząb 4 accroche Gerbera sud 5
+  T+ 373.1 min  AIM-120C AMRAAM → Gerbera sud 5 : endommagé, mission avortée (passage 1 m)
+  T+ 373.1 min  Jastrząb 4 tire AIM-120C AMRAAM sur le contact C9
+  T+ 373.1 min  AIM-120C AMRAAM de Jastrząb 4 accroche Gerbera sud 5
+  T+ 373.2 min  AIM-120C AMRAAM → Gerbera sud 5 : manqué (passage 1 m)
+  T+ 373.2 min  Jastrząb 4 tire AIM-120C AMRAAM sur le contact C9
+  T+ 373.3 min  AIM-120C AMRAAM de Jastrząb 4 accroche Gerbera sud 5
+  T+ 373.4 min  AIM-120C AMRAAM → Gerbera sud 5 : manqué (passage 1 m)
+  T+ 373.4 min  Jastrząb 4 tire AIM-120C AMRAAM sur le contact C9
+  T+ 373.5 min  AIM-120C AMRAAM de Jastrząb 4 accroche Gerbera sud 5
+  T+ 373.6 min  AIM-120C AMRAAM → Gerbera sud 5 : endommagé, mission avortée (passage 1 m)
+  T+ 379.9 min  Jastrząb 4 tire M61A1 Vulcan 20 mm sur Gerbera sud 8
+  T+ 379.9 min  M61A1 Vulcan 20 mm → Gerbera sud 8 : manqué
+  T+ 380.1 min  Jastrząb 4 tire M61A1 Vulcan 20 mm sur Gerbera sud 5
+  T+ 380.1 min  M61A1 Vulcan 20 mm → Gerbera sud 5 : manqué
+  T+ 380.1 min  Jastrząb 4 tire AIM-120C AMRAAM sur le contact C9
+  T+ 380.1 min  AIM-120C AMRAAM de Jastrząb 4 accroche Gerbera sud 5
+  T+ 380.1 min  AIM-120C AMRAAM → Gerbera sud 5 : détruit (passage 8 m)
+  T+ 380.1 min  Gerbera sud 5 est détruit
+  T+ 390.9 min  Jastrząb 2 tire AIM-120C AMRAAM sur le contact C14
+  T+ 390.9 min  AIM-120C AMRAAM de Jastrząb 2 accroche Gerbera nord 1
+  T+ 391.1 min  AIM-120C AMRAAM → Gerbera nord 1 : endommagé, mission avortée (passage 0 m)
+  T+ 391.1 min  Jastrząb 2 tire AIM-120C AMRAAM sur le contact C14
+  T+ 391.1 min  AIM-120C AMRAAM de Jastrząb 2 accroche Gerbera nord 1
+  T+ 391.3 min  AIM-120C AMRAAM → Gerbera nord 1 : détruit (passage 1 m)
+  T+ 391.3 min  Gerbera nord 1 est détruit
+  T+ 420.1 min  NASAMS 3 tire AIM-120C AMRAAM sur le contact C9
+  T+ 420.1 min  AIM-120C AMRAAM de NASAMS 3 accroche Gerbera sud 6
+  T+ 420.3 min  AIM-120C AMRAAM → Gerbera sud 6 : détruit (passage 0 m)
+  T+ 420.3 min  Gerbera sud 6 est détruit
+  T+ 420.3 min  NASAMS 3 tire AIM-120C AMRAAM sur le contact C9
+  T+ 420.3 min  AIM-120C AMRAAM de NASAMS 3 accroche Gerbera sud 8
+  T+ 420.6 min  AIM-120C AMRAAM → Gerbera sud 8 : manqué (passage 0 m)
+  T+ 420.6 min  NASAMS 3 tire AIM-120C AMRAAM sur le contact C9
+  T+ 420.6 min  AIM-120C AMRAAM de NASAMS 3 accroche Gerbera sud 8
+  T+ 420.9 min  AIM-120C AMRAAM → Gerbera sud 8 : détruit (passage 0 m)
+  T+ 420.9 min  Gerbera sud 8 est détruit
+  T+ 593.6 min  Jastrząb 2 tire AIM-120C AMRAAM sur le contact C14
+  T+ 593.6 min  AIM-120C AMRAAM de Jastrząb 2 accroche Gerbera nord 2
+  T+ 593.8 min  AIM-120C AMRAAM → Gerbera nord 2 : détruit (passage 0 m)
+  T+ 593.8 min  Gerbera nord 2 est détruit
+  T+ 593.8 min  Jastrząb 2 tire AIM-120C AMRAAM sur le contact C14
+  T+ 593.8 min  AIM-120C AMRAAM de Jastrząb 2 accroche Gerbera nord 7
+  T+ 594.1 min  AIM-120C AMRAAM → Gerbera nord 7 : détruit (passage 0 m)
+  T+ 594.1 min  Gerbera nord 7 est détruit
+  T+ 594.1 min  Jastrząb 2 tire AIM-120C AMRAAM sur le contact C14
+  T+ 594.1 min  AIM-120C AMRAAM de Jastrząb 2 accroche Gerbera nord 8
+  T+ 594.3 min  AIM-120C AMRAAM → Gerbera nord 8 : manqué (passage 1 m)
+engagements: {"avarie": 2, "guidage": 30, "perdu": 70, "perte": 14, "rate": 110, "tir": 245, "touche": 65}
+AI decisions: 139 ; orders lost (out of reach): 0 ; missions: Barrière Est Active, Barrière Sud-Est Active, Frappe Varsovie Done, Frappe Kozienice Done, Frappe Płock Done
+   lost:   4 Dépôt de carburant de Płock 1
+   lost:   5 Dépôt de carburant de Płock 2
+   lost:   6 Dépôt de carburant de Płock 3
+   lost:  51 Gerbera nord 1
+   lost:  52 Gerbera nord 2
+   lost:  53 Gerbera nord 3
+   lost:  54 Gerbera nord 4
+   lost:  55 Gerbera nord 5
+   lost:  56 Gerbera nord 6
+   lost:  57 Gerbera nord 7
+   lost:  58 Gerbera nord 8
+   lost:  59 Gerbera sud 1
+   lost:  60 Gerbera sud 2
+   lost:  61 Gerbera sud 3
+   lost:  62 Gerbera sud 4
+   lost:  63 Gerbera sud 5
+   lost:  64 Gerbera sud 6
+   lost:  65 Gerbera sud 7
+   lost:  66 Gerbera sud 8

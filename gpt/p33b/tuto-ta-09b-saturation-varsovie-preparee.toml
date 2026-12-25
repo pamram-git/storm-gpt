@@ -1,0 +1,451 @@
+# STORM — Tutoriel aérien TA-09 bis : défense contre une frappe de saturation sur Varsovie (25/12/2026).
+# Choix de P (25/12/2026) : Pologne / Varsovie ; SAMP/T, NASAMS, IRIS-T SLM et chasse en alerte ;
+# missiles de croisière puis drones (Geran-2 et leurres Gerbera) ; variante bis, défense déjà en place.
+
+[scenario]
+name = "Aérien 9 bis : frappe de saturation sur Varsovie, défense prête"
+description = "Variante de l'Aérien 9, défense déjà en place : une nuit de frappes russes sur Varsovie, missiles de croisière puis drones Geran-2 mêlés de leurres ; défendre la ville et ses sites sans épuiser les intercepteurs ; neuvième tutoriel aérien"
+start = "2027-11-18T21:00:00Z"
+seed = 20271118
+
+[end]
+hours = 12
+
+[weather]
+wind_from = 260
+wind_kt = 14
+cloud_cover = 0.7
+cloud_base_m = 900
+cloud_top_m = 2400
+visibility_km = 10
+temperature_c = 2
+
+[[base]]
+name = "Łask"
+lat = 51.551
+lon = 19.179
+elevation_m = 193
+stock = [{ weapon = "dbs:munition:aim-120c", count = 36 }, { weapon = "dbs:munition:fuel-tank-370gal", count = 12 }]
+[[base]]
+name = "Engels"
+lat = 51.481
+lon = 46.211
+elevation_m = 30
+
+[[route]]
+name = "Orbite Sentry"
+points = [[52.10, 19.20], [52.55, 19.45]]
+
+[[ai]]
+side = "red"
+doctrine = "russie"
+profile = "agressif"
+difficulty = "veteran"
+nations = ["RU"]
+
+# --- Sites à défendre (cibles connues des Russes) -------------------------------------------------
+[[unit]]
+name = "Centrale de Kozienice"
+platform = "dbs:facility:industrial-building"
+side = "blue"
+count = 2
+lat = 51.665
+lon = 21.470
+[[unit]]
+name = "Poste électrique de Mościska"
+platform = "dbs:facility:industrial-building"
+side = "blue"
+lat = 52.247
+lon = 20.866
+[[unit]]
+name = "Dépôt de carburant de Płock"
+platform = "dbs:facility:fuel-tank"
+side = "blue"
+count = 3
+lat = 52.582
+lon = 19.735
+[[unit]]
+name = "Gare de triage de Praga"
+platform = "dbs:facility:warehouse"
+side = "blue"
+count = 2
+lat = 52.268
+lon = 21.072
+[[unit]]
+name = "Piste de Modlin"
+platform = "dbs:facility:runway"
+side = "blue"
+lat = 52.451
+lon = 20.652
+
+[[planned_target]]
+side = "red"
+units = ["Centrale de Kozienice 1", "Centrale de Kozienice 2", "Poste électrique de Mościska", "Dépôt de carburant de Płock 1", "Dépôt de carburant de Płock 2", "Dépôt de carburant de Płock 3", "Gare de triage de Praga 1", "Gare de triage de Praga 2", "Piste de Modlin"]
+
+[[objective]]
+side = "blue"
+name = "Protéger la centrale de Kozienice"
+kind = "proteger"
+units = ["Centrale de Kozienice 1", "Centrale de Kozienice 2"]
+value = 4
+[[objective]]
+side = "blue"
+name = "Protéger le réseau électrique de Varsovie"
+kind = "proteger"
+units = ["Poste électrique de Mościska"]
+value = 3
+[[objective]]
+side = "blue"
+name = "Protéger le dépôt de Płock"
+kind = "proteger"
+units = ["Dépôt de carburant de Płock 1", "Dépôt de carburant de Płock 2", "Dépôt de carburant de Płock 3"]
+value = 3
+[[objective]]
+side = "blue"
+name = "Protéger la gare de triage"
+kind = "proteger"
+units = ["Gare de triage de Praga 1", "Gare de triage de Praga 2"]
+value = 2
+[[objective]]
+side = "blue"
+name = "Protéger la piste de Modlin"
+kind = "proteger"
+units = ["Piste de Modlin"]
+value = 2
+
+# --- Bleu : défense en couches --------------------------------------------------------------------
+# SAMP/T français déployé au sud de Varsovie (longue portée, Aster 30).
+[[unit]]
+name = "Arabel"
+platform = "dbs:ground:arabel"
+side = "blue"
+nation = "FR"
+lat = 52.150
+lon = 20.960
+[[unit]]
+name = "Mamba"
+platform = "dbs:ground:samp-t-launcher"
+side = "blue"
+nation = "FR"
+count = 4
+lat = 52.145
+lon = 20.975
+[[battery]]
+name = "Batterie SAMP/T"
+cp = "Arabel"
+members = ["Arabel", "Mamba 1", "Mamba 2", "Mamba 3", "Mamba 4"]
+# NASAMS norvégien sur la centrale de Kozienice.
+[[unit]]
+name = "Sentinel"
+platform = "dbs:ground:an-mpq-64f1"
+side = "blue"
+nation = "NO"
+lat = 51.690
+lon = 21.430
+[[unit]]
+name = "NASAMS"
+platform = "dbs:ground:nasams-launcher"
+side = "blue"
+nation = "NO"
+count = 3
+lat = 51.680
+lon = 21.445
+[[battery]]
+name = "Unité de tir NASAMS"
+cp = "Sentinel"
+members = ["Sentinel", "NASAMS 1", "NASAMS 2", "NASAMS 3"]
+# IRIS-T SLM allemand entre Modlin et le nord de Varsovie.
+[[unit]]
+name = "TRML"
+platform = "dbs:ground:trml-4d"
+side = "blue"
+nation = "DE"
+lat = 52.380
+lon = 20.800
+[[unit]]
+name = "IRIS"
+platform = "dbs:ground:iris-t-slm-launcher"
+side = "blue"
+nation = "DE"
+count = 3
+lat = 52.375
+lon = 20.815
+[[battery]]
+name = "Batterie IRIS-T"
+cp = "TRML"
+members = ["TRML", "IRIS 1", "IRIS 2", "IRIS 3"]
+# Radar de veille néerlandais déployé à l'est de la capitale.
+[[unit]]
+name = "Radar Garwolin"
+platform = "dbs:ground:gm200-mmc"
+side = "blue"
+nation = "NL"
+lat = 51.900
+lon = 21.620
+[[unit]]
+name = "Sentry"
+platform = "dbs:aircraft:e-3-sentry"
+side = "blue"
+base = "Łask"
+lat = 52.30
+lon = 19.30
+patrol = "Orbite Sentry"
+alt_m = 9000
+[[unit]]
+name = "Jastrząb"
+platform = "dbs:aircraft:f-16c-block-52"
+side = "blue"
+nation = "PL"
+count = 6
+base = "Łask"
+alert = true
+alt_m = 6000
+# P33: 500 rounds (25 bursts) per aircraft, as in the catalogue since storm-dbs P33 (USAF fact sheet).
+stores = [{ weapon = "dbs:weapon:m61a1", count = 500 }, { weapon = "dbs:munition:aim-120c", count = 6 }, { weapon = "dbs:munition:fuel-tank-370gal", count = 2 }]
+
+# --- Rouge : missiles de croisière (première partie de la nuit) -----------------------------------
+[[unit]]
+name = "Bear"
+platform = "dbs:aircraft:tu-95ms"
+side = "red"
+count = 4
+base = "Engels"
+lat = 53.30
+lon = 30.50
+heading = 270
+alt_m = 9000
+stores = [{ weapon = "dbs:munition:kh-101", count = 6 }]
+[[unit]]
+name = "Blackjack"
+platform = "dbs:aircraft:tu-160"
+side = "red"
+count = 2
+base = "Engels"
+lat = 52.80
+lon = 31.00
+heading = 270
+alt_m = 10000
+stores = [{ weapon = "dbs:munition:kh-101", count = 12 }]
+[[unit]]
+name = "Buyan"
+platform = "dbs:surface:buyan-m"
+side = "red"
+count = 2
+lat = 55.050
+lon = 19.700
+roe = "free"
+
+# Salve de saturation : quatre missiles par cible (Tu-95MS, Tu-160) et deux Kalibr par cible.
+[[weapon_doctrine]]
+side = "red"
+domain = "land"
+rounds = 4
+
+[[mission]]
+side = "red"
+name = "Frappe Varsovie"
+kind = "frappe"
+domains = ["terre"]
+units = ["Bear 1", "Bear 2", "Bear 3", "Bear 4"]
+zone = { lat = 52.30, lon = 20.90, radius_km = 30 }
+alt = 9000
+tot_min = 100
+standoff = true
+release_distance_km = 450
+release_policy = "strict"
+munition_transit_min = 45
+coord = "Salve de nuit"
+[[mission]]
+side = "red"
+name = "Frappe Kozienice"
+kind = "frappe"
+domains = ["terre"]
+units = ["Blackjack 1", "Blackjack 2"]
+zone = { lat = 51.665, lon = 21.470, radius_km = 5 }
+alt = 10000
+tot_min = 100
+standoff = true
+release_distance_km = 450
+release_policy = "strict"
+munition_transit_min = 45
+coord = "Salve de nuit"
+[[mission]]
+side = "red"
+name = "Frappe Płock"
+kind = "frappe"
+domains = ["terre"]
+units = ["Buyan 1", "Buyan 2"]
+zone = { lat = 52.582, lon = 19.735, radius_km = 5 }
+# Les corvettes n'entrent en jeu qu'à T+75 (événement « Corvettes ») : elles tireraient sinon dès le
+# départ ; 25 min de vol jusqu'à Płock, pour arriver avec la salve des bombardiers.
+
+[[event]]
+name = "Corvettes"
+trigger = { type = "time", after_min = 75 }
+reinforce = ["Buyan"]
+
+# --- Rouge : drones (seconde partie de la nuit) ---------------------------------------------------
+[[unit]]
+name = "Geran Baranavitchy"
+platform = "dbs:ground:geran-2-launcher"
+side = "red"
+count = 6
+lat = 53.050
+lon = 26.150
+roe = "free"
+[[unit]]
+name = "Geran Mazyr"
+platform = "dbs:ground:geran-2-launcher"
+side = "red"
+count = 6
+lat = 52.050
+lon = 29.250
+roe = "free"
+# Les lanceurs de Geran-2 n'entrent en jeu qu'après la salve de missiles (sinon ils tirent dès le
+# départ sur les mêmes cibles).
+[[event]]
+name = "Lancement des drones"
+trigger = { type = "time", after_min = 150, jitter_min = 15 }
+reinforce = ["Geran Baranavitchy", "Geran Mazyr"]
+[event.message]
+fr = "Les drones décollent. À Mościska, Praga, Modlin et Kozienice, les Biała disposent de missiles à très courte portée et de canons. Płock reste sans défense locale."
+en = "Drones are launching. Biała units at Mościska, Praga, Modlin and Kozienice have very short-range missiles and guns. Płock has no local defence."
+
+# Leurres Gerbera lancés avec les drones, vers la capitale.
+[[unit]]
+name = "Gerbera nord"
+platform = "dbs:aircraft:gerbera"
+side = "red"
+count = 8
+lat = 52.600
+lon = 24.200
+alt_m = 300
+goto = [52.30, 20.95]
+[[unit]]
+name = "Gerbera sud"
+platform = "dbs:aircraft:gerbera"
+side = "red"
+count = 8
+lat = 51.700
+lon = 24.000
+alt_m = 300
+goto = [51.70, 21.45]
+[[event]]
+name = "Leurres"
+trigger = { type = "time", after_min = 230, jitter_min = 20 }
+reinforce = ["Gerbera nord", "Gerbera sud"]
+[event.message]
+fr = "Des leurres Gerbera se mêlent aux Geran-2. Les F-16 se rapprochent des échos lents dans leur zone et tirent au canon à 500 m ou moins. Surveillez leur réserve d’obus."
+en = "Gerbera decoys are mixed in with Geran-2 drones. F-16s close on slow contacts in their patrol zone and fire their guns within 500 m. Watch their ammunition."
+
+# --- Bleu : missions prêtes ----------------------------------------------------------------------
+[[mission]]
+side = "blue"
+name = "Barrière Est"
+kind = "patrouille-aerienne"
+units = ["Jastrząb 1", "Jastrząb 2"]
+zone = { lat = 52.20, lon = 22.40, radius_km = 40 }
+alt = 6000
+continuous = true
+[[mission]]
+side = "blue"
+name = "Barrière Sud-Est"
+kind = "patrouille-aerienne"
+units = ["Jastrząb 3", "Jastrząb 4"]
+zone = { lat = 51.75, lon = 22.10, radius_km = 40 }
+alt = 6000
+continuous = true
+
+# --- Consignes pas à pas ---------------------------------------------------------------------------
+[[event]]
+name = "Tir libre"
+trigger = { type = "time", after_min = 0.05 }
+roe = { side = "blue", level = "libres" }
+[[event]]
+name = "Tir libre russe"
+trigger = { type = "time", after_min = 0.05 }
+roe = { side = "red", level = "libres" }
+[[event]]
+name = "Bienvenue"
+trigger = { type = "time", after_min = 0.1 }
+[event.message]
+fr = "Pause (Espace). Ouvrez Missions et objectifs (F11). Deux patrouilles de F-16 sont en place. Deux appareils restent en alerte. Réservez la longue et la moyenne portée aux missiles de croisière. Les canons prendront le relais contre les drones."
+en = "Pause (Space). Open Missions and objectives (F11). Two F-16 patrols are on station. Two fighters remain on alert. Save long- and medium-range interceptors for cruise missiles. Guns will take on drones."
+[[event]]
+name = "Bombardiers"
+trigger = { type = "time", after_min = 40 }
+[event.message]
+fr = "L'E-3 et les capteurs alliés suivent des bombardiers Tu-95MS et Tu-160 au-dessus du Bélarus ; deux corvettes Buyan-M sont sorties de Baltiïsk. Leurs missiles de croisière volent bas et vite : le SAMP/T les voit tard, à quelques dizaines de kilomètres. Les F-16 en barrière peuvent les abattre avant."
+en = "The E-3 and allied sensors track Tu-95MS and Tu-160 bombers over Belarus; two Buyan-M corvettes have sailed from Baltiysk. Their cruise missiles fly low and fast: the SAMP/T sees them late, a few tens of kilometres out. The F-16s on the barriers can shoot them down before."
+[[event]]
+name = "Missiles"
+trigger = { type = "time", after_min = 88 }
+[event.message]
+fr = "Les premiers missiles de croisière approchent de Varsovie. Suivez la fenêtre Journal des engagements : chaque interception y est notée, avec le missile qui l'a faite. Regardez aussi les munitions restantes des batteries (fiche de l'unité)."
+en = "The first cruise missiles are approaching Warsaw. Follow the Engagements log window: each interception is noted there, with the missile that made it. Also check the batteries' remaining rounds (unit sheet)."
+[[event]]
+name = "Fin"
+trigger = { type = "time", after_min = 710 }
+[event.message]
+fr = "L'aube approche. Fin de la simulation dans dix minutes ; le débriefing fera le point sur les sites protégés et les intercepteurs dépensés."
+en = "Dawn is near. The simulation ends in ten minutes; the debriefing will review the sites protected and the interceptors spent."
+
+[briefing.blue]
+fr = '''
+**Situation.** Novembre 2027, 22 h. Depuis une semaine, la Russie frappe les infrastructures des pays de l'OTAN voisins du Bélarus. Le renseignement annonce cette nuit une frappe sur Varsovie : d'abord des missiles de croisière tirés par des bombardiers et des corvettes, puis des vagues de drones Geran-2 mêlés de leurres.
+
+**Vos moyens.** Une batterie SAMP/T française « Mamba » (Aster 30) au sud de la ville ; une unité de tir NASAMS norvégienne sur la centrale de Kozienice ; une batterie IRIS-T SLM allemande vers Modlin ; le radar de veille de Garwolin ; l'E-3 « Sentry » ; six F-16C polonais « Jastrząb » à Łask, dont quatre en patrouille.
+
+**Mission.** Protéger la centrale de Kozienice, le poste électrique de Mościska, le dépôt de carburant de Płock, la gare de triage de Praga et la piste de Modlin jusqu'à l'aube.
+
+**Règles d'engagement.** Tir libre.
+
+**Défense en couches.** Gardez le SAMP/T, le NASAMS et l’IRIS-T pour les missiles de croisière. Contre les drones, les Biała combinent missiles à très courte portée et canons sur les quatre sites hors Płock. Chaque F-16 dispose de vingt-cinq rafales contre les cibles lentes, leurres compris. Une fois les obus épuisés, il reprend ses tirs de missiles.
+
+**Variante.** La défense et les patrouilles sont déjà en place. Pour les poser vous-même, jouez « Aérien 9 : frappe de saturation sur Varsovie ».
+'''
+en = '''
+**Situation.** November 2027, 10 pm. For a week Russia has been striking the infrastructure of the NATO countries bordering Belarus. Intelligence expects a strike on Warsaw tonight: first cruise missiles fired by bombers and corvettes, then waves of Geran-2 drones mixed with decoys.
+
+**Your forces.** A French SAMP/T battery “Mamba” (Aster 30) south of the city; a Norwegian NASAMS fire unit on the Kozienice power plant; a German IRIS-T SLM battery near Modlin; the Garwolin surveillance radar; the E-3 “Sentry”; six Polish F-16C “Jastrząb” at Łask, four of them on patrol.
+
+**Mission.** Protect the Kozienice power plant, the Mościska substation, the Płock fuel depot, the Praga marshalling yard and the Modlin runway until dawn.
+
+**Rules of engagement.** Weapons free.
+
+**Layered defence.** Save SAMP/T, NASAMS and IRIS-T for cruise missiles. Biała units protect all sites except Płock with very short-range missiles and guns. Each F-16 has twenty-five bursts for slow targets, including decoys. Once out of rounds, it switches back to missiles.
+
+**Variant.** The defence and the patrols are already in place. To set them up yourself, play “Air 9: saturation strike on Warsaw”.
+'''
+
+[[unit]]
+name = "Canon de Mościska"
+platform = "dbs:ground:zsu-23-4mp-biala"
+side = "blue"
+nation = "PL"
+lat = 52.247
+lon = 20.866
+
+[[unit]]
+name = "Canon de Praga"
+platform = "dbs:ground:zsu-23-4mp-biala"
+side = "blue"
+nation = "PL"
+lat = 52.268
+lon = 21.072
+
+[[unit]]
+name = "Canon de Modlin"
+platform = "dbs:ground:zsu-23-4mp-biala"
+side = "blue"
+nation = "PL"
+lat = 52.451
+lon = 20.652
+
+[[unit]]
+name = "Canon de Kozienice"
+platform = "dbs:ground:zsu-23-4mp-biala"
+side = "blue"
+nation = "PL"
+lat = 51.665
+lon = 21.470
