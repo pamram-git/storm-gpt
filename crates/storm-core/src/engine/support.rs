@@ -70,7 +70,9 @@ impl Markers<'_> {
 /// Hypothesis H, P33: a fighter uses a full P28 burst inside LOW_PASS
 /// (slant metres). Slow air targets include one-way drones and decoys.
 pub const SLOW_AIR: f64 = 100.0;
-pub const AIR_BURST_CHANCE: f64 = 0.6;
+/// P, 25/12/2026 (TA-09): lowered from 0.6, the fighters downed 94 % of the drones; a pass at
+/// night against a small slow target stays hard (half of it, DARK_SHARE).
+pub const AIR_BURST_CHANCE: f64 = 0.25;
 
 /// Use the fitted air-to-air missile mount as the fighter role, even
 /// when empty. No new platform metadata is needed in saved games.
