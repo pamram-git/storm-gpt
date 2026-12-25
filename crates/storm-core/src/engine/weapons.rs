@@ -257,6 +257,9 @@ pub const AIR_SHARE_OPENING: f64 = 0.25;
 /// Raised to 5 km on 21/12/2026 (TA-03): flat-rule missiles lock from the launch on the aircraft
 /// behind the contact, and the E-3's tracks at 250 km had 2.3 to 2.5 km of error, so no F-35A fired.
 pub const AIR_SHOT_MAX_ERROR: f64 = 5_000.0;
+/// Registry 50.9 (H): radar cross-section (m²) under which a munition is too small for an infrared
+/// missile to intercept (Hellfire 0.025 m², 70 mm rockets; anti-ship and cruise missiles above).
+pub const SMALL_MUNITION_RCS: f64 = 0.05;
 /// STORM hypothesis, P's decision of 21/12/2026: an aircraft fires at a ship or a ground target on
 /// its own initiative only at a contact whose position error is at most this (m); an attack order
 /// is the player's choice. In TA-02 two FAB-500 went 73 to 75 km at a contact with 12 km of error,
@@ -2641,6 +2644,10 @@ pub(crate) fn auto_engage(q: Query<&Unit, Without<super::transport::Aboard>>, cl
                 if m.decoy.is_some() || !matches!(m.kind, WeaponKind::Missile | WeaponKind::Gun | WeaponKind::Torpedo | WeaponKind::Rocket | WeaponKind::Indirect) { continue; }
                 if !allow_arm && anti_radiation(m) { continue; }
                 if defence && !interceptor(m) { continue; }
+                // Registry 50.9 (TA-07 bis: Strela-10 missiles intercepting Hellfire): an infrared
+                // missile does not engage a small munition (an anti-tank missile, a rocket): its
+                // motor has burnt out, too faint and too small a target for the seeker.
+                if defence && small && m.seeker.is_some_and(|s| s.kind == SeekerKind::Infrared) { continue; }
                 let dist = if d == 0 && tank_mg(id, m, &vehicles, &direct_models) {
                     let slant = burst_distance(dist, target_alt - u.alt);
                     if slant > support::MG_LIMIT { continue; }
@@ -2703,7 +2710,8 @@ pub(crate) fn auto_engage(q: Query<&Unit, Without<super::transport::Aboard>>, cl
                 // Lot P11.7: against a ballistic missile the shot waits for half the reach (a long
                 // shot at a target falling at several kilometres a second misses).
                 let ballistic = mun.live.get(&mid).is_some_and(|m| ew.ballistic.contains(&m.weapon));
-                let Some(li) = pick(a, h, 0, dist, brg, true, talt, closing, if ballistic { BALLISTIC_MARGIN } else { 0.9 }, false, false) else { continue };
+                let small_mun = mun.live.get(&mid).and_then(|m| models.0.get(m.weapon as usize)).is_some_and(|w| w.rcs < SMALL_MUNITION_RCS);
+                let Some(li) = pick(a, h, 0, dist, brg, true, talt, closing, if ballistic { BALLISTIC_MARGIN } else { 0.9 }, small_mun, false) else { continue };
                 a.launchers[li].salvo = Some(Salvo { aim: Aim::Munition(mid), left: 1, auto: true });
                 *committed.entry(key).or_default() += 1;
                 if models.0.get(a.launchers[li].weapon as usize).is_some_and(|m| m.needs_channel) { pools.take(id); }
@@ -2813,9 +2821,21 @@ pub(crate) fn auto_engage(q: Query<&Unit, Without<super::transport::Aboard>>, cl
             // P, 20/12/2026 (STORM hypothesis): an aircraft judges a shot at an aircraft on the
             // aircraft behind the contact (range, aspect, height), as its missile is steered to it
             // by datalink: tracks 10 to 24 km off had it fire at aircraft far beyond its reach.
-            let truth = if d == 0 && tr.solved && sense::domain_of(u) == AIR { units.get(&tr.src).copied().filter(|o| o.alive) } else { None };
+            // Registry 50.8 (TA-07 bis, 25/12/2026: a Strela-10 fired at an F-35A 27.5 km off and
+            // 9,000 m up): a ship or a ground unit also checks the aircraft behind the contact, and
+            // the slant distance: the published range of a surface-to-air missile is a slant range,
+            // so that its ceiling follows (a Strela-10, 5 km, reaches no aircraft above about 4 km).
+            let air_shooter = sense::domain_of(u) == AIR;
+            let behind = if d == 0 && tr.solved { units.get(&tr.src).copied().filter(|o| o.alive) } else { None };
+            let truth = behind.filter(|_| air_shooter);
             let (dh, brg) = match truth { Some(o) => super::motion::distance_bearing(u.lat, u.lon, o.lat, o.lon), None => (dh, brg) };
             let talt = truth.map_or(tr.alt, |o| o.alt);
+            // A ship or ground unit keeps aiming at the contact, but does not fire when the aircraft
+            // behind it is farther than the contact says: the farther of the two, slant.
+            let dh = if d == 0 && !air_shooter {
+                let (far, top) = match behind { Some(o) => (dh.max(super::motion::distance(u.lat, u.lon, o.lat, o.lon)), tr.alt.max(o.alt)), None => (dh, tr.alt) };
+                math::sqrt(far * far + (top - u.alt) * (top - u.alt))
+            } else { dh };
             // P, 21/12/2026 (TA-02: three missiles in a row at one Su-34 through two of its
             // contacts): no automatic air-to-air shot at an aircraft another missile of the side
             // already flies to, whatever contact that missile was fired at.

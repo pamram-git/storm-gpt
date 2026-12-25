@@ -274,11 +274,12 @@ $DemoHash = '0af54c975256e015'
 # Registry 46.6 bis (19/12/2026): fast aircraft's contacts, ESM motion analysis outside the gate: the demo, ten scenarios (crepuscule and tempete also with space), intel and geo-demo change (read on P's Mac); bench, espace, frappe-antinavire, raid-sebastopol, suwalki and the other demos unchanged.
 # Lot P27 (23/12/2026): A-10C, TF34-GE-100A, GAU-8/A and the A-10 600-gal tank added to the base (platform numbering shifts): every scenario, space, intel and demo fingerprint changes, read on P's Mac (./build.sh --check); bench unchanged.
 # Lots P28-P29 (24/12/2026): fixed guns kept with a loadout, aircraft guns against the ground, laser marking, tank machine guns limited in height: most scenario, space, intel and demo fingerprints change; bench unchanged.
+# Registry 50.8 and 50.9 (25/12/2026, v0.0.215): surface-to-air shots checked against the aircraft behind the contact and on the slant distance; no infrared missile against a small munition: raid-baltique and tempete-baltique change (container); bench, geo-demo and the other scenarios unchanged; demo, space and the other demos to be read by build.sh --check.
 $ScenarioHashes = [ordered]@{
   'crepuscule-baltique' = '8f2db61688ac6759'; 'espace-baltique' = '98c992a2d430b072'; 'frappe-antinavire' = 'e03d2a5e7f8fb11f'; 'frappe-mixte' = '8e293b37b207569f'
-  'groupe-aeronaval' = '1dcefdb7466a4041'; 'ia-kaliningrad' = 'e9080ebc9f0aaedf'; 'raid-baltique' = 'f52c2453e97e78ee'
+  'groupe-aeronaval' = '1dcefdb7466a4041'; 'ia-kaliningrad' = 'e9080ebc9f0aaedf'; 'raid-baltique' = '8993a8bb8eb6b225'
   'raid-sebastopol' = 'a4d929cc4a7c2c85'; 'reseaux-baltique' = 'f5fa7a561ec389e1'; 'suwalki-bataillon' = '3414e2ced2026fba'
-  'test-ia-contre-ia' = '05d23e1460cd9acf'; 'tempete-baltique' = '216cef3614d8f9f9'; 'crise-baltique' = '1ab647e753ce0fb0'
+  'test-ia-contre-ia' = '05d23e1460cd9acf'; 'tempete-baltique' = '26a051208b1b2cc2'; 'crise-baltique' = '1ab647e753ce0fb0'
   'tuto-ta-01-police-du-ciel' = 'd218d8d078c93df3'
 }
 # Same check with space switched on (lot P11.2, STORM_SPACE=1).
