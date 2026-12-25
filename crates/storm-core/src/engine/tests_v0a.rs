@@ -369,7 +369,9 @@ fn standoff_holds_fire_until_the_line_then_turns_home_even_without_a_target() {
         let mut e = ta05_flight(missions::MissionKind::Strike { zone, domains: sense::LAND, alt: 6_000.0 },
             weapons::SeekerKind::Optical, true, sites);
         e.set_release_line(1, 7_000.0, Tick(0)).unwrap();
-        for _ in 0..55 {
+        // TA-09 (v0.0.216): at its strict line an aircraft keeps firing for RELEASE_WINDOW_S while it
+        // has rounds, then turns back.
+        for _ in 0..(55 + missions::RELEASE_WINDOW_S as u64) {
             e.run_until(Tick(e.tick().0 + 100));
             let u = e.unit(UnitId(1)).unwrap();
             let d = zone.dist(u.lat, u.lon);
