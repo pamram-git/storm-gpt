@@ -1059,6 +1059,8 @@
 "mission.paused_hint" = "Simulation paused: a mission you order appears in this list once time runs again."
 "mission.created_assigned" = "Mission created, {0} unit(s) assigned"
 "mission.assigned" = "{0} unit(s) assigned to {1}"
+"mission.reassigned" = "{0} removed from {1} (now in {2})"
+"mission.drag_from" = "leaves {0}"
 "mission.leave" = "Leave its mission"
 "mission.none_active" = "No active mission (F11 to create one)"
 "rad.mission" = "Mission"

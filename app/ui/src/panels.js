@@ -902,7 +902,17 @@ function Missions() {
   if (!v) return html`<div class="pane" id="missions"></div>`;
   const name = (id) => { const m = ST.meta.get(id); return m ? m.name : `#${id}`; };
   // P, 20/12/2026: an order the simulation refuses says why (ground mission to an aircraft…).
-  const each = (ids, args) => { for (const unit of ids) invoke('sim_order', { seq: 0, unit, ...args }).catch((e) => setRefused(String(e))); };
+  // Lot P32 (P, TA-09): a unit has one mission; one assigned elsewhere leaves the one it had, said here.
+  const missionOf = (id) => v.missions.find((m) => live(m) && m.units.includes(id));
+  const movedFrom = (ids, mid) => ids.map((id) => [id, missionOf(id)]).filter(([, m]) => m && m.id !== mid);
+  const each = (ids, args) => {
+    if (args.kind === 'assign') {
+      const to = v.missions.find((m) => m.id === args.mission);
+      const moved = movedFrom(ids, args.mission);
+      if (moved.length) setRefused(moved.slice(0, 3).map(([id, m]) => t('mission.reassigned', name(id), m.name, to ? to.name : `#${args.mission}`)).join(' · ') + (moved.length > 3 ? ' …' : ''));
+    }
+    for (const unit of ids) invoke('sim_order', { seq: 0, unit, ...args }).catch((e) => setRefused(String(e)));
+  };
   // Drag and drop (lot P9.4): units onto a mission. Pointer events rather than HTML drag and drop,
   // which the web views of Windows and Linux treat differently: press on a chip, move over a
   // mission, release. A press without a move selects the units.
@@ -915,7 +925,13 @@ function Missions() {
     const move = (ev) => {
       if (!moved && Math.hypot(ev.clientX - x0, ev.clientY - y0) < 4) return;
       moved = true;
-      if (!ghost) { ghost = document.createElement('div'); ghost.className = 'dragghost'; ghost.textContent = ids.length > 1 ? t('mission.drag_all', ids.length) : name(ids[0]); document.body.appendChild(ghost); }
+      if (!ghost) {
+        ghost = document.createElement('div'); ghost.className = 'dragghost';
+        // Lot P32: the missions the dragged units would leave.
+        const from = [...new Set(ids.map((id) => missionOf(id)).filter(Boolean).map((m) => m.name))];
+        ghost.textContent = (ids.length > 1 ? t('mission.drag_all', ids.length) : name(ids[0])) + (from.length ? ` · ${t('mission.drag_from', from.join(', '))}` : '');
+        document.body.appendChild(ghost);
+      }
       ghost.style.left = `${ev.clientX + 12}px`; ghost.style.top = `${ev.clientY + 8}px`; setOver(at(ev));
     };
     const up = (ev) => {

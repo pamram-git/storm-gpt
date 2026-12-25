@@ -1559,7 +1559,7 @@ pub fn sim_order(sim: tauri::State<'_, Sim>, seq: u32, unit: u32, kind: String, 
                 for m in members {
                     let c = match rest {
                         "speed" => Command::SetSpeed { unit: m, speed: speed.ok_or("speed")? },
-                        "assign" => Command::AssignMission { unit: m, mission: mission.ok_or("mission")? },
+                        "assign" => { let mid = mission.ok_or("mission")?; note_reassign(&sim, m, mid)?; Command::AssignMission { unit: m, mission: mid } }
                         _ => Command::LeaveMission { unit: m },
                     };
                     sim.send(Ctl::Order(seq, c))?;
@@ -1608,6 +1608,7 @@ pub fn sim_order(sim: tauri::State<'_, Sim>, seq: u32, unit: u32, kind: String, 
                 }
             })?;
             if let Some(k) = why { return Err(t(k, &[])); }
+            note_reassign(&sim, id, mid)?;
             Command::AssignMission { unit: id, mission: mid }
         }
         "leave" => Command::LeaveMission { unit: id },
@@ -2765,6 +2766,30 @@ fn net_watch(e: &Engine, names: &BTreeMap<u32, String>) {
     }
     let n = w.lines.len();
     if n > 200 { w.lines.drain(..n - 200); }
+}
+
+/// Lot P32 (P, TA-09, 25/12/2026): a unit has one mission, so assigning it to another takes it out
+/// of the one it had; that was silent (CAP-1 left empty). The change goes to the journal and to the
+/// banner (`sim_net_watch`). The rule itself is the engine's and is unchanged.
+fn note_reassign(sim: &Sim, unit: UnitId, mid: u32) -> Result<(), String> {
+    use storm_core::engine::missions::MissionState as S;
+    let names = sim.names();
+    let text = sim.inspect(move |e| {
+        let old = e.mission_of(unit).filter(|o| *o != mid)?;
+        let ms = e.missions();
+        let was = ms.get(&old).filter(|m| matches!(m.state, S::Active | S::Waiting))?;
+        let to = ms.get(&mid).map_or_else(|| format!("#{mid}"), |m| m.name.clone());
+        let who = names.get(&unit.0).cloned().unwrap_or_else(|| format!("#{}", unit.0));
+        Some((e.tick().0, t("mission.reassigned", &[&who, &was.name, &to])))
+    })?;
+    if let Some((tick, text)) = text {
+        crate::diag::log("order", &format!("unit {} reassigned to mission {mid}: {text}", unit.0));
+        if let Ok(mut w) = NET_WATCH.lock() {
+            w.lines.push(storm_scenario::log::Line { unit: Some(unit.0), tick, text: text.clone(), own: true, kind: "mission" });
+            w.fresh.push(text);
+        }
+    }
+    Ok(())
 }
 
 /// Point 27.59: what changed in the player's network since the last call, for the banner.

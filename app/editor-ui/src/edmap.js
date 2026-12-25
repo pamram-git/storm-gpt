@@ -67,6 +67,11 @@ function xeStyle(geo, theme) {
 }
 
 /** The scenario as map features. `sel` = { kind: 'unit' | 'mission', i } or null. */
+/** ` · 16 km` for a circular zone (none for a polygon or a racetrack). */
+function xeRadiusLbl(z, track) {
+  return track || (z.polygon && z.polygon.length > 2) || !(z.radius_km > 0) ? '' : ` · ${z.radius_km} km`;
+}
+
 function xeFeatures(d, sel, extra) {
   const f = [];
   const pt = (lon, lat, p) => f.push({ type: 'Feature', properties: p, geometry: { type: 'Point', coordinates: [lon, lat] } });
@@ -76,9 +81,10 @@ function xeFeatures(d, sel, extra) {
     const on = sel && sel.kind === 'mission' && sel.i === i ? 1 : 0;
     const ring = z.polygon && z.polygon.length > 2 ? [...z.polygon.map(([la, lo]) => [lo, la]), [z.polygon[0][1], z.polygon[0][0]]] : edRing(z.lat, z.lon, z.radius_km || 20);
     f.push({ type: 'Feature', properties: { k: 'zone', s: xeSideNo(m.side), i, sel: on, t: m.name }, geometry: { type: 'Polygon', coordinates: [ring] } });
-    pt(z.lon, z.lat, { k: 'zone_lbl', s: xeSideNo(m.side), i, sel: on, t: `${m.name} · ${m.kind}` });
-    // Lot P18.3: the racetrack of a mission, and the handles of the selected one.
+    // Lot P32: the radius of a circular zone in its label (P, 25/12/2026); updated while its handle is dragged.
     const tr = xeTrackOutline(m);
+    pt(z.lon, z.lat, { k: 'zone_lbl', s: xeSideNo(m.side), i, sel: on, t: `${m.name} · ${m.kind}${xeRadiusLbl(z, tr)}` });
+    // Lot P18.3: the racetrack of a mission, and the handles of the selected one.
     if (tr) f.push({ type: 'Feature', properties: { k: 'track', s: xeSideNo(m.side), i, sel: on }, geometry: { type: 'LineString', coordinates: tr } });
     if (on) for (const h of xeHandles(m)) pt(h.lon, h.lat, { k: 'handle', o: 'mission', h: h.h, i, s: xeSideNo(m.side) });
   });
@@ -87,7 +93,7 @@ function xeFeatures(d, sel, extra) {
     if (!z || z.lat == null) return;
     const on = sel && sel.kind === 'objective' && sel.i === i ? 1 : 0;
     f.push({ type: 'Feature', properties: { k: 'obj', s: xeSideNo(o.side), i, sel: on, t: o.name }, geometry: { type: 'LineString', coordinates: z.polygon && z.polygon.length > 2 ? [...z.polygon.map(([la, lo]) => [lo, la]), [z.polygon[0][1], z.polygon[0][0]]] : edRing(z.lat, z.lon, z.radius_km || 20) } });
-    pt(z.lon, z.lat, { k: 'zone_lbl', s: xeSideNo(o.side), i, sel: on, t: `◎ ${o.name}` });
+    pt(z.lon, z.lat, { k: 'zone_lbl', s: xeSideNo(o.side), i, sel: on, t: `◎ ${o.name}${xeRadiusLbl(z, null)}` });
     // Lot P18.4: the zone of the selected objective, moved and resized by its handles.
     if (on) for (const h of xeHandles(o)) pt(h.lon, h.lat, { k: 'handle', o: 'objective', h: h.h, i, s: xeSideNo(o.side) });
   });

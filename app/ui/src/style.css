@@ -119,9 +119,12 @@ body.banner #env{top:116px}
 body:not([data-theme=jour]) .maplibregl-ctrl-group button span{filter:invert(.85)}
 .maplibregl-ctrl-bottom-right{bottom:6px}
 /* Distance scale as a graduated rule (from proposal D). */
-.maplibregl-ctrl-scale{background:transparent !important;border:0 !important;border-bottom:1px solid var(--t3) !important;color:var(--t3) !important;font:12px 'Plex Condensed',sans-serif !important;padding:0 4px 2px !important;
-  background-image:linear-gradient(var(--t3),var(--t3)),linear-gradient(var(--t3),var(--t3)),linear-gradient(var(--t3),var(--t3)) !important;
+.maplibregl-ctrl-scale{background-color:var(--glass) !important;border:0 !important;border-bottom:1px solid var(--t2) !important;color:var(--t1) !important;font:12px 'Plex Condensed',sans-serif !important;padding:0 4px 2px !important;
+  /* P32: a dark plate around the rule (5 px corners) so that the scale reads on any map background. */
+  border-radius:1px;box-shadow:0 0 0 5px var(--glass),0 0 0 6px var(--line2) !important;margin:0 18px 14px 0 !important;
+  background-image:linear-gradient(var(--t2),var(--t2)),linear-gradient(var(--t2),var(--t2)),linear-gradient(var(--t2),var(--t2)) !important;
   background-repeat:no-repeat !important;background-size:1px 9px,1px 5px,1px 9px !important;background-position:0 100%,50% 100%,100% 100% !important;text-align:right}
+#drawradius{position:fixed;z-index:20;display:none;pointer-events:none;padding:2px 7px;background:var(--glass);border:1px solid var(--line2);border-radius:5px;color:var(--t0);font:13px 'Plex Condensed',sans-serif;white-space:nowrap}
 #rangelegend{position:absolute;right:14px;bottom:40px;z-index:5;background-color:var(--glass);border:1px solid var(--line2);padding:8px 12px;font-size:12px;display:none;pointer-events:none}
 #rangelegend div{white-space:nowrap;line-height:17px}
 #rangelegend svg{vertical-align:middle}
