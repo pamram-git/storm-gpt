@@ -257,6 +257,12 @@ pub const AIR_SHARE_OPENING: f64 = 0.25;
 /// Raised to 5 km on 21/12/2026 (TA-03): flat-rule missiles lock from the launch on the aircraft
 /// behind the contact, and the E-3's tracks at 250 km had 2.3 to 2.5 km of error, so no F-35A fired.
 pub const AIR_SHOT_MAX_ERROR: f64 = 5_000.0;
+/// Registry 50.9 (H): radar cross-section (m²) under which a munition is too small for an infrared
+/// missile to intercept (Hellfire 0.025 m², 70 mm rockets; anti-ship and cruise missiles above).
+pub const SMALL_MUNITION_RCS: f64 = 0.05;
+/// Registry 50.10 (H): an aircraft engages munitions slower (m/s) and lower (m) than these.
+pub const AIR_INTERCEPT_SPEED: f64 = 340.0;
+pub const AIR_INTERCEPT_ALT: f64 = 3_000.0;
 /// STORM hypothesis, P's decision of 21/12/2026: an aircraft fires at a ship or a ground target on
 /// its own initiative only at a contact whose position error is at most this (m); an attack order
 /// is the player's choice. In TA-02 two FAB-500 went 73 to 75 km at a contact with 12 km of error,
@@ -1101,7 +1107,11 @@ pub struct Munition {
 
 /// Why a munition ended without reaching a unit.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
-pub enum Loss { Missed, OutOfRange, Spent, Crashed, Decoyed, Intercepted }
+pub enum Loss {
+    Missed, OutOfRange, Spent, Crashed, Decoyed, Intercepted,
+    /// P32b: the assigned munition has already ended. Append only (save format 63).
+    TargetGone,
+}
 
 /// Engagement log entry.
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
@@ -1457,6 +1467,48 @@ pub(crate) fn step(q: Query<&Unit, Without<super::transport::Aboard>>, clock: Re
             let Some((la, lo, al, dom)) = aim_point(sv.aim, u.side, &units, &pics, t, &mpos, &threats) else { a.launchers[li].salvo = None; continue };
             let Some(d) = domain_for(dom, m) else { a.launchers[li].salvo = None; continue };
             let (dist0, brg) = super::motion::distance_bearing(u.lat, u.lon, la, lo);
+            // P33 (H): resolve the whole automatic close pass in this step.
+            // No projectile or extra state survives the burst.
+            if sv.auto && d == 0 && m.kind == WeaponKind::Gun && sv.left == support::BURST
+                && sense::domain_of(u) == AIR && support::fighter_gun(a, &models) == Some(li) {
+                let l = &mut a.launchers[li];
+                l.salvo = None;
+                let slow = match sv.aim {
+                    Aim::Unit(x) => units.get(&x).is_some_and(|o| o.spd < support::SLOW_AIR),
+                    Aim::Munition(x) => mun.live.get(&x).is_some_and(|o| o.spd < support::SLOW_AIR),
+                    _ => false,
+                };
+                if !slow || burst_distance(dist0, al - u.alt) > support::LOW_PASS { continue; }
+                let mid = mun.next_id;
+                mun.next_id += 1;
+                l.ready -= support::BURST;
+                l.next = Tick(t.0 + l.cycle.max(100));
+                support::note(&mut notes, t, u, "burst", &m.name);
+                log.push(Event::Launch { t, munition: mid, shooter: id, weapon: w, aim: sv.aim });
+                if let Some(ev) = geo_aimed(&geo, t, mid, u, sv.aim, &units, &pics) { log.push(ev); }
+                let p = support::AIR_BURST_CHANCE * if support::dark(&epoch, t, la, lo) { support::DARK_SHARE } else { 1.0 };
+                let kill = crate::rng::uniform(clock.seed, crate::rng::Stream::AirBurst, mid as u64, id.0 as u64, 0) < p;
+                match sv.aim {
+                    Aim::Munition(target) => {
+                        log.push(Event::Intercept { t, munition: mid, target, miss: 0.0, kill });
+                        if kill {
+                            mun.live.remove(&target);
+                            log.push(Event::Lost { t, munition: target, why: Loss::Intercepted });
+                        }
+                    }
+                    Aim::Unit(target) => {
+                        let outcome = if kill { Outcome::Killed } else { Outcome::Unharmed };
+                        log.push(Event::Arrival { t, munition: mid, target, miss: 0.0 });
+                        log.push(Event::Effect { t, munition: mid, target, miss: 0.0, outcome, pok: None, hits: u32::from(kill) });
+                        if kill {
+                            pending.0.push(Hit { target, outcome, radar_hit: false, explosive: 0.0, hits: 1,
+                                rel: 0.0, below: false, damage: 0.0, kind: m.kind, miss: 0.0, salt: mid });
+                        }
+                    }
+                    _ => unreachable!(),
+                }
+                continue;
+            }
             // P, 20/12/2026 (TA-02): a round without a flight model (gun, placeholder weapon) is not
             // fired at an aim already beyond its range: the rest of a gun salvo went on after the
             // target had flown out of reach (three 30 mm rounds lost out of range).
@@ -1760,6 +1812,12 @@ pub(crate) fn step(q: Query<&Unit, Without<super::transport::Aboard>>, clock: Re
     };
     for (mid, arrived) in ended {
         let Some(m) = mun.live.remove(&mid) else { continue };
+        // Preserve flight timing and channel occupancy. Classify the result
+        // only at the end, including kills already credited in this tick.
+        if let Aim::Munition(tid) = m.aim && (!mun.live.contains_key(&tid) || intercepted.contains(&tid)) {
+            log.push(Event::Lost { t, munition: mid, why: Loss::TargetGone });
+            continue;
+        }
         if let Err(why) = arrived { log.push(Event::Lost { t, munition: mid, why }); continue; }
         // Indirect fire (lot P10.64): the round bursts around its aim point with its dispersion and
         // harms every ground unit within reach, whatever its side.
@@ -1783,7 +1841,7 @@ pub(crate) fn step(q: Query<&Unit, Without<super::transport::Aboard>>, clock: Re
         // Interception of a munition (lot P5.9): missile endgame against a small weaving target,
         // or gun burst on a missile-sized area.
         if let Aim::Munition(tid) = m.aim {
-            let (Some(cpa), Some(wm), true) = (m.miss, models.0.get(m.weapon as usize), mun.live.contains_key(&tid)) else { log.push(Event::Lost { t, munition: mid, why: Loss::Missed }); continue };
+            let (Some(cpa), Some(wm)) = (m.miss, models.0.get(m.weapon as usize)) else { log.push(Event::Lost { t, munition: mid, why: Loss::Missed }); continue };
             let draw = |k: u64| crate::rng::uniform(clock.seed, crate::rng::Stream::Kill, mid as u64, 0xFFFF_0000 | tid as u64, k);
             let (miss, kill) = match (&wm.kin, wm.kind) {
                 (Some(p), _) => {
@@ -2641,6 +2699,10 @@ pub(crate) fn auto_engage(q: Query<&Unit, Without<super::transport::Aboard>>, cl
                 if m.decoy.is_some() || !matches!(m.kind, WeaponKind::Missile | WeaponKind::Gun | WeaponKind::Torpedo | WeaponKind::Rocket | WeaponKind::Indirect) { continue; }
                 if !allow_arm && anti_radiation(m) { continue; }
                 if defence && !interceptor(m) { continue; }
+                // Registry 50.9 (TA-07 bis: Strela-10 missiles intercepting Hellfire): an infrared
+                // missile does not engage a small munition (an anti-tank missile, a rocket): its
+                // motor has burnt out, too faint and too small a target for the seeker.
+                if defence && small && m.seeker.is_some_and(|s| s.kind == SeekerKind::Infrared) { continue; }
                 let dist = if d == 0 && tank_mg(id, m, &vehicles, &direct_models) {
                     let slant = burst_distance(dist, target_alt - u.alt);
                     if slant > support::MG_LIMIT { continue; }
@@ -2676,20 +2738,34 @@ pub(crate) fn auto_engage(q: Query<&Unit, Without<super::transport::Aboard>>, cl
         // munitions striking surface or land targets (anti-air missiles are left to the
         // aircraft's own countermeasures; interceptors and gun shells are never engaged).
         let defends = matches!(sense::domain_of(u), SURFACE | LAND);
+        // Registry 50.10 (TA-09, 25/12/2026: no F-16 ever fired at a Kh-101 or a Geran-2): an
+        // aircraft in flight engages the slow, low munitions its side sees, cruise missiles and
+        // one-way attack drones, with its air-to-air missiles and its gun; never a ballistic or
+        // a fast missile, a bomb or a rocket.
+        let fighter = sense::domain_of(u) == AIR;
+        // P33: reserve missiles even outside gun range or between bursts.
+        let gun = if fighter { support::fighter_gun(a, &models) } else { None };
+        let queue_burst = |l: &mut Launcher, dist: f64, brg: f64, aim: Aim| {
+            if dist > support::LOW_PASS || l.salvo.is_some() || t < l.next || !in_arcs(l.arcs, u, brg) { return false; }
+            l.salvo = Some(Salvo { aim, left: support::BURST, auto: true });
+            true
+        };
+        let slow_low = |m: &Munition| m.spd < AIR_INTERCEPT_SPEED && m.alt < AIR_INTERCEPT_ALT && !ew.ballistic.contains(&m.weapon)
+            && models.0.get(m.weapon as usize).is_some_and(|w| w.kind == WeaponKind::Missile);
         // Registry 26.53: the longest air reach of the unit's defensive weapons (missiles and guns,
         // the only ones `pick` takes in defence, never beyond their published range): a munition
         // surely farther, from the latitudes alone, could not be engaged and is not measured; a
         // unit without such a weapon skips the list. Same shots as before.
         let air_reach = a.launchers.iter().filter_map(|l| models.0.get(l.weapon as usize))
             .filter(|m| interceptor(m)).map(|m| m.range_max[0]).fold(0.0, f64::max);
-        if defends && air_reach > 0.0 && let Some(seen) = threats.0.get(&u.side) {
+        if (defends || fighter) && air_reach > 0.0 && let Some(seen) = threats.0.get(&u.side) {
             let mut list: Vec<(f64, u32, f64)> = seen.keys().filter(|&&mid| threats.seen(u.side, mid, t)).filter_map(|&mid| {
                 let m = mun.live.get(&mid)?;
                 if (m.lat - u.lat).abs() * math::R_EARTH > air_reach + 1.0 { return None; }
                 // Gun shells are not engaged: too many, too short a flight (lot P10.43).
                 // Nor unguided indirect fire (no counter-rocket, artillery and mortar defence, lot P10.64).
                 let shell = models.0.get(m.weapon as usize).is_some_and(|w| w.kind == WeaponKind::Gun || (w.kind == WeaponKind::Indirect && w.cep[1] > 0.0));
-                (m.side != u.side && m.domain != 0 && !shell && !matches!(m.aim, Aim::Munition(_))).then(|| {
+                (m.side != u.side && m.domain != 0 && !shell && !matches!(m.aim, Aim::Munition(_)) && (!fighter || slow_low(m))).then(|| {
                     let (dh, brg) = super::motion::distance_bearing(u.lat, u.lon, m.lat, m.lon);
                     (math::sqrt(dh * dh + (m.alt - u.alt) * (m.alt - u.alt)), mid, brg)
                 })
@@ -2698,12 +2774,19 @@ pub(crate) fn auto_engage(q: Query<&Unit, Without<super::transport::Aboard>>, cl
             for (dist, mid, brg) in list {
                 let key = (u.side, pools.group(id), Aim2::Munition(mid));
                 if committed.get(&key).copied().unwrap_or(0) >= 2 { continue; }
+                if let Some(li) = gun && support::slow_drone(&mun.live[&mid], &models) {
+                    if queue_burst(&mut a.launchers[li], dist, brg, Aim::Munition(mid)) {
+                        *committed.entry(key).or_default() += 1;
+                    }
+                    continue;
+                }
                 let h = pools.free(id, a.channels);
                 let (talt, closing) = mun.live.get(&mid).map(|m| (m.alt, m.spd * math::cos(m.hdg - brg - math::PI))).unwrap_or((0.0, 0.0));
                 // Lot P11.7: against a ballistic missile the shot waits for half the reach (a long
                 // shot at a target falling at several kilometres a second misses).
                 let ballistic = mun.live.get(&mid).is_some_and(|m| ew.ballistic.contains(&m.weapon));
-                let Some(li) = pick(a, h, 0, dist, brg, true, talt, closing, if ballistic { BALLISTIC_MARGIN } else { 0.9 }, false, false) else { continue };
+                let small_mun = mun.live.get(&mid).and_then(|m| models.0.get(m.weapon as usize)).is_some_and(|w| w.rcs < SMALL_MUNITION_RCS);
+                let Some(li) = pick(a, h, 0, dist, brg, true, talt, closing, if ballistic { BALLISTIC_MARGIN } else { 0.9 }, small_mun, false) else { continue };
                 a.launchers[li].salvo = Some(Salvo { aim: Aim::Munition(mid), left: 1, auto: true });
                 *committed.entry(key).or_default() += 1;
                 if models.0.get(a.launchers[li].weapon as usize).is_some_and(|m| m.needs_channel) { pools.take(id); }
@@ -2813,9 +2896,21 @@ pub(crate) fn auto_engage(q: Query<&Unit, Without<super::transport::Aboard>>, cl
             // P, 20/12/2026 (STORM hypothesis): an aircraft judges a shot at an aircraft on the
             // aircraft behind the contact (range, aspect, height), as its missile is steered to it
             // by datalink: tracks 10 to 24 km off had it fire at aircraft far beyond its reach.
-            let truth = if d == 0 && tr.solved && sense::domain_of(u) == AIR { units.get(&tr.src).copied().filter(|o| o.alive) } else { None };
+            // Registry 50.8 (TA-07 bis, 25/12/2026: a Strela-10 fired at an F-35A 27.5 km off and
+            // 9,000 m up): a ship or a ground unit also checks the aircraft behind the contact, and
+            // the slant distance: the published range of a surface-to-air missile is a slant range,
+            // so that its ceiling follows (a Strela-10, 5 km, reaches no aircraft above about 4 km).
+            let air_shooter = sense::domain_of(u) == AIR;
+            let behind = if d == 0 && tr.solved { units.get(&tr.src).copied().filter(|o| o.alive) } else { None };
+            let truth = behind.filter(|_| air_shooter);
             let (dh, brg) = match truth { Some(o) => super::motion::distance_bearing(u.lat, u.lon, o.lat, o.lon), None => (dh, brg) };
             let talt = truth.map_or(tr.alt, |o| o.alt);
+            // A ship or ground unit keeps aiming at the contact, but does not fire when the aircraft
+            // behind it is farther than the contact says: the farther of the two, slant.
+            let dh = if d == 0 && !air_shooter {
+                let (far, top) = match behind { Some(o) => (dh.max(super::motion::distance(u.lat, u.lon, o.lat, o.lon)), tr.alt.max(o.alt)), None => (dh, tr.alt) };
+                math::sqrt(far * far + (top - u.alt) * (top - u.alt))
+            } else { dh };
             // P, 21/12/2026 (TA-02: three missiles in a row at one Su-34 through two of its
             // contacts): no automatic air-to-air shot at an aircraft another missile of the side
             // already flies to, whatever contact that missile was fired at.
@@ -2826,6 +2921,16 @@ pub(crate) fn auto_engage(q: Query<&Unit, Without<super::transport::Aboard>>, cl
             // Point 7.1: rounds per target from the weapon doctrine (the values of before by default).
             let want = if !tr.solved { 2 } else { wdoc.rounds(u.side, id, d) };
             let key = (u.side, if forced { SHARED } else { pools.group(id) }, Aim2::Contact(tr.contact));
+            if let Some(li) = gun && let Some(o) = truth && o.spd < support::SLOW_AIR {
+                let w = a.launchers[li].weapon;
+                let reserve = keep.0.get(&(id, w)).copied().unwrap_or(0);
+                if committed.get(&key).copied().unwrap_or(0) < want
+                    && (forced || a.rounds(w).saturating_sub(reserve) >= support::BURST)
+                    && queue_burst(&mut a.launchers[li], burst_distance(dh, talt - u.alt), brg, Aim::Unit(o.id)) {
+                    *committed.entry(key).or_default() += 1;
+                }
+                continue;
+            }
             // Closing speed of the target along the line of sight (negative when it opens).
             let closing = match truth { Some(o) => o.spd * math::cos(o.hdg - brg - math::PI), None => tr.spd * math::cos(tr.hdg - brg - math::PI) };
             // A contact without a position (bearings only) can only take a homing torpedo, fired
@@ -3077,3 +3182,4 @@ mod tests {
         }
     }
 }
+

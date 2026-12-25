@@ -1833,9 +1833,12 @@ pub fn compile(root: &Path) -> Result<(Base, String), String> {
             // Helicopter guns fire at the ground too (lot P10.65), and at small craft on the
             // water (lot P10.105: Ka-29 against surface drones).
             let rotary = s(&t, "category").contains("helicopter");
+            // P33b (TA-09): the gun of a ground air-defence vehicle (Biała, Gepard, Pantsir…) fires
+            // at air targets too; before, every ground gun was a ground-only weapon.
+            let air_defence = domain == Domain::Ground && s(&t, "category").contains("air-defence");
             for (k, _) in links(&t, "weapon") {
                 let e = gun_targets.entry(k).or_insert([false; 4]);
-                match domain { Domain::Air if rotary => { e[0] = true; e[1] = true; e[2] = true; } Domain::Air => e[0] = true, Domain::Ground => e[2] = true, _ => { e[0] = true; e[1] = true; e[2] = true; } }
+                match domain { Domain::Air if rotary => { e[0] = true; e[1] = true; e[2] = true; } Domain::Air => e[0] = true, Domain::Ground if air_defence => { e[0] = true; e[2] = true; } Domain::Ground => e[2] = true, _ => { e[0] = true; e[1] = true; e[2] = true; } }
             }
         }
     }

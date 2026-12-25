@@ -25,7 +25,18 @@ function loadingWorld(on) {
 function sendOrder(args) {
   const p = tauri.core.invoke('sim_order', args);
   SOUND.order(p);
+  // Lot P32: a unit taken out of another mission by this assignment is said at once on the banner
+  // (the journal keeps the line), even while paused.
+  if (args.kind === 'assign' || args.kind === 'formation_assign') p.then(reassignNotice, () => {});
   return p;
+}
+
+/** The latest reassignment lines (« X removed from CAP-1 »), on the banner; one call for a batch. */
+function reassignNotice() {
+  clearTimeout(reassignNotice.timer);
+  reassignNotice.timer = setTimeout(() => {
+    tauri.core.invoke('sim_net_watch', {}).then((xs) => { if (xs.length) notice(xs.slice(-3).join(' · ')); }).catch(() => {});
+  }, 150);
 }
 
 function report(what, e) {
@@ -1765,7 +1776,7 @@ function drawRangeLegend(legend) {
   el.style.display = 'block';
   // Always just above the distance scale, whatever the height of the controls below it.
   const sc = document.querySelector('.maplibregl-ctrl-bottom-right');
-  if (sc) el.style.bottom = `${Math.max(62, window.innerHeight - sc.getBoundingClientRect().top + 6)}px`;
+  if (sc) el.style.bottom = `${Math.max(62, window.innerHeight - sc.getBoundingClientRect().top + 12)}px`;
 }
 
 function drawRanges(u) {
@@ -2388,12 +2399,12 @@ function drawPlans(v) {
   const tzones = act.filter(isTk).map((m) => ({ type: 'Feature', properties: { units: m.units.length }, geometry: { type: 'Polygon', coordinates: [zoneRing(m, m.radius_km * 1000)] } }));
   const labels = act.map((m) => ({ type: 'Feature', properties: { t: isTk(m) ? `${m.name} · ${t('al.track')} (${m.units.length})${m.offload_kg != null ? ` · ${t('al.track_offload', fmtNum(m.offload_kg / 1000, 1))}` : ''}`
     : m.ew ? `${m.name} · ${t('ews.track')} (${m.units.length})${m.ew.jamming > 0 ? ` · ${t('ews.jamming', m.ew.jamming)}` : ''}`
-    : `${m.name} · ${t(m.kind)} (${m.units.length})${m.naval ? ` · ${navText(m)}` : ''}` }, geometry: { type: 'Point', coordinates: [m.lon, m.lat] } }));
+    : `${m.name} · ${t(m.kind)} (${m.units.length})${m.naval ? ` · ${navText(m)}` : ''}${m.screen ? '' : ` · ${zoneKm(m.radius_km)}`}` }, geometry: { type: 'Point', coordinates: [m.lon, m.lat] } }));
   // Point 7.4: waiting missions dashed and paler; a thin dashed line from the zone of A to the
   // zone of each live mission chained after it (edge to edge when the zones are circles).
   const wait = v ? v.missions.filter((m) => m.state === 'waiting' && m.radius_km > 0) : [];
   const wzones = wait.map((m) => ({ type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [zoneRing(m, m.radius_km * 1000)] } }));
-  for (const m of wait) labels.push({ type: 'Feature', properties: { t: `${m.name} · ${t(m.kind)} (${t('mission.waiting')})` }, geometry: { type: 'Point', coordinates: [m.lon, m.lat] } });
+  for (const m of wait) labels.push({ type: 'Feature', properties: { t: `${m.name} · ${t(m.kind)} (${t('mission.waiting')}) · ${zoneKm(m.radius_km)}` }, geometry: { type: 'Point', coordinates: [m.lon, m.lat] } });
   const chain = [];
   for (const b of v ? v.missions : []) {
     if (!b.after || !(b.state === 'active' || b.state === 'waiting') || !(b.radius_km > 0)) continue;
@@ -2582,7 +2593,22 @@ function startDrawMission(map, spec) {
   map.getCanvas().style.cursor = 'crosshair';
   notice(spec.objective ? t('obj.draw_hint', t(`obj.${spec.objective}`)) : t('mission.draw_hint', t(`mk.${spec.kind === 'asw_patrol' ? 'asw_patrol' : spec.kind}`)));
 }
+/** P, 25/12/2026: the radius of the zone being drawn, live, next to the pointer (`null` hides it). */
+function drawRadiusTip(x, y, rad) {
+  let el = document.getElementById('drawradius');
+  if (x == null) { if (el) el.style.display = 'none'; return; }
+  if (!el) { el = document.createElement('div'); el.id = 'drawradius'; document.body.appendChild(el); }
+  el.textContent = `${fmtNum(rad / 1000, 1)} km`;
+  el.style.left = `${x + 16}px`;
+  el.style.top = `${y + 14}px`;
+  el.style.display = 'block';
+}
+
+/** Radius of a mission zone for its map label: one decimal under 10 km. */
+function zoneKm(km) { return `${fmtNum(km, km < 10 ? 1 : 0)} km`; }
+
 function cancelDraw() {
+  drawRadiusTip(null);
   if (!PLANS.draw) return;
   const path = !!PLANS.draw.path;
   PLANS.draw = null;
@@ -2902,14 +2928,20 @@ function startPlans(map) {
         map.addSource('draw_zone', { type: 'geojson', data });
         map.addLayer({ id: 'draw_zone', type: 'line', source: 'draw_zone', paint: { 'line-color': SIDE_C()[0] || '#86a6bf', 'line-width': 1.2, 'line-dasharray': [3, 2] } });
       } else map.getSource('draw_zone').setData(data);
-      notice(it ? t('intel.radius_draw', fmtNum(rad / 1000, 1)) : lo ? t('loiter.radius', fmtNum(rad / 1000, 1)) : t('mission.radius', fmtNum(rad / 1000, 0)));
+      notice(it ? t('intel.radius_draw', fmtNum(rad / 1000, 1)) : lo ? t('loiter.radius', fmtNum(rad / 1000, 1)) : t('mission.radius', fmtNum(rad / 1000, 1)));
     };
     const lo = PLANS.draw.loiter, it = PLANS.draw.intel;
     let rad = it ? 5000 : lo ? 2000 : 20000;
     show(rad);
-    const move = (m) => { rad = it ? Math.min(50000, Math.max(500, radiusAt(m))) : lo ? Math.min(10000, Math.max(300, radiusAt(m))) : Math.max(2000, radiusAt(m)); show(rad); };
+    drawRadiusTip(ev.clientX, ev.clientY, rad);
+    const move = (m) => {
+      rad = it ? Math.min(50000, Math.max(500, radiusAt(m))) : lo ? Math.min(10000, Math.max(300, radiusAt(m))) : Math.max(2000, radiusAt(m));
+      show(rad);
+      drawRadiusTip(m.clientX, m.clientY, rad);
+    };
     const up = async (m) => {
       window.removeEventListener('mousemove', move); window.removeEventListener('mouseup', up);
+      drawRadiusTip(null);
       map.dragPan.enable();
       BOX.justDone = true; setTimeout(() => { BOX.justDone = false; }, 300);
       if (radiusAt(m) < (it ? 150 : lo ? 150 : 1500)) rad = it ? 5000 : lo ? 2000 : 20000;

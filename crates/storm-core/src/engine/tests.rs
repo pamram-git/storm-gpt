@@ -5345,3 +5345,42 @@ fn p29_without_an_airborne_provider_in_range_the_mark_ends() {
         assert!(e.decisions().iter().any(|d| d.text.contains("p28_lost")));
     }
 }
+
+#[test]
+fn p32b_absent_interception_target_is_not_a_miss() {
+    let mut e = p28_game("test", WeaponKind::Missile, 100.0);
+    e.run_until(Tick(30));
+    let id = e.munitions()[0].id;
+    let m = e.world.resource_mut::<weapons::Munitions>().into_inner().live.get_mut(&id).unwrap();
+    m.aim = Aim::Munition(999);
+    m.range_left = 0.0;
+    e.run_until(Tick(50));
+    let ends: Vec<_> = e.engagements().iter().filter_map(|ev| match ev {
+        Event::Lost { munition, why, .. } if *munition == id => Some(*why),
+        _ => None,
+    }).collect();
+    assert_eq!(ends, [Loss::TargetGone]);
+}
+
+#[test]
+fn p32b_structure_hits_accumulate_and_an_outage_precedes_destruction() {
+    use damage::{Function, Rule, Status};
+    let mut e = ground_pair(1.0, false);
+    let id = UnitId(2);
+    e.set_damage_points(id, 100.0).unwrap();
+    e.set_structure(id, Rule { function: Function::Industrial, threshold: 0.5, repair: 3600.0, radius: 5.0 }).unwrap();
+    for n in 1..=4 {
+        e.world.resource_mut::<weapons::PendingEffects>().0.push(weapons::Hit {
+            target: id, outcome: Outcome::Impact, radar_hit: false, explosive: 25.0, hits: 1,
+            rel: 0.0, below: false, damage: 25.0, kind: WeaponKind::Bomb, miss: 0.0, salt: n,
+        });
+        e.run_until(Tick(u64::from(n) * 10));
+        assert_eq!(e.hull(id).unwrap().dp_lost, 25.0 * f64::from(n));
+        match n {
+            1 => assert_eq!(e.status(id), Some(Status::Damaged)),
+            2 | 3 => assert!(matches!(e.status(id), Some(Status::OutOfAction { .. }))),
+            _ => assert_eq!(e.status(id), Some(Status::Destroyed)),
+        }
+    }
+    assert_eq!(e.engagements().iter().filter(|ev| matches!(ev, Event::OutOfAction { unit, .. } if *unit == id)).count(), 1);
+}

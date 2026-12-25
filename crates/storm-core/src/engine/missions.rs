@@ -449,6 +449,8 @@ impl Plans {
 
 /// Speeds of the missions (m/s): fast transit of aircraft, cruise of ships, patrol of submarine hunters.
 pub const AIR_TRANSIT: f64 = 250.0;
+/// TA-09 (H): how long (s) an aircraft at its strict release line keeps firing before it turns back.
+pub const RELEASE_WINDOW_S: f64 = 120.0;
 
 /// The zone of an electronic support flown along an axis: the circle centred on its middle that
 /// reaches `EW_AXIS_MARGIN` beyond its ends.
@@ -1314,6 +1316,10 @@ impl Engine {
                 out.push(Command::SetRoe { unit: u.id, level: super::weapons::RoeLevel::Free });
                 out.push(Command::Goto { unit: u.id, lat: zone.lat, lon: zone.lon, speed: AIR_TRANSIT });
                 *leg = Leg { stage: 1, since: t, wp: 0, rounds: self.rounds_for(u.id, domains) };
+            } else if leg.stage == super::strikes::RELEASING && (t.0.saturating_sub(leg.since.0) as f64) * crate::time::TICK_S < RELEASE_WINDOW_S && self.rounds_for(u.id, domains) > 0 {
+                // TA-09 (25/12/2026): a bomber with one launcher (a rotary launcher of Kh-101) fires
+                // one missile per target and per cycle; it stays at its line for a short window so
+                // that its launcher fires its rounds at the other targets, then turns back.
             } else if leg.stage == super::strikes::RELEASING || zone.dist(u.lat, u.lon) < line.radius_m {
                 out.push(Command::ReturnToBase { unit: u.id });
                 leg.stage = 2;
@@ -1351,6 +1357,24 @@ impl Engine {
                 if leg.stage == 0 && zone.dist(u.lat, u.lon) > zone.radius { if u.task == Task::Idle || leg.since == t || leg.wp == 0 { go(out, zone.lat, zone.lon, AIR_TRANSIT); leg.wp = 9; } return; }
                 if leg.stage == 0 { leg.stage = 1; leg.since = t; leg.wp = 0; }
                 if sweep && t.0.saturating_sub(leg.since.0) >= 20 * 60 * 100 { out.push(Command::ReturnToBase { unit: u.id }); leg.stage = 2; return; }
+                if matches!(m.kind, MissionKind::AirPatrol { .. }) {
+                    // P33: remember the interrupted waypoint in the existing leg.
+                    const PASS: u8 = 2;
+                    if let Some((lat, lon, height)) = super::support::gun_pass(self, u, zone, t) {
+                        leg.wp |= PASS;
+                        go(out, lat, lon, track_v);
+                        out.push(Command::SetAltitude { unit: u.id, alt: height.max(300.0) });
+                        return;
+                    }
+                    if leg.wp & PASS != 0 {
+                        leg.wp &= !PASS;
+                        let (a, b) = track_in(zone, self.world.resource::<super::shapes::Shapes>().missions.get(&m.id));
+                        let (lat, lon) = if leg.wp == 0 { a } else { b };
+                        go(out, lat, lon, track_v);
+                        out.push(Command::SetAltitude { unit: u.id, alt: *alt });
+                        return;
+                    }
+                }
                 // Racetrack across the zone, north-west to south-east; registry 15.7: along the
                 // longest axis of its polygon, inside it, when the zone is one.
                 let (a, b) = track_in(zone, self.world.resource::<super::shapes::Shapes>().missions.get(&m.id));
