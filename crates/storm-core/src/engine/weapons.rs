@@ -260,6 +260,9 @@ pub const AIR_SHOT_MAX_ERROR: f64 = 5_000.0;
 /// Registry 50.9 (H): radar cross-section (m²) under which a munition is too small for an infrared
 /// missile to intercept (Hellfire 0.025 m², 70 mm rockets; anti-ship and cruise missiles above).
 pub const SMALL_MUNITION_RCS: f64 = 0.05;
+/// Registry 50.10 (H): an aircraft engages munitions slower (m/s) and lower (m) than these.
+pub const AIR_INTERCEPT_SPEED: f64 = 340.0;
+pub const AIR_INTERCEPT_ALT: f64 = 3_000.0;
 /// STORM hypothesis, P's decision of 21/12/2026: an aircraft fires at a ship or a ground target on
 /// its own initiative only at a contact whose position error is at most this (m); an attack order
 /// is the player's choice. In TA-02 two FAB-500 went 73 to 75 km at a contact with 12 km of error,
@@ -2683,20 +2686,27 @@ pub(crate) fn auto_engage(q: Query<&Unit, Without<super::transport::Aboard>>, cl
         // munitions striking surface or land targets (anti-air missiles are left to the
         // aircraft's own countermeasures; interceptors and gun shells are never engaged).
         let defends = matches!(sense::domain_of(u), SURFACE | LAND);
+        // Registry 50.10 (TA-09, 25/12/2026: no F-16 ever fired at a Kh-101 or a Geran-2): an
+        // aircraft in flight engages the slow, low munitions its side sees, cruise missiles and
+        // one-way attack drones, with its air-to-air missiles and its gun; never a ballistic or
+        // a fast missile, a bomb or a rocket.
+        let fighter = sense::domain_of(u) == AIR;
+        let slow_low = |m: &Munition| m.spd < AIR_INTERCEPT_SPEED && m.alt < AIR_INTERCEPT_ALT && !ew.ballistic.contains(&m.weapon)
+            && models.0.get(m.weapon as usize).is_some_and(|w| w.kind == WeaponKind::Missile);
         // Registry 26.53: the longest air reach of the unit's defensive weapons (missiles and guns,
         // the only ones `pick` takes in defence, never beyond their published range): a munition
         // surely farther, from the latitudes alone, could not be engaged and is not measured; a
         // unit without such a weapon skips the list. Same shots as before.
         let air_reach = a.launchers.iter().filter_map(|l| models.0.get(l.weapon as usize))
             .filter(|m| interceptor(m)).map(|m| m.range_max[0]).fold(0.0, f64::max);
-        if defends && air_reach > 0.0 && let Some(seen) = threats.0.get(&u.side) {
+        if (defends || fighter) && air_reach > 0.0 && let Some(seen) = threats.0.get(&u.side) {
             let mut list: Vec<(f64, u32, f64)> = seen.keys().filter(|&&mid| threats.seen(u.side, mid, t)).filter_map(|&mid| {
                 let m = mun.live.get(&mid)?;
                 if (m.lat - u.lat).abs() * math::R_EARTH > air_reach + 1.0 { return None; }
                 // Gun shells are not engaged: too many, too short a flight (lot P10.43).
                 // Nor unguided indirect fire (no counter-rocket, artillery and mortar defence, lot P10.64).
                 let shell = models.0.get(m.weapon as usize).is_some_and(|w| w.kind == WeaponKind::Gun || (w.kind == WeaponKind::Indirect && w.cep[1] > 0.0));
-                (m.side != u.side && m.domain != 0 && !shell && !matches!(m.aim, Aim::Munition(_))).then(|| {
+                (m.side != u.side && m.domain != 0 && !shell && !matches!(m.aim, Aim::Munition(_)) && (!fighter || slow_low(m))).then(|| {
                     let (dh, brg) = super::motion::distance_bearing(u.lat, u.lon, m.lat, m.lon);
                     (math::sqrt(dh * dh + (m.alt - u.alt) * (m.alt - u.alt)), mid, brg)
                 })
