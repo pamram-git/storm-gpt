@@ -1467,6 +1467,48 @@ pub(crate) fn step(q: Query<&Unit, Without<super::transport::Aboard>>, clock: Re
             let Some((la, lo, al, dom)) = aim_point(sv.aim, u.side, &units, &pics, t, &mpos, &threats) else { a.launchers[li].salvo = None; continue };
             let Some(d) = domain_for(dom, m) else { a.launchers[li].salvo = None; continue };
             let (dist0, brg) = super::motion::distance_bearing(u.lat, u.lon, la, lo);
+            // P33 (H): resolve the whole automatic close pass in this step.
+            // No projectile or extra state survives the burst.
+            if sv.auto && d == 0 && m.kind == WeaponKind::Gun && sv.left == support::BURST
+                && sense::domain_of(u) == AIR && support::fighter_gun(a, &models) == Some(li) {
+                let l = &mut a.launchers[li];
+                l.salvo = None;
+                let slow = match sv.aim {
+                    Aim::Unit(x) => units.get(&x).is_some_and(|o| o.spd < support::SLOW_AIR),
+                    Aim::Munition(x) => mun.live.get(&x).is_some_and(|o| o.spd < support::SLOW_AIR),
+                    _ => false,
+                };
+                if !slow || burst_distance(dist0, al - u.alt) > support::LOW_PASS { continue; }
+                let mid = mun.next_id;
+                mun.next_id += 1;
+                l.ready -= support::BURST;
+                l.next = Tick(t.0 + l.cycle.max(100));
+                support::note(&mut notes, t, u, "burst", &m.name);
+                log.push(Event::Launch { t, munition: mid, shooter: id, weapon: w, aim: sv.aim });
+                if let Some(ev) = geo_aimed(&geo, t, mid, u, sv.aim, &units, &pics) { log.push(ev); }
+                let p = support::AIR_BURST_CHANCE * if support::dark(&epoch, t, la, lo) { support::DARK_SHARE } else { 1.0 };
+                let kill = crate::rng::uniform(clock.seed, crate::rng::Stream::AirBurst, mid as u64, id.0 as u64, 0) < p;
+                match sv.aim {
+                    Aim::Munition(target) => {
+                        log.push(Event::Intercept { t, munition: mid, target, miss: 0.0, kill });
+                        if kill {
+                            mun.live.remove(&target);
+                            log.push(Event::Lost { t, munition: target, why: Loss::Intercepted });
+                        }
+                    }
+                    Aim::Unit(target) => {
+                        let outcome = if kill { Outcome::Killed } else { Outcome::Unharmed };
+                        log.push(Event::Arrival { t, munition: mid, target, miss: 0.0 });
+                        log.push(Event::Effect { t, munition: mid, target, miss: 0.0, outcome, pok: None, hits: u32::from(kill) });
+                        if kill {
+                            pending.0.push(Hit { target, outcome, radar_hit: false, explosive: 0.0, hits: 1,
+                                rel: 0.0, below: false, damage: 0.0, kind: m.kind, miss: 0.0, salt: mid });
+                        }
+                    }
+                    _ => unreachable!(),
+                }
+                continue;
+            }
             // P, 20/12/2026 (TA-02): a round without a flight model (gun, placeholder weapon) is not
             // fired at an aim already beyond its range: the rest of a gun salvo went on after the
             // target had flown out of reach (three 30 mm rounds lost out of range).
@@ -2701,6 +2743,13 @@ pub(crate) fn auto_engage(q: Query<&Unit, Without<super::transport::Aboard>>, cl
         // one-way attack drones, with its air-to-air missiles and its gun; never a ballistic or
         // a fast missile, a bomb or a rocket.
         let fighter = sense::domain_of(u) == AIR;
+        // P33: reserve missiles even outside gun range or between bursts.
+        let gun = if fighter { support::fighter_gun(a, &models) } else { None };
+        let queue_burst = |l: &mut Launcher, dist: f64, brg: f64, aim: Aim| {
+            if dist > support::LOW_PASS || l.salvo.is_some() || t < l.next || !in_arcs(l.arcs, u, brg) { return false; }
+            l.salvo = Some(Salvo { aim, left: support::BURST, auto: true });
+            true
+        };
         let slow_low = |m: &Munition| m.spd < AIR_INTERCEPT_SPEED && m.alt < AIR_INTERCEPT_ALT && !ew.ballistic.contains(&m.weapon)
             && models.0.get(m.weapon as usize).is_some_and(|w| w.kind == WeaponKind::Missile);
         // Registry 26.53: the longest air reach of the unit's defensive weapons (missiles and guns,
@@ -2725,6 +2774,12 @@ pub(crate) fn auto_engage(q: Query<&Unit, Without<super::transport::Aboard>>, cl
             for (dist, mid, brg) in list {
                 let key = (u.side, pools.group(id), Aim2::Munition(mid));
                 if committed.get(&key).copied().unwrap_or(0) >= 2 { continue; }
+                if let Some(li) = gun && support::slow_drone(&mun.live[&mid], &models) {
+                    if queue_burst(&mut a.launchers[li], dist, brg, Aim::Munition(mid)) {
+                        *committed.entry(key).or_default() += 1;
+                    }
+                    continue;
+                }
                 let h = pools.free(id, a.channels);
                 let (talt, closing) = mun.live.get(&mid).map(|m| (m.alt, m.spd * math::cos(m.hdg - brg - math::PI))).unwrap_or((0.0, 0.0));
                 // Lot P11.7: against a ballistic missile the shot waits for half the reach (a long
@@ -2866,6 +2921,16 @@ pub(crate) fn auto_engage(q: Query<&Unit, Without<super::transport::Aboard>>, cl
             // Point 7.1: rounds per target from the weapon doctrine (the values of before by default).
             let want = if !tr.solved { 2 } else { wdoc.rounds(u.side, id, d) };
             let key = (u.side, if forced { SHARED } else { pools.group(id) }, Aim2::Contact(tr.contact));
+            if let Some(li) = gun && let Some(o) = truth && o.spd < support::SLOW_AIR {
+                let w = a.launchers[li].weapon;
+                let reserve = keep.0.get(&(id, w)).copied().unwrap_or(0);
+                if committed.get(&key).copied().unwrap_or(0) < want
+                    && (forced || a.rounds(w).saturating_sub(reserve) >= support::BURST)
+                    && queue_burst(&mut a.launchers[li], burst_distance(dh, talt - u.alt), brg, Aim::Unit(o.id)) {
+                    *committed.entry(key).or_default() += 1;
+                }
+                continue;
+            }
             // Closing speed of the target along the line of sight (negative when it opens).
             let closing = match truth { Some(o) => o.spd * math::cos(o.hdg - brg - math::PI), None => tr.spd * math::cos(tr.hdg - brg - math::PI) };
             // A contact without a position (bearings only) can only take a homing torpedo, fired

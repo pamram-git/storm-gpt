@@ -55,6 +55,8 @@ pub enum Stream {
     ShootScoot = 17,
     /// Scenario events: random offset of a time trigger (`jitter_min`, lot TA-07).
     Events = 18,
+    /// P33: fighter bursts against slow air targets.
+    AirBurst = 19,
 }
 
 /// Order-independent hash accumulator for state fingerprints.
