@@ -108,7 +108,7 @@ Alertes sonores (lot P21 bis). Les fichiers ne sont pas dans l'exécutable : STO
 | `ge-cyber/leurrage-gnss.mp3` | Créé avec ElevenLabs | totobimbo | ElevenLabs, offre payante (usage commercial autorisé) |
 | `ge-cyber/intrusion-cyber.mp3` | Créé avec ElevenLabs | totobimbo | ElevenLabs, offre payante (usage commercial autorisé) |
 | `ge-cyber/cyber-echec.mp3` | Créé avec ElevenLabs | totobimbo | ElevenLabs, offre payante (usage commercial autorisé) |
-| `munitions/munition-approche.mp3` | Créé avec ElevenLabs | totobimbo | ElevenLabs, offre payante (usage commercial autorisé) |
+| `munitions/munition-approche.mp3` | Montage STORM : Freesound [n° 221667](https://freesound.org/s/221667/) « PracticeScramble.WAV » (extraits accélérés et mixés) et [n° 372086](https://freesound.org/s/372086/) « Distant Explosion » (filtré) | daveincamas ; Mr_KeybOred | CC BY 4.0 ; CC0 1.0 |
 | `munitions/tir-impossible.mp3` | Freesound [n° 581602](https://freesound.org/s/581602/) « Beep error » | SamsterBirdies | CC0 1.0 |
 | `missions/mission-accomplie.mp3` | Créé avec ElevenLabs | totobimbo | ElevenLabs, offre payante (usage commercial autorisé) |
 | `missions/mission-echouee.mp3` | Créé avec ElevenLabs | totobimbo | ElevenLabs, offre payante (usage commercial autorisé) |
