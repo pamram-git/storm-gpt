@@ -231,7 +231,7 @@ body[data-theme=jour].panel #missions{--mw-alert:#9a4f12;--mw-alert-bg:#f6e8da;-
 #missions .mw-top > i,#missions .mw-bar > i,#missions .mw-dhd > i,#missions .mw-dft > i,#missions .mw-line > i,#missions .mw-boxhd > i,#missions .mw-status > i{flex:1}
 #missions .mw-search{width:170px}
 #missions .mw-doms{display:flex;gap:3px}
-#missions .mw-doms button{height:22px;padding:0 10px;border-radius:999px;background:transparent;color:var(--t3);border:1px solid var(--line2);font-size:12px}
+#missions .mw-doms button{height:22px;padding:0 10px;border-radius:5px;background:transparent;color:var(--t3);border:1px solid var(--line2);font-size:12px}
 #missions .mw-doms button.on{color:var(--t0);background:var(--raised);border-color:var(--act)}
 #missions .mw-bar{padding:3px 12px;border-bottom:0;border-top:1px solid var(--line2);font-size:11px;color:var(--t3)}
 #missions .mw-bar .refused,#missions .mw-bar .paused{color:var(--mw-alert)}
@@ -240,8 +240,8 @@ body[data-theme=jour].panel #missions{--mw-alert:#9a4f12;--mw-alert-bg:#f6e8da;-
 #missions .mw-col{min-width:0;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:6px}
 #missions .mw-col > *{flex:none}
 #missions .mw-colhd{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:20px;color:var(--t3);font-size:11px;letter-spacing:.06em;text-transform:uppercase}
-#missions .mw-filter{height:20px;padding:0 8px;border-radius:999px;background:var(--raised);color:var(--t0);border:1px solid var(--act);font-size:11px;text-transform:none;letter-spacing:0;max-width:230px;overflow:hidden;text-overflow:ellipsis}
-#missions .mw-box{background:var(--panel);border:1px solid var(--line2);border-radius:5px;overflow:hidden}
+#missions .mw-filter{height:20px;padding:0 8px;border-radius:6px;background:var(--raised);color:var(--t0);border:1px solid var(--act);font-size:11px;text-transform:none;letter-spacing:0;max-width:230px;overflow:hidden;text-overflow:ellipsis}
+#missions .mw-box{background:var(--panel);border:1px solid var(--line2);border-radius:7px;overflow:hidden}
 #missions .mw-boxhd{display:flex;align-items:center;gap:8px;min-height:22px;padding:1px 9px;background:var(--raised);color:var(--t2);font-size:12px}
 #missions .mw-boxhd.click{cursor:pointer;font-size:11px;letter-spacing:.06em;text-transform:uppercase}
 #missions .mw-boxhd > span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -255,7 +255,7 @@ body[data-theme=jour].panel #missions{--mw-alert:#9a4f12;--mw-alert-bg:#f6e8da;-
 #missions .mw-line b{color:var(--t0);font-weight:600;min-width:0;overflow-wrap:anywhere}
 #missions .mw-lock{flex:none;fill:var(--t4);stroke:var(--t4);stroke-width:1.4}
 #missions .mw-lock path{fill:none}
-#missions .mw-ico{flex:none;height:18px;padding:0 4px;background:transparent;border:0;border-radius:4px;color:var(--t3);font-size:12px}
+#missions .mw-ico{flex:none;height:18px;padding:0 4px;background:transparent;border:0;border-radius:5px;color:var(--t3);font-size:12px}
 #missions .mw-ico:hover{color:var(--t0);background:var(--raised)}
 #missions .mw-ico.rm{color:var(--hoT)}
 #missions .mw-sub{display:flex;flex-wrap:wrap;gap:0 4px;font-size:11px;color:var(--t3)}
@@ -267,7 +267,7 @@ body[data-theme=jour].panel #missions{--mw-alert:#9a4f12;--mw-alert-bg:#f6e8da;-
 #missions .mw-ref.obj{color:var(--t1);min-width:0;overflow:hidden;text-overflow:ellipsis}
 #missions .mw-orphan{font-size:11px;color:var(--mw-alert);flex-wrap:wrap}
 /* missions */
-#missions .mw-pill{flex:none;display:inline-block;padding:0 7px;border-radius:999px;border:1px solid var(--line2);color:var(--t3);font-size:11px;line-height:15px;white-space:nowrap;text-align:center}
+#missions .mw-pill{flex:none;display:inline-block;padding:0 7px;border-radius:6px;border:1px solid var(--line2);color:var(--t3);font-size:11px;line-height:15px;white-space:nowrap;text-align:center}
 #missions .mw-pill.active{border-color:var(--ne);color:var(--neT)}
 #missions .mw-pill.waiting{border-style:dashed;border-color:var(--fr);color:var(--frT)}
 #missions .mw-pill.failed{border-color:var(--hoB);color:var(--hoT)}
@@ -294,12 +294,12 @@ body[data-theme=jour].panel #missions{--mw-alert:#9a4f12;--mw-alert-bg:#f6e8da;-
 #missions .mw-arow{display:flex;gap:6px;padding:4px 9px;border-top:1px solid var(--line2);font-size:12px}
 #missions .mw-base{flex:none;width:72px;color:var(--t3);overflow-wrap:anywhere}
 #missions .mw-chips{display:flex;flex-wrap:wrap;gap:4px;min-width:0}
-#missions .mw-chip{padding:0 7px;border-radius:999px;border:1px solid var(--ne);color:var(--t1);font-size:11px;line-height:16px;cursor:grab;user-select:none;-webkit-user-select:none}
+#missions .mw-chip{padding:0 7px;border-radius:6px;border:1px solid var(--ne);color:var(--t1);font-size:11px;line-height:16px;cursor:grab;user-select:none;-webkit-user-select:none}
 #missions .mw-chip.air{border:1px dashed var(--edge);color:var(--t3)}
 #missions .mw-chip.turn{border-color:var(--edge)}
 #missions .mw-chip.all{border-color:var(--act)}
 /* the selected mission */
-#missions .mw-detail{width:100%;max-width:760px;background:var(--panel);border:1px solid var(--line2);border-radius:5px;overflow:hidden;gap:0}
+#missions .mw-detail{width:100%;max-width:760px;background:var(--panel);border:1px solid var(--line2);border-radius:7px;overflow:hidden;gap:0}
 #missions .mw-dhd,#missions .mw-dft{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;padding:6px 10px;border-bottom:1px solid var(--line2)}
 #missions .mw-dhd > b{color:var(--t0);font-size:14px;font-weight:600;letter-spacing:.04em;overflow-wrap:anywhere}
 #missions .mw-dft{border-bottom:0;border-top:1px solid var(--line2)}
@@ -313,14 +313,14 @@ body[data-theme=jour].panel #missions{--mw-alert:#9a4f12;--mw-alert-bg:#f6e8da;-
 #missions .mw-set{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 10px;align-items:center;font-size:12px}
 #missions .mw-set .k{color:var(--t3);font-size:11px;letter-spacing:.04em;text-transform:uppercase}
 #missions .mw-set select{width:100%}
-#missions .mw-when{justify-self:start;display:inline-block;padding:0 7px;border-radius:999px;font-size:11px;line-height:15px;white-space:nowrap;border:1px solid var(--line2);color:var(--t3)}
+#missions .mw-when{justify-self:start;display:inline-block;padding:0 7px;border-radius:6px;font-size:11px;line-height:15px;white-space:nowrap;border:1px solid var(--line2);color:var(--t3)}
 #missions .mw-when.now{border-color:transparent;background:color-mix(in srgb,var(--ne) 18%,transparent);color:var(--neT)}
 #missions .mw-status{display:flex;align-items:center;gap:8px;width:100%;min-height:26px;padding:3px 9px;text-align:left;white-space:normal;background:var(--raised);border:1px solid var(--line2);color:var(--t2);font-size:12px}
 #missions .mw-status > span:first-child{white-space:normal}
 #missions .mw-status.ok{color:var(--neT);border-color:color-mix(in srgb,var(--ne) 45%,transparent);background:color-mix(in srgb,var(--ne) 10%,transparent)}
 #missions .mw-status.bad{color:var(--mw-alert);border-color:var(--mw-alert-b);background:var(--mw-alert-bg)}
 #missions .mw-details{display:flex;flex-direction:column;gap:3px;padding:0 9px;font-size:12px;color:var(--t2)}
-#missions .mw-sec{border:1px solid var(--line2);border-radius:5px}
+#missions .mw-sec{border:1px solid var(--line2);border-radius:7px}
 #missions .mw-sec > summary{cursor:pointer;padding:3px 9px;color:var(--t3);font-size:11px;letter-spacing:.06em;text-transform:uppercase}
 #missions .mw-sec[open] > summary{border-bottom:1px solid var(--line2)}
 #missions .mw-sec > :not(summary){margin:0;padding:2px 9px 8px;border-top:0}
@@ -345,7 +345,7 @@ body[data-theme=jour].panel #missions{--mw-alert:#9a4f12;--mw-alert-bg:#f6e8da;-
 #missions .hint{color:var(--t3);font-size:11px;line-height:1.35}
 #missions .lab{margin:6px 0 2px;font-size:12px;font-weight:600;color:var(--t0)}
 #missions .lks{display:flex;flex-wrap:wrap;gap:4px}
-#missions .lk{padding:0 6px;border:1px solid var(--line2);border-radius:4px;background:var(--raised);color:var(--t2);font-size:11px;white-space:nowrap}
+#missions .lk{padding:0 6px;border:1px solid var(--line2);border-radius:5px;background:var(--raised);color:var(--t2);font-size:11px;white-space:nowrap}
 #missions .lk.next{border-color:var(--act);color:var(--t1)}
 #missions .lk.cw{color:var(--hoT)}
 #missions .lk.tot{color:var(--t1)}
@@ -386,7 +386,7 @@ body[data-theme=jour].panel #missions{--mw-alert:#9a4f12;--mw-alert-bg:#f6e8da;-
 #missions .lchs .fp.refused{color:var(--hoT)}
 #missions .lchs .fp.none{color:var(--t4);font-style:italic}
 /* popovers: they float over the columns and push nothing */
-#missions .mw-pop{position:absolute;z-index:5;display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--act);border-radius:5px;box-shadow:0 8px 24px rgba(0,0,0,.45);max-width:calc(100% - 24px)}
+#missions .mw-pop{position:absolute;z-index:5;display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--act);border-radius:7px;box-shadow:0 8px 24px rgba(0,0,0,.45);max-width:calc(100% - 24px)}
 #missions .mw-pophd{display:flex;justify-content:space-between;gap:8px;padding:6px 10px 2px;color:var(--t3);font-size:11px;letter-spacing:.06em;text-transform:uppercase}
 #missions .mw-pophd span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #missions .mw-popm{right:12px;top:40px;width:460px;height:min(500px,calc(100% - 48px))}
