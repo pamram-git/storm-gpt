@@ -88,6 +88,19 @@ pub const TAKEN_MARGIN: f64 = 2_000.0;
 /// forces within this distance of its edge (m, H) stronger than this many times the side's land
 /// forces in it (H).
 pub const THREAT_MARGIN: f64 = 5_000.0;
+/// Registry 50.4 (H): shortest operational pause (s), and the share of the attack's remaining power
+/// that formations new to the plan must bring to end a pause early.
+pub const PAUSE_MIN_S: f64 = 15.0 * 60.0;
+pub const REINFORCE_SHARE: f64 = 0.5;
+/// Registry 50.4 (H): distance (km) within which the formations that joined a pause count as gathered.
+pub const REJOIN_KM: f64 = 8.0;
+
+/// Registry 50.4: where the formations of a paused operation hold, on average (radians).
+fn hold_centre(op: &Operation) -> Option<(f64, f64)> {
+    if op.hold.is_empty() { return None; }
+    let n = op.hold.len() as f64;
+    Some((op.hold.values().map(|p| p.0).sum::<f64>() / n, op.hold.values().map(|p| p.1).sum::<f64>() / n))
+}
 pub const THREAT_RATIO: f64 = 1.0;
 /// Radius of the small zones the formations defend (rear line, reserve position, pause) (m).
 pub const STEP_RADIUS: f64 = 1_500.0;
@@ -380,9 +393,28 @@ impl ManeuverAi {
     pub fn ground(&mut self, c: &Ctx, m: &Sector, loose: &[u32], reserve: usize, th: &mut Thought) -> Vec<(String, MissionKind, Vec<UnitId>)> {
         let t = c.view.tick();
         let d = &c.tu.d;
+        // Registry 50.4 (TA-07: a 90 min pause at T+53 left the column standing until the end of
+        // a 4 h scenario, its second wave held with it): the pause is cut to a quarter of the time
+        // left to the scenario's end (never under `PAUSE_MIN_S`), and ends as soon as formations
+        // new to the plan bring at least `REINFORCE_SHARE` of what the attack has left.
+        let (pause_s, reinforced) = match &self.op {
+            Some(op) if op.phase == PAUSE => {
+                let full = d.maneuver_phase_min * 60.0;
+                let cut = c.view.end_tick().map_or(full, |end| full.min((0.25 * secs(end, op.phase_since)).max(PAUSE_MIN_S)));
+                // Formations held since the pause began, and those that joined it since (they
+                // gather on the held ones, `hold_centre`, rather than attacking alone).
+                let attack = || op.fix.iter().chain(op.flank.iter()).filter_map(|f| c.groups.get(f).map(|g| (f, g)));
+                let left: f64 = attack().filter(|(f, _)| op.hold.contains_key(f)).map(|(_, g)| g.power).sum();
+                let joined: Vec<&Group> = attack().filter(|(f, _)| !op.hold.contains_key(f)).map(|(_, g)| g).collect();
+                let power: f64 = joined.iter().map(|g| g.power).sum();
+                let gathered = hold_centre(op).is_some_and(|(la, lo)| joined.iter().all(|g| distance_bearing(g.lat, g.lon, la, lo).0 <= REJOIN_KM * 1000.0));
+                (cut, secs(t, op.phase_since) >= PAUSE_MIN_S && power > 0.0 && power >= REINFORCE_SHARE * left && gathered)
+            }
+            _ => (d.maneuver_phase_min * 60.0, false),
+        };
         let restart = match &self.op {
             None => true,
-            Some(op) => op.objective != m.objective || op.scenario_phase != c.view.phase() || (op.phase == PAUSE && secs(t, op.phase_since) >= d.maneuver_phase_min * 60.0),
+            Some(op) => op.objective != m.objective || op.scenario_phase != c.view.phase() || (op.phase == PAUSE && (secs(t, op.phase_since) >= pause_s || reinforced)),
         };
         let resuming = self.op.as_ref().is_some_and(|op| op.phase == PAUSE && op.objective == m.objective && op.scenario_phase == c.view.phase());
         // Registry 26.35 (f): after `maneuver_pauses_max` pauses without taking the objective the
@@ -395,7 +427,8 @@ impl ManeuverAi {
         } else if restart {
             if let Some(op) = &self.op {
                 if op.scenario_phase != c.view.phase() { th.decisions.push((Level::Operational, msg("ai.phase_scenario", &[&c.view.phase(), &m.name]))); }
-                else if resuming { th.decisions.push((Level::Operational, msg("ai.phase_resume", &[&m.name, &format!("{:.0}", d.maneuver_phase_min)]))); }
+                else if resuming && reinforced { th.decisions.push((Level::Operational, msg("ai.phase_resume_reinforced", &[&m.name, &format!("{:.0}", secs(t, op.phase_since) / 60.0)]))); }
+                else if resuming { th.decisions.push((Level::Operational, msg("ai.phase_resume", &[&m.name, &format!("{:.0}", secs(t, op.phase_since) / 60.0)]))); }
             }
             if !resuming { self.ext.pauses = 0; }
             let op = self.start(c, m, loose, reserve, th);
@@ -532,7 +565,9 @@ impl ManeuverAi {
         let sector = |o: u32| c.sectors.iter().find(|s| s.objective == o).unwrap_or(m);
         for f in &op.fix {
             let Some(gr) = g(f) else { continue };
-            let kind = if op.phase == PAUSE || op.phase == CULMINATED { op.hold.get(f).map(|p| MissionKind::GroundDefend { zone: Zone { lat: p.0, lon: p.1, radius: STEP_RADIUS } }) } else { None };
+            // Registry 50.4: a formation that joined during the pause gathers on the held ones.
+            let kind = if op.phase == PAUSE || op.phase == CULMINATED { op.hold.get(f).copied().or_else(|| hold_centre(op))
+                .map(|p| MissionKind::GroundDefend { zone: Zone { lat: p.0, lon: p.1, radius: STEP_RADIUS } }) } else { None };
             match kind {
                 Some(k) => out.push((format!("hold:{obj}:{f}"), k, gr.units.clone())),
                 None => out.push((format!("eff:{obj}:{f}"), toward(m, gr), gr.units.clone())),
@@ -542,7 +577,7 @@ impl ManeuverAi {
             let Some(gr) = g(f) else { continue };
             match op.phase {
                 PAUSE | CULMINATED => {
-                    let p = op.hold.get(f).copied().unwrap_or((gr.lat, gr.lon));
+                    let p = op.hold.get(f).copied().or_else(|| hold_centre(op)).unwrap_or((gr.lat, gr.lon));
                     out.push((format!("hold:{obj}:{f}"), MissionKind::GroundDefend { zone: Zone { lat: p.0, lon: p.1, radius: STEP_RADIUS } }, gr.units.clone()));
                 }
                 EXPLOIT => match op.next {

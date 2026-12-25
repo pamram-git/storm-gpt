@@ -398,6 +398,34 @@ fn an_attack_paused_too_often_culminates_and_holds() {
     assert!(free.e.decisions().iter().filter(|d| d.text.starts_with("@ai.phase_resume|")).count() >= 2, "{}", free.log());
 }
 
+/// Registry 50.4 (TA-07): the pause is cut to a quarter of the time left to the scenario's end
+/// (never under 15 min), and a pause ends early once fresh formations bring at least half of what
+/// the attack has left.
+#[test]
+fn a_pause_is_cut_by_the_scenario_end_and_ended_by_reinforcements() {
+    // A 60 min pause in a scenario ending 90 min after the commander takes over.
+    let mut w = held_world(|t| { t.d.maneuver_phase_min = 20.0; t.d.maneuver_pauses_max = 0; });
+    let end = Tick(w.e.tick().0 + 6000 * 90);
+    w.e.set_end(storm_core::engine::ends::EndSpec { at: Some(end), ..Default::default() });
+    w.run_min(25);
+    assert!(w.has("@ai.phase_time|Prendre le village|"), "{}", w.log());
+    w.run_min(20);
+    // Paused near T+22 with 68 min left: a pause of max(17, 15) min, not 20.
+    let resume = w.e.decisions().iter().find(|d| d.text.starts_with("@ai.phase_resume|Prendre le village|")).expect("resumed");
+    let mins: f64 = resume.text.rsplit('|').next().unwrap().parse().unwrap();
+    assert!((15.0..20.0).contains(&mins), "{}", w.log());
+
+    // Reinforcements: a fresh formation as strong as the attack joins during the pause.
+    let mut r = held_world(|t| { t.d.maneuver_phase_min = 30.0; t.d.maneuver_pauses_max = 0; });
+    r.run_min(33);
+    assert!(r.has("@ai.phase_time|Prendre le village|"), "{}", r.log());
+    r.formation("Renfort", 80, 4, 55.19, 20.01);
+    r.run_min(20);
+    let resume = r.e.decisions().iter().find(|d| d.text.starts_with("@ai.phase_resume_reinforced|Prendre le village|")).unwrap_or_else(|| panic!("{}", r.log()));
+    let mins: f64 = resume.text.rsplit('|').next().unwrap().parse().unwrap();
+    assert!((15.0..30.0).contains(&mins), "{}", r.log());
+}
+
 /// Registry 26.35 (f): a manoeuvre state written before the pause count (its extension ends after
 /// the plugs) is still read, with no pause counted.
 #[test]

@@ -269,6 +269,9 @@ impl<'a> SideView<'a> {
     /// The side's objectives and current phase.
     pub fn objectives(&self) -> Vec<&super::missions::Objective> { self.e.objectives().iter().filter(|o| o.side == self.side).collect() }
     pub fn phase(&self) -> u32 { self.e.phase(self.side) }
+    /// Registry 50.4: the end time the scenario set, if any (not the safety limit): the commander
+    /// knows how long its operation may last, as a real one knows its deadline.
+    pub fn end_tick(&self) -> Option<Tick> { let s = self.e.end_spec(); if s.safety { None } else { s.at } }
     /// Rounds left on an own unit for weapons reaching the domains (bits).
     pub fn rounds_for(&self, id: UnitId, domains: u8) -> u32 { if self.unit(id).is_some() { self.e.rounds_for(id, domains) } else { 0 } }
     /// Reach (m) of a platform's weapons against each target domain (air, surface, land,

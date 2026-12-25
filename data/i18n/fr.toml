@@ -1076,6 +1076,7 @@
 "obj.neutralize" = "neutraliser"
 "todo.mission_empty" = "mission sans moyens : aucune unité affectée"
 "todo.mission_lost" = "mission sans moyens : unités perdues"
+"todo.mission_arriving" = "en attente : unités à {0} min ({1})"
 "todo.kind.nomeans" = "missions"
 # Command palette, automatic stops
 "pal.menu" = "Menus"
@@ -3097,6 +3098,7 @@
 "ai.phase_losses" = "Pause opérationnelle sur {0} : {1} % de la puissance de l'attaque perdus (seuil {2} %) ; les formations tiennent sur place."
 "ai.phase_time" = "Pause opérationnelle sur {0} : objectif non pris après {1} min ; les formations tiennent sur place."
 "ai.phase_resume" = "Reprise de l'opération sur {0} après {1} min de pause : nouvelle répartition des forces."
+"ai.phase_resume_reinforced" = "Reprise de l'opération sur {0} après {1} min de pause : des renforts ont rejoint, nouvelle répartition des forces."
 "ai.phase_culminated" = "Attaque sur {0} arrivée à son point culminant après {1} pause(s) opérationnelle(s) sans prendre l'objectif : les formations tiennent sur place."
 "ai.phase_scenario" = "Phase {0} du scénario : fin de l'opération en cours, nouvelle opération sur {1}."
 "ai.withdraw" = "{0} se replie de {3} km : rapport de forces local {1}, sous le seuil de repli {2}."
