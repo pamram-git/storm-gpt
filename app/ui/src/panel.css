@@ -231,7 +231,7 @@ body[data-theme=jour].panel #missions{--mw-alert:#9a4f12;--mw-alert-bg:#f6e8da;-
 #missions .mw-top > i,#missions .mw-bar > i,#missions .mw-dhd > i,#missions .mw-dft > i,#missions .mw-line > i,#missions .mw-boxhd > i,#missions .mw-status > i{flex:1}
 #missions .mw-search{width:170px}
 #missions .mw-doms{display:flex;gap:3px}
-#missions .mw-doms button{height:22px;padding:0 10px;border-radius:999px;background:transparent;color:var(--t3);border:1px solid var(--line2);font-size:12px}
+#missions .mw-doms button{height:22px;padding:0 10px;border-radius:5px;background:transparent;color:var(--t3);border:1px solid var(--line2);font-size:12px}
 #missions .mw-doms button.on{color:var(--t0);background:var(--raised);border-color:var(--act)}
 #missions .mw-bar{padding:3px 12px;border-bottom:0;border-top:1px solid var(--line2);font-size:11px;color:var(--t3)}
 #missions .mw-bar .refused,#missions .mw-bar .paused{color:var(--mw-alert)}
@@ -240,8 +240,8 @@ body[data-theme=jour].panel #missions{--mw-alert:#9a4f12;--mw-alert-bg:#f6e8da;-
 #missions .mw-col{min-width:0;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:6px}
 #missions .mw-col > *{flex:none}
 #missions .mw-colhd{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:20px;color:var(--t3);font-size:11px;letter-spacing:.06em;text-transform:uppercase}
-#missions .mw-filter{height:20px;padding:0 8px;border-radius:999px;background:var(--raised);color:var(--t0);border:1px solid var(--act);font-size:11px;text-transform:none;letter-spacing:0;max-width:230px;overflow:hidden;text-overflow:ellipsis}
-#missions .mw-box{background:var(--panel);border:1px solid var(--line2);border-radius:5px;overflow:hidden}
+#missions .mw-filter{height:20px;padding:0 8px;border-radius:6px;background:var(--raised);color:var(--t0);border:1px solid var(--act);font-size:11px;text-transform:none;letter-spacing:0;max-width:230px;overflow:hidden;text-overflow:ellipsis}
+#missions .mw-box{background:var(--panel);border:1px solid var(--line2);border-radius:7px;overflow:hidden}
 #missions .mw-boxhd{display:flex;align-items:center;gap:8px;min-height:22px;padding:1px 9px;background:var(--raised);color:var(--t2);font-size:12px}
 #missions .mw-boxhd.click{cursor:pointer;font-size:11px;letter-spacing:.06em;text-transform:uppercase}
 #missions .mw-boxhd > span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -255,7 +255,7 @@ body[data-theme=jour].panel #missions{--mw-alert:#9a4f12;--mw-alert-bg:#f6e8da;-
 #missions .mw-line b{color:var(--t0);font-weight:600;min-width:0;overflow-wrap:anywhere}
 #missions .mw-lock{flex:none;fill:var(--t4);stroke:var(--t4);stroke-width:1.4}
 #missions .mw-lock path{fill:none}
-#missions .mw-ico{flex:none;height:18px;padding:0 4px;background:transparent;border:0;border-radius:4px;color:var(--t3);font-size:12px}
+#missions .mw-ico{flex:none;height:18px;padding:0 4px;background:transparent;border:0;border-radius:5px;color:var(--t3);font-size:12px}
 #missions .mw-ico:hover{color:var(--t0);background:var(--raised)}
 #missions .mw-ico.rm{color:var(--hoT)}
 #missions .mw-sub{display:flex;flex-wrap:wrap;gap:0 4px;font-size:11px;color:var(--t3)}
@@ -267,7 +267,7 @@ body[data-theme=jour].panel #missions{--mw-alert:#9a4f12;--mw-alert-bg:#f6e8da;-
 #missions .mw-ref.obj{color:var(--t1);min-width:0;overflow:hidden;text-overflow:ellipsis}
 #missions .mw-orphan{font-size:11px;color:var(--mw-alert);flex-wrap:wrap}
 /* missions */
-#missions .mw-pill{flex:none;display:inline-block;padding:0 7px;border-radius:999px;border:1px solid var(--line2);color:var(--t3);font-size:11px;line-height:15px;white-space:nowrap;text-align:center}
+#missions .mw-pill{flex:none;display:inline-block;padding:0 7px;border-radius:6px;border:1px solid var(--line2);color:var(--t3);font-size:11px;line-height:15px;white-space:nowrap;text-align:center}
 #missions .mw-pill.active{border-color:var(--ne);color:var(--neT)}
 #missions .mw-pill.waiting{border-style:dashed;border-color:var(--fr);color:var(--frT)}
 #missions .mw-pill.failed{border-color:var(--hoB);color:var(--hoT)}
@@ -294,12 +294,12 @@ body[data-theme=jour].panel #missions{--mw-alert:#9a4f12;--mw-alert-bg:#f6e8da;-
 #missions .mw-arow{display:flex;gap:6px;padding:4px 9px;border-top:1px solid var(--line2);font-size:12px}
 #missions .mw-base{flex:none;width:72px;color:var(--t3);overflow-wrap:anywhere}
 #missions .mw-chips{display:flex;flex-wrap:wrap;gap:4px;min-width:0}
-#missions .mw-chip{padding:0 7px;border-radius:999px;border:1px solid var(--ne);color:var(--t1);font-size:11px;line-height:16px;cursor:grab;user-select:none;-webkit-user-select:none}
+#missions .mw-chip{padding:0 7px;border-radius:6px;border:1px solid var(--ne);color:var(--t1);font-size:11px;line-height:16px;cursor:grab;user-select:none;-webkit-user-select:none}
 #missions .mw-chip.air{border:1px dashed var(--edge);color:var(--t3)}
 #missions .mw-chip.turn{border-color:var(--edge)}
 #missions .mw-chip.all{border-color:var(--act)}
 /* the selected mission */
-#missions .mw-detail{width:100%;max-width:760px;background:var(--panel);border:1px solid var(--line2);border-radius:5px;overflow:hidden;gap:0}
+#missions .mw-detail{width:100%;max-width:760px;background:var(--panel);border:1px solid var(--line2);border-radius:7px;overflow:hidden;gap:0}
 #missions .mw-dhd,#missions .mw-dft{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;padding:6px 10px;border-bottom:1px solid var(--line2)}
 #missions .mw-dhd > b{color:var(--t0);font-size:14px;font-weight:600;letter-spacing:.04em;overflow-wrap:anywhere}
 #missions .mw-dft{border-bottom:0;border-top:1px solid var(--line2)}
@@ -313,14 +313,14 @@ body[data-theme=jour].panel #missions{--mw-alert:#9a4f12;--mw-alert-bg:#f6e8da;-
 #missions .mw-set{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 10px;align-items:center;font-size:12px}
 #missions .mw-set .k{color:var(--t3);font-size:11px;letter-spacing:.04em;text-transform:uppercase}
 #missions .mw-set select{width:100%}
-#missions .mw-when{justify-self:start;display:inline-block;padding:0 7px;border-radius:999px;font-size:11px;line-height:15px;white-space:nowrap;border:1px solid var(--line2);color:var(--t3)}
+#missions .mw-when{justify-self:start;display:inline-block;padding:0 7px;border-radius:6px;font-size:11px;line-height:15px;white-space:nowrap;border:1px solid var(--line2);color:var(--t3)}
 #missions .mw-when.now{border-color:transparent;background:color-mix(in srgb,var(--ne) 18%,transparent);color:var(--neT)}
 #missions .mw-status{display:flex;align-items:center;gap:8px;width:100%;min-height:26px;padding:3px 9px;text-align:left;white-space:normal;background:var(--raised);border:1px solid var(--line2);color:var(--t2);font-size:12px}
 #missions .mw-status > span:first-child{white-space:normal}
 #missions .mw-status.ok{color:var(--neT);border-color:color-mix(in srgb,var(--ne) 45%,transparent);background:color-mix(in srgb,var(--ne) 10%,transparent)}
 #missions .mw-status.bad{color:var(--mw-alert);border-color:var(--mw-alert-b);background:var(--mw-alert-bg)}
 #missions .mw-details{display:flex;flex-direction:column;gap:3px;padding:0 9px;font-size:12px;color:var(--t2)}
-#missions .mw-sec{border:1px solid var(--line2);border-radius:5px}
+#missions .mw-sec{border:1px solid var(--line2);border-radius:7px}
 #missions .mw-sec > summary{cursor:pointer;padding:3px 9px;color:var(--t3);font-size:11px;letter-spacing:.06em;text-transform:uppercase}
 #missions .mw-sec[open] > summary{border-bottom:1px solid var(--line2)}
 #missions .mw-sec > :not(summary){margin:0;padding:2px 9px 8px;border-top:0}
@@ -345,7 +345,7 @@ body[data-theme=jour].panel #missions{--mw-alert:#9a4f12;--mw-alert-bg:#f6e8da;-
 #missions .hint{color:var(--t3);font-size:11px;line-height:1.35}
 #missions .lab{margin:6px 0 2px;font-size:12px;font-weight:600;color:var(--t0)}
 #missions .lks{display:flex;flex-wrap:wrap;gap:4px}
-#missions .lk{padding:0 6px;border:1px solid var(--line2);border-radius:4px;background:var(--raised);color:var(--t2);font-size:11px;white-space:nowrap}
+#missions .lk{padding:0 6px;border:1px solid var(--line2);border-radius:5px;background:var(--raised);color:var(--t2);font-size:11px;white-space:nowrap}
 #missions .lk.next{border-color:var(--act);color:var(--t1)}
 #missions .lk.cw{color:var(--hoT)}
 #missions .lk.tot{color:var(--t1)}
@@ -386,7 +386,7 @@ body[data-theme=jour].panel #missions{--mw-alert:#9a4f12;--mw-alert-bg:#f6e8da;-
 #missions .lchs .fp.refused{color:var(--hoT)}
 #missions .lchs .fp.none{color:var(--t4);font-style:italic}
 /* popovers: they float over the columns and push nothing */
-#missions .mw-pop{position:absolute;z-index:5;display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--act);border-radius:5px;box-shadow:0 8px 24px rgba(0,0,0,.45);max-width:calc(100% - 24px)}
+#missions .mw-pop{position:absolute;z-index:5;display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--act);border-radius:7px;box-shadow:0 8px 24px rgba(0,0,0,.45);max-width:calc(100% - 24px)}
 #missions .mw-pophd{display:flex;justify-content:space-between;gap:8px;padding:6px 10px 2px;color:var(--t3);font-size:11px;letter-spacing:.06em;text-transform:uppercase}
 #missions .mw-pophd span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #missions .mw-popm{right:12px;top:40px;width:460px;height:min(500px,calc(100% - 48px))}
@@ -972,3 +972,59 @@ a.dblink:hover{color:var(--act)}
 #plan .pl-proj{opacity:.45}
 #plan .pl-lg.wait{background:repeating-linear-gradient(45deg,var(--raised) 0 3px,var(--edge) 3px 5px);border:1px solid var(--edge)}
 #englog .l{cursor:pointer}
+/* Lot P21 bis: the Sounds window (mockup validated by P on 25/12/2026: frames and tables 7px, buttons 5px, level chips 6px, tab counters 5px, switch 7px and knob 5px). */
+#sounds .sbody{padding:12px 16px 16px;display:flex;flex-direction:column;gap:10px}
+#sounds .note{margin:0;color:var(--t2);font-size:13px}
+#sounds .warn{margin:0;color:var(--unT);font-size:13px}
+#sounds button{font:inherit;cursor:pointer}
+#sounds .sbar{display:flex;gap:10px;flex-wrap:wrap}
+#sounds .sbox{display:flex;align-items:center;gap:10px;padding:8px 12px;background:var(--panel);border:1px solid var(--line2);border-radius:7px;min-width:0}
+#sounds .sbox.grow{flex:1}
+#sounds .sbox .lab{color:var(--t2);font-size:13px;white-space:nowrap}
+#sounds .sbox .path{flex:1;min-width:0;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;color:var(--t1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#sounds .sbox button,#sounds .seg button{height:28px;padding:0 10px;border-radius:5px;background:var(--raised);color:var(--t1);border:1px solid var(--edge);font-size:12.5px;white-space:nowrap}
+#sounds .sbox button.quiet{background:transparent;color:var(--t2)}
+#sounds .seg{display:inline-flex;gap:4px;border:0;background:none;padding:0;overflow:visible}
+#sounds .seg button.on{background:var(--fr);color:var(--bg);border-color:var(--fr);font-weight:600}
+#sounds .seg button:disabled:not(.on){opacity:.5;cursor:default}
+#sounds .stabs{display:flex;flex-wrap:wrap;border-bottom:1px solid var(--line2)}
+#sounds .stabs button{background:none;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;padding:8px 7px;color:var(--t2);font-size:13px}
+#sounds .stabs button.on{border-bottom-color:var(--fr);color:var(--t0);font-weight:600}
+#sounds .stabs button.off{color:var(--t4);text-decoration:line-through}
+#sounds .stabs button.mx{margin-left:auto}
+#sounds .stabs i{font-style:normal;margin-left:4px;font-size:10.5px;padding:1px 5px;border-radius:5px;background:var(--raised);color:var(--t2)}
+#sounds .sdom{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#sounds .sdom small{color:var(--t2);font-size:12.5px}
+#sounds .sdom .grow{flex:1}
+#sounds .sw{width:40px;height:22px;padding:2px;border:0;border-radius:7px;background:var(--line2);display:inline-flex;justify-content:flex-start;flex-shrink:0}
+#sounds .sw.on{background:var(--ne);justify-content:flex-end}
+#sounds .sw span{width:18px;height:18px;border-radius:5px;background:#f2f3f4;display:block}
+#sounds .stable,#sounds .smatrix{border:1px solid var(--line2);border-radius:7px;overflow:hidden}
+#sounds .stable.dim{opacity:.45}
+#sounds .sh,#sounds .sr{display:grid;grid-template-columns:52px minmax(0,1fr) 108px minmax(0,230px) 48px;align-items:center}
+#sounds .sh,#sounds .mh{height:32px;background:var(--panel);color:var(--t2);font-size:12px;border-bottom:1px solid var(--line2)}
+#sounds .sh span:first-child,#sounds .sr span:first-child{text-align:center}
+#sounds .sr{height:31px;border-bottom:1px solid var(--line);font-size:13px}
+#sounds .sr:last-child,#sounds .mr:last-child{border-bottom:0}
+#sounds .sr.mute{opacity:.62}
+#sounds .sr .ev{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:10px}
+#sounds .sr .file{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11.5px;color:var(--t2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#sounds .sr .file em{font-style:normal;font-family:inherit;color:var(--neT)}
+#sounds .sr .file em.miss{color:var(--hoT)}
+#sounds .sr input[type=checkbox]{accent-color:var(--fr);width:15px;height:15px;margin:0}
+#sounds .play{width:32px;height:24px;border-radius:5px;border:1px solid var(--edge);background:var(--raised);color:var(--t0);display:inline-flex;align-items:center;justify-content:center}
+#sounds .chip{font-size:11.5px;padding:1px 8px;border-radius:6px;border:1px solid currentColor;white-space:nowrap}
+#sounds .chip.crit{color:var(--ho)}
+#sounds .chip.need{color:var(--un)}
+#sounds .chip.wish{color:var(--fr)}
+#sounds .mh,#sounds .mr{display:grid;grid-template-columns:minmax(0,1fr) 70px repeat(3,104px) 84px;align-items:center;padding:0 12px}
+#sounds .mr{height:34px;border-bottom:1px solid var(--line);font-size:13px}
+#sounds .mr.dim{opacity:.5}
+#sounds .mr a{color:var(--t0);text-decoration:none}
+#sounds .mr a:hover{color:var(--frT)}
+#sounds .slegend{display:flex;flex-wrap:wrap;gap:6px 20px;color:var(--t2);font-size:12px}
+#sounds .slegend span{display:flex;align-items:center;gap:6px}
+#sounds .slegend b{color:var(--t0);font-weight:600}
+#sounds .slegend i{width:9px;height:9px;border-radius:999px;display:inline-block}
+#sounds .slegend i.crit{background:var(--ho)}#sounds .slegend i.need{background:var(--un)}#sounds .slegend i.wish{background:var(--fr)}
+#sounds input[type=range]{accent-color:var(--fr);width:120px}

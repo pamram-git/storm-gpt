@@ -235,6 +235,8 @@ const BOX = { justDone: false };
 const SIM = { info: null, meta: new Map(), latest: null, applied: 0, frame: null, selected: null,
   formations: new Map(), memberOf: new Map(), selFormation: null, group: [],
   seq: 0, sent: new Map(), latency: null, levels: [] };
+// Lot P21 bis: the sound engine tells domains, aircraft kinds and sides from the units known here.
+window.STORM_SOUND_META = (id) => { const m = SIM.meta.get(id); return m ? { domain: m.domain, sidc: m.sidc, side: m.side } : null; };
 
 function decode(buf) {
   const v = new DataView(buf);
@@ -3697,7 +3699,7 @@ function startAlerts() {
           if (autoTold) continue;
           autoTold = true;
         }
-        notice(a.text);
+        notice(a.text, a.kind === 'save' ? 'systeme/sauvegarde-echouee' : a.kind === 'engine' ? 'systeme/moteur-arrete' : 'missions/message');
         if (a.kind !== 'autosave') report(a.kind, a.text);
         if (a.kind === 'engine') window.alert(a.text);
       }
@@ -3706,10 +3708,10 @@ function startAlerts() {
 }
 
 /** Short message in the time bar for a few seconds. */
-function notice(text) {
+function notice(text, sound = 'missions/message') {
   const el = document.getElementById('alert');
   if (!el) return;
-  SOUND.play('message');
+  if (sound) SOUND.play(sound);
   el.textContent = text;
   clearTimeout(notice.timer);
   notice.timer = setTimeout(() => { el.textContent = ''; }, 4000);
@@ -4248,7 +4250,7 @@ function noteDamage(prev, v) {
     if (h.dmg > was + 0.001) {
       const u = pos.get(h.id);
       if (u && FLASH.on) FLASH.list.push({ lon: u.lon, lat: u.lat, at: now, foe: false });
-      if (was < 0.5 && h.dmg >= 0.5 && u) { const m = SIM.meta.get(h.id); stopNow({ k: 'severe', text: t('stop.severe', m ? m.name : h.id), at: [u.lon, u.lat] }); }
+      if (was < 0.5 && h.dmg >= 0.5 && u) { const m = SIM.meta.get(h.id); SOUND.play(m && m.domain === 'Surface' ? 'mer/navire-touche' : 'terre/degats-graves'); stopNow({ k: 'severe', text: t('stop.severe', m ? m.name : h.id), at: [u.lon, u.lat] }); }
     }
   }
   const was = new Map(prev.bda.map((b) => [b.contact, b.level]));
@@ -4465,17 +4467,17 @@ function checkStops(f) {
     const st = new Map(v.missions.map((m) => [m.id, m]));
     if (STOPS.missions && !f.paused) for (const [id, m] of st) {
       const was = STOPS.missions.get(id), at = m.radius_km > 0 ? [m.lon, m.lat] : null;
-      if (was === 'active' && (m.state === 'done' || m.state === 'failed')) stopNow({ k: 'mission', text: t(m.state === 'done' ? 'stop.mission_done' : 'stop.mission_failed', m.name), at });
+      if (was === 'active' && (m.state === 'done' || m.state === 'failed')) { SOUND.play(m.state === 'done' ? 'missions/mission-accomplie' : 'missions/mission-echouee'); stopNow({ k: 'mission', text: t(m.state === 'done' ? 'stop.mission_done' : 'stop.mission_failed', m.name), at }); }
       // Point 7.4: a chained mission whose trigger fired.
       else if (was === 'waiting' && m.state === 'active') stopNow({ k: 'mission_started', text: t('stop.mission_started', m.name), at });
     }
     STOPS.missions = new Map([...st].map(([id, m]) => [id, m.state]));
   }
-  if (now - STOPS.lastCheck > 3000 && !f.paused && tauri && STOPS.on.fuel) {
+  if (now - STOPS.lastCheck > 3000 && !f.paused && tauri && (STOPS.on.fuel || SOUND.heard('air/carburant'))) {
     STOPS.lastCheck = now;
     tauri.core.invoke('sim_roster', {}).then((rows) => {
       const low = new Set(rows.filter((r) => r.fuel_low).map((r) => r.id));
-      if (STOPS.fuel) for (const r of rows) if (low.has(r.id) && !STOPS.fuel.has(r.id)) { stopNow({ k: 'fuel', text: t(r.electric ? 'stop.battery' : 'stop.fuel', r.name), at: [r.lon, r.lat] }); break; }
+      if (STOPS.fuel) for (const r of rows) if (low.has(r.id) && !STOPS.fuel.has(r.id)) { SOUND.play('air/carburant'); stopNow({ k: 'fuel', text: t(r.electric ? 'stop.battery' : 'stop.fuel', r.name), at: [r.lon, r.lat] }); break; }
       STOPS.fuel = low;
     }).catch(() => {});
   }
@@ -4492,7 +4494,8 @@ function checkStops(f) {
         STOPS.roeSeen.set(r.unit, t0);
         const m = SIM.meta.get(r.unit);
         const h = { k: 'roe', text: t('stop.roe', r.name || (m ? m.name : String(r.unit)), t(r.level)), at: [r.lon, r.lat] };
-        if (!stopNow(h)) notice(h.text);
+        SOUND.play('terre/riposte-impossible');
+        if (!stopNow(h)) notice(h.text, null);
         break;
       }
     }).catch(() => {});
@@ -4536,7 +4539,7 @@ function checkStops(f) {
       if (!v.enabled) return;
       GEO.allowed = v.allowed[v.side] || 0;
       const keys = new Set(v.alerts.map((a) => a.key));
-      if (GEO.alerts && !f.paused) for (const a of v.alerts) if (!GEO.alerts.has(a.key)) { stopNow({ k: a.kind, text: a.text, at: a.at }); break; }
+      if (GEO.alerts && !f.paused) for (const a of v.alerts) if (!GEO.alerts.has(a.key)) { if (a.kind === 'gauge') SOUND.play('geopolitique/jauge-critique'); stopNow({ k: a.kind, text: a.text, at: a.at }); break; }
       GEO.alerts = keys;
     }).catch(() => {});
   }
@@ -4544,12 +4547,18 @@ function checkStops(f) {
   if (now - EVENTS.check > 2000 && tauri) {
     EVENTS.check = now;
     tauri.core.invoke('sim_scenario_events', {}).then((xs) => {
-      if (EVENTS.seen !== null && xs.length > EVENTS.seen && !f.paused) stopNow({ k: 'geo_event', text: xs[xs.length - 1].text, at: null });
+      if (EVENTS.seen !== null && xs.length > EVENTS.seen && !f.paused) SOUND.play('missions/evenement-scenario'), stopNow({ k: 'geo_event', text: xs[xs.length - 1].text, at: null });
       EVENTS.seen = xs.length;
     }).catch(() => {});
   }
+  // Lot P21 bis: the sounds of the engine's logs (kills, hits, mines, missions, space, cyber...).
+  if (now - SOUNDS.check > 1000 && tauri && SOUND.anyEnabled()) {
+    SOUNDS.check = now;
+    tauri.core.invoke('sim_sounds', { god: !!f.god, since: SOUND.engineSince(f.tick) }).then((xs) => SOUND.onEngine(xs)).catch(() => {});
+  }
   if (!f.paused) for (const h of hit) { if (stopNow(h)) break; }
 }
+const SOUNDS = { check: 0 };
 const GEO = { on: false, alerts: null, check: 0, allowed: 0 };
 const EVENTS = { seen: null, check: 0 };
 
@@ -4557,7 +4566,6 @@ const EVENTS = { seen: null, check: 0 };
 function stopNow(h) {
   if (!STOPS.all || !STOPS.on[h.k] || !SIM.frame || SIM.frame.paused) return false;
   tauri.core.invoke('sim_control', { paused: true }).catch(() => {});
-  SOUND.play('stop');
   SOUND.setSpeed(0, true);
   const el = document.getElementById('stopnote');
   if (!el) return true;
@@ -4586,7 +4594,7 @@ function checkEnd() {
     ENDS.seen = v.ended;
     UNTIL.tick = null;
     tauri.core.invoke('sim_control', { paused: true }).catch(() => {});
-    SOUND.play('end');
+    SOUND.play(v.winner != null && v.winner !== 0 ? 'systeme/defaite' : 'systeme/fin-simulation');
     showEnd(v);
     openPanel('debrief');
   }).catch(() => {}).finally(() => { ENDS.busy = false; });

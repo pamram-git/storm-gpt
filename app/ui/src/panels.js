@@ -2053,9 +2053,10 @@ function Options() {
   </div></div>`;
 }
 
-/** Lot P21: the « Sound » section of the options: master volume (0, 25, 50, 75, 100 %), the volume of the
- *  alerts, then one line per alert: its name, what makes it sound, on/off and a button that plays it.
- *  Kept as storm.sound.* (the other windows follow through the storage event). */
+/** Lot P21: the « Sound » section of the options: master volume (0, 25, 50, 75, 100 %), background
+ *  music, the alerts switch and volume, and (lot P21 bis) the button of the Sounds window, where
+ *  each sound is chosen by domain. Kept as storm.sound.* (the other windows follow through the
+ *  storage event). */
 function soundRows(row, redraw) {
   if (!SOUND) return null;
   const p = SOUND.prefs();
@@ -2065,14 +2066,93 @@ function soundRows(row, redraw) {
   const q = p.alerts;
   const alerts = row('opt.sound_alerts', html`${onOff(q.on, (on) => SOUND.setOn('alerts', on))}
     <input type="range" min="0" max="100" step="5" value=${q.vol} disabled=${!q.on} onInput=${(e) => { SOUND.setVolume('alerts', Number(e.target.value)); redraw(); }} />${pct(q.vol)}`, t('opt.sound_alerts_note'));
-  const off = !q.on || p.master === 0;
-  const one = (name, preview) => row(`opt.snd_${name}`, html`${onOff(p.sounds[name] !== false, (on) => SOUND.setSoundOn(name, on))}
-    <button class="mini" disabled=${off || p.sounds[name] === false} onClick=${() => SOUND.preview(preview || name)}>${t('opt.sound_test')}</button>`, t(`opt.snd_${name}_note`));
+  const prof = p.custom ? t('snd.profile.perso') : t(`snd.profile.${p.profile}`);
+  const detail = row('opt.sound_detail', html`<button class="mini" onClick=${() => invoke('open_panel', { name: 'sounds' }).catch((e) => report('open_panel', e))}>${t('opt.sound_open')}</button>`, t('opt.sound_detail_note', prof));
   // P, 20/12/2026: background music, looped very low by the map window (its own file, never in the executable).
   const m = p.ambience;
   const ambience = row('opt.sound_ambience', html`${onOff(m.on, (on) => SOUND.setAmbienceOn(on))}
     <input type="range" min="0" max="100" step="5" value=${m.vol} disabled=${!m.on} onInput=${(e) => { SOUND.setAmbienceVolume(Number(e.target.value)); redraw(); }} />${pct(m.vol)}`, html`<${AmbienceNote} />`);
-  return html`${master}${ambience}${alerts}${SOUND.SOUND_ORDER.map((n) => one(n))}`;
+  return html`${master}${ambience}${alerts}${detail}`;
+}
+
+/** Lot P21 bis (decisions of P of 24-25/12/2026): the Sounds window. A tab per domain with its
+ *  switch and volume, a profile (Sobre, Standard, Complet; « Personnalisé » once a sound is chosen
+ *  by hand), the list of the sounds of the domain (switch, level, file, listen), a filter by level,
+ *  and a matrix of every domain by level. The files are in the player's folder
+ *  (Documents/STORM/sons), which this window opens; « Sons d'origine » puts STORM's back. */
+function SoundsPanel() {
+  const [, bump] = useState(0);
+  const redraw = () => bump((x) => x + 1);
+  const [dom, setDom] = useState(() => OPTS.read('sounds.tab', 'air'));
+  const [lvl, setLvl] = useState('all');
+  const [view, setView] = useState(() => OPTS.read('sounds.view', 'list'));
+  const [info, setInfo] = useState(null);
+  const [msg, setMsg] = useState('');
+  useEffect(() => { invoke('sounds_info').then(setInfo).catch((e) => setMsg(`${t('ui.error')} ${e}`)); }, []);
+  useEffect(() => { const f = (e) => { if (e.key && e.key.startsWith('storm.sound.')) redraw(); }; window.addEventListener('storage', f); return () => window.removeEventListener('storage', f); }, []);
+  if (!SOUND) return null;
+  const p = SOUND.prefs();
+  const LV = { C: 'crit', N: 'need', S: 'wish' };
+  const evs = SOUND.SOUND_EVENTS;
+  const of = (d) => evs.filter(([id]) => id.startsWith(`${d}/`));
+  const custom = new Set(info ? info.custom : []);
+  const files = new Set(info ? info.files : []);
+  const pickTab = (d) => { setDom(d); OPTS.write('sounds.tab', d); };
+  const pickView = (v) => { setView(v); OPTS.write('sounds.view', v); };
+  const changed = () => { try { localStorage.setItem('storm.sound.files', String(Date.now())); } catch { /* storage unavailable */ } SOUND.refreshFiles(); };
+  const restore = () => invoke('sounds_restore').then((i) => { setInfo(i); changed(); setMsg(t('snd.restored')); }).catch((e) => setMsg(`${t('ui.error')} ${e}`));
+  const open = () => invoke('sounds_open').then(() => setMsg(t('snd.opened'))).catch((e) => setMsg(`${t('ui.error')} ${e}`));
+  const reread = () => invoke('sounds_info').then((i) => { setInfo(i); changed(); setMsg(t('snd.reread')); }).catch((e) => setMsg(`${t('ui.error')} ${e}`));
+  const d = p.domains[dom] || { on: true, vol: 100 };
+  const rows = of(dom).filter(([, l]) => lvl === 'all' || l === lvl);
+  const nOn = of(dom).filter(([id]) => soundActive(id, p.profile, p.overrides)).length;
+  const label = (id) => t(`snd.${id.replace('/', '.')}`);
+  const profiles = ['sobre', 'standard', 'complet'];
+  const tabs = html`<div class="stabs" role="tablist">${SOUND.SOUND_DOMAINS.map((k) => html`<button role="tab" class=${`${k === dom && view === 'list' ? 'on' : ''}${p.domains[k].on ? '' : ' off'}`} onClick=${() => { pickTab(k); pickView('list'); }}>${t(`snd.dom.${k}`)}<i>${of(k).length}</i></button>`)}
+    <button role="tab" class=${`mx${view === 'matrix' ? ' on' : ''}`} onClick=${() => pickView('matrix')}>${t('snd.matrix')}</button></div>`;
+  const list = html`
+    <div class="sdom">
+      <button class=${`sw${d.on ? ' on' : ''}`} aria-label=${t('snd.domain_switch')} onClick=${() => { SOUND.unlock(); SOUND.setDomainOn(dom, !d.on); redraw(); }}><span></span></button>
+      <b>${t('snd.domain_all', t(`snd.dom.${dom}`))}</b><small>${d.on ? t('snd.domain_count', nOn, of(dom).length) : t('snd.domain_off')}</small>
+      <span class="grow"></span>
+      <small>${t('snd.domain_vol')}</small><input type="range" min="0" max="100" step="5" value=${d.vol} disabled=${!d.on} onInput=${(e) => { SOUND.setDomainVolume(dom, Number(e.target.value)); redraw(); }} /><b class="num">${d.vol} %</b>
+      <span class="seg">${[['all', 'snd.level.all'], ['C', 'snd.level.C'], ['N', 'snd.level.N'], ['S', 'snd.level.S']].map(([k, l]) => html`<button class=${lvl === k ? 'on' : ''} onClick=${() => setLvl(k)}>${t(l)}</button>`)}</span>
+    </div>
+    <div class=${`stable${d.on ? '' : ' dim'}`}>
+      <div class="sh"><span>${t('snd.col.on')}</span><span>${t('snd.col.event')}</span><span>${t('snd.col.level')}</span><span>${t('snd.col.file')}</span><span></span></div>
+      ${rows.map(([id, l]) => { const on = soundActive(id, p.profile, p.overrides); return html`<div class=${`sr${on ? '' : ' mute'}`}>
+        <span><input type="checkbox" checked=${on} aria-label=${t('snd.col.on')} onChange=${(e) => { SOUND.unlock(); SOUND.setSoundOn(id, e.target.checked); redraw(); }} /></span>
+        <span class="ev" title=${label(id)}>${label(id)}</span>
+        <span><span class=${`chip ${LV[l]}`}>${t(`snd.level.${l}`)}</span></span>
+        <span class="file" title=${info ? `${info.folder}/${id}` : id}>${id}${custom.has(id) ? html` <em>${t('snd.own')}</em>` : files.has(id) || !info ? null : html` <em class="miss">${t('snd.missing')}</em>`}</span>
+        <span><button class="play" aria-label=${t('opt.sound_test')} title=${t('opt.sound_test')} onClick=${() => SOUND.preview(id)}><svg width="10" height="12" viewBox="0 0 10 12" aria-hidden="true"><path d="M1 1l8 5-8 5z" fill="currentColor"/></svg></button></span>
+      </div>`; })}
+    </div>`;
+  const matrix = html`<div class="smatrix">
+      <div class="mh"><span>${t('snd.col.domain')}</span><span>${t('snd.col.switch')}</span>${['C', 'N', 'S'].map((l) => html`<span><span class=${`chip ${LV[l]}`}>${t(`snd.level.${l}`)}</span></span>`)}<span>${t('snd.col.heard')}</span></div>
+      ${SOUND.SOUND_DOMAINS.map((k) => { const xs = of(k); const dd = p.domains[k]; const heard = xs.filter(([id]) => SOUND.heard(id)).length; return html`<div class=${`mr${dd.on ? '' : ' dim'}`}>
+        <span><a href="#" onClick=${(e) => { e.preventDefault(); pickTab(k); pickView('list'); }}>${t(`snd.dom.${k}`)}</a></span>
+        <span><button class=${`sw${dd.on ? ' on' : ''}`} aria-label=${t('snd.domain_switch')} onClick=${() => { SOUND.setDomainOn(k, !dd.on); redraw(); }}><span></span></button></span>
+        ${['C', 'N', 'S'].map((l) => { const ys = xs.filter(([, x]) => x === l); const n = ys.filter(([id]) => soundActive(id, p.profile, p.overrides)).length; return html`<span class="num">${ys.length ? `${n} / ${ys.length}` : '—'}</span>`; })}
+        <span class="num">${heard} / ${xs.length}</span></div>`; })}
+    </div>`;
+  return html`<div class="pane" id="sounds"><div class="hd"><b>${t('panel.sounds')}</b></div><div class="sbody">
+    <p class="note">${t('snd.intro')}</p>
+    <div class="sbar">
+      <div class="sbox"><span class="lab">${t('snd.profile')}</span><span class="seg">${profiles.map((k) => html`<button class=${!p.custom && p.profile === k ? 'on' : ''} title=${t(`snd.profile.${k}_tip`)} onClick=${() => { SOUND.unlock(); SOUND.setProfile(k); redraw(); }}>${t(`snd.profile.${k}`)}</button>`)}<button class=${p.custom ? 'on' : ''} disabled title=${t('snd.profile.perso_tip')}>${t('snd.profile.perso')}</button></span></div>
+      <div class="sbox"><span class="lab">${t('opt.sound_master')}</span><input type="range" min="0" max="100" step="5" value=${p.master} onInput=${(e) => { SOUND.setMaster(Number(e.target.value)); redraw(); }} /><b class="num">${p.master} %</b></div>
+    </div>
+    <div class="sbar">
+      <div class="sbox grow"><span class="path" title=${info ? info.folder : ''}>${info ? info.folder : '…'}</span>
+        <button onClick=${open}>${t('snd.open_folder')}</button><button onClick=${reread}>${t('snd.reread_btn')}</button><button class="quiet" onClick=${restore}>${t('snd.restore')}</button></div>
+    </div>
+    ${!p.alerts.on || p.master === 0 ? html`<p class="warn">${t('snd.all_off')}</p>` : null}
+    ${tabs}
+    ${view === 'matrix' ? matrix : list}
+    <div class="slegend"><span><i class="crit"></i><b>${t('snd.level.C')}</b> ${t('snd.level.C_note')}</span><span><i class="need"></i><b>${t('snd.level.N')}</b> ${t('snd.level.N_note')}</span><span><i class="wish"></i><b>${t('snd.level.S')}</b> ${t('snd.level.S_note')}</span></div>
+    <p class="note">${t('snd.folder_note')}</p>
+    ${msg ? html`<p class="note">${msg}</p>` : null}
+  </div></div>`;
 }
 
 /** Which music plays, and where the player puts his own (P, 20/12/2026). */
@@ -5472,6 +5552,7 @@ async function start() {
     case 'briefing': render(html`<${Briefing} />`, root); break;
     case 'debrief': render(html`<${Debrief} />`, root); break;
     case 'options': render(html`<${Options} />`, root); break;
+    case 'sounds': render(html`<${SoundsPanel} />`, root); break;
     case 'editor': render(html`<${Editor} />`, root); break;
     case 'help': render(html`<${Help} />`, root); break;
     case 'dbsheet': render(html`<${DbSheet} />`, root); break;

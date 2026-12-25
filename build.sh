@@ -145,6 +145,10 @@ else warn "Pas de dossier images dans $DBS : photos non exportées"; fi
 # player's own file in Documents/STORM/musique comes first.
 step "Musique d'ambiance (data/musique)"
 rm -rf "$BIN/musique" && mkdir -p "$BIN/musique" && cp "$ROOT"/data/musique/* "$BIN/musique/" || warn "musique d'ambiance non copiée"
+# Alert sounds (lot P21 bis, P 24/12/2026): shipped beside the executables, copied into the
+# player's folder Documents/STORM/sons at the first launch, where the player may replace them.
+step "Sons d'alerte (data/sons)"
+rm -rf "$BIN/sons" && cp -R "$ROOT/data/sons" "$BIN/sons" || warn "sons d'alerte non copiés"
 ORBITS="$BIN/orbits-dev.tle"
 if [ -d "$DBS/orbits/2026-11-28" ]; then
   step "Fichier d'orbites de développement (storm-tools dbs-orbits)"

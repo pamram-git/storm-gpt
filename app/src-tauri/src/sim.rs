@@ -2112,6 +2112,17 @@ pub fn sim_warnings(sim: tauri::State<'_, Sim>) -> Result<Vec<WarningRow>, Strin
         .map(|w| (w.munition, w.contact, w.lat / DEG, w.lon / DEG, w.error / 1000.0)).collect())
 }
 
+/// Lot P21 bis: the sound events of the player's side (all sides in Ares mode) after the tick
+/// `since`, read from the engine's logs; the interface plays the matching recorded sounds.
+#[tauri::command(async)]
+pub fn sim_sounds(sim: tauri::State<'_, Sim>, god: bool, since: u64) -> Result<Vec<storm_scenario::sound::SoundEvent>, String> {
+    let base = sim.base.clone().ok_or("engine not running")?;
+    sim.inspect(move |e| {
+        let domain_of = |id: UnitId| e.unit(id).and_then(|u| base.platforms.get(u.platform as usize)).map(|p| p.domain);
+        storm_scenario::sound::events(e, &domain_of, if god { None } else { Some(PLAYER_SIDE) }, since)
+    })
+}
+
 /// GNSS on the map (lot P11.5.g): jamming zones known to the player (all in Ares), cells of
 /// degraded background quality, the player's drones and ships without a satellite fix.
 #[tauri::command(async)]

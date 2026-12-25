@@ -465,6 +465,12 @@ try {
   if (Test-Path $mus) { Remove-Item $mus -Recurse -Force }
   New-Item -ItemType Directory -Force -Path $mus | Out-Null
   Copy-Item (Join-Path $Root 'data\musique\*') $mus -Force
+  # Alert sounds (lot P21 bis, P 24/12/2026): shipped beside the executables, copied into the
+  # player's folder Documents\STORM\sons at the first launch, where the player may replace them.
+  Step "Sons d'alerte (data\sons)"
+  $snd = Join-Path $bin 'sons'
+  if (Test-Path $snd) { Remove-Item $snd -Recurse -Force }
+  Copy-Item (Join-Path $Root 'data\sons') $snd -Recurse -Force
   # Lot diffusion 2: the public orbital elements are no longer in the base nor the executable.
   # The checks fly the satellites on the 2026-11-28 download kept in storm-dbs (orbit file of
   # the developer, read by the loader through STORM_ORBITS), as the fingerprints were taken.
@@ -653,6 +659,7 @@ try {
     }
     if (Test-Path (Join-Path $bin 'images')) { Copy-Item (Join-Path $bin 'images') $dest -Recurse -Force; Write-Host '  images\' }
     if (Test-Path (Join-Path $bin 'musique')) { Copy-Item (Join-Path $bin 'musique') $dest -Recurse -Force; Write-Host '  musique\' }
+    if (Test-Path (Join-Path $bin 'sons')) { Copy-Item (Join-Path $bin 'sons') $dest -Recurse -Force; Write-Host '  sons\' }
     foreach ($f in 'LICENSE.txt', 'CREDITS.md', 'THIRD-PARTY-NOTICES.txt') {
       if (Test-Path (Join-Path $bin $f)) { Copy-Item (Join-Path $bin $f) $dest -Force; Write-Host "  $f" }
     }

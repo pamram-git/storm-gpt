@@ -50,3 +50,78 @@ Photos libres de Wikimedia Commons, chacune sous la licence de son auteur (CC BY
 | Noto Sans | Google LLC | SIL OFL 1.1 |
 | APP-6E, MIL-STD-2525C (codes lus par milsymbol) | OTAN, département de la Défense des États-Unis | Normes publiques |
 | Symboles NTDS | Dessinés par STORM | © StormEngine |
+
+## Sons
+
+Alertes sonores (lot P21 bis). Les fichiers ne sont pas dans l'exécutable : STORM les installe dans le dossier du joueur (`Documents/STORM/sons/`), où chacun peut les remplacer. Les sons d'origine sont listés ci-dessous, avec leur source, leur auteur et leur licence ; la même liste figure dans l'écran « À propos de STORM ».
+
+| Fichier (dans `sons/`) | Source | Auteur | Licence |
+|---|---|---|---|
+| `air/decollage-chasseur.mp3` | Créé avec ElevenLabs | totobimbo | ElevenLabs, offre payante (usage commercial autorisé) |
+| `air/decollage-helicoptere.mp3` | Créé avec ElevenLabs | totobimbo | ElevenLabs, offre payante (usage commercial autorisé) |
+| `air/catapultage.mp3` | Freesound [n° 162446](https://freesound.org/s/162446/) « EMALS E-2D Advanced Hawkeye Lauch.flac » (extrait) | qubodup | CC0 1.0 |
+| `air/decollage-porteur.mp3` | Freesound [n° 143559](https://freesound.org/s/143559/) « B-25s Taking Off » (extrait) | Fight2FlyPhoto | CC BY 3.0 |
+| `air/decollage-transport.mp3` | Créé avec ElevenLabs | totobimbo | ElevenLabs, offre payante (usage commercial autorisé) |
+| `air/frappe-partie.mp3` | Freesound [n° 520363](https://freesound.org/s/520363/) « Ruger that.wav » | alean | CC0 1.0 |
+| `air/frappe-en-retard.mp3` | Freesound [n° 389511](https://freesound.org/s/389511/) « Digital Alarm Loop.wav » | bbrocer | CC0 1.0 |
+| `air/carburant.mp3` | Synthèse STORM | StormEngine | © StormEngine |
+| `air/verrouillage-missile.mp3` | Freesound [n° 189327](https://freesound.org/s/189327/) « missile lock on sound » | Alxy | CC0 1.0 |
+| `air/missile-en-approche.mp3` | Freesound [n° 189327](https://freesound.org/s/189327/) « missile lock on sound » | Alxy | CC0 1.0 |
+| `air/avion-abattu.mp3` | Créé avec ElevenLabs | totobimbo | ElevenLabs, offre payante (usage commercial autorisé) |
+| `air/avion-ennemi-abattu.mp3` | Synthèse STORM | StormEngine | © StormEngine |
+| `air/raid-hostile.mp3` | Créé avec ElevenLabs | totobimbo | ElevenLabs, offre payante (usage commercial autorisé) |
+| `air/decollage-ennemi.mp3` | Freesound [n° 221667](https://freesound.org/s/221667/) « PracticeScramble.WAV » (extrait) | daveincamas | CC BY 4.0 |
+| `air/parachutage.mp3` | Créé avec ElevenLabs | totobimbo | ElevenLabs, offre payante (usage commercial autorisé) |
+| `air/liaison-drone-perdue.mp3` | Créé avec ElevenLabs | totobimbo | ElevenLabs, offre payante (usage commercial autorisé) |
+| `mer/contact-surface.mp3` | Freesound [n° 529559](https://freesound.org/s/529559/) « Ping.wav » | DrMrSir | CC BY 4.0 |
+| `mer/missile-antinavire.mp3` | Freesound [n° 882940](https://freesound.org/s/882940/) « Missile Lock Warning » | Qvantor | CC0 1.0 |
+| `mer/missile-intercepte.mp3` | Freesound [n° 664262](https://freesound.org/s/664262/) « Confirm Beeps (No Delay).wav » | SilverIllusionist | CC BY 4.0 |
+| `mer/navire-touche.mp3` | Freesound [n° 430977](https://freesound.org/s/430977/) « Big impact.wav » | AudioPapkin | CC0 1.0 |
+| `mer/incendie-voie-eau.mp3` | Freesound [n° 266157](https://freesound.org/s/266157/) « FmKlaxonReverberant.wav » | zimbot | CC BY 4.0 |
+| `mer/navire-coule.mp3` | Freesound [n° 886833](https://freesound.org/s/886833/) « Ship Systems Power Down » | Qvantor | CC0 1.0 |
+| `mer/mine-explosion.mp3` | Freesound [n° 819744](https://freesound.org/s/819744/) « UnderWater_Explosion2 » | Akkaittou | CC BY 4.0 |
+| `mer/mine-detectee.mp3` | Freesound [n° 883525](https://freesound.org/s/883525/) « Sonar Ping » | Qvantor | CC0 1.0 |
+| `mer/convoi-perdu.mp3` | Créé avec ElevenLabs | totobimbo | ElevenLabs, offre payante (usage commercial autorisé) |
+| `mer/embarquement.mp3` | Freesound [n° 446108](https://freesound.org/s/446108/) « Hatch/Door Open » | JustInvoke | CC BY 4.0 |
+| `mer/debarquement-impossible.mp3` | Freesound [n° 493163](https://freesound.org/s/493163/) « Buzzer sounds (Wrong answer / Error) » | Breviceps | CC0 1.0 |
+| `mer/unites-perdues.mp3` | Créé avec ElevenLabs | totobimbo | ElevenLabs, offre payante (usage commercial autorisé) |
+| `sous-marin/contact-sonar.mp3` | Créé avec ElevenLabs | totobimbo | ElevenLabs, offre payante (usage commercial autorisé) |
+| `sous-marin/torpille-detectee.mp3` | Créé avec ElevenLabs | totobimbo | ElevenLabs, offre payante (usage commercial autorisé) |
+| `sous-marin/pinge-sonar-actif.mp3` | Créé avec ElevenLabs | totobimbo | ElevenLabs, offre payante (usage commercial autorisé) |
+| `sous-marin/torpille-lancee.mp3` | Créé avec ElevenLabs | totobimbo | ElevenLabs, offre payante (usage commercial autorisé) |
+| `sous-marin/sous-marin-touche.mp3` | Créé avec ElevenLabs | totobimbo | ElevenLabs, offre payante (usage commercial autorisé) |
+| `sous-marin/sous-marin-ennemi-coule.mp3` | Créé avec ElevenLabs | totobimbo | ElevenLabs, offre payante (usage commercial autorisé) |
+| `terre/contact-terrestre.mp3` | Créé avec ElevenLabs | totobimbo | ElevenLabs, offre payante (usage commercial autorisé) |
+| `terre/feu-direct.mp3` | Créé avec ElevenLabs | totobimbo | ElevenLabs, offre payante (usage commercial autorisé) |
+| `terre/artillerie-entrante.mp3` | Créé avec ElevenLabs | totobimbo | ElevenLabs, offre payante (usage commercial autorisé) |
+| `terre/vehicule-detruit.mp3` | Créé avec ElevenLabs | totobimbo | ElevenLabs, offre payante (usage commercial autorisé) |
+| `terre/vehicule-ennemi-detruit.mp3` | Freesound [n° 372086](https://freesound.org/s/372086/) « Distant Explosion » | Mr_KeybOred | CC0 1.0 |
+| `terre/immobilise.mp3` | Freesound [n° 882941](https://freesound.org/s/882941/) « Warning Beep » | Qvantor | CC0 1.0 |
+| `terre/repli-couverture.mp3` | Créé avec ElevenLabs | totobimbo | ElevenLabs, offre payante (usage commercial autorisé) |
+| `terre/riposte-impossible.mp3` | Créé avec ElevenLabs | totobimbo | ElevenLabs, offre payante (usage commercial autorisé) |
+| `terre/degats-graves.mp3` | Créé avec ElevenLabs | totobimbo | ElevenLabs, offre payante (usage commercial autorisé) |
+| `espace/satellite-ennemi.mp3` | Créé avec ElevenLabs | totobimbo | ElevenLabs, offre payante (usage commercial autorisé) |
+| `espace/tir-balistique.mp3` | Créé avec ElevenLabs | totobimbo | ElevenLabs, offre payante (usage commercial autorisé) |
+| `espace/imagerie-recue.mp3` | Synthèse STORM | StormEngine | © StormEngine |
+| `espace/antisatellite.mp3` | Freesound [n° 190469](https://freesound.org/s/190469/) « Rapid Missile launch » | Alxy | CC BY 4.0 |
+| `ge-cyber/gnss-perdu.mp3` | Créé avec ElevenLabs | totobimbo | ElevenLabs, offre payante (usage commercial autorisé) |
+| `ge-cyber/leurrage-gnss.mp3` | Créé avec ElevenLabs | totobimbo | ElevenLabs, offre payante (usage commercial autorisé) |
+| `ge-cyber/intrusion-cyber.mp3` | Créé avec ElevenLabs | totobimbo | ElevenLabs, offre payante (usage commercial autorisé) |
+| `ge-cyber/cyber-echec.mp3` | Créé avec ElevenLabs | totobimbo | ElevenLabs, offre payante (usage commercial autorisé) |
+| `munitions/munition-approche.mp3` | Créé avec ElevenLabs | totobimbo | ElevenLabs, offre payante (usage commercial autorisé) |
+| `munitions/tir-impossible.mp3` | Freesound [n° 581602](https://freesound.org/s/581602/) « Beep error » | SamsterBirdies | CC0 1.0 |
+| `missions/mission-accomplie.mp3` | Créé avec ElevenLabs | totobimbo | ElevenLabs, offre payante (usage commercial autorisé) |
+| `missions/mission-echouee.mp3` | Créé avec ElevenLabs | totobimbo | ElevenLabs, offre payante (usage commercial autorisé) |
+| `missions/objectif-atteint.mp3` | Freesound [n° 418525](https://freesound.org/s/418525/) « fasching fanfare - Karnevals Tusch [Tataa] (short) » | Audeption | CC0 1.0 |
+| `missions/objectif-echoue.mp3` | Freesound [n° 878452](https://freesound.org/s/878452/) « Game Over Digital Shutdown » | zenosounds | CC BY 4.0 |
+| `missions/evenement-scenario.mp3` | Créé avec ElevenLabs | totobimbo | ElevenLabs, offre payante (usage commercial autorisé) |
+| `missions/message.mp3` | Créé avec ElevenLabs | totobimbo | ElevenLabs, offre payante (usage commercial autorisé) |
+| `geopolitique/adversaire-franchit.mp3` | Freesound [n° 125714](https://freesound.org/s/125714/) « Red Alert Klaxon Re-Creation » (extrait) | wrstone | CC0 1.0 |
+| `geopolitique/depassement.mp3` | Freesound [n° 150326](https://freesound.org/s/150326/) « Warning.ogg » | Serithi | CC BY 4.0 |
+| `geopolitique/jauge-critique.mp3` | Freesound [n° 886126](https://freesound.org/s/886126/) « Critical Hull Breach Error - Sci-Fi Alarm » | oddwaveaudio | CC0 1.0 |
+| `geopolitique/allies-cessez-le-feu.mp3` | Freesound [n° 273148](https://freesound.org/s/273148/) « Long low beep.wav » | ZvinbergsA | CC0 1.0 |
+| `systeme/ordre-refuse.mp3` | Créé avec ElevenLabs | totobimbo | ElevenLabs, offre payante (usage commercial autorisé) |
+| `systeme/fin-simulation.mp3` | Freesound [n° 741977](https://freesound.org/s/741977/) « Victory sting 5 » | Victor_Natas | CC BY 4.0 |
+| `systeme/defaite.mp3` | Créé avec ElevenLabs | totobimbo | ElevenLabs, offre payante (usage commercial autorisé) |
+| `systeme/sauvegarde-echouee.mp3` | Freesound [n° 372201](https://freesound.org/s/372201/) « Error Bleep 5 » | original_sound | CC BY 3.0 |
+| `systeme/moteur-arrete.mp3` | Créé avec ElevenLabs | totobimbo | ElevenLabs, offre payante (usage commercial autorisé) |
