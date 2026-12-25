@@ -200,7 +200,8 @@ count = 6
 base = "Łask"
 alert = true
 alt_m = 6000
-stores = [{ weapon = "dbs:munition:aim-120c", count = 6 }, { weapon = "dbs:munition:fuel-tank-370gal", count = 2 }]
+# P33 (H): thirty bursts per aircraft. The catalogue mount has no default rounds.
+stores = [{ weapon = "dbs:weapon:m61a1", count = 600 }, { weapon = "dbs:munition:aim-120c", count = 6 }, { weapon = "dbs:munition:fuel-tank-370gal", count = 2 }]
 
 # --- Rouge : missiles de croisière (première partie de la nuit) -----------------------------------
 [[unit]]
@@ -306,6 +307,9 @@ roe = "free"
 name = "Lancement des drones"
 trigger = { type = "time", after_min = 150, jitter_min = 15 }
 reinforce = ["Geran Baranavitchy", "Geran Mazyr"]
+[event.message]
+fr = "Les drones décollent. À Mościska, Praga, Modlin et Kozienice, les Biała disposent de missiles à très courte portée et de canons. Płock reste sans défense locale."
+en = "Drones are launching. Biała units at Mościska, Praga, Modlin and Kozienice have very short-range missiles and guns. Płock has no local defence."
 
 # Leurres Gerbera lancés avec les drones, vers la capitale.
 [[unit]]
@@ -331,8 +335,8 @@ name = "Leurres"
 trigger = { type = "time", after_min = 230, jitter_min = 20 }
 reinforce = ["Gerbera nord", "Gerbera sud"]
 [event.message]
-fr = "Le radar de Garwolin voit une nuée de petits échos lents et bas qui passent la frontière : drones Geran-2 et leurres Gerbera mêlés, impossibles à distinguer de loin. Gardez les Aster pour les missiles ; laissez les drones à l'IRIS-T, au NASAMS et à la chasse."
-en = "The Garwolin radar sees a swarm of small, slow, low echoes crossing the border: Geran-2 drones and Gerbera decoys mixed, impossible to tell apart from afar. Keep the Asters for the missiles; leave the drones to the IRIS-T, the NASAMS and the fighters."
+fr = "Des leurres Gerbera se mêlent aux Geran-2. Les F-16 se rapprochent des échos lents dans leur zone et tirent au canon à 500 m ou moins. Surveillez leur réserve d’obus."
+en = "Gerbera decoys are mixed in with Geran-2 drones. F-16s close on slow contacts in their patrol zone and fire their guns within 500 m. Watch their ammunition."
 
 # --- Bleu : missions prêtes ----------------------------------------------------------------------
 [[mission]]
@@ -365,8 +369,8 @@ roe = { side = "red", level = "libres" }
 name = "Bienvenue"
 trigger = { type = "time", after_min = 0.1 }
 [event.message]
-fr = "Mettez en pause (Espace) et ouvrez la fenêtre Missions et objectifs (F11). Trois batteries défendent Varsovie : le SAMP/T au sud de la ville, le NASAMS sur la centrale de Kozienice, l'IRIS-T SLM vers Modlin. Deux patrouilles de F-16 tiennent les barrières est et sud-est ; deux F-16 restent en alerte à Łask. Le renseignement annonce une frappe russe dans la nuit. Relancez le temps (Espace) et accélérez."
-en = "Pause (Space) and open the Missions and objectives window (F11). Three batteries defend Warsaw: the SAMP/T south of the city, the NASAMS on the Kozienice power plant, the IRIS-T SLM near Modlin. Two F-16 patrols hold the east and south-east barriers; two F-16s stay on alert at Łask. Intelligence expects a Russian strike tonight. Start the time again (Space) and speed up."
+fr = "Pause (Espace). Ouvrez Missions et objectifs (F11). Deux patrouilles de F-16 sont en place. Deux appareils restent en alerte. Réservez la longue et la moyenne portée aux missiles de croisière. Les canons prendront le relais contre les drones."
+en = "Pause (Space). Open Missions and objectives (F11). Two F-16 patrols are on station. Two fighters remain on alert. Save long- and medium-range interceptors for cruise missiles. Guns will take on drones."
 [[event]]
 name = "Bombardiers"
 trigger = { type = "time", after_min = 40 }
@@ -396,7 +400,7 @@ fr = '''
 
 **Règles d'engagement.** Tir libre.
 
-**Ce que ce tutoriel apprend.** La défense en couches (longue, moyenne portée et chasse), les priorités de tir, l'économie des intercepteurs : un Aster coûte bien plus qu'un drone. Les leurres : de loin, rien ne les distingue d'un vrai drone.
+**Défense en couches.** Gardez le SAMP/T, le NASAMS et l’IRIS-T pour les missiles de croisière. Contre les drones, les Biała combinent missiles à très courte portée et canons sur les quatre sites hors Płock. Chaque F-16 dispose de trente rafales contre les cibles lentes, leurres compris. Une fois les obus épuisés, il reprend ses tirs de missiles.
 
 **Variante.** La défense et les patrouilles sont déjà en place. Pour les poser vous-même, jouez « Aérien 9 : frappe de saturation sur Varsovie ».
 '''
@@ -409,7 +413,39 @@ en = '''
 
 **Rules of engagement.** Weapons free.
 
-**What this tutorial teaches.** Layered defence (long range, medium range and fighters), firing priorities, saving interceptors: an Aster costs far more than a drone. Decoys: from afar nothing tells them from a real drone.
+**Layered defence.** Save SAMP/T, NASAMS and IRIS-T for cruise missiles. Biała units protect all sites except Płock with very short-range missiles and guns. Each F-16 has thirty bursts for slow targets, including decoys. Once out of rounds, it switches back to missiles.
 
 **Variant.** The defence and the patrols are already in place. To set them up yourself, play “Air 9: saturation strike on Warsaw”.
 '''
+
+[[unit]]
+name = "Canon de Mościska"
+platform = "dbs:ground:zsu-23-4mp-biala"
+side = "blue"
+nation = "PL"
+lat = 52.247
+lon = 20.866
+
+[[unit]]
+name = "Canon de Praga"
+platform = "dbs:ground:zsu-23-4mp-biala"
+side = "blue"
+nation = "PL"
+lat = 52.268
+lon = 21.072
+
+[[unit]]
+name = "Canon de Modlin"
+platform = "dbs:ground:zsu-23-4mp-biala"
+side = "blue"
+nation = "PL"
+lat = 52.451
+lon = 20.652
+
+[[unit]]
+name = "Canon de Kozienice"
+platform = "dbs:ground:zsu-23-4mp-biala"
+side = "blue"
+nation = "PL"
+lat = 51.665
+lon = 21.470

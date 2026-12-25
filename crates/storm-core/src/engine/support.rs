@@ -66,3 +66,45 @@ impl Markers<'_> {
             .map(|u| u.id).min_by_key(|&id| (id != shooter.id, id))
     }
 }
+
+/// Hypothesis H, P33: a fighter uses a full P28 burst inside LOW_PASS
+/// (slant metres). Slow air targets include one-way drones and decoys.
+pub const SLOW_AIR: f64 = 100.0;
+pub const AIR_BURST_CHANCE: f64 = 0.6;
+
+/// Use the fitted air-to-air missile mount as the fighter role, even
+/// when empty. No new platform metadata is needed in saved games.
+pub fn fighter_gun(a: &super::weapons::Arsenal, models: &super::weapons::WeaponModels) -> Option<usize> {
+    use super::weapons::WeaponKind;
+    let gun = a.launchers.iter().position(|l| l.ready >= BURST && models.0.get(l.weapon as usize)
+        .is_some_and(|w| w.kind == WeaponKind::Gun && w.range_max[0] > 0.0))?;
+    a.launchers.iter().any(|l| models.0.get(l.weapon as usize)
+        .is_some_and(|w| w.kind == WeaponKind::Missile && w.range_max[0] > 0.0)).then_some(gun)
+}
+
+/// Check catalogue speed too: a cruise missile just launched may still be slow.
+pub fn slow_drone(m: &super::weapons::Munition, models: &super::weapons::WeaponModels) -> bool {
+    m.spd < SLOW_AIR && m.alt < super::weapons::AIR_INTERCEPT_ALT && m.domain != 0
+        && !matches!(m.aim, super::weapons::Aim::Munition(_))
+        && models.0.get(m.weapon as usize).is_some_and(|w| w.kind == super::weapons::WeaponKind::Missile && w.speed < SLOW_AIR)
+}
+
+/// P33 (H): an on-station patrol closes on the nearest detected slow
+/// target inside its zone. Stable iteration breaks ties, drones first.
+pub fn gun_pass(e: &super::Engine, u: &Unit, zone: &super::missions::Zone, t: Tick) -> Option<(f64, f64, f64)> {
+    use super::weapons::{self, RoeLevel};
+    let models = e.world.resource::<weapons::WeaponModels>();
+    fighter_gun(e.arsenal(u.id)?, models)?;
+    let drones = e.world.resource::<weapons::Munitions>().live.values()
+        .filter(|m| m.side != u.side && slow_drone(m, models) && e.threat_seen(u.side, m.id)
+            && !e.world.resource::<super::early_warning::EarlyWarning>().ballistic.contains(&m.weapon))
+        .map(|m| (m.lat, m.lon, m.alt));
+    let contacts = e.world.resource::<sense::Pictures>().0.get(&u.side).into_iter().flat_map(|p| p.confirmed())
+        .filter(|tr| tr.located(t) && tr.error <= weapons::AIR_SHOT_MAX_ERROR
+            && e.unit(tr.src).is_some_and(|o| o.alive && !o.neutral() && o.side != u.side && sense::domain_of(&o) == sense::AIR && o.spd < SLOW_AIR)
+            && weapons::auto_allowed(e.roe_at_contact(u.id, tr.contact).unwrap_or(RoeLevel::Hold), e.posture(u.side, tr.contact),
+                tr.class == sense::Class::Identified || sense::iff_hostile(tr, t)))
+        .map(|tr| (tr.lat, tr.lon, tr.alt));
+    drones.chain(contacts).filter(|&(la, lo, _)| zone.contains(la, lo))
+        .min_by_key(|&(la, lo, _)| super::motion::distance(u.lat, u.lon, la, lo).to_bits())
+}
