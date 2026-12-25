@@ -701,11 +701,15 @@ fn diag_events(e: &Engine, seen_ai: &mut usize, seen_events: &mut usize, seen_fi
                             let pic = e.picture(s.side);
                             pic.tracks.get(c).map(|tr| {
                                 let age = t.0.saturating_sub(tr.last.0) / 100;
+                                // Registry 50.3: the geometry at the launch when the engine noted it;
+                                // the positions below are those of now (the log is read later).
+                                let at = e.launch_note(*munition).map(|n| format!("; at launch: range {:.1} km, shooter alt {:.0} m at {:.0} m/s, target alt {:.0} m closing at {:.0} m/s",
+                                    n.range / 1000.0, n.shooter_alt, n.shooter_spd, n.target_alt, n.closing)).unwrap_or_default();
                                 match e.unit(tr.src) {
-                                    Some(u) if u.alive => format!(" [unit {} alt {:.0} m, track alt {:.0} m, off {:.0} m, error {:.0} m, age {age} s; shooter alt {:.0} m, range {:.1} km]",
+                                    Some(u) if u.alive => format!(" [unit {} alt {:.0} m, track alt {:.0} m, off {:.0} m, error {:.0} m, age {age} s; now: shooter alt {:.0} m, range {:.1} km{at}]",
                                         u.id.0, u.alt, tr.alt, storm_core::engine::motion::distance(tr.lat, tr.lon, u.lat, u.lon), tr.error,
                                         s.alt, storm_core::engine::motion::distance(s.lat, s.lon, u.lat, u.lon) / 1000.0),
-                                    _ => format!(" [unit {} gone, track age {age} s]", tr.src.0),
+                                    _ => format!(" [unit {} gone, track age {age} s{at}]", tr.src.0),
                                 }
                             })
                         }).unwrap_or_else(|| " [contact unknown]".into()),
@@ -4465,6 +4469,8 @@ pub struct PlanMission {
     /// Units assigned, and how many it has had.
     units: Vec<u32>,
     had: u32,
+    /// Registry 50.6: units on their way to it (scenario `delay_min`): the first one's tick, how many.
+    arriving: Option<(u64, u32)>,
     /// Point 7.4: links to the other missions of the side, and when it started and ended (ticks).
     after: Option<LinkView>,
     cancel_with: Option<u32>,
@@ -4754,7 +4760,7 @@ pub fn sim_plans(sim: tauri::State<'_, Sim>) -> Result<PlansView, String> {
                 id: m.id, name: crate::names::tx(&m.name), kind: m.kind.label().into(),
                 state: match m.state { S::Active => "active", S::Done => "done", S::Failed => "failed", S::Cancelled => "cancelled", S::Waiting => "waiting" }.into(),
                 lat: z.map_or(0.0, |z| z.lat / DEG), lon: z.map_or(0.0, |z| z.lon / DEG), radius_km: z.map_or(0.0, |z| z.radius / 1000.0), poly: mission_poly(e, m.id), alt, lead: match m.kind { K::Escort { lead } | K::Support { mission: lead } => Some(lead), _ => None },
-                units: m.legs.keys().map(|u| u.0).collect(), had: m.had,
+                units: m.legs.keys().map(|u| u.0).collect(), had: m.had, arriving: e.mission_arrivals(m.id).map(|(t, n)| (t.0, n)),
                 after: m.links.after.map(|a| LinkView { mission: a.mission, on: a.on.code().into(), delay_min: a.delay.0 as f64 * TICK_S / 60.0, take_units: a.take_units }),
                 cancel_with: m.links.cancel_with, coord: m.links.coord.map(|g| e.coord_group_name(g).map_or_else(|| format!("#{}", g & 0x00ff_ffff), str::to_string)),
                 started: m.started.map(|x| x.0), ended: m.ended.map(|x| x.0), can_fire: e.link_can_fire(m.id),

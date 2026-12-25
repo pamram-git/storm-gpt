@@ -1390,7 +1390,7 @@ pub(crate) fn accept_fire(world: &mut World, unit: UnitId, launcher: u16, aim: A
 #[allow(clippy::too_many_arguments, clippy::type_complexity)]
 pub(crate) fn step(q: Query<&Unit, Without<super::transport::Aboard>>, clock: Res<Clock>, models: Res<WeaponModels>, pics: Res<Pictures>,
                    sigs: Res<sense::Signatures>, fits: Res<sense::Fits>, smodels: Res<sense::SensorModels>, air: Res<super::AirModels>,
-                   jammers: Res<sense::Jammers>, acoustics: Res<sense::Acoustics>, epoch: Res<super::Epoch>, (threats, bats, comms, structs, loiter, vehicles, hulls, (gjam, ggrid, gspace, seas), (geo, geogrid, plans, emp, land, memo, mut notes, direct_models)): (Res<sense::Threats>, Res<Batteries>, Res<super::comms::Comms>, Res<super::damage::Structures>, Res<Loiterers>, Res<super::combat::Vehicles>, Res<super::damage::Hulls>, (Res<super::gnss::GnssJam>, Res<super::gnss::GnssGrid>, Res<super::space::Space>, Res<super::SeaModels>), (Res<super::geopol::Geopolitics>, Res<super::geopol::GeoGrid>, Res<super::missions::Plans>, Res<super::emplace::Emplacement>, Res<super::LandData>, Res<sense::LosMemo>, ResMut<super::ai::AiData>, Res<super::combat::DirectModels>)), mut arsenals: ResMut<Arsenals>, mut mun: ResMut<Munitions>, mut log: ResMut<EngageLog>, mut pending: ResMut<PendingEffects>) {
+                   jammers: Res<sense::Jammers>, acoustics: Res<sense::Acoustics>, epoch: Res<super::Epoch>, (threats, bats, comms, structs, loiter, vehicles, hulls, (gjam, ggrid, gspace, seas), (geo, geogrid, plans, emp, land, memo, mut notes, direct_models, mut launch_notes)): (Res<sense::Threats>, Res<Batteries>, Res<super::comms::Comms>, Res<super::damage::Structures>, Res<Loiterers>, Res<super::combat::Vehicles>, Res<super::damage::Hulls>, (Res<super::gnss::GnssJam>, Res<super::gnss::GnssGrid>, Res<super::space::Space>, Res<super::SeaModels>), (Res<super::geopol::Geopolitics>, Res<super::geopol::GeoGrid>, Res<super::missions::Plans>, Res<super::emplace::Emplacement>, Res<super::LandData>, Res<sense::LosMemo>, ResMut<super::ai::AiData>, Res<super::combat::DirectModels>, ResMut<LaunchNotes>)), mut arsenals: ResMut<Arsenals>, mut mun: ResMut<Munitions>, mut log: ResMut<EngageLog>, mut pending: ResMut<PendingEffects>) {
     let t = clock.tick;
     // Nothing to do (the usual case outside combat): no round in flight, no salvo, nothing to reload.
     let busy = !mun.live.is_empty() || !mun.decoys.is_empty() || arsenals.0.values().any(|a| a.launchers.iter().any(|l| l.salvo.is_some() || l.loading.is_some()
@@ -1530,6 +1530,17 @@ pub(crate) fn step(q: Query<&Unit, Without<super::transport::Aboard>>, clock: Re
                 cruise: if loiters.is_some() { u.alt.max(0.0) + LOITER_ALT } else if m.profile.cruise_alt > 0.0 { m.profile.cruise_alt } else { alt }, lock: None, miss: None, decoy: None });
             if m.needs_channel { pools.take(id); }
             log.push(Event::Launch { t, munition: mid, shooter: id, weapon: w, aim: sv.aim });
+            // Registry 50.3: the geometry of the shot, for the session log only.
+            let behind = match sv.aim {
+                Aim::Unit(x) => units.get(&x).copied(),
+                Aim::Contact(c) => pics.0.get(&u.side).and_then(|p| p.tracks.get(&c)).and_then(|tr| units.get(&tr.src).copied()),
+                _ => None,
+            };
+            if let Some(o) = behind {
+                let (dh, b) = super::motion::distance_bearing(u.lat, u.lon, o.lat, o.lon);
+                launch_notes.0.insert(mid, LaunchNote { range: dh, shooter_alt: u.alt, shooter_spd: u.spd, target_alt: o.alt, closing: o.spd * math::cos(o.hdg - b - math::PI) });
+                while launch_notes.0.len() > LAUNCH_NOTES { launch_notes.0.pop_first(); }
+            }
             if let Some(ev) = geo_aimed(&geo, t, mid, u, sv.aim, &units, &pics) { log.push(ev); }
             let l = &mut a.launchers[li];
             l.ready -= if burst { support::BURST } else { 1 };
@@ -2976,6 +2987,19 @@ impl ObserveKey {
         }
     }
 }
+
+/// Registry 50.3 (TA-07 bis: two AIM-9M « fired at 79.7 km », a distance the session log took a
+/// minute and a half after the launch): the geometry of each missile launch, for the session log
+/// only (not part of the simulated state, not saved). The latest `LAUNCH_NOTES` launches are kept.
+#[derive(Resource, Default)]
+pub struct LaunchNotes(pub BTreeMap<u32, LaunchNote>);
+
+/// Geometry of a launch: horizontal distance to the unit behind the aim (m), altitudes (m), the
+/// shooter's speed and the target's closing speed (m/s, negative when it opens).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct LaunchNote { pub range: f64, pub shooter_alt: f64, pub shooter_spd: f64, pub target_alt: f64, pub closing: f64 }
+
+const LAUNCH_NOTES: usize = 4096;
 
 /// Reach of each missile by launch conditions (memo, not part of the simulated state).
 #[derive(Resource, Default)]

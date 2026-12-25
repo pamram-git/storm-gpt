@@ -286,7 +286,10 @@ function Todo() {
   // Point 7.4: a waiting mission is not unmanned (its units may come from the mission it waits
   // for); only one whose trigger can no longer fire needs the player.
   for (const m of (plans ? plans.missions : []).filter((x) => x.state === 'active' && !x.units.length)) {
-    items.push({ r: { id: -m.id, name: m.name, mission: m }, k: 'nomeans', text: t(m.had ? 'todo.mission_lost' : 'todo.mission_empty') });
+    // Registry 50.6 (P, 24/12/2026): units on their way to it (scenario delay) are not a lack of means.
+    const text = m.arriving && !m.had ? t('todo.mission_arriving', `T+${Math.round(m.arriving[0] * 0.01 / 60)}`, m.arriving[1])
+      : t(m.had ? 'todo.mission_lost' : 'todo.mission_empty');
+    items.push({ r: { id: -m.id, name: m.name, mission: m }, k: 'nomeans', text });
   }
   for (const m of (plans ? plans.missions : []).filter((x) => x.state === 'waiting' && !x.can_fire)) {
     items.push({ r: { id: -m.id, name: m.name, mission: m }, k: 'nomeans', text: t('todo.mission_dead') });

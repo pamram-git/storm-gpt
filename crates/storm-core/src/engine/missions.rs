@@ -813,6 +813,18 @@ impl Engine {
         out
     }
 
+    /// Registry 50.6: units that orders waiting in the queue will give the mission (scenario
+    /// missions with `delay_min`), and when the first of them is due.
+    pub fn mission_arrivals(&self, mission: u32) -> Option<(Tick, u32)> {
+        let mut out: Option<(Tick, u32)> = None;
+        for ((at, _), c) in self.world.resource::<super::Orders>().pending.iter() {
+            if let super::Command::AssignMission { mission: m, .. } = *c && m == mission {
+                out = Some(match out { Some((t0, n)) => (t0.min(*at), n + 1), None => (*at, 1) });
+            }
+        }
+        out
+    }
+
     pub fn add_objective(&mut self, o: Objective) -> Result<(), String> {
         let mut p = self.world.resource_mut::<Plans>();
         if p.objectives.iter().any(|x| x.id == o.id) { return Err(format!("objective {} already exists", o.id)); }

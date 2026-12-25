@@ -722,6 +722,7 @@ impl Engine {
         world.insert_resource(sense::LevelEmcon::default());
         world.insert_resource(sense::Threats::default());
         world.insert_resource(weapons::ReachCache::default());
+        world.insert_resource(weapons::LaunchNotes::default());
         world.insert_resource(comms::Comms::default());
         Engine { world, schedules: Rate::ALL.iter().map(|&r| (r, schedule(r))).collect(), index: BTreeMap::new(), commanders: Vec::new() }
     }
@@ -1110,6 +1111,8 @@ impl Engine {
         (v.0.len() - 1) as u32
     }
     pub fn weapon_model(&self, i: u32) -> Option<&weapons::WeaponModel> { self.world.resource::<weapons::WeaponModels>().0.get(i as usize) }
+    /// Registry 50.3: geometry of a missile launch, for the session log (not simulated state).
+    pub fn launch_note(&self, munition: u32) -> Option<weapons::LaunchNote> { self.world.get_resource::<weapons::LaunchNotes>().and_then(|n| n.0.get(&munition).copied()) }
     /// Make a weapon type a loitering munition with this flight endurance (s), lot P10.96: it may
     /// then be sent to search a zone (`weapons::Aim::Area`).
     pub fn set_loiter(&mut self, weapon: u32, endurance: f64) {
