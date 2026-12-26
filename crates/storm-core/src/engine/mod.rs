@@ -3290,4 +3290,5 @@ mod tests_cover;
 mod tests_p26;
 #[cfg(test)]
 mod tests_p36;
+#[cfg(test)]
 mod tests_p36b;

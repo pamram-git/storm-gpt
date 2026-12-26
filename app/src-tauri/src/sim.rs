@@ -4132,7 +4132,10 @@ static LAST_OBJECTIVE: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU
 #[allow(clippy::too_many_arguments)]
 pub fn sim_objective_edit(sim: tauri::State<'_, Sim>, seq: u32, id: u32, value: f64, phase: u32, lat: Option<f64>, lon: Option<f64>, radius_km: Option<f64>,
                           unit: Option<u32>, allowed: Option<u32>, minutes: Option<f64>) -> Result<(), String> {
-    use storm_core::engine::missions::{ObjectiveEdit, Zone};
+    use storm_core::engine::missions::{ObjectiveEdit, Zone, PLAYER_OBJECTIVE};
+    // Decision of the integrator (26/12/2026): only the player's own objectives are editable,
+    // so that the score of the scenario's objectives cannot be changed during play.
+    if id & PLAYER_OBJECTIVE == 0 { return Err("only your own objectives can be edited".into()); }
     if !value.is_finite() || !(0.0..=1000.0).contains(&value) { return Err("value out of range (0 to 1000)".into()); }
     let zone = match (lat, lon, radius_km) {
         (Some(a), Some(b), Some(r)) => {

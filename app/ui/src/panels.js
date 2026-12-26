@@ -1158,7 +1158,7 @@ function Missions() {
         onClick=${() => setFobj(fobj === o.id ? null : o.id)} title=${t('mw.filter_hint')}>
       <div class="mw-line">${o.own ? '' : lockIcon()}<b>${o.name}</b>${o.own ? html`<span class="mw-pill mine">${t('mw.mine')}</span>` : ''}<i></i>
         ${o.zone ? html`<button class="mw-ico" title=${t('mw.locate')} aria-label=${t('mw.locate')} onClick=${(e) => { e.stopPropagation(); focusAt(o.zone[0], o.zone[1]); }}>⌖</button>` : ''}
-        <button class="mw-ico" title=${t('obj.edit')} aria-label=${t('obj.edit')} onClick=${(e) => { e.stopPropagation(); if (oedit && oedit.id === o.id) setOedit(null); else startEdit(o); }}>✎</button>
+        ${o.own ? html`<button class="mw-ico" title=${t('obj.edit')} aria-label=${t('obj.edit')} onClick=${(e) => { e.stopPropagation(); if (oedit && oedit.id === o.id) setOedit(null); else startEdit(o); }}>✎</button>` : ''}
         ${o.own ? html`<button class="mw-ico rm" title=${t('obj.remove')} aria-label=${t('obj.remove')} onClick=${(e) => { e.stopPropagation(); invoke('sim_objective_remove', { seq: 0, id: o.id }).catch((x) => setRefused(String(x))); if (fobj === o.id) setFobj(null); }}>✕</button>` : ''}</div>
       <div class="mw-sub">${t(o.kind)} · ${t('obj.value', n0(o.value))} · <span class=${`st ${o.status}`}>${t(OBJ_STATUS[o.status])}</span></div>
       ${objProgress(o) ? html`<div class="mw-sub mw-prog">${objProgress(o)}</div>` : ''}
