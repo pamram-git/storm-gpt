@@ -230,7 +230,8 @@ $BenchHash = '212722c3450212c3'
 # Registry 21/12/2026 (P, v0.0.197): air-to-air error limit 5 km, radar lit to fire kept (hysteresis), AIM-120D in the base: test-ia-contre-ia, tempete-baltique (with and without space), geo-demo and the demo change (read on P's Mac); bench and the others unchanged.
 # storm-dbs 21/12/2026 (TA-04): published F-35A loadouts « Frappe en soute » (rearming catalog): crepuscule-baltique, test-ia-contre-ia, tempete-baltique (crepuscule and tempete also with space) change (read on P's Mac); bench, demo and the others unchanged.
 # P, 21/12/2026 (TA-04): a strike's 5 min without a shot count from its zone's edge, not from its departure (it went home as it entered its zone after a long transit): ia-kaliningrad, tempete-baltique (with and without space), crise-baltique and geo-demo change (read on P's Mac); bench, intel, the other demos and the demo unchanged.
-$DemoHash = '311b79eda7b43216'
+# storm-dbs 26/12/2026 (missing data, packet 1): size, mass, road speed and RCS of 50 ground vehicles, stores of the Bayraktar TB3 and Aksungur: every scenario with one of these vehicles changes (espace, ia-kaliningrad, raid-sebastopol, suwalki, test-ia, tempete, crise; also with space), intel, space-demo, geo-demo and the demo (read on P's Mac); bench, the 7 other scenarios and the other demos unchanged.
+$DemoHash = '4541857390b8f3a5'
 # Built-in scenarios at 5 min of simulated time (storm scenario <base> <file> 5).
 # 12/12/2026 (point 25.9, decision of P): an aircraft held on the ground and assigned to a mission
 # scrambles within 10 min (SCRAMBLE_S, was 15). Changed: tempete-baltique, crise-baltique, geo-demo
@@ -277,19 +278,20 @@ $DemoHash = '311b79eda7b43216'
 # Registry 50.8 and 50.9 (25/12/2026, v0.0.215): surface-to-air shots checked against the aircraft behind the contact and on the slant distance; no infrared missile against a small munition: raid-baltique and tempete-baltique change (container); bench, geo-demo and the other scenarios unchanged; read on P's Mac (build.sh --check, 25/12/2026): tempete-baltique with space, intel, space-demo and the demo change (continuous = resume = replay).
 # TA-09 (25/12/2026, v0.0.216): long-range missiles on inertial or satellite navigation hold no fire-control channel (Kh-101, Geran-2...), a bomber keeps firing 2 min at its strict release line: tempete-baltique changes (container); bench, geo-demo and the other scenarios unchanged; read on P's Mac (build.sh --check, 25/12/2026, v0.0.217 with registry 50.10): tempete-baltique with space and the demo change (continuous = resume = replay); intel and space-demo unchanged.
 # P32-P33 (25/12/2026, read on P's Mac): interceptor outcomes, fighter gun against slow air targets, F-16 M61A1 with 500 rounds in the base.
+# storm-dbs 26/12/2026 (missing data, packet 1): size, mass, road speed and RCS of 50 ground vehicles, stores of the Bayraktar TB3 and Aksungur: every scenario with one of these vehicles changes (espace, ia-kaliningrad, raid-sebastopol, suwalki, test-ia, tempete, crise; also with space), intel, space-demo, geo-demo and the demo (read on P's Mac); bench, the 7 other scenarios and the other demos unchanged.
 $ScenarioHashes = [ordered]@{
-  'crepuscule-baltique' = 'f405ebeb9376f7c6'; 'espace-baltique' = '98c992a2d430b072'; 'frappe-antinavire' = 'e03d2a5e7f8fb11f'; 'frappe-mixte' = '8e293b37b207569f'
-  'groupe-aeronaval' = '1dcefdb7466a4041'; 'ia-kaliningrad' = 'a30c09578a4a56fa'; 'raid-baltique' = '8993a8bb8eb6b225'
-  'raid-sebastopol' = 'a4d929cc4a7c2c85'; 'reseaux-baltique' = 'c480583a54ae4c44'; 'suwalki-bataillon' = '53168a158c669410'
-  'test-ia-contre-ia' = 'b3d0bc7fdab3b05e'; 'tempete-baltique' = 'bdc8e56f14a0fc6f'; 'crise-baltique' = 'a525ace53f9e65ee'
+  'crepuscule-baltique' = 'f405ebeb9376f7c6'; 'espace-baltique' = '7eaa5b21b617cb84'; 'frappe-antinavire' = 'e03d2a5e7f8fb11f'; 'frappe-mixte' = '8e293b37b207569f'
+  'groupe-aeronaval' = '1dcefdb7466a4041'; 'ia-kaliningrad' = 'fafeb9282ed2db3a'; 'raid-baltique' = '8993a8bb8eb6b225'
+  'raid-sebastopol' = 'aca04540249fdfcd'; 'reseaux-baltique' = 'c480583a54ae4c44'; 'suwalki-bataillon' = '7c2e265dda4e0a9e'
+  'test-ia-contre-ia' = '0b4708dacaba20f3'; 'tempete-baltique' = '890816c1729191d5'; 'crise-baltique' = '259bcb564878519d'
   'tuto-ta-01-police-du-ciel' = 'd218d8d078c93df3'
 }
 # Same check with space switched on (lot P11.2, STORM_SPACE=1).
-$SpaceHashes = [ordered]@{ 'crepuscule-baltique' = '2331c0985b458bed'; 'espace-baltique' = '6d4d77e8138d0c8c'; 'tempete-baltique' = '0ebfe2433c3d70de'; 'raid-sebastopol' = '9b0ec59fa3439d79' }
+$SpaceHashes = [ordered]@{ 'crepuscule-baltique' = '2331c0985b458bed'; 'espace-baltique' = '3ae08c19ea8a8a52'; 'tempete-baltique' = 'e3b03694730e441f'; 'raid-sebastopol' = 'cc49d2d9041b991a' }
 # Space intelligence (lot P11.4): a request of each side, 12 h of Suwałki (storm intel).
 # Registry 46.6 (19/12/2026): aircraft closer together than the sensors resolve are one contact (raids), ghost contacts merged: the demo, the scenarios with aircraft tracked by radar, intel and geo-demo change (read on P's Mac); bench, frappe-*, crepuscule, espace, raid-sebastopol and the other demos unchanged.
 # Registry 46.6 bis (19/12/2026): fast aircraft's contacts, ESM motion analysis outside the gate: the demo, ten scenarios (crepuscule and tempete also with space), intel and geo-demo change (read on P's Mac); bench, espace, frappe-antinavire, raid-sebastopol, suwalki and the other demos unchanged.
-$IntelHash = 'f5c96ba80f446fa6'
+$IntelHash = 'b79c3964b6bf6d26'
 # GNSS jamming (lot P11.5.j): GBU-31 and GMLRS in and out of the Kaliningrad jamming, 8 seeds (storm gnss-demo).
 $GnssHash = 'f2802612a7be3be3'
 # Satellite communications jamming (lot P11.6.i): MQ-9A and three Magura against a Tirada-2 (storm satcom-demo).
@@ -299,7 +301,7 @@ $WarningHash = '9e16598278d97202'
 # Counter-space (lot P11.8): Nudol, Peresvet and Tirada-2S against blue imaging requests, three rules (storm counterspace-demo).
 $CounterHash = 'acc12349df4ad592'
 # End-of-lot demonstration of P11 (lot P11.10): scenario espace-baltique, space on and off (storm space-demo).
-$SpaceDemoHash = '4df2c02e8d81b387'
+$SpaceDemoHash = '353e612fb29fdbf2'
 # End-of-lot demonstration of P12 (lot P12.8): scenario crise-baltique, 8 h, scripted blue against the AI (storm geo-demo).
 # 07/12/2026 (lot V0a, merge of v0a-tests and v0a-behaviour): escalation judged on the aimed unit
 # (Event::Aimed) together with the aircraft that stay on the ground and the other behaviour fixes.
@@ -311,7 +313,7 @@ $SpaceDemoHash = '4df2c02e8d81b387'
 # Registry 21/12/2026 (P, TA-02): air-to-air shots at 45/25 % of the reach, none at a contact with more than 2 km of error, missiles of a merged contact passed to the kept one: raid-baltique, tempete-baltique (with and without space), geo-demo and the demo change (read on P's Mac); bench and the others unchanged.
 # Registry 21/12/2026 (P, v0.0.195): one air-to-air missile at a time per enemy aircraft for a side, no air-to-ground shot of an aircraft at a contact with more than 1 km of error: tempete-baltique (with and without space), geo-demo and the demo change (read on P's Mac); bench and the others unchanged.
 # Registry 21/12/2026 (P, v0.0.196): radars of a silent aircraft lit at 115 % of its air-to-air firing distance, no fire from an aircraft on the ground: tempete-baltique (with and without space) changes (read on P's Mac); bench, demo and the others unchanged.
-$GeoDemoHash = '0aa7c9d3c80010e9'
+$GeoDemoHash = '7c69e1b2e54afb29'
 
 function Step($text) { Write-Host ''; Write-Host "=== $text" -ForegroundColor Cyan }
 # Lot D2: adds to %USERPROFILE%\.storm\paths.toml each developer's folder that exists and is not there yet
