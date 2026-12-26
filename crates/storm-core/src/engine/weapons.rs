@@ -283,6 +283,13 @@ pub const AIR_CONTACT_MIN_AGE_S: f64 = 5.0;
 /// `AIR_FLAT_PD` more (decoys, notch and manoeuvre included).
 pub const AIR_FLAT_PK: f64 = 0.5;
 pub const AIR_FLAT_PD: f64 = 0.1;
+/// Registry 52.3 (P, 26/12/2026; gameplay simplification, not a model of any real weapon): an
+/// air-to-air missile fired by an aircraft at a munition (a cruise missile, a one-way drone) that
+/// reaches it while its side still tracks it (the lock) kills it with this flat chance, instead of
+/// the air-defence endgame. In TA-09 bis that endgame (a small target weaving at `MUNITION_WEAVE`,
+/// a few metres of lethal radius) and the overshoots of fast missiles at slow drones gave 8 kills
+/// out of 42 shots.
+pub const AIR_MUNITION_PK: f64 = 0.5;
 /// Bounds of a setting: 1 to 8 rounds, 30 to 100 % of the reach.
 pub const MAX_ROUNDS: u8 = 8;
 pub const RANGE_PCT_BOUNDS: (u8, u8) = (30, 100);
@@ -925,6 +932,13 @@ pub struct Seeker { pub kind: SeekerKind, pub range: f64, pub half_fov: f64 }
 fn flat_rule(wm: &WeaponModel, shooter_domain: u8) -> bool {
     let Some(sk) = wm.seeker else { return false };
     shooter_domain == AIR || matches!(sk.kind, SeekerKind::ActiveRadar | SeekerKind::SemiActive | SeekerKind::HitToKill)
+}
+
+/// Registry 52.3 (gameplay simplification): whether a missile's interception of a munition uses
+/// `AIR_MUNITION_PK`: a guided missile (with a seeker) fired by an aircraft (`shooter_domain`),
+/// whose side still tracks the munition when it reaches it (`tracked`, the lock).
+fn air_munition_rule(wm: &WeaponModel, shooter_domain: Option<u8>, tracked: bool) -> bool {
+    wm.kind == WeaponKind::Missile && wm.seeker.is_some() && shooter_domain == Some(AIR) && tracked
 }
 
 /// Reference target of seeker ranges: 5 m² radar cross-section; infrared signature whose
@@ -1849,6 +1863,10 @@ pub(crate) fn step(q: Query<&Unit, Without<super::transport::Aboard>>, clock: Re
             let (Some(cpa), Some(wm)) = (m.miss, models.0.get(m.weapon as usize)) else { log.push(Event::Lost { t, munition: mid, why: Loss::Missed }); continue };
             let draw = |k: u64| crate::rng::uniform(clock.seed, crate::rng::Stream::Kill, mid as u64, 0xFFFF_0000 | tid as u64, k);
             let (miss, kill) = match (&wm.kin, wm.kind) {
+                // Registry 52.3: an aircraft's air-to-air missile still guided on the munition at
+                // its closest approach: flat game rule (`AIR_MUNITION_PK`).
+                (Some(_), WeaponKind::Missile) if air_munition_rule(wm, units.get(&m.shooter).map(|s| sense::domain_of(s)), threats.seen(m.side, tid, t)) =>
+                    (cpa.min(wm.lethal_radius), draw(1) < AIR_MUNITION_PK),
                 (Some(p), _) => {
                     let (_, rho) = missile::atmosphere(m.alt);
                     let n_m = p.n_available(0.5 * rho * m.spd * m.spd, p.mass(m.t_flight));
@@ -2961,13 +2979,21 @@ pub(crate) fn auto_engage(q: Query<&Unit, Without<super::transport::Aboard>>, cl
             // Point 7.1: rounds per target from the weapon doctrine (the values of before by default).
             let want = if !tr.solved { 2 } else { wdoc.rounds(u.side, id, d) };
             let key = (u.side, if forced { SHARED } else { pools.group(id) }, Aim2::Contact(tr.contact));
-            if let Some(li) = gun && let Some(o) = truth && o.spd < support::SLOW_AIR {
-                let w = a.launchers[li].weapon;
-                let reserve = keep.0.get(&(id, w)).copied().unwrap_or(0);
-                if committed.get(&key).copied().unwrap_or(0) < want
-                    && (forced || a.rounds(w).saturating_sub(reserve) >= support::BURST)
-                    && queue_burst(&mut a.launchers[li], burst_distance(dh, talt - u.alt), brg, Aim::Unit(o.id)) {
-                    *committed.entry(key).or_default() += 1;
+            // Registry 52.3: while it has gun bursts, a fighter keeps slow air contacts for its gun,
+            // also a contact whose named aircraft is gone, judged on that aircraft's top speed (the
+            // track's speed estimate jumps when a group contact loses its aircraft): no missile, it
+            // waits for the track.
+            let named_spd = truth.map(|o| o.spd)
+                .or_else(|| if d == 0 && tr.solved { units.get(&tr.src).filter(|o| !o.alive).map(|o| o.max_speed) } else { None });
+            if let Some(li) = gun && support::gun_first(true, d == 0 && air_shooter, named_spd, tr.spd) {
+                if let Some(o) = truth {
+                    let w = a.launchers[li].weapon;
+                    let reserve = keep.0.get(&(id, w)).copied().unwrap_or(0);
+                    if committed.get(&key).copied().unwrap_or(0) < want
+                        && (forced || a.rounds(w).saturating_sub(reserve) >= support::BURST)
+                        && queue_burst(&mut a.launchers[li], burst_distance(dh, talt - u.alt), brg, Aim::Unit(o.id)) {
+                        *committed.entry(key).or_default() += 1;
+                    }
                 }
                 continue;
             }
@@ -3196,6 +3222,28 @@ mod tests {
         }
         let rate = f64::from(count) / 65536.0;
         assert!((rate - AIR_CHAFF_SEDUCTION).abs() < 0.01, "{rate}");
+    }
+
+    #[test]
+    fn an_aircraft_missile_tracking_a_munition_kills_it_one_time_in_two() {
+        let none = crate::missile::Profile { cruise_alt: 0.0, terminal_alt: 0.0, terminal_range: 0.0 };
+        let aam = WeaponModel { name: "test aam".into(), kind: WeaponKind::Missile, range_min: [0.0; 4], range_max: [50_000.0, 0.0, 0.0, 0.0],
+            speed: 1000.0, explosive: 20.0, pok: [0.0; 4], needs_channel: false, kin: None, profile: none, stage: None,
+            seeker: Some(Seeker { kind: SeekerKind::ActiveRadar, range: 15_000.0, half_fov: 0.5 }), lethal_radius: 8.0, decoy: None,
+            cep: [0.0; 2], rounds: 1, torpedo: None, wire: false, damage: 10.0, rcs: 0.1 };
+        assert!(air_munition_rule(&aam, Some(AIR), true));
+        // A missile of a ground or naval launcher, one whose munition is no longer tracked, and a
+        // command-guided missile keep the air-defence endgame.
+        assert!(!air_munition_rule(&aam, Some(LAND), true));
+        assert!(!air_munition_rule(&aam, Some(SURFACE), true));
+        assert!(!air_munition_rule(&aam, None, true));
+        assert!(!air_munition_rule(&aam, Some(AIR), false));
+        assert!(!air_munition_rule(&WeaponModel { seeker: None, ..aam.clone() }, Some(AIR), true));
+        assert!(!air_munition_rule(&WeaponModel { kind: WeaponKind::Gun, ..aam.clone() }, Some(AIR), true));
+        // Same draw as the interception (`Stream::Kill`, draw 1): about one kill in two.
+        let kills = (0..4096u64).filter(|&mid| crate::rng::uniform(3, crate::rng::Stream::Kill, mid, 0xFFFF_0000 | 77, 1) < AIR_MUNITION_PK).count();
+        let rate = kills as f64 / 4096.0;
+        assert!((0.45..=0.55).contains(&rate), "{rate}");
     }
 
     #[test]
