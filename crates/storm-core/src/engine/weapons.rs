@@ -1850,6 +1850,14 @@ pub(crate) fn step(q: Query<&Unit, Without<super::transport::Aboard>>, clock: Re
                     let (miss, o) = endgame_for(cpa, wm.seeker.map(|s| s.kind), noise_mul(wm), MUNITION_WEAVE, n_m, wm.lethal_radius, Engagement::AirDefence, 0.0, draw(0), draw(1));
                     (miss, o == Outcome::Killed)
                 }
+                // P34c (point 51.10): a ground air-defence gun at a slow, low drone: flat game rule.
+                (None, WeaponKind::Gun) if units.get(&m.shooter).zip(mun.live.get(&tid)).is_some_and(|(s, x)| support::ground_aa_rule(
+                    sense::domain_of(s) == LAND, tank_mg(m.shooter, wm, &vehicles, &direct_models), x.spd, x.alt)) => {
+                    let (s, x) = (units[&m.shooter], &mun.live[&tid]);
+                    let slant = burst_distance(super::motion::distance(s.lat, s.lon, x.lat, x.lon), x.alt - s.alt);
+                    let p = support::ground_aa_chance(slant);
+                    (cpa, crate::rng::uniform(clock.seed, crate::rng::Stream::GroundAirBurst, mid as u64, tid as u64, 0) < p)
+                }
                 (None, WeaponKind::Gun) => {
                     let sp = units.get(&m.shooter).map(|s| (s.lat, s.lon)).unwrap_or((m.lat, m.lon));
                     let sd = super::motion::distance(sp.0, sp.1, m.lat, m.lon);
@@ -1949,6 +1957,13 @@ pub(crate) fn step(q: Query<&Unit, Without<super::transport::Aboard>>, clock: Re
         } else if is_air && tank_mg(m.shooter, wm, &vehicles, &direct_models) {
             let hit = draw(0) < support::MG_CHANCE;
             (cpa, if hit { Outcome::Damaged } else { Outcome::Unharmed }, None, u32::from(hit))
+        } else if is_air && wm.kind == WeaponKind::Gun && wm.kin.is_none()
+            && shooter.is_some_and(|s| support::ground_aa_rule(sense::domain_of(s) == LAND, false, u.spd, u.alt)) {
+            // P34c (point 51.10): a ground air-defence gun at a slow, low aircraft: flat game rule.
+            let s = shooter.expect("checked above");
+            let slant = burst_distance(super::motion::distance(s.lat, s.lon, u.lat, u.lon), u.alt - s.alt);
+            let kill = crate::rng::uniform(clock.seed, crate::rng::Stream::GroundAirBurst, mid as u64, id.0 as u64, 0) < support::ground_aa_chance(slant);
+            (cpa, if kill { Outcome::Killed } else { Outcome::Unharmed }, None, u32::from(kill))
         } else if designated == Some(id) {
             // Against a ship, the land CEP when no sea one is given (GPS bombs publish one CEP).
             let (reach, cep) = if m.domain == 1 { (HIT_RADIUS_SURFACE, if wm.cep[1] > 0.0 { wm.cep[1] } else { wm.cep[0] }) }

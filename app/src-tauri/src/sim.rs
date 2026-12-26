@@ -1395,7 +1395,7 @@ pub fn sim_debrief(sim: tauri::State<'_, Sim>, god: Option<bool>) -> Result<Debr
         }
         for u in e.units().into_iter().filter(|u| !u.alive && !killed.contains(&u.id) && shown(u.side)) {
             let name = names.get(&u.id.0).map(|n| crate::names::tx(n)).unwrap_or_else(|| pname(u.platform));
-            chronology.push(storm_scenario::log::Line { unit: None, tick: u64::MAX, text: t("deb.lost_other", &[&name]), own: u.side == PLAYER_SIDE, kind: "perte" });
+            chronology.push(storm_scenario::log::Line { burst: None, unit: None, tick: u64::MAX, text: t("deb.lost_other", &[&name]), own: u.side == PLAYER_SIDE, kind: "perte" });
         }
         let ai = e.decisions().iter().filter(|_| !hidden).map(|d| DebriefDecision {
             tick: d.tick.0, side: d.side,
@@ -2666,7 +2666,7 @@ pub fn sim_log(sim: tauri::State<'_, Sim>, god: bool, max: Option<usize>) -> Res
         links.extend(storm_scenario::log::event_lines(e, lang()));
         // Point 27.59: units cut off from the network, orders held for them.
         net_watch(e, &names);
-        if let Ok(w) = NET_WATCH.lock() { links.extend(w.lines.iter().map(|l| storm_scenario::log::Line { unit: None, tick: l.tick, text: l.text.clone(), own: l.own, kind: l.kind })); }
+        if let Ok(w) = NET_WATCH.lock() { links.extend(w.lines.iter().map(|l| storm_scenario::log::Line { burst: None, unit: None, tick: l.tick, text: l.text.clone(), own: l.own, kind: l.kind })); }
         if !links.is_empty() {
             out.extend(links);
             out.sort_by_key(|l| l.tick);
@@ -2712,7 +2712,7 @@ fn auto_unit(text: &str) -> Option<u32> {
 /// the latest 300 (point 27.8).
 fn auto_lines(e: &Engine, names: &BTreeMap<u32, String>, viewer: Option<u8>) -> Vec<storm_scenario::log::Line> {
     let mut v: Vec<storm_scenario::log::Line> = e.decisions().iter().filter(|d| viewer.is_none_or(|s| d.side == s))
-        .filter_map(|d| auto_text(&d.text, names).map(|text| storm_scenario::log::Line { unit: auto_unit(&d.text), tick: d.tick.0, text, own: d.side == PLAYER_SIDE, kind: "auto" })).collect();
+        .filter_map(|d| auto_text(&d.text, names).map(|text| storm_scenario::log::Line { burst: None, unit: auto_unit(&d.text), tick: d.tick.0, text, own: d.side == PLAYER_SIDE, kind: "auto" })).collect();
     let n = v.len();
     if n > 300 { v.drain(..n - 300); }
     v
@@ -2763,7 +2763,7 @@ fn net_watch(e: &Engine, names: &BTreeMap<u32, String>) {
     w.isolated = iso;
     w.held = held.into_keys().collect();
     for text in texts {
-        w.lines.push(storm_scenario::log::Line { unit: None, tick: now, text: text.clone(), own: true, kind: "net" });
+        w.lines.push(storm_scenario::log::Line { burst: None, unit: None, tick: now, text: text.clone(), own: true, kind: "net" });
         w.fresh.push(text);
     }
     let n = w.lines.len();
@@ -2787,7 +2787,7 @@ fn note_reassign(sim: &Sim, unit: UnitId, mid: u32) -> Result<(), String> {
     if let Some((tick, text)) = text {
         crate::diag::log("order", &format!("unit {} reassigned to mission {mid}: {text}", unit.0));
         if let Ok(mut w) = NET_WATCH.lock() {
-            w.lines.push(storm_scenario::log::Line { unit: Some(unit.0), tick, text: text.clone(), own: true, kind: "mission" });
+            w.lines.push(storm_scenario::log::Line { burst: None, unit: Some(unit.0), tick, text: text.clone(), own: true, kind: "mission" });
             w.fresh.push(text);
         }
     }
@@ -2837,7 +2837,7 @@ fn mission_link_lines(e: &Engine, viewer: Option<u8>) -> Vec<storm_scenario::log
                 t(if achieved { "log.mission_objective_done" } else { "log.mission_objective_failed" }, &[&name(ev.mission), &o])
             }
         };
-        storm_scenario::log::Line { unit: None, tick: ev.tick.0, text, own: true, kind: "mission" }
+        storm_scenario::log::Line { burst: None, unit: None, tick: ev.tick.0, text, own: true, kind: "mission" }
     }).collect()
 }
 
@@ -2858,7 +2858,7 @@ fn land_mission_lines(e: &Engine, names: &BTreeMap<u32, String>, viewer: Option<
             K::ServesOther { gun, friend, contact } => (Some(gun.0), t("log.support_serves_other", &[&name(ev.mission), &unit(gun), &unit(friend), &contact.to_string()])),
             K::OrderReplaced { gun, old, contact, friend } => (Some(gun.0), t("log.support_order_replaced", &[&name(ev.mission), &unit(gun), &old.to_string(), &contact.to_string(), &unit(friend)])),
         };
-        storm_scenario::log::Line { unit, tick: ev.tick.0, text, own: true, kind: "mission" }
+        storm_scenario::log::Line { burst: None, unit, tick: ev.tick.0, text, own: true, kind: "mission" }
     }).collect()
 }
 
@@ -4351,7 +4351,7 @@ fn strike_lines(e: &Engine, names: &BTreeMap<u32, String>, viewer: Option<u8>) -
             K::Fired { unit, contact, rounds, arrive } => t("log.strike_fired", &[&nm, &names.get(&unit.0).cloned().unwrap_or_else(|| format!("#{}", unit.0)), &rounds.to_string(), &contact.to_string(), &clock(arrive.0)]),
         };
         let unit = if let K::Fired { unit, .. } = ev.kind { Some(unit.0) } else { None };
-        storm_scenario::log::Line { unit, tick: ev.tick.0, text, own: true, kind: if matches!(ev.kind, K::Fired { .. }) { "tir" } else { "mission" } }
+        storm_scenario::log::Line { burst: None, unit, tick: ev.tick.0, text, own: true, kind: if matches!(ev.kind, K::Fired { .. }) { "tir" } else { "mission" } }
     }).collect()
 }
 

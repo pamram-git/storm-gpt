@@ -57,6 +57,8 @@ pub enum Stream {
     Events = 18,
     /// P33: fighter bursts against slow air targets.
     AirBurst = 19,
+    /// P34c (point 51.10): ground air-defence gun bursts against slow, low air targets.
+    GroundAirBurst = 20,
 }
 
 /// Order-independent hash accumulator for state fingerprints.
