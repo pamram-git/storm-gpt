@@ -5,7 +5,8 @@
 //! back into the object file with the model identifier and the names of its inputs. Running the
 //! command twice gives the same files (deterministic arithmetic through `storm_core::math`).
 
-use std::path::Path;
+use std::collections::BTreeSet;
+use std::path::{Path, PathBuf};
 use storm_core::math;
 use toml::{Table, Value};
 
@@ -2043,34 +2044,85 @@ fn block(c: &Computed) -> String {
             c.field, fmt_value(c.value), c.unit, c.model, inputs.join(", "), c.note)
 }
 
-/// Rewrite one object file: drop the class C tables written by a known model, then insert the
-/// freshly computed ones before the first array of tables (or at the end). Returns the new text.
-pub fn rewrite(text: &str, computed: &[Computed]) -> String {
+/// Rewrite one object file with the freshly computed values (registry 49.1):
+/// - a class C table written by a known model whose field is computed again is replaced in place,
+///   or kept byte for byte when its field is in `keep` (unchanged result, or frozen file);
+/// - a class C table whose field is not computed in this run is kept as written (never deleted);
+/// - an unknown (class I) or analogy (class E) table of a computed field is replaced;
+/// - any other table of the field (published, class P) is never touched, and the computed value
+///   is then dropped;
+/// - the new tables are inserted before the first array of tables (or at the end).
+#[cfg(test)]
+pub fn rewrite(text: &str, computed: &[Computed]) -> String { rewrite_keep(text, computed, &BTreeSet::new()) }
+
+/// Field name of a block opening a plain table (`[field]`), if any.
+fn block_field(b: &str) -> Option<&str> {
+    let first = b.lines().next()?;
+    if first.starts_with("[[") { return None; }
+    first.strip_prefix('[')?.strip_suffix(']').map(str::trim)
+}
+
+fn block_class(b: &str) -> Option<&str> {
+    b.lines().find_map(|l| l.trim().strip_prefix("class = \"").and_then(|c| c.strip_suffix('"')))
+}
+
+/// True when a block is a class C table written by a model of `dbs-compute` (not a rule).
+fn generated(b: &str) -> bool {
+    block_field(b).is_some() && block_class(b) == Some("C")
+        && b.lines().any(|l| l.trim().strip_prefix("model = \"").and_then(|m| m.strip_suffix('"')).is_some_and(|m| known(m) && !RULES.contains(&m)))
+}
+
+/// [`rewrite`], keeping as written the generated tables of the fields in `keep`.
+pub fn rewrite_keep(text: &str, computed: &[Computed], keep: &BTreeSet<&str>) -> String {
     // Split into blocks, each starting at a line that opens a table.
     let mut blocks: Vec<String> = vec![String::new()];
     for line in text.split_inclusive('\n') {
         if line.starts_with('[') { blocks.push(String::new()); }
         blocks.last_mut().unwrap().push_str(line);
     }
-    let generated = |b: &str| {
-        b.starts_with('[') && !b.starts_with("[[") && b.contains("class = \"C\"")
-            && b.lines().any(|l| l.strip_prefix("model = \"").and_then(|m| m.strip_suffix('"')).is_some_and(|m| known(m) && !RULES.contains(&m)))
-    };
-    // A computed value replaces the unknown (class I) or analogy (class E) table of the same field.
-    let replaced = |b: &str| computed.iter().any(|c| b.starts_with(&format!("[{}]\n", c.field)) && (b.contains("class = \"I\"") || b.contains("class = \"E\"")));
-    let kept: Vec<String> = blocks.into_iter().filter(|b| !generated(b) && !replaced(b)).collect();
+    // Fields held by a table that dbs-compute may not replace (published values, rules): their
+    // computed value is dropped.
+    let locked: BTreeSet<&str> = blocks.iter()
+        .filter(|b| !generated(b) && !matches!(block_class(b), Some("I" | "E")))
+        .filter_map(|b| block_field(b)).collect();
+    let computed: Vec<&Computed> = computed.iter().filter(|c| !locked.contains(c.field)).collect();
+    let mut placed: BTreeSet<&str> = BTreeSet::new();
+    let mut kept: Vec<String> = Vec::new();
+    for b in &blocks {
+        let field = block_field(b);
+        let c = field.and_then(|f| computed.iter().find(|c| c.field == f));
+        if generated(b) {
+            match c {
+                Some(c) if !keep.contains(c.field) && !placed.contains(c.field) => {
+                    let mut nb = block(c);
+                    // Keep the blank lines that followed the old table.
+                    let trail = b.len() - b.trim_end_matches('\n').len();
+                    if trail > 1 { nb.push_str(&"\n".repeat(trail - 1)); }
+                    kept.push(nb);
+                    placed.insert(c.field);
+                }
+                Some(c) => { placed.insert(c.field); kept.push(b.clone()); }
+                None => kept.push(b.clone()),
+            }
+        } else if c.is_some() && matches!(block_class(b), Some("I" | "E")) {
+            // Replaced by the computed value, inserted below.
+        } else {
+            kept.push(b.clone());
+        }
+    }
+    let fresh: Vec<&&Computed> = computed.iter().filter(|c| !placed.contains(c.field)).collect();
     let mut out = String::new();
-    let mut inserted = computed.is_empty();
+    let mut inserted = fresh.is_empty();
     for b in kept {
         if !inserted && b.starts_with("[[") {
-            for c in computed { out.push_str(&block(c)); out.push('\n'); }
+            for c in &fresh { out.push_str(&block(c)); out.push('\n'); }
             inserted = true;
         }
         out.push_str(&b);
     }
     if !inserted {
         if !out.ends_with("\n\n") { out.push('\n'); }
-        for (i, c) in computed.iter().enumerate() {
+        for (i, c) in fresh.iter().enumerate() {
             if i > 0 { out.push('\n'); }
             out.push_str(&block(c));
         }
@@ -2084,6 +2136,52 @@ pub fn rewrite(text: &str, computed: &[Computed]) -> String {
         tidy.push('\n');
     }
     tidy.trim_end_matches('\n').to_string() + "\n"
+}
+
+/// Registry 49.1: settle a computed value against the table already written in the file. When the
+/// file holds a class C table of the same field written by a known model, and either the file is
+/// frozen (not part of the batch being worked on) or the model gives the same value again, the
+/// written table is kept byte for byte: `c` takes its value (so that the chained models use it) and
+/// the field goes into `keep`. Returns true when the value was kept.
+fn settle(existing: &Table, c: &mut Computed, frozen: bool, keep: &mut BTreeSet<&'static str>) -> bool {
+    let Some(q) = existing.get(c.field).and_then(Value::as_table) else { return false };
+    if q.get("class").and_then(Value::as_str) != Some("C") { return false; }
+    let Some(model) = q.get("model").and_then(Value::as_str) else { return false };
+    if !known(model) || RULES.contains(&model) { return false; }
+    let same = model == c.model && match (&c.text, q.get("value")) {
+        (Some(t), Some(Value::String(s))) => t == s,
+        (None, Some(Value::Float(x))) => *x == c.value,
+        (None, Some(Value::Integer(i))) => *i as f64 == c.value,
+        _ => false,
+    };
+    if !(frozen || same) { return false; }
+    match q.get("value") {
+        Some(Value::String(s)) => c.text = Some(s.clone()),
+        Some(Value::Float(x)) => c.value = *x,
+        Some(Value::Integer(i)) => c.value = *i as f64,
+        _ => return false,
+    }
+    keep.insert(c.field);
+    true
+}
+
+fn settle_all(existing: &Table, computed: &mut [Computed], frozen: bool) -> BTreeSet<&'static str> {
+    let mut keep = BTreeSet::new();
+    for c in computed.iter_mut() { settle(existing, c, frozen, &mut keep); }
+    keep
+}
+
+/// Files of the batch being worked on: the object files changed or added since the last commit of
+/// the storm-dbs repository (`git diff HEAD` and untracked files), relative to `root`. `None` when
+/// git cannot tell (not a repository): every file is then frozen.
+fn batch_files(root: &Path) -> Option<BTreeSet<PathBuf>> {
+    let run = |args: &[&str]| -> Option<String> {
+        let o = std::process::Command::new("git").arg("-C").arg(root).args(args).output().ok()?;
+        o.status.success().then(|| String::from_utf8_lossy(&o.stdout).into_owned())
+    };
+    let tracked = run(&["diff", "--name-only", "--relative", "HEAD"])?;
+    let untracked = run(&["ls-files", "--others", "--exclude-standard"])?;
+    Some(tracked.lines().chain(untracked.lines()).filter(|l| !l.is_empty()).map(|l| root.join(l)).collect())
 }
 
 fn read_dir_tables(root: &Path, folder: &str) -> Result<Vec<Table>, String> {
@@ -2129,7 +2227,21 @@ fn context(root: &Path) -> Result<Context, String> {
 }
 
 /// Apply every model to the repository. Returns (files changed, values written).
-pub fn apply(root: &Path) -> Result<(usize, usize), String> {
+///
+/// Registry 49.1: with `all` false, only the files of the batch being worked on (changed or added
+/// since the last commit, [`batch_files`]) are recomputed; in the other files the class C values
+/// already written are kept as they are (the family averages moved by a newly published value
+/// do not rewrite unrelated objects), and only the values still missing are added. With `all`,
+/// every value is recomputed. In every case a published table is never touched, a class C table
+/// is never deleted, and a value computed again with the same result keeps its file byte for byte.
+pub fn apply(root: &Path, all: bool) -> Result<(usize, usize), String> {
+    let batch = if all { None } else { Some(batch_files(root).unwrap_or_default()) };
+    apply_to(root, batch.as_ref())
+}
+
+/// [`apply`] with an explicit set of files to recompute (`None`: all of them).
+pub fn apply_to(root: &Path, batch: Option<&BTreeSet<PathBuf>>) -> Result<(usize, usize), String> {
+    let frozen = |p: &Path| batch.is_some_and(|b| !b.contains(p));
     let mut changed = 0;
     let mut values = 0;
     let ctx = context(root)?;
@@ -2144,7 +2256,9 @@ pub fn apply(root: &Path) -> Result<(usize, usize), String> {
             let t: Table = text.parse().map_err(|e| format!("{}: {e}", p.display()))?;
             // Cross-object values first: the per-object models may use them (a computed height
             // feeds the visual range).
-            let cross = cross_object(folder, &t, &ctx);
+            let fz = frozen(&p);
+            let mut cross = cross_object(folder, &t, &ctx);
+            let mut keep = settle_all(&t, &mut cross, fz);
             let mut aug = t.clone();
             for c in &cross {
                 let mut q = Table::new();
@@ -2154,9 +2268,10 @@ pub fn apply(root: &Path) -> Result<(usize, usize), String> {
             }
             let mut computed = compute_object(folder, &aug);
             computed.retain(|c| !cross.iter().any(|x| x.field == c.field));
+            keep.extend(settle_all(&t, &mut computed, fz));
             computed.extend(cross);
             values += computed.len();
-            let new = rewrite(&text, &computed);
+            let new = rewrite_keep(&text, &computed, &keep);
             if new != text {
                 std::fs::write(&p, &new).map_err(|e| format!("{}: {e}", p.display()))?;
                 changed += 1;
@@ -2183,6 +2298,8 @@ pub fn apply(root: &Path) -> Result<(usize, usize), String> {
         for (p, (_, t)) in paths.iter().zip(&items) {
             let text = std::fs::read_to_string(p).map_err(|e| format!("{}: {e}", p.display()))?;
             // Chain: launch mass (torpedoes), then warhead, then fill, each feeding the next.
+            let fz = frozen(p);
+            let written = t.clone();
             let mut t = t.clone();
             let mut computed: Vec<Computed> = Vec::new();
             computed.extend(tnt_factor(&t, false));
@@ -2190,10 +2307,12 @@ pub fn apply(root: &Path) -> Result<(usize, usize), String> {
             computed.extend(rocket_dispersion(&t));
             computed.extend(seeker_aperture(&t, &ctx));
             computed.extend(asm_min_range(&t, &ctx));
+            let mut keep = settle_all(&written, &mut computed, fz);
             for step in [0, 1, 2, 3, 4] {
                 // Registry 46.1: a drop tank's fuel from its volume, then its mass empty from its fuel.
                 let c = match step { 0 => torpedo_mass(&t, &rho), 1 => warhead_fill(&t, &wf), 2 => explosive_fill(&t, &fr), 3 => drop_tank_fuel(&t), _ => drop_tank_mass(&t) };
-                if let Some(c) = c {
+                if let Some(mut c) = c {
+                    settle(&written, &mut c, fz, &mut keep);
                     let mut q = Table::new();
                     q.insert("value".into(), Value::Float(c.value));
                     q.insert("class".into(), Value::String("C".into()));
@@ -2202,7 +2321,7 @@ pub fn apply(root: &Path) -> Result<(usize, usize), String> {
                 }
             }
             values += computed.len();
-            let new = rewrite(&text, &computed);
+            let new = rewrite_keep(&text, &computed, &keep);
             if new != text {
                 std::fs::write(p, &new).map_err(|e| format!("{}: {e}", p.display()))?;
                 changed += 1;
@@ -2227,8 +2346,9 @@ pub fn apply(root: &Path) -> Result<(usize, usize), String> {
             let text = std::fs::read_to_string(p).map_err(|e| format!("{}: {e}", p.display()))?;
             let mut computed: Vec<Computed> = cnr_range(t, &k).into_iter().collect();
             computed.extend(cnr_average(t, &items, &k));
+            let keep = settle_all(t, &mut computed, frozen(p));
             values += computed.len();
-            let new = rewrite(&text, &computed);
+            let new = rewrite_keep(&text, &computed, &keep);
             if new != text {
                 std::fs::write(p, &new).map_err(|e| format!("{}: {e}", p.display()))?;
                 changed += 1;
@@ -2251,7 +2371,9 @@ pub fn apply(root: &Path) -> Result<(usize, usize), String> {
         let k = shell_constant(&items);
         for (p, (_, t)) in paths.iter().zip(&items) {
             let text = std::fs::read_to_string(p).map_err(|e| format!("{}: {e}", p.display()))?;
+            let fz = frozen(p);
             let mut computed: Vec<Computed> = shell_fill(t, &k).into_iter().collect();
+            let mut keep = settle_all(t, &mut computed, fz);
             let mut t2 = t.clone();
             if let Some(c) = computed.first() {
                 let mut q = Table::new();
@@ -2259,13 +2381,15 @@ pub fn apply(root: &Path) -> Result<(usize, usize), String> {
                 q.insert("class".into(), Value::String("C".into()));
                 t2.insert(c.field.into(), Value::Table(q));
             }
-            computed.extend(tnt_factor(&t2, true));
-            computed.extend(mg_average(t, &items));
-            computed.extend(small_arms_energy(t));
-            computed.extend(obliquity(t));
-            computed.extend(artillery_dispersion(t));
+            let mut rest: Vec<Computed> = tnt_factor(&t2, true).into_iter().collect();
+            rest.extend(mg_average(t, &items));
+            rest.extend(small_arms_energy(t));
+            rest.extend(obliquity(t));
+            rest.extend(artillery_dispersion(t));
+            keep.extend(settle_all(t, &mut rest, fz));
+            computed.extend(rest);
             values += computed.len();
-            let new = rewrite(&text, &computed);
+            let new = rewrite_keep(&text, &computed, &keep);
             if new != text {
                 std::fs::write(p, &new).map_err(|e| format!("{}: {e}", p.display()))?;
                 changed += 1;
@@ -2509,6 +2633,64 @@ mod tests {
         assert!(c.iter().any(|c| c.field == "load_factor_max" && c.value == 3.3));
         let fighter = heavy.replace("aew", "fighter");
         assert!(!compute_object("platforms/air", &fighter.parse().unwrap()).iter().any(|c| c.field == "load_factor_max"));
+    }
+
+    #[test]
+    fn compute_never_deletes_published_or_unrelated_values() {
+        // Registry 49.1. A published table is never replaced, even when a model computes the field.
+        let c = |field: &'static str, value: f64, note: &str| Computed { text: None, field, value, unit: "kg", model: "drop-tank-mass-v1", inputs: vec!["fuel_capacity"], note: note.into() };
+        let published = "key = \"t\"\n\n[mass]\nvalue = 120.0\nunit = \"kg\"\nclass = \"P\"\nsource = \"x\"\n";
+        assert_eq!(rewrite(published, &[c("mass", 125.0, "n")]), published);
+        // A class C table its model no longer computes (an input became an estimate) is kept.
+        let stale = "key = \"m\"\n\n[seeker_range]\nvalue = 15000.0\nunit = \"m\"\nclass = \"C\"\nmodel = \"seeker-aperture-v1\"\ninputs = [\"diameter\", \"guidance\"]\nnote = \"x\"\n";
+        assert_eq!(rewrite(stale, &[]), stale);
+        // Same result with a reworded note: byte for byte.
+        let tank = "key = \"d\"\nkind = \"drop-tank\"\n\n[fuel_capacity]\nvalue = 1040.0\nunit = \"kg\"\nclass = \"P\"\nsource = \"x\"\n\n\
+                    [mass]\nvalue = 124.8\nunit = \"kg\"\nclass = \"C\"\nmodel = \"drop-tank-mass-v1\"\ninputs = [\"fuel_capacity\"]\nnote = \"old wording\"\n";
+        let t: Table = tank.parse().unwrap();
+        let mut v = vec![c("mass", 124.8, "new wording")];
+        let keep = settle_all(&t, &mut v, false);
+        assert_eq!(rewrite_keep(tank, &v, &keep), tank);
+        // A different result in a file outside the batch: frozen; inside the batch: recomputed in place.
+        let mut v = vec![c("mass", 125.0, "new")];
+        let keep = settle_all(&t, &mut v, true);
+        assert_eq!((rewrite_keep(tank, &v, &keep).as_str(), v[0].value), (tank, 124.8));
+        let mut v = vec![c("mass", 125.0, "new")];
+        let keep = settle_all(&t, &mut v, false);
+        let out = rewrite_keep(tank, &v, &keep);
+        assert!(out.contains("value = 125.0") && !out.contains("124.8") && out.find("[fuel_capacity]") < out.find("[mass]"), "{out}");
+    }
+
+    #[test]
+    fn compute_only_rewrites_the_batch() {
+        // Registry 49.1, through the files: two drop tanks whose written masses predate the model's
+        // rounding; a run that does not name them leaves them byte for byte, a run on one of them
+        // recomputes only that one, and a new tank gets its values.
+        let dir = std::env::temp_dir().join(format!("storm-49-1-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(dir.join("munitions")).unwrap();
+        let tank = |k: &str, vol: f64, fuel: f64, mass: f64| format!("key = \"{k}\"\nkind = \"drop-tank\"\n\n[fuel_volume]\nvalue = {vol:?}\nunit = \"m3\"\nclass = \"P\"\nsource = \"x\"\n\n\
+            [fuel_capacity]\nvalue = {fuel:?}\nunit = \"kg\"\nclass = \"C\"\nmodel = \"drop-tank-fuel-v1\"\ninputs = [\"fuel_volume\"]\nnote = \"old\"\n\n\
+            [mass]\nvalue = {mass:?}\nunit = \"kg\"\nclass = \"C\"\nmodel = \"drop-tank-mass-v1\"\ninputs = [\"fuel_capacity\"]\nnote = \"old\"\n");
+        let (a, b) = (tank("a", 1.3, 1040.0, 124.8), tank("b", 1.7, 1360.0, 163.2));
+        let (pa, pb) = (dir.join("munitions/a.toml"), dir.join("munitions/b.toml"));
+        std::fs::write(&pa, &a).unwrap();
+        std::fs::write(&pb, &b).unwrap();
+        let none = BTreeSet::new();
+        assert_eq!(apply_to(&dir, Some(&none)).unwrap().0, 0);
+        assert_eq!((std::fs::read_to_string(&pa).unwrap(), std::fs::read_to_string(&pb).unwrap()), (a.clone(), b.clone()));
+        let pc = dir.join("munitions/c.toml");
+        std::fs::write(&pc, "key = \"c\"\nkind = \"drop-tank\"\n\n[fuel_volume]\nvalue = 1.0\nunit = \"m3\"\nclass = \"P\"\nsource = \"x\"\n").unwrap();
+        let batch: BTreeSet<PathBuf> = [pa.clone(), pc.clone()].into_iter().collect();
+        assert_eq!(apply_to(&dir, Some(&batch)).unwrap().0, 2);
+        let na = std::fs::read_to_string(&pa).unwrap();
+        assert!(na.contains("value = 125.0") && na.contains("value = 1040.0"), "{na}");
+        assert_eq!(std::fs::read_to_string(&pb).unwrap(), b);
+        let nc = std::fs::read_to_string(&pc).unwrap();
+        assert!(nc.contains("[fuel_capacity]\nvalue = 800.0") && nc.contains("[mass]\nvalue = 96.0"), "{nc}");
+        // A second run changes nothing.
+        assert_eq!(apply_to(&dir, Some(&batch)).unwrap().0, 0);
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]
