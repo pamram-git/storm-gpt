@@ -39,6 +39,10 @@ pub struct Line {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub unit: Option<u32>,
     pub tick: u64, pub text: String, pub own: bool, pub kind: &'static str,
+    /// Point 51.10: the same key on the launch and the miss lines of the gun bursts of one shooter,
+    /// weapon and aim, so that the interface folds a run of them into one line.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub burst: Option<String>,
 }
 
 /// The engagement log seen by `viewer`, oldest first (at most `max` lines, the latest).
@@ -48,6 +52,9 @@ pub fn lines(e: &Engine, names: &BTreeMap<u32, String>, platform_name: &dyn Fn(u
     // Munition → (shooter, weapon), from the launches.
     let mut launched: BTreeMap<u32, (UnitId, u32)> = BTreeMap::new();
     for ev in log { if let Event::Launch { munition, shooter, weapon, .. } = ev { launched.insert(*munition, (*shooter, *weapon)); } }
+    // Munition → (shooter, weapon, aim), for the folding key of gun bursts (point 51.10).
+    let aims: BTreeMap<u32, (UnitId, u32, Aim)> = log.iter().filter_map(|ev| match ev {
+        Event::Launch { munition, shooter, weapon, aim, .. } => Some((*munition, (*shooter, *weapon, *aim))), _ => None }).collect();
     // Direct-fire shot → weapon (lot P6.5).
     let mut shots: BTreeMap<u32, u32> = BTreeMap::new();
     for ev in log { if let Event::DirectShot { shot, model, .. } = ev { shots.insert(*shot, *model); } }
@@ -261,19 +268,20 @@ pub fn lines(e: &Engine, names: &BTreeMap<u32, String>, platform_name: &dyn Fn(u
         };
         // Registry 26.42: the unit the line is about, among the viewer's own (any in Ares mode).
         let unit = { let us = involved(ev, &munition_of); us.into_iter().find(|u| mine(*u)).map(|u| u.0) };
-        out.push(Line { unit, tick: at.0, text, own, kind });
+        let burst = burst_key(ev, &aims, &|w| e.weapon_model(w).is_some_and(|m| m.kind == WeaponKind::Gun));
+        out.push(Line { burst, unit, tick: at.0, text, own, kind });
     }
     let mut seen = sunk.clone();
     for (at, unit) in lost {
         if !seen.insert(unit) { continue; }
-        out.push(Line { unit: Some(unit.0), tick: at.0, text: t("log.destroyed", &[&unit_name(unit)]), own: mine(unit), kind: "perte" });
+        out.push(Line { burst: None, unit: Some(unit.0), tick: at.0, text: t("log.destroyed", &[&unit_name(unit)]), own: mine(unit), kind: "perte" });
     }
     // Lot P10.98: loads, deliveries and losses of the transport aircraft.
     for sh in &e.logistics().journal {
         if !mine(sh.unit) { continue; }
         use storm_core::engine::logistics::ShipmentKind as K;
         let (kind, key) = match sh.what { K::Loaded => ("logistique", "log.cargo_loaded"), K::Delivered => ("logistique", "log.cargo_delivered"), K::Lost => ("perte", "log.cargo_lost") };
-        out.push(Line { unit: Some(sh.unit.0), tick: sh.tick.0, text: t(key, &[&unit_name(sh.unit), &sh.rounds.to_string(), &sh.base]), own: true, kind });
+        out.push(Line { burst: None, unit: Some(sh.unit.0), tick: sh.tick.0, text: t(key, &[&unit_name(sh.unit), &sh.rounds.to_string(), &sh.base]), own: true, kind });
     }
     // Registry 27.7a: operator links of the viewer's drones (lost, return, resumed).
     {
@@ -283,7 +291,7 @@ pub fn lines(e: &Engine, names: &BTreeMap<u32, String>, platform_name: &dyn Fn(u
             let key = match ev.kind { L::Lost => "log.link_lost", L::Returning => "log.link_returning", L::Resumed => "log.link_resumed", L::Home => "log.link_home", L::Restored => "log.link_restored", L::FiberLimit => "log.fiber_limit" };
             // Registry 27.7b: the fibre length (km) for a drone stopped at the end of its fibre.
             let arg = if ev.kind == L::FiberLimit { format!("{:.1}", e.fiber_length(ev.unit).unwrap_or(0.0) / 1000.0) } else { mins.clone() };
-            out.push(Line { unit: Some(ev.unit.0), tick: ev.tick.0, text: t(key, &[&unit_name(ev.unit), &arg]), own: true, kind: "auto" });
+            out.push(Line { burst: None, unit: Some(ev.unit.0), tick: ev.tick.0, text: t(key, &[&unit_name(ev.unit), &arg]), own: true, kind: "auto" });
         }
     }
     // Lot P11.3: adverse intelligence satellites over the theatre, ten minutes ahead of each
@@ -301,7 +309,7 @@ pub fn lines(e: &Engine, names: &BTreeMap<u32, String>, platform_name: &dyn Fn(u
             let tick = ((at - start) / storm_core::time::TICK_S).round() as u64;
             let cat = t(&format!("space.cat.{}", sat.category), &[]);
             let key = if viewer.is_none() { if side == 0 { "log.space_pass_blue" } else { "log.space_pass_red" } } else { "log.space_pass" };
-            out.push(Line { unit: None, tick, text: t(key, &[&sat.name, &cat, &hm(p.aos), &hm(p.los), &format!("{:.0}", p.max_elev / storm_core::math::DEG)]), own: true, kind: "espace" });
+            out.push(Line { burst: None, unit: None, tick, text: t(key, &[&sat.name, &cat, &hm(p.aos), &hm(p.los), &format!("{:.0}", p.max_elev / storm_core::math::DEG)]), own: true, kind: "espace" });
         }
         // Lot P11.4: products received, shots lost to the clouds, requests refused or run out.
         use storm_core::engine::intel::{Outcome as Io, ReqState, Sensor, REQUEST_LIFE_S};
@@ -320,25 +328,25 @@ pub fn lines(e: &Engine, names: &BTreeMap<u32, String>, platform_name: &dyn Fn(u
                 (_, Io::NoStation) => t("log.intel_nostation", &[sat, &(p.request.unwrap_or(0) & 0x00ff_ffff).to_string()]),
                 _ => t("log.intel_ready", &[&p.id.to_string(), sat, &n]),
             };
-            out.push(Line { unit: None, tick: tick_of(p.ready), text, own: true, kind: "espace" });
+            out.push(Line { burst: None, unit: None, tick: tick_of(p.ready), text, own: true, kind: "espace" });
         }
         // The shot itself, as soon as it is taken: the product follows after its delay.
         for p in e.space_intel().products.iter().filter(|p| p.request.is_some() && p.outcome == Io::Ok && p.shot <= now && p.ready > p.shot && viewer.is_none_or(|v| p.side == v)) {
             let sat = &sp.sats[p.sat as usize].name;
-            out.push(Line { unit: None, tick: tick_of(p.shot), text: t("log.intel_shot", &[sat, &(p.request.unwrap_or(0) & 0x00ff_ffff).to_string(), &p.id.to_string(), &hm(p.ready)]), own: true, kind: "espace" });
+            out.push(Line { burst: None, unit: None, tick: tick_of(p.shot), text: t("log.intel_shot", &[sat, &(p.request.unwrap_or(0) & 0x00ff_ffff).to_string(), &p.id.to_string(), &hm(p.ready)]), own: true, kind: "espace" });
         }
         // Lot P11.5.g: navigation of the viewer's drones and ships (lost, regained, doubtful).
         {
             use storm_core::engine::gnss::GnssEventKind as G;
             for ev in e.gnss_jam().events.iter().filter(|ev| viewer.is_none_or(|v| ev.side == v)) {
                 let key = match ev.kind { G::Lost => "log.gnss_lost", G::Regained => "log.gnss_regained", G::SpoofNoticed => "log.gnss_doubtful" };
-                out.push(Line { unit: None, tick: ev.tick.0, text: t(key, &[&unit_name(ev.unit)]), own: true, kind: "espace" });
+                out.push(Line { burst: None, unit: None, tick: ev.tick.0, text: t(key, &[&unit_name(ev.unit)]), own: true, kind: "espace" });
             }
             // Lot P11.6.g: satellite links of the viewer's drones (lost, returning, regained).
             use storm_core::engine::satcom::SatEventKind as S;
             for ev in e.satcom_jam().events.iter().filter(|ev| viewer.is_none_or(|v| ev.side == v)) {
                 let key = match ev.kind { S::Lost => "log.sat_lost", S::Returning => "log.sat_returning", S::Regained => "log.sat_regained", S::Abandoned => "log.sat_abandoned" };
-                out.push(Line { unit: None, tick: ev.tick.0, text: t(key, &[&unit_name(ev.unit)]), own: true, kind: "espace" });
+                out.push(Line { burst: None, unit: None, tick: ev.tick.0, text: t(key, &[&unit_name(ev.unit)]), own: true, kind: "espace" });
             }
             // Lot P11.8: counter-space, seen by the shooter's side (and the arbiter); a destroyed
             // satellite is known to everyone.
@@ -353,19 +361,19 @@ pub fn lines(e: &Engine, names: &BTreeMap<u32, String>, platform_name: &dyn Fn(u
                     CsKind::Dazzled => ("log.cs_dazzled", mine),
                     CsKind::Jammed => ("log.cs_jammed", mine),
                 };
-                if show { out.push(Line { unit: None, tick: ev.tick.0, text: t(key, &[&sat, &unit_name(ev.unit)]), own: mine, kind: "espace" }); }
+                if show { out.push(Line { burst: None, unit: None, tick: ev.tick.0, text: t(key, &[&sat, &unit_name(ev.unit)]), own: mine, kind: "espace" }); }
             }
             // Lot P11.7: early warnings of ballistic missile launches given to the viewer's side.
             for w in e.early_warning().warnings.iter().filter(|w| viewer.is_none_or(|v| w.side == v)) {
                 let wpn = e.weapon_model(w.weapon).map(|m| m.name.clone()).unwrap_or_default();
-                out.push(Line { unit: None, tick: w.tick.0, text: t("log.ew_launch", &[&wpn, &format!("{:.0}", w.error / 1000.0), &w.contact.to_string()]), own: true, kind: "espace" });
+                out.push(Line { burst: None, unit: None, tick: w.tick.0, text: t("log.ew_launch", &[&wpn, &format!("{:.0}", w.error / 1000.0), &w.contact.to_string()]), own: true, kind: "espace" });
             }
         }
         for r in e.space_intel().requests.iter().filter(|r| viewer.is_none_or(|v| r.side == v)) {
             let num = (r.id & 0x00ff_ffff).to_string();
             match r.state {
-                ReqState::Refused => out.push(Line { unit: None, tick: tick_of(r.created), text: t("log.intel_refused", &[&num]), own: true, kind: "espace" }),
-                ReqState::Expired => out.push(Line { unit: None, tick: tick_of(r.created + REQUEST_LIFE_S), text: t("log.intel_expired", &[&num]), own: true, kind: "espace" }),
+                ReqState::Refused => out.push(Line { burst: None, unit: None, tick: tick_of(r.created), text: t("log.intel_refused", &[&num]), own: true, kind: "espace" }),
+                ReqState::Expired => out.push(Line { burst: None, unit: None, tick: tick_of(r.created + REQUEST_LIFE_S), text: t("log.intel_expired", &[&num]), own: true, kind: "espace" }),
                 _ => {}
             }
         }
@@ -378,7 +386,7 @@ pub fn lines(e: &Engine, names: &BTreeMap<u32, String>, platform_name: &dyn Fn(u
         for ev in g.events.iter() {
             if ev.kind == GeoKind::Scenario {
                 if let Some(se) = g.scenario_events.get(ev.level as usize) && !se.effect.message.is_empty() {
-                    out.push(Line { unit: None, tick: ev.tick.0, text: se.effect.message.clone(), own: true, kind: "geopolitique" });
+                    out.push(Line { burst: None, unit: None, tick: ev.tick.0, text: se.effect.message.clone(), own: true, kind: "geopolitique" });
                 }
                 continue;
             }
@@ -397,7 +405,7 @@ pub fn lines(e: &Engine, names: &BTreeMap<u32, String>, platform_name: &dyn Fn(u
                 GeoKind::PoliticalDefeat => t("log.geo_political_defeat", &[]),
                 GeoKind::Scenario => continue,
             };
-            out.push(Line { unit: None, tick: ev.tick.0, text, own: true, kind: "geopolitique" });
+            out.push(Line { burst: None, unit: None, tick: ev.tick.0, text, own: true, kind: "geopolitique" });
         }
         // Lot P12.4-P12.5: cyber operations of the viewer's side; intrusions it detected.
         use storm_core::engine::cyber::CyberEventKind as C;
@@ -410,11 +418,11 @@ pub fn lines(e: &Engine, names: &BTreeMap<u32, String>, platform_name: &dyn Fn(u
                 let key = match ev.kind { C::Started => "log.cyber_started", C::Succeeded => "log.cyber_succeeded", C::Failed => "log.cyber_failed",
                     C::Ended => "log.cyber_ended", C::Cancelled => "log.cyber_cancelled", C::Void => "log.cyber_void",
                     C::Detected => "log.cyber_detected_own", C::Attributed => "log.cyber_attributed_own" };
-                out.push(Line { unit: None, tick: ev.tick.0, text: t(key, &args), own: true, kind: "cyber" });
+                out.push(Line { burst: None, unit: None, tick: ev.tick.0, text: t(key, &args), own: true, kind: "cyber" });
             }
             if viewer.is_some_and(|v| v == op.target_side) && ev.side != op.target_side {
                 let key = match ev.kind { C::Detected => "log.cyber_intrusion", C::Attributed => "log.cyber_attributed", _ => continue };
-                out.push(Line { unit: None, tick: ev.tick.0, text: t(key, &args), own: true, kind: "cyber" });
+                out.push(Line { burst: None, unit: None, tick: ev.tick.0, text: t(key, &args), own: true, kind: "cyber" });
             }
         }
     }
@@ -448,6 +456,26 @@ pub fn system_name(e: &Engine, unit: UnitId, s: SysKind, lang: Lang) -> String {
 
 /// Registry 26.42: the units an engagement event is about, in order (shooter, then target); a
 /// munition stands for its shooter (`munition_of`).
+/// Point 51.10: folding key of a gun burst line, its launch or its miss (an effect with no harm, a
+/// failed interception): shooter, weapon and aim of the launch. None for every other line.
+fn burst_key(ev: &Event, aims: &BTreeMap<u32, (UnitId, u32, Aim)>, gun: &dyn Fn(u32) -> bool) -> Option<String> {
+    let munition = match *ev {
+        Event::Launch { munition, .. } => munition,
+        Event::Effect { munition, outcome: Outcome::Unharmed, .. } => munition,
+        Event::Intercept { munition, kill: false, .. } => munition,
+        _ => return None,
+    };
+    let &(shooter, weapon, aim) = aims.get(&munition)?;
+    if !gun(weapon) { return None; }
+    let aim = match aim {
+        Aim::Contact(c) => format!("c{c}"),
+        Aim::Unit(u) => format!("u{}", u.0),
+        Aim::Munition(m) => format!("m{m}"),
+        Aim::Point { lat, lon, .. } | Aim::Area { lat, lon, .. } => format!("p{lat:.5},{lon:.5}"),
+    };
+    Some(format!("{}|{weapon}|{aim}", shooter.0))
+}
+
 fn involved(ev: &Event, munition_of: &dyn Fn(u32) -> Option<(UnitId, u32)>) -> Vec<UnitId> {
     let by = |m: &u32| munition_of(*m).map(|x| x.0);
     match ev {
@@ -474,7 +502,7 @@ pub fn event_lines(e: &Engine, lang: Lang) -> Vec<Line> {
         let ev = s.events.get(f.event as usize)?;
         let msg = match lang { Lang::Fr => &ev.actions.message_fr, Lang::En => &ev.actions.message_en };
         let text = if msg.is_empty() { tr(lang, "log.event_fired", &[&ev.name]) } else { tr(lang, "log.event", &[&ev.name, msg]) };
-        Some(Line { unit: None, tick: f.tick.0, text, own: true, kind: "event" })
+        Some(Line { burst: None, unit: None, tick: f.tick.0, text, own: true, kind: "event" })
     }).collect()
 }
 

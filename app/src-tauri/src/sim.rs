@@ -1266,8 +1266,8 @@ pub fn sim_realism(sim: tauri::State<'_, Sim>) -> Result<RealismView, String> {
 pub struct Briefing {
     id: String,
     summary: Option<storm_scenario::file::Summary>,
-    /// Own forces now by domain: air, sea (surface), subsurface, land.
-    own: [u32; 4],
+    /// Own forces now by nature of platform: air, sea (surface), subsurface, land, facilities.
+    own: [u32; 5],
     /// Registry 37.2: the briefings to show, by side, in the language of the interface (else the
     /// other): the player's side's; also the red side's when the blue side is commanded by the AI
     /// (the player watches).
@@ -1282,12 +1282,25 @@ pub struct Briefing {
 pub fn sim_briefing(sim: tauri::State<'_, Sim>) -> Result<Briefing, String> {
     let (id, text) = sim.current.lock().map(|c| c.clone()).map_err(|_| "scenario lock")?;
     let summary = if text.is_empty() { None } else { storm_scenario::file::summary(&text).ok().map(|s| localized_summary(s, scenario_texts(&id).as_ref())) };
-    let own = sim.inspect(|e| {
-        let mut n = [0u32; 4];
+    // Registry 48.18: counted by the nature of the platform (its domain in the base), not by its
+    // current state: an aircraft parked or on alert at its base is air, not land; facilities
+    // (buildings, runways, fuel tanks) are counted apart. Current domain only for a unit whose
+    // platform is missing from the base.
+    let base = sim.base.clone();
+    let own = sim.inspect(move |e| {
+        use storm_data::Domain;
+        let mut n = [0u32; 5];
         for u in e.units().iter().filter(|u| u.alive && u.side == PLAYER_SIDE) {
-            let d = storm_core::engine::sense::domain_of(u);
-            use storm_core::engine::sense::{AIR, SURFACE, SUBSURFACE};
-            n[if d & AIR != 0 { 0 } else if d & SURFACE != 0 { 1 } else if d & SUBSURFACE != 0 { 2 } else { 3 }] += 1;
+            let i = match base.as_ref().and_then(|b| b.platforms.get(u.platform as usize)) {
+                Some(p) if storm_data::app6::category_key(p) == "cat.facility" => 4,
+                Some(p) => match p.domain { Domain::Air => 0, Domain::Surface => 1, Domain::Subsurface => 2, Domain::Ground => 3, Domain::Facility => 4 },
+                None => {
+                    let d = storm_core::engine::sense::domain_of(u);
+                    use storm_core::engine::sense::{AIR, SURFACE, SUBSURFACE};
+                    if d & AIR != 0 { 0 } else if d & SURFACE != 0 { 1 } else if d & SUBSURFACE != 0 { 2 } else { 3 }
+                }
+            };
+            n[i] += 1;
         }
         n
     })?;
@@ -1395,7 +1408,7 @@ pub fn sim_debrief(sim: tauri::State<'_, Sim>, god: Option<bool>) -> Result<Debr
         }
         for u in e.units().into_iter().filter(|u| !u.alive && !killed.contains(&u.id) && shown(u.side)) {
             let name = names.get(&u.id.0).map(|n| crate::names::tx(n)).unwrap_or_else(|| pname(u.platform));
-            chronology.push(storm_scenario::log::Line { unit: None, tick: u64::MAX, text: t("deb.lost_other", &[&name]), own: u.side == PLAYER_SIDE, kind: "perte" });
+            chronology.push(storm_scenario::log::Line { burst: None, unit: None, tick: u64::MAX, text: t("deb.lost_other", &[&name]), own: u.side == PLAYER_SIDE, kind: "perte" });
         }
         let ai = e.decisions().iter().filter(|_| !hidden).map(|d| DebriefDecision {
             tick: d.tick.0, side: d.side,
@@ -2666,7 +2679,7 @@ pub fn sim_log(sim: tauri::State<'_, Sim>, god: bool, max: Option<usize>) -> Res
         links.extend(storm_scenario::log::event_lines(e, lang()));
         // Point 27.59: units cut off from the network, orders held for them.
         net_watch(e, &names);
-        if let Ok(w) = NET_WATCH.lock() { links.extend(w.lines.iter().map(|l| storm_scenario::log::Line { unit: None, tick: l.tick, text: l.text.clone(), own: l.own, kind: l.kind })); }
+        if let Ok(w) = NET_WATCH.lock() { links.extend(w.lines.iter().map(|l| storm_scenario::log::Line { burst: None, unit: None, tick: l.tick, text: l.text.clone(), own: l.own, kind: l.kind })); }
         if !links.is_empty() {
             out.extend(links);
             out.sort_by_key(|l| l.tick);
@@ -2712,7 +2725,7 @@ fn auto_unit(text: &str) -> Option<u32> {
 /// the latest 300 (point 27.8).
 fn auto_lines(e: &Engine, names: &BTreeMap<u32, String>, viewer: Option<u8>) -> Vec<storm_scenario::log::Line> {
     let mut v: Vec<storm_scenario::log::Line> = e.decisions().iter().filter(|d| viewer.is_none_or(|s| d.side == s))
-        .filter_map(|d| auto_text(&d.text, names).map(|text| storm_scenario::log::Line { unit: auto_unit(&d.text), tick: d.tick.0, text, own: d.side == PLAYER_SIDE, kind: "auto" })).collect();
+        .filter_map(|d| auto_text(&d.text, names).map(|text| storm_scenario::log::Line { burst: None, unit: auto_unit(&d.text), tick: d.tick.0, text, own: d.side == PLAYER_SIDE, kind: "auto" })).collect();
     let n = v.len();
     if n > 300 { v.drain(..n - 300); }
     v
@@ -2763,7 +2776,7 @@ fn net_watch(e: &Engine, names: &BTreeMap<u32, String>) {
     w.isolated = iso;
     w.held = held.into_keys().collect();
     for text in texts {
-        w.lines.push(storm_scenario::log::Line { unit: None, tick: now, text: text.clone(), own: true, kind: "net" });
+        w.lines.push(storm_scenario::log::Line { burst: None, unit: None, tick: now, text: text.clone(), own: true, kind: "net" });
         w.fresh.push(text);
     }
     let n = w.lines.len();
@@ -2787,7 +2800,7 @@ fn note_reassign(sim: &Sim, unit: UnitId, mid: u32) -> Result<(), String> {
     if let Some((tick, text)) = text {
         crate::diag::log("order", &format!("unit {} reassigned to mission {mid}: {text}", unit.0));
         if let Ok(mut w) = NET_WATCH.lock() {
-            w.lines.push(storm_scenario::log::Line { unit: Some(unit.0), tick, text: text.clone(), own: true, kind: "mission" });
+            w.lines.push(storm_scenario::log::Line { burst: None, unit: Some(unit.0), tick, text: text.clone(), own: true, kind: "mission" });
             w.fresh.push(text);
         }
     }
@@ -2837,7 +2850,7 @@ fn mission_link_lines(e: &Engine, viewer: Option<u8>) -> Vec<storm_scenario::log
                 t(if achieved { "log.mission_objective_done" } else { "log.mission_objective_failed" }, &[&name(ev.mission), &o])
             }
         };
-        storm_scenario::log::Line { unit: None, tick: ev.tick.0, text, own: true, kind: "mission" }
+        storm_scenario::log::Line { burst: None, unit: None, tick: ev.tick.0, text, own: true, kind: "mission" }
     }).collect()
 }
 
@@ -2858,7 +2871,7 @@ fn land_mission_lines(e: &Engine, names: &BTreeMap<u32, String>, viewer: Option<
             K::ServesOther { gun, friend, contact } => (Some(gun.0), t("log.support_serves_other", &[&name(ev.mission), &unit(gun), &unit(friend), &contact.to_string()])),
             K::OrderReplaced { gun, old, contact, friend } => (Some(gun.0), t("log.support_order_replaced", &[&name(ev.mission), &unit(gun), &old.to_string(), &contact.to_string(), &unit(friend)])),
         };
-        storm_scenario::log::Line { unit, tick: ev.tick.0, text, own: true, kind: "mission" }
+        storm_scenario::log::Line { burst: None, unit, tick: ev.tick.0, text, own: true, kind: "mission" }
     }).collect()
 }
 
@@ -4271,6 +4284,31 @@ pub fn sim_standoff(sim: tauri::State<'_, Sim>, seq: u32, id: u32, on: bool, dis
     sim.send(Ctl::Order(seq, Command::SetReleaseLine { id, line }))
 }
 
+/// Registry 48.4: move the zone (centre `lat`, `lon` in degrees, both or neither; `radius_km`)
+/// and/or change the altitude (`alt`, m) of one of the player's missions under way; a field left
+/// out keeps its value. Bounds as at creation (radius 1 to 500 km, altitude 30 to 20 000 m,
+/// clamped as there). Sent as `Command::SetMissionArea`, journaled; checked here first so that
+/// the player reads why it is refused.
+#[tauri::command(async)]
+pub fn sim_mission_area(sim: tauri::State<'_, Sim>, seq: u32, id: u32, lat: Option<f64>, lon: Option<f64>, radius_km: Option<f64>, alt: Option<f64>) -> Result<(), String> {
+    use storm_core::engine::missions::{MissionKind as K, MissionState as S, AREA_ALT, AREA_RADIUS};
+    let finite = |x: Option<f64>| x.is_none_or(f64::is_finite);
+    if !(finite(lat) && finite(lon) && finite(radius_km) && finite(alt)) || lat.is_some() != lon.is_some() { return Err(t("area.err_value", &[])); }
+    let radius = radius_km.map(|r| (r * 1000.0).clamp(AREA_RADIUS.0, AREA_RADIUS.1));
+    let alt = alt.map(|a| a.clamp(AREA_ALT.0, AREA_ALT.1));
+    let zone = lat.is_some() || radius.is_some();
+    sim.inspect(move |e| -> Result<(), String> {
+        let m = e.missions().get(&id).filter(|m| m.side == PLAYER_SIDE).ok_or_else(|| t("link.err_none", &[]))?;
+        let nm = crate::names::tx(&m.name);
+        if !matches!(m.state, S::Active | S::Waiting) { return Err(t("area.err_ended", &[&nm])); }
+        if zone && !m.kind.zone_movable() { return Err(t("area.err_zone", &[&nm])); }
+        let has_alt = matches!(m.kind, K::AirPatrol { .. } | K::Sweep { .. } | K::Strike { .. } | K::Sead { .. } | K::Aew { .. } | K::Tanker { .. } | K::EwSupport { .. });
+        if alt.is_some() && !has_alt { return Err(t("area.err_alt", &[&nm])); }
+        Ok(())
+    })??;
+    sim.send(Ctl::Order(seq, Command::SetMissionArea { id, side: PLAYER_SIDE, lat: lat.map(|x| x * DEG), lon: lon.map(|x| x * DEG), radius, alt }))
+}
+
 /// Lot P26: stand-off release of a strike mission as the window and the map show it: on or off,
 /// the release distance (km) and the declared munition flight time (minutes).
 #[derive(serde::Serialize)]
@@ -4351,7 +4389,7 @@ fn strike_lines(e: &Engine, names: &BTreeMap<u32, String>, viewer: Option<u8>) -
             K::Fired { unit, contact, rounds, arrive } => t("log.strike_fired", &[&nm, &names.get(&unit.0).cloned().unwrap_or_else(|| format!("#{}", unit.0)), &rounds.to_string(), &contact.to_string(), &clock(arrive.0)]),
         };
         let unit = if let K::Fired { unit, .. } = ev.kind { Some(unit.0) } else { None };
-        storm_scenario::log::Line { unit, tick: ev.tick.0, text, own: true, kind: if matches!(ev.kind, K::Fired { .. }) { "tir" } else { "mission" } }
+        storm_scenario::log::Line { burst: None, unit, tick: ev.tick.0, text, own: true, kind: if matches!(ev.kind, K::Fired { .. }) { "tir" } else { "mission" } }
     }).collect()
 }
 
@@ -4535,6 +4573,8 @@ pub struct PlanMission {
     screen: Option<ScreenView>,
     /// Lot P26: stand-off release of a strike mission (None for the other kinds).
     standoff: Option<StandoffView>,
+    /// Registry 48.4: whether its zone can be redrawn under way (`sim_mission_area`).
+    zone_movable: bool,
 }
 
 /// Lot V0d: an electronic support mission as the map and the window show it: the ends of its
@@ -4585,7 +4625,10 @@ fn flight_plan_view(e: &Engine, m: &storm_core::engine::missions::MissionRec) ->
         let Some(am) = model else { return (None, None) };
         let h = alt.unwrap_or(cur_alt);
         let b = [am.v_loiter(h), am.v_cruise(h), am.v_mil(h), am.v_max(h)];
-        let k = if v <= b[0] * 1.05 { "loiter" } else if v <= (b[1] + b[2]) / 2.0 { "cruise" } else if v <= b[2] * 1.02 { "mil" } else { "ab" };
+        // Registry 48.21: an aircraft without an afterburner/emergency row (no band with a row
+        // above its military row, e.g. EA-37B) never shows "ab": a faster leg stays "mil".
+        let boost = am.bands.iter().any(|x| x.mil + 1 < x.rows.len());
+        let k = if v <= b[0] * 1.05 { "loiter" } else if v <= (b[1] + b[2]) / 2.0 { "cruise" } else if v <= b[2] * 1.02 || !boost { "mil" } else { "ab" };
         (Some(k.into()), Some(b))
     };
     type Pt = (WpKind, Option<(f64, f64)>, Option<f64>, Option<f64>);
@@ -4806,6 +4849,7 @@ pub fn sim_plans(sim: tauri::State<'_, Sim>) -> Result<PlansView, String> {
                 screen: match m.kind { K::Screen { a, b, fallback, depth, ratio } => Some(ScreenView { line: [[a.0 / DEG, a.1 / DEG], [b.0 / DEG, b.1 / DEG]],
                     fallback: [fallback.0 / DEG, fallback.1 / DEG], depth_m: depth, ratio, reported: e.screen_reports(m.id).len() as u32 }), _ => None },
                 standoff: standoff_view(e, m),
+                zone_movable: m.kind.zone_movable(),
             }
         }).collect();
         let objectives = e.objectives().iter().filter(|o| o.side == PLAYER_SIDE).map(|o| PlanObjective {

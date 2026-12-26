@@ -74,6 +74,28 @@ pub const SLOW_AIR: f64 = 100.0;
 /// night against a small slow target stays hard (half of it, DARK_SHARE).
 pub const AIR_BURST_CHANCE: f64 = 0.25;
 
+/// P34c, point 51.10 (P, 26/12/2026; gameplay simplification, hypothesis H, not a model of any
+/// real gun): the burst of a ground air-defence gun (Biała, Gepard, Pantsir…) at a slow
+/// (< `SLOW_AIR`), low (< `GROUND_AA_LOW`) air target, drone, decoy or slow aircraft, kills it
+/// with this flat chance within `CLOSE` (slant), falling as the square of the distance beyond.
+/// The ballistic burst model gave some 1.4 % per burst against the TA-09 drones: hundreds of
+/// bursts for almost nothing. No night halving: these guns aim by radar or thermal sight.
+pub const GROUND_AA_CHANCE: f64 = 0.10;
+/// Height (m) under which an air target counts as low for `GROUND_AA_CHANCE`.
+pub const GROUND_AA_LOW: f64 = 1_000.0;
+
+/// Kill chance of one ground air-defence gun burst at a slow, low air target `slant` metres away
+/// (`GROUND_AA_CHANCE` within `CLOSE`, times (CLOSE / slant)² beyond).
+pub fn ground_aa_chance(slant: f64) -> f64 {
+    if slant <= CLOSE { GROUND_AA_CHANCE } else { GROUND_AA_CHANCE * (CLOSE / slant) * (CLOSE / slant) }
+}
+
+/// Whether the P34c flat rule applies: a gun burst of a ground unit at an air target slower than
+/// `SLOW_AIR` and lower than `GROUND_AA_LOW`. A tank's machine gun keeps its own rule (MG_CHANCE).
+pub fn ground_aa_rule(shooter_ground: bool, tank_mg: bool, target_spd: f64, target_alt: f64) -> bool {
+    shooter_ground && !tank_mg && target_spd < SLOW_AIR && target_alt < GROUND_AA_LOW
+}
+
 /// Use the fitted air-to-air missile mount as the fighter role, even
 /// when empty. No new platform metadata is needed in saved games.
 pub fn fighter_gun(a: &super::weapons::Arsenal, models: &super::weapons::WeaponModels) -> Option<usize> {
@@ -109,4 +131,28 @@ pub fn gun_pass(e: &super::Engine, u: &Unit, zone: &super::missions::Zone, t: Ti
         .map(|tr| (tr.lat, tr.lon, tr.alt));
     drones.chain(contacts).filter(|&(la, lo, _)| zone.contains(la, lo))
         .min_by_key(|&(la, lo, _)| super::motion::distance(u.lat, u.lon, la, lo).to_bits())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// P34c (point 51.10): a ground air-defence gun burst at a slow, low target succeeds some 10 %
+    /// of the time within CLOSE, less beyond; tank machine guns, fast or high targets keep their rules.
+    #[test]
+    fn ground_aa_burst_rule() {
+        assert!(ground_aa_rule(true, false, 50.0, 300.0));
+        assert!(!ground_aa_rule(false, false, 50.0, 300.0), "air shooters keep AIR_BURST_CHANCE");
+        assert!(!ground_aa_rule(true, true, 50.0, 300.0), "tank machine guns keep MG_CHANCE");
+        assert!(!ground_aa_rule(true, false, 250.0, 300.0), "fast targets keep the ballistic burst");
+        assert!(!ground_aa_rule(true, false, 50.0, 2_000.0), "high targets keep the ballistic burst");
+        assert_eq!(ground_aa_chance(800.0), GROUND_AA_CHANCE);
+        assert_eq!(ground_aa_chance(CLOSE), GROUND_AA_CHANCE);
+        assert!((ground_aa_chance(2.0 * CLOSE) - GROUND_AA_CHANCE / 4.0).abs() < 1e-12);
+        assert!((0.08..=0.12).contains(&GROUND_AA_CHANCE));
+        let n = 20_000u64;
+        let kills = (0..n).filter(|&i| crate::rng::uniform(7, crate::rng::Stream::GroundAirBurst, i, 3, 0) < ground_aa_chance(1_000.0)).count();
+        let share = kills as f64 / n as f64;
+        assert!((0.09..0.11).contains(&share), "share {share}");
+    }
 }

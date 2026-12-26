@@ -313,6 +313,9 @@ body[data-theme=jour].panel #missions{--mw-alert:#9a4f12;--mw-alert-bg:#f6e8da;-
 #missions .mw-set{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 10px;align-items:center;font-size:12px}
 #missions .mw-set .k{color:var(--t3);font-size:11px;letter-spacing:.04em;text-transform:uppercase}
 #missions .mw-set select{width:100%}
+#missions .mw-redraw{justify-self:start;border-radius:5px}
+#missions .mw-alt{display:inline-flex;align-items:center;gap:4px}
+#missions .mw-alt input{width:84px;border-radius:5px}
 #missions .mw-when{justify-self:start;display:inline-block;padding:0 7px;border-radius:6px;font-size:11px;line-height:15px;white-space:nowrap;border:1px solid var(--line2);color:var(--t3)}
 #missions .mw-when.now{border-color:transparent;background:color-mix(in srgb,var(--ne) 18%,transparent);color:var(--neT)}
 #missions .mw-status{display:flex;align-items:center;gap:8px;width:100%;min-height:26px;padding:3px 9px;text-align:left;white-space:normal;background:var(--raised);border:1px solid var(--line2);color:var(--t2);font-size:12px}

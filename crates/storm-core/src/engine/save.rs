@@ -133,7 +133,9 @@ const MAGIC: &[u8; 8] = b"STORMSAV";
 /// (`ObjectiveKind::DenyAtMost`, appended last); same layout as format 61, read unchanged.
 /// Format 63 (TA-07): appends the rounds kept from automatic fire (`weapons::FireReserve`, the
 /// image's last field). Read as none for formats 38 to 62.
-pub const SAVE_FORMAT: u32 = 63;
+/// Format 64 (registry 48.4): the journal may hold `Command::SetMissionArea` (appended last).
+/// Same layout as format 63, read unchanged.
+pub const SAVE_FORMAT: u32 = 64;
 /// End mark of the trailer holding the initial image (format 54).
 const ORIGIN_MAGIC: &[u8; 8] = b"STORMORG";
 /// First format that may carry the initial image.

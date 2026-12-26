@@ -87,11 +87,31 @@ const LOG_FILTERS = { all: null, losses: ['perte'], hits: ['touche', 'avarie', '
 function foldLines(lines) {
   const key = (l) => `${l.kind}|${l.own ? 1 : 0}|${l.text.replace(/\s*\((?:passage|pass)[^)]*\)/g, '').replace(/\d+ %/g, '#')}`;
   const out = [];
+  // Point 51.10: the gun bursts of one shooter at one aim (launch and miss lines share `burst`)
+  // fold into one line, the launch's, counting the bursts (the misses when no launch is shown),
+  // even with other lines in between, as long as two bursts are less than two minutes apart.
+  const open = new Map();
   for (const l of lines) {
+    if (l.burst) {
+      const g = open.get(l.burst);
+      const launch = l.kind === 'tir';
+      if (g && l.tick - g.tick <= 12000) {
+        g.tick = l.tick;
+        if (launch) { g.n += 1; g.text = l.text; g.kind = l.kind; } else g.m += 1;
+        // The folded line stands where its latest burst is.
+        out.splice(out.indexOf(g), 1); out.push(g);
+        continue;
+      }
+      const ng = { ...l, k: `burst|${l.burst}`, n: launch ? 1 : 0, m: launch ? 0 : 1, first: l.tick };
+      open.set(l.burst, ng);
+      out.push(ng);
+      continue;
+    }
     const k = key(l), last = out[out.length - 1];
     if (last && last.k === k && l.tick - last.tick <= 12000) { last.n += 1; last.tick = l.tick; last.text = l.text; }
     else out.push({ ...l, k, n: 1, first: l.tick });
   }
+  for (const g of out) if (g.n === 0) g.n = g.m;
   return out;
 }
 /** Point 27.62: a click on a journal line goes to what it names: registry 26.42: the unit the line
@@ -435,6 +455,20 @@ function LoadoutSelect({ p, onPick }) {
       const b = (p.barred || [])[i] || 0;
       return html`<option value=${String(i)} disabled=${b === 2 && p.imposed !== i} title=${b ? t(b === 2 ? 'al.barred_all' : 'al.barred_some') : ''}>${n}${b === 2 ? ` (${t('al.barred_tag')})` : b === 1 ? ` (${t('al.barred_some_tag')})` : ''}</option>`;
     })}</select>`;
+}
+
+/** Registry 48.4: altitude of a mission under way (m), applied on Enter (`sim_mission_area`). */
+function AreaAltEdit({ m, onDone }) {
+  const [val, setVal] = useState(String(Math.round(m.alt)));
+  useEffect(() => setVal(String(Math.round(m.alt))), [m.id, m.alt]);
+  const apply = () => {
+    const a = Number(val);
+    if (val.trim() === '' || !Number.isFinite(a)) { setVal(String(Math.round(m.alt))); return; }
+    invoke('sim_mission_area', { seq: 0, id: m.id, lat: null, lon: null, radiusKm: null, alt: a })
+      .then(() => onDone(t('mw.alt_set', m.name), false)).catch((e) => onDone(String(e), true));
+  };
+  return html`<span class="mw-alt"><input type="number" min="30" max="20000" step="100" value=${val} title=${t('mw.alt_tip')} aria-label=${t('card.ordered_alt')}
+    onInput=${(e) => setVal(e.target.value)} onKeyDown=${(e) => { if (e.key === 'Enter') { e.preventDefault(); apply(); } else if (e.key === 'Escape') setVal(String(Math.round(m.alt))); }} /> m</span>`;
 }
 
 /** Point 26.12: air logistics of one of the player's missions: options inherit/on/off with the
@@ -1173,6 +1207,12 @@ function Missions() {
       m.ew ? ewText(m.ew).replace(/^ · /, '') : ''].filter(Boolean);
     const badges = m.after || m.coord || m.cancel_with != null || hasPlanBadge(m) || v.missions.some((x) => x.after && x.after.mission === m.id);
     const tag = (k) => html`<span class=${`mw-when ${k}`}>${t(`mw.when.${k}`)}</span>`;
+    // Registry 48.4: the zone and altitude of a mission under way can be changed.
+    const areaDone = (msg, bad) => setRefused(bad ? msg : '');
+    const redrawZone = (x) => {
+      tauri.event.emitTo('main', 'redraw_mission', { id: x.id, name: x.name }).catch((e) => report('draw', e));
+      invoke('ui_focus_main').catch(() => {});
+    };
     const setLo = (platform, val) => invoke('sim_mission_loadout', { seq: 0, id: m.id, platform, loadout: val === '' ? null : Number(val) }).catch((e) => setRefused(String(e)));
     const sec = (key, title, body, open = false) => html`<details class="mw-sec" key=${`${key}${m.id}`} open=${open}><summary>${title}</summary>${body}</details>`;
     const rows = (roster || []).filter((r) => m.units.includes(r.id));
@@ -1187,8 +1227,9 @@ function Missions() {
           <div class="labs"><span>${t('mw.started', fmtHm(t0))}</span><span>${t('mw.now', fmtHm(now))}</span><span>${t('sp.badge_tot', fmtHm(tot))}</span></div></div>` : ''}
         <div class="mw-set">
           <span class="k">${t('mw.kind')}</span><span>${t(m.kind)}${leadName ? ` · ${leadName}` : ''}</span><span></span>
-          ${m.alt != null ? html`<span class="k">${t('card.ordered_alt')}</span><span>${fmtAlt(m.alt)}</span>${tag('fixed')}` : ''}
-          ${m.radius_km > 0 ? html`<span class="k">${t('mw.zone')}</span><span>${t('mw.radius', fmtNum(m.radius_km, m.radius_km < 10 ? 1 : 0))}</span>${tag('fixed')}` : ''}
+          ${m.alt != null ? html`<span class="k">${t('card.ordered_alt')}</span>${on ? html`<${AreaAltEdit} key=${`alt${m.id}`} m=${m} onDone=${areaDone} /><span></span>` : html`<span>${fmtAlt(m.alt)}</span><span></span>`}` : ''}
+          ${m.radius_km > 0 ? html`<span class="k">${t('mw.zone')}</span><span>${t('mw.radius', fmtNum(m.radius_km, m.radius_km < 10 ? 1 : 0))}</span>${on && m.zone_movable
+            ? html`<button class="mw-btn mw-redraw" title=${t('mw.redraw_tip')} onClick=${() => redrawZone(m)}>${t('mw.redraw')}</button>` : on ? tag('fixed') : html`<span></span>`}` : ''}
           ${on && m.airlog ? m.airlog.platforms.map((p) => html`<span class="k" title=${p.name}>${t('mw.loadout', shortPlatform(p.name))}</span><${LoadoutSelect} p=${p} onPick=${(val) => setLo(p.platform, val)} />${tag('landing')}`) : ''}
         </div>
         <button class=${`mw-status ${!on ? 'ended' : alerts.length ? 'bad' : 'ok'}`} aria-expanded=${status} onClick=${() => setStatus(!status)}>
@@ -1660,7 +1701,7 @@ function Briefing() {
   useEffect(() => { invoke('sim_briefing').then(setB).catch((e) => report('briefing', e)); invoke('sim_realism').then(setReal).catch(() => {}); }, []);
   if (!b) return html`<div class="pane"></div>`;
   const s = b.summary;
-  const dom = [['dom.air', b.own[0]], ['dom.surface', b.own[1]], ['dom.subsurface', b.own[2]], ['dom.ground', b.own[3]]].filter((x) => x[1] > 0);
+  const dom = [['dom.air', b.own[0]], ['dom.surface', b.own[1]], ['dom.subsurface', b.own[2]], ['dom.ground', b.own[3]], ['brief.facilities', b.own[4] || 0]].filter((x) => x[1] > 0);
   const w = s && s.weather;
   const objs = plans ? plans.objectives : [];
   // The clock as the engine sees it, so the button shows what it did (P, 21/11/2026: « rien ne se passe »).

@@ -2794,6 +2794,13 @@ function startPlans(map) {
   if (!tauri) return;
   startFlightPlanEdit(map);
   tauri.event.listen('draw_mission', (e) => startDrawMission(map, e.payload));
+  // Registry 48.4: the Missions window asks for the zone of a mission under way to be redrawn.
+  tauri.event.listen('redraw_mission', (e) => {
+    cancelDraw();
+    PLANS.draw = { reshape: e.payload };
+    map.getCanvas().style.cursor = 'crosshair';
+    notice(t('mw.redraw_hint', e.payload.name));
+  });
   tauri.event.listen('draw_objective', (e) => startDrawMission(map, e.payload));
   tauri.event.listen('draw_roe_zone', (e) => startDrawRoeZone(map, e.payload || {}));
   // Lot P10.96: the launcher card asks for a search zone for its loitering munition.
@@ -2954,6 +2961,12 @@ function startPlans(map) {
         return;
       }
       if (spec.roez) { sendRoeZone(spec.roez, { lat: c.lat, lon: c.lng, radiusKm: rad / 1000, polygon: [] }); return; }
+      if (spec.reshape) {
+        const { id, name } = spec.reshape;
+        tauri.core.invoke('sim_mission_area', { seq: ++SIM.seq, id, lat: c.lat, lon: c.lng, radiusKm: rad / 1000, alt: null })
+          .then(() => { notice(t('mw.area_moved', name)); refreshPlans(); }).catch((err) => { notice(String(err)); report('mission', err); });
+        return;
+      }
       if (spec.loiter) { loiterHere(spec.loiter.unit, { launcher: spec.loiter.launcher, name: spec.loiter.name, range_km: [spec.loiter.reach_km] }, c, rad); return; }
       if (spec.editor) { tauri.event.emit('editor_picked', { tag: spec.editor, lat: c.lat, lon: c.lng, radius_km: rad / 1000 }).catch(() => {}); notice(t('ed.picked')); return; }
       const zone = { lat: c.lat, lon: c.lng, radiusKm: rad / 1000 };
