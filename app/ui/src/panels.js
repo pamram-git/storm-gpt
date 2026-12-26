@@ -350,7 +350,7 @@ function navText(m) {
   return t('nav.lanes', p.lanes, p.total);
 }
 // Lot P9.4: objectives the player defines (zone ones are drawn on the map).
-const PLAYER_OBJ_KINDS = [['hold', true], ['take', true], ['deny', true], ['destroy', true], ['protect', false], ['endure', false]];
+const PLAYER_OBJ_KINDS = [['hold', true], ['take', true], ['deny', true], ['destroy', true], ['neutralize', true], ['protect', false], ['endure', false]];
 const OBJ_DOMS = [['air', 'dom.air'], ['surface', 'dom.surface'], ['subsurface', 'dom.subsurface'], ['land', 'dom.ground']];
 const AIR_ALTS = [150, 1000, 3000, 6000, 9000];
 const STRIKE_ALTS = [150, 300, 1000, 3000, 6000, 9000];
@@ -797,6 +797,10 @@ function Missions() {
   const [ophase, setOphase] = useState(0);
   const [odom, setOdom] = useState({ air: true, surface: true, subsurface: true, land: true });
   const [omin, setOmin] = useState(120);
+  // Registry 50.1: tolerance of « interdire » (enemy units allowed in the zone).
+  const [otol, setOtol] = useState(0);
+  // Registry 48.2: the objective being edited (fields of its form), or null.
+  const [oedit, setOedit] = useState(null);
   const [over, setOver] = useState(null);
   // Lot V0d: electronic support form (station drawn as a zone or an axis, speed, times).
   const [ewAxis, setEwAxis] = useState(false);
@@ -1084,9 +1088,9 @@ function Missions() {
   // Objectives (lot P9.4): a zone drawn on the map, the selection to protect, or a duration.
   const zoneObj = (PLAYER_OBJ_KINDS.find((k) => k[0] === okind) || [])[1];
   const newObjective = () => {
-    const base = { seq: 0, kind: okind, value: oval, phase: ophase, domains: okind === 'deny' ? Object.keys(odom).filter((k) => odom[k]) : null };
+    const base = { seq: 0, kind: okind, value: oval, phase: ophase, domains: okind === 'deny' ? Object.keys(odom).filter((k) => odom[k]) : null, allowed: okind === 'deny' ? otol : null };
     if (zoneObj) {
-      tauri.event.emitTo('main', 'draw_objective', { objective: okind, value: oval, phase: ophase, domains: base.domains }).catch((e) => report('draw', e));
+      tauri.event.emitTo('main', 'draw_objective', { objective: okind, value: oval, phase: ophase, domains: base.domains, allowed: base.allowed }).catch((e) => report('draw', e));
       invoke('ui_focus_main').catch(() => {});
     } else if (okind === 'protect') for (const unit of sel) invoke('sim_objective_new', { ...base, lat: null, lon: null, radiusKm: null, unit, minutes: null }).catch((e) => setRefused(String(e)));
     else invoke('sim_objective_new', { ...base, lat: null, lon: null, radiusKm: null, unit: null, minutes: omin }).catch((e) => setRefused(String(e)));
@@ -1097,7 +1101,8 @@ function Missions() {
     <div class="mw-okinds">${PLAYER_OBJ_KINDS.map(([k]) => html`<button class=${okind === k ? 'on' : ''} onClick=${() => setOkind(k)}>${t(`obj.${k}`)}</button>`)}</div>
     <div class="row"><span>${t('obj.value_k')}</span><input type="number" min="0" max="1000" step="10" value=${oval} onInput=${(e) => setOval(Number(e.target.value) || 0)} />
       <span>${t('obj.phase_k')}</span><input type="number" min="0" max="9" value=${ophase} onInput=${(e) => setOphase(Math.max(0, Number(e.target.value) || 0))} /></div>
-    <div class="mw-ospec">${okind === 'deny' ? OBJ_DOMS.map(([k, l]) => html`<label><input type="checkbox" checked=${odom[k]} onChange=${(e) => setOdom({ ...odom, [k]: e.target.checked })} /> ${t(l)}</label>`)
+    <div class="mw-ospec">${okind === 'deny' ? html`${OBJ_DOMS.map(([k, l]) => html`<label><input type="checkbox" checked=${odom[k]} onChange=${(e) => setOdom({ ...odom, [k]: e.target.checked })} /> ${t(l)}</label>`)}
+        <label title=${t('obj.allowed_hint')}>${t('obj.allowed')} <input type="number" min="0" max="1000" step="1" value=${otol} onInput=${(e) => setOtol(Math.max(0, Math.min(1000, Math.round(Number(e.target.value) || 0))))} /></label>`
       : okind === 'endure' ? html`<label>${t('obj.minutes')} <input type="number" min="1" step="15" value=${omin} onInput=${(e) => setOmin(Math.max(1, Number(e.target.value) || 1))} /></label>`
       : html`<span class="hint">${t(`mw.obj_desc.${okind}`)}</span>`}</div>
     <div class="mw-popft"><div><button class="mw-gold" disabled=${okind === 'protect' && !sel.length} onClick=${newObjective}>${t(zoneObj ? 'obj.draw' : okind === 'protect' ? 'obj.protect_sel' : 'obj.create', sel.length)}</button>
@@ -1106,6 +1111,34 @@ function Missions() {
   const needle = q.trim().toLowerCase();
   const hit = (x) => !needle || x.name.toLowerCase().includes(needle);
   const served = (o) => (o.missions || []).map((id) => v.missions.find((x) => x.id === id)).filter(Boolean);
+  // Registry 48.2: edit an objective (value, phase, zone or unit, tolerance, duration); it keeps
+  // its kind. The zone is redrawn on the map, or its radius changed here.
+  const startEdit = (o) => setOedit({ id: o.id, value: o.value, phase: o.phase, radius: o.zone ? o.zone[2] : null, allowed: o.allowed, minutes: o.minutes != null ? Math.max(1, Math.round(o.minutes)) : null, unit: null });
+  const editArgs = (o, f) => ({ seq: 0, id: o.id, value: f.value, phase: f.phase,
+    ...(o.zone && f.radius != null && Math.abs(f.radius - o.zone[2]) > 1e-6 ? { lat: o.zone[0], lon: o.zone[1], radiusKm: f.radius } : { lat: null, lon: null, radiusKm: null }),
+    unit: f.unit, allowed: o.allowed != null && f.allowed !== o.allowed ? f.allowed : null,
+    minutes: o.minutes != null && f.minutes !== Math.max(1, Math.round(o.minutes)) ? f.minutes : null });
+  const applyEdit = (o) => { invoke('sim_objective_edit', editArgs(o, oedit)).then(() => setOedit(null)).catch((x) => setRefused(String(x))); };
+  const redrawZone = (o) => {
+    const f = oedit;
+    tauri.event.emitTo('main', 'draw_objective', { objective: o.kind.replace(/^obj\./, ''), reedit: { id: o.id, value: f.value, phase: f.phase, allowed: o.allowed != null && f.allowed !== o.allowed ? f.allowed : null } }).catch((e) => report('draw', e));
+    invoke('ui_focus_main').catch(() => {});
+    setOedit(null);
+  };
+  const editForm = (o) => {
+    const f = oedit, set = (x) => setOedit({ ...f, ...x });
+    const num = (e, lo, hi, d) => Math.max(lo, Math.min(hi, Number(e.target.value) || d));
+    const one = sel.length === 1 ? sel[0] : null;
+    return html`<div class="mw-oedit" onClick=${(e) => e.stopPropagation()}>
+      <div class="row"><span>${t('obj.value_k')}</span><input type="number" min="0" max="1000" step="10" value=${f.value} onInput=${(e) => set({ value: num(e, 0, 1000, 0) })} />
+        <span>${t('obj.phase_k')}</span><input type="number" min="0" max="9" value=${f.phase} onInput=${(e) => set({ phase: Math.round(num(e, 0, 99, 0)) })} /></div>
+      ${f.radius != null ? html`<div class="row"><span>${t('obj.radius_k')}</span><input type="number" min="0.5" max="500" step="0.5" value=${f.radius} onInput=${(e) => set({ radius: num(e, 0.5, 500, 0.5) })} />
+        <button class="mw-btn" onClick=${() => redrawZone(o)}>${t('obj.redraw')}</button></div>` : ''}
+      ${f.allowed != null ? html`<div class="row"><span title=${t('obj.allowed_hint')}>${t('obj.allowed')}</span><input type="number" min="0" max="1000" step="1" value=${f.allowed} onInput=${(e) => set({ allowed: Math.round(num(e, 0, 1000, 0)) })} /></div>` : ''}
+      ${f.minutes != null ? html`<div class="row"><span>${t('obj.minutes_left')}</span><input type="number" min="1" step="15" value=${f.minutes} onInput=${(e) => set({ minutes: Math.round(num(e, 1, 10080, 1)) })} /></div>` : ''}
+      ${o.unit != null ? html`<div class="row"><label><input type="checkbox" disabled=${one == null || one === o.unit} checked=${f.unit != null} onChange=${(e) => set({ unit: e.target.checked ? one : null })} /> ${t('obj.protect_this')}</label></div>` : ''}
+      <div class="row"><i></i><button class="mw-gold sm" onClick=${() => applyEdit(o)}>${t('obj.apply')}</button><button class="mw-btn" onClick=${() => setOedit(null)}>${t('mw.cancel')}</button></div></div>`;
+  };
   const objRow = (o) => {
     const ms = served(o);
     const orphan = o.status === 'pending' && !ms.some(live);
@@ -1113,8 +1146,11 @@ function Missions() {
         onClick=${() => setFobj(fobj === o.id ? null : o.id)} title=${t('mw.filter_hint')}>
       <div class="mw-line">${o.own ? '' : lockIcon()}<b>${o.name}</b>${o.own ? html`<span class="mw-pill mine">${t('mw.mine')}</span>` : ''}<i></i>
         ${o.zone ? html`<button class="mw-ico" title=${t('mw.locate')} aria-label=${t('mw.locate')} onClick=${(e) => { e.stopPropagation(); focusAt(o.zone[0], o.zone[1]); }}>⌖</button>` : ''}
+        <button class="mw-ico" title=${t('obj.edit')} aria-label=${t('obj.edit')} onClick=${(e) => { e.stopPropagation(); if (oedit && oedit.id === o.id) setOedit(null); else startEdit(o); }}>✎</button>
         ${o.own ? html`<button class="mw-ico rm" title=${t('obj.remove')} aria-label=${t('obj.remove')} onClick=${(e) => { e.stopPropagation(); invoke('sim_objective_remove', { seq: 0, id: o.id }).catch((x) => setRefused(String(x))); if (fobj === o.id) setFobj(null); }}>✕</button>` : ''}</div>
       <div class="mw-sub">${t(o.kind)} · ${t('obj.value', n0(o.value))} · <span class=${`st ${o.status}`}>${t(OBJ_STATUS[o.status])}</span></div>
+      ${objProgress(o) ? html`<div class="mw-sub mw-prog">${objProgress(o)}</div>` : ''}
+      ${oedit && oedit.id === o.id ? editForm(o) : ''}
       ${ms.length ? html`<div class="mw-sub">${ms.map((m) => html`<button class=${`mw-ref${live(m) ? '' : ' ended'}`} onClick=${(e) => { e.stopPropagation(); if (!live(m)) setShowOld(true); reveal(m.id); }}>${m.name}${m.objective_stop ? ' ⏹' : ''}</button>`)}</div>` : ''}
       ${orphan ? html`<div class="mw-line mw-orphan"><span>⚠ ${t('mw.no_mission_serves')}</span><i></i>
         <button class="mw-gold sm" onClick=${(e) => { e.stopPropagation(); openMission('strike', o.id); }}>${t('mw.plan_mission')}</button></div>` : ''}</div>`;

@@ -911,6 +911,8 @@ impl Engine {
             Command::SetEscortJam { id, .. } | Command::SetReleaseLine { id, .. } => self.missions().get(&id).is_some_and(|m| m.side == side),
             // Registry 48.4: the zone and altitude of the side's own missions.
             Command::SetMissionArea { id, side: s, .. } => s == side && self.missions().get(&id).is_some_and(|m| m.side == side),
+            // Registry 48.2: the side's own objectives.
+            Command::EditObjective { side: s, .. } => s == side,
             _ => self.unit(c.unit()).is_some_and(|u| u.side == side),
         };
         if !own { self.world.resource_mut::<AiData>().lost += 1; return; }

@@ -253,3 +253,19 @@ const ORBITS_TEXT = {
     return d.missing && d.missing.length ? `${m} ${t('orb.missing', d.missing.join(', '))}` : m;
   },
 };
+
+/** Registry 48.3: progress of an objective in figures (`progress` of `sim_plans`): targets
+ *  destroyed or out of action, units alive, enemy units in the zone against those allowed, how
+ *  long it has held, minutes left. Shared by the missions window and the map labels. */
+function objProgress(o) {
+  const p = o && o.progress;
+  if (!p) return '';
+  if (p.type === 'time') return t('obj.prog_left', fmtNum(p.left_s / 60));
+  if (p.type === 'count') {
+    if (!p.total) return t('obj.prog_no_target');
+    return t(o.kind === 'obj.protect' ? 'obj.prog_alive' : o.kind === 'obj.neutralize' ? 'obj.prog_neutralised' : 'obj.prog_destroyed', p.done, p.total);
+  }
+  const parts = [p.own != null ? t('obj.prog_take', p.own, p.enemies) : t('obj.prog_zone', p.enemies, p.allowed)];
+  if (p.held_s != null && o.hold_min) parts.push(t('obj.prog_held', fmtNum(Math.floor(p.held_s / 60)), fmtNum(o.hold_min)));
+  return parts.join(' · ');
+}

@@ -4063,13 +4063,13 @@ pub fn sim_resupply_new(sim: tauri::State<'_, Sim>, seq: u32, from: u16, to: u16
     Ok(id)
 }
 
-/// New objective of the player's side (lot P9.4): `kind` hold, take, deny, destroy (zone in
-/// degrees and km), protect (`unit`), endure (`minutes` from now); `domains` air, surface,
-/// subsurface, land for « deny ».
+/// New objective of the player's side (lot P9.4): `kind` hold, take, deny, destroy, neutralize
+/// (zone in degrees and km), protect (`unit`), endure (`minutes` from now); `domains` air,
+/// surface, subsurface, land for « deny », and `allowed` its tolerance (registry 50.1).
 #[tauri::command(async)]
 #[allow(clippy::too_many_arguments)]
 pub fn sim_objective_new(sim: tauri::State<'_, Sim>, seq: u32, kind: String, lat: Option<f64>, lon: Option<f64>, radius_km: Option<f64>, domains: Option<Vec<String>>,
-                         unit: Option<u32>, minutes: Option<f64>, value: f64, phase: u32) -> Result<u32, String> {
+                         unit: Option<u32>, minutes: Option<f64>, value: f64, phase: u32, allowed: Option<u32>) -> Result<u32, String> {
     use storm_core::engine::missions::{PlayerObjective as P, Zone};
     use storm_core::engine::sense::{AIR, LAND, SUBSURFACE, SURFACE};
     use std::sync::atomic::Ordering;
@@ -4080,9 +4080,13 @@ pub fn sim_objective_new(sim: tauri::State<'_, Sim>, seq: u32, kind: String, lat
         "take" => P::Take { zone: zone()? },
         "deny" => {
             let bits = domains.unwrap_or_default().iter().fold(0u8, |b, x| b | match x.as_str() { "air" => AIR, "surface" => SURFACE, "subsurface" => SUBSURFACE, "land" => LAND, _ => 0 });
-            P::Deny { zone: zone()?, domains: if bits == 0 { AIR | SURFACE | SUBSURFACE | LAND } else { bits } }
+            let domains = if bits == 0 { AIR | SURFACE | SUBSURFACE | LAND } else { bits };
+            // Registry 50.1: a tolerance above zero makes it the tolerant "interdire".
+            match allowed.filter(|n| *n > 0) { Some(n) => P::DenyAtMost { zone: zone()?, domains, allowed: n.min(1000) }, None => P::Deny { zone: zone()?, domains } }
         }
         "destroy" => P::Destroy { zone: zone()? },
+        // Registry 48.13: "neutraliser" any enemy unit in the zone.
+        "neutralize" => P::Neutralize { zone: zone()? },
         "protect" => P::Protect { unit: UnitId(unit.ok_or("no unit to protect")?) },
         "endure" => P::Endure { until: storm_core::time::Tick(now.0 + (minutes.unwrap_or(60.0).clamp(1.0, 7.0 * 24.0 * 60.0) * 60.0 / TICK_S) as u64) },
         x => return Err(format!("unknown objective kind {x}")),
@@ -4094,6 +4098,34 @@ pub fn sim_objective_new(sim: tauri::State<'_, Sim>, seq: u32, kind: String, lat
     Ok(id)
 }
 static LAST_OBJECTIVE: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
+
+/// Registry 48.2: edit an objective of the player's side, which keeps its kind: `value`,
+/// `phase`, and as its kind allows a new zone (degrees and km, all three or none), the unit to
+/// protect, the tolerance of « interdire » or the minutes left for « durer ». Sent as
+/// `Command::EditObjective`, journaled; the engine refuses another side's objective and values
+/// out of range.
+#[tauri::command(async)]
+#[allow(clippy::too_many_arguments)]
+pub fn sim_objective_edit(sim: tauri::State<'_, Sim>, seq: u32, id: u32, value: f64, phase: u32, lat: Option<f64>, lon: Option<f64>, radius_km: Option<f64>,
+                          unit: Option<u32>, allowed: Option<u32>, minutes: Option<f64>) -> Result<(), String> {
+    use storm_core::engine::missions::{ObjectiveEdit, Zone};
+    if !value.is_finite() || !(0.0..=1000.0).contains(&value) { return Err("value out of range (0 to 1000)".into()); }
+    let zone = match (lat, lon, radius_km) {
+        (Some(a), Some(b), Some(r)) => {
+            if !(a.is_finite() && b.is_finite() && r.is_finite()) || a.abs() > 90.0 || b.abs() > 180.0 || !(0.5..=500.0).contains(&r) { return Err("zone out of range (radius 0.5 to 500 km)".into()); }
+            Some(Zone { lat: a * DEG, lon: b * DEG, radius: r * 1000.0 })
+        }
+        (None, None, None) => None,
+        _ => return Err("incomplete zone".into()),
+    };
+    let until = match minutes {
+        Some(m) if m.is_finite() && (1.0..=7.0 * 24.0 * 60.0).contains(&m) => Some(storm_core::time::Tick(sim.inspect(|e| e.tick())?.0 + (m * 60.0 / TICK_S) as u64)),
+        Some(_) => return Err("duration out of range".into()),
+        None => None,
+    };
+    let edit = ObjectiveEdit { value, phase, zone, allowed: allowed.map(|n| n.min(1000)), unit: unit.map(UnitId), until };
+    sim.send(Ctl::Order(seq, Command::EditObjective { id, side: PLAYER_SIDE, edit }))
+}
 
 /// Remove an objective the player defined (lot P9.4).
 #[tauri::command(async)]
@@ -4756,6 +4788,16 @@ pub struct PlanObjective {
     phase: u32,
     /// Lot V0d (F-41): the missions of the side attached to it.
     missions: Vec<u32>,
+    /// Registry 48.3: progress in figures (`Engine::objective_progress`).
+    progress: storm_core::engine::missions::ObjectiveProgress,
+    /// Registry 48.2 (edit form): domains of « interdire » (air, surface, subsurface, land), its
+    /// tolerance, the unit protected when there is one, minutes left for « durer ».
+    domains: Vec<&'static str>,
+    allowed: Option<u32>,
+    unit: Option<u32>,
+    minutes: Option<f64>,
+    /// Minutes a « tenir » or « interdire » must hold to count (point 27.39).
+    hold_min: f64,
 }
 
 #[derive(serde::Serialize)]
@@ -4859,6 +4901,15 @@ pub fn sim_plans(sim: tauri::State<'_, Sim>) -> Result<PlansView, String> {
             kind: match o.kind { O::Hold { .. } => "obj.hold", O::Take { .. } => "obj.take", O::Deny { .. } | O::DenyAtMost { .. } => "obj.deny", O::Destroy { .. } => "obj.destroy", O::Protect { .. } => "obj.protect", O::Endure { .. } => "obj.endure", O::Neutralize { .. } => "obj.neutralize" }.into(),
             status: status_key(e, o).into(),
             value: o.value, phase: o.phase, missions: e.objective_missions(o.id),
+            progress: e.objective_progress(o),
+            domains: match o.kind { O::Deny { domains, .. } | O::DenyAtMost { domains, .. } => {
+                use storm_core::engine::sense::{AIR, LAND, SUBSURFACE, SURFACE};
+                [(AIR, "air"), (SURFACE, "surface"), (SUBSURFACE, "subsurface"), (LAND, "land")].into_iter().filter(|(b, _)| domains & b != 0).map(|(_, n)| n).collect()
+            } _ => Vec::new() },
+            allowed: match o.kind { O::Deny { .. } => Some(0), O::DenyAtMost { allowed, .. } => Some(allowed), _ => None },
+            unit: match &o.kind { O::Protect { units } if units.len() == 1 => Some(units[0].0), _ => None },
+            minutes: match o.kind { O::Endure { until } => Some(until.0.saturating_sub(e.tick().0) as f64 * TICK_S / 60.0), _ => None },
+            hold_min: storm_core::engine::missions::HOLD_S / 60.0,
         }).collect();
         let loiter = e.munitions().into_iter().filter(|m| m.side == PLAYER_SIDE).filter_map(|m| match m.aim {
             storm_core::engine::weapons::Aim::Area { lat, lon, radius } => Some(LoiterZone { lat: lat / DEG, lon: lon / DEG, radius_km: radius / 1000.0, munition: m.id,

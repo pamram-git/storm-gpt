@@ -446,6 +446,10 @@ pub enum Command {
     /// See `Engine::set_mission_area`. Planning at the headquarters: no order delay. Appended last
     /// (save format 64).
     SetMissionArea { id: u32, side: u8, lat: Option<f64>, lon: Option<f64>, radius: Option<f64>, alt: Option<f64> },
+    /// Registry 48.2: change the value, phase and zone (or unit, tolerance, end) of an objective
+    /// of `side`, which keeps its kind; see `Engine::edit_objective`. Planning at the
+    /// headquarters: no order delay. Appended last (needs a save format bump).
+    EditObjective { id: u32, side: u8, edit: missions::ObjectiveEdit },
 }
 
 /// Kinds of jammers of `Command::SetJammer` (lot M30a, point 27.22).
@@ -486,7 +490,7 @@ impl Command {
             | Command::CyberStart { .. } | Command::CyberCancel { .. } | Command::SetCyberPosture { .. } | Command::SetMissionLinks { .. } | Command::DefineCoordGroup { .. }
             | Command::SetStrikePlan { .. } | Command::SetGroupTot { .. } | Command::SetAirLogistics { .. } | Command::SetMissionLoadout { .. } | Command::EditFlightPlan { .. } | Command::SetEscortJam { .. } | Command::SetReleaseLine { .. }
             | Command::DelegateUnit { .. } | Command::Delegate { .. } | Command::DeclareChannel { .. } | Command::RetaskMission { .. }
-            | Command::DefineRoeZone { .. } | Command::AddRoeZonePoint { .. } | Command::RemoveRoeZone { .. } | Command::SetPosture { .. } | Command::SetMissionArea { .. } => UnitId(u32::MAX),
+            | Command::DefineRoeZone { .. } | Command::AddRoeZonePoint { .. } | Command::RemoveRoeZone { .. } | Command::SetPosture { .. } | Command::SetMissionArea { .. } | Command::EditObjective { .. } => UnitId(u32::MAX),
             | Command::SetMissionObjective { .. } | Command::FormGroup { .. } | Command::GroupAdd { .. } | Command::GroupRemove { .. }
             | Command::SetGroupLeader { .. } | Command::SetGroupStyle { .. } | Command::DissolveGroup { .. } => UnitId(u32::MAX),
             Command::SetWeaponDoctrine { unit, .. } | Command::SetAirTactic { unit, .. } | Command::SetSubReflex { unit, .. } | Command::SetShootScoot { unit, .. } => unit.unwrap_or(UnitId(u32::MAX)),
@@ -2468,6 +2472,7 @@ impl Engine {
             let name = format!("{}-{}", kind.code(), id & 0x007f_ffff);
             return self.add_objective(missions::Objective { id, side, name, kind: kind.kind(), value: value.clamp(0.0, 1000.0), phase }).is_ok();
         }
+        if let Command::EditObjective { id, side, edit } = c { return self.edit_objective(id, side, &edit).is_ok(); }
         if let Command::RemoveObjective { id } = c {
             if id & missions::PLAYER_OBJECTIVE == 0 { return false; }
             let mut p = self.world.resource_mut::<missions::Plans>();
@@ -3191,7 +3196,7 @@ fn apply(u: &mut Unit, c: Command) {
         | Command::DelegateUnit { .. } | Command::Delegate { .. } | Command::DeclareChannel { .. } | Command::RetaskMission { .. }
         | Command::SetShootScoot { .. } | Command::SetEscortJam { .. } | Command::SetReleaseLine { .. } | Command::AirRefuel { .. }
         | Command::StayOnGround { .. } | Command::TakeOff { .. } | Command::LaunchUuv { .. } | Command::RecoverUuv { .. } | Command::SetUnitLoadout { .. } | Command::Embark { .. } | Command::Disembark { .. } | Command::Airdrop { .. } | Command::DisembarkAt { .. }
-        | Command::DefineRoeZone { .. } | Command::AddRoeZonePoint { .. } | Command::RemoveRoeZone { .. } | Command::SetPosture { .. } | Command::SetMissionArea { .. } => {} // applied by `exec`
+        | Command::DefineRoeZone { .. } | Command::AddRoeZonePoint { .. } | Command::RemoveRoeZone { .. } | Command::SetPosture { .. } | Command::SetMissionArea { .. } | Command::EditObjective { .. } => {} // applied by `exec`
         | Command::SetMissionObjective { .. } | Command::FormGroup { .. } | Command::GroupAdd { .. } | Command::GroupRemove { .. }
         | Command::SetGroupLeader { .. } | Command::SetGroupStyle { .. } | Command::DissolveGroup { .. } => {} // applied by `exec`
         Command::HoldOnGround { until, .. } => if let (Motion::Air(_), Some((la, lo, h))) = (u.motion, u.home) {
@@ -3263,3 +3268,5 @@ mod tests_h5;
 mod tests_cover;
 #[cfg(test)]
 mod tests_p26;
+#[cfg(test)]
+mod tests_p36;

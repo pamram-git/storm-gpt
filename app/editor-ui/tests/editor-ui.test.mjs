@@ -613,3 +613,37 @@ test('resupply of a base by air: laid between two bases, a transport based at th
   assert.equal(m2.from, d.base[1].name);
   assert.equal(JSON.stringify(m2.load), JSON.stringify([{ weapon: 'dbs:munition:r-27r', count: 8 }]));
 });
+
+/** Nodes of an expanded tree matching `pred` (function components called with stub hooks). */
+function findNodes(v, pred, out = [], depth = 0) {
+  if (v == null || typeof v !== 'object' || depth > 40) return out;
+  if (Array.isArray(v)) { for (const x of v) findNodes(x, pred, out, depth); return out; }
+  if (pred(v)) out.push(v);
+  if (typeof v.type === 'function') findNodes(v.type(v.props || {}), pred, out, depth + 1);
+  for (const c of (v.props && v.props.children) || []) findNodes(c, pred, out, depth + 1);
+  return out;
+}
+
+test('registry 50.1: an « interdire » objective takes a tolerance, dropped with its kind', () => {
+  const c = page();
+  const o = { ...c.xeNewObjective({ unit: [] }, 'interdire', 'blue', 55, 19), allowed: 2 };
+  let d = { ...scenario(), objective: [o] };
+  const change = (f) => { const x = JSON.parse(JSON.stringify(d)); f(x); d = x; };
+  const panel = c.htmPreact.html`<${c.FramePanel} d=${d} change=${change} side=${{ theatre: 'baltic' }} setSide=${() => {}} wizard=${() => {}}
+    own=${{ blue: new Set(), red: new Set() }} sun=${[23, 0]} sel=${{ kind: 'objective', i: 0 }} select=${() => {}} centre=${() => {}} />`;
+  const [tol] = findNodes(panel, (n) => n.type === 'input' && String(n.props.title || '').startsWith('Achieved while at most'));
+  assert.ok(tol, 'the tolerance field is offered');
+  assert.equal(tol.props.value, 2);
+  tol.props.onChange({ target: { value: '3' } });
+  assert.equal(d.objective[0].allowed, 3);
+  tol.props.onChange({ target: { value: '0' } });
+  assert.equal(d.objective[0].allowed, undefined, 'no tolerance: the field is not written');
+  d.objective[0].allowed = 4;
+  const kinds = findNodes(c.htmPreact.html`<${c.FramePanel} d=${d} change=${change} side=${{ theatre: 'baltic' }} setSide=${() => {}} wizard=${() => {}}
+    own=${{ blue: new Set(), red: new Set() }} sun=${[23, 0]} sel=${{ kind: 'objective', i: 0 }} select=${() => {}} centre=${() => {}} />`,
+  (n) => n.type === 'button' && (n.props.children || []).includes('Hold') && String(n.props.class || '').startsWith('chip '));
+  assert.ok(kinds.length, 'kind chips of the selected objective');
+  kinds[0].props.onClick();
+  assert.equal(d.objective[0].kind, 'tenir');
+  assert.equal(d.objective[0].allowed, undefined, 'a tolerance is for « interdire » only');
+});

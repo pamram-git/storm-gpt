@@ -2457,6 +2457,13 @@ function drawPlans(v) {
     lzones.push({ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: [[a[1], a[0]], [b[1], b[0]]] } });
     labels.push({ type: 'Feature', properties: { t: `${m.name} · ${t('land.fallback')}` }, geometry: { type: 'Point', coordinates: [m.screen.fallback[1], m.screen.fallback[0]] } });
   }
+  // Registry 48.3: the zones of the side's objectives (dashed), labelled with their progress.
+  for (const o of (v && v.objectives) || []) {
+    if (!o.zone) continue;
+    lzones.push({ type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [ring(o.zone[1], o.zone[0], o.zone[2] * 1000)] } });
+    const p = objProgress(o);
+    labels.push({ type: 'Feature', properties: { t: `◎ ${o.name} · ${t(o.kind)}${p ? ` · ${p}` : ''}` }, geometry: { type: 'Point', coordinates: [o.zone[1], o.zone[0]] } });
+  }
   const mpts = ((v && v.mines) || []).map((x) => ({ type: 'Feature', properties: { own: x.own ? 1 : 0 }, geometry: { type: 'Point', coordinates: [x.lon, x.lat] } }));
   try {
     const enemy = SIDE_C()[1] || '#b07a5a';
@@ -2971,8 +2978,15 @@ function startPlans(map) {
       if (spec.editor) { tauri.event.emit('editor_picked', { tag: spec.editor, lat: c.lat, lon: c.lng, radius_km: rad / 1000 }).catch(() => {}); notice(t('ed.picked')); return; }
       const zone = { lat: c.lat, lon: c.lng, radiusKm: rad / 1000 };
       // Objective of the player (lot P9.4).
+      // Registry 48.2: a new zone for an objective being edited (it keeps its kind).
+      if (spec.reedit) {
+        const r = spec.reedit;
+        tauri.core.invoke('sim_objective_edit', { seq: ++SIM.seq, id: r.id, value: r.value, phase: r.phase, ...zone, unit: null, allowed: r.allowed ?? null, minutes: null })
+          .then(() => { notice(t('obj.edited')); refreshPlans(); }).catch((err) => { notice(String(err)); report('objective', err); });
+        return;
+      }
       if (spec.objective) {
-        tauri.core.invoke('sim_objective_new', { seq: ++SIM.seq, kind: spec.objective, ...zone, domains: spec.domains ?? null, unit: null, minutes: null, value: spec.value ?? 100, phase: spec.phase ?? 0 })
+        tauri.core.invoke('sim_objective_new', { seq: ++SIM.seq, kind: spec.objective, ...zone, domains: spec.domains ?? null, unit: null, minutes: null, value: spec.value ?? 100, phase: spec.phase ?? 0, allowed: spec.allowed ?? null })
           .then(() => { notice(t('obj.created')); refreshPlans(); }).catch((err) => report('objective', err));
         return;
       }

@@ -250,6 +250,10 @@ body[data-theme=jour].panel #missions{--mw-alert:#9a4f12;--mw-alert-bg:#f6e8da;-
 /* objectives */
 #missions .mw-obj{display:flex;flex-direction:column;gap:2px;padding:5px 9px;border-top:1px solid var(--line2);cursor:pointer}
 #missions .mw-obj.hl{background:color-mix(in srgb,var(--fr) 14%,transparent)}
+#missions .mw-oedit{display:flex;flex-direction:column;gap:4px;margin-top:3px;padding:5px 6px;border:1px solid var(--line2);border-radius:5px;cursor:default}
+#missions .mw-oedit .row{display:flex;align-items:center;gap:6px}
+#missions .mw-oedit input[type=number]{width:72px}
+#missions .mw-prog{color:var(--t2)}
 #missions .mw-obj.filter{box-shadow:inset 0 0 0 1px var(--act)}
 #missions .mw-line{display:flex;align-items:center;gap:6px}
 #missions .mw-line b{color:var(--t0);font-weight:600;min-width:0;overflow-wrap:anywhere}
