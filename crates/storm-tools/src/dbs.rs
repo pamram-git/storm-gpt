@@ -142,13 +142,13 @@ fn traced(t: &Table, at: &str, ctx: &mut Ctx, counts: &mut [usize; 4]) {
     let class = t.get("class").and_then(Value::as_str).unwrap_or_default();
     let need = |ctx: &mut Ctx, f: &str| if !t.contains_key(f) { ctx.errors.push(format!("{at}: class {class} needs `{f}`")); };
     let with_value = |ctx: &mut Ctx| {
-        if !matches!(t.get("value"), Some(Value::Float(_) | Value::Integer(_) | Value::String(_) | Value::Array(_))) {
+        if !matches!(t.get("value"), Some(Value::Float(_) | Value::Integer(_) | Value::String(_) | Value::Array(_) | Value::Boolean(_))) {
             ctx.errors.push(format!("{at}: class {class} needs a `value`"));
         }
         match t.get("unit").and_then(Value::as_str) {
             Some(u) if UNITS.contains(&u) => {}
             Some(u) => ctx.errors.push(format!("{at}: unit {u:?} is not an accepted SI unit")),
-            None if matches!(t.get("value"), Some(Value::String(_))) => {}
+            None if matches!(t.get("value"), Some(Value::String(_) | Value::Boolean(_))) => {}
             None => ctx.errors.push(format!("{at}: class {class} needs a `unit`")),
         }
     };

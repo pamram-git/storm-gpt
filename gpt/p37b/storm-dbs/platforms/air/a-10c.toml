@@ -1,0 +1,357 @@
+key = "a-10c"
+name = "A-10C Thunderbolt II"
+category = "attack"
+nations = ["US"]
+manufacturer = "Fairchild Republic"
+official = "A-10C Thunderbolt II"
+
+[in_service]
+value = 2007
+unit = "year"
+class = "P"
+source = "wikipedia-a-10"
+ref = "Upgrades"
+note = "capacité opérationnelle initiale de l'A-10C (modernisation Precision Engagement) en septembre 2007"
+
+[length]
+value = 16.26
+unit = "m"
+class = "P"
+source = "wikipedia-a-10"
+ref = "Specifications"
+note = "53 pieds 4 pouces ; même valeur chez milavia-a-10"
+
+[span]
+value = 17.53
+unit = "m"
+class = "P"
+source = "wikipedia-a-10"
+ref = "Specifications"
+note = "57 pieds 6 pouces ; même valeur chez milavia-a-10"
+
+[height]
+value = 4.47
+unit = "m"
+class = "P"
+source = "wikipedia-a-10"
+ref = "Specifications"
+note = "14 pieds 8 pouces ; même valeur chez milavia-a-10"
+
+[wing_area]
+value = 47.0
+unit = "m2"
+class = "P"
+source = "wikipedia-a-10"
+ref = "Specifications"
+note = "506 pieds carrés"
+
+[mass_empty]
+value = 11321.0
+unit = "kg"
+class = "P"
+source = "wikipedia-a-10"
+ref = "Specifications"
+note = "24 959 livres ; « à vide équipé » chez milavia-a-10"
+
+[mass_max]
+value = 20865.0
+unit = "kg"
+class = "P"
+source = "wikipedia-a-10"
+ref = "Specifications"
+note = "46 000 livres d'après le manuel de vol TO 1A-10C-1 cité par Wikipedia ; 22 680 kg chez milavia-a-10"
+
+[fuel_internal]
+value = 4990.0
+unit = "kg"
+class = "P"
+source = "wikipedia-a-10"
+ref = "Specifications"
+note = "11 000 livres en interne"
+
+[crew]
+value = 1
+unit = "persons"
+class = "P"
+source = "wikipedia-a-10"
+ref = "Specifications"
+
+[speed_max_sea_level]
+value = 196.0
+unit = "m/s"
+class = "P"
+source = "wikipedia-a-10"
+ref = "Specifications"
+note = "381 nœuds au niveau de la mer, en configuration lisse"
+
+[speed_max]
+value = 196.0
+unit = "m/s"
+class = "P"
+source = "wikipedia-a-10"
+ref = "Specifications"
+note = "vitesse maximale publiée, au niveau de la mer en configuration lisse ; aucune vitesse en altitude publiée"
+
+[speed_cruise]
+value = 154.3
+unit = "m/s"
+class = "P"
+source = "wikipedia-a-10"
+ref = "Specifications"
+note = "300 nœuds"
+
+[ceiling]
+value = 13700.0
+unit = "m"
+class = "P"
+source = "wikipedia-a-10"
+ref = "Specifications"
+note = "45 000 pieds"
+
+[radius_max]
+value = 463000.0
+unit = "m"
+class = "P"
+source = "wikipedia-a-10"
+ref = "Specifications"
+note = "« combat range » de 250 milles nautiques"
+
+[range_ferry]
+value = 4150000.0
+unit = "m"
+class = "P"
+source = "wikipedia-a-10"
+ref = "Specifications"
+note = "2 240 milles nautiques avec 50 nœuds de vent de face et 20 minutes de réserve"
+
+[climb_rate]
+value = 30.5
+unit = "m/s"
+class = "P"
+source = "wikipedia-a-10"
+ref = "Specifications"
+note = "6 000 pieds par minute"
+
+[load_factor_max]
+value = 6.5
+unit = "1"
+class = "E"
+like = "dbs:aircraft:su-25sm3"
+why = "facteur de charge de l'A-10 non publié dans une source admise (la valeur de 7,33 g souvent citée n'y a pas été trouvée) : repris du Su-25SM3, avion d'attaque blindé subsonique à aile droite du même rôle et de la même génération"
+
+[payload_max]
+value = 7260.0
+unit = "kg"
+class = "P"
+source = "wikipedia-a-10"
+ref = "Specifications"
+note = "16 000 livres sur 11 points d'emport (8 sous les ailes, 3 sous le fuselage)"
+
+[rcs_front]
+value = 3.08
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille avion de combat (facteur de forme 1)"
+
+[rcs_side]
+value = 15.4
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 5 (famille avion de combat)"
+
+[rcs_rear]
+value = 4.62
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,5 (famille avion de combat)"
+
+[rcs_top]
+value = 18.5
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 6 (famille avion de combat)"
+
+[fuel_per_distance]
+value = 0.0012
+unit = "kg/m"
+class = "C"
+model = "fuel-per-distance-v1"
+inputs = ["fuel_internal", "range_ferry"]
+note = "consommation moyenne sur range_ferry"
+
+[visual_range]
+value = 7700.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[chaff_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[flare_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[[engine]]
+key = "dbs:engine:tf34-ge-100a"
+count = 2
+source = "wikipedia-a-10"
+ref = "Specifications"
+
+[[sensor]]
+key = "dbs:sensor:sniper-atp"
+source = "wikipedia-a-10"
+ref = "Upgrades"
+note = "nacelle Sniper XR ou LITENING AT (AN/AAQ-28(V)4) selon l'unité ; Sniper retenue"
+
+[[weapon]]
+key = "dbs:weapon:gau-8a"
+source = "wikipedia-a-10"
+ref = "Specifications"
+
+[weapon.count]
+value = 1150
+unit = "1"
+class = "P"
+source = "wikipedia-gau-8"
+note = "1 150 obus en dotation usuelle, pour une capacité de 1 174"
+
+[[store]]
+key = "dbs:munition:agm-65g"
+source = "airandspace-agm-65"
+ref = "Integration: A-10C"
+note = "Maverick à autodirecteur infrarouge et charge lourde de l'US Air Force ; version employée par l'A-10C non précisée par la source"
+
+[store.count]
+value = 6
+unit = "1"
+class = "P"
+source = "wikipedia-a-10"
+ref = "Specifications"
+note = "six AGM-65 Maverick"
+
+[[store]]
+key = "dbs:munition:agm-65e"
+source = "airandspace-agm-65"
+ref = "Integration: A-10C"
+note = "Maverick à guidage laser : l'US Air Force porte ses missiles au standard Laser Maverick ; AGM-65E retenu"
+
+[store.count]
+value = 6
+unit = "1"
+class = "P"
+source = "wikipedia-a-10"
+ref = "Specifications"
+note = "six AGM-65 Maverick"
+
+[[store]]
+key = "dbs:munition:gbu-12"
+source = "twz-a-10-loadout-2017"
+note = "deux GBU-12 dans la configuration de combat photographiée contre l'État islamique ; nombre maximal non publié"
+
+[[store]]
+key = "dbs:munition:gbu-38"
+source = "wikipedia-a-10"
+ref = "Specifications"
+note = "JDAM sur l'A-10C ; nombre non publié"
+
+[[store]]
+key = "dbs:munition:gbu-31"
+source = "twz-a-10-loadout-2017"
+note = "une GBU-31 dans la configuration de combat photographiée contre l'État islamique ; JDAM sur l'A-10C (wikipedia-a-10) ; nombre maximal non publié"
+
+[[store]]
+key = "dbs:munition:hydra-70-m151"
+source = "twz-a-10-loadout-2017"
+note = "lance-roquettes LAU-131 de sept roquettes de 2,75 pouces ; nombre de lance-roquettes non publié"
+
+[[store]]
+key = "dbs:munition:aim-9m"
+source = "twz-a-10-loadout-2017"
+note = "deux AIM-9M dans la configuration de combat photographiée contre l'État islamique"
+
+[store.count]
+value = 4
+unit = "1"
+class = "P"
+source = "wikipedia-a-10"
+ref = "Specifications"
+note = "quatre AIM-9 Sidewinder d'autodéfense au plus"
+
+[[store]]
+key = "dbs:munition:fuel-tank-600gal-a-10"
+source = "wikipedia-a-10"
+ref = "Specifications"
+note = "deux réservoirs Sargent Fletcher de 600 gallons ; emport choisi par le scénario"
+
+[store.count]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-a-10"
+ref = "Specifications"
+note = "deux réservoirs de 600 gallons"
+
+[[loadout]]
+key = "appui-rapproche-2017"
+name = "Appui rapproché : 2 GBU-12, 1 GBU-31, 1 AGM-65, 7 roquettes, 2 AIM-9M"
+items = [{ store = "dbs:munition:gbu-12", count = 2 }, { store = "dbs:munition:gbu-31", count = 1 }, { store = "dbs:munition:agm-65g", count = 1 }, { store = "dbs:munition:hydra-70-m151", count = 7 }, { store = "dbs:munition:aim-9m", count = 2 }]
+source = "twz-a-10-loadout-2017"
+note = "configuration photographiée en 2017 contre l'État islamique : deux AIM-9M, nacelle LITENING, deux GBU-12, une GBU-54 (absente de la base, non reprise), une GBU-31, un AGM-65 (version non précisée, AGM-65G retenu), un LAU-131 de sept roquettes ; canon de 30 mm"
+
+[[loadout]]
+key = "convoyage"
+name = "Convoyage : 2 réservoirs de 600 gallons"
+items = [{ store = "dbs:munition:fuel-tank-600gal-a-10", count = 2 }]
+source = "wikipedia-a-10"
+ref = "Specifications"
+note = "deux réservoirs Sargent Fletcher de 600 gallons ; emport au combat en cours de qualification en 2013 (dvids-a-10-fuel-tank-2013)"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-a-10", "airandspace-a-10-2030", "defensenews-a-10-2030"]
+updated = "2026-12-23"
+en = '''The A-10C Thunderbolt II is the modernised version of the close air support aircraft designed by Fairchild Republic for the US Air Force, which first flew in 1972. Built around the 30 mm GAU-8/A Avenger rotary cannon and its 1,150 or so rounds, the aircraft was designed to destroy armour and survive over the battlefield: the pilot sits in a titanium bathtub, the flight controls are duplicated, the fuel tanks are self-sealing and the two TF34 engines are mounted high on the rear fuselage. Its straight wing lets it fly low and slow and stay for a long time over the troops it supports.
+
+The Precision Engagement programme turned A-10As into A-10Cs, which reached initial operational capability in September 2007: colour cockpit displays, a digital data bus, and the ability to use laser- and satellite-guided bombs (Paveway, JDAM), AGM-65 Maverick missiles and Litening or Sniper targeting pods. The aircraft carries up to 7,260 kg on eleven stations, including AIM-9 Sidewinder missiles for self-defence.
+
+The A-10 fought in the Gulf War, in the Balkans, in Afghanistan, in Iraq and in Syria. The US Air Force has been trying to retire it for more than a decade, and the fleet was down to 162 aircraft at the start of fiscal year 2026. In April 2026, against the background of the war with Iran, Air Force Secretary Troy Meink postponed the retirement until 2030 and kept three squadrons of 18 aircraft.
+
+In STORM the A-10C is the American close air support aircraft: slow but very rugged, deadly against armoured columns and vulnerable to dense air defences.'''
+fr = '''L'A-10C Thunderbolt II est la version modernisée de l'avion d'appui rapproché conçu par Fairchild Republic pour l'US Air Force, dont le premier vol date de 1972. Bâti autour du canon rotatif GAU-8/A Avenger de 30 mm et de ses quelque 1 150 obus, l'avion est fait pour détruire les blindés et survivre au-dessus du champ de bataille : pilote installé dans une baignoire en titane, commandes doublées, réservoirs autobouchants, deux moteurs TF34 placés haut à l'arrière du fuselage. Son aile droite lui permet de voler bas et lentement et de rester longtemps au-dessus des troupes qu'il appuie.
+
+Le programme Precision Engagement transforme les A-10A en A-10C, dont la capacité opérationnelle initiale est prononcée en septembre 2007 : écrans couleur dans le poste, bus de données numérique, emploi des bombes guidées par laser et par satellite (Paveway, JDAM), des missiles AGM-65 Maverick et des nacelles de désignation Litening ou Sniper. L'avion emporte jusqu'à 7 260 kg sur onze points d'emport, dont des missiles AIM-9 Sidewinder pour son autodéfense.
+
+L'A-10 a combattu pendant la guerre du Golfe, dans les Balkans, en Afghanistan, en Irak et en Syrie. L'US Air Force cherche à le retirer depuis plus de dix ans et sa flotte tombe à 162 avions au début de l'exercice 2026. En avril 2026, sur fond de guerre contre l'Iran, le secrétaire à l'Air Force Troy Meink repousse ce retrait jusqu'en 2030 et conserve trois escadrons de 18 avions.
+
+Dans STORM, l'A-10C est l'avion d'appui rapproché américain : lent mais très résistant, redoutable contre les colonnes blindées, vulnérable face à une défense sol-air dense.'''
+
+[image]
+file = "images/air/a-10c.webp"
+title = "Fighters conduct training sorties in the USCENTCOM AOR (8734750).jpg"
+author = "U.S. Air Force AFCENT photo by Airman 1st Class Zeeshan Naeem"
+license = "Public domain"
+page = "https://commons.wikimedia.org/wiki/File:Fighters_conduct_training_sorties_in_the_USCENTCOM_AOR_(8734750).jpg"

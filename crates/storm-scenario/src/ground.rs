@@ -151,7 +151,14 @@ pub fn vehicle(e: &mut Engine, base: &Base, cache: &mut BTreeMap<String, Option<
         let key = format!("dm:{}", w.key);
         let model = match cache.get(&key) {
             Some(m) => *m,
-            None => { let m = direct_model(w).map(|m| e.add_direct_model(m)); cache.insert(key, m); m }
+            None => {
+                let model = direct_model(w).map(|m| e.add_direct_model(m));
+                if let (Some(id), Some(&flag)) = (model, base.laser.guided.get(&w.key)) {
+                    e.set_direct_laser_guided(id, flag);
+                }
+                cache.insert(key, model);
+                model
+            }
         };
         if let Some(model) = model { guns.push(Gun { model, he: a.he, ap: a.ap, heat: a.heat, sabot: a.sabot, next: Tick(0) }); }
     }
@@ -207,9 +214,12 @@ pub fn fit_ground(e: &mut Engine, base: &Base, cache: &mut BTreeMap<String, Opti
     };
     let v = vehicle(e, base, cache, p, kit);
     let mut fits: Vec<Fit> = e.fits(unit).to_vec();
-    for m in sights(kit, !v.guns.is_empty()) {
+    for (slot, m) in sights(kit, !v.guns.is_empty()).into_iter().enumerate() {
         let key = format!("sight:{}", m.name);
         let model = match cache.get(&key) { Some(Some(i)) => *i, _ => { let i = e.add_sensor_model(m); cache.insert(key, Some(i)); i } };
+        if slot != 0 && kit.rangefinder == Rangefinder::Laser {
+            e.set_laser_designator(model, true);
+        }
         fits.push(Fit { model, on: true });
     }
     e.fit_sensors(unit, fits)?;

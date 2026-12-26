@@ -2,8 +2,7 @@
 //! ability independent of emission settings. Check terrain at release and
 //! arrival only. In between, a living carrier must stay within the game
 //! radius. Prefer the shooter, then the lowest friendly unit id.
-//! The compiled catalogue has no marker flag, so only the listed display
-//! labels grant the ability. Other optical equipment is unaffected.
+//! Older catalogues and saves fall back to the historical labels.
 
 use super::{Epoch, Unit, UnitId, ai, sense};
 use crate::time::{Tick, TICK_S};
@@ -25,7 +24,36 @@ pub const MG_CHANCE: f64 = 0.02;
 pub const MG_LIMIT: f64 = 1_000.0;
 pub const CLOSE: f64 = 1_500.0;
 
-pub fn laser(name: &str) -> bool {
+/// Explicit catalogue capabilities indexed by engine model id.
+#[derive(bevy_ecs::prelude::Resource, Clone, Debug, Default, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct LaserFlags {
+    pub weapons: std::collections::BTreeMap<u32, bool>,
+    pub direct: std::collections::BTreeMap<u32, bool>,
+    pub sensors: std::collections::BTreeMap<u32, bool>,
+}
+
+impl LaserFlags {
+    pub fn is_empty(&self) -> bool {
+        self.weapons.is_empty() && self.direct.is_empty() && self.sensors.is_empty()
+    }
+
+    pub fn weapon(&self, id: u32, name: &str) -> bool {
+        self.weapons.get(&id).copied().unwrap_or_else(|| legacy_guidance(name))
+    }
+
+    pub fn direct(&self, id: u32, name: &str) -> bool {
+        self.direct.get(&id).copied().unwrap_or_else(|| legacy_guidance(name))
+    }
+
+    fn designator(&self, id: u32, name: &str) -> bool {
+        self.sensors.get(&id).copied().unwrap_or_else(|| {
+            ["Sniper", "AAS-52", "EOTS", "TADS", "(laser)"].iter().any(|label| name.contains(label))
+        })
+    }
+}
+
+// Older bases and saves have no explicit flags.
+fn legacy_guidance(name: &str) -> bool {
     matches!(name.split_whitespace().next(), Some("GBU-12" | "AGM-65E" | "AGM-114" | "AGM-114R" | "AGM-114K"))
 }
 
@@ -41,6 +69,7 @@ pub fn note(log: &mut ai::AiData, tick: Tick, u: &Unit, key: &str, value: &str) 
 }
 
 pub struct Markers<'a> {
+    pub laser: &'a LaserFlags,
     pub fits: &'a sense::Fits,
     pub models: &'a sense::SensorModels,
     pub land: &'a dyn crate::ground::Land,
@@ -53,10 +82,10 @@ impl Markers<'_> {
         let limit = if night { MARK_NIGHT } else { MARK_DAY };
         units.filter(|u| u.alive && u.side == shooter.side && sense::domain_of(u) == sense::AIR)
             .filter(|u| self.fits.0.get(&u.id).is_some_and(|fs| fs.iter()
-                .filter_map(|f| self.models.0.get(f.model as usize)).any(|s| {
+                .filter_map(|f| self.models.0.get(f.model as usize).map(|s| (f.model, s))).any(|(id, s)| {
                     matches!(s.kind, sense::SensorKind::Visual | sense::SensorKind::Infrared)
                         && (!night || s.kind == sense::SensorKind::Infrared)
-                        && ["Sniper", "AAS-52", "EOTS", "TADS", "(laser)"].iter().any(|label| s.name.contains(label))
+                        && self.laser.designator(id, &s.name)
                 })))
             .filter(|u| super::motion::distance(u.lat, u.lon, lat, lon) <= limit)
             .filter(|u| match mark {
