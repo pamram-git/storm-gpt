@@ -348,6 +348,9 @@ pub(crate) fn load_step(step: &str, done: f32) {
     crate::diag::log("load", &format!("{step} ({:.0} %)", done * 100.0));
 }
 pub(crate) fn load_scenario(name: &str) { if let Ok(mut l) = LOAD.lock() { l.get_or_insert_with(LoadView::default).scenario = name.into(); } }
+/// A new world starts loading (registry 48.19): the previous scenario's name and error are cleared,
+/// so the loading screen never shows the name of the simulation being replaced.
+pub(crate) fn load_reset() { if let Ok(mut l) = LOAD.lock() { let v = l.get_or_insert_with(LoadView::default); v.scenario.clear(); v.error.clear(); } }
 pub(crate) fn load_error(e: &str) { if let Ok(mut l) = LOAD.lock() { let v = l.get_or_insert_with(LoadView::default); v.error = e.into(); v.ready = true; } }
 
 /// Loading progress (the map window polls it while the engine starts or builds a new world).
@@ -1182,6 +1185,7 @@ pub fn sim_new_game(sim: tauri::State<'_, Sim>, id: String, nets: Option<String>
         if p.parent() != Some(scenarios_dir().as_path()) { return Err("scenario outside the scenarios folder".into()); }
     }
     let guard = LoadGuard::begin(&sim);
+    load_reset();
     load_step("load.scenario", 0.05);
     net_watch_reset();
     let Built { mut engine, title, names, id, text, warnings, nations } = build_scenario(base, &id, space.unwrap_or(true), geopolitics.unwrap_or(true), seed)
@@ -2363,6 +2367,9 @@ pub struct WeaponRow {
     mine: bool,
     /// Key of the weapon in the base, for its sheet (lot D1); empty when not found.
     key: String,
+    /// Registry 50.7: rounds of this weapon kept from automatic fire (fire reserve), on the
+    /// first launcher of the weapon only.
+    kept: u32,
 }
 
 #[derive(serde::Serialize)]
@@ -2506,7 +2513,8 @@ pub fn sim_unit(sim: tauri::State<'_, Sim>, id: u32) -> Result<Option<UnitCard>,
             let stores: u32 = a.stores.iter().filter(|s| s.weapon == l.weapon).map(|s| s.count).sum();
             Some(WeaponRow { launcher: j as u16, name: crate::names::tx(&m.name), kind: kind.into(), ready: l.ready, reserve: l.reserve + stores,
                              range_km: m.range_max.map(|r| r / 1000.0), min_km: m.range_min.map(|r| r / 1000.0), out: out_launchers.contains(&(j as u16)), busy: l.salvo.is_some(),
-                             loiter: e.loiter_endurance(l.weapon).is_some(), mine: m.kind == K::Mine, key: crate::dbsheet::key_by_name(&base, "weapon", &m.name) })
+                             loiter: e.loiter_endurance(l.weapon).is_some(), mine: m.kind == K::Mine, key: crate::dbsheet::key_by_name(&base, "weapon", &m.name),
+                             kept: if a.launchers.iter().position(|x| x.weapon == l.weapon) == Some(j) { e.fire_reserve().0.get(&(u.id, l.weapon)).copied().unwrap_or(0) } else { 0 } })
         }).collect()).unwrap_or_default();
         let naval = matches!(u.motion, Motion::Sea(_));
         let damage = hull.map(|h| DamageView {
@@ -3733,6 +3741,16 @@ pub fn sim_shoot_scoot(sim: tauri::State<'_, Sim>, seq: u32, scope: String, id: 
     sim.send(Ctl::Order(seq, Command::SetShootScoot { side: PLAYER_SIDE, unit, on }))
 }
 
+/// Registry 50.7: fire reserve of one of the player's units: it keeps `pct` % (0 to 100, 0 clears
+/// it) of each weapon it carries now from its own automatic fire (`Command::SetFireReserve`).
+#[tauri::command(async)]
+pub fn sim_fire_reserve(sim: tauri::State<'_, Sim>, seq: u32, unit: u32, pct: u8) -> Result<(), String> {
+    if pct > 100 { return Err("fire reserve: 0 to 100 %".into()); }
+    let own = sim.inspect(move |e| e.unit(UnitId(unit)).is_some_and(|u| u.side == PLAYER_SIDE && u.alive))?;
+    if !own { return Err(format!("unit {unit} is not one of the player's")); }
+    sim.send(Ctl::Order(seq, Command::SetFireReserve { side: PLAYER_SIDE, unit: UnitId(unit), pct }))
+}
+
 /// Lot M31d (point 26.10): the jamming option of one of the player's escort missions.
 #[tauri::command(async)]
 pub fn sim_escort_jam(sim: tauri::State<'_, Sim>, seq: u32, id: u32, on: bool) -> Result<(), String> {
@@ -3969,13 +3987,15 @@ static LAST_MISSION: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32
 /// (the same parameter) on the racetrack, jammers on in `start_in_min` minutes and end of the
 /// mission in `end_in_min` minutes (from now). Requirement F-31: screen (`screen`) from (`lat`,
 /// `lon`) to (`line_lat`, `line_lon`), falling back to `fallback_*`, `depth_m` and `ratio`; fire
-/// support (`support`) of the mission `lead`.
+/// support (`support`) of the mission `lead`. Registry 48.5: `shape_from`, a mission of the side
+/// whose polygon zone the new one takes (re-attack), ignored when it has none. Returns the new
+/// mission's number.
 #[tauri::command(async)]
 #[allow(clippy::too_many_arguments)]
 pub fn sim_mission_new(sim: tauri::State<'_, Sim>, seq: u32, kind: String, lat: f64, lon: f64, radius_km: f64, alt: Option<f64>, domains: Option<Vec<String>>,
                        lead: Option<u32>, fallback_lat: Option<f64>, fallback_lon: Option<f64>, count: Option<u32>, spacing_m: Option<f64>, speed_kt: Option<f64>,
                        loss_pct: Option<u8>, axis: Option<Vec<[f64; 2]>>, start_in_min: Option<f64>, end_in_min: Option<f64>,
-                       line_lat: Option<f64>, line_lon: Option<f64>, depth_m: Option<f64>, ratio: Option<f64>) -> Result<u32, String> {
+                       line_lat: Option<f64>, line_lon: Option<f64>, depth_m: Option<f64>, ratio: Option<f64>, shape_from: Option<u32>) -> Result<u32, String> {
     use storm_core::engine::missions::{MissionKind as K, Zone};
     use storm_core::engine::sense::{LAND, SURFACE};
     use std::sync::atomic::Ordering;
@@ -4043,6 +4063,10 @@ pub fn sim_mission_new(sim: tauri::State<'_, Sim>, seq: u32, kind: String, lat: 
     let id = free.max(LAST_MISSION.load(Ordering::Relaxed) + 1);
     LAST_MISSION.store(id, Ordering::Relaxed);
     sim.send(Ctl::Order(seq, Command::DefineMission { id, side: PLAYER_SIDE, kind: k }))?;
+    // Registry 48.5: a re-attack keeps the polygon zone of the mission it repeats.
+    if let Some(from) = shape_from && sim.inspect(move |e| e.shapes().missions.contains_key(&from))? {
+        sim.send(Ctl::Order(seq, Command::CopyMissionShape { id, side: PLAYER_SIDE, from }))?;
+    }
     Ok(id)
 }
 
@@ -4063,13 +4087,13 @@ pub fn sim_resupply_new(sim: tauri::State<'_, Sim>, seq: u32, from: u16, to: u16
     Ok(id)
 }
 
-/// New objective of the player's side (lot P9.4): `kind` hold, take, deny, destroy (zone in
-/// degrees and km), protect (`unit`), endure (`minutes` from now); `domains` air, surface,
-/// subsurface, land for « deny ».
+/// New objective of the player's side (lot P9.4): `kind` hold, take, deny, destroy, neutralize
+/// (zone in degrees and km), protect (`unit`), endure (`minutes` from now); `domains` air,
+/// surface, subsurface, land for « deny », and `allowed` its tolerance (registry 50.1).
 #[tauri::command(async)]
 #[allow(clippy::too_many_arguments)]
 pub fn sim_objective_new(sim: tauri::State<'_, Sim>, seq: u32, kind: String, lat: Option<f64>, lon: Option<f64>, radius_km: Option<f64>, domains: Option<Vec<String>>,
-                         unit: Option<u32>, minutes: Option<f64>, value: f64, phase: u32) -> Result<u32, String> {
+                         unit: Option<u32>, minutes: Option<f64>, value: f64, phase: u32, allowed: Option<u32>) -> Result<u32, String> {
     use storm_core::engine::missions::{PlayerObjective as P, Zone};
     use storm_core::engine::sense::{AIR, LAND, SUBSURFACE, SURFACE};
     use std::sync::atomic::Ordering;
@@ -4080,9 +4104,13 @@ pub fn sim_objective_new(sim: tauri::State<'_, Sim>, seq: u32, kind: String, lat
         "take" => P::Take { zone: zone()? },
         "deny" => {
             let bits = domains.unwrap_or_default().iter().fold(0u8, |b, x| b | match x.as_str() { "air" => AIR, "surface" => SURFACE, "subsurface" => SUBSURFACE, "land" => LAND, _ => 0 });
-            P::Deny { zone: zone()?, domains: if bits == 0 { AIR | SURFACE | SUBSURFACE | LAND } else { bits } }
+            let domains = if bits == 0 { AIR | SURFACE | SUBSURFACE | LAND } else { bits };
+            // Registry 50.1: a tolerance above zero makes it the tolerant "interdire".
+            match allowed.filter(|n| *n > 0) { Some(n) => P::DenyAtMost { zone: zone()?, domains, allowed: n.min(1000) }, None => P::Deny { zone: zone()?, domains } }
         }
         "destroy" => P::Destroy { zone: zone()? },
+        // Registry 48.13: "neutraliser" any enemy unit in the zone.
+        "neutralize" => P::Neutralize { zone: zone()? },
         "protect" => P::Protect { unit: UnitId(unit.ok_or("no unit to protect")?) },
         "endure" => P::Endure { until: storm_core::time::Tick(now.0 + (minutes.unwrap_or(60.0).clamp(1.0, 7.0 * 24.0 * 60.0) * 60.0 / TICK_S) as u64) },
         x => return Err(format!("unknown objective kind {x}")),
@@ -4094,6 +4122,37 @@ pub fn sim_objective_new(sim: tauri::State<'_, Sim>, seq: u32, kind: String, lat
     Ok(id)
 }
 static LAST_OBJECTIVE: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
+
+/// Registry 48.2: edit an objective of the player's side, which keeps its kind: `value`,
+/// `phase`, and as its kind allows a new zone (degrees and km, all three or none), the unit to
+/// protect, the tolerance of « interdire » or the minutes left for « durer ». Sent as
+/// `Command::EditObjective`, journaled; the engine refuses another side's objective and values
+/// out of range.
+#[tauri::command(async)]
+#[allow(clippy::too_many_arguments)]
+pub fn sim_objective_edit(sim: tauri::State<'_, Sim>, seq: u32, id: u32, value: f64, phase: u32, lat: Option<f64>, lon: Option<f64>, radius_km: Option<f64>,
+                          unit: Option<u32>, allowed: Option<u32>, minutes: Option<f64>) -> Result<(), String> {
+    use storm_core::engine::missions::{ObjectiveEdit, Zone, PLAYER_OBJECTIVE};
+    // Decision of the integrator (26/12/2026): only the player's own objectives are editable,
+    // so that the score of the scenario's objectives cannot be changed during play.
+    if id & PLAYER_OBJECTIVE == 0 { return Err("only your own objectives can be edited".into()); }
+    if !value.is_finite() || !(0.0..=1000.0).contains(&value) { return Err("value out of range (0 to 1000)".into()); }
+    let zone = match (lat, lon, radius_km) {
+        (Some(a), Some(b), Some(r)) => {
+            if !(a.is_finite() && b.is_finite() && r.is_finite()) || a.abs() > 90.0 || b.abs() > 180.0 || !(0.5..=500.0).contains(&r) { return Err("zone out of range (radius 0.5 to 500 km)".into()); }
+            Some(Zone { lat: a * DEG, lon: b * DEG, radius: r * 1000.0 })
+        }
+        (None, None, None) => None,
+        _ => return Err("incomplete zone".into()),
+    };
+    let until = match minutes {
+        Some(m) if m.is_finite() && (1.0..=7.0 * 24.0 * 60.0).contains(&m) => Some(storm_core::time::Tick(sim.inspect(|e| e.tick())?.0 + (m * 60.0 / TICK_S) as u64)),
+        Some(_) => return Err("duration out of range".into()),
+        None => None,
+    };
+    let edit = ObjectiveEdit { value, phase, zone, allowed: allowed.map(|n| n.min(1000)), unit: unit.map(UnitId), until };
+    sim.send(Ctl::Order(seq, Command::EditObjective { id, side: PLAYER_SIDE, edit }))
+}
 
 /// Remove an objective the player defined (lot P9.4).
 #[tauri::command(async)]
@@ -4528,6 +4587,9 @@ pub struct PlanMission {
     radius_km: f64,
     /// Outline (degrees, lat lon) when the scenario gave the zone as a polygon (lot ED3 bis).
     poly: Option<Vec<[f64; 2]>>,
+    /// Registry 48.5: target domains of a strike ("surface", "land"), empty for the other kinds
+    /// (a re-attack takes them back).
+    domains: Vec<&'static str>,
     alt: Option<f64>,
     /// Escort: the mission it escorts.
     lead: Option<u32>,
@@ -4756,6 +4818,16 @@ pub struct PlanObjective {
     phase: u32,
     /// Lot V0d (F-41): the missions of the side attached to it.
     missions: Vec<u32>,
+    /// Registry 48.3: progress in figures (`Engine::objective_progress`).
+    progress: storm_core::engine::missions::ObjectiveProgress,
+    /// Registry 48.2 (edit form): domains of « interdire » (air, surface, subsurface, land), its
+    /// tolerance, the unit protected when there is one, minutes left for « durer ».
+    domains: Vec<&'static str>,
+    allowed: Option<u32>,
+    unit: Option<u32>,
+    minutes: Option<f64>,
+    /// Minutes a « tenir » or « interdire » must hold to count (point 27.39).
+    hold_min: f64,
 }
 
 #[derive(serde::Serialize)]
@@ -4817,6 +4889,7 @@ fn planned_on_station(sim: &Sim) -> BTreeMap<String, u8> {
 #[tauri::command(async)]
 pub fn sim_plans(sim: tauri::State<'_, Sim>) -> Result<PlansView, String> {
     use storm_core::engine::missions::{MissionKind as K, MissionState as S, ObjectiveKind as O};
+    use storm_core::engine::sense::{LAND as LAND_D, SURFACE as SURFACE_D};
     let names = sim.names();
     let base = sim.base.clone().ok_or("engine not running")?;
     let planned = planned_on_station(&sim);
@@ -4829,7 +4902,9 @@ pub fn sim_plans(sim: tauri::State<'_, Sim>) -> Result<PlansView, String> {
             PlanMission {
                 id: m.id, name: crate::names::tx(&m.name), kind: m.kind.label().into(),
                 state: match m.state { S::Active => "active", S::Done => "done", S::Failed => "failed", S::Cancelled => "cancelled", S::Waiting => "waiting" }.into(),
-                lat: z.map_or(0.0, |z| z.lat / DEG), lon: z.map_or(0.0, |z| z.lon / DEG), radius_km: z.map_or(0.0, |z| z.radius / 1000.0), poly: mission_poly(e, m.id), alt, lead: match m.kind { K::Escort { lead } | K::Support { mission: lead } => Some(lead), _ => None },
+                lat: z.map_or(0.0, |z| z.lat / DEG), lon: z.map_or(0.0, |z| z.lon / DEG), radius_km: z.map_or(0.0, |z| z.radius / 1000.0), poly: mission_poly(e, m.id),
+                domains: match m.kind { K::Strike { domains, .. } => [(SURFACE_D, "surface"), (LAND_D, "land")].into_iter().filter(|(b, _)| domains & b != 0).map(|(_, n)| n).collect(), _ => Vec::new() },
+                alt, lead: match m.kind { K::Escort { lead } | K::Support { mission: lead } => Some(lead), _ => None },
                 units: m.legs.keys().map(|u| u.0).collect(), had: m.had, arriving: e.mission_arrivals(m.id).map(|(t, n)| (t.0, n)),
                 after: m.links.after.map(|a| LinkView { mission: a.mission, on: a.on.code().into(), delay_min: a.delay.0 as f64 * TICK_S / 60.0, take_units: a.take_units }),
                 cancel_with: m.links.cancel_with, coord: m.links.coord.map(|g| e.coord_group_name(g).map_or_else(|| format!("#{}", g & 0x00ff_ffff), str::to_string)),
@@ -4859,6 +4934,15 @@ pub fn sim_plans(sim: tauri::State<'_, Sim>) -> Result<PlansView, String> {
             kind: match o.kind { O::Hold { .. } => "obj.hold", O::Take { .. } => "obj.take", O::Deny { .. } | O::DenyAtMost { .. } => "obj.deny", O::Destroy { .. } => "obj.destroy", O::Protect { .. } => "obj.protect", O::Endure { .. } => "obj.endure", O::Neutralize { .. } => "obj.neutralize" }.into(),
             status: status_key(e, o).into(),
             value: o.value, phase: o.phase, missions: e.objective_missions(o.id),
+            progress: e.objective_progress(o),
+            domains: match o.kind { O::Deny { domains, .. } | O::DenyAtMost { domains, .. } => {
+                use storm_core::engine::sense::{AIR, LAND, SUBSURFACE, SURFACE};
+                [(AIR, "air"), (SURFACE, "surface"), (SUBSURFACE, "subsurface"), (LAND, "land")].into_iter().filter(|(b, _)| domains & b != 0).map(|(_, n)| n).collect()
+            } _ => Vec::new() },
+            allowed: match o.kind { O::Deny { .. } => Some(0), O::DenyAtMost { allowed, .. } => Some(allowed), _ => None },
+            unit: match &o.kind { O::Protect { units } if units.len() == 1 => Some(units[0].0), _ => None },
+            minutes: match o.kind { O::Endure { until } => Some(until.0.saturating_sub(e.tick().0) as f64 * TICK_S / 60.0), _ => None },
+            hold_min: storm_core::engine::missions::HOLD_S / 60.0,
         }).collect();
         let loiter = e.munitions().into_iter().filter(|m| m.side == PLAYER_SIDE).filter_map(|m| match m.aim {
             storm_core::engine::weapons::Aim::Area { lat, lon, radius } => Some(LoiterZone { lat: lat / DEG, lon: lon / DEG, radius_km: radius / 1000.0, munition: m.id,

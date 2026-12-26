@@ -135,7 +135,10 @@ const MAGIC: &[u8; 8] = b"STORMSAV";
 /// image's last field). Read as none for formats 38 to 62.
 /// Format 64 (registry 48.4): the journal may hold `Command::SetMissionArea` (appended last).
 /// Same layout as format 63, read unchanged.
-pub const SAVE_FORMAT: u32 = 64;
+/// Format 65 (lot P36): the journal may hold `Command::EditObjective`, `Command::SetFireReserve`
+/// and `Command::CopyMissionShape`, and the player's objectives may be `PlayerObjective::Neutralize`
+/// or `PlayerObjective::DenyAtMost` (all appended last). Same layout as format 64, read unchanged.
+pub const SAVE_FORMAT: u32 = 65;
 /// End mark of the trailer holding the initial image (format 54).
 const ORIGIN_MAGIC: &[u8; 8] = b"STORMORG";
 /// First format that may carry the initial image.

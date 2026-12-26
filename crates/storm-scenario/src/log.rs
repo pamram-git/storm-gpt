@@ -29,6 +29,42 @@ pub fn shot_end(event: &Event) -> Option<(u32, String)> {
     }
 }
 
+/// Registry 45.2: the munitions of another side that `viewer` knows of (aimed or locked at one of
+/// its units, or engaged by one of its interceptors), and for every munition destroyed in flight,
+/// the interceptor that destroyed it (the first). Empty sets in God's eye (`viewer = None`).
+pub fn enemy_munitions(e: &Engine, viewer: Option<u8>) -> (std::collections::BTreeSet<u32>, BTreeMap<u32, u32>) {
+    let mut threats = std::collections::BTreeSet::new();
+    let mut killer = BTreeMap::new();
+    let Some(v) = viewer else { return (threats, killer) };
+    let log = e.engagements();
+    let side_of = |id: UnitId| e.unit(id).map(|u| u.side);
+    let mine = |id: UnitId| side_of(id) == Some(v);
+    let shooters: BTreeMap<u32, UnitId> = log.iter().filter_map(|ev| match ev { Event::Launch { munition, shooter, .. } => Some((*munition, *shooter)), _ => None }).collect();
+    let pics: BTreeMap<u8, storm_core::engine::sense::Picture> = log.iter().filter_map(|ev| match ev {
+        Event::Launch { shooter, aim: Aim::Contact(_), .. } if !mine(*shooter) => side_of(*shooter), _ => None,
+    }).collect::<std::collections::BTreeSet<u8>>().into_iter().map(|sd| (sd, e.picture(sd))).collect();
+    for ev in log {
+        match ev {
+            Event::Launch { munition, shooter, aim, .. } if !mine(*shooter) => {
+                let at = match aim {
+                    Aim::Unit(id) => Some(*id),
+                    Aim::Contact(c) => side_of(*shooter).and_then(|sd| pics.get(&sd)).and_then(|p| p.tracks.get(c)).map(|tr| tr.src),
+                    _ => None,
+                };
+                if at.is_some_and(mine) { threats.insert(*munition); }
+            }
+            Event::Launch { shooter, aim: Aim::Munition(m), .. } if mine(*shooter) => { threats.insert(*m); }
+            Event::Lock { munition, target, .. } if mine(*target) && shooters.get(munition).is_some_and(|s| !mine(*s)) => { threats.insert(*munition); }
+            Event::Intercept { munition, target, kill, .. } => {
+                if shooters.get(munition).is_some_and(|s| mine(*s)) { threats.insert(*target); }
+                if *kill { killer.entry(*target).or_insert(*munition); }
+            }
+            _ => {}
+        }
+    }
+    (threats, killer)
+}
+
 /// Warning ahead of an adverse satellite pass (s), lot P11.3.
 pub const SPACE_LEAD_S: f64 = 600.0;
 
@@ -79,6 +115,7 @@ pub fn lines(e: &Engine, names: &BTreeMap<u32, String>, platform_name: &dyn Fn(u
         Aim::Area { radius, .. } => t("log.an_area", &[&format!("{:.1}", radius / 1000.0)]),
         Aim::Munition(_) => t("log.incoming_munition", &[]),
     };
+    let (threats, killer) = enemy_munitions(e, viewer);
     let mut out = Vec::new();
     // Units whose end the damage model reports itself (`Sunk`): no second loss line for them.
     let sunk: std::collections::BTreeSet<UnitId> = log.iter().filter_map(|ev| if let Event::Sunk { unit, .. } = ev { Some(*unit) } else { None }).collect();
@@ -121,12 +158,19 @@ pub fn lines(e: &Engine, names: &BTreeMap<u32, String>, platform_name: &dyn Fn(u
             }
             Event::Lost { t: at, munition, why } => {
                 let Some((s, w)) = munition_of(*munition) else { continue };
-                if *why == Loss::Intercepted {
-                    // A munition of the other side shot down is told by the Intercept line.
-                    if !mine(s) { continue; }
+                if !mine(s) {
+                    // Registry 45.2: a munition of another side the viewer knew of. Shot down by one
+                    // of the viewer's interceptors, the Intercept line tells it already.
+                    if !threats.contains(munition) { continue; }
+                    let by = if *why == Loss::Intercepted { killer.get(munition).and_then(|m| munition_of(*m)) } else { None };
+                    match by {
+                        Some((is, _)) if mine(is) => continue,
+                        Some((is, iw)) => (*at, false, "touche", t("log.enemy_intercepted", &[&weapon(w), &weapon(iw), &unit_name(is)])),
+                        None => (*at, false, "perdu", t("log.enemy_lost", &[&weapon(w)])),
+                    }
+                } else if *why == Loss::Intercepted {
                     (*at, true, "perdu", t("log.shot_down", &[&weapon(w), &unit_name(s)]))
                 } else {
-                    if !mine(s) { continue; }
                     let why = match why { Loss::Missed => "log.loss.missed", Loss::OutOfRange => "log.loss.out_of_range", Loss::Spent => "log.loss.spent",
                         Loss::Crashed => "log.loss.crashed", Loss::Decoyed => "log.loss.decoyed", Loss::Intercepted => "log.loss.intercepted", Loss::TargetGone => "log.loss.target_gone" };
                     (*at, true, "perdu", t("log.lost", &[&weapon(w), &unit_name(s), &t(why, &[])]))

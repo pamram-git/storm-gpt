@@ -446,6 +446,18 @@ pub enum Command {
     /// See `Engine::set_mission_area`. Planning at the headquarters: no order delay. Appended last
     /// (save format 64).
     SetMissionArea { id: u32, side: u8, lat: Option<f64>, lon: Option<f64>, radius: Option<f64>, alt: Option<f64> },
+    /// Registry 48.2: change the value, phase and zone (or unit, tolerance, end) of an objective
+    /// of `side`, which keeps its kind; see `Engine::edit_objective`. Planning at the
+    /// headquarters: no order delay. Appended last (needs a save format bump).
+    EditObjective { id: u32, side: u8, edit: missions::ObjectiveEdit },
+    /// Registry 50.7: the unit of `side` keeps `pct` % (0 to 100, 0 clears it) of each weapon it
+    /// carries now from its own automatic fire (`Engine::set_fire_reserve`). Appended last
+    /// (needs a save format bump).
+    SetFireReserve { side: u8, unit: UnitId, pct: u8 },
+    /// Registry 48.5: mission `id` of `side` takes the polygon zone of mission `from` of the same
+    /// side (a re-attack keeps the outline of the mission it repeats). Planning at the
+    /// headquarters: no order delay. Appended last (needs a save format bump).
+    CopyMissionShape { id: u32, side: u8, from: u32 },
 }
 
 /// Kinds of jammers of `Command::SetJammer` (lot M30a, point 27.22).
@@ -475,7 +487,8 @@ impl Command {
             | Command::Fire { unit, .. } | Command::SetJamming { unit, .. } | Command::SetRoe { unit, .. } | Command::PopSmoke { unit } | Command::FireAt { unit, .. }
             | Command::SetRadioSilence { unit, .. } | Command::AssignMission { unit, .. } | Command::LeaveMission { unit } | Command::Attack { unit, .. } | Command::CancelAttack { unit } | Command::SetRoads { unit, .. } | Command::ClearRoe { unit }
             | Command::LayMines { unit, .. } | Command::Replenish { unit, .. } | Command::Dip { unit, .. } | Command::AsatTarget { unit, .. } | Command::SetJammer { unit, .. } | Command::DemolishBridge { unit, .. } | Command::AirRefuel { unit, .. }
-            | Command::StayOnGround { unit } | Command::TakeOff { unit } | Command::LaunchUuv { unit } | Command::RecoverUuv { unit } | Command::SetUnitLoadout { unit, .. } | Command::Embark { unit, .. } | Command::Follow { unit, .. } => unit,
+            | Command::StayOnGround { unit } | Command::TakeOff { unit } | Command::LaunchUuv { unit } | Command::RecoverUuv { unit } | Command::SetUnitLoadout { unit, .. } | Command::Embark { unit, .. } | Command::Follow { unit, .. }
+            | Command::SetFireReserve { unit, .. } => unit,
             Command::Disembark { carrier } | Command::Airdrop { carrier, .. } | Command::DisembarkAt { carrier, .. } => carrier,
             Command::SetDomainRoe { level: weapons::Level::Unit, unit, .. } => unit,
             Command::SetDomainRoe { .. } | Command::SetLevelEmcon { .. } | Command::DefineObjective { .. } | Command::RemoveObjective { .. } => UnitId(u32::MAX),
@@ -486,7 +499,8 @@ impl Command {
             | Command::CyberStart { .. } | Command::CyberCancel { .. } | Command::SetCyberPosture { .. } | Command::SetMissionLinks { .. } | Command::DefineCoordGroup { .. }
             | Command::SetStrikePlan { .. } | Command::SetGroupTot { .. } | Command::SetAirLogistics { .. } | Command::SetMissionLoadout { .. } | Command::EditFlightPlan { .. } | Command::SetEscortJam { .. } | Command::SetReleaseLine { .. }
             | Command::DelegateUnit { .. } | Command::Delegate { .. } | Command::DeclareChannel { .. } | Command::RetaskMission { .. }
-            | Command::DefineRoeZone { .. } | Command::AddRoeZonePoint { .. } | Command::RemoveRoeZone { .. } | Command::SetPosture { .. } | Command::SetMissionArea { .. } => UnitId(u32::MAX),
+            | Command::DefineRoeZone { .. } | Command::AddRoeZonePoint { .. } | Command::RemoveRoeZone { .. } | Command::SetPosture { .. } | Command::SetMissionArea { .. }
+            | Command::CopyMissionShape { .. } | Command::EditObjective { .. } => UnitId(u32::MAX),
             | Command::SetMissionObjective { .. } | Command::FormGroup { .. } | Command::GroupAdd { .. } | Command::GroupRemove { .. }
             | Command::SetGroupLeader { .. } | Command::SetGroupStyle { .. } | Command::DissolveGroup { .. } => UnitId(u32::MAX),
             Command::SetWeaponDoctrine { unit, .. } | Command::SetAirTactic { unit, .. } | Command::SetSubReflex { unit, .. } | Command::SetShootScoot { unit, .. } => unit.unwrap_or(UnitId(u32::MAX)),
@@ -1410,6 +1424,13 @@ impl Engine {
         let r = &mut self.world.resource_mut::<weapons::FireReserve>().0;
         r.retain(|(u, _), _| *u != unit);
         if pct > 0 { r.extend(keep.into_iter().filter(|(_, k)| *k > 0)); }
+    }
+    /// Registry 50.7: the fire reserve of a unit of `side` set by an order (`Command::SetFireReserve`):
+    /// refused for another side's unit, a destroyed one, or a share above 100 %.
+    pub fn order_fire_reserve(&mut self, side: u8, unit: UnitId, pct: u8) -> bool {
+        if pct > 100 || self.unit(unit).is_none_or(|u| u.side != side || !u.alive) { return false; }
+        self.set_fire_reserve(unit, pct);
+        true
     }
     pub fn fire_reserve(&self) -> &weapons::FireReserve { self.world.resource::<weapons::FireReserve>() }
     /// Registry 46.1: fuel (kg) the drop tanks fitted to a unit hold full.
@@ -2468,6 +2489,7 @@ impl Engine {
             let name = format!("{}-{}", kind.code(), id & 0x007f_ffff);
             return self.add_objective(missions::Objective { id, side, name, kind: kind.kind(), value: value.clamp(0.0, 1000.0), phase }).is_ok();
         }
+        if let Command::EditObjective { id, side, edit } = c { return self.edit_objective(id, side, &edit).is_ok(); }
         if let Command::RemoveObjective { id } = c {
             if id & missions::PLAYER_OBJECTIVE == 0 { return false; }
             let mut p = self.world.resource_mut::<missions::Plans>();
@@ -2680,6 +2702,8 @@ impl Engine {
             let centre = match (lat, lon) { (Some(a), Some(b)) => Some((a, b)), (None, None) => None, _ => return false };
             return self.set_mission_area(id, side, centre, radius, alt).is_ok();
         }
+        if let Command::SetFireReserve { side, unit, pct } = c { return self.order_fire_reserve(side, unit, pct); }
+        if let Command::CopyMissionShape { id, side, from } = c { return self.copy_mission_shape(id, side, from).is_ok(); }
         if let Command::StayOnGround { unit } = c { return self.stay_on_ground(unit); }
         if let Command::TakeOff { unit } = c { return self.take_off(unit, t); }
         // Registry 24.29: launch and recovery of an unmanned underwater vehicle carried by a ship.
@@ -3191,7 +3215,8 @@ fn apply(u: &mut Unit, c: Command) {
         | Command::DelegateUnit { .. } | Command::Delegate { .. } | Command::DeclareChannel { .. } | Command::RetaskMission { .. }
         | Command::SetShootScoot { .. } | Command::SetEscortJam { .. } | Command::SetReleaseLine { .. } | Command::AirRefuel { .. }
         | Command::StayOnGround { .. } | Command::TakeOff { .. } | Command::LaunchUuv { .. } | Command::RecoverUuv { .. } | Command::SetUnitLoadout { .. } | Command::Embark { .. } | Command::Disembark { .. } | Command::Airdrop { .. } | Command::DisembarkAt { .. }
-        | Command::DefineRoeZone { .. } | Command::AddRoeZonePoint { .. } | Command::RemoveRoeZone { .. } | Command::SetPosture { .. } | Command::SetMissionArea { .. } => {} // applied by `exec`
+        | Command::DefineRoeZone { .. } | Command::AddRoeZonePoint { .. } | Command::RemoveRoeZone { .. } | Command::SetPosture { .. } | Command::SetMissionArea { .. }
+        | Command::SetFireReserve { .. } | Command::CopyMissionShape { .. } | Command::EditObjective { .. } => {} // applied by `exec`
         | Command::SetMissionObjective { .. } | Command::FormGroup { .. } | Command::GroupAdd { .. } | Command::GroupRemove { .. }
         | Command::SetGroupLeader { .. } | Command::SetGroupStyle { .. } | Command::DissolveGroup { .. } => {} // applied by `exec`
         Command::HoldOnGround { until, .. } => if let (Motion::Air(_), Some((la, lo, h))) = (u.motion, u.home) {
@@ -3263,3 +3288,7 @@ mod tests_h5;
 mod tests_cover;
 #[cfg(test)]
 mod tests_p26;
+#[cfg(test)]
+mod tests_p36;
+#[cfg(test)]
+mod tests_p36b;

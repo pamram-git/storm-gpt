@@ -66,6 +66,7 @@ pub fn events(e: &Engine, domain_of: &dyn Fn(UnitId) -> Option<Domain>, viewer: 
     let mut launched: BTreeMap<u32, (UnitId, u32)> = BTreeMap::new();
     for ev in log { if let Event::Launch { munition, shooter, weapon, .. } = ev { launched.insert(*munition, (*shooter, *weapon)); } }
     let shooter = |m: u32| launched.get(&m).map(|x| x.0);
+    let (threats, killer) = crate::log::enemy_munitions(e, viewer);
     let mut out: Vec<SoundEvent> = Vec::new();
     fn add(out: &mut Vec<SoundEvent>, since: u64, tick: u64, id: Option<&'static str>) { if let Some(id) = id && tick > since { out.push(SoundEvent { tick, id }); } }
     macro_rules! push { ($tick:expr, $id:expr) => { add(&mut out, since, $tick, $id) }; }
@@ -113,8 +114,12 @@ pub fn events(e: &Engine, domain_of: &dyn Fn(UnitId) -> Option<Domain>, viewer: 
                 // Who sank it is not told: a sunk enemy submarine the side follows counts as its kill.
                 if !mine(*unit) && seen(*unit) && domain_of(*unit) == Some(Domain::Subsurface) && killed.insert(*unit) { push!(t.0, Some("sous-marin/sous-marin-ennemi-coule")); }
             }
-            Event::Intercept { t, munition, kill: true, .. } => {
-                if shooter(*munition).is_some_and(mine) { push!(t.0, Some("mer/missile-intercepte")); }
+            Event::Intercept { t, munition, target, kill: true, .. } => {
+                // Registry 45.2: also a munition aimed at the viewer's units shot down by another
+                // side's interceptor (same sound); once per munition.
+                let ours = shooter(*munition).is_some_and(mine);
+                let for_us = !ours && threats.contains(target) && killer.get(target) == Some(munition);
+                if ours || for_us { push!(t.0, Some("mer/missile-intercepte")); }
             }
             Event::SystemHit { t, unit, destroyed, .. } => {
                 if !mine(*unit) { continue; }

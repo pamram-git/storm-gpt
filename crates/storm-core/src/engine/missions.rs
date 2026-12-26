@@ -78,6 +78,10 @@ pub enum PlayerObjective {
     Destroy { zone: Zone },
     Protect { unit: UnitId },
     Endure { until: Tick },
+    /// Registry 48.13: "neutraliser" any enemy unit in the zone. Appended last (journal).
+    Neutralize { zone: Zone },
+    /// Registry 50.1: "interdire" with a tolerance of `allowed` enemy units. Appended last.
+    DenyAtMost { zone: Zone, domains: u8, allowed: u32 },
 }
 
 impl PlayerObjective {
@@ -89,17 +93,50 @@ impl PlayerObjective {
             PlayerObjective::Destroy { zone } => ObjectiveKind::Destroy { zone, platforms: Vec::new() },
             PlayerObjective::Protect { unit } => ObjectiveKind::Protect { units: vec![unit] },
             PlayerObjective::Endure { until } => ObjectiveKind::Endure { until },
+            PlayerObjective::Neutralize { zone } => ObjectiveKind::Neutralize { zone, platforms: Vec::new() },
+            PlayerObjective::DenyAtMost { zone, domains, allowed } => ObjectiveKind::DenyAtMost { zone, domains, allowed },
         }
     }
     /// Short code of the objective's name ("TENIR-2" in French data, codes stay English).
     pub fn code(self) -> &'static str {
-        match self { PlayerObjective::Hold { .. } => "HOLD", PlayerObjective::Take { .. } => "TAKE", PlayerObjective::Deny { .. } => "DENY",
-            PlayerObjective::Destroy { .. } => "DESTROY", PlayerObjective::Protect { .. } => "PROTECT", PlayerObjective::Endure { .. } => "ENDURE" }
+        match self { PlayerObjective::Hold { .. } => "HOLD", PlayerObjective::Take { .. } => "TAKE", PlayerObjective::Deny { .. } | PlayerObjective::DenyAtMost { .. } => "DENY",
+            PlayerObjective::Destroy { .. } => "DESTROY", PlayerObjective::Protect { .. } => "PROTECT", PlayerObjective::Endure { .. } => "ENDURE",
+            PlayerObjective::Neutralize { .. } => "NEUTRALIZE" }
     }
 }
 
 /// Bit of an objective number that marks it as the player's own (it may remove it).
 pub const PLAYER_OBJECTIVE: u32 = 0x0080_0000;
+
+/// Registry 48.2: the new fields of an edited objective (`Command::EditObjective`); `None`
+/// keeps a field. `value` and `phase` are always given.
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+pub struct ObjectiveEdit {
+    pub value: f64,
+    pub phase: u32,
+    /// New zone, for the kinds with one.
+    pub zone: Option<Zone>,
+    /// Tolerance of "interdire" (enemy units allowed in the zone).
+    pub allowed: Option<u32>,
+    /// Unit to protect, for a "protéger" objective with one unit.
+    pub unit: Option<UnitId>,
+    /// End of a "durer" objective.
+    pub until: Option<Tick>,
+}
+
+/// Registry 48.3: progress of an objective in figures (`Engine::objective_progress`).
+#[derive(Clone, Copy, Debug, PartialEq, Serialize)]
+#[serde(tag = "type", rename_all = "snake_case")]
+pub enum ObjectiveProgress {
+    /// Targets destroyed or out of action ("détruire", "neutraliser") or units alive
+    /// ("protéger"): `done` of `total`.
+    Count { done: u32, total: u32 },
+    /// Enemy units in the zone against the number allowed; own ground units in it ("prendre");
+    /// how long "tenir" and "interdire" have held so far (s, at most `HOLD_S`).
+    Zone { enemies: u32, allowed: u32, own: Option<u32>, held_s: Option<f64> },
+    /// Seconds left before the end of "durer".
+    Time { left_s: f64 },
+}
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Objective { pub id: u32, pub side: u8, pub name: String, pub kind: ObjectiveKind, pub value: f64, pub phase: u32 }
@@ -811,6 +848,21 @@ impl Engine {
         Ok(())
     }
 
+    /// Registry 48.5: mission `id` of `side` takes the polygon zone of mission `from` (same side;
+    /// `id` open). Refused when `from` has no polygon (`Command::CopyMissionShape`).
+    pub fn copy_mission_shape(&mut self, id: u32, side: u8, from: u32) -> Result<(), String> {
+        {
+            let p = self.world.resource::<Plans>();
+            let m = p.missions.get(&id).ok_or_else(|| format!("shape: no mission {id}"))?;
+            let f = p.missions.get(&from).ok_or_else(|| format!("shape: no mission {from}"))?;
+            if m.side != side || f.side != side { return Err(format!("shape: missions {id} and {from} are not both of side {side}")); }
+            if !matches!(m.state, MissionState::Active | MissionState::Waiting) { return Err(format!("shape: mission {id} has ended")); }
+        }
+        let poly = self.world.resource::<super::shapes::Shapes>().missions.get(&from).cloned().ok_or_else(|| format!("shape: mission {from} has no polygon"))?;
+        self.world.resource_mut::<super::shapes::Shapes>().missions.insert(id, poly);
+        Ok(())
+    }
+
     /// Registry 48.4: move the zone (centre `lat`, `lon` in radians, `radius` in m) and/or change
     /// the altitude (`alt`, m) of an open mission of `side` (`Command::SetMissionArea`); a field
     /// left `None` keeps its value, the centre takes both coordinates. Bounds as at creation
@@ -934,6 +986,107 @@ impl Engine {
         if p.objectives.iter().any(|x| x.id == o.id) { return Err(format!("objective {} already exists", o.id)); }
         p.objectives.push(o);
         Ok(())
+    }
+
+    /// Registry 48.2 (`Command::EditObjective`): change the value, the phase and the zone (or the
+    /// unit to protect, the tolerance of "interdire", the end of "durer") of an objective of
+    /// `side`. The objective keeps its kind; a "interdire" given a tolerance above zero takes
+    /// its tolerant form (`DenyAtMost`), the same objective for the player. Refused (nothing
+    /// changes) for an unknown objective, another side's, a value out of 0..=1000, a zone out
+    /// of range (radius 0..=500 km) or a field the kind has no use for. A new zone drops the
+    /// polygon drawn for the objective and restarts the hold of "tenir" and "interdire".
+    pub(crate) fn edit_objective(&mut self, id: u32, side: u8, e: &ObjectiveEdit) -> Result<(), String> {
+        let Some(o) = self.objectives().iter().find(|o| o.id == id).cloned() else { return Err(format!("no objective {id}")) };
+        if o.side != side { return Err(format!("objective {id} is not of side {side}")); }
+        if !e.value.is_finite() || !(0.0..=1000.0).contains(&e.value) { return Err("value out of range".into()); }
+        if let Some(z) = e.zone && !(z.lat.is_finite() && z.lon.is_finite() && z.lat.abs() <= std::f64::consts::FRAC_PI_2 && z.lon.abs() <= std::f64::consts::PI
+            && z.radius.is_finite() && z.radius > 0.0 && z.radius <= 500_000.0) { return Err("zone out of range".into()); }
+        let mut kind = o.kind.clone();
+        let zoned = match &mut kind {
+            ObjectiveKind::Hold { zone } | ObjectiveKind::Take { zone } | ObjectiveKind::Deny { zone, .. } | ObjectiveKind::DenyAtMost { zone, .. }
+            | ObjectiveKind::Destroy { zone, .. } | ObjectiveKind::Neutralize { zone, .. } => { if let Some(z) = e.zone { *zone = z; } true }
+            _ => false,
+        };
+        if e.zone.is_some() && !zoned { return Err("this objective has no zone".into()); }
+        if let Some(n) = e.allowed {
+            kind = match kind {
+                ObjectiveKind::Deny { zone, domains } if n == 0 => ObjectiveKind::Deny { zone, domains },
+                ObjectiveKind::Deny { zone, domains } | ObjectiveKind::DenyAtMost { zone, domains, .. } => ObjectiveKind::DenyAtMost { zone, domains, allowed: n },
+                _ => return Err("a tolerance is only for \"interdire\"".into()),
+            };
+        }
+        if let Some(u) = e.unit {
+            let ObjectiveKind::Protect { units } = &mut kind else { return Err("a unit is only for \"protéger\"".into()) };
+            if units.len() > 1 { return Err("this objective protects several units".into()); }
+            if !self.unit(u).is_some_and(|x| x.alive && x.side == side) { return Err("not an own unit".into()); }
+            *units = vec![u];
+        }
+        if let Some(until) = e.until {
+            let ObjectiveKind::Endure { until: x } = &mut kind else { return Err("an end is only for \"durer\"".into()) };
+            if until <= self.tick() { return Err("end in the past".into()); }
+            *x = until;
+        }
+        let moved = e.zone.is_some_and(|z| match &o.kind {
+            ObjectiveKind::Hold { zone } | ObjectiveKind::Take { zone } | ObjectiveKind::Deny { zone, .. } | ObjectiveKind::DenyAtMost { zone, .. }
+            | ObjectiveKind::Destroy { zone, .. } | ObjectiveKind::Neutralize { zone, .. } => *zone != z,
+            _ => false,
+        });
+        {
+            let mut p = self.world.resource_mut::<Plans>();
+            let x = p.objectives.iter_mut().find(|x| x.id == id).expect("found above");
+            x.kind = kind;
+            x.value = e.value;
+            x.phase = e.phase;
+        }
+        if moved {
+            self.world.resource_mut::<super::shapes::Shapes>().objectives.remove(&id);
+            self.world.resource_mut::<ObjectiveHolds>().since.remove(&id);
+        }
+        Ok(())
+    }
+
+    /// Registry 48.3: progress of an objective in figures, read from the truth like the
+    /// referee's judgement (`objective_status`). Nothing is changed.
+    pub fn objective_progress(&self, o: &Objective) -> ObjectiveProgress {
+        let units = self.units();
+        let poly = self.world.resource::<super::shapes::Shapes>().objectives.get(&o.id);
+        let zin = |zone: &Zone, u: &Unit| self.in_zone(poly, zone, u.lat, u.lon);
+        let enemy = |u: &&Unit| super::foes(u.side, o.side);
+        let count = |it: &mut dyn Iterator<Item = bool>| it.fold((0u32, 0u32), |(d, n), x| (d + u32::from(x), n + 1));
+        let held = || {
+            if !Self::is_hold_kind(o) { return None; }
+            let h = self.world.resource::<ObjectiveHolds>();
+            let s = h.since.get(&o.id).map_or(0.0, |since| {
+                let from = if o.phase == self.phase(o.side) { (*since).max(h.phase_start.get(&o.side).copied().unwrap_or(Tick(0))) } else { *since };
+                self.tick().0.saturating_sub(from.0) as f64 * crate::time::TICK_S
+            });
+            Some(s.min(HOLD_S))
+        };
+        let inside = |zone: &Zone, f: &dyn Fn(&Unit) -> bool| units.iter().filter(|u| u.alive).filter(enemy).filter(|u| f(u) && zin(zone, u)).count() as u32;
+        let ground = |u: &Unit| matches!(u.motion, Motion::Ground(_));
+        match &o.kind {
+            ObjectiveKind::Hold { zone } => ObjectiveProgress::Zone { enemies: inside(zone, &ground), allowed: 0, own: None, held_s: held() },
+            ObjectiveKind::Take { zone } => {
+                let own = units.iter().filter(|u| u.alive && u.side == o.side && ground(u) && zin(zone, u)).count() as u32;
+                ObjectiveProgress::Zone { enemies: inside(zone, &ground), allowed: 0, own: Some(own), held_s: None }
+            }
+            ObjectiveKind::Deny { zone, domains } => ObjectiveProgress::Zone { enemies: inside(zone, &|u| super::sense::domain_of(u) & domains != 0), allowed: 0, own: None, held_s: held() },
+            ObjectiveKind::DenyAtMost { zone, domains, allowed } => ObjectiveProgress::Zone { enemies: inside(zone, &|u| super::sense::domain_of(u) & domains != 0), allowed: *allowed, own: None, held_s: held() },
+            ObjectiveKind::Destroy { zone, platforms } => {
+                let (done, total) = count(&mut units.iter().filter(enemy).filter(|u| (platforms.is_empty() || platforms.contains(&u.platform)) && zin(zone, u)).map(|u| !u.alive));
+                ObjectiveProgress::Count { done, total }
+            }
+            ObjectiveKind::Neutralize { zone, platforms } => {
+                let (done, total) = count(&mut units.iter().filter(enemy).filter(|u| (platforms.is_empty() || platforms.contains(&u.platform)) && zin(zone, u))
+                    .map(|u| !matches!(self.status(u.id), Some(super::damage::Status::Operational | super::damage::Status::Damaged))));
+                ObjectiveProgress::Count { done, total }
+            }
+            ObjectiveKind::Protect { units: list } => {
+                let (done, total) = count(&mut list.iter().map(|id| self.unit(*id).is_some_and(|u| u.alive)));
+                ObjectiveProgress::Count { done, total }
+            }
+            ObjectiveKind::Endure { until } => ObjectiveProgress::Time { left_s: until.0.saturating_sub(self.tick().0) as f64 * crate::time::TICK_S },
+        }
     }
 
     /// `Command::AssignMission` / `LeaveMission`.
