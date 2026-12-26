@@ -2954,13 +2954,21 @@ pub(crate) fn auto_engage(q: Query<&Unit, Without<super::transport::Aboard>>, cl
             // Point 7.1: rounds per target from the weapon doctrine (the values of before by default).
             let want = if !tr.solved { 2 } else { wdoc.rounds(u.side, id, d) };
             let key = (u.side, if forced { SHARED } else { pools.group(id) }, Aim2::Contact(tr.contact));
-            if let Some(li) = gun && let Some(o) = truth && o.spd < support::SLOW_AIR {
-                let w = a.launchers[li].weapon;
-                let reserve = keep.0.get(&(id, w)).copied().unwrap_or(0);
-                if committed.get(&key).copied().unwrap_or(0) < want
-                    && (forced || a.rounds(w).saturating_sub(reserve) >= support::BURST)
-                    && queue_burst(&mut a.launchers[li], burst_distance(dh, talt - u.alt), brg, Aim::Unit(o.id)) {
-                    *committed.entry(key).or_default() += 1;
+            // Registry 52.3: while it has gun bursts, a fighter keeps slow air contacts for its gun,
+            // also a contact whose named aircraft is gone, judged on that aircraft's top speed (the
+            // track's speed estimate jumps when a group contact loses its aircraft): no missile, it
+            // waits for the track.
+            let named_spd = truth.map(|o| o.spd)
+                .or_else(|| if d == 0 && tr.solved { units.get(&tr.src).filter(|o| !o.alive).map(|o| o.max_speed) } else { None });
+            if let Some(li) = gun && support::gun_first(true, d == 0 && air_shooter, named_spd, tr.spd) {
+                if let Some(o) = truth {
+                    let w = a.launchers[li].weapon;
+                    let reserve = keep.0.get(&(id, w)).copied().unwrap_or(0);
+                    if committed.get(&key).copied().unwrap_or(0) < want
+                        && (forced || a.rounds(w).saturating_sub(reserve) >= support::BURST)
+                        && queue_burst(&mut a.launchers[li], burst_distance(dh, talt - u.alt), brg, Aim::Unit(o.id)) {
+                        *committed.entry(key).or_default() += 1;
+                    }
                 }
                 continue;
             }
