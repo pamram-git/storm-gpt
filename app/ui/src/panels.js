@@ -87,11 +87,31 @@ const LOG_FILTERS = { all: null, losses: ['perte'], hits: ['touche', 'avarie', '
 function foldLines(lines) {
   const key = (l) => `${l.kind}|${l.own ? 1 : 0}|${l.text.replace(/\s*\((?:passage|pass)[^)]*\)/g, '').replace(/\d+ %/g, '#')}`;
   const out = [];
+  // Point 51.10: the gun bursts of one shooter at one aim (launch and miss lines share `burst`)
+  // fold into one line, the launch's, counting the bursts (the misses when no launch is shown),
+  // even with other lines in between, as long as two bursts are less than two minutes apart.
+  const open = new Map();
   for (const l of lines) {
+    if (l.burst) {
+      const g = open.get(l.burst);
+      const launch = l.kind === 'tir';
+      if (g && l.tick - g.tick <= 12000) {
+        g.tick = l.tick;
+        if (launch) { g.n += 1; g.text = l.text; g.kind = l.kind; } else g.m += 1;
+        // The folded line stands where its latest burst is.
+        out.splice(out.indexOf(g), 1); out.push(g);
+        continue;
+      }
+      const ng = { ...l, k: `burst|${l.burst}`, n: launch ? 1 : 0, m: launch ? 0 : 1, first: l.tick };
+      open.set(l.burst, ng);
+      out.push(ng);
+      continue;
+    }
     const k = key(l), last = out[out.length - 1];
     if (last && last.k === k && l.tick - last.tick <= 12000) { last.n += 1; last.tick = l.tick; last.text = l.text; }
     else out.push({ ...l, k, n: 1, first: l.tick });
   }
+  for (const g of out) if (g.n === 0) g.n = g.m;
   return out;
 }
 /** Point 27.62: a click on a journal line goes to what it names: registry 26.42: the unit the line
