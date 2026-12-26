@@ -2098,7 +2098,11 @@ pub(crate) fn step(q: Query<&Unit, Without<super::transport::Aboard>>, clock: Re
             }
         };
         // Use the final miss (including guidance error) and emission at the instant of arrival.
-        let radar_hit = anti_radiation(wm) && miss <= wm.lethal_radius && emitting_radar(id, &fits, &smodels).is_some();
+        // Registry 48.16 (STORM game rule): an anti-radiation missile arriving within
+        // `ARM_REACH` lethal radii of a radar emitting now, or of the radar it homed on and lost
+        // less than `ARM_MEMORY` ago (switched off in the last seconds), puts it out of action.
+        let radar_hit = anti_radiation(wm) && miss <= ARM_REACH * wm.lethal_radius
+            && (emitting_radar(id, &fits, &smodels).is_some() || (radar_fitted(id, &fits, &smodels) && recent_lock(&log.0, mid, id, t)));
         let outcome = match (radar_hit, sense::domain_of(u)) {
             (true, LAND) => Outcome::Killed,
             (true, SURFACE) => Outcome::Impact,
@@ -2584,6 +2588,40 @@ fn dispense(t: Tick, units: &BTreeMap<UnitId, &Unit>, models: &WeaponModels, ars
 
 fn anti_radiation(w: &WeaponModel) -> bool {
     w.seeker.is_some_and(|s| s.kind == SeekerKind::AntiRadiation)
+}
+
+/// Registry 48.16 (STORM game rule): reach of an anti-radiation missile against the radar, in
+/// lethal radii of its warhead. Its fragments shred antennas and waveguides well beyond the
+/// radius that destroys a hard body: a HARM (25.7 kg of explosive, lethal radius about 12 m)
+/// arriving 19 to 20 m from a 96L6 or a Tor used to leave it untouched.
+pub const ARM_REACH: f64 = 2.5;
+
+/// Registry 48.16 (STORM game rule): how long an anti-radiation seeker remembers the radar it
+/// homed on after the emitter goes silent (s): a radar switched off in the last seconds is hit.
+pub const ARM_MEMORY: f64 = 10.0;
+
+/// True when the unit carries a radar that can emit (on or off).
+fn radar_fitted(id: UnitId, fits: &sense::Fits, models: &sense::SensorModels) -> bool {
+    fits.0.get(&id).is_some_and(|v| v.iter().filter_map(|f| models.0.get(f.model as usize))
+        .any(|s| s.kind == sense::SensorKind::Radar && s.emitter.is_some()))
+}
+
+/// True when munition `mid` lost its lock on unit `id` less than `ARM_MEMORY` before `t`
+/// (read back from the engagement log, newest first).
+pub(super) fn recent_lock(log: &[Event], mid: u32, id: UnitId, t: Tick) -> bool {
+    let since = t.0.saturating_sub((ARM_MEMORY / crate::time::TICK_S) as u64);
+    let mut lost = false;
+    for e in log.iter().rev() {
+        match *e {
+            Event::LockLost { t: te, munition } if munition == mid => {
+                if te.0 < since { return false; }
+                lost = true;
+            }
+            Event::Lock { munition, target, .. } if munition == mid => return lost && target == id,
+            _ => {}
+        }
+    }
+    false
 }
 
 /// None for a silent site, otherwise whether it covers area air defence (TA-05).

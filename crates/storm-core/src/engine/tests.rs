@@ -1167,6 +1167,79 @@ fn an_anti_radiation_seeker_loses_its_lock_when_the_radar_goes_silent() {
     assert!(e.engagements().iter().any(|x| matches!(x, Event::LockLost { .. })), "{:?}", e.engagements());
 }
 
+/// Registry 48.16: an anti-radiation missile at a radar, with the warhead of a HARM (lethal radius
+/// about 12 m); the radar switched off `silence` seconds after launch, if given.
+fn arm_at_radar(seed: u64, silence: Option<u64>) -> Engine {
+    let mut e = Engine::new(seed);
+    let radar = e.add_sensor_model(test_sensor(SensorKind::Radar, AIR | SURFACE, 150_000.0, 1.0));
+    let mut w = amraam_with(Some(Seeker { kind: SeekerKind::AntiRadiation, range: 60_000.0, half_fov: 45.0 * DEG }));
+    w.range_max = [0.0, 150_000.0, 0.0, 0.0];
+    w.profile = msl::Profile { cruise_alt: 0.0, terminal_alt: 10.0, terminal_range: 15_000.0 };
+    w.lethal_radius = lethal_radius(30.0);
+    let wi = e.add_weapon_model(w);
+    e.spawn(mover(1, 0, 55.0, 18.0, 10_000.0, 0.0, 250.0)).unwrap();
+    e.spawn(mover(2, 1, 55.3, 18.0, 0.0, 90.0, 0.0)).unwrap();
+    e.fit_sensors(UnitId(2), vec![Fit { model: radar, on: true }]).unwrap();
+    e.fit_weapons(UnitId(1), Arsenal { launchers: vec![launcher(wi, 1, 0, 1, 1)], stores: vec![], channels: 0 }).unwrap();
+    e.submit(Command::Fire { unit: UnitId(1), launcher: 0, aim: Aim::Unit(UnitId(2)), salvo: 1 });
+    match silence {
+        Some(s) => {
+            e.run_until(Tick(100 * s));
+            e.submit(Command::SetEmission { unit: UnitId(2), on: false });
+            e.run_until(Tick(100 * 200));
+        }
+        None => e.run_until(Tick(100 * 200)),
+    }
+    e
+}
+
+#[test]
+fn an_anti_radiation_missile_near_the_radar_puts_it_out_of_action() {
+    use super::weapons::ARM_REACH;
+    let reach = ARM_REACH * lethal_radius(30.0);
+    let effect = |e: &Engine| e.engagements().iter().find_map(|x| match x {
+        Event::Effect { target: UnitId(2), miss, outcome, .. } => Some((*miss, *outcome)),
+        _ => None,
+    });
+    let radar_out = |e: &Engine| e.engagements().iter().any(|x| matches!(x, Event::SystemHit { unit: UnitId(2), destroyed: true, .. }));
+    // Emitting radar: every arrival within the reach puts it out, including those beyond the
+    // lethal radius of the warhead (19 to 20 m for a HARM, no effect before the rule).
+    let mut beyond = 0;
+    for seed in 1..=12 {
+        let e = arm_at_radar(seed, None);
+        let (miss, outcome) = effect(&e).unwrap_or_else(|| panic!("seed {seed}: {:?}", e.engagements()));
+        if miss <= reach {
+            assert!(outcome != Outcome::Unharmed && radar_out(&e), "seed {seed}: {miss} m, {outcome:?}");
+            if miss > lethal_radius(30.0) { beyond += 1; }
+        }
+    }
+    assert!(beyond > 0, "no arrival between the lethal radius and the reach");
+}
+
+#[test]
+fn an_anti_radiation_missile_remembers_a_radar_switched_off_in_the_last_seconds() {
+    use super::weapons::{recent_lock, ARM_REACH};
+    // The radar goes silent 4 s before the arrival: within the reach, still put out.
+    let e = arm_at_radar(3, None);
+    let arrival = e.engagements().iter().find_map(|x| match x { Event::Effect { t, target: UnitId(2), .. } => Some(t.0), _ => None }).expect("arrival");
+    let late = arm_at_radar(3, Some(arrival / 100 - 4));
+    assert!(late.engagements().iter().any(|x| matches!(x, Event::LockLost { .. })), "{:?}", late.engagements());
+    let (miss, outcome) = late.engagements().iter().find_map(|x| match x {
+        Event::Effect { target: UnitId(2), miss, outcome, .. } => Some((*miss, *outcome)),
+        _ => None,
+    }).expect("arrival on the silent radar");
+    if miss <= ARM_REACH * lethal_radius(30.0) {
+        assert!(outcome != Outcome::Unharmed && late.engagements().iter().any(|x| matches!(x, Event::SystemHit { unit: UnitId(2), destroyed: true, .. })), "{miss} {outcome:?}");
+    }
+    // The memory: 10 s after the lock is lost, the seeker has forgotten the radar.
+    let log = [Event::Lock { t: Tick(0), munition: 7, target: UnitId(2) }, Event::LockLost { t: Tick(1000), munition: 7 }];
+    assert!(recent_lock(&log, 7, UnitId(2), Tick(1500)));
+    assert!(!recent_lock(&log, 7, UnitId(2), Tick(2100)));
+    assert!(!recent_lock(&log, 7, UnitId(3), Tick(1500)));
+    assert!(!recent_lock(&log, 8, UnitId(2), Tick(1500)));
+    assert!(!recent_lock(&log[..1], 7, UnitId(2), Tick(1500)));
+}
+
 // --- Endgame and effect (lot P5.5) -----------------------------------------------------------------
 
 use super::weapons::{endgame, lethal_radius, Outcome};
