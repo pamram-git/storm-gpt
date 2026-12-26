@@ -2706,6 +2706,73 @@ fn an_air_patrol_flies_its_racetrack_goes_home_at_bingo_and_comes_back() {
     assert_eq!(e.stats().orders_rejected, before + 1);
 }
 
+/// Registry 48.4: the zone and altitude of a patrol under way are moved by a journaled order; the
+/// aircraft on station heads for the new zone and takes the new altitude.
+#[test]
+fn a_patrol_zone_moved_under_way_takes_its_aircraft_there() {
+    let mut e = world(4, 9);
+    let id = UnitId(1003);
+    let mid = 1 << 24 | 1;
+    let z = zone(54.6, 14.9, 40.0);
+    e.define_mission(mid, 1, "CAP", MissionKind::AirPatrol { zone: z, alt: 6000.0 }).unwrap();
+    e.submit(Command::AssignMission { unit: id, mission: mid });
+    let mut on_station = false;
+    for _ in 0..3600 {
+        e.run_until(Tick(e.tick().0 + 100));
+        if e.missions()[&mid].legs.get(&id).is_some_and(|l| l.stage == 1) { on_station = true; break; }
+    }
+    assert!(on_station);
+    let n = zone(54.0, 14.2, 20.0);
+    e.submit(Command::SetMissionArea { id: mid, side: 1, lat: Some(n.lat), lon: Some(n.lon), radius: Some(n.radius), alt: Some(8000.0) });
+    e.run_until(Tick(e.tick().0 + 200));
+    assert_eq!(e.missions()[&mid].kind, MissionKind::AirPatrol { zone: n, alt: 8000.0 });
+    assert!(e.journal().iter().any(|j| matches!(j.command, Command::SetMissionArea { id: x, .. } if x == mid)));
+    let u = e.unit(id).unwrap();
+    assert_eq!(u.cmd_alt, 8000.0);
+    assert!(matches!(u.task, Task::Goto { lat, lon, .. } if lat == n.lat && lon == n.lon), "{:?}", u.task);
+    let mut arrived = false;
+    for _ in 0..3600 {
+        e.run_until(Tick(e.tick().0 + 100));
+        let u = e.unit(id).unwrap();
+        if n.contains(u.lat, u.lon) && e.missions()[&mid].legs.get(&id).is_some_and(|l| l.stage == 1) { arrived = true; break; }
+        if u.task == Task::ReturnToBase || matches!(u.task, Task::Grounded { .. }) { break; }
+    }
+    assert!(arrived, "{:?}", e.unit(id));
+    // Only the radius: kept centre; only the altitude.
+    assert!(e.exec(e.tick(), Command::SetMissionArea { id: mid, side: 1, lat: None, lon: None, radius: Some(30_000.0), alt: None }));
+    assert!(e.exec(e.tick(), Command::SetMissionArea { id: mid, side: 1, lat: None, lon: None, radius: None, alt: Some(7000.0) }));
+    assert_eq!(e.missions()[&mid].kind, MissionKind::AirPatrol { zone: Zone { radius: 30_000.0, ..n }, alt: 7000.0 });
+}
+
+/// Registry 48.4: the zone of another side's mission, out-of-bounds values, half a centre, a
+/// kind without a zone and an ended mission are refused.
+#[test]
+fn a_mission_area_change_is_refused_out_of_its_rules() {
+    let mut e = world(4, 9);
+    let z = zone(54.6, 14.9, 40.0);
+    e.define_mission(1 << 24 | 1, 1, "CAP", MissionKind::AirPatrol { zone: z, alt: 6000.0 }).unwrap();
+    e.define_mission(1, 0, "bleue", MissionKind::AirPatrol { zone: z, alt: 6000.0 }).unwrap();
+    e.define_mission(1 << 24 | 2, 1, "ESC", MissionKind::Escort { lead: 1 << 24 | 1 }).unwrap();
+    e.define_mission(1 << 24 | 3, 1, "REC", MissionKind::Recon { zone: z }).unwrap();
+    let area = |id: u32, side: u8, radius: Option<f64>, alt: Option<f64>| Command::SetMissionArea { id, side, lat: Some(54.0 * DEG), lon: Some(14.0 * DEG), radius, alt };
+    // The other side's mission, ordered by side 1 (the player) or claimed by the wrong side.
+    assert!(!e.exec(e.tick(), area(1, 1, None, None)));
+    assert!(!e.exec(e.tick(), area(1 << 24 | 1, 0, None, None)));
+    for (r, a) in [(Some(500.0), None), (Some(600_000.0), None), (Some(f64::NAN), None), (None, Some(10.0)), (None, Some(25_000.0))] {
+        assert!(!e.exec(e.tick(), area(1 << 24 | 1, 1, r, a)), "{r:?} {a:?}");
+    }
+    assert!(!e.exec(e.tick(), Command::SetMissionArea { id: 1 << 24 | 1, side: 1, lat: Some(54.0 * DEG), lon: None, radius: None, alt: None }));
+    assert!(!e.exec(e.tick(), Command::SetMissionArea { id: 1 << 24 | 1, side: 1, lat: None, lon: None, radius: None, alt: None }));
+    assert!(!e.exec(e.tick(), area(1 << 24 | 2, 1, None, None)));
+    assert!(!e.exec(e.tick(), Command::SetMissionArea { id: 1 << 24 | 3, side: 1, lat: None, lon: None, radius: None, alt: Some(5000.0) }));
+    assert_eq!(e.missions()[&1].kind, MissionKind::AirPatrol { zone: z, alt: 6000.0 });
+    assert_eq!(e.missions()[&(1 << 24 | 1)].kind, MissionKind::AirPatrol { zone: z, alt: 6000.0 });
+    // A recon takes a new zone (no altitude), then refuses once cancelled.
+    assert!(e.exec(e.tick(), area(1 << 24 | 3, 1, Some(5000.0), None)));
+    assert!(e.cancel_mission(1 << 24 | 3));
+    assert!(!e.exec(e.tick(), area(1 << 24 | 3, 1, Some(6000.0), None)));
+}
+
 #[test]
 fn the_player_defines_and_cancels_a_mission_by_orders() {
     let mut e = world(4, 9);

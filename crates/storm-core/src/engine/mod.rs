@@ -441,6 +441,11 @@ pub enum Command {
     /// the zone centre and the declared munition transit, `None` to take it off; see
     /// `Engine::set_release_line`. Planning at the headquarters: no order delay. Appended last.
     SetReleaseLine { id: u32, line: Option<strikes::ReleaseLine> },
+    /// Registry 48.4: move the zone (centre `lat`, `lon` in radians, both or neither; `radius` in
+    /// m) and/or change the altitude (`alt`, m) of an open mission of `side`; `None` keeps a field.
+    /// See `Engine::set_mission_area`. Planning at the headquarters: no order delay. Appended last
+    /// (save format 64).
+    SetMissionArea { id: u32, side: u8, lat: Option<f64>, lon: Option<f64>, radius: Option<f64>, alt: Option<f64> },
 }
 
 /// Kinds of jammers of `Command::SetJammer` (lot M30a, point 27.22).
@@ -481,7 +486,7 @@ impl Command {
             | Command::CyberStart { .. } | Command::CyberCancel { .. } | Command::SetCyberPosture { .. } | Command::SetMissionLinks { .. } | Command::DefineCoordGroup { .. }
             | Command::SetStrikePlan { .. } | Command::SetGroupTot { .. } | Command::SetAirLogistics { .. } | Command::SetMissionLoadout { .. } | Command::EditFlightPlan { .. } | Command::SetEscortJam { .. } | Command::SetReleaseLine { .. }
             | Command::DelegateUnit { .. } | Command::Delegate { .. } | Command::DeclareChannel { .. } | Command::RetaskMission { .. }
-            | Command::DefineRoeZone { .. } | Command::AddRoeZonePoint { .. } | Command::RemoveRoeZone { .. } | Command::SetPosture { .. } => UnitId(u32::MAX),
+            | Command::DefineRoeZone { .. } | Command::AddRoeZonePoint { .. } | Command::RemoveRoeZone { .. } | Command::SetPosture { .. } | Command::SetMissionArea { .. } => UnitId(u32::MAX),
             | Command::SetMissionObjective { .. } | Command::FormGroup { .. } | Command::GroupAdd { .. } | Command::GroupRemove { .. }
             | Command::SetGroupLeader { .. } | Command::SetGroupStyle { .. } | Command::DissolveGroup { .. } => UnitId(u32::MAX),
             Command::SetWeaponDoctrine { unit, .. } | Command::SetAirTactic { unit, .. } | Command::SetSubReflex { unit, .. } | Command::SetShootScoot { unit, .. } => unit.unwrap_or(UnitId(u32::MAX)),
@@ -2671,6 +2676,10 @@ impl Engine {
         if let Command::Delegate { side, on, cfg, domains } = c { return self.delegate(side, on, cfg, domains); }
         if let Command::DeclareChannel { side, a, b, width } = c { return self.add_mine_channel(side, vec![a, b], width, 0).is_ok(); }
         if let Command::RetaskMission { id, kind } = c { return self.retask_mission(id, kind).is_ok(); }
+        if let Command::SetMissionArea { id, side, lat, lon, radius, alt } = c {
+            let centre = match (lat, lon) { (Some(a), Some(b)) => Some((a, b)), (None, None) => None, _ => return false };
+            return self.set_mission_area(id, side, centre, radius, alt).is_ok();
+        }
         if let Command::StayOnGround { unit } = c { return self.stay_on_ground(unit); }
         if let Command::TakeOff { unit } = c { return self.take_off(unit, t); }
         // Registry 24.29: launch and recovery of an unmanned underwater vehicle carried by a ship.
@@ -3182,7 +3191,7 @@ fn apply(u: &mut Unit, c: Command) {
         | Command::DelegateUnit { .. } | Command::Delegate { .. } | Command::DeclareChannel { .. } | Command::RetaskMission { .. }
         | Command::SetShootScoot { .. } | Command::SetEscortJam { .. } | Command::SetReleaseLine { .. } | Command::AirRefuel { .. }
         | Command::StayOnGround { .. } | Command::TakeOff { .. } | Command::LaunchUuv { .. } | Command::RecoverUuv { .. } | Command::SetUnitLoadout { .. } | Command::Embark { .. } | Command::Disembark { .. } | Command::Airdrop { .. } | Command::DisembarkAt { .. }
-        | Command::DefineRoeZone { .. } | Command::AddRoeZonePoint { .. } | Command::RemoveRoeZone { .. } | Command::SetPosture { .. } => {} // applied by `exec`
+        | Command::DefineRoeZone { .. } | Command::AddRoeZonePoint { .. } | Command::RemoveRoeZone { .. } | Command::SetPosture { .. } | Command::SetMissionArea { .. } => {} // applied by `exec`
         | Command::SetMissionObjective { .. } | Command::FormGroup { .. } | Command::GroupAdd { .. } | Command::GroupRemove { .. }
         | Command::SetGroupLeader { .. } | Command::SetGroupStyle { .. } | Command::DissolveGroup { .. } => {} // applied by `exec`
         Command::HoldOnGround { until, .. } => if let (Motion::Air(_), Some((la, lo, h))) = (u.motion, u.home) {

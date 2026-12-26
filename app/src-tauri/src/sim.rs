@@ -4271,6 +4271,31 @@ pub fn sim_standoff(sim: tauri::State<'_, Sim>, seq: u32, id: u32, on: bool, dis
     sim.send(Ctl::Order(seq, Command::SetReleaseLine { id, line }))
 }
 
+/// Registry 48.4: move the zone (centre `lat`, `lon` in degrees, both or neither; `radius_km`)
+/// and/or change the altitude (`alt`, m) of one of the player's missions under way; a field left
+/// out keeps its value. Bounds as at creation (radius 1 to 500 km, altitude 30 to 20 000 m,
+/// clamped as there). Sent as `Command::SetMissionArea`, journaled; checked here first so that
+/// the player reads why it is refused.
+#[tauri::command(async)]
+pub fn sim_mission_area(sim: tauri::State<'_, Sim>, seq: u32, id: u32, lat: Option<f64>, lon: Option<f64>, radius_km: Option<f64>, alt: Option<f64>) -> Result<(), String> {
+    use storm_core::engine::missions::{MissionKind as K, MissionState as S, AREA_ALT, AREA_RADIUS};
+    let finite = |x: Option<f64>| x.is_none_or(f64::is_finite);
+    if !(finite(lat) && finite(lon) && finite(radius_km) && finite(alt)) || lat.is_some() != lon.is_some() { return Err(t("area.err_value", &[])); }
+    let radius = radius_km.map(|r| (r * 1000.0).clamp(AREA_RADIUS.0, AREA_RADIUS.1));
+    let alt = alt.map(|a| a.clamp(AREA_ALT.0, AREA_ALT.1));
+    let zone = lat.is_some() || radius.is_some();
+    sim.inspect(move |e| -> Result<(), String> {
+        let m = e.missions().get(&id).filter(|m| m.side == PLAYER_SIDE).ok_or_else(|| t("link.err_none", &[]))?;
+        let nm = crate::names::tx(&m.name);
+        if !matches!(m.state, S::Active | S::Waiting) { return Err(t("area.err_ended", &[&nm])); }
+        if zone && !m.kind.zone_movable() { return Err(t("area.err_zone", &[&nm])); }
+        let has_alt = matches!(m.kind, K::AirPatrol { .. } | K::Sweep { .. } | K::Strike { .. } | K::Sead { .. } | K::Aew { .. } | K::Tanker { .. } | K::EwSupport { .. });
+        if alt.is_some() && !has_alt { return Err(t("area.err_alt", &[&nm])); }
+        Ok(())
+    })??;
+    sim.send(Ctl::Order(seq, Command::SetMissionArea { id, side: PLAYER_SIDE, lat: lat.map(|x| x * DEG), lon: lon.map(|x| x * DEG), radius, alt }))
+}
+
 /// Lot P26: stand-off release of a strike mission as the window and the map show it: on or off,
 /// the release distance (km) and the declared munition flight time (minutes).
 #[derive(serde::Serialize)]
@@ -4535,6 +4560,8 @@ pub struct PlanMission {
     screen: Option<ScreenView>,
     /// Lot P26: stand-off release of a strike mission (None for the other kinds).
     standoff: Option<StandoffView>,
+    /// Registry 48.4: whether its zone can be redrawn under way (`sim_mission_area`).
+    zone_movable: bool,
 }
 
 /// Lot V0d: an electronic support mission as the map and the window show it: the ends of its
@@ -4806,6 +4833,7 @@ pub fn sim_plans(sim: tauri::State<'_, Sim>) -> Result<PlansView, String> {
                 screen: match m.kind { K::Screen { a, b, fallback, depth, ratio } => Some(ScreenView { line: [[a.0 / DEG, a.1 / DEG], [b.0 / DEG, b.1 / DEG]],
                     fallback: [fallback.0 / DEG, fallback.1 / DEG], depth_m: depth, ratio, reported: e.screen_reports(m.id).len() as u32 }), _ => None },
                 standoff: standoff_view(e, m),
+                zone_movable: m.kind.zone_movable(),
             }
         }).collect();
         let objectives = e.objectives().iter().filter(|o| o.side == PLAYER_SIDE).map(|o| PlanObjective {

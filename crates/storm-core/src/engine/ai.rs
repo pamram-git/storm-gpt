@@ -909,6 +909,8 @@ impl Engine {
             // Lot M31d: the side's own shoot and scoot, and its escorts' jamming.
             Command::SetShootScoot { side: s, unit, .. } => s == side && unit.is_none_or(|id| self.unit(id).is_some_and(|u| u.side == side)),
             Command::SetEscortJam { id, .. } | Command::SetReleaseLine { id, .. } => self.missions().get(&id).is_some_and(|m| m.side == side),
+            // Registry 48.4: the zone and altitude of the side's own missions.
+            Command::SetMissionArea { id, side: s, .. } => s == side && self.missions().get(&id).is_some_and(|m| m.side == side),
             _ => self.unit(c.unit()).is_some_and(|u| u.side == side),
         };
         if !own { self.world.resource_mut::<AiData>().lost += 1; return; }
@@ -923,7 +925,7 @@ impl Engine {
                 | Command::GeoDecision { .. } | Command::CyberStart { .. } | Command::CyberCancel { .. } | Command::SetCyberPosture { .. } => false,
                 Command::SetMissionLinks { id, .. } | Command::SetStrikePlan { id, .. } | Command::SetMissionLoadout { id, .. } | Command::EditFlightPlan { id, .. } => scope.missions.contains(&id),
                 Command::SetAirTactic { unit, .. } | Command::SetSubReflex { unit, .. } | Command::SetShootScoot { unit, .. } => unit.is_some_and(unit_ok),
-                Command::SetEscortJam { id, .. } | Command::SetReleaseLine { id, .. } => scope.missions.contains(&id),
+                Command::SetEscortJam { id, .. } | Command::SetReleaseLine { id, .. } | Command::SetMissionArea { id, .. } => scope.missions.contains(&id),
                 Command::SetAirLogistics { mission, .. } => mission.is_some_and(|id| scope.missions.contains(&id)),
                 Command::AssignMission { unit, mission } => unit_ok(unit) && scope.missions.contains(&mission),
                 Command::SpaceRequest { .. } | Command::SetGroupTot { .. } => true,

@@ -243,6 +243,13 @@ impl MissionKind {
             MissionKind::Screen { .. } => "SCREEN", MissionKind::Support { .. } => "SUPPORT",
         }
     }
+    /// Registry 48.4: whether the zone of a mission of this kind can be moved under way
+    /// (`Engine::set_mission_area`).
+    pub fn zone_movable(&self) -> bool {
+        matches!(self, MissionKind::AirPatrol { .. } | MissionKind::Sweep { .. } | MissionKind::Strike { .. } | MissionKind::Sead { .. } | MissionKind::SeaPatrol { .. }
+            | MissionKind::GroundAttack { .. } | MissionKind::GroundDefend { .. } | MissionKind::GroundDelay { .. } | MissionKind::Recon { .. }
+            | MissionKind::Aew { .. } | MissionKind::Tanker { .. } | MissionKind::EwSupport { axis: None, .. })
+    }
     /// Missions that end by themselves (the others run until cancelled).
     fn ends(&self) -> bool { matches!(self, MissionKind::Sweep { .. } | MissionKind::Strike { .. } | MissionKind::Sead { .. } | MissionKind::Recon { .. } | MissionKind::GroundAttack { .. } | MissionKind::Escort { .. } | MissionKind::Resupply { repeat: false, .. }
         | MissionKind::MineLay { .. } | MissionKind::MineClear { .. } | MissionKind::Convoy { .. }) }
@@ -498,6 +505,10 @@ impl Engine {
     }
 }
 pub(crate) const AIR_PATROL: f64 = 220.0;
+/// Registry 48.4: bounds of a mission zone's radius (m) and of a mission's altitude (m), as at
+/// the creation of a mission in the interface (`Command::SetMissionArea`).
+pub const AREA_RADIUS: (f64, f64) = (1000.0, 500_000.0);
+pub const AREA_ALT: (f64, f64) = (30.0, 20_000.0);
 /// Registry 46.2: an escort farther than this from its lead joins it (m), at the lead's speed plus
 /// this margin (m/s), at least the fast transit; closer, it holds the lead's speed.
 pub(crate) const ESCORT_CLOSE: f64 = 5000.0;
@@ -797,6 +808,97 @@ impl Engine {
             for l in m.legs.values_mut() { l.stage = 0; l.since = t; }
         }
         self.world.resource_mut::<super::shapes::Shapes>().missions.remove(&id);
+        Ok(())
+    }
+
+    /// Registry 48.4: move the zone (centre `lat`, `lon` in radians, `radius` in m) and/or change
+    /// the altitude (`alt`, m) of an open mission of `side` (`Command::SetMissionArea`); a field
+    /// left `None` keeps its value, the centre takes both coordinates. Bounds as at creation
+    /// (`AREA_RADIUS`, `AREA_ALT`). Refused for another side's mission, an ended one, a kind
+    /// without that field (escort, resupply, convoy, screen, fire support; the naval kinds, whose
+    /// lanes are laid out once; an electronic support drawn along an axis keeps its zone) and when
+    /// nothing changes.
+    ///
+    /// The units already assigned follow at their next steering decision: the legs in transit or
+    /// on station start again (stage 0: they head for the new zone, the patrols for its new
+    /// racetrack, a strike for its new centre); the aircraft still on their way or on station
+    /// take the new altitude at once. A redrawn zone replaces the polygon of the mission, if it had
+    /// one. A custom flight plan (point 7.12) is kept as the player made it: only the mission's
+    /// zone and altitude change, its waypoints, their altitudes and the legs of the aircraft
+    /// flying it are left alone (the player edits the plan, or resets it to the generated one,
+    /// which then follows the new zone). A generated plan is derived from the mission each time,
+    /// so it follows the new zone by itself.
+    pub fn set_mission_area(&mut self, id: u32, side: u8, centre: Option<(f64, f64)>, radius: Option<f64>, alt: Option<f64>) -> Result<(), String> {
+        let ok_alt = |a: f64| a.is_finite() && (AREA_ALT.0..=AREA_ALT.1).contains(&a);
+        let ok_radius = |r: f64| r.is_finite() && (AREA_RADIUS.0..=AREA_RADIUS.1).contains(&r);
+        if centre.is_some_and(|(la, lo)| !la.is_finite() || !lo.is_finite() || la.abs() > math::PI * 0.5) { return Err("area: centre out of bounds".into()); }
+        if radius.is_some_and(|r| !ok_radius(r)) { return Err("area: radius out of bounds".into()); }
+        if alt.is_some_and(|a| !ok_alt(a)) { return Err("area: altitude out of bounds".into()); }
+        if centre.is_none() && radius.is_none() && alt.is_none() { return Err("area: nothing to change".into()); }
+        let t = self.tick();
+        let (kind, legs) = {
+            let p = self.world.resource::<Plans>();
+            let m = p.missions.get(&id).ok_or_else(|| format!("area: no mission {id}"))?;
+            if m.side != side { return Err(format!("area: mission {id} is not of side {side}")); }
+            if !matches!(m.state, MissionState::Active | MissionState::Waiting) { return Err(format!("area: mission {id} has ended")); }
+            (m.kind, m.legs.clone())
+        };
+        let mut k = kind;
+        let zone_moves = centre.is_some() || radius.is_some();
+        {
+            use MissionKind as K;
+            let zone = match &mut k {
+                K::AirPatrol { zone, .. } | K::Sweep { zone, .. } | K::Strike { zone, .. } | K::Sead { zone, .. } | K::SeaPatrol { zone, .. }
+                | K::GroundAttack { zone } | K::GroundDefend { zone } | K::GroundDelay { zone, .. } | K::Recon { zone }
+                | K::Aew { zone, .. } | K::Tanker { zone, .. } | K::EwSupport { zone, axis: None, .. } => Some(zone),
+                _ => None,
+            };
+            match zone {
+                Some(z) => {
+                    if let Some((la, lo)) = centre { (z.lat, z.lon) = (la, if lo.abs() > math::PI { math::wrap_pi(lo) } else { lo }); }
+                    if let Some(r) = radius { z.radius = r; }
+                }
+                None if zone_moves => return Err(format!("area: the zone of mission {id} cannot be moved")),
+                None => {}
+            }
+            let height = match &mut k {
+                K::AirPatrol { alt, .. } | K::Sweep { alt, .. } | K::Strike { alt, .. } | K::Sead { alt, .. }
+                | K::Aew { alt, .. } | K::Tanker { alt, .. } | K::EwSupport { alt, .. } => Some(alt),
+                _ => None,
+            };
+            match (height, alt) {
+                (Some(h), Some(a)) => *h = a,
+                (None, Some(_)) => return Err(format!("area: mission {id} has no altitude")),
+                _ => {}
+            }
+        }
+        if k == kind { return Err("area: nothing changes".into()); }
+        self.world.resource_mut::<Plans>().missions.get_mut(&id).expect("checked").kind = k;
+        if zone_moves { self.world.resource_mut::<super::shapes::Shapes>().missions.remove(&id); }
+        // A custom flight plan steers its aircraft: kept as it is (see above).
+        if self.custom_flight_plan(id).is_some() { return Ok(()); }
+        let launchers: std::collections::BTreeSet<UnitId> = match k {
+            MissionKind::Strike { domains, .. } => legs.keys().copied().filter(|u| self.is_strike_launcher(*u, domains)).collect(),
+            MissionKind::Sead { .. } => legs.keys().copied().filter(|u| self.is_strike_launcher(*u, SURFACE | LAND)).collect(),
+            _ => Default::default(),
+        };
+        let mut orders = Vec::new();
+        let mut restart = Vec::new();
+        for (uid, leg) in &legs {
+            // Going home, egress, release window, launchers firing from where they are: left alone.
+            if leg.stage > 1 || launchers.contains(uid) { continue; }
+            let Some(u) = self.unit(*uid).filter(|u| u.alive) else { continue };
+            if zone_moves { restart.push(*uid); }
+            if let Some(a) = alt && matches!(u.motion, Motion::Air(_)) && !matches!(u.task, Task::Grounded { .. } | Task::ReturnToBase) {
+                orders.push(Command::SetAltitude { unit: *uid, alt: a });
+            }
+        }
+        {
+            let mut p = self.world.resource_mut::<Plans>();
+            let m = p.missions.get_mut(&id).expect("checked");
+            for uid in restart { if let Some(l) = m.legs.get_mut(&uid) { *l = Leg { stage: 0, since: t, wp: 0, rounds: l.rounds }; } }
+        }
+        for c in orders { self.exec(t, c); }
         Ok(())
     }
 
