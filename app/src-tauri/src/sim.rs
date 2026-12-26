@@ -1266,8 +1266,8 @@ pub fn sim_realism(sim: tauri::State<'_, Sim>) -> Result<RealismView, String> {
 pub struct Briefing {
     id: String,
     summary: Option<storm_scenario::file::Summary>,
-    /// Own forces now by domain: air, sea (surface), subsurface, land.
-    own: [u32; 4],
+    /// Own forces now by nature of platform: air, sea (surface), subsurface, land, facilities.
+    own: [u32; 5],
     /// Registry 37.2: the briefings to show, by side, in the language of the interface (else the
     /// other): the player's side's; also the red side's when the blue side is commanded by the AI
     /// (the player watches).
@@ -1282,12 +1282,25 @@ pub struct Briefing {
 pub fn sim_briefing(sim: tauri::State<'_, Sim>) -> Result<Briefing, String> {
     let (id, text) = sim.current.lock().map(|c| c.clone()).map_err(|_| "scenario lock")?;
     let summary = if text.is_empty() { None } else { storm_scenario::file::summary(&text).ok().map(|s| localized_summary(s, scenario_texts(&id).as_ref())) };
-    let own = sim.inspect(|e| {
-        let mut n = [0u32; 4];
+    // Registry 48.18: counted by the nature of the platform (its domain in the base), not by its
+    // current state: an aircraft parked or on alert at its base is air, not land; facilities
+    // (buildings, runways, fuel tanks) are counted apart. Current domain only for a unit whose
+    // platform is missing from the base.
+    let base = sim.base.clone();
+    let own = sim.inspect(move |e| {
+        use storm_data::Domain;
+        let mut n = [0u32; 5];
         for u in e.units().iter().filter(|u| u.alive && u.side == PLAYER_SIDE) {
-            let d = storm_core::engine::sense::domain_of(u);
-            use storm_core::engine::sense::{AIR, SURFACE, SUBSURFACE};
-            n[if d & AIR != 0 { 0 } else if d & SURFACE != 0 { 1 } else if d & SUBSURFACE != 0 { 2 } else { 3 }] += 1;
+            let i = match base.as_ref().and_then(|b| b.platforms.get(u.platform as usize)) {
+                Some(p) if storm_data::app6::category_key(p) == "cat.facility" => 4,
+                Some(p) => match p.domain { Domain::Air => 0, Domain::Surface => 1, Domain::Subsurface => 2, Domain::Ground => 3, Domain::Facility => 4 },
+                None => {
+                    let d = storm_core::engine::sense::domain_of(u);
+                    use storm_core::engine::sense::{AIR, SURFACE, SUBSURFACE};
+                    if d & AIR != 0 { 0 } else if d & SURFACE != 0 { 1 } else if d & SUBSURFACE != 0 { 2 } else { 3 }
+                }
+            };
+            n[i] += 1;
         }
         n
     })?;
@@ -4585,7 +4598,10 @@ fn flight_plan_view(e: &Engine, m: &storm_core::engine::missions::MissionRec) ->
         let Some(am) = model else { return (None, None) };
         let h = alt.unwrap_or(cur_alt);
         let b = [am.v_loiter(h), am.v_cruise(h), am.v_mil(h), am.v_max(h)];
-        let k = if v <= b[0] * 1.05 { "loiter" } else if v <= (b[1] + b[2]) / 2.0 { "cruise" } else if v <= b[2] * 1.02 { "mil" } else { "ab" };
+        // Registry 48.21: an aircraft without an afterburner/emergency row (no band with a row
+        // above its military row, e.g. EA-37B) never shows "ab": a faster leg stays "mil".
+        let boost = am.bands.iter().any(|x| x.mil + 1 < x.rows.len());
+        let k = if v <= b[0] * 1.05 { "loiter" } else if v <= (b[1] + b[2]) / 2.0 { "cruise" } else if v <= b[2] * 1.02 || !boost { "mil" } else { "ab" };
         (Some(k.into()), Some(b))
     };
     type Pt = (WpKind, Option<(f64, f64)>, Option<f64>, Option<f64>);

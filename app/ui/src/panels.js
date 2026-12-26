@@ -1660,7 +1660,7 @@ function Briefing() {
   useEffect(() => { invoke('sim_briefing').then(setB).catch((e) => report('briefing', e)); invoke('sim_realism').then(setReal).catch(() => {}); }, []);
   if (!b) return html`<div class="pane"></div>`;
   const s = b.summary;
-  const dom = [['dom.air', b.own[0]], ['dom.surface', b.own[1]], ['dom.subsurface', b.own[2]], ['dom.ground', b.own[3]]].filter((x) => x[1] > 0);
+  const dom = [['dom.air', b.own[0]], ['dom.surface', b.own[1]], ['dom.subsurface', b.own[2]], ['dom.ground', b.own[3]], ['brief.facilities', b.own[4] || 0]].filter((x) => x[1] > 0);
   const w = s && s.weather;
   const objs = plans ? plans.objectives : [];
   // The clock as the engine sees it, so the button shows what it did (P, 21/11/2026: « rien ne se passe »).
