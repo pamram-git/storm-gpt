@@ -30,6 +30,13 @@ const SOUND_AMB_FADE = 1.2;
 const SOUND_FAST_MINOR = 60;
 /** Recorded sounds heard at the same time, at most. */
 const SOUND_MAX_VOICES = 4;
+/** Messages told one after the other, never over each other (P, 26/12/2026: spoken results), the
+ *  first of the list first. The alerts of danger (munitions, losses) do not wait. */
+const SOUND_TURNS = ['missions/mission-accomplie', 'missions/mission-echouee', 'missions/objectif-atteint', 'missions/objectif-echoue',
+  'missions/evenement-scenario', 'missions/message', 'systeme/fin-simulation', 'systeme/defaite'];
+/** Silence between two of them; how long the result of an objective lets that of its mission pass
+ *  first (the two come from different polls); age beyond which a waiting message is dropped (ms). */
+const SOUND_TURN_GAP = 250, SOUND_TURN_HOLD = 1000, SOUND_TURN_MAX = 15000;
 /** Contact domain bits of the frame (1 air, 2 surface, 4 subsurface, 8 ground). */
 const SOUND_BIT = { air: 1, surface: 2, subsurface: 4, ground: 8 };
 /** Munition kinds of the frame (MUN_KIND of main.js). */
@@ -197,7 +204,7 @@ function soundActive(id, profile, overrides) {
 function createSound(env) {
   const store = env.storage || { getItem: () => null, setItem: () => {}, removeItem: () => {} };
   const S = { ctx: null, master: null, bus: {}, dom: {}, prefs: null, hist: {}, last: {}, grouped: {}, timers: {}, speed: 1, snap: null, voices: 0,
-    buf: {}, engineTick: null, amb: { gain: null, src: null, buf: null, loading: false, failed: false } };
+    buf: {}, engineTick: null, turns: [], turnEnd: -1e9, turnTimer: null, amb: { gain: null, src: null, buf: null, loading: false, failed: false } };
 
   const get = (k) => { try { return store.getItem(`storm.sound.${k}`); } catch { return null; } };
   const readNum = (k, d) => { const v = get(k); const n = Number(v); return v == null || v === '' || !Number.isFinite(n) ? d : Math.max(0, Math.min(100, n)); };
@@ -319,7 +326,7 @@ function createSound(env) {
     };
   }
 
-  /** Plays a sound now (after the limiter). Returns 'played', 'grouped', 'off', 'locked', 'fast' or 'busy'. */
+  /** Plays a sound now (after the limiter). Returns 'played', 'queued', 'grouped', 'off', 'locked', 'fast' or 'busy'. */
   function play(id, o = {}) {
     const def = SOUND_CATALOG[id];
     if (!def || !heard(id)) return 'off';
@@ -329,7 +336,7 @@ function createSound(env) {
     const h = (S.hist[id] = (S.hist[id] || []).filter((t) => now - t < 1000));
     if (h.length >= def.perSec || now - (S.last[id] ?? -1e9) < def.gap) return group(id, def, o);
     h.push(now); S.last[id] = now;
-    return voice(id, o);
+    return tell(id, o);
   }
   /** Beyond the ceiling, the calls of a sound are counted and come out once, a moment later. */
   function group(id, def, o) {
@@ -340,10 +347,41 @@ function createSound(env) {
         const g = S.grouped[id]; S.grouped[id] = null;
         if (!g) return;
         const t = env.now(); (S.hist[id] = S.hist[id] || []).push(t); S.last[id] = t;
-        voice(id, g);
+        tell(id, g);
       }, Math.max(1000, def.gap));
     }
     return 'grouped';
+  }
+  /** A message takes its turn; any other sound is played at once. */
+  function tell(id, o) {
+    if (!SOUND_TURNS.includes(id)) return voice(id, o);
+    const now = env.now();
+    if (!S.turns.some((t) => t.id === id)) S.turns.push({ id, o, at: now, from: now + (id.startsWith('missions/objectif-') ? SOUND_TURN_HOLD : 0) });
+    return nextTurn() === id ? 'played' : 'queued';
+  }
+  /** Plays the first message whose turn has come and plans the next one. Returns what was played. */
+  function nextTurn() {
+    if (S.turnTimer) { env.clearTimeout(S.turnTimer); S.turnTimer = null; }
+    const now = env.now();
+    S.turns = S.turns.filter((t) => now - t.at <= SOUND_TURN_MAX && heard(t.id));
+    let played = null;
+    if (now >= S.turnEnd) {
+      const t = S.turns.filter((x) => x.from <= now).sort((a, b) => SOUND_TURNS.indexOf(a.id) - SOUND_TURNS.indexOf(b.id))[0];
+      if (t) {
+        const b = S.buf[t.id];
+        if (voice(t.id, t.o) === 'busy') S.turnEnd = now + SOUND_TURN_GAP;   // too many sounds: tried again a moment later
+        else {
+          played = t.id;
+          S.turns.splice(S.turns.indexOf(t), 1);
+          S.turnEnd = now + (b && b.duration ? b.duration * 1000 : 800) + SOUND_TURN_GAP;
+        }
+      }
+    }
+    if (S.turns.length) {
+      const at = Math.max(S.turnEnd, Math.min(...S.turns.map((t) => t.from)));
+      S.turnTimer = env.setTimeout(() => { S.turnTimer = null; nextTurn(); }, Math.max(20, at - now));
+    }
+    return played;
   }
   /** The recorded file when it is decoded, else the synthesized fallback (and the file is asked for). */
   function voice(id, o) {
@@ -379,7 +417,7 @@ function createSound(env) {
   }
   /** The tick from which the engine's sounds are asked (none before the first answer: none replayed). */
   function engineSince(tick) { if (S.engineTick == null || tick < S.engineTick) S.engineTick = tick; return S.engineTick; }
-  function reset() { S.snap = null; S.engineTick = null; }
+  function reset() { S.snap = null; S.engineTick = null; S.turns = []; }
 
   /** An order: only a refusal by the simulation makes a sound. */
   function order(p) { if (enabled('alerts') && p && p.then) p.then(() => {}, () => play('systeme/ordre-refuse')); return p; }
@@ -426,7 +464,7 @@ function createSound(env) {
       return voiceNow(id);
     },
     setSpeed(x, paused) { S.speed = paused ? 0 : x; },
-    flush() { for (const k of Object.keys(S.timers)) if (S.timers[k]) { env.clearTimeout(S.timers[k]); S.timers[k] = null; } },
+    flush() { for (const k of Object.keys(S.timers)) if (S.timers[k]) { env.clearTimeout(S.timers[k]); S.timers[k] = null; } if (S.turnTimer) { env.clearTimeout(S.turnTimer); S.turnTimer = null; } S.turns = []; },
   };
   /** Plays one sound through the master only (the preview ignores the switches of its domain). */
   function voiceNow(id) {

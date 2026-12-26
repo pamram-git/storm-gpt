@@ -241,8 +241,9 @@ test('an order: only a refusal makes a sound', async () => {
 });
 
 test('every sound plays with the fake audio: its file when decoded, else its fallback', async () => {
-  const { s, advance, audio } = engine({ 'storm.sound.profile': 'complet' });
-  for (const [id] of SOUND_EVENTS) { assert.equal(s.play(id), 'played', id); advance(5000); }
+  const { s, advance, audio, log } = engine({ 'storm.sound.profile': 'complet' });
+  // The result of an objective waits a moment for that of its mission: played, but not at once.
+  for (const [id] of SOUND_EVENTS) { const r = s.play(id); assert.equal(r, id.startsWith('missions/objectif-') ? 'queued' : 'played', id); advance(5000); assert.equal(log.at(-1), id); advance(5000); }
   assert.ok(audio.made.osc > 68);
 });
 
@@ -289,4 +290,36 @@ test('every sound and domain has its words in French and English', async () => {
     for (const [id] of SOUND_EVENTS) assert.ok(txt.includes(`"snd.${id.replace('/', '.')}" = `), `${lang}: ${id}`);
     for (const d of SOUND_DOMAINS) assert.ok(txt.includes(`"snd.dom.${d}" = `), `${lang}: ${d}`);
   }
+});
+
+test('the spoken results never talk over each other: the mission first, then its objective', () => {
+  const { s, log, advance } = engine();
+  for (const id of ['missions/objectif-echoue', 'missions/mission-echouee', 'missions/evenement-scenario']) s.state.buf[id] = { duration: 2 };
+  assert.equal(s.play('missions/objectif-echoue'), 'queued');
+  advance(400);
+  assert.equal(s.play('missions/mission-echouee'), 'played');
+  assert.equal(s.play('missions/evenement-scenario'), 'queued');
+  assert.deepEqual(log, ['missions/mission-echouee']);
+  advance(1900); assert.equal(log.length, 1, 'the first one is still talking');
+  advance(400); assert.deepEqual(log.slice(1), ['missions/objectif-echoue']);
+  advance(1900); assert.equal(log.length, 2);
+  advance(400); assert.deepEqual(log.slice(2), ['missions/evenement-scenario']);
+});
+
+test('an objective alone is told after a short moment; a danger does not wait for a message', () => {
+  const { s, log, advance } = engine();
+  s.state.buf['missions/objectif-atteint'] = { duration: 2 };
+  s.play('missions/objectif-atteint');
+  advance(1050); assert.deepEqual(log, ['missions/objectif-atteint']);
+  assert.equal(s.play('munitions/munition-approche'), 'played');
+  assert.equal(log.length, 2);
+});
+
+test('a waiting message is dropped when it is too old, turned off, or of another world', () => {
+  const { s, log, advance } = engine();
+  s.state.buf['missions/mission-accomplie'] = { duration: 20 };
+  s.play('missions/mission-accomplie'); s.play('missions/evenement-scenario');
+  advance(21000); assert.equal(log.length, 1, 'too old');
+  s.play('missions/objectif-atteint'); s.setDomainOn('missions', false); advance(1100); assert.equal(log.length, 1, 'turned off');
+  s.setDomainOn('missions', true); s.play('missions/objectif-echoue'); s.reset(); advance(1100); assert.equal(log.length, 1, 'another world');
 });
