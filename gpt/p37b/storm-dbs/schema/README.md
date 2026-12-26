@@ -166,6 +166,13 @@ Un sous-marin classique doté d'une propulsion anaérobie (AIP) porte, en plus d
 
 Compilation (`sea-perf-v1` complété par `aip-reserve-v1`) : une installation anaérobie (moteur `sea-perf:aip:<type>`, réservoir anaérobie) de l'immersion maximale à la surface, aux vitesses moitié de `aip_speed`, `aip_speed` et, si `aip_power` est publiée, la vitesse où la loi du cube atteint cette puissance (entre `aip_speed` et la vitesse maximale en plongée). Dans le moteur, en plongée, le sous-marin marche sur l'AIP tant qu'il reste de la réserve et que la vitesse demandée ne dépasse pas la vitesse maximale de l'installation ; plus vite, ou réserve épuisée, il passe sur batterie ; au schnorchel, les diesels gardent la main et rechargent la batterie. Hypothèses H : l'AIP ne recharge pas la batterie ; bruit rayonné sous AIP égal au bruit sur batterie (`sub-noise-v1`, d'après Papangelopoulos). La fiche d'unité affiche la réserve AIP et ce qu'elle dure encore à la vitesse maximale de l'installation.
 
+## Attributs laser (P37b)
+
+- Dans `munitions/` et `weapons/`, `[laser_guided]` indique qu’une munition nécessite la désignation laser prévue par la règle de jeu. Le champ `[guidance]` garde son rôle descriptif.
+- Dans `sensors/`, `[laser_designator]` indique la capacité de désignation. Pour un équipement optronique compilé en variantes jour et thermique, la valeur s’applique aux deux.
+
+Les deux blocs portent un booléen TOML `value = true` ou `value = false`, la classe et la source, sans unité. Une valeur explicite prévaut sur le nom. Un champ omis ou en classe I sans valeur conserve le repli historique. La base au format 29 conserve les valeurs par clé de matériel et lit le format 28 sans ces valeurs.
+
 ## Capteurs (`sensors/`)
 
 `kind` décide du traitement par le compilateur :

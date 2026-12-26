@@ -5,6 +5,11 @@ kind = "guided-bomb"
 nations = ["US", "FR", "GB", "DE", "IT", "ES", "NL", "PL", "GR", "TR"]
 manufacturer = "Raytheon, Lockheed Martin"
 
+[laser_guided]
+value = true
+class = "P"
+source = "wikipedia-gbu-12"
+
 [in_service]
 value = 1976
 unit = "year"

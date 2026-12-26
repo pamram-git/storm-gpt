@@ -3,6 +3,11 @@ name = "AN/AAS-52 MTS-B"
 kind = "electro-optical"
 manufacturer = "Raytheon"
 
+[laser_designator]
+value = true
+class = "P"
+source = "wikipedia-mq-9"
+
 [thermal]
 value = "yes"
 class = "P"

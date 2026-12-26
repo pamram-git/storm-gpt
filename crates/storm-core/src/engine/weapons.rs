@@ -1419,14 +1419,14 @@ pub(crate) fn accept_fire(world: &mut World, unit: UnitId, launcher: u16, aim: A
 #[allow(clippy::too_many_arguments, clippy::type_complexity)]
 pub(crate) fn step(q: Query<&Unit, Without<super::transport::Aboard>>, clock: Res<Clock>, models: Res<WeaponModels>, pics: Res<Pictures>,
                    sigs: Res<sense::Signatures>, fits: Res<sense::Fits>, smodels: Res<sense::SensorModels>, air: Res<super::AirModels>,
-                   jammers: Res<sense::Jammers>, acoustics: Res<sense::Acoustics>, epoch: Res<super::Epoch>, (threats, bats, comms, structs, loiter, vehicles, hulls, (gjam, ggrid, gspace, seas), (geo, geogrid, plans, emp, land, memo, mut notes, direct_models, mut launch_notes)): (Res<sense::Threats>, Res<Batteries>, Res<super::comms::Comms>, Res<super::damage::Structures>, Res<Loiterers>, Res<super::combat::Vehicles>, Res<super::damage::Hulls>, (Res<super::gnss::GnssJam>, Res<super::gnss::GnssGrid>, Res<super::space::Space>, Res<super::SeaModels>), (Res<super::geopol::Geopolitics>, Res<super::geopol::GeoGrid>, Res<super::missions::Plans>, Res<super::emplace::Emplacement>, Res<super::LandData>, Res<sense::LosMemo>, ResMut<super::ai::AiData>, Res<super::combat::DirectModels>, ResMut<LaunchNotes>)), mut arsenals: ResMut<Arsenals>, mut mun: ResMut<Munitions>, mut log: ResMut<EngageLog>, mut pending: ResMut<PendingEffects>) {
+                   jammers: Res<sense::Jammers>, acoustics: Res<sense::Acoustics>, epoch: Res<super::Epoch>, (threats, bats, comms, structs, loiter, vehicles, hulls, (gjam, ggrid, gspace, seas), (geo, geogrid, plans, emp, land, memo, mut notes, direct_models, mut launch_notes, laser)): (Res<sense::Threats>, Res<Batteries>, Res<super::comms::Comms>, Res<super::damage::Structures>, Res<Loiterers>, Res<super::combat::Vehicles>, Res<super::damage::Hulls>, (Res<super::gnss::GnssJam>, Res<super::gnss::GnssGrid>, Res<super::space::Space>, Res<super::SeaModels>), (Res<super::geopol::Geopolitics>, Res<super::geopol::GeoGrid>, Res<super::missions::Plans>, Res<super::emplace::Emplacement>, Res<super::LandData>, Res<sense::LosMemo>, ResMut<super::ai::AiData>, Res<super::combat::DirectModels>, ResMut<LaunchNotes>, Res<support::LaserFlags>)), mut arsenals: ResMut<Arsenals>, mut mun: ResMut<Munitions>, mut log: ResMut<EngageLog>, mut pending: ResMut<PendingEffects>) {
     let t = clock.tick;
     // Nothing to do (the usual case outside combat): no round in flight, no salvo, nothing to reload.
     let busy = !mun.live.is_empty() || !mun.decoys.is_empty() || arsenals.0.values().any(|a| a.launchers.iter().any(|l| l.salvo.is_some() || l.loading.is_some()
         || (l.ready < l.capacity && (l.reserve > 0 || a.stores.iter().any(|s| s.weapon == l.weapon && s.count > 0)))));
     if !busy { return; }
     let units: BTreeMap<UnitId, &Unit> = q.iter().map(|u| (u.id, u)).collect();
-    let markers = support::Markers { fits: &fits, models: &smodels, land: land.0.as_ref(), memo: &memo };
+    let markers = support::Markers { laser: &laser, fits: &fits, models: &smodels, land: land.0.as_ref(), memo: &memo };
     let mark = |shooter: UnitId, aim: Aim| {
         let source = *units.get(&shooter)?;
         let side = source.side;
@@ -1548,7 +1548,7 @@ pub(crate) fn step(q: Query<&Unit, Without<super::transport::Aboard>>, clock: Re
                 a.launchers[li].salvo = None;
                 continue;
             }
-            if d == 2 && support::laser(&m.name) {
+            if d == 2 && laser.weapon(w, &m.name) {
                 let Some((provider, night)) = mark(u.id, sv.aim) else {
                     support::note(&mut notes, t, u, "blocked", &m.name);
                     a.launchers[li].salvo = None;
@@ -1647,7 +1647,7 @@ pub(crate) fn step(q: Query<&Unit, Without<super::transport::Aboard>>, clock: Re
         let Some(wm) = models.0.get(m.weapon as usize) else { ended.push((mid, Err(Loss::Missed))); continue };
         // P29: a stale contact number is not evidence that the carrier
         // disappeared. Sample coverage at the last known aim until arrival.
-        if m.domain == 2 && t.every(100) && t != m.launched && support::laser(&wm.name)
+        if m.domain == 2 && t.every(100) && t != m.launched && laser.weapon(m.weapon, &wm.name)
             && let Some(u) = units.get(&m.shooter) {
             let (lat, lon, _) = m.aim_point;
             let night = support::dark(&epoch, t, lat, lon);
@@ -1963,7 +1963,7 @@ pub(crate) fn step(q: Query<&Unit, Without<super::transport::Aboard>>, clock: Re
             continue
         };
         let (Some(u), Some(wm)) = (units.get(&id), models.0.get(m.weapon as usize)) else { continue };
-        if m.domain == 2 && support::laser(&wm.name) && mark(m.shooter, Aim::Unit(id)).is_none() {
+        if m.domain == 2 && laser.weapon(m.weapon, &wm.name) && mark(m.shooter, Aim::Unit(id)).is_none() {
             if let Some(s) = units.get(&m.shooter) { support::note(&mut notes, t, s, "lost", &wm.name); }
             log.push(Event::Lost { t, munition: mid, why: Loss::Missed });
             continue;

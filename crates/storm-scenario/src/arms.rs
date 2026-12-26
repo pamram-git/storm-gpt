@@ -160,6 +160,9 @@ pub fn weapon_index(e: &mut Engine, base: &Base, cache: &mut BTreeMap<String, Op
     if let Some(i) = cache.get(&ck) { return *i; }
     let name = base.weapons.iter().find(|w| w.key == weapon).map(|w| w.name.clone()).unwrap_or_else(|| weapon.to_string());
     let i = base.weapon_physics.get(weapon).and_then(|w| weapon_model_phys(&name, w)).map(|m| e.add_weapon_model(m));
+    if let (Some(i), Some(&flag)) = (i, base.laser.guided.get(weapon)) {
+        e.set_weapon_laser_guided(i, flag);
+    }
     // Lot P10.96: a loitering munition searches a zone for its published endurance.
     if let (Some(i), Some(en)) = (i, base.weapon_physics.get(weapon).and_then(|w| w.endurance.as_ref())) { e.set_loiter(i, en.value); }
     // Lot P11.5.e: satellite-guided weapons ("-gnss<r>" in the kind compiled by storm-tools).
@@ -187,7 +190,11 @@ fn fit_weapons_phys(e: &mut Engine, base: &Base, cache: &mut BTreeMap<String, Op
             if let Some(i) = cache.get(&key) { *i } else {
                 let i = weapon_index(e, base, cache, weapon).and_then(|i| e.weapon_model(i).cloned()).map(|mut m| {
                     m.range_max[2] = m.range_max[0];
-                    e.add_weapon_model(m)
+                    let model = e.add_weapon_model(m);
+                    if let Some(&flag) = base.laser.guided.get(weapon) {
+                        e.set_weapon_laser_guided(model, flag);
+                    }
+                    model
                 });
                 cache.insert(key, i);
                 i

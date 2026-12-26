@@ -578,12 +578,12 @@ pub fn blast(seed: u64, munition: u32, u: &mut Unit, tv: Option<&mut Vehicle>, r
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn resolve_shots(mut q: Query<&mut Unit, Without<super::transport::Aboard>>, clock: Res<Clock>, land: Res<super::LandData>, memo: Res<super::sense::LosMemo>,
                             models: Res<DirectModels>, mut vehicles: ResMut<Vehicles>, mut bf: ResMut<Battlefield>, mut log: ResMut<super::weapons::EngageLog>,
-                            fits: Res<super::sense::Fits>, sensors: Res<super::sense::SensorModels>, epoch: Res<super::Epoch>, mut notes: ResMut<super::ai::AiData>) {
+                            fits: Res<super::sense::Fits>, sensors: Res<super::sense::SensorModels>, epoch: Res<super::Epoch>, mut notes: ResMut<super::ai::AiData>, laser: Res<support::LaserFlags>) {
     let t = clock.tick;
     if t.every(100) && !bf.shots.is_empty() {
-        let markers = support::Markers { fits: &fits, models: &sensors, land: land.0.as_ref(), memo: &memo };
+        let markers = support::Markers { laser: &laser, fits: &fits, models: &sensors, land: land.0.as_ref(), memo: &memo };
         bf.shots.retain(|shot| {
-            let Some(m) = models.0.get(shot.model as usize).filter(|m| support::laser(&m.name)) else { return true };
+            let Some(m) = models.0.get(shot.model as usize).filter(|m| laser.direct(shot.model, &m.name)) else { return true };
             let Some(s) = q.iter().find(|u| u.id == shot.shooter) else { return true };
             let Some(tg) = q.iter().find(|u| u.id == shot.target) else { return true };
             if markers.provider(q.iter(), s, support::Mark::Transit(tg.lat, tg.lon), support::dark(&epoch, t, tg.lat, tg.lon)).is_some() { return true; }
@@ -603,8 +603,8 @@ pub(crate) fn resolve_shots(mut q: Query<&mut Unit, Without<super::transport::Ab
         let eye = super::sense::eye_height(&vehicles, shot.shooter);
         // A missile guided by its gunner needs him alive and the target in his sight to the end.
         let guided = match m.kind {
-            _ if support::laser(&m.name) => s.as_ref().zip(units.get(&shot.target)).is_some_and(|(s, tg)| {
-                let markers = support::Markers { fits: &fits, models: &sensors, land: land.0.as_ref(), memo: &memo };
+            _ if laser.direct(shot.model, &m.name) => s.as_ref().zip(units.get(&shot.target)).is_some_and(|(s, tg)| {
+                let markers = support::Markers { laser: &laser, fits: &fits, models: &sensors, land: land.0.as_ref(), memo: &memo };
                 let ok = markers.provider(units.values().map(|u| &**u), s, support::Mark::Endpoint(tg), support::dark(&epoch, t, tg.lat, tg.lon)).is_some();
                 if !ok { support::note(&mut notes, t, s, "lost", &m.name); }
                 ok
@@ -677,7 +677,7 @@ pub(crate) fn auto_fire(q: Query<&Unit, Without<super::transport::Aboard>>, cloc
                         roe: Res<super::weapons::Roe>, pics: Res<super::sense::Pictures>, mut vehicles: ResMut<Vehicles>, mut bf: ResMut<Battlefield>,
                         mut log: ResMut<super::weapons::EngageLog>, comms: Res<super::comms::Comms>, attacks: Res<super::weapons::Attacks>, doc: Res<super::weapons::Doctrine>,
                         dr: Res<super::weapons::DomainRoe>,
-                        (geo, grid, plans, st, rx, fits, sensors, epoch, mut notes): (Res<super::geopol::Geopolitics>, Res<super::geopol::GeoGrid>, Res<super::missions::Plans>, Res<super::damage::Structures>, Res<super::weapons::RoeExt>, Res<super::sense::Fits>, Res<super::sense::SensorModels>, Res<super::Epoch>, ResMut<super::ai::AiData>)) {
+                        (geo, grid, plans, st, rx, fits, sensors, epoch, mut notes, laser): (Res<super::geopol::Geopolitics>, Res<super::geopol::GeoGrid>, Res<super::missions::Plans>, Res<super::damage::Structures>, Res<super::weapons::RoeExt>, Res<super::sense::Fits>, Res<super::sense::SensorModels>, Res<super::Epoch>, ResMut<super::ai::AiData>, Res<support::LaserFlags>)) {
     use super::weapons::{Event, RoeLevel};
     if vehicles.0.is_empty() { return; }
     let caps = super::geopol::Caps { g: &geo, grid: grid.0.as_deref(), plans: &plans, st: &st };
@@ -778,8 +778,8 @@ pub(crate) fn auto_fire(q: Query<&Unit, Without<super::transport::Aboard>>, cloc
                 if matches!(m.kind, DKind::Atgm { .. }) && sv.guns.iter().any(|og| models.0.get(og.model as usize).is_some_and(|om| om.kind == DKind::Gun && r <= om.range
                     && choose_round(og, om, tv).is_some_and(|or| worth(om, or, r, tv, rel)))) { continue; }
                 let night = airborne && support::dark(&epoch, t, tg.lat, tg.lon);
-                let marker = if support::laser(&m.name) {
-                    let markers = support::Markers { fits: &fits, models: &sensors, land: land.0.as_ref(), memo: &memo };
+                let marker = if laser.direct(g.model, &m.name) {
+                    let markers = support::Markers { laser: &laser, fits: &fits, models: &sensors, land: land.0.as_ref(), memo: &memo };
                     let Some(provider) = markers.provider(units.values().copied(), s, support::Mark::Endpoint(tg), night) else {
                         support::note(&mut notes, t, s, "blocked", &m.name);
                         continue;

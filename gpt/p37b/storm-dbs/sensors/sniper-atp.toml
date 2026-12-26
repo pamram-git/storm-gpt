@@ -3,6 +3,11 @@ name = "Sniper ATP / XR (AN/AAQ-33)"
 kind = "targeting-pod"
 manufacturer = "Lockheed Martin"
 
+[laser_designator]
+value = true
+class = "P"
+source = "af-sniper"
+
 [thermal]
 value = "yes"
 class = "P"

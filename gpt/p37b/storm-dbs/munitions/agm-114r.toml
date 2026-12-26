@@ -4,6 +4,11 @@ kind = "air-to-surface-missile"
 nations = ["US", "GB", "NL", "PL"]
 manufacturer = "Lockheed Martin"
 
+[laser_guided]
+value = true
+class = "P"
+source = "wikipedia-hellfire"
+
 [in_service]
 value = 2012
 unit = "year"

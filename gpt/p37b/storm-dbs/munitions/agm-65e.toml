@@ -5,6 +5,11 @@ kind = "air-to-surface-missile"
 nations = ["US", "ES"]
 manufacturer = "Raytheon (Hughes)"
 
+[laser_guided]
+value = true
+class = "P"
+source = "navy-agm-65"
+
 [in_service]
 value = 1972
 unit = "year"
