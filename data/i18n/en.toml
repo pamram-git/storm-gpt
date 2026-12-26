@@ -209,6 +209,8 @@
 "log.loss.intercepted" = "shot down"
 "log.intercept_kill" = "{0} from {1} shoots down {2} (miss distance {3} m)"
 "log.intercept_miss" = "{0} from {1} misses {2} (miss distance {3} m)"
+"log.enemy_intercepted" = "{0} intercepted by {1} from {2}"
+"log.enemy_lost" = "{0} lost from sight"
 "log.decoy" = "{0} releases {1}"
 "log.decoy.chaff" = "chaff"
 "log.decoy.flare" = "flares"

@@ -209,6 +209,8 @@
 "log.loss.intercepted" = "abattu"
 "log.intercept_kill" = "{0} de {1} abat {2} (passage {3} m)"
 "log.intercept_miss" = "{0} de {1} manque {2} (passage {3} m)"
+"log.enemy_intercepted" = "{0} intercepté par {1} de {2}"
+"log.enemy_lost" = "{0} perdu de vue"
 "log.decoy" = "{0} largue {1}"
 "log.decoy.chaff" = "des paillettes"
 "log.decoy.flare" = "des leurres IR"
