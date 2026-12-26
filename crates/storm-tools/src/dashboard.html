@@ -16,6 +16,7 @@
   --text:#dfe1e4; --head:#eceef0; --text-2:#a6abb1; --text-3:#8b9097; --mark:#b9c0c8;
   --accent:#86a6bf; --accent-soft:#25303a; --amber:#c7a458; --ok:#93ae84; --hostile:#c9705f;
   --s1:#86a6bf; --s2:#c7a458; --s3:#93ae84; --s4:#c9705f; --s5:#a08cb4; --s6:#6f9fa0; --s7:#b9c0c8; --s8:#c48a6a;
+  --w-air:#2b8eee; --w-ground:#b98200; --w-ship:#d55366; --w-strike:#a16dbf; --w-sub:#089185; --w-gun:#eceef0;
   --cP:#93ae84; --cC:#86a6bf; --cE:#c7a458; --cI:#8b9097; --clT:#16181b;
   --grid:#2a2e33; --axis:#4a5058;
   --radius:0; --font:'STORM Plex','IBM Plex Sans Condensed','Arial Narrow',sans-serif; --title:'Michroma','STORM Plex',sans-serif;
@@ -27,6 +28,7 @@
   --text:#16181b; --head:#16181b; --text-2:#4d5663; --text-3:#6b727b; --mark:#4d5663;
   --accent:#46657d; --accent-soft:#d6e0e8; --amber:#86692a; --ok:#55704a; --hostile:#9b4a3c;
   --s1:#46657d; --s2:#86692a; --s3:#55704a; --s4:#9b4a3c; --s5:#6c5a80; --s6:#3f6e70; --s7:#4d5663; --s8:#8c5a3c;
+  --w-air:#004ea7; --w-ground:#d06b00; --w-ship:#981958; --w-strike:#a370de; --w-sub:#009785; --w-gun:#16181b;
   --cP:#55704a; --cC:#46657d; --cE:#86692a; --cI:#6b727b; --clT:#f3f4f5;
   --grid:#d3d6d9; --axis:#aeb3b9;
 }
@@ -111,6 +113,7 @@ svg .ax{stroke:var(--axis)} svg .gr{stroke:var(--grid)}
 details summary{cursor:pointer;color:var(--text-2);font-size:12.5px}
 pre.raw{font-family:var(--code);font-size:11.5px;background:var(--surface-2);padding:8px;border-radius:0;max-height:420px;overflow:auto}
 .muted{color:var(--text-3)}
+.desc p{margin:0 0 9px;font-size:14px;line-height:1.55}.desc details{margin:4px 0 8px}.desc details p:first-child{margin-top:8px}
 img.hero{width:480px;max-width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:var(--radius);border:1px solid var(--border);background:var(--surface-2);display:block}
 img.thumb{width:64px;height:36px;object-fit:cover;border-radius:0;background:var(--surface-2);display:block}
 .credit{font-size:11px;color:var(--text-3);margin-top:4px;max-width:480px}
@@ -160,7 +163,7 @@ const CLASSES = ['P','C','E','I'];
 const CLASS_LABEL = {P:'public (source cited)', C:'computed (STORM model)', E:'estimated (analogy)', I:'unknown'};
 const LINKS = [ // link blocks of the files
   {k:'sensor', label:'Sensors'}, {k:'weapon', label:'Weapons'}, {k:'store', label:'Stores'},
-  {k:'comm', label:'Communications'}, {k:'engine', label:'Engines'}, {k:'member', label:'Members'},
+  {k:'comm', label:'Communications'}, {k:'engine', label:'Engines'}, {k:'member', label:'Members'}, {k:'air_wing', label:'Air wing'},
 ];
 
 /* Field labels; otherwise the field name. */
@@ -270,7 +273,8 @@ function prepare(raw){
       const arr = Array.isArray(d[L.k]) ? d[L.k] : [];
       links[L.k] = arr.map((e,i)=>{ const r={...e, traced:{}, note:(notes[L.k+'['+(e.key||i)+']']||{}).note || e.note}; for (const [k,v] of Object.entries(e)) if (isTraced(v)){ const q=english(v, notes[L.k+'['+(e.key||i)+'].'+k]); r.traced[k]=q; fields.push({name:k, q, scope:L.k+' '+(e.key||'')}); } return r; });
     }
-    if (Array.isArray(d.store_group)) for (const [i,g] of d.store_group.entries()) for (const [k,v] of Object.entries(g)) if (isTraced(v)) fields.push({name:k, q:english(v, notes['store_group['+(g.key||i)+'].'+k]), scope:'store_group '+(g.key||'')});
+    if (Array.isArray(d.store_group)) for (const [i,g] of d.store_group.entries()) for (const [k,v] of Object.entries(g)) if (isTraced(v)){ g[k]=english(v, notes['store_group['+(g.key||i)+'].'+k]); fields.push({name:k, q:g[k], scope:'store_group '+(g.key||'')}); }
+    if (Array.isArray(d.ship)) d.ship = d.ship.map((h,i)=>({...h, note:(notes['ship['+(h.key||i)+']']||{}).note || h.note}));
     const cnt = {P:0,C:0,E:0,I:0}; for (const f of fields) cnt[f.q.class in cnt ? f.q.class : 'I']++;
     const tot = cnt.P+cnt.C+cnt.E+cnt.I;
     const x = {cat, full, key:d.key, name:EN.names[full]||d.name||d.key, d, file:o.file, fields, links, cnt, tot, pc: tot? (cnt.P+cnt.C)/tot : 1,
@@ -296,6 +300,8 @@ function prepare(raw){
     }
     for (const L of LINKS) for (const e of o.links[L.k]) if (e.source){ const s=sources.get(e.source); if(s) s.uses.push({o, f:{name:L.k, q:{class:'P', value:e.key}, scope:'link'}}); }
     for (const l of (Array.isArray(o.d.loadout)?o.d.loadout:[])) if (l.source){ const s=sources.get(l.source); if(s) s.uses.push({o, f:{name:'loadout', q:{class:'P', value:l.name, note:l.note}, scope:'loadout'}}); }
+    const hulls=new Map(); for (const h of (Array.isArray(o.d.ship)?o.d.ship:[])) if (h.source) hulls.set(h.source, (hulls.get(h.source)||[]).concat(h.name)); // one use per source, not one per hull
+    for (const [id,names] of hulls){ const s=sources.get(id); if(s) s.uses.push({o, f:{name:'ships', q:{class:'P', value:names.length, unit:'1', note:names.join(', ')}, scope:'class'}}); }
   }
   const tax = new Map(raw.taxonomy.map(t=>[t.code,t]));
   return {raw, meta:raw.meta, objs, byKey, refs, sources, models, tax, compiled:raw.compiled};
@@ -468,7 +474,7 @@ function viewList(c, params){
   const q=(params.q||'').toLowerCase();
   const cats=[...new Set(all.map(o=>o.d.category||o.d.kind||o.d.echelon).filter(Boolean))].sort();
   const nations=[...new Set(all.flatMap(o=>o.nat))].sort();
-  let rows=all.filter(o=>(!q || [o.name,o.key,o.d.official,o.d.nato,o.d.manufacturer].some(v=>v&&String(v).toLowerCase().includes(q)))
+  let rows=all.filter(o=>(!q || [o.name,o.key,o.d.official,o.d.nato,o.d.manufacturer,o.d.operator,...(o.d.ship||[]).flatMap(h=>[h.name,h.pennant])].some(v=>v&&String(v).toLowerCase().includes(q)))
     && (!params.cat || (o.d.category||o.d.kind||o.d.echelon)===params.cat) && (!params.n || o.nat.includes(params.n))
     && (!params.e || o.cnt.E>0) && (!params.i || o.cnt.I>0));
   const fields = LIST_FIELDS[c.id] || [];
@@ -599,6 +605,31 @@ function loadoutTable(list, withPlatform){
     return `<tr>${withPlatform?`<td>${objLink(o.full)}</td>`:''}<td><b>${esc(l.name)}</b><div class="muted mono" style="font-size:11px">${esc(l.key)}</div></td><td>${l.items.map(i=>`${i.count} × ${objLink(i.store)}`).join('<br>')}</td>
       <td class="num">${mass!=null?show('mass',{value:mass,unit:'kg'})[0]:'—'}</td><td>${badge('P')} ${srcLink(l.source)}${l.ref?` <span class="muted">· ${esc(l.ref)}</span>`:''}</td><td class="note">${esc(l.note||'')}</td></tr>`; }).join('')}</tbody></table></div>`;
 }
+/* General information: the English text (the page is in English), the French one folded under it. */
+const paras = t => String(t||'').trim().split(/\n\s*\n/).map(p=>`<p>${esc(p.trim())}</p>`).join('');
+function descriptionCard(o){
+  const d=o.d.description; if (!d||!(d.en||d.fr)) return '';
+  return `<div class="card full desc"><h3>Description <span class="hint">${d.updated?'updated '+esc(d.updated):''}</span></h3>${paras(d.en||d.fr)}
+    ${d.en&&d.fr?`<details><summary>Texte français</summary><div lang="fr">${paras(d.fr)}</div></details>`:''}
+    ${(d.sources||[]).length?`<div class="credit" style="max-width:none">Sources: ${d.sources.map(srcLink).join(' · ')}</div>`:''}</div>`;
+}
+/* Ships of the class: names, pennant numbers, year and status. */
+function shipsCard(o){
+  const l=Array.isArray(o.d.ship)?o.d.ship:[]; if (!l.length) return '';
+  const n={}; for (const h of l) n[h.status||'?']=(n[h.status||'?']||0)+1;
+  return `<div class="card full"><h3>Ships of the class <span class="hint">${l.length} · ${Object.entries(n).map(([k,v])=>v+' '+esc(k)).join(' · ')}</span></h3><div class="wrap" style="max-height:460px"><table class="list"><thead><tr><th>Name</th><th>Pennant</th><th>Commissioned</th><th>Status</th><th>Source</th><th>Note</th></tr></thead><tbody>${l.map(h=>`<tr><td>${esc(h.name)}</td><td class="mono">${esc(h.pennant||'—')}</td><td class="num">${esc(h.commissioned||'—')}</td><td class="${h.status==='active'?'':'dim'}">${esc(h.status||'—')}</td><td>${h.source?srcLink(h.source):'—'}</td><td class="note">${esc(h.note||'')}</td></tr>`).join('')}</tbody></table></div></div>`;
+}
+/* Launchers shared by several munitions: the scenario chooses the mix within the capacity. */
+function groupsCard(o){
+  const l=Array.isArray(o.d.store_group)?o.d.store_group:[]; if (!l.length) return '';
+  return `<div class="card full"><h3>Shared launchers <span class="hint">the scenario chooses the mix, within the capacity</span></h3><div class="wrap"><table class="list"><thead><tr><th>Launcher</th><th>Capacity</th><th>Compatible stores</th><th>Provenance</th><th>Note</th></tr></thead><tbody>${l.map(g=>{ const q=g.capacity; return `<tr><td>${esc(g.name||g.key)}<div class="muted mono" style="font-size:11px">${esc(g.key||'')}</div></td><td class="num">${q?show('capacity',q)[0]+' '+badge(q.class):'—'}</td><td>${(g.members||[]).map(m=>objLink(m)+(m===g.default?' <span class="muted">(by default)</span>':'')).join('<br>')}</td><td>${q?provenance(q):''}</td><td class="note">${esc((q&&q.note)||'')}</td></tr>`; }).join('')}</tbody></table></div></div>`;
+}
+/* Names under which the public orbital elements are looked up. */
+function catalogue(t){
+  if (!t) return '—';
+  return [t.names&&t.names.length?t.names.map(esc).join(', '):'', t.catnr&&t.catnr.length?'NORAD '+t.catnr.map(esc).join(', '):'', t.group?'CelesTrak group: '+esc(t.group):''].filter(Boolean).join('<br>')
+    + (t.note?`<div class="muted">${esc(t.note)}</div>`:'') || '—';
+}
 function viewLoadouts(){
   const list=[]; for (const o of D.objs) for (const l of (Array.isArray(o.d.loadout)?o.d.loadout:[])) list.push({o,l});
   return `<h2 class="title">Published loadouts</h2><div class="meta">${list.length} loadouts taken from a source (manufacturer, armed forces, defence press, encyclopaedia). The scenario editor offers them; without a choice, an aircraft carries all its compatible weapons within its payload. The mass is that of the munitions when it is published.</div>${loadoutTable(list, true)}`;
@@ -611,7 +642,7 @@ function viewObject(full){
   const refRows=refs.map(r=>{ const t=Object.entries(r.entry.traced).map(([k,q])=>`${esc(label(k))} ${show(k,q)[0]} ${badge(q.class)}`).join(' · '); return `<tr><td>${objLink(r.from.full)}</td><td class="dim">${esc(r.from.cat.label)}</td><td class="dim">${esc((LINKS.find(L=>L.k===r.rel)||{}).label||r.rel)}</td><td>${t}</td></tr>`; }).join('');
   const meta=[ ['Key', `<span class="mono">${esc(full)}</span>`], ['Category', o.cat.folder.startsWith('platforms')?esc(catLabel(o.d.category)):esc(o.d.kind||o.d.echelon||'—')],
     ['Countries', esc(o.nat.map(country).join(', ')||'—')+(o.natDerived?' <span class="muted">(countries of the carriers)</span>':'')], ['Manufacturer', esc(o.d.manufacturer||'—')], ['Original designation', esc(o.d.official||'—')], ['NATO code', esc(o.d.nato||'—')],
-    ['File', `<span class="mono">${esc(o.file)}</span>`] ].concat(o.d.template?[['Template', esc(o.d.template)]]:[]).concat(o.d.derived_from?[['Derived from', objLink(o.d.derived_from)]]:[]);
+    ['File', `<span class="mono">${esc(o.file)}</span>`] ].concat(o.d.operator?[['Operator', esc(o.d.operator)]]:[]).concat(o.d.tle?[['Catalogue', catalogue(o.d.tle)]]:[]).concat(o.d.rotor_layout?[['Rotor layout', esc(o.d.rotor_layout)]]:[]).concat(o.d.template?[['Template', esc(o.d.template)]]:[]).concat(o.d.derived_from?[['Derived from', objLink(o.d.derived_from)]]:[]);
   const inCmp=state.cmp.includes(full);
   return `<div class="crumbs"><a href="#/">Overview</a> › <a href="#/l/${o.cat.id}">${esc(o.cat.label)}</a></div>
   <h2 class="title">${esc(o.name)} <button class="btn ${inCmp?'on':''}" style="margin-left:8px;vertical-align:middle" onclick="toggleCmp('${esc(full)}')">${inCmp?'In the comparison':'Add to comparison'}</button></h2>
@@ -621,8 +652,10 @@ function viewObject(full){
     ${o.cat.folder.startsWith('platforms')?`<div class="card"><h3>Image</h3>${imgTag(o,'hero',480,270)}${o.d.image?imgCredit(o):'<div class="credit">No free photo: category pictogram</div>'}</div>`:''}
     <div class="card"><h3>Identity</h3><div class="kv">${meta.map(([k,v])=>`<div class="k">${esc(k)}</div><div class="v" style="font-family:var(--font)">${v}</div>`).join('')}</div></div>
     <div class="card"><h3>Value classes</h3><div style="display:flex;gap:16px;align-items:center">${donut(o.cnt)}<div>${CLASSES.map(c=>`<div>${badge(c)} ${o.cnt[c]} <span class="muted">${esc(CLASS_LABEL[c])}</span></div>`).join('')}</div></div></div>
+    ${descriptionCard(o)}
+    ${shipsCard(o)}
     <div class="card full"><h3>Values of the file <span class="hint">${top.length}</span></h3><div class="wrap"><table class="list"><thead><tr><th>Field</th><th>Value</th><th>Class</th><th>Provenance</th><th>Note</th></tr></thead><tbody>${valueRows(top)||'<tr><td colspan="5" class="dim">No value.</td></tr>'}</tbody></table></div></div>
-    ${LINKS.map(L=>linkTable(o,L)).join('')}
+    ${LINKS.map(L=>linkTable(o,L)+(L.k==='store'?groupsCard(o):'')).join('')}
     ${Array.isArray(o.d.loadout)&&o.d.loadout.length?`<div class="card full"><h3>Published loadouts <span class="hint">${o.d.loadout.length}</span></h3>${loadoutTable(o.d.loadout.map(l=>({o,l})), false)}</div>`:''}
     ${refs.length?`<div class="card full"><h3>Used by <span class="hint">${refs.length}</span></h3><div class="wrap"><table class="list"><thead><tr><th>Entry</th><th>Type</th><th>Link</th><th>Number</th></tr></thead><tbody>${refRows}</tbody></table></div></div>`:''}
     ${o.cat.folder.startsWith('platforms')?rangeRings(o):''}
@@ -721,12 +754,12 @@ function viewTops(params){
   <div class="card">${hbars(items.map(o=>({label:o.name, value:numOf(o,f), text:show(f,o.fmap[f])[0]+' ('+o.fmap[f].class+')', href:'#/o/'+encodeURIComponent(o.full), color:'var(--c'+(o.fmap[f].class||'I')+')'})),{width:860,lw:240})}${legend()}</div>`;
 }
 function viewSearch(params){
-  const q=(params.q||'').toLowerCase().trim(); if (!q) return '<h2 class="title">Search</h2><p class="muted">Type a name, a key, a designation or a word from a note.</p>';
-  const hits=D.objs.map(o=>{ const name=[o.name,o.key,o.d.official,o.d.nato,o.d.manufacturer].some(v=>v&&String(v).toLowerCase().includes(q)); const notes=!name && o.fields.some(f=>[f.q.note,f.q.why].some(v=>v&&String(v).toLowerCase().includes(q))); return name||notes?{o,name}:null; }).filter(Boolean);
+  const q=(params.q||'').toLowerCase().trim(); if (!q) return '<h2 class="title">Search</h2><p class="muted">Type a name, a key, a designation, the name or pennant of a ship, or a word from a note.</p>';
+  const hits=D.objs.map(o=>{ const name=[o.name,o.key,o.d.official,o.d.nato,o.d.manufacturer,o.d.operator,...(o.d.ship||[]).flatMap(h=>[h.name,h.pennant])].some(v=>v&&String(v).toLowerCase().includes(q)); const notes=!name && o.fields.some(f=>[f.q.note,f.q.why].some(v=>v&&String(v).toLowerCase().includes(q))); return name||notes?{o,name}:null; }).filter(Boolean);
   hits.sort((a,b)=>(b.name-a.name)||a.o.name.localeCompare(b.o.name,'en'));
   const srcs=[...D.sources.values()].filter(s=>[s.id,s.title,s.publisher].some(v=>v&&v.toLowerCase().includes(q)));
   return `<h2 class="title">Search “${esc(params.q)}”</h2><div class="meta">${hits.length} entries · ${srcs.length} sources</div>
-  <div class="wrap"><table class="list"><thead><tr><th>Entry</th><th>Type</th><th>Found in</th><th>P + C</th></tr></thead><tbody>${hits.map(h=>`<tr><td>${objLink(h.o.full)}</td><td class="dim">${esc(h.o.cat.label)}</td><td class="dim">${h.name?'name or designation':'notes'}</td><td class="num">${pcTxt(h.o.pc)}</td></tr>`).join('')}</tbody></table></div>
+  <div class="wrap"><table class="list"><thead><tr><th>Entry</th><th>Type</th><th>Found in</th><th>P + C</th></tr></thead><tbody>${hits.map(h=>`<tr><td>${objLink(h.o.full)}</td><td class="dim">${esc(h.o.cat.label)}</td><td class="dim">${h.name?'name, designation or ship':'notes'}</td><td class="num">${pcTxt(h.o.pc)}</td></tr>`).join('')}</tbody></table></div>
   ${srcs.length?`<h3 style="font-size:13px;color:var(--text-3);margin-top:16px">Sources</h3><div class="chips">${srcs.map(s=>`<a class="chip" href="#/source/${encodeURIComponent(s.id)}">${esc(s.publisher)} — ${esc(s.title)}</a>`).join('')}</div>`:''}`;
 }
 
@@ -775,23 +808,41 @@ function viewRanges(params){
   <div class="card full"><div class="wrap"><table class="list"><thead><tr><th>Sensor</th><th>Type</th><th>Max. range</th><th>Against 1 m²</th><th>Band</th><th>Carried by</th><th>Countries</th></tr></thead><tbody>${rows}</tbody></table></div></div></div>`;
 }
 /* Range rings of a platform: sensors and weapons, logarithmic scale. */
+/* Weapon families of the range rings, from the kind of the munition or gun (request of P of
+   26/12/2026). The hues are checked apart from each other, colour-blind readers included, on both
+   themes; sensors stay grey so that the weapons stand out. `short`: label by kind in the table. */
+const WFAM = [
+  {id:'air', label:'Anti-air', color:'var(--w-air)', kinds:{'air-to-air-missile':'Air-to-air missile','surface-to-air-missile':'Surface-to-air missile'}},
+  {id:'ground', label:'Ground attack', color:'var(--w-ground)', kinds:{'air-to-surface-missile':'Air-to-surface missile','anti-tank-missile':'Anti-tank missile','guided-bomb':'Guided bomb','free-fall-bomb':'Free-fall bomb','aircraft-rocket':'Aircraft rocket','loitering-munition':'Loitering munition'}},
+  {id:'ship', label:'Anti-ship', color:'var(--w-ship)', kinds:{'anti-ship-missile':'Anti-ship missile'}},
+  {id:'strike', label:'Cruise and ballistic', color:'var(--w-strike)', kinds:{'land-attack-cruise-missile':'Land-attack cruise missile','ballistic-missile':'Ballistic missile'}},
+  {id:'sub', label:'Torpedoes, anti-submarine, mines', color:'var(--w-sub)', kinds:{'heavyweight-torpedo':'Heavyweight torpedo','lightweight-torpedo':'Lightweight torpedo','anti-submarine-rocket':'Anti-submarine rocket','naval-mine':'Naval mine'}},
+  {id:'gun', label:'Guns and artillery', color:'var(--w-gun)', kinds:{'gun':'Gun','howitzer':'Howitzer','artillery-rocket':'Artillery rocket','guided-rocket':'Guided rocket'}},
+];
+const wfam = kind => WFAM.find(f=>f.kinds[kind]) || {id:'other', label:'Other weapons', color:'var(--s8)', kinds:{}};
+const SENSOR_RING = 'var(--text-3)';
 function rangeRings(o){
   const p=D.compiled.platforms[o.full], ph=D.compiled.physics[o.full]; if (!p) return '';
   const items=[];
-  for (const k of p.sensors||[]){ const s=D.compiled.sensors[k], t=s&&tracedC(s.range_max); if (t&&t.value>0) items.push({label:nameOf(k,s.name), v:t.value, color:sfam(s.kind).color, kind:'sensor', cls:t.class}); }
+  for (const k of p.sensors||[]){ const s=D.compiled.sensors[k], t=s&&tracedC(s.range_max); if (t&&t.value>0) items.push({label:nameOf(k,s.name), v:t.value, color:SENSOR_RING, kind:'sensor', fam:'Sensors', type:sfam(s.kind).label, cls:t.class}); }
   const ws=new Set(); for (const st of (ph&&ph.stores)||[]) ws.add(st.weapon);
-  for (const k of ws){ const w=D.compiled.weapon_physics[k], t=w&&tracedC(w.range_max); if (t&&t.value>0) items.push({label:(D.byKey.get(k)||{name:k}).name, v:t.value, color:'var(--s8)', kind:'weapon', cls:t.class, dash:true}); }
+  for (const k of ws){ const w=D.compiled.weapon_physics[k], t=w&&tracedC(w.range_max); if (!w||w.class==='DropTank') continue; // a drop tank has no range
+    const x=D.byKey.get(k), wk=x&&x.d.kind, f=wfam(wk); if (t&&t.value>0) items.push({label:x?x.name:k, v:t.value, color:f.color, kind:'weapon', fam:f.label, type:f.kinds[wk]||wk||'Weapon', cls:t.class, dash:true}); }
   if (!items.length) return '';
   items.sort((a,b)=>b.v-a.v);
   const S=440, c=S/2, R=c-24, mx=Math.max(...items.map(i=>i.v)), mn=Math.min(100, ...items.map(i=>i.v));
   const rad=v=>R*(Math.log10(v)-Math.log10(mn))/(Math.log10(mx)-Math.log10(mn)||1);
   let svg=`<svg width="100%" viewBox="0 0 ${S} ${S}" style="max-width:${S}px">`;
   for (const t of logTicks(mn,mx).filter(t=>[1,1e1,1e2,1e3,1e4,1e5,1e6].some(x=>Math.abs(t-x)<1e-9))){ const r=rad(t); if (r<=0) continue; svg+=`<circle cx="${c}" cy="${c}" r="${r}" fill="none" class="gr" stroke="var(--grid)"/><text x="${c+3}" y="${c-r+11}">${t>=1000?nf(t/1000,0)+' km':nf(t,0)+' m'}</text>`; }
-  for (const it of items){ svg+=`<circle cx="${c}" cy="${c}" r="${Math.max(2,rad(it.v))}" fill="none" stroke="${it.color}" stroke-width="2" ${it.dash?'stroke-dasharray="5 4"':''} data-tip="${esc(it.label+': '+show('range_max',{value:it.v,unit:'m'})[0]+' ('+it.kind+', class '+it.cls+')')}"/>`; }
+  for (const it of items){ svg+=`<circle cx="${c}" cy="${c}" r="${Math.max(2,rad(it.v))}" fill="none" stroke="${it.color}" stroke-width="1" vector-effect="non-scaling-stroke" ${it.dash?'stroke-dasharray="5 3"':''}/>`; }
+  for (const it of items){ svg+=`<circle cx="${c}" cy="${c}" r="${Math.max(2,rad(it.v))}" fill="none" stroke="transparent" stroke-width="7" pointer-events="stroke" data-tip="${esc(it.label+': '+show('range_max',{value:it.v,unit:'m'})[0]+' ('+it.type+', class '+it.cls+')')}"/>`; } // wider, invisible: easy to point at
   svg+=`<circle cx="${c}" cy="${c}" r="3" fill="var(--text)"/></svg>`;
-  const tab=items.map(it=>`<tr><td><i style="display:inline-block;width:14px;border-top:2px ${it.dash?'dashed':'solid'} ${it.color};vertical-align:middle;margin-right:6px"></i>${esc(it.label)}</td><td class="dim">${it.kind}</td><td class="num">${show('range_max',{value:it.v,unit:'m'})[0]} ${badge(it.cls)}</td></tr>`).join('');
+  const tab=items.map(it=>`<tr><td><i style="display:inline-block;width:14px;border-top:2px ${it.dash?'dashed':'solid'} ${it.color};vertical-align:middle;margin-right:6px"></i>${esc(it.label)}</td><td class="dim">${esc(it.type)}</td><td class="num">${show('range_max',{value:it.v,unit:'m'})[0]} ${badge(it.cls)}</td></tr>`).join('');
+  const order=['Sensors',...WFAM.map(f=>f.label),'Other weapons'];
+  const fams=order.map(l=>items.find(i=>i.fam===l)).filter(Boolean);
+  const legend=`<div class="legend" style="margin-top:8px">${fams.map(i=>`<span><i style="width:16px;height:0;border-top:2px ${i.dash?'dashed':'solid'} ${i.color}"></i>${esc(i.fam)}</span>`).join('')}</div>`;
   return `<div class="card full"><h3>Ranges <span class="hint">sensors solid, weapons dashed; logarithmic scale; what the engine reads</span></h3>
-   <div style="display:grid;grid-template-columns:minmax(260px,${S}px) 1fr;gap:18px;align-items:start">${svg}<div class="wrap"><table class="list"><thead><tr><th>Item</th><th>Type</th><th>Range</th></tr></thead><tbody>${tab}</tbody></table></div></div></div>`;
+   <div style="display:grid;grid-template-columns:minmax(260px,${S}px) 1fr;gap:18px;align-items:start"><div>${svg}${legend}</div><div class="wrap"><table class="list"><thead><tr><th>Item</th><th>Type</th><th>Range</th></tr></thead><tbody>${tab}</tbody></table></div></div></div>`;
 }
 
 /* ---------- start ---------- */
