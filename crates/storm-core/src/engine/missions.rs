@@ -811,6 +811,21 @@ impl Engine {
         Ok(())
     }
 
+    /// Registry 48.5: mission `id` of `side` takes the polygon zone of mission `from` (same side;
+    /// `id` open). Refused when `from` has no polygon (`Command::CopyMissionShape`).
+    pub fn copy_mission_shape(&mut self, id: u32, side: u8, from: u32) -> Result<(), String> {
+        {
+            let p = self.world.resource::<Plans>();
+            let m = p.missions.get(&id).ok_or_else(|| format!("shape: no mission {id}"))?;
+            let f = p.missions.get(&from).ok_or_else(|| format!("shape: no mission {from}"))?;
+            if m.side != side || f.side != side { return Err(format!("shape: missions {id} and {from} are not both of side {side}")); }
+            if !matches!(m.state, MissionState::Active | MissionState::Waiting) { return Err(format!("shape: mission {id} has ended")); }
+        }
+        let poly = self.world.resource::<super::shapes::Shapes>().missions.get(&from).cloned().ok_or_else(|| format!("shape: mission {from} has no polygon"))?;
+        self.world.resource_mut::<super::shapes::Shapes>().missions.insert(id, poly);
+        Ok(())
+    }
+
     /// Registry 48.4: move the zone (centre `lat`, `lon` in radians, `radius` in m) and/or change
     /// the altitude (`alt`, m) of an open mission of `side` (`Command::SetMissionArea`); a field
     /// left `None` keeps its value, the centre takes both coordinates. Bounds as at creation
