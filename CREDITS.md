@@ -112,8 +112,8 @@ Alertes sonores (lot P21 bis). Les fichiers ne sont pas dans l'exécutable : STO
 | `munitions/tir-impossible.mp3` | Freesound [n° 581602](https://freesound.org/s/581602/) « Beep error » | SamsterBirdies | CC0 1.0 |
 | `missions/mission-accomplie.mp3` | Créé avec ElevenLabs | totobimbo | ElevenLabs, offre payante (usage commercial autorisé) |
 | `missions/mission-echouee.mp3` | Créé avec ElevenLabs | totobimbo | ElevenLabs, offre payante (usage commercial autorisé) |
-| `missions/objectif-atteint.mp3` | Freesound [n° 418525](https://freesound.org/s/418525/) « fasching fanfare - Karnevals Tusch [Tataa] (short) » | Audeption | CC0 1.0 |
-| `missions/objectif-echoue.mp3` | Freesound [n° 878452](https://freesound.org/s/878452/) « Game Over Digital Shutdown » | zenosounds | CC BY 4.0 |
+| `missions/objectif-atteint.mp3` | Créé avec ElevenLabs | totobimbo | ElevenLabs, offre payante (usage commercial autorisé) |
+| `missions/objectif-echoue.mp3` | Créé avec ElevenLabs | totobimbo | ElevenLabs, offre payante (usage commercial autorisé) |
 | `missions/evenement-scenario.mp3` | Créé avec ElevenLabs | totobimbo | ElevenLabs, offre payante (usage commercial autorisé) |
 | `missions/message.mp3` | Créé avec ElevenLabs | totobimbo | ElevenLabs, offre payante (usage commercial autorisé) |
 | `geopolitique/adversaire-franchit.mp3` | Freesound [n° 125714](https://freesound.org/s/125714/) « Red Alert Klaxon Re-Creation » (extrait) | wrstone | CC0 1.0 |
