@@ -14,7 +14,8 @@
 //!   storm-tools no-comms <base.bin>                           platforms without any communication means (tab-separated)
 //!   storm-tools dbs-check <storm-dbs>                         check the open-source repository (keys, taxonomy, sources, classes, units)
 //!   storm-tools dbs-report <storm-dbs> [report.md]            coverage report by class P, C, E, I
-//!   storm-tools dbs-compute <storm-dbs>                       derive the class C values with the STORM models (P10.2)
+//!   storm-tools dbs-compute <storm-dbs> [--all]               derive the class C values with the STORM models (P10.2); without
+//!                                                             --all, only the files changed since the last commit are recomputed (49.1)
 //!   storm-tools dbs-models                                    list the STORM calculation models
 //!   storm-tools dbs-compile <storm-dbs> <out.bin> [gaps.md]   compile storm-dbs to an engine base (format 22) and list its gaps (P10.3)
 //!   storm-tools dbs-orbits <storm-dbs> <AAAA-MM-JJ|latest> <out.tle>  orbit file of the developer from orbits/<date>/ (lot diffusion 2)
@@ -108,7 +109,7 @@ fn main() {
             for m in &models::MODELS { println!("{}\t{}", m.id, m.doc); }
             Ok(())
         }
-        Some("dbs-compute") if args.len() == 3 => models::apply(Path::new(&args[2])).map(|(files, values)| {
+        Some("dbs-compute") if args.len() == 3 || (args.len() == 4 && args[3] == "--all") => models::apply(Path::new(&args[2]), args.len() == 4).map(|(files, values)| {
             println!("{values} computed value(s), {files} file(s) changed");
         }),
         Some("dbs-report") if args.len() == 3 || args.len() == 4 => {
@@ -136,7 +137,7 @@ fn main() {
             Ok(())
         }),
         _ => Err("usage: storm-tools export-json <base.bin> <base.json> | import-json <base.json> <base.bin> | export-sqlite <base.bin> <base.db3> \
-                  | check <base.bin> | report <base.bin> | show <base.bin> <name> | symbols <base.bin> | missing <base.bin> | no-comms <base.bin> | dbs-check <storm-dbs> | dbs-report <storm-dbs> [report.md] | dbs-compute <storm-dbs> | dbs-compile <storm-dbs> <out.bin> [gaps.md] | dbs-dashboard <storm-dbs> <out.html> | dbs-credits <storm-dbs> [credits.md] | dbs-images <storm-dbs> <out-dir> | dbs-models | third-party-notices <storm> <out.txt>".into()),
+                  | check <base.bin> | report <base.bin> | show <base.bin> <name> | symbols <base.bin> | missing <base.bin> | no-comms <base.bin> | dbs-check <storm-dbs> | dbs-report <storm-dbs> [report.md] | dbs-compute <storm-dbs> [--all] | dbs-compile <storm-dbs> <out.bin> [gaps.md] | dbs-dashboard <storm-dbs> <out.html> | dbs-credits <storm-dbs> [credits.md] | dbs-images <storm-dbs> <out-dir> | dbs-models | third-party-notices <storm> <out.txt>".into()),
     };
     if let Err(e) = r { eprintln!("error: {e}"); std::process::exit(1); }
 }
