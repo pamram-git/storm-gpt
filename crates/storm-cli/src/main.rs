@@ -1480,10 +1480,61 @@ fn main() {
         Some("satcom-demo") if args.len() >= 3 => if let Err(e) = satcom_demo(&args) { eprintln!("{e}"); std::process::exit(1); },
         Some("gnss") if args.len() >= 4 => if let Err(e) = gnss(&args) { eprintln!("{e}"); std::process::exit(1); },
         Some("intel") if args.len() >= 4 => if let Err(e) = intel(&args) { eprintln!("{e}"); std::process::exit(1); },
+        Some("preview-bench") if args.len() >= 3 => if let Err(e) = preview_bench(&args) { eprintln!("{e}"); std::process::exit(1); },
         Some("strike-bench") if args.len() >= 3 => strike_bench::run(&load_base(&args[2]), arg(&args, 3, 10)),
         Some("version") | None => println!("{}", storm_core::version_string()),
         Some(other) => { eprintln!("unknown command: {other}"); std::process::exit(2); }
     }
+}
+
+/// Registry 48.7: cost of the preview of paused orders (`Engine::preview`, what the paused
+/// interface shows), on the 2000-unit world built from the base and on each scenario given, with
+/// `--orders` (50 by default) movement orders waiting for the next tick.
+/// `--minutes` (1 by default) simulated first, so that tracks, missions and logs are filled.
+/// Usage: storm preview-bench <base.bin> [scenario.toml …] [--orders <n>] [--units <n>] [--minutes <m>]
+fn preview_bench(args: &[String]) -> Result<(), String> {
+    let base = load_base(&args[2]);
+    let (mut files, mut orders, mut units, mut minutes) = (Vec::new(), 50usize, 2000usize, 1.0f64);
+    let mut i = 3;
+    while i < args.len() {
+        match args[i].as_str() {
+            "--orders" => { orders = arg(args, i + 1, 50); i += 2; }
+            "--units" => { units = arg(args, i + 1, 2000); i += 2; }
+            "--minutes" => { minutes = arg(args, i + 1, 1.0); i += 2; }
+            f => { files.push(f.to_string()); i += 1; }
+        }
+    }
+    let mut worlds: Vec<(String, Engine)> = vec![(format!("{units}-unit world"), scenario::build(&base, units, REFERENCE_SEED)?)];
+    for f in &files {
+        let text = std::fs::read_to_string(f).map_err(|e| format!("{f}: {e}"))?;
+        let l = scenario::file::load_seeded(&text, &base, scenario::file::LoadOptions { space: false, geopolitics: true }, Some(1))?;
+        worlds.push((f.clone(), l.engine));
+    }
+    for (name, mut e) in worlds {
+        e.run_until(Tick(e.tick().0 + (minutes * 60.0 / TICK_S) as u64));
+        let ids: Vec<_> = e.units().iter().filter(|u| u.alive).map(|u| (u.id, u.lat, u.lon)).take(orders).collect();
+        for &(id, lat, lon) in &ids { e.submit(storm_core::engine::Command::Goto { unit: id, lat: lat + 0.001, lon, speed: 10.0 }); }
+        let before = e.fingerprint();
+        let n = 5;
+        let (mut snap, mut restore, mut total) = (0.0, 0.0, 0.0);
+        for _ in 0..n {
+            let t0 = now();
+            let s = e.snapshot();
+            snap += t0.elapsed().as_secs_f64();
+            let t0 = now();
+            let _ = Engine::from_snapshot(&s)?;
+            restore += t0.elapsed().as_secs_f64();
+            let t0 = now();
+            let p = e.preview()?;
+            total += t0.elapsed().as_secs_f64();
+            drop(p);
+        }
+        if e.fingerprint() != before { return Err(format!("{name}: the preview changed the engine")); }
+        let ms = |x: f64| x * 1000.0 / n as f64;
+        println!("{name} after {minutes} min: {} units, {} orders due, journal {}; preview {:.1} ms (snapshot {:.1} ms, restore {:.1} ms; mean of {n})",
+            e.unit_count(), ids.len(), e.journal().len(), ms(total), ms(snap), ms(restore));
+    }
+    Ok(())
 }
 
 /// Weather field of a scenario at a time, over a box, as JSON (lot P15): the same data the map draws.

@@ -74,6 +74,20 @@ impl Engine {
         self.world.resource::<GroupOps>().links.iter().filter(|(_, l)| l.objective == objective).map(|(m, _)| *m).collect()
     }
 
+    /// Registry 48.22: whether an objective of a side is served by a mission still open (active or
+    /// waiting): one attached to it, or, for « protéger », missions of its side that have each of
+    /// the units to protect still alive among their units (an escorted tanker, a jammer escorting a
+    /// package). The mission window warns of an objective no mission serves.
+    pub fn objective_served(&self, objective: u32) -> bool {
+        let open = |s: MissionState| matches!(s, MissionState::Active | MissionState::Waiting);
+        let missions = self.missions();
+        if self.objective_missions(objective).iter().any(|m| missions.get(m).is_some_and(|m| open(m.state))) { return true; }
+        let Some(o) = self.objectives().iter().find(|o| o.id == objective) else { return false };
+        let ObjectiveKind::Protect { units } = &o.kind else { return false };
+        let alive: Vec<UnitId> = units.iter().copied().filter(|u| self.unit(*u).is_some_and(|x| x.alive)).collect();
+        !alive.is_empty() && alive.iter().all(|u| missions.values().any(|m| m.side == o.side && open(m.state) && m.legs.contains_key(u)))
+    }
+
     /// `Command::SetMissionObjective`: attach an open mission to an objective of its side, or take
     /// the attachment off (`None`).
     pub fn set_mission_objective(&mut self, id: u32, objective: Option<u32>, stop: bool) -> Result<(), String> {

@@ -75,6 +75,45 @@ fn a_mission_attached_to_an_objective_ends_when_it_is_decided_if_told_so() {
     assert_eq!(r.fingerprint(), e.fingerprint());
 }
 
+/// Registry 48.22: a « protéger » objective is served by an attached open mission, or when each
+/// of its units still alive is assigned to an open mission of its side.
+#[test]
+fn a_protect_objective_is_served_when_its_units_are_on_open_missions() {
+    let mut e = fleet();
+    e.add_objective(Objective { id: 1, side: 0, name: "proteger".into(), kind: ObjectiveKind::Protect { units: vec![UnitId(1), UnitId(2)] }, value: 10.0, phase: 1 }).unwrap();
+    e.add_objective(Objective { id: 2, side: 0, name: "durer".into(), kind: ObjectiveKind::Endure { until: Tick(100 * 6000) }, value: 10.0, phase: 1 }).unwrap();
+    e.define_mission(10, 0, "SUW-10", MissionKind::SeaPatrol { zone: zone(55.1, 18.0, 5.0), asw: false }).unwrap();
+    e.define_mission(11, 0, "SUW-11", MissionKind::SeaPatrol { zone: zone(55.1, 18.1, 5.0), asw: false }).unwrap();
+    e.step();
+    assert!(!e.objective_served(1) && !e.objective_served(2));
+    // One of the two units on a mission: not yet.
+    e.submit(Command::AssignMission { unit: UnitId(1), mission: 10 });
+    e.step(); e.step();
+    assert!(!e.objective_served(1));
+    // Both: served. « durer » is not served by its units' missions.
+    e.submit(Command::AssignMission { unit: UnitId(2), mission: 11 });
+    e.step(); e.step();
+    assert!(e.objective_served(1));
+    assert!(!e.objective_served(2));
+    // A protected unit lost counts no more; its mission ended, the other still covers.
+    kill(&mut e, 2);
+    e.run_until(Tick(e.tick().0 + 200));
+    assert!(e.objective_served(1));
+    // Taken off its mission: no longer served; an attached open mission serves any objective.
+    e.submit(Command::LeaveMission { unit: UnitId(1) });
+    e.step(); e.step();
+    assert!(!e.objective_served(1));
+    e.define_mission(12, 0, "SUW-12", MissionKind::SeaPatrol { zone: zone(55.1, 18.2, 5.0), asw: false }).unwrap();
+    e.define_mission(13, 0, "SUW-13", MissionKind::SeaPatrol { zone: zone(55.1, 18.3, 5.0), asw: false }).unwrap();
+    e.submit(Command::SetMissionObjective { id: 12, objective: Some(2), stop: false });
+    e.step(); e.step();
+    assert!(e.objective_served(2));
+    assert!(!e.objective_served(1));
+    e.submit(Command::SetMissionObjective { id: 13, objective: Some(1), stop: false });
+    e.step(); e.step();
+    assert!(e.objective_served(1));
+}
+
 #[test]
 fn removing_an_objective_drops_the_attachments() {
     let mut e = fleet();

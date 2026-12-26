@@ -1153,7 +1153,7 @@ function Missions() {
   };
   const objRow = (o) => {
     const ms = served(o);
-    const orphan = o.status === 'pending' && !ms.some(live);
+    const orphan = o.status === 'pending' && !(o.served ?? ms.some(live));
     return html`<div key=${o.id} class=${`mw-obj ${o.status}${fobj === o.id ? ' filter' : ''}${current && current.objective === o.id ? ' hl' : ''}`}
         onClick=${() => setFobj(fobj === o.id ? null : o.id)} title=${t('mw.filter_hint')}>
       <div class="mw-line">${o.own ? '' : lockIcon()}<b>${o.name}</b>${o.own ? html`<span class="mw-pill mine">${t('mw.mine')}</span>` : ''}<i></i>

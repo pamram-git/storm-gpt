@@ -4818,6 +4818,9 @@ pub struct PlanObjective {
     phase: u32,
     /// Lot V0d (F-41): the missions of the side attached to it.
     missions: Vec<u32>,
+    /// Registry 48.22: whether an open mission serves it (`Engine::objective_served`): an attached
+    /// one, or for « protéger » missions holding each of the units to protect.
+    served: bool,
     /// Registry 48.3: progress in figures (`Engine::objective_progress`).
     progress: storm_core::engine::missions::ObjectiveProgress,
     /// Registry 48.2 (edit form): domains of « interdire » (air, surface, subsurface, land), its
@@ -4934,6 +4937,7 @@ pub fn sim_plans(sim: tauri::State<'_, Sim>) -> Result<PlansView, String> {
             kind: match o.kind { O::Hold { .. } => "obj.hold", O::Take { .. } => "obj.take", O::Deny { .. } | O::DenyAtMost { .. } => "obj.deny", O::Destroy { .. } => "obj.destroy", O::Protect { .. } => "obj.protect", O::Endure { .. } => "obj.endure", O::Neutralize { .. } => "obj.neutralize" }.into(),
             status: status_key(e, o).into(),
             value: o.value, phase: o.phase, missions: e.objective_missions(o.id),
+            served: e.objective_served(o.id),
             progress: e.objective_progress(o),
             domains: match o.kind { O::Deny { domains, .. } | O::DenyAtMost { domains, .. } => {
                 use storm_core::engine::sense::{AIR, LAND, SUBSURFACE, SURFACE};
