@@ -913,6 +913,8 @@ impl Engine {
             Command::SetMissionArea { id, side: s, .. } => s == side && self.missions().get(&id).is_some_and(|m| m.side == side),
             // Registry 48.2: the side's own objectives.
             Command::EditObjective { side: s, .. } => s == side,
+            Command::SetFireReserve { side: s, unit, .. } => s == side && self.unit(unit).is_some_and(|u| u.side == side),
+            Command::CopyMissionShape { id, side: s, from } => s == side && [id, from].iter().all(|x| self.missions().get(x).is_some_and(|m| m.side == side)),
             _ => self.unit(c.unit()).is_some_and(|u| u.side == side),
         };
         if !own { self.world.resource_mut::<AiData>().lost += 1; return; }
@@ -927,7 +929,7 @@ impl Engine {
                 | Command::GeoDecision { .. } | Command::CyberStart { .. } | Command::CyberCancel { .. } | Command::SetCyberPosture { .. } => false,
                 Command::SetMissionLinks { id, .. } | Command::SetStrikePlan { id, .. } | Command::SetMissionLoadout { id, .. } | Command::EditFlightPlan { id, .. } => scope.missions.contains(&id),
                 Command::SetAirTactic { unit, .. } | Command::SetSubReflex { unit, .. } | Command::SetShootScoot { unit, .. } => unit.is_some_and(unit_ok),
-                Command::SetEscortJam { id, .. } | Command::SetReleaseLine { id, .. } | Command::SetMissionArea { id, .. } => scope.missions.contains(&id),
+                Command::SetEscortJam { id, .. } | Command::SetReleaseLine { id, .. } | Command::SetMissionArea { id, .. } | Command::CopyMissionShape { id, .. } => scope.missions.contains(&id),
                 Command::SetAirLogistics { mission, .. } => mission.is_some_and(|id| scope.missions.contains(&id)),
                 Command::AssignMission { unit, mission } => unit_ok(unit) && scope.missions.contains(&mission),
                 Command::SpaceRequest { .. } | Command::SetGroupTot { .. } => true,

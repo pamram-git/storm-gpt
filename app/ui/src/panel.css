@@ -396,6 +396,7 @@ body[data-theme=jour].panel #missions{--mw-alert:#9a4f12;--mw-alert-bg:#f6e8da;-
 #missions .mw-pop{position:absolute;z-index:5;display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--act);border-radius:7px;box-shadow:0 8px 24px rgba(0,0,0,.45);max-width:calc(100% - 24px)}
 #missions .mw-pophd{display:flex;justify-content:space-between;gap:8px;padding:6px 10px 2px;color:var(--t3);font-size:11px;letter-spacing:.06em;text-transform:uppercase}
 #missions .mw-pophd span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#missions .mw-pophd .mw-at{display:inline-flex;align-items:center;gap:4px;text-transform:none;letter-spacing:0;color:var(--t2)}
 #missions .mw-popm{right:12px;top:40px;width:460px;height:min(500px,calc(100% - 48px))}
 #missions .mw-popo{left:12px;top:68px;width:320px}
 #missions .mw-kinds{flex:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;padding:2px 10px 6px}

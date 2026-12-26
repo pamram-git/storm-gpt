@@ -2598,6 +2598,17 @@ function startDrawMission(map, spec) {
   }
   PLANS.draw = spec;
   map.getCanvas().style.cursor = 'crosshair';
+  // Registry 48.8: a mission asked for at a point of the map is centred there; a 20 km circle
+  // is shown and the zone's radius is pressed or dragged from that centre.
+  if (spec.at && spec.at.lat != null && spec.at.lon != null) {
+    const data = { type: 'FeatureCollection', features: [{ type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [ring(spec.at.lon, spec.at.lat, 20000)] } }] };
+    if (!map.getSource('draw_zone')) {
+      map.addSource('draw_zone', { type: 'geojson', data });
+      map.addLayer({ id: 'draw_zone', type: 'line', source: 'draw_zone', paint: { 'line-color': SIDE_C()[0] || '#86a6bf', 'line-width': 1.2, 'line-dasharray': [3, 2] } });
+    } else map.getSource('draw_zone').setData(data);
+    notice(t('mission.draw_hint_at', t(`mk.${spec.kind}`)));
+    return;
+  }
   notice(spec.objective ? t('obj.draw_hint', t(`obj.${spec.objective}`)) : t('mission.draw_hint', t(`mk.${spec.kind === 'asw_patrol' ? 'asw_patrol' : spec.kind}`)));
 }
 /** P, 25/12/2026: the radius of the zone being drawn, live, next to the pointer (`null` hides it). */
@@ -2909,7 +2920,9 @@ function startPlans(map) {
     ev.preventDefault(); ev.stopPropagation();
     clearTimeout(RADIAL.timer);
     const r = canvas.getBoundingClientRect();
-    const c = map.unproject([ev.clientX - r.left, ev.clientY - r.top]);
+    // Registry 48.8: a mission asked for at a point keeps that point as its centre.
+    const fixed = PLANS.draw.at && !PLANS.draw.path ? PLANS.draw.at : null;
+    const c = fixed ? new maplibregl.LngLat(fixed.lon, fixed.lat) : map.unproject([ev.clientX - r.left, ev.clientY - r.top]);
     // Lot P15.3b: one click, one point (the second click of a double click ends the line).
     if (PLANS.draw.path) {
       const last = PLANS.draw.path[PLANS.draw.path.length - 1];
@@ -2945,7 +2958,7 @@ function startPlans(map) {
       notice(it ? t('intel.radius_draw', fmtNum(rad / 1000, 1)) : lo ? t('loiter.radius', fmtNum(rad / 1000, 1)) : t('mission.radius', fmtNum(rad / 1000, 1)));
     };
     const lo = PLANS.draw.loiter, it = PLANS.draw.intel;
-    let rad = it ? 5000 : lo ? 2000 : 20000;
+    let rad = it ? 5000 : lo ? 2000 : fixed ? Math.max(2000, radiusAt(ev)) : 20000;
     show(rad);
     drawRadiusTip(ev.clientX, ev.clientY, rad);
     const move = (m) => {
@@ -3028,6 +3041,8 @@ async function createMission(spec, zone, extra) {
     // The mission exists once its order is applied (next tick): the units join just after.
     if (ids.length) setTimeout(() => { const seq = ++SIM.seq; for (const unit of ids) sendOrder({ seq, unit, kind: 'assign', mission: id }).catch((e) => notice(String(e))); }, 300);
     notice(ids.length ? t('mission.created_assigned', ids.length) : t('mission.created'));
+    // Registry 48.5: the Missions window learns the number of the mission it asked for.
+    if (spec.ticket) tauri.event.emit('mission_created', { ticket: spec.ticket, id }).catch(() => {});
     refreshPlans();
   } catch (err) { report('mission', err); }
 }
@@ -3970,7 +3985,7 @@ async function orderModel(map, point, lngLat, hit) {
     ...(setDownHere ? [setDownHere] : []),
     channel,
     { icon: '➤', label: ids.length ? t('rad.go_n', ids.length) : t('rad.go'), disabled: !ids.length, run: () => SIM.moveSelection(lngLat) },
-    { icon: '⚑', label: t('rad.new_mission'), sub: ['air_patrol', 'sweep', 'strike', 'aew', 'tanker', 'ew_support', 'recon', 'sea_patrol', 'asw_patrol', 'mine_lay', 'mine_hunt', 'mine_sweep', 'ground_attack', 'ground_defend'].map((k) => ({ label: t(`mk.${k}`), run: () => missionHere(k, lngLat, ids) })) },
+    { icon: '⚑', label: t('rad.new_mission'), sub: ['air_patrol', 'sweep', 'strike', 'aew', 'tanker', 'ew_support', 'recon', 'sea_patrol', 'asw_patrol', 'mine_lay', 'mine_hunt', 'mine_sweep', 'ground_attack', 'ground_defend'].map((k) => ({ label: t(`mk.${k}`), run: () => missionHandOff('new_mission', { lat: lngLat.lat, lon: lngLat.lng, kind: k }) })) },
     { icon: '≈', label: t('rad.point'), run: () => pointInfo(map, lngLat) },
     { icon: '◎', label: t('rad.centre'), run: () => map.flyTo({ center: [lngLat.lng, lngLat.lat], duration: 500 }) },
   ] };
@@ -4010,16 +4025,6 @@ async function missionItems(ids, rows) {
   if (rows.some((r) => r.mission)) items.push({ label: t('mission.leave'), run: () => each({ kind: 'leave' }) });
   if (!items.length) items.push({ label: t('mission.none_active'), disabled: true, run: () => {} });
   return items;
-}
-
-/** A mission centred on a point (20 km), with the selection assigned (radial menu, lot P9.4). */
-async function missionHere(kind, ll, ids) {
-  try {
-    const id = await tauri.core.invoke('sim_mission_new', { seq: ++SIM.seq, kind, lat: ll.lat, lon: ll.lng, radiusKm: 20, alt: kind === 'strike' || kind === 'sead' ? 3000 : null, domains: null, lead: null, fallbackLat: null, fallbackLon: null, lineLat: null, lineLon: null, depthM: null, ratio: null });
-    if (ids.length) setTimeout(() => { const seq = ++SIM.seq; for (const unit of ids) sendOrder({ seq, unit, kind: 'assign', mission: id }).catch((e) => notice(String(e))); }, 300);
-    notice(ids.length ? t('mission.created_assigned', ids.length) : t('mission.created'));
-    refreshPlans();
-  } catch (err) { report('mission', err); }
 }
 
 /** Lay mines in a zone (lot M11). */
