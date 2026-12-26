@@ -106,6 +106,17 @@ pub fn fighter_gun(a: &super::weapons::Arsenal, models: &super::weapons::WeaponM
         .is_some_and(|w| w.kind == WeaponKind::Missile && w.range_max[0] > 0.0)).then_some(gun)
 }
 
+/// Registry 52.3 (P, 26/12/2026; gameplay simplification): a fighter that still has gun bursts
+/// (`has_gun`, `fighter_gun`) keeps a slow air contact for its gun and fires no air-to-air missile
+/// at it; once out of rounds it may again. The speed is that of the aircraft the contact names
+/// (`behind_spd`: its speed, or its top speed once it is shot down), else the track's
+/// (`track_spd`). In TA-09 bis a contact over a group of Gerbera decoys whose named decoy had just
+/// been shot down (track speed estimate jumping to 116-120 m/s for 44 m/s decoys) drew five
+/// AIM-120C in twelve seconds from a fighter with gun rounds left. Fast aircraft keep missiles.
+pub fn gun_first(has_gun: bool, air_contact: bool, behind_spd: Option<f64>, track_spd: f64) -> bool {
+    has_gun && air_contact && behind_spd.unwrap_or(track_spd) < SLOW_AIR
+}
+
 /// Check catalogue speed too: a cruise missile just launched may still be slow.
 pub fn slow_drone(m: &super::weapons::Munition, models: &super::weapons::WeaponModels) -> bool {
     m.spd < SLOW_AIR && m.alt < super::weapons::AIR_INTERCEPT_ALT && m.domain != 0
@@ -139,6 +150,19 @@ mod tests {
 
     /// P34c (point 51.10): a ground air-defence gun burst at a slow, low target succeeds some 10 %
     /// of the time within CLOSE, less beyond; tank machine guns, fast or high targets keep their rules.
+    /// Registry 52.3: gun first at slow air contacts while bursts remain, whatever aircraft the
+    /// contact names; missiles at fast aircraft and once the gun is empty.
+    #[test]
+    fn fighter_keeps_slow_air_contacts_for_its_gun() {
+        assert!(gun_first(true, true, Some(44.0), 44.0), "a decoy drone: gun");
+        assert!(gun_first(true, true, Some(44.44), 120.0), "named decoy shot down (top speed), track estimate jumped: still gun");
+        assert!(gun_first(true, true, None, 44.0), "no aircraft named: the track's speed");
+        assert!(!gun_first(false, true, Some(44.0), 44.0), "gun empty: missiles again");
+        assert!(!gun_first(true, true, Some(250.0), 44.0), "a fast aircraft behind a slow-looking track: missile");
+        assert!(!gun_first(true, true, None, 250.0), "a fast track: missile");
+        assert!(!gun_first(true, false, Some(5.0), 5.0), "not an air contact: unchanged");
+    }
+
     #[test]
     fn ground_aa_burst_rule() {
         assert!(ground_aa_rule(true, false, 50.0, 300.0));

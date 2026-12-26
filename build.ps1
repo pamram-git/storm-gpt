@@ -231,7 +231,7 @@ $BenchHash = '212722c3450212c3'
 # storm-dbs 21/12/2026 (TA-04): published F-35A loadouts « Frappe en soute » (rearming catalog): crepuscule-baltique, test-ia-contre-ia, tempete-baltique (crepuscule and tempete also with space) change (read on P's Mac); bench, demo and the others unchanged.
 # P, 21/12/2026 (TA-04): a strike's 5 min without a shot count from its zone's edge, not from its departure (it went home as it entered its zone after a long transit): ia-kaliningrad, tempete-baltique (with and without space), crise-baltique and geo-demo change (read on P's Mac); bench, intel, the other demos and the demo unchanged.
 # storm-dbs 26/12/2026 (missing data, packet 1): size, mass, road speed and RCS of 50 ground vehicles, stores of the Bayraktar TB3 and Aksungur: every scenario with one of these vehicles changes (espace, ia-kaliningrad, raid-sebastopol, suwalki, test-ia, tempete, crise; also with space), intel, space-demo, geo-demo and the demo (read on P's Mac); bench, the 7 other scenarios and the other demos unchanged.
-$DemoHash = '4541857390b8f3a5'
+$DemoHash = '322ce9bb409361b3'
 # Built-in scenarios at 5 min of simulated time (storm scenario <base> <file> 5).
 # 12/12/2026 (point 25.9, decision of P): an aircraft held on the ground and assigned to a mission
 # scrambles within 10 min (SCRAMBLE_S, was 15). Changed: tempete-baltique, crise-baltique, geo-demo

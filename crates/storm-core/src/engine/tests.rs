@@ -5451,3 +5451,44 @@ fn p32b_structure_hits_accumulate_and_an_outage_precedes_destruction() {
     }
     assert_eq!(e.engagements().iter().filter(|ev| matches!(ev, Event::OutOfAction { unit, .. } if *unit == id)).count(), 1);
 }
+
+/// Registry 52.2: an explicit air doctrine of one round caps the interceptors a battery fires at
+/// an incoming munition; without doctrine the cap stays two.
+#[test]
+fn p35_air_doctrine_caps_interceptors_per_munition() {
+    for doctrine in [None, Some(1u8), Some(4u8)] {
+        let mut e = ground_pair(4.0, false);
+        let sam_w = e.add_weapon_model(WeaponModel { range_min: [0.0; 4], ..sam(10_000.0, false) });
+        let dummy = e.add_weapon_model(WeaponModel { range_min: [0.0; 4], range_max: [0.0, 0.0, 10_000.0, 0.0], speed: 10.0, ..sam(10_000.0, false) });
+        e.fit_weapons(UnitId(1), Arsenal { launchers: vec![launcher(sam_w, 4, 0, 1, 1), launcher(sam_w, 4, 0, 1, 1), launcher(sam_w, 4, 0, 1, 1)], stores: vec![], channels: 0 }).unwrap();
+        e.fit_weapons(UnitId(2), Arsenal { launchers: vec![launcher(dummy, 1, 0, 1, 1)], stores: vec![], channels: 0 }).unwrap();
+        if let Some(r) = doctrine { e.submit(Command::SetWeaponDoctrine { side: 0, unit: None, domain: 0, rounds: r, range_pct: 90 }); }
+        e.submit(Command::Fire { unit: UnitId(2), launcher: 0, aim: Aim::Unit(UnitId(1)), salvo: 1 });
+        e.run_until(Tick(30));
+        let mid = e.munitions()[0].id;
+        e.world.resource_mut::<sense::Threats>().0.entry(0).or_default().insert(mid, Tick(30));
+        e.run_until(Tick(200));
+        let fired = e.engagements().iter().filter(|ev| matches!(ev, Event::Launch { shooter: UnitId(1), aim: Aim::Munition(m), .. } if *m == mid)).count();
+        assert_eq!(fired, if doctrine == Some(1) { 1 } else { 2 }, "{doctrine:?}: {:?}", e.engagements());
+    }
+}
+
+/// Registry 52.1: a missile whose target unit another round has destroyed ends "target gone",
+/// not "missed"; with its target alive, it does not.
+#[test]
+fn p35_missile_at_a_destroyed_unit_ends_target_gone() {
+    for destroyed in [true, false] {
+        let mut e = p28_game("test", WeaponKind::Missile, 100.0);
+        e.run_until(Tick(30));
+        let id = e.munitions()[0].id;
+        if destroyed { e.world.get_mut::<Unit>(e.index[&UnitId(2)]).unwrap().alive = false; }
+        else { e.world.get_mut::<Unit>(e.index[&UnitId(2)]).unwrap().lat += 0.05 * DEG; }
+        e.run_until(Tick(100 * 120));
+        let ends: Vec<_> = e.engagements().iter().filter_map(|ev| match ev {
+            Event::Lost { munition, why, .. } if *munition == id => Some(*why),
+            _ => None,
+        }).collect();
+        if destroyed { assert_eq!(ends, [Loss::TargetGone], "{:?}", e.engagements()); }
+        else { assert!(!ends.contains(&Loss::TargetGone), "{:?}", e.engagements()); }
+    }
+}
