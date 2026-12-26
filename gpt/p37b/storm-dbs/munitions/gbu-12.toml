@@ -1,0 +1,79 @@
+key = "gbu-12"
+name = "GBU-12 Paveway II (Mk 82)"
+official = "GBU-12"
+kind = "guided-bomb"
+nations = ["US", "FR", "GB", "DE", "IT", "ES", "NL", "PL", "GR", "TR"]
+manufacturer = "Raytheon, Lockheed Martin"
+
+[in_service]
+value = 1976
+unit = "year"
+class = "P"
+source = "wikipedia-gbu-12"
+
+[mass]
+value = 230.0
+unit = "kg"
+class = "P"
+source = "wikipedia-gbu-12"
+
+[length]
+value = 3.27
+unit = "m"
+class = "P"
+source = "wikipedia-gbu-12"
+
+[diameter]
+value = 0.273
+unit = "m"
+class = "P"
+source = "wikipedia-gbu-12"
+
+[warhead_mass]
+value = 241.0
+unit = "kg"
+class = "P"
+source = "wikipedia-mk82"
+ref = "Specifications"
+note = "corps de bombe Mk 82 complet"
+
+[explosive_mass]
+value = 89.0
+unit = "kg"
+class = "P"
+source = "wikipedia-mk82"
+ref = "Specifications"
+note = "tritonal du Mk 82"
+
+[range_max]
+value = 14800.0
+unit = "m"
+class = "P"
+source = "wikipedia-gbu-12"
+note = "portée de tir efficace"
+
+[cep]
+value = 1.1
+unit = "m"
+class = "P"
+source = "wikipedia-gbu-12"
+note = "3,6 pieds sur 99 tirs selon Raytheon"
+
+[guidance]
+value = "laser"
+class = "P"
+source = "wikipedia-gbu-12"
+note = "autodirecteur laser semi-actif en pointe"
+
+[explosive_type]
+value = "Tritonal"
+class = "P"
+source = "wikipedia-mk82"
+
+[tnt_factor]
+value = 1.05
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["explosive_type"]
+note = "efficacité relative publiée de l'explosif (Tritonal)"

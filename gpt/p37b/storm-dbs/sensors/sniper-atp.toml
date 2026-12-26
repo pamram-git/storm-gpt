@@ -1,0 +1,38 @@
+key = "sniper-atp"
+name = "Sniper ATP / XR (AN/AAQ-33)"
+kind = "targeting-pod"
+manufacturer = "Lockheed Martin"
+
+[thermal]
+value = "yes"
+class = "P"
+source = "af-sniper"
+note = "FLIR moyen infrarouge haute définition, télévision HD, désignateur laser"
+
+[tv_pixels]
+value = 1024
+unit = "1"
+class = "E"
+like = "dbs:sensor:litening-iii"
+why = "nacelle américaine de même génération (programme ATP-SE), télévision haute définition annoncée sans format"
+
+[tv_fov_narrow]
+value = 0.017453
+unit = "rad"
+class = "E"
+like = "dbs:sensor:litening-iii"
+why = "nacelle de même génération, champ étroit non publié"
+
+[flir_pixels]
+value = 1024
+unit = "1"
+class = "E"
+like = "dbs:sensor:litening-iii"
+why = "FLIR haute définition annoncé sans format : 1K × 1K comme le Litening G4 de même génération (wikipedia-litening)"
+
+[flir_fov_narrow]
+value = 0.017453
+unit = "rad"
+class = "E"
+like = "dbs:sensor:litening-iii"
+why = "nacelle de même génération, champ étroit non publié"

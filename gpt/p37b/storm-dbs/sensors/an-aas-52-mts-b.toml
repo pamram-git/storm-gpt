@@ -1,0 +1,10 @@
+key = "an-aas-52-mts-b"
+name = "AN/AAS-52 MTS-B"
+kind = "electro-optical"
+manufacturer = "Raytheon"
+
+[thermal]
+value = "yes"
+class = "P"
+source = "wikipedia-mq-9"
+note = "télévision de jour, infrarouge, intensification de lumière, télémètre et désignateur laser"

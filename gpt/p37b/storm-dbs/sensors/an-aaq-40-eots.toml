@@ -1,0 +1,38 @@
+key = "an-aaq-40-eots"
+name = "AN/AAQ-40 EOTS"
+kind = "targeting-pod"
+manufacturer = "Lockheed Martin"
+
+[thermal]
+value = "yes"
+class = "P"
+source = "wikipedia-sniper"
+note = "système de visée électro-optique intégré au F-35, équivalent du Sniper XR"
+
+[tv_pixels]
+value = 1024
+unit = "1"
+class = "E"
+like = "dbs:sensor:sniper-atp"
+why = "présenté comme l équivalent intégré du Sniper XR"
+
+[tv_fov_narrow]
+value = 0.017453
+unit = "rad"
+class = "E"
+like = "dbs:sensor:sniper-atp"
+why = "présenté comme l équivalent intégré du Sniper XR"
+
+[flir_pixels]
+value = 1024
+unit = "1"
+class = "E"
+like = "dbs:sensor:sniper-atp"
+why = "présenté comme l équivalent intégré du Sniper XR"
+
+[flir_fov_narrow]
+value = 0.017453
+unit = "rad"
+class = "E"
+like = "dbs:sensor:sniper-atp"
+why = "présenté comme l équivalent intégré du Sniper XR"
