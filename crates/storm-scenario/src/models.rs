@@ -461,7 +461,13 @@ pub fn fit_sensors(e: &mut storm_core::engine::Engine, base: &storm_data::Base, 
             Some(i) => *i,
             None => {
                 let bs = base.sensors.iter().find(|s| &s.key == k);
-                let i = bs.and_then(sensor_model).map(|m| e.add_sensor_model(m));
+                let i = bs.and_then(sensor_model).map(|m| {
+                    let i = e.add_sensor_model(m);
+                    if let Some(&flag) = base.laser.designators.get(k) {
+                        e.set_laser_designator(i, flag);
+                    }
+                    i
+                });
                 // Lot M26: a weapon-locating radar (kind suffix `-wl<m>`, `-wls<m>`).
                 if let (Some(i), Some((range, shell))) = (i, bs.and_then(|s| weapon_locator(&s.kind))) { e.set_weapon_locator(i, range, shell); }
                 cache.insert(k.clone(), i);
@@ -755,7 +761,7 @@ mod tests {
         e.spawn(storm_core::engine::UnitSpec { id: storm_core::engine::UnitId(1), side: 0, platform: 0, lat: 0.96, lon: 0.31, alt: -20.0, hdg: 0.0,
             max_speed: 2.0, motion: storm_core::engine::Motion::Kinematic, spd: 0.0, fuel: 0.0, home: None }).unwrap();
         let base = storm_data::Base { format: storm_data::BASE_FORMAT, theatre: "t".into(), year: 2026, platforms: vec![uuv(0.19)], sensors: vec![], weapons: vec![],
-            formations: vec![], comms: vec![], physics: Default::default(), weapon_physics: Default::default(), satellites: vec![], texts: Default::default(), nation_limits: Default::default(), damage_control: Default::default() };
+            formations: vec![], comms: vec![], physics: Default::default(), weapon_physics: Default::default(), satellites: vec![], texts: Default::default(), nation_limits: Default::default(), damage_control: Default::default(), laser: Default::default() };
         fit_sensors(&mut e, &base, &mut Default::default(), storm_core::engine::UnitId(1), &uuv(0.19), None).unwrap();
         let fits = e.fits(storm_core::engine::UnitId(1)).to_vec();
         assert_eq!(fits.len(), 1);

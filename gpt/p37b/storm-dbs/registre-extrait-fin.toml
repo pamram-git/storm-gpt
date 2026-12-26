@@ -1,0 +1,40 @@
+url = "https://en.wikipedia.org/wiki/Ural-4320"
+kind = "encyclopedia"
+consulted = "2026-12-26"
+lang = "en"
+
+[[source]]
+id = "wikipedia-mo-120-rt-f1"
+title = "Mortier 120 mm Rayé Tracté Modèle F1"
+publisher = "Wikipedia"
+url = "https://en.wikipedia.org/wiki/Mortier_120_mm_Ray%C3%A9_Tract%C3%A9_Mod%C3%A8le_F1"
+kind = "encyclopedia"
+consulted = "2026-12-26"
+lang = "en"
+
+[[source]]
+id = "knds-europuls-datasheet"
+title = "EuroPULS datasheet"
+publisher = "KNDS"
+url = "https://knds.com/fileadmin/user_upload/content/Newsroom/PressAreas/2024_Eurosatory/EuroPULS/KNDS_DB_Ansicht_EuroPULS_EN.pdf"
+kind = "manufacturer"
+consulted = "2026-12-26"
+lang = "en"
+
+[[source]]
+id = "wikipedia-vehicule-blinde-leger"
+title = "Véhicule Blindé Léger"
+publisher = "Wikipedia"
+url = "https://en.wikipedia.org/wiki/V%C3%A9hicule_Blind%C3%A9_L%C3%A9ger"
+kind = "encyclopedia"
+consulted = "2026-12-26"
+lang = "en"
+
+[[source]]
+id = "army-technology-vamtac"
+title = "URO VAMTAC vehicle"
+publisher = "Army Technology"
+url = "https://www.army-technology.com/projects/uro-vamtac-vehicle/"
+kind = "press"
+consulted = "2026-12-26"
+lang = "en"

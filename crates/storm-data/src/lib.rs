@@ -20,7 +20,7 @@ pub mod orbits;
 /// from an orbit file downloaded by the user (`orbits`). Format 27 (registry 26.79): damage-control
 /// quality of the navies (`Base::damage_control`) and of the ship classes a source describes
 /// (`PlatformPhysics::damage_control`).
-pub const BASE_FORMAT: u32 = 28;
+pub const BASE_FORMAT: u32 = 29;
 
 /// How much a value can be trusted (study E7 §3).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
@@ -687,6 +687,14 @@ pub struct Base {
     /// 10/12/2026), by ISO 3166 code: multiplier of the effectiveness of a ship's damage control,
     /// 1 for a navy not listed. From `countries/<code>.toml` of storm-dbs.
     pub damage_control: BTreeMap<String, Traced<f64>>,
+    pub laser: LaserFlags,
+}
+
+/// Explicit capabilities by catalogue key. Missing entries use the legacy naming rules.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct LaserFlags {
+    pub guided: BTreeMap<String, bool>,
+    pub designators: BTreeMap<String, bool>,
 }
 
 /// Nations allowed for some stores and configurations of a platform (format 24, lot P16.8): weapon
@@ -998,7 +1006,19 @@ impl std::fmt::Display for BaseError {
 impl std::error::Error for BaseError {}
 
 impl Base {
-    pub fn to_bytes(&self) -> Vec<u8> { bincode::serialize(self).expect("base serialisation cannot fail") }
+    pub fn to_bytes(&self) -> Vec<u8> {
+        let mut bytes = bincode::serialize(self).expect("base serialisation cannot fail");
+        if self.format == 28 {
+            if self.laser == LaserFlags::default() {
+                // Preserve the equipment identifier of an unmodified legacy base.
+                let len = bincode::serialize(&self.laser).expect("empty laser flags").len();
+                bytes.truncate(bytes.len() - len);
+            } else {
+                bytes[..4].copy_from_slice(&BASE_FORMAT.to_le_bytes());
+            }
+        }
+        bytes
+    }
     pub fn from_bytes(bytes: &[u8]) -> Result<Base, BaseError> {
         // The format is the first field (u32, little-endian): an older base is named as such
         // rather than reported as corrupt. Format 25 (lot M28, point 1b.2) dropped the structures of
@@ -1006,6 +1026,12 @@ impl Base {
         // are recompiled from storm-dbs (`storm-tools dbs-compile`).
         if bytes.len() >= 4 {
             let v = u32::from_le_bytes([bytes[0], bytes[1], bytes[2], bytes[3]]);
+            if v == 28 {
+                // Format 29 appends the two maps to the format 28 payload.
+                let mut raw = bytes.to_vec();
+                raw.extend(bincode::serialize(&LaserFlags::default()).expect("empty laser flags"));
+                return bincode::deserialize(&raw).map_err(|e| BaseError::Decode(e.to_string()));
+            }
             if v != BASE_FORMAT { return Err(BaseError::Format(v)); }
         }
         let b: Base = bincode::deserialize(bytes).map_err(|e| BaseError::Decode(e.to_string()))?;
@@ -1079,8 +1105,19 @@ mod tests {
 
     #[test]
     fn round_trip_and_format_check() {
-        let b = Base { format: BASE_FORMAT, theatre: "test".into(), year: 2026, platforms: vec![], sensors: vec![], weapons: vec![], formations: vec![], comms: vec![], physics: BTreeMap::new(), weapon_physics: BTreeMap::new(), satellites: vec![], texts: Texts::default(), nation_limits: BTreeMap::new(), damage_control: BTreeMap::new() };
+        let b = Base { format: BASE_FORMAT, theatre: "test".into(), year: 2026, platforms: vec![], sensors: vec![], weapons: vec![], formations: vec![], comms: vec![], physics: BTreeMap::new(), weapon_physics: BTreeMap::new(), satellites: vec![], texts: Texts::default(), nation_limits: BTreeMap::new(), damage_control: BTreeMap::new(), laser: Default::default() };
         assert_eq!(Base::from_bytes(&b.to_bytes()).unwrap(), b);
+        let mut legacy = b.to_bytes();
+        legacy.truncate(legacy.len() - bincode::serialize(&LaserFlags::default()).unwrap().len());
+        legacy[..4].copy_from_slice(&28_u32.to_le_bytes());
+        let decoded = Base::from_bytes(&legacy).unwrap();
+        assert_eq!(decoded.format, 28);
+        assert_eq!(decoded.laser, LaserFlags::default());
+        assert_eq!(decoded.to_bytes(), legacy);
+        let mut explicit = b.clone();
+        explicit.laser.guided.insert("test".into(), false);
+        explicit.laser.designators.insert("optic".into(), true);
+        assert_eq!(Base::from_bytes(&explicit.to_bytes()).unwrap(), explicit);
         let mut old = b.clone();
         old.format = 0;
         assert!(matches!(Base::from_bytes(&old.to_bytes()), Err(BaseError::Format(0))));

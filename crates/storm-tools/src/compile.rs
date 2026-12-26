@@ -1629,6 +1629,16 @@ fn fuel_group(class: &str, load_factor: Option<f64>) -> usize {
 /// which the sources publish only the range of the airframe.
 fn no_external_tanks(class: &str, group: usize) -> bool { class.ends_with("-drone") || (class == "reconnaissance" && group == 1) }
 
+/// A traced boolean capability. An omitted or unknown value allows the legacy fallback.
+fn laser_flag(t: &Table, field: &str) -> Result<Option<bool>, String> {
+    let Some(entry) = t.get(field) else { return Ok(None) };
+    match entry.get("value").and_then(Value::as_bool) {
+        Some(flag) => Ok(Some(flag)),
+        None if entry.get("class").and_then(Value::as_str) == Some("I") && entry.get("value").is_none() => Ok(None),
+        None => Err(format!("{}: {field}.value must be a boolean", s(t, "key"))),
+    }
+}
+
 /// Compiles the repository; returns the base and the gap report (markdown, French).
 pub fn compile(root: &Path) -> Result<(Base, String), String> {
     let mut platforms = Vec::new();
@@ -1758,10 +1768,16 @@ pub fn compile(root: &Path) -> Result<(Base, String), String> {
         let gaps = platform_gaps(p.domain, p);
         report.push_str(&format!("- **{}** (`{}`) : {}.\n", p.name, p.key, gaps.join(" ; ")));
     }
+    let mut laser = storm_data::LaserFlags::default();
     let mut sensors: Vec<Sensor> = Vec::new();
     for t in read_folder(root, "sensors")? {
         let key = format!("dbs:sensor:{}", s(&t, "key"));
         let (list, twins) = sensors_of(&t);
+        if let Some(flag) = laser_flag(&t, "laser_designator")? {
+            for model in &list {
+                laser.designators.insert(model.key.clone(), flag);
+            }
+        }
         sensors.extend(list);
         // Twins (passive mode, illumination channels) go with every set carried.
         for p in platforms.iter_mut() {
@@ -1772,8 +1788,16 @@ pub fn compile(root: &Path) -> Result<(Base, String), String> {
     }
     // Crew lookouts (lookout-v1) for the crewed aircraft and ships that list no optical sensor.
     let lookout_lines = lookouts(&mut platforms, &mut sensors);
-    let mut weapons: Vec<Weapon> = read_folder(root, "weapons")?.iter().map(|t| weapon("weapon", t)).collect();
-    weapons.extend(read_folder(root, "munitions")?.iter().map(|t| weapon("munition", t)));
+    let mut weapons = Vec::new();
+    for (folder, namespace) in [("weapons", "weapon"), ("munitions", "munition")] {
+        for t in read_folder(root, folder)? {
+            let model = weapon(namespace, &t);
+            if let Some(flag) = laser_flag(&t, "laser_guided")? {
+                laser.guided.insert(model.key.clone(), flag);
+            }
+            weapons.push(model);
+        }
+    }
     let comms: Vec<Comm> = read_folder(root, "comms")?.iter().map(comm).collect();
     let formations: Vec<Formation> = read_folder(root, "orbats")?.iter().map(formation).collect();
     // References that do not resolve inside the compiled base.
@@ -1972,7 +1996,7 @@ pub fn compile(root: &Path) -> Result<(Base, String), String> {
     report.push_str(&fun);
     let (satellites, sat_lines) = satellites(root)?;
     report.push_str(&format!("\n## Satellites (lot P11.2, hors règle du seuil P + C)\n\n{}\n", sat_lines.join("\n")));
-    let base = Base { format: BASE_FORMAT, theatre: "storm-dbs".into(), year: 2026, platforms, sensors, weapons, formations, comms, physics, weapon_physics, satellites, texts: crate::i18n::texts(root)?, nation_limits, damage_control: damage_control(root)? };
+    let base = Base { format: BASE_FORMAT, theatre: "storm-dbs".into(), year: 2026, platforms, sensors, weapons, formations, comms, physics, weapon_physics, satellites, texts: crate::i18n::texts(root)?, nation_limits, damage_control: damage_control(root)?, laser };
     Ok((base, report))
 }
 
@@ -2347,8 +2371,24 @@ mod tests {
         assert_eq!(p.rcs.as_ref().unwrap().value.rear, 2.16);
         assert!(p.mass.is_none());
         assert_eq!(p.comms[0].comm, "dbs:comm:link-16");
-        let b = Base { format: BASE_FORMAT, theatre: "t".into(), year: 2026, platforms: vec![p], sensors: vec![], weapons: vec![], formations: vec![], comms: vec![], physics: Default::default(), weapon_physics: Default::default(), satellites: vec![], texts: Default::default(), nation_limits: Default::default(), damage_control: Default::default() };
+        let b = Base { format: BASE_FORMAT, theatre: "t".into(), year: 2026, platforms: vec![p], sensors: vec![], weapons: vec![], formations: vec![], comms: vec![], physics: Default::default(), weapon_physics: Default::default(), satellites: vec![], texts: Default::default(), nation_limits: Default::default(), damage_control: Default::default(), laser: Default::default() };
         assert_eq!(Base::from_bytes(&b.to_bytes()).unwrap(), b);
     }
 }
 
+
+#[cfg(test)]
+mod laser_tests {
+    use super::*;
+
+    #[test]
+    fn p37b_parses_traced_laser_flags_from_the_catalogue() {
+        for field in ["laser_guided", "laser_designator"] {
+            let table: Table = format!("[{field}]\nvalue = true\nclass = \"P\"").parse().unwrap();
+            assert_eq!(laser_flag(&table, field).unwrap(), Some(true));
+        }
+        let table: Table = "[laser_guided]\nvalue = false\nclass = \"P\"".parse().unwrap();
+        assert_eq!(laser_flag(&table, "laser_guided").unwrap(), Some(false));
+        assert_eq!(laser_flag(&table, "laser_designator").unwrap(), None);
+    }
+}

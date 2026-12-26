@@ -5385,7 +5385,7 @@ fn p28_night_mark_requires_thermal_with_reduced_range() {
         let mut provider = e.unit(UnitId(1)).unwrap();
         let target = e.unit(UnitId(2)).unwrap();
         provider.lat = target.lat + km / 111.2 * DEG;
-        let markers = support::Markers { fits: e.world.resource(), models: e.world.resource(),
+        let markers = support::Markers { laser: e.world.resource(), fits: e.world.resource(), models: e.world.resource(),
             land: e.world.resource::<LandData>().0.as_ref(), memo: e.world.resource() };
         assert_eq!(markers.provider([&provider].into_iter(), &provider, support::Mark::Endpoint(&target), true).is_some(), allowed);
         // The shot below stays at 800 m, inside both game radii.
@@ -5564,4 +5564,46 @@ fn p35_missile_at_a_destroyed_unit_ends_target_gone() {
         if destroyed { assert_eq!(ends, [Loss::TargetGone], "{:?}", e.engagements()); }
         else { assert!(!ends.contains(&Loss::TargetGone), "{:?}", e.engagements()); }
     }
+}
+
+#[test]
+fn p37b_explicit_laser_flags_survive_save_and_override_labels() {
+    for (name, guided, sensor_name, designator, expected) in [
+        ("Training store", true, "Training optic", true, 1),
+        ("Training store", true, "Sniper", false, 0),
+        ("GBU-12 test", false, "Training optic", false, 1),
+    ] {
+        let mut e = p28_game(name, WeaponKind::Bomb, 100.0);
+        e.set_start(crate::astro::unix_time(2027, 6, 21, 12, 0, 0.0));
+        let weapon = e.arsenal(UnitId(1)).unwrap().launchers[0].weapon;
+        e.set_weapon_laser_guided(weapon, guided);
+        let sensor = e.add_sensor_model(SensorModel {
+            name: sensor_name.into(), ..test_sensor(SensorKind::Visual, LAND, 2000.0, 1.0)
+        });
+        e.set_laser_designator(sensor, designator);
+        e.fit_sensors(UnitId(1), vec![Fit { model: sensor, on: true }]).unwrap();
+        let image = Snapshot::from_bytes(&e.snapshot().to_bytes()).unwrap();
+        let mut resumed = Engine::from_snapshot(&image).unwrap();
+        e.run_until(Tick(30));
+        resumed.run_until(Tick(30));
+        assert_eq!(launches(&e).len(), expected);
+        assert_eq!(e.engagements(), resumed.engagements());
+        assert_eq!(e.decisions(), resumed.decisions());
+    }
+}
+
+#[test]
+fn p37b_save_65_defaults_to_legacy_flags() {
+    let e = Engine::new(1);
+    let mut image = e.snapshot().to_bytes();
+    let mut raw = lz4_flex::decompress_size_prepended(&image[20..]).unwrap();
+    let flags = bincode::serialize(&support::LaserFlags::default()).unwrap();
+    assert!(raw.ends_with(&flags));
+    raw.truncate(raw.len() - flags.len());
+    image.truncate(20);
+    image[8..12].copy_from_slice(&65_u32.to_le_bytes());
+    image.extend(lz4_flex::compress_prepend_size(&raw));
+    let decoded = Snapshot::from_bytes(&image).unwrap();
+    assert!(decoded.laser.is_empty());
+    assert_eq!(e.fingerprint(), Engine::from_snapshot(&decoded).unwrap().fingerprint());
 }

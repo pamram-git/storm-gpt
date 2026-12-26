@@ -1,0 +1,19 @@
+key = "an-alr-67"
+name = "AN/ALR-67"
+kind = "esm-airborne"
+manufacturer = "Litton, Raytheon"
+
+[frequency_min]
+value = 500000000.0
+unit = "Hz"
+class = "P"
+source = "wikipedia-an-alr-67"
+ref = "Specifications"
+note = "0,5 à 20 GHz"
+
+[frequency_max]
+value = 20000000000.0
+unit = "Hz"
+class = "P"
+source = "wikipedia-an-alr-67"
+ref = "Specifications"

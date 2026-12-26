@@ -735,6 +735,7 @@ impl Engine {
         world.insert_resource(follow::Follows::default());
         world.insert_resource(strikes::ReleaseLines::default());
         world.insert_resource(weapons::FireReserve::default());
+        world.insert_resource(support::LaserFlags::default());
         world.insert_resource(weapons::Doctrine::default());
         world.insert_resource(weapons::DomainRoe::default());
         world.insert_resource(weapons::WeaponDoctrine::default());
@@ -923,8 +924,9 @@ impl Engine {
         let memo = self.world.resource::<sense::LosMemo>().clone();
         let models = self.world.resource::<combat::DirectModels>().clone();
         let night = sense::domain_of(&s) == sense::AIR && support::dark(self.world.resource(), t, tg.lat, tg.lon);
-        let marker = if let Some(m) = self.vehicle(unit).and_then(|v| v.guns.get(gun)).and_then(|g| models.0.get(g.model as usize)).filter(|m| support::laser(&m.name)) {
-            let markers = support::Markers { fits: self.world.resource(), models: self.world.resource(), land: land.as_ref(), memo: &memo };
+        let laser = self.world.resource::<support::LaserFlags>();
+        let marker = if let Some(m) = self.vehicle(unit).and_then(|v| v.guns.get(gun)).and_then(|g| models.0.get(g.model as usize).filter(|m| laser.direct(g.model, &m.name))) {
+            let markers = support::Markers { laser, fits: self.world.resource(), models: self.world.resource(), land: land.as_ref(), memo: &memo };
             let Some(provider) = markers.provider(self.units().iter(), &s, support::Mark::Endpoint(&tg), night) else {
                 support::note(&mut self.world.resource_mut(), t, &s, "blocked", &m.name);
                 return Err(combat::Refusal::NoSight);
@@ -1124,6 +1126,18 @@ impl Engine {
     }
 
     /// Register a weapon type; returns its index for `weapons::Launcher::weapon`.
+    pub fn set_weapon_laser_guided(&mut self, model: u32, guided: bool) {
+        self.world.resource_mut::<support::LaserFlags>().weapons.insert(model, guided);
+    }
+
+    pub fn set_direct_laser_guided(&mut self, model: u32, guided: bool) {
+        self.world.resource_mut::<support::LaserFlags>().direct.insert(model, guided);
+    }
+
+    pub fn set_laser_designator(&mut self, model: u32, designator: bool) {
+        self.world.resource_mut::<support::LaserFlags>().sensors.insert(model, designator);
+    }
+
     pub fn add_weapon_model(&mut self, m: weapons::WeaponModel) -> u32 {
         let mut v = self.world.resource_mut::<weapons::WeaponModels>();
         v.0.push(m);
@@ -2762,6 +2776,14 @@ impl Engine {
             f.add(u64::from_le_bytes(w));
         }
         for (t, seq) in self.world.resource::<Orders>().pending.keys() { f.add(t.0); f.add(*seq); }
+        let laser = self.world.resource::<support::LaserFlags>();
+        if !laser.is_empty() {
+            for b in bincode::serialize(laser).expect("laser flags serialise").chunks(8) {
+                let mut w = [0u8; 8];
+                w[..b.len()].copy_from_slice(b);
+                f.add(u64::from_le_bytes(w));
+            }
+        }
         // Lot ED3 bis: polygon zones and itineraries, once there is one (unchanged fingerprint before).
         let sh = self.world.resource::<shapes::Shapes>();
         if !sh.is_empty() {

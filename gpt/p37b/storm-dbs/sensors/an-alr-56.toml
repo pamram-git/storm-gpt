@@ -1,0 +1,19 @@
+key = "an-alr-56"
+name = "AN/ALR-56"
+kind = "esm-airborne"
+manufacturer = "Loral, Litton"
+
+[frequency_min]
+value = 2000000000.0
+unit = "Hz"
+class = "P"
+source = "wikipedia-us-ew-a-g"
+ref = "AN/ALR-56"
+note = "détecteur d alerte radar, 2 à 20 GHz"
+
+[frequency_max]
+value = 20000000000.0
+unit = "Hz"
+class = "P"
+source = "wikipedia-us-ew-a-g"
+ref = "AN/ALR-56"
