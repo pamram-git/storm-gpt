@@ -297,6 +297,11 @@ impl WeaponDoctrine {
     pub fn rounds(&self, side: u8, unit: UnitId, d: usize) -> u32 {
         u32::from(self.pick(side, unit, d, |e| e.rounds[d]).unwrap_or(DEFAULT_ROUNDS[d.min(3)]))
     }
+    /// Rounds per target of domain `d` only when the unit or its side has set them (registry
+    /// 52.2): `None` without an explicit setting, so callers keep their own default.
+    pub fn explicit_rounds(&self, side: u8, unit: UnitId, d: usize) -> Option<u32> {
+        self.pick(side, unit, d, |e| e.rounds[d]).map(u32::from)
+    }
     /// Share of a weapon's reach at which the unit fires at a target of domain `d`.
     pub fn range_share(&self, side: u8, unit: UnitId, d: usize) -> f64 {
         f64::from(self.pick(side, unit, d, |e| e.range_pct[d]).unwrap_or(DEFAULT_RANGE_PCT[d.min(3)])) / 100.0
@@ -1925,7 +1930,20 @@ pub(crate) fn step(q: Query<&Unit, Without<super::transport::Aboard>>, clock: Re
                 best
             }
         };
-        let Some((cpa, id)) = hit else { log.push(Event::Lost { t, munition: mid, why: Loss::Missed }); continue };
+        // Registry 52.1: a munition sent at a unit (or at a contact standing for one) that another
+        // round has already destroyed ends "target gone", not "missed" (four Kalibr at one fuel
+        // depot: the first destroys it, the seekers of the others lose their lock). Log only: the
+        // outcome is the same.
+        let Some((cpa, id)) = hit else {
+            let target = match m.aim {
+                Aim::Unit(id) => Some(id),
+                Aim::Contact(c) => pics.0.get(&m.side).and_then(|p| p.tracks.get(&c)).map(|tr| tr.src),
+                _ => None,
+            };
+            let gone = target.is_some_and(|id| units.get(&id).is_none_or(|u| !u.alive));
+            log.push(Event::Lost { t, munition: mid, why: if gone { Loss::TargetGone } else { Loss::Missed } });
+            continue
+        };
         let (Some(u), Some(wm)) = (units.get(&id), models.0.get(m.weapon as usize)) else { continue };
         if m.domain == 2 && support::laser(&wm.name) && mark(m.shooter, Aim::Unit(id)).is_none() {
             if let Some(s) = units.get(&m.shooter) { support::note(&mut notes, t, s, "lost", &wm.name); }
@@ -2786,9 +2804,16 @@ pub(crate) fn auto_engage(q: Query<&Unit, Without<super::transport::Aboard>>, cl
                 })
             }).collect();
             list.sort_by(|x, y| x.0.total_cmp(&y.0).then(x.1.cmp(&y.1)));
+            // Registry 52.2 (STORM game rule, P 26/12/2026; tutorial TA-09 bis: 12 of 32 Aster 30
+            // ended "target gone", two per cruise missile, although the player had set one round
+            // per air target): at most two interceptors per incoming munition by side or pool, or
+            // the air rounds of the weapon doctrine when the player has set them for the unit or
+            // its side, held to 1..=2. Without such a setting the cap stays two (the default air
+            // rounds of the doctrine, one, does not apply here), so scenarios keep their fingerprint.
+            let mun_cap = wdoc.explicit_rounds(u.side, id, 0).map_or(2, |r| r.clamp(1, 2));
             for (dist, mid, brg) in list {
                 let key = (u.side, pools.group(id), Aim2::Munition(mid));
-                if committed.get(&key).copied().unwrap_or(0) >= 2 { continue; }
+                if committed.get(&key).copied().unwrap_or(0) >= mun_cap { continue; }
                 if let Some(li) = gun && support::slow_drone(&mun.live[&mid], &models) {
                     if queue_burst(&mut a.launchers[li], dist, brg, Aim::Munition(mid)) {
                         *committed.entry(key).or_default() += 1;
