@@ -234,7 +234,8 @@ $BenchHash = '212722c3450212c3'
 # storm-dbs 26/12/2026 (computed values brought up to date, dbs-compute --all): specific consumption of 10 turbofans, payload bounds, heights and drop tanks of 44 files, 3.7 % at most: the demo changes (read on P's Mac; same program with the former base: 322ce9bb409361b3); bench, scenarios and the other demos unchanged.
 # Lot P39 (27/12/2026, v0.0.227): base recompiled for point 44.2 (9M729 range, 9M96E2, Pyotr Velikiy in reserve):
 # the demo changes (same value with the code of v0.0.226 and the new base, checked in the container); the rest unchanged.
-$DemoHash = '1ca692bb70374843'
+# storm-dbs 27/12/2026 (GPT "blocages" lots, 34 platforms): platform numbering shifts, the demo changes (read on P's Mac).
+$DemoHash = 'b92de0d9fd639161'
 # Built-in scenarios at 5 min of simulated time (storm scenario <base> <file> 5).
 # 12/12/2026 (point 25.9, decision of P): an aircraft held on the ground and assigned to a mission
 # scrambles within 10 min (SCRAMBLE_S, was 15). Changed: tempete-baltique, crise-baltique, geo-demo
