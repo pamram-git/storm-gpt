@@ -163,7 +163,7 @@ A few settings have no field. They are written in the file, or in the **Advanced
 | Fuel stock of a base | `[[base]]`: `fuel_kg` | 5 | no (STORM Editor, 13.4.1) |
 | Air game rules | `[[air_tactics]]`: `radar_battery`, `plan_first` | 7 | yes |
 | Zones of engagement | `[[roe_zone]]` | 7 | yes |
-| Fire reserve, ammunition economy | `[[fire_reserve]]`, `[[ammo_economy]]` | 7 | no |
+| Fire reserve, ammunition economy | `[[fire_reserve]]`, `[[ammo_economy]]` | 7 | yes |
 | Random time of an event | `[[event]]`: `jitter_min` | 9 | yes |
 
 The safest method combines the two: build the scenario in the editor, save, add in the file what the editor does not set, then reopen it in the editor to check and test.

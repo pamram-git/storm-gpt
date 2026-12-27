@@ -3311,6 +3311,8 @@
 "ed.sec_command" = "Command, whole [[command]]"
 "ed.sec_ai" = "AI sides, whole [[ai]]"
 "ed.sec_event" = "Scenario events [[event]]"
+"ed.sec_fire_reserve" = "Fire reserve [[fire_reserve]]"
+"ed.sec_ammo_economy" = "Ammunition economy [[ammo_economy]]"
 "ed.deck_stock" = "Magazine (flight-deck ship)"
 "ed.fnation_hint" = "Nation of the formation (ISO code): needed when the formation is given by its exact name; its vehicles take that nation."
 "ed.replace" = "Vehicles replaced"

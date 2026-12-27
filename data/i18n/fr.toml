@@ -3311,6 +3311,8 @@
 "ed.sec_command" = "Commandement, complet [[command]]"
 "ed.sec_ai" = "Camps IA, complet [[ai]]"
 "ed.sec_event" = "Événements du scénario [[event]]"
+"ed.sec_fire_reserve" = "Réserve de feu [[fire_reserve]]"
+"ed.sec_ammo_economy" = "Économie des munitions [[ammo_economy]]"
 "ed.deck_stock" = "Soute à munitions (navire à pont d'envol)"
 "ed.fnation_hint" = "Nation de la formation (code ISO) : nécessaire quand la formation est donnée par son nom exact ; ses véhicules en prennent la nation."
 "ed.replace" = "Véhicules remplacés"

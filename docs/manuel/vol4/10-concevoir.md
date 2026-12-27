@@ -163,7 +163,7 @@ Quelques réglages n'ont pas de champ. Ils s'écrivent dans le fichier, ou dans 
 | Stock de carburant d'une base | `[[base]]` : `fuel_kg` | 5 | non (STORM Editor, 13.4.1) |
 | Règles de jeu aériennes | `[[air_tactics]]` : `radar_battery`, `plan_first` | 7 | oui |
 | Zones d'engagement | `[[roe_zone]]` | 7 | oui |
-| Réserve de feu, économie des munitions | `[[fire_reserve]]`, `[[ammo_economy]]` | 7 | non |
+| Réserve de feu, économie des munitions | `[[fire_reserve]]`, `[[ammo_economy]]` | 7 | oui |
 | Heure aléatoire d'un événement | `[[event]]` : `jitter_min` | 9 | oui |
 
 La méthode la plus sûre combine les deux : construisez le scénario dans l'éditeur, enregistrez, ajoutez dans le fichier ce que l'éditeur ne règle pas, puis rouvrez-le dans l'éditeur pour vérifier et tester.

@@ -429,7 +429,7 @@ Under the **Open** heading: **New with the assistant…** (2.3), **New (empty)**
 The editor's check builds the scenario with space and geopolitics, whatever your options: an error in `[space]` (space weapons rule, jamming zone, added satellites) or in `[geopolitics]` shows up at once. One exception: a section switched off by `enabled = false` is not read. The ten-minute test turns on geopolitics, but space only if `[space] enabled = true`.
 :::
 
-**Advanced sections (TOML text)**, at the bottom of the tab, sets what the editor does not show as fields, one section at a time, in the file format (chapters 4 to 11): batteries, planned targets, channels, weapon employment, air tactics, depth reflex, engagement zones, geopolitics, and the whole of space, weather, command, AI sides and events. **Apply** replaces the whole section; an empty text removes it; **Discard changes** goes back to the section's text. A section present in the scenario is marked with a dot (•). The fire reserve (`[[fire_reserve]]`, 7.8) and the ammunition economy (`[[ammo_economy]]`, 7.9) are not there: write them in the file, the editor keeps them.
+**Advanced sections (TOML text)**, at the bottom of the tab, sets what the editor does not show as fields, one section at a time, in the file format (chapters 4 to 11): batteries, planned targets, channels, weapon employment, fire reserve, ammunition economy, air tactics, depth reflex, engagement zones, geopolitics, and the whole of space, weather, command, AI sides and events. **Apply** replaces the whole section; an empty text removes it; **Discard changes** goes back to the section's text. A section present in the scenario is marked with a dot (•).
 
 ## 2.12 Live checks
 
@@ -519,6 +519,6 @@ The history keeps the last 200 changes since the scenario was opened; it starts 
 
 The editor keeps everything it does not set itself. The table in paragraph 1.3 lists these settings; chapters 4 to 11 describe them. A few cases are worth remembering:
 
-- the **fire reserve** (`[[fire_reserve]]`), the **ammunition economy** (`[[ammo_economy]]`), the air game rules (`radar_battery`, `plan_first`) and the random time of an event (`jitter_min`) have no field: write them in the file; the air game rules and the random time can also be set in the Advanced sections (2.11), with the air tactics and the events;
+- the **fire reserve** (`[[fire_reserve]]`, 7.8), the **ammunition economy** (`[[ammo_economy]]`, 7.9), the air game rules (`radar_battery`, `plan_first`) and the random time of an event (`jitter_min`) have no field: they are set in the Advanced sections (2.11), each in its section (the air rules with the air tactics, the random time with the events);
 - **engagement zones** (`[[roe_zone]]`) are set in the Advanced sections;
 - switching an AI side back to “player” or “scripted” in the Command tab **deletes** its `[[ai]]` table, initial intelligence included; as long as the scenario stays open, switching it back to the AI restores its settings.

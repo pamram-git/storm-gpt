@@ -429,7 +429,7 @@ Sous la rubrique **Ouvrir** : **Nouveau avec l'assistant…** (2.3), **Nouveau (
 La vérification de l'éditeur construit le scénario avec l'espace et la géopolitique, quelles que soient vos options : une erreur dans `[space]` (règle des armes spatiales, zone de brouillage, satellites ajoutés) ou dans `[geopolitics]` s'affiche aussitôt. Seule exception : une section coupée par `enabled = false` n'est pas lue. Le test de dix minutes, lui, active la géopolitique, mais l'espace seulement si `[space] enabled = true`.
 :::
 
-**Sections avancées (texte TOML)**, en bas de l'onglet, règle ce que l'éditeur ne présente pas en champs, une section à la fois, dans le format du fichier (chapitres 4 à 11) : batteries, cibles planifiées, chenaux, emploi des armes, tactiques aériennes, réflexe de plongée, zones d'engagement, géopolitique, et en entier l'espace, la météo, le commandement, les camps IA et les événements. **Appliquer** remplace la section entière ; un texte vide la retire ; **Annuler les modifications** revient au texte de la section. Une section présente dans le scénario est marquée d'un point (•). La réserve de feu (`[[fire_reserve]]`, 7.8) et l'économie des munitions (`[[ammo_economy]]`, 7.9) n'y figurent pas : écrivez-les dans le fichier, l'éditeur les garde.
+**Sections avancées (texte TOML)**, en bas de l'onglet, règle ce que l'éditeur ne présente pas en champs, une section à la fois, dans le format du fichier (chapitres 4 à 11) : batteries, cibles planifiées, chenaux, emploi des armes, réserve de feu, économie des munitions, tactiques aériennes, réflexe de plongée, zones d'engagement, géopolitique, et en entier l'espace, la météo, le commandement, les camps IA et les événements. **Appliquer** remplace la section entière ; un texte vide la retire ; **Annuler les modifications** revient au texte de la section. Une section présente dans le scénario est marquée d'un point (•).
 
 ## 2.12 Les contrôles en direct
 
@@ -519,6 +519,6 @@ L'historique garde les 200 dernières modifications depuis l'ouverture du scéna
 
 L'éditeur conserve tout ce qu'il ne règle pas lui-même. Le tableau du paragraphe 1.3 liste ces réglages ; les chapitres 4 à 11 les décrivent. Quelques cas méritent d'être retenus :
 
-- la **réserve de feu** (`[[fire_reserve]]`), l'**économie des munitions** (`[[ammo_economy]]`), les règles de jeu aériennes (`radar_battery`, `plan_first`) et l'heure aléatoire d'un événement (`jitter_min`) n'ont pas de champ : écrivez-les dans le fichier ; les règles de jeu aériennes et l'heure aléatoire se règlent aussi dans les Sections avancées (2.11), avec les tactiques aériennes et les événements ;
+- la **réserve de feu** (`[[fire_reserve]]`, 7.8), l'**économie des munitions** (`[[ammo_economy]]`, 7.9), les règles de jeu aériennes (`radar_battery`, `plan_first`) et l'heure aléatoire d'un événement (`jitter_min`) n'ont pas de champ : elles se règlent dans les Sections avancées (2.11), chacune dans sa section (les règles aériennes avec les tactiques aériennes, l'heure aléatoire avec les événements) ;
 - les **zones d'engagement** (`[[roe_zone]]`) se règlent dans les Sections avancées ;
 - repasser un camp IA en « joueur » ou « scripté » dans l'onglet Commandement **supprime** sa table `[[ai]]`, renseignement initial compris ; tant que le scénario reste ouvert, le repasser à l'IA rend ses réglages.

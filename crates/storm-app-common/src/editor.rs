@@ -631,7 +631,8 @@ pub fn no_nulls(v: serde_json::Value) -> Option<serde_json::Value> {
 
 /// Point 27.48: sections of the scenario the editor has no fields for, edited as TOML text in
 /// the File tab (« Advanced sections »). Each is a top-level key of the scenario file.
-const SECTIONS: [&str; 13] = ["battery", "planned_target", "mine_channel", "weapon_doctrine", "air_tactics", "sub_reflex", "roe_zone", "geopolitics", "space", "weather", "command", "ai", "event"];
+/// fire_reserve and ammo_economy added on 27/12/2026 (request of P).
+const SECTIONS: [&str; 15] = ["battery", "planned_target", "mine_channel", "weapon_doctrine", "fire_reserve", "ammo_economy", "air_tactics", "sub_reflex", "roe_zone", "geopolitics", "space", "weather", "command", "ai", "event"];
 
 pub fn section_text(key: &str, value: serde_json::Value) -> Result<String, String> {
     if !SECTIONS.contains(&key) { return Err(format!("section {key:?}")); }
@@ -843,6 +844,13 @@ mod trial_tests {
         assert_eq!(super::section_value("space", "").unwrap(), serde_json::Value::Null);
         let g = serde_json::json!({ "enabled": true, "area": [54.5, 20.0] });
         assert_eq!(super::section_value("space", &super::section_text("space", g.clone()).unwrap()).unwrap(), g);
+        // 27/12/2026: fire reserve and ammunition economy are advanced sections too.
+        for (k, v) in [("fire_reserve", serde_json::json!([{ "units": ["Reaper 1"], "pct": 20 }])),
+                       ("ammo_economy", serde_json::json!([{ "side": "blue", "on": true }, { "side": "blue", "unit": "Grom 1", "on": false }]))] {
+            let text = super::section_text(k, v.clone()).unwrap();
+            assert!(text.contains(&format!("[[{k}]]")), "{text}");
+            assert_eq!(super::section_value(k, &text).unwrap(), v);
+        }
     }
 
     /// Lot ED3: a frigate's reach comes from its sensors and weapons.
