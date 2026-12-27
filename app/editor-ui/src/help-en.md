@@ -95,7 +95,7 @@ The **checks pill** turns green (« Checks pass »), orange (points to review) o
 
 The editor keeps in the file everything it does not show. These settings are made in STORM's own editor (manual, volume 4, chapter 2):
 
-- **On ground alert** (unit card, based aircraft): the aircraft waits armed at its base and takes off on order;
+- **On ground alert** (unit card, based aircraft): the aircraft waits armed at its base and takes off on order; placing it on the map or giving it a route, a patrol or a destination in STORM Editor takes it off alert;
 - **Strict release line** (strike mission): the aircraft fire from a line around the zone, with **Release distance (km)**, **Munition flight (min)** and **Release policy**;
 - **Racetrack axis** of an electronic support mission (two points 10 km apart at least, **Draw on the map**);
 - **File** tab › **Advanced sections (TOML text)**: batteries, planned targets, **Fire reserve**, **Ammunition economy**, air tactics, engagement zones, and so on. **Apply** replaces the whole section; an empty text removes it. Typographic quotes (“ ”, « ») typed by the system become straight quotes when you leave the field and before it is applied.

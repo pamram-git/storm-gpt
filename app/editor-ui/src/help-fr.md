@@ -95,7 +95,7 @@ La **pastille des contrôles** est verte (« Checks pass »), orange (points à 
 
 L'éditeur garde dans le fichier tout ce qu'il ne montre pas. Ces réglages se font dans l'éditeur intégré à STORM (manuel, volume 4, chapitre 2) :
 
-- **En alerte au sol** (fiche d'unité, avion basé) : l'avion attend armé à sa base et décolle sur ordre ;
+- **En alerte au sol** (fiche d'unité, avion basé) : l'avion attend armé à sa base et décolle sur ordre ; si vous le placez sur la carte ou lui donnez une route, une patrouille ou une destination dans STORM Editor, il n'est plus en alerte ;
 - **Ligne de largage stricte** (mission de frappe) : les avions tirent depuis une ligne autour de la zone, avec **Distance de largage (km)**, **Vol des munitions (min)** et **Règle de largage** ;
 - **Axe de l'hippodrome** d'une mission de soutien électronique (deux points à 10 km au moins, **Tracer sur la carte**) ;
 - onglet **Fichier** › **Sections avancées (texte TOML)** : batteries, cibles planifiées, **Réserve de feu**, **Économie des munitions**, tactiques aériennes, zones d'engagement, etc. **Appliquer** remplace la section entière ; un texte vide la retire. Les guillemets typographiques (“ ”, « ») saisis par le système redeviennent des guillemets droits en quittant le champ et avant l'application.
