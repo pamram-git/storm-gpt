@@ -4,7 +4,7 @@ Branche `gpt/blocages-complement`, brief à `b826eb4c`. Wikipédia a répondu HT
 
 ## Résultat des contrôles
 
-- `fiches_manques.py` donne **270 → 111 manques** sur 32 plateformes. Ces compteurs comparent les clés à un gabarit, y compris les cas où un champ correspond à une autre variante.
+- `fiches_manques.py` donne **270 → 111 manques** sur 31 plateformes. Ces compteurs comparent les clés à un gabarit, y compris les cas où un champ correspond à une autre variante.
 - `fiches_analogies.py` donne **72 écarts avant, 0 après**. Le contrôle final passe sur 59 fiches, dont les 42 fichiers créés aux lots 1 à 4 et les nouveaux composants.
 - Le dernier `dbs-compute` est idempotent. `dbs-check` valide **472 noms sur 472 et 16 374 notes et justifications sur 16 374**. Le contrôle ignore les fichiers image absents de la copie. Le binaire `storm-tools` disponible a exécuté les contrôles sans recompilation du moteur ni banc.
 - Les photos et leurs attributions figurent dans les bilans des quatre lots. Le complément a porté sur les fiches et les liens ; Katran, Morok et Toloka n’ont pas été rouverts.
