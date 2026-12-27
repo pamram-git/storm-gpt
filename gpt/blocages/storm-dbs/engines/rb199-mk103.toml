@@ -1,0 +1,12 @@
+key = "rb199-mk103"
+name = "Turbo-Union RB199 Mk 103"
+kind = "turbofan"
+manufacturer = "Turbo-Union"
+
+[sfc_dry]
+value = 0.0000158
+unit = "kg/(N.s)"
+class = "C"
+model = "turbofan-family-v1"
+inputs = ["kind"]
+note = "moyenne géométrique des consommations spécifiques à sec publiées de 13 turbofans sans postcombustion"

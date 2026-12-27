@@ -11,12 +11,53 @@ class = "P"
 source = "wikipedia-nh90"
 ref = "Specifications (NH90), family airframe dimensions"
 
-[span]
+[rotor_diameter]
 value = 16.3
 unit = "m"
 class = "P"
 source = "wikipedia-nh90"
-ref = "Specifications (NH90), family airframe dimensions"
+ref = "Specifications (NH90)"
+note = "Valeur de la famille publiée dans le tableau ; la variante ne possède pas de valeur séparée dans cette source."
+
+[mass_empty]
+value = 6400
+unit = "kg"
+class = "P"
+source = "wikipedia-nh90"
+ref = "Specifications (NH90)"
+note = "Valeur de la famille publiée dans le tableau ; la variante ne possède pas de valeur séparée dans cette source."
+
+[mass_max]
+value = 10600
+unit = "kg"
+class = "P"
+source = "wikipedia-nh90"
+ref = "Specifications (NH90)"
+note = "Valeur de la famille publiée dans le tableau ; la variante ne possède pas de valeur séparée dans cette source."
+
+[speed_max]
+value = 83.33333333333333
+unit = "m/s"
+class = "P"
+source = "wikipedia-nh90"
+ref = "Specifications (NH90)"
+note = "Valeur de la famille publiée dans le tableau ; la variante ne possède pas de valeur séparée dans cette source."
+
+[ceiling]
+value = 6000
+unit = "m"
+class = "P"
+source = "wikipedia-nh90"
+ref = "Specifications (NH90)"
+note = "Valeur de la famille publiée dans le tableau ; la variante ne possède pas de valeur séparée dans cette source."
+
+[crew]
+value = 3
+unit = "persons"
+class = "P"
+source = "wikipedia-nh90"
+ref = "Specifications (NH90)"
+note = "Valeur de la famille publiée dans le tableau ; la variante ne possède pas de valeur séparée dans cette source."
 
 [description]
 sources = ["airbus-first-nh90-sea-tiger", "wikipedia-nh90"]
@@ -65,12 +106,12 @@ inputs = ["height"]
 note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
 
 [height]
-value = 4.94
+value = 4.95
 unit = "m"
 class = "C"
 model = "height-length-v1"
 inputs = ["length"]
-note = "longueur × rapport hauteur / longueur médian (0.306) de 141 plateforme(s) du même milieu"
+note = "longueur × rapport hauteur / longueur médian (0.307) de 146 plateforme(s) du même milieu"
 
 [chaff_load]
 value = 60.0
@@ -87,3 +128,12 @@ class = "C"
 model = "decoy-load-v1"
 inputs = ["crew"]
 note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[[sensor]]
+key = "dbs:sensor:sea-tiger-eo"
+source = "airbus-first-nh90-sea-tiger"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"

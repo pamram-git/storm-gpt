@@ -11,18 +11,75 @@ source = "wikipedia-nanuchka"
 ref = "General characteristics"
 
 [beam]
-value = 12.6
+value = 11.8
 unit = "m"
 class = "P"
-source = "wikipedia-nanuchka"
-ref = "General characteristics"
+source = "russianships-project-1234"
+ref = "Project 12341"
 
 [displacement_full]
-value = 671000
+value = 730000
 unit = "kg"
 class = "P"
-source = "wikipedia-nanuchka"
-ref = "General characteristics, displacement at full load"
+source = "russianships-project-1234"
+ref = "Project 12341 — Full load"
+note = "Le tableau propre au projet 12341 donne 730 t ; le tableau général de Wikipédia indique 671 t."
+
+[in_service]
+value = 1977
+unit = "year"
+class = "P"
+source = "russianships-project-1234"
+ref = "Project 12341"
+
+[draught]
+value = 3.08
+unit = "m"
+class = "P"
+source = "russianships-project-1234"
+ref = "Project 12341"
+
+[speed_max]
+value = 17.491111111111113
+unit = "m/s"
+class = "P"
+source = "russianships-project-1234"
+ref = "Project 12341"
+
+[range_cruise]
+value = 6482000
+unit = "m"
+class = "P"
+source = "russianships-project-1234"
+ref = "Project 12341"
+
+[range_cruise_speed]
+value = 6.173333333333334
+unit = "m/s"
+class = "P"
+source = "russianships-project-1234"
+ref = "Project 12341"
+
+[crew]
+value = 64
+unit = "persons"
+class = "P"
+source = "russianships-project-1234"
+ref = "Project 12341"
+
+[endurance]
+value = 864000
+unit = "s"
+class = "P"
+source = "russianships-project-1234"
+ref = "Project 12341"
+
+[power]
+value = 22064962.5
+unit = "W"
+class = "P"
+source = "russianships-project-1234"
+ref = "Project 12341"
 
 [description]
 sources = ["wikipedia-nanuchka"]
@@ -39,7 +96,7 @@ inputs = ["height"]
 note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
 
 [rcs_mean]
-value = 1570.0
+value = 1780.0
 unit = "m2"
 class = "C"
 model = "rcs-ship-skolnik-v1"
@@ -47,7 +104,7 @@ inputs = ["displacement_full"]
 note = "médiane à incidence rasante, à 3 GHz ; varie comme la racine de la fréquence ; déplacement hors du domaine d'ajustement (2 à 17 kt)"
 
 [rcs_front]
-value = 785.0
+value = 890.0
 unit = "m2"
 class = "C"
 model = "rcs-aspect-v1"
@@ -55,7 +112,7 @@ inputs = ["rcs_mean"]
 note = "SER de face : SER médiane × 0,5"
 
 [rcs_side]
-value = 3140.0
+value = 3560.0
 unit = "m2"
 class = "C"
 model = "rcs-aspect-v1"
@@ -63,7 +120,7 @@ inputs = ["rcs_mean"]
 note = "SER par le travers : SER médiane × 2"
 
 [rcs_rear]
-value = 942.0
+value = 1070.0
 unit = "m2"
 class = "C"
 model = "rcs-aspect-v1"
@@ -71,7 +128,7 @@ inputs = ["rcs_mean"]
 note = "SER par l'arrière : SER médiane × 0,6"
 
 [rcs_top]
-value = 1570.0
+value = 1780.0
 unit = "m2"
 class = "C"
 model = "rcs-aspect-v1"
@@ -79,7 +136,7 @@ inputs = ["rcs_mean"]
 note = "SER par le dessus : SER médiane × 1"
 
 [noise_spectrum_1khz]
-value = 119.4
+value = 119.8
 unit = "dB"
 class = "C"
 model = "noise-ross-v1"
@@ -101,3 +158,21 @@ class = "C"
 model = "decoy-load-v1"
 inputs = ["displacement_full"]
 note = "navire de moins de 2 000 t : deux lanceurs, 12 munitions"
+
+[[weapon]]
+key = "dbs:weapon:ak-630m"
+source = "russianships-project-1234"
+
+[[sensor]]
+key = "dbs:sensor:mr-123-vympel"
+source = "russianships-project-1234"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"

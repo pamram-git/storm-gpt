@@ -1,21 +1,30 @@
 key = "sea-lynx-mk88a"
 name = "Sea Lynx Mk 88A"
 category = "naval-helicopter"
-nations = []
+nations = ["DE"]
 manufacturer = "Westland Helicopters"
 
-[retired]
-value = 2026
-unit = "year"
+[crew]
+value = 3
+unit = "persons"
 class = "P"
 source = "wikipedia-westland-lynx"
-ref = "Operational history, Germany"
+ref = "Specifications (Super Lynx)"
+note = "Valeur de la famille publiée dans le tableau ; la variante ne possède pas de valeur séparée dans cette source."
+
+[rotor_diameter]
+value = 12.8
+unit = "m"
+class = "P"
+source = "wikipedia-westland-lynx"
+ref = "Specifications (Super Lynx)"
+note = "Valeur de la famille publiée dans le tableau ; la variante ne possède pas de valeur séparée dans cette source."
 
 [description]
 sources = ["wikipedia-westland-lynx", "airbus-first-nh90-sea-tiger"]
 updated = "2026-12-27"
-en = "The Mk 88A was the German Navy’s shipborne Lynx. The fleet was withdrawn in December 2026 as the NH90 Sea Tiger took over."
-fr = "Le Mk 88A était la version embarquée du Lynx de la marine allemande. La flotte a été retirée en décembre 2026 lors de la transition vers le NH90 Sea Tiger."
+en = "The Mk 88A is the shipborne Lynx of the German Navy. Its withdrawal is planned for the end of 2026 as the NH90 Sea Tiger takes over."
+fr = "Le Mk 88A est la version embarquée du Lynx de la marine allemande. Son retrait est prévu pour la fin de 2026 lors de la transition vers le NH90 Sea Tiger."
 
 [chaff_load]
 value = 60.0
@@ -32,3 +41,8 @@ class = "C"
 model = "decoy-load-v1"
 inputs = ["crew"]
 note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "vuhf-average-v1"
+note = "Radio générique de la simulation."

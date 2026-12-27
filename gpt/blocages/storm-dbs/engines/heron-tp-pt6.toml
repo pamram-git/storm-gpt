@@ -1,0 +1,10 @@
+key = "heron-tp-pt6"
+name = "Pratt & Whitney Canada PT6 (Heron TP)"
+kind = "turboprop"
+
+[power_max]
+value = 883000
+unit = "W"
+class = "P"
+source = "wikipedia-heron-tp-de"
+ref = "Technical specifications"

@@ -14,8 +14,38 @@ ref = "Dimensions and specifications"
 value = 549000
 unit = "kg"
 class = "P"
+source = "wikipedia-tarantul"
+ref = "Project 1241.1M (Tarantul III) — Full load"
+note = "GlobalMilitary donne aussi 549 t, sans qualifier ce déplacement."
+
+[beam]
+value = 10.5
+unit = "m"
+class = "P"
+source = "wikipedia-tarantul"
+ref = "Project 1241.1M (Tarantul III)"
+
+[draught]
+value = 2.5
+unit = "m"
+class = "P"
+source = "wikipedia-tarantul"
+ref = "Project 1241.1M (Tarantul III)"
+
+[crew]
+value = 50
+unit = "persons"
+class = "P"
+source = "wikipedia-tarantul"
+ref = "Project 1241.1M (Tarantul III)"
+
+[speed_max]
+value = 21.60666666666667
+unit = "m/s"
+class = "P"
 source = "globalmilitary-tarantul-iii"
-ref = "Dimensions and specifications"
+ref = "Maximum speed"
+note = "La fiche spécialisée donne 42 nœuds ; le texte de Wikipédia donne 38 nœuds."
 
 [description]
 sources = ["wikipedia-tarantul", "globalmilitary-tarantul-iii"]
@@ -94,3 +124,13 @@ class = "C"
 model = "decoy-load-v1"
 inputs = ["displacement_full"]
 note = "navire de moins de 2 000 t : deux lanceurs, 12 munitions"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"

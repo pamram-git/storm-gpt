@@ -25,6 +25,43 @@ class = "P"
 source = "wikipedia-heron-tp-de"
 ref = "Technische Daten"
 
+[payload_max]
+value = 2700
+unit = "kg"
+class = "P"
+source = "wikipedia-heron-tp-de"
+ref = "Technische Daten et Aufbau"
+
+[speed_max]
+value = 113.05555555555556
+unit = "m/s"
+class = "P"
+source = "wikipedia-heron-tp-de"
+ref = "Technische Daten et Aufbau"
+
+[ceiling]
+value = 13700
+unit = "m"
+class = "P"
+source = "wikipedia-heron-tp-de"
+ref = "Technische Daten et Aufbau"
+
+[endurance]
+value = 108000
+unit = "s"
+class = "P"
+source = "wikipedia-heron-tp-de"
+ref = "Aufbau"
+note = "La source donne plus de 30 heures ; valeur renseignée comme borne inférieure."
+
+[mass_max]
+value = 5670
+unit = "kg"
+class = "P"
+source = "wikipedia-heron-tp-de"
+ref = "Technische Daten"
+note = "Le tableau propre au Heron TP donne 5 670 kg ; la fiche anglaise donne 5 400 kg."
+
 [description]
 sources = ["wikipedia-heron-tp-de"]
 updated = "2026-12-27"
@@ -72,9 +109,19 @@ inputs = ["height"]
 note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
 
 [height]
-value = 4.28
+value = 4.29
 unit = "m"
 class = "C"
 model = "height-length-v1"
 inputs = ["length"]
-note = "longueur × rapport hauteur / longueur médian (0.306) de 141 plateforme(s) du même milieu"
+note = "longueur × rapport hauteur / longueur médian (0.307) de 146 plateforme(s) du même milieu"
+
+[[engine]]
+key = "dbs:engine:heron-tp-pt6"
+source = "wikipedia-heron-tp-de"
+count = 1
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "vuhf-average-v1"
+note = "Radio générique de la simulation."

@@ -1,0 +1,10 @@
+key = "mtr390-2c"
+name = "MTR390-2C"
+kind = "turboshaft"
+
+[power_max]
+value = 873000
+unit = "W"
+class = "P"
+source = "wikipedia-tiger-de"
+ref = "Technical specifications"

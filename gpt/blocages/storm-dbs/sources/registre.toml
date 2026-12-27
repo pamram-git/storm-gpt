@@ -22725,3 +22725,21 @@ url = "https://www.nti.org/wp-content/uploads/2021/09/project_949A_antey_oscarII
 kind = "publication"
 consulted = "2026-12-27"
 lang = "en"
+
+[[source]]
+id = "russianships-project-1331m"
+title = "Project 1331M small ASW ships"
+publisher = "RussianShips.info"
+url = "https://russianships.info/eng/warships/project_1331m.htm"
+kind = "publication"
+consulted = "2026-12-27"
+lang = "en"
+
+[[source]]
+id = "russianships-project-1234"
+title = "Project 1234 small missile ships"
+publisher = "RussianShips.info"
+url = "https://russianships.info/eng/warships/project_1234.htm"
+kind = "publication"
+consulted = "2026-12-27"
+lang = "en"

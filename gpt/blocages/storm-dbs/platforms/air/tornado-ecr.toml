@@ -26,6 +26,29 @@ class = "P"
 source = "wikipedia-panavia-tornado"
 ref = "Specifications (Tornado GR4) and Design, common tandem cockpit"
 
+[length]
+value = 17.23
+unit = "m"
+class = "P"
+source = "wikipedia-panavia-tornado-de"
+ref = "Technische Daten — IDS/ECR"
+note = "Valeur de la famille publiée dans le tableau ; la variante ne possède pas de valeur séparée dans cette source."
+
+[ceiling]
+value = 15240
+unit = "m"
+class = "P"
+source = "wikipedia-panavia-tornado-de"
+ref = "Technische Daten — IDS/ECR"
+note = "Valeur de la famille publiée dans le tableau ; la variante ne possède pas de valeur séparée dans cette source."
+
+[in_service]
+value = 1990
+unit = "year"
+class = "P"
+source = "wikipedia-panavia-tornado-de"
+ref = "Bundeswehr — Auslieferung"
+
 [description]
 sources = ["wikipedia-panavia-tornado", "wikipedia-panavia-tornado-de"]
 updated = "2026-12-27"
@@ -55,3 +78,53 @@ class = "C"
 model = "decoy-load-v1"
 inputs = ["crew"]
 note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[rcs_front]
+value = 3.83
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille cellule de type transport (facteur de forme 1)"
+
+[rcs_side]
+value = 11.5
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 3 (famille cellule de type transport)"
+
+[rcs_rear]
+value = 4.6
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,2 (famille cellule de type transport)"
+
+[rcs_top]
+value = 15.3
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 4 (famille cellule de type transport)"
+
+[[engine]]
+key = "dbs:engine:rb199-mk105"
+source = "wikipedia-panavia-tornado-de"
+count = 2
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "nouvelles radios UHF/VHF publiées (19fortyfive-f-4e-2020-terminator-2026), modèle non publié : radio V/UHF moyenne des radios publiées"
+
+[[store]]
+key = "dbs:munition:agm-88-harm"
+source = "wikipedia-panavia-tornado-de"
+
+[[sensor]]
+key = "dbs:sensor:tornado-ecr-flir"
+source = "wikipedia-panavia-tornado-de"

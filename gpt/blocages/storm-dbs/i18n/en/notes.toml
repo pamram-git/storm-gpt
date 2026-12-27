@@ -19982,11 +19982,19 @@
 "visual_range" = { note = "maximum naked-eye detection range, clear weather and good contrast, rounded to 100 m", note_fr = "f323fbc2e81a6a42" }
 "chaff_load" = { note = "manned aircraft: four dispensers of 30 cartridges, half chaff and half infrared flares", note_fr = "b09221d1d4703237" }
 "flare_load" = { note = "manned aircraft: four dispensers of 30 cartridges, half chaff and half infrared flares", note_fr = "b09221d1d4703237" }
+"comm[dbs:comm:vuhf-average]" = { note = "new UHF/VHF radios published (19fortyfive-f-4e-2020-terminator-2026), model not published: average V/UHF radio of the published radios", note_fr = "98678c96934e82e7" }
 
 ["dbs:aircraft:tornado-ecr"]
 "visual_range" = { note = "maximum naked-eye detection range, clear weather and good contrast, rounded to 100 m", note_fr = "f323fbc2e81a6a42" }
 "chaff_load" = { note = "manned aircraft: four dispensers of 30 cartridges, half chaff and half infrared flares", note_fr = "b09221d1d4703237" }
 "flare_load" = { note = "manned aircraft: four dispensers of 30 cartridges, half chaff and half infrared flares", note_fr = "b09221d1d4703237" }
+"length" = { note = "Published family value; the source does not give a separate value for this variant.", note_fr = "974ceee8a7a91a29" }
+"ceiling" = { note = "Published family value; the source does not give a separate value for this variant.", note_fr = "974ceee8a7a91a29" }
+"rcs_front" = { note = "head-on RCS from the length and the shape of the transport-category airframe family (shape factor 1)", note_fr = "e84fb98d5b9feee8" }
+"rcs_side" = { note = "beam RCS: conventional head-on RCS × 3 (transport-category airframe family)", note_fr = "baa22f30c2059e44" }
+"rcs_rear" = { note = "tail RCS: conventional head-on RCS × 1.2 (transport-category airframe family)", note_fr = "aa602646cb22f067" }
+"rcs_top" = { note = "top RCS: conventional head-on RCS × 4 (transport-category airframe family)", note_fr = "9a863466794db501" }
+"comm[dbs:comm:vuhf-average]" = { note = "new UHF/VHF radios published (19fortyfive-f-4e-2020-terminator-2026), model not published: average V/UHF radio of the published radios", note_fr = "98678c96934e82e7" }
 
 ["dbs:aircraft:tiger-uht"]
 "rcs_front" = { note = "head-on RCS from the length and the shape of the attack helicopter family (shape factor 0.5)", note_fr = "b9a463cf606f6dd9" }
@@ -19994,9 +20002,15 @@
 "rcs_rear" = { note = "tail RCS: conventional head-on RCS × 1.2 (attack helicopter family)", note_fr = "b429cfdd775b3dae" }
 "rcs_top" = { note = "top RCS: conventional head-on RCS × 3 (attack helicopter family)", note_fr = "13f108226fb26e75" }
 "visual_range" = { note = "maximum naked-eye detection range, clear weather and good contrast, rounded to 100 m", note_fr = "f323fbc2e81a6a42" }
-"height" = { note = "length × the median height-to-length ratio (0.306) of 141 platforms in the same domain", note_fr = "a2fb699f3e5c1e69" }
 "chaff_load" = { note = "manned aircraft: four dispensers of 30 cartridges, half chaff and half infrared flares", note_fr = "b09221d1d4703237" }
 "flare_load" = { note = "manned aircraft: four dispensers of 30 cartridges, half chaff and half infrared flares", note_fr = "b09221d1d4703237" }
+"rotor_diameter" = { note = "Published family value; the source does not give a separate value for this variant.", note_fr = "974ceee8a7a91a29" }
+"mass_empty" = { note = "Published family value; the source does not give a separate value for this variant.", note_fr = "974ceee8a7a91a29" }
+"mass_max" = { note = "Published family value; the source does not give a separate value for this variant.", note_fr = "974ceee8a7a91a29" }
+"fuel_internal" = { note = "Published family value; the source does not give a separate value for this variant.", note_fr = "974ceee8a7a91a29" }
+"speed_max" = { note = "Published family value; the source does not give a separate value for this variant.", note_fr = "974ceee8a7a91a29" }
+"ceiling" = { note = "Published family value; the source does not give a separate value for this variant.", note_fr = "974ceee8a7a91a29" }
+"comm[dbs:comm:vuhf-average]" = { note = "V/UHF radio not published in an accepted source: average V/UHF radio of the published radios", note_fr = "a37fb95215fd3cb4" }
 
 ["dbs:aircraft:nh90-sea-tiger"]
 "rcs_front" = { note = "head-on RCS from the length and the shape of the helicopter family (shape factor 1)", note_fr = "7581f897619f8659" }
@@ -20004,13 +20018,23 @@
 "rcs_rear" = { note = "tail RCS: conventional head-on RCS × 1.2 (helicopter family)", note_fr = "be51ad71a28c95ca" }
 "rcs_top" = { note = "top RCS: conventional head-on RCS × 3 (helicopter family)", note_fr = "8c4eb549bbed422d" }
 "visual_range" = { note = "maximum naked-eye detection range, clear weather and good contrast, rounded to 100 m", note_fr = "f323fbc2e81a6a42" }
-"height" = { note = "length × the median height-to-length ratio (0.306) of 141 platforms in the same domain", note_fr = "a2fb699f3e5c1e69" }
+"height" = { note = "length × the median height-to-length ratio (0.307) of 146 platforms in the same domain", note_fr = "f0549e159f40c37f" }
 "chaff_load" = { note = "manned aircraft: four dispensers of 30 cartridges, half chaff and half infrared flares", note_fr = "b09221d1d4703237" }
 "flare_load" = { note = "manned aircraft: four dispensers of 30 cartridges, half chaff and half infrared flares", note_fr = "b09221d1d4703237" }
+"rotor_diameter" = { note = "Published family value; the source does not give a separate value for this variant.", note_fr = "974ceee8a7a91a29" }
+"mass_empty" = { note = "Published family value; the source does not give a separate value for this variant.", note_fr = "974ceee8a7a91a29" }
+"mass_max" = { note = "Published family value; the source does not give a separate value for this variant.", note_fr = "974ceee8a7a91a29" }
+"speed_max" = { note = "Published family value; the source does not give a separate value for this variant.", note_fr = "974ceee8a7a91a29" }
+"ceiling" = { note = "Published family value; the source does not give a separate value for this variant.", note_fr = "974ceee8a7a91a29" }
+"crew" = { note = "Published family value; the source does not give a separate value for this variant.", note_fr = "974ceee8a7a91a29" }
+"comm[dbs:comm:vuhf-average]" = { note = "V/UHF radio not published in an accepted source: average V/UHF radio of the published radios", note_fr = "a37fb95215fd3cb4" }
 
 ["dbs:aircraft:sea-lynx-mk88a"]
 "chaff_load" = { note = "manned aircraft: four dispensers of 30 cartridges, half chaff and half infrared flares", note_fr = "b09221d1d4703237" }
 "flare_load" = { note = "manned aircraft: four dispensers of 30 cartridges, half chaff and half infrared flares", note_fr = "b09221d1d4703237" }
+"crew" = { note = "Published family value; the source does not give a separate value for this variant.", note_fr = "974ceee8a7a91a29" }
+"rotor_diameter" = { note = "Published family value; the source does not give a separate value for this variant.", note_fr = "974ceee8a7a91a29" }
+"comm[dbs:comm:vuhf-average]" = { note = "Generic simulation radio.", note_fr = "0098e7a46fe02ef0" }
 
 ["dbs:aircraft:heron-tp"]
 "rcs_front" = { note = "head-on RCS from the length and the shape of the drone family (shape factor 1)", note_fr = "9ab09b51a4351022" }
@@ -20018,7 +20042,10 @@
 "rcs_rear" = { note = "tail RCS: conventional head-on RCS × 1.5 (drone family)", note_fr = "9fa6afd7ba702250" }
 "rcs_top" = { note = "top RCS: conventional head-on RCS × 5 (drone family)", note_fr = "ed0d4fa1142f5248" }
 "visual_range" = { note = "maximum naked-eye detection range, clear weather and good contrast, rounded to 100 m", note_fr = "f323fbc2e81a6a42" }
-"height" = { note = "length × the median height-to-length ratio (0.306) of 141 platforms in the same domain", note_fr = "a2fb699f3e5c1e69" }
+"height" = { note = "length × the median height-to-length ratio (0.307) of 146 platforms in the same domain", note_fr = "f0549e159f40c37f" }
+"endurance" = { note = "The source gives more than 30 hours; the entry records the lower bound.", note_fr = "cf56427fb6b59765" }
+"mass_max" = { note = "The Heron TP table gives 5,670 kg; the English article gives 5,400 kg.", note_fr = "13c77e509134f532" }
+"comm[dbs:comm:vuhf-average]" = { note = "Generic simulation radio.", note_fr = "0098e7a46fe02ef0" }
 
 ["dbs:surface:parchim-ii"]
 "visual_range" = { note = "maximum naked-eye detection range, clear weather and good contrast, rounded to 100 m", note_fr = "f323fbc2e81a6a42" }
@@ -20030,6 +20057,9 @@
 "noise_spectrum_1khz" = { note = "spectral level re 1 µPa²/Hz at 1 m, at 1 kHz and 10 knots; varies as +60 log(V/10 knots) and −20 log f; cavitating propeller", note_fr = "df97dca2dd00e30b" }
 "height" = { note = "length × median height / length ratio (0.177) of 2 platforms of the same domain", note_fr = "34b7082e1b144071" }
 "chaff_load" = { note = "ship under 2,000 t: two launchers, 12 rounds", note_fr = "5f13bc56deb559d8" }
+"displacement_full" = { note = "The Project 1331M table gives 935 t; the Wikipedia family table gives 950 t.", note_fr = "0ebdaa2b4dba4bb6" }
+"comm[dbs:comm:vuhf-average]" = { note = "V/UHF radio not published in an accepted source: average V/UHF radio of the published radios", note_fr = "a37fb95215fd3cb4" }
+"comm[dbs:comm:hf-average]" = { note = "HF radio not published in an accepted source: average HF radio of the published radios", note_fr = "c3cb70bfd7cff67a" }
 
 ["dbs:surface:tarantul-iii"]
 "visual_range" = { note = "maximum naked-eye detection range, clear weather and good contrast, rounded to 100 m", note_fr = "f323fbc2e81a6a42" }
@@ -20041,6 +20071,10 @@
 "noise_spectrum_1khz" = { note = "spectral level re 1 µPa²/Hz at 1 m, at 1 kHz and 10 knots; varies as +60 log(V/10 knots) and −20 log f; cavitating propeller", note_fr = "df97dca2dd00e30b" }
 "height" = { note = "length × median height / length ratio (0.177) of 2 platforms of the same domain", note_fr = "34b7082e1b144071" }
 "chaff_load" = { note = "ship under 2,000 t: two launchers, 12 rounds", note_fr = "5f13bc56deb559d8" }
+"displacement_full" = { note = "GlobalMilitary also gives 549 t without specifying the loading condition.", note_fr = "bc72bd53cc137aec" }
+"speed_max" = { note = "The specialist entry gives 42 knots; the Wikipedia text gives 38 knots.", note_fr = "d5c412bac3e03ffe" }
+"comm[dbs:comm:vuhf-average]" = { note = "V/UHF radio not published in an accepted source: average V/UHF radio of the published radios", note_fr = "a37fb95215fd3cb4" }
+"comm[dbs:comm:hf-average]" = { note = "HF radio not published in an accepted source: average HF radio of the published radios", note_fr = "c3cb70bfd7cff67a" }
 
 ["dbs:surface:nanuchka-iii"]
 "visual_range" = { note = "maximum naked-eye detection range, clear weather and good contrast, rounded to 100 m", note_fr = "f323fbc2e81a6a42" }
@@ -20052,6 +20086,9 @@
 "noise_spectrum_1khz" = { note = "spectral level re 1 µPa²/Hz at 1 m, at 1 kHz and 10 knots; varies as +60 log(V/10 knots) and −20 log f; cavitating propeller", note_fr = "df97dca2dd00e30b" }
 "height" = { note = "length × median height / length ratio (0.177) of 2 platforms of the same domain", note_fr = "34b7082e1b144071" }
 "chaff_load" = { note = "ship under 2,000 t: two launchers, 12 rounds", note_fr = "5f13bc56deb559d8" }
+"displacement_full" = { note = "The Project 12341 table gives 730 t; the general Wikipedia table gives 671 t.", note_fr = "cfbcfc0abf4f50f9" }
+"comm[dbs:comm:vuhf-average]" = { note = "V/UHF radio not published in an accepted source: average V/UHF radio of the published radios", note_fr = "a37fb95215fd3cb4" }
+"comm[dbs:comm:hf-average]" = { note = "HF radio not published in an accepted source: average HF radio of the published radios", note_fr = "c3cb70bfd7cff67a" }
 
 ["dbs:munition:harop"]
 "tnt_factor" = { note = "missile: usual RDX and aluminium polymer-bonded explosive (PBXN-109 type)", note_fr = "a5711043e6e1425f" }
@@ -20402,3 +20439,9 @@
 "sensor[dbs:sensor:ship-thermal-sight]" = { note = "Link to an existing game model by analogous role. The real equipment fit is unverified.", note_fr = "f3ee08f260a6bd4a" }
 "comm[dbs:comm:vuhf-average]" = { note = "Generic simulation radio.", note_fr = "0098e7a46fe02ef0" }
 "comm[dbs:comm:hf-average]" = { note = "Generic simulation radio.", note_fr = "0098e7a46fe02ef0" }
+
+["dbs:engine:rb199-mk103"]
+"sfc_dry" = { note = "geometric mean of the published dry specific consumptions of 13 turbofans without afterburner", note_fr = "f8773404cd67e76a" }
+
+["dbs:engine:rb199-mk105"]
+"sfc_dry" = { note = "geometric mean of the published dry specific consumptions of 13 turbofans without afterburner", note_fr = "f8773404cd67e76a" }

@@ -289,3 +289,6 @@ name = "EA-37B Compass Call radar jammer"
 
 ["dbs:sensor:ea-37b-comms-jammer"]
 name = "EA-37B Compass Call communications jammer"
+
+["dbs:sensor:sea-tiger-eo"]
+name = "NH90 Sea Tiger electro-optical system"

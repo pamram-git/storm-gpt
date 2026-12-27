@@ -18,12 +18,67 @@ class = "P"
 source = "wikipedia-tiger-de"
 ref = "Technische Daten, fuselage length and main rotor diameter"
 
-[span]
-value = 13.0
+[mass_normal]
+value = 4860
+unit = "kg"
+class = "P"
+source = "wikipedia-tiger-de"
+ref = "Technische Daten — UHT"
+
+[speed_cruise]
+value = 72.22222222222221
+unit = "m/s"
+class = "P"
+source = "wikipedia-tiger-de"
+ref = "Technische Daten — UHT"
+
+[rotor_diameter]
+value = 13
 unit = "m"
 class = "P"
 source = "wikipedia-tiger-de"
-ref = "Technische Daten, fuselage length and main rotor diameter"
+ref = "Technische Daten"
+note = "Valeur de la famille publiée dans le tableau ; la variante ne possède pas de valeur séparée dans cette source."
+
+[mass_empty]
+value = 3060
+unit = "kg"
+class = "P"
+source = "wikipedia-tiger-de"
+ref = "Technische Daten"
+note = "Valeur de la famille publiée dans le tableau ; la variante ne possède pas de valeur séparée dans cette source."
+
+[mass_max]
+value = 6100
+unit = "kg"
+class = "P"
+source = "wikipedia-tiger-de"
+ref = "Technische Daten"
+note = "Valeur de la famille publiée dans le tableau ; la variante ne possède pas de valeur séparée dans cette source."
+
+[fuel_internal]
+value = 1080
+unit = "kg"
+class = "P"
+source = "wikipedia-tiger-de"
+ref = "Technische Daten"
+note = "Valeur de la famille publiée dans le tableau ; la variante ne possède pas de valeur séparée dans cette source."
+
+[speed_max]
+value = 80.55555555555556
+unit = "m/s"
+class = "P"
+source = "wikipedia-tiger-de"
+ref = "Technische Daten"
+note = "Valeur de la famille publiée dans le tableau ; la variante ne possède pas de valeur séparée dans cette source."
+
+[ceiling]
+value = 4000
+unit = "m"
+class = "P"
+source = "wikipedia-tiger-de"
+ref = "Technische Daten"
+note = "Valeur de la famille publiée dans le tableau ; la variante ne possède pas de valeur séparée dans cette source."
 
 [description]
 sources = ["wikipedia-tiger", "wikipedia-tiger-de"]
@@ -64,7 +119,7 @@ inputs = ["length", "category"]
 note = "SER par le dessus : SER de face classique × 3 (famille hélicoptère d'attaque)"
 
 [visual_range]
-value = 7400.0
+value = 8900.0
 unit = "m"
 class = "C"
 model = "visual-johnson-v1"
@@ -72,12 +127,11 @@ inputs = ["height"]
 note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
 
 [height]
-value = 4.31
+value = 5.2
 unit = "m"
-class = "C"
-model = "height-length-v1"
-inputs = ["length"]
-note = "longueur × rapport hauteur / longueur médian (0.306) de 141 plateforme(s) du même milieu"
+class = "P"
+source = "wikipedia-tiger-de"
+ref = "Technische Daten — UHT"
 
 [chaff_load]
 value = 60.0
@@ -94,3 +148,17 @@ class = "C"
 model = "decoy-load-v1"
 inputs = ["crew"]
 note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[[engine]]
+key = "dbs:engine:mtr390-2c"
+source = "wikipedia-tiger-de"
+count = 2
+
+[[sensor]]
+key = "dbs:sensor:osiris-uht"
+source = "wikipedia-tiger-de"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"

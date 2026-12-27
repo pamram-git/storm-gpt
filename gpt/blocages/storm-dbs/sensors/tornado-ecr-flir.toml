@@ -1,0 +1,3 @@
+key = "tornado-ecr-flir"
+name = "Tornado ECR FLIR"
+kind = "eoir"

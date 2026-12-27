@@ -30,21 +30,49 @@ value = 17.23
 unit = "m"
 class = "P"
 source = "wikipedia-panavia-tornado-de"
-ref = "Technische Daten, IDS"
+ref = "Technische Daten — IDS/ECR"
 
 [mass_empty]
 value = 14092
 unit = "kg"
 class = "P"
 source = "wikipedia-panavia-tornado-de"
-ref = "Technische Daten, IDS"
+ref = "Technische Daten — IDS"
 
 [ceiling]
 value = 15240
 unit = "m"
 class = "P"
 source = "wikipedia-panavia-tornado-de"
-ref = "Technische Daten, IDS"
+ref = "Technische Daten — IDS/ECR"
+
+[in_service]
+value = 1980
+unit = "year"
+class = "P"
+source = "wikipedia-panavia-tornado-de"
+ref = "Bundeswehr — Auslieferung"
+
+[mass_max]
+value = 28500
+unit = "kg"
+class = "P"
+source = "wikipedia-panavia-tornado-de"
+ref = "Technische Daten — IDS"
+
+[fuel_internal]
+value = 4800
+unit = "kg"
+class = "P"
+source = "wikipedia-panavia-tornado-de"
+ref = "Technische Daten — IDS"
+
+[speed_max_altitude]
+value = 649.1666666666666
+unit = "m/s"
+class = "P"
+source = "wikipedia-panavia-tornado-de"
+ref = "Technische Daten — IDS"
 
 [description]
 sources = ["wikipedia-panavia-tornado", "wikipedia-panavia-tornado-de"]
@@ -107,3 +135,13 @@ class = "C"
 model = "decoy-load-v1"
 inputs = ["crew"]
 note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[[engine]]
+key = "dbs:engine:rb199-mk103"
+source = "wikipedia-panavia-tornado-de"
+count = 2
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "nouvelles radios UHF/VHF publiées (19fortyfive-f-4e-2020-terminator-2026), modèle non publié : radio V/UHF moyenne des radios publiées"
