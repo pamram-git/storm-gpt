@@ -1,0 +1,137 @@
+[
+ {
+  "key": "dbs:aircraft:heron-tp",
+  "n": 1,
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/19/IAF-Eitan--Independence-Day-2017-Tel-Nof-IZE-099.jpg/1280px-IAF-Eitan--Independence-Day-2017-Tel-Nof-IZE-099.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "file": "aircraft-heron-tp.jpg",
+  "title": "File:IAF-Eitan--Independence-Day-2017-Tel-Nof-IZE-099.jpg",
+  "license": "CC BY 4.0",
+  "licenseurl": "https://creativecommons.org/licenses/by/4.0",
+  "author": "MathKnight and Zachi Evenor",
+  "page": "https://commons.wikimedia.org/wiki/File:IAF-Eitan--Independence-Day-2017-Tel-Nof-IZE-099.jpg"
+ },
+ {
+  "key": "dbs:aircraft:nh90-sea-lion",
+  "n": 1,
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/71/NH_Industries_NH90_NTH_Sea_Lion_Deutsche_Marine_%28German_Navy%29.jpg/1280px-NH_Industries_NH90_NTH_Sea_Lion_Deutsche_Marine_%28German_Navy%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "file": "aircraft-nh90-sea-lion.jpg",
+  "title": "File:NH Industries NH90 NTH Sea Lion Deutsche Marine (German Navy).jpg",
+  "license": "CC0",
+  "licenseurl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "author": "u278",
+  "page": "https://commons.wikimedia.org/wiki/File:NH_Industries_NH90_NTH_Sea_Lion_Deutsche_Marine_(German_Navy).jpg"
+ },
+ {
+  "key": "dbs:aircraft:h145m-lkh",
+  "n": 1,
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f4/Tag_der_Bundeswehr_%281458%29_Airbus_H145M_%28cropped%29.jpg/1280px-Tag_der_Bundeswehr_%281458%29_Airbus_H145M_%28cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "file": "aircraft-h145m-lkh.jpg",
+  "title": "File:Tag der Bundeswehr (1458) Airbus H145M (cropped).jpg",
+  "license": "CC BY-SA 4.0",
+  "licenseurl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "author": "Tim Rademacher",
+  "page": "https://commons.wikimedia.org/wiki/File:Tag_der_Bundeswehr_(1458)_Airbus_H145M_(cropped).jpg",
+  "note": "H145M allemand de la même famille, à titre d'illustration"
+ },
+ {
+  "key": "dbs:aircraft:h145m-luh-sof",
+  "n": 1,
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f4/Tag_der_Bundeswehr_%281458%29_Airbus_H145M_%28cropped%29.jpg/1280px-Tag_der_Bundeswehr_%281458%29_Airbus_H145M_%28cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "file": "aircraft-h145m-lkh.jpg",
+  "title": "File:Tag der Bundeswehr (1458) Airbus H145M (cropped).jpg",
+  "license": "CC BY-SA 4.0",
+  "licenseurl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "author": "Tim Rademacher",
+  "page": "https://commons.wikimedia.org/wiki/File:Tag_der_Bundeswehr_(1458)_Airbus_H145M_(cropped).jpg"
+ },
+ {
+  "key": "dbs:aircraft:global-6000-pegasus",
+  "n": 1,
+  "url": "https://upload.wikimedia.org/wikipedia/commons/6/62/PEGASUS_scale_model_left_side_Schleswig_AB_2025.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "file": "aircraft-global-6000-pegasus.jpg",
+  "title": "File:PEGASUS scale model left side Schleswig AB 2025.jpg",
+  "license": "CC BY-SA 3.0 de",
+  "licenseurl": "https://creativecommons.org/licenses/by-sa/3.0/de/deed.en",
+  "author": "Boevaya mashina",
+  "page": "https://commons.wikimedia.org/wiki/File:PEGASUS_scale_model_left_side_Schleswig_AB_2025.jpg",
+  "note": "maquette du PEGASUS, à titre d'illustration"
+ },
+ {
+  "key": "dbs:ground:carl-gustaf-team",
+  "n": 1,
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/56/Carl_Gustav_M4_Kokonaisturvallisuus_2015_%28cropped%29.jpg/1280px-Carl_Gustav_M4_Kokonaisturvallisuus_2015_%28cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "file": "ground-carl-gustaf-team.jpg",
+  "title": "File:Carl Gustav M4 Kokonaisturvallisuus 2015 (cropped).jpg",
+  "license": "Public domain",
+  "licenseurl": "",
+  "author": "MKFI",
+  "page": "https://commons.wikimedia.org/wiki/File:Carl_Gustav_M4_Kokonaisturvallisuus_2015_(cropped).jpg"
+ },
+ {
+  "key": "dbs:ground:at4-team",
+  "n": 1,
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/58/3-2CR_Soldiers_complete_anti_tank_qualification_training_during_eFP_%286080050%29.jpg/1280px-3-2CR_Soldiers_complete_anti_tank_qualification_training_during_eFP_%286080050%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "file": "ground-at4-team.jpg",
+  "title": "File:3-2CR Soldiers complete anti tank qualification training during eFP (6080050).jpg",
+  "license": "Public domain",
+  "licenseurl": "",
+  "author": "U.S. Army photo by Sgt. Timothy Hamlin",
+  "page": "https://commons.wikimedia.org/wiki/File:3-2CR_Soldiers_complete_anti_tank_qualification_training_during_eFP_(6080050).jpg"
+ },
+ {
+  "key": "dbs:surface:buyan",
+  "n": 1,
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f0/Caspian_Corvette_Astrakhan.jpg/1280px-Caspian_Corvette_Astrakhan.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "file": "surface-buyan.jpg",
+  "title": "File:Caspian Corvette Astrakhan.jpg",
+  "license": "CC BY-SA 3.0",
+  "licenseurl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "author": "Vissarion",
+  "page": "https://commons.wikimedia.org/wiki/File:Caspian_Corvette_Astrakhan.jpg"
+ },
+ {
+  "key": "dbs:surface:raptor",
+  "n": 1,
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b9/Russian_Navy_Raptor_near_Kronstadt.jpg/1280px-Russian_Navy_Raptor_near_Kronstadt.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "file": "surface-raptor.jpg",
+  "title": "File:Russian Navy Raptor near Kronstadt.jpg",
+  "license": "CC BY-SA 4.0",
+  "licenseurl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "author": "Andrewrabbott",
+  "page": "https://commons.wikimedia.org/wiki/File:Russian_Navy_Raptor_near_Kronstadt.jpg"
+ },
+ {
+  "key": "dbs:surface:parchim-ii",
+  "n": 1,
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/81/MPK-205_Kazanets_in_SPB.jpg/1280px-MPK-205_Kazanets_in_SPB.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "file": "surface-parchim-ii.jpg",
+  "title": "File:MPK-205 Kazanets in SPB.jpg",
+  "license": "CC BY-SA 4.0",
+  "licenseurl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "author": "Florstein (Telegram:WikiPhoto.Space)",
+  "page": "https://commons.wikimedia.org/wiki/File:MPK-205_Kazanets_in_SPB.jpg"
+ },
+ {
+  "key": "dbs:surface:grisha-v",
+  "n": 1,
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4a/Corvette_Grisha_V.jpg/1280px-Corvette_Grisha_V.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "file": "surface-grisha-v.jpg",
+  "title": "File:Corvette Grisha V.jpg",
+  "license": "Public domain",
+  "licenseurl": "",
+  "author": "User Victor12 on en.wikipedia",
+  "page": "https://commons.wikimedia.org/wiki/File:Corvette_Grisha_V.jpg"
+ },
+ {
+  "key": "dbs:surface:hisar-class-opv",
+  "n": 1,
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/de/Romania_Hisar-class_light_corvette_scale_model.jpg/1280px-Romania_Hisar-class_light_corvette_scale_model.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "file": "surface-hisar-class-opv.jpg",
+  "title": "File:Romania Hisar-class light corvette scale model.jpg",
+  "license": "CC BY-SA 4.0",
+  "licenseurl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "author": "MApN",
+  "page": "https://commons.wikimedia.org/wiki/File:Romania_Hisar-class_light_corvette_scale_model.jpg",
+  "note": "maquette de la corvette légère roumaine de classe Hisar, à titre d'illustration"
+ }
+]
