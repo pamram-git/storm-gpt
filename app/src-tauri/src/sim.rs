@@ -1949,6 +1949,10 @@ pub struct UnitCard {
     /// profile): whether each is on for it, and its own settings (0 inherit, 1 on, 2 off).
     air_tactics: Option<[bool; 4]>,
     air_tactics_own: [u8; 4],
+    /// Registry 53.2: game rules of the air tactics (radar_battery 48.15, plan_first 48.17) of an
+    /// aircraft: whether each is on for it, and its own settings (0 inherit, 1 on, 2 off).
+    air_rules: Option<[bool; 2]>,
+    air_rules_own: [u8; 2],
     /// Point 26.14: depth reflex of a manned submarine: on for it, and its own setting (0
     /// inherit, 1 on, 2 off).
     sub_reflex: Option<bool>,
@@ -2588,6 +2592,8 @@ pub fn sim_unit(sim: tauri::State<'_, Sim>, id: u32) -> Result<Option<UnitCard>,
                         roe_dom_own: e.domain_roe().units.get(&u.id).copied().unwrap_or_default(),
                         air_tactics: matches!(u.motion, Motion::Air(_)).then(|| std::array::from_fn(|k| e.air_tactic_on(u.id, k))),
                         air_tactics_own: e.air_tactics().units.get(&u.id).copied().unwrap_or_default(),
+                        air_rules: matches!(u.motion, Motion::Air(_)).then(|| std::array::from_fn(|r| e.air_tactic_on(u.id, storm_core::engine::airtactics::TACTICS + r))),
+                        air_rules_own: e.air_rules().units.get(&u.id).copied().unwrap_or_default(),
                         sub_reflex: e.manned_sub(u.id).then(|| e.sub_reflex_on(u.id)),
                         sub_reflex_own: e.sub_reflex().units.get(&u.id).copied().unwrap_or_default(),
                         arty: e.setup_time(u.id).map(|_| { use storm_core::engine::emplace::Emp; match e.emplacement_of(u.id) { None => "ready", Some(Emp::Moving) => "moving", Some(Emp::SettingUp(_)) => "setup", Some(Emp::Scooting { .. }) => "scooting" }.to_string() }),
@@ -3659,6 +3665,12 @@ pub struct DoctrineView { side: String, side_dom: [u8; 4], side_emcon: Option<St
     /// Point 26.2: the side's air tactics (crank, notch, emission control by threat, attack
     /// profile): 0 default (on), 1 on, 2 off.
     air_tactics: [u8; 4],
+    /// Registry 53.2: the side's game rules of the air tactics (radar_battery, plan_first): 0
+    /// default (off), 1 on, 2 off.
+    air_rules: [u8; 2],
+    /// Registry 53.6: engine tick of this view, so that the window can tell an order still waiting
+    /// for its tick from one the engine did not follow.
+    tick: u64,
     /// Point 26.12: the side's air logistics (loadout, relief, aar, relief_pool): 0 default, 1 on, 2 off.
     air_logistics: [u8; 4],
     /// Point 26.14: the side's depth reflex of the submarines: 0 default (on), 1 on, 2 off.
@@ -3688,6 +3700,7 @@ pub fn sim_doctrine(sim: tauri::State<'_, Sim>) -> Result<DoctrineView, String> 
             let w = e.weapon_doctrine().of(Some(PLAYER_SIDE), UnitId(u32::MAX));
             let weapons = std::array::from_fn(|d| [w.rounds[d], w.range_pct[d]]);
             let air_tactics = e.air_tactics().sides.get(&PLAYER_SIDE).copied().unwrap_or_default();
+            let air_rules = e.air_rules().sides.get(&PLAYER_SIDE).copied().unwrap_or_default();
             let air_logistics = e.air_logistics().codes(PLAYER_SIDE, None);
             let sub_reflex = e.sub_reflex().sides.get(&PLAYER_SIDE).copied().unwrap_or_default();
             let shoot_scoot = e.emplacement().sides.get(&PLAYER_SIDE).copied().unwrap_or_default();
@@ -3697,7 +3710,7 @@ pub fn sim_doctrine(sim: tauri::State<'_, Sim>) -> Result<DoctrineView, String> 
                 && e.arsenal(u.id).is_some_and(|a| !a.launchers.is_empty()))
                 .map(|u| (u.id.0, names.get(&u.id.0).cloned().unwrap_or_else(|| u.id.0.to_string()),
                     economy.units.get(&u.id).copied())).collect();
-            DoctrineView { side: e.side_roe(PLAYER_SIDE).label().into(), side_dom: dr.sides.get(&PLAYER_SIDE).copied().unwrap_or_default(), side_emcon: le.sides.get(&PLAYER_SIDE).map(|x| x.label().into()), missions, formations, own, weapons, air_tactics, air_logistics, sub_reflex, shoot_scoot, ammo_economy, ammo_economy_units }
+            DoctrineView { side: e.side_roe(PLAYER_SIDE).label().into(), side_dom: dr.sides.get(&PLAYER_SIDE).copied().unwrap_or_default(), side_emcon: le.sides.get(&PLAYER_SIDE).map(|x| x.label().into()), missions, formations, own, weapons, air_tactics, air_rules, tick: e.tick().0, air_logistics, sub_reflex, shoot_scoot, ammo_economy, ammo_economy_units }
         }
     })
 }
