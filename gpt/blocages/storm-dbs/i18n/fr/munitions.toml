@@ -184,3 +184,12 @@ name = "Hero-120"
 
 ["dbs:munition:harop"]
 name = "Harop"
+
+["dbs:munition:9m111"]
+name = "9M111 Fagot"
+
+["dbs:munition:9m113"]
+name = "9M113 Konkurs"
+
+["dbs:munition:spike-firefly"]
+name = "Spike Firefly"

@@ -22491,3 +22491,57 @@ url = "https://www.airbus.com/en/products-services/helicopters/military-helicopt
 kind = "manufacturer"
 consulted = "2026-12-27"
 lang = "en"
+
+[[source]]
+id = "wikipedia-9k111-fagot"
+title = "9K111 Fagot"
+publisher = "Wikipedia"
+url = "https://en.wikipedia.org/wiki/9K111_Fagot"
+kind = "encyclopedia"
+consulted = "2026-12-27"
+lang = "en"
+
+[[source]]
+id = "wikipedia-9m113-konkurs"
+title = "9M113 Konkurs"
+publisher = "Wikipedia"
+url = "https://en.wikipedia.org/wiki/9M113_Konkurs"
+kind = "encyclopedia"
+consulted = "2026-12-27"
+lang = "en"
+
+[[source]]
+id = "saab-carl-gustaf-m4"
+title = "Carl-Gustaf M4"
+publisher = "Saab"
+url = "https://www.saab.com/products/carl-gustaf-m4"
+kind = "manufacturer"
+consulted = "2026-12-27"
+lang = "en"
+
+[[source]]
+id = "saab-at4-catalogue"
+title = "AT4"
+publisher = "Saab"
+url = "https://www.saab.com/products/at4"
+kind = "manufacturer"
+consulted = "2026-12-27"
+lang = "en"
+
+[[source]]
+id = "rafael-spike-firefly-brochure"
+title = "Spike Firefly: Miniature Loitering Munition"
+publisher = "Rafael"
+url = "https://www.rafael.co.il/wp-content/uploads/2024/08/spike-firefly-miniature-loitering-munition.pdf"
+kind = "manufacturer"
+consulted = "2026-12-27"
+lang = "en"
+
+[[source]]
+id = "wikipedia-spike-firefly"
+title = "Spike Firefly"
+publisher = "Wikipedia"
+url = "https://en.wikipedia.org/wiki/Spike_Firefly"
+kind = "encyclopedia"
+consulted = "2026-12-27"
+lang = "en"

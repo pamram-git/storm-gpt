@@ -1,0 +1,38 @@
+key = "at4-team"
+name = "Équipe AT4"
+category = "infantry-team"
+nations = ["FR", "SE"]
+
+[crew]
+value = 2
+class = "E"
+like = "dbs:ground:panzerfaust-3-team"
+why = "Effectif de jeu basé sur un rôle d’infanterie comparable, hors organisation réelle."
+unit = "persons"
+
+[rangefinder]
+value = "optical"
+class = "E"
+like = "dbs:ground:panzerfaust-3-team"
+why = "Visée générique du moteur pour une unité débarquée."
+
+[[store]]
+key = "dbs:munition:at4"
+source = "wikipedia-at4"
+
+[store.count]
+value = 2
+class = "E"
+like = "dbs:ground:panzerfaust-3-team"
+why = "Dotation de départ de la simulation pour un élément comparable."
+unit = "1"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+note = "Radio générique de la simulation."
+
+[description]
+sources = ["wikipedia-at4", "saab-at4-catalogue"]
+updated = "2026-12-27"
+en = "Light infantry team carrying the Saab AT4 family. France uses the ABL designation for the family."
+fr = "Équipe légère portant la famille AT4 de Saab. La France référence cette famille sous la désignation ABL."

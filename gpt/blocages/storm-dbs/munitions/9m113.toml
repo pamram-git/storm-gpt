@@ -1,0 +1,39 @@
+key = "9m113"
+name = "9M113 Konkurs"
+kind = "anti-tank-missile"
+nations = ["RU"]
+manufacturer = "KBP"
+
+[range_max]
+value = 2000
+class = "E"
+like = "dbs:munition:9m14m"
+why = "Équivalence de jeu arrondie pour la résolution des engagements. Aucune valeur de performance réelle."
+unit = "m"
+
+[mass]
+value = 10
+class = "E"
+like = "dbs:munition:9m14m"
+why = "Équivalence de jeu arrondie pour la résolution des engagements. Aucune valeur de performance réelle."
+unit = "kg"
+
+[speed_cruise]
+value = 125
+class = "E"
+like = "dbs:munition:9m14m"
+why = "Équivalence de jeu arrondie pour la résolution des engagements. Aucune valeur de performance réelle."
+unit = "m/s"
+
+[penetration_shaped]
+value = 0.3
+class = "E"
+like = "dbs:munition:9m14m"
+why = "Équivalence de jeu arrondie pour la résolution des engagements. Aucune valeur de performance réelle."
+unit = "m"
+
+[description]
+sources = ["wikipedia-9m113-konkurs"]
+updated = "2026-12-27"
+en = "The Soviet 9M113 Konkurs emerged in the 1970s. Its STORM profile is a gameplay equivalent."
+fr = "Le 9M113 Konkurs est un système antichar soviétique apparu dans les années 1970. Son profil STORM est une équivalence de jeu."

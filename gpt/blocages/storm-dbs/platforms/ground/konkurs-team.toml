@@ -1,0 +1,38 @@
+key = "konkurs-team"
+name = "Équipe Konkurs"
+category = "infantry-team"
+nations = ["RU"]
+
+[crew]
+value = 2
+class = "E"
+like = "dbs:ground:tow-team"
+why = "Effectif de jeu basé sur un rôle d’infanterie comparable, hors organisation réelle."
+unit = "persons"
+
+[rangefinder]
+value = "optical"
+class = "E"
+like = "dbs:ground:tow-team"
+why = "Visée générique du moteur pour une unité débarquée."
+
+[[store]]
+key = "dbs:munition:9m113"
+source = "wikipedia-9m113-konkurs"
+
+[store.count]
+value = 2
+class = "E"
+like = "dbs:ground:tow-team"
+why = "Dotation de départ de la simulation pour un élément comparable."
+unit = "1"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+note = "Radio générique de la simulation."
+
+[description]
+sources = ["wikipedia-9m113-konkurs"]
+updated = "2026-12-27"
+en = "The dismounted Konkurs team in STORM. The 9P148 vehicle belongs to a separate configuration."
+fr = "Équipe d’infanterie équipée du Konkurs dans STORM. Le véhicule 9P148 appartient à une configuration distincte."

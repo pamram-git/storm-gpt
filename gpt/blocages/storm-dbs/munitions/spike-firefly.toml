@@ -1,0 +1,46 @@
+key = "spike-firefly"
+name = "Spike Firefly"
+kind = "loitering-munition"
+nations = ["IL"]
+manufacturer = "Rafael"
+
+[range_max]
+value = 1800
+class = "E"
+like = "dbs:munition:lancet-3"
+why = "Valeur d’équilibrage arrondie pour la recherche sur zone dans STORM."
+unit = "m"
+
+[endurance]
+value = 360
+class = "E"
+like = "dbs:munition:lancet-3"
+why = "Valeur d’équilibrage arrondie pour la recherche sur zone dans STORM."
+unit = "s"
+
+[speed_cruise]
+value = 15
+class = "E"
+like = "dbs:munition:lancet-3"
+why = "Valeur d’équilibrage arrondie pour la recherche sur zone dans STORM."
+unit = "m/s"
+
+[mass]
+value = 4
+class = "E"
+like = "dbs:munition:lancet-3"
+why = "Valeur d’équilibrage arrondie pour la recherche sur zone dans STORM."
+unit = "kg"
+
+[explosive_mass]
+value = 0.15
+class = "E"
+like = "dbs:munition:lancet-3"
+why = "Valeur d’équilibrage arrondie pour la recherche sur zone dans STORM."
+unit = "kg"
+
+[description]
+sources = ["rafael-spike-firefly-brochure", "wikipedia-spike-firefly"]
+updated = "2026-12-27"
+en = "Firefly is a Spike family product presented by Rafael as a miniature loitering munition. STORM uses fictional balance parameters for reach, search time and effects."
+fr = "Le Firefly est un produit de la famille Spike présenté par Rafael comme une munition miniature. Le rayon d’emploi, la durée de recherche et l’effet dans STORM sont des paramètres d’équilibrage fictifs."

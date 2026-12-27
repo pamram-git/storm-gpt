@@ -1238,3 +1238,18 @@ name = "Grisha V corvette"
 
 ["dbs:surface:raptor"]
 name = "Raptor patrol boat"
+
+["dbs:ground:fagot-team"]
+name = "Fagot team"
+
+["dbs:ground:konkurs-team"]
+name = "Konkurs team"
+
+["dbs:ground:carl-gustaf-team"]
+name = "Carl Gustaf team"
+
+["dbs:ground:at4-team"]
+name = "AT4 team"
+
+["dbs:ground:spike-firefly-team"]
+name = "Firefly team"

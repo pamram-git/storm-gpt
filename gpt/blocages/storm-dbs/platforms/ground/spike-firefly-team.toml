@@ -1,0 +1,38 @@
+key = "spike-firefly-team"
+name = "Équipe Firefly"
+category = "infantry-team"
+nations = ["IL"]
+
+[crew]
+value = 2
+class = "E"
+like = "dbs:ground:panzerfaust-3-team"
+why = "Effectif de jeu basé sur un rôle d’infanterie comparable, hors organisation réelle."
+unit = "persons"
+
+[rangefinder]
+value = "optical"
+class = "E"
+like = "dbs:ground:panzerfaust-3-team"
+why = "Visée générique du moteur pour une unité débarquée."
+
+[[store]]
+key = "dbs:munition:spike-firefly"
+source = "rafael-spike-firefly-brochure"
+
+[store.count]
+value = 2
+class = "E"
+like = "dbs:ground:panzerfaust-3-team"
+why = "Dotation de départ de la simulation pour un élément comparable."
+unit = "1"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+note = "Radio générique de la simulation."
+
+[description]
+sources = ["rafael-spike-firefly-brochure", "wikipedia-spike-firefly"]
+updated = "2026-12-27"
+en = "STORM infantry team carrying an area-search munition. Its configuration and starting inventory are for gameplay."
+fr = "Équipe d’infanterie de STORM portant une munition de recherche sur zone. La configuration et sa dotation sont celles du jeu."

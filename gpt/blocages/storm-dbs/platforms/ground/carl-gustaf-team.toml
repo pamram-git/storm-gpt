@@ -1,0 +1,38 @@
+key = "carl-gustaf-team"
+name = "Équipe Carl Gustaf"
+category = "infantry-team"
+nations = ["SE"]
+
+[crew]
+value = 2
+class = "E"
+like = "dbs:ground:panzerfaust-3-team"
+why = "Effectif de jeu basé sur un rôle d’infanterie comparable, hors organisation réelle."
+unit = "persons"
+
+[rangefinder]
+value = "optical"
+class = "E"
+like = "dbs:ground:panzerfaust-3-team"
+why = "Visée générique du moteur pour une unité débarquée."
+
+[[store]]
+key = "dbs:munition:carl-gustaf"
+source = "wikipedia-carl-gustaf"
+
+[store.count]
+value = 2
+class = "E"
+like = "dbs:ground:panzerfaust-3-team"
+why = "Dotation de départ de la simulation pour un élément comparable."
+unit = "1"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+note = "Radio générique de la simulation."
+
+[description]
+sources = ["wikipedia-carl-gustaf", "saab-carl-gustaf-m4"]
+updated = "2026-12-27"
+en = "Infantry support team associated with the Swedish Carl Gustaf family. It uses the existing ammunition entry in the game."
+fr = "Équipe d’appui de l’infanterie associée à la famille Carl Gustaf, d’origine suédoise. La munition est déjà référencée dans le jeu."

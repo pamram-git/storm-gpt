@@ -1238,3 +1238,18 @@ name = "Corvette Grisha V"
 
 ["dbs:surface:raptor"]
 name = "Vedette Raptor"
+
+["dbs:ground:fagot-team"]
+name = "Équipe Fagot"
+
+["dbs:ground:konkurs-team"]
+name = "Équipe Konkurs"
+
+["dbs:ground:carl-gustaf-team"]
+name = "Équipe Carl Gustaf"
+
+["dbs:ground:at4-team"]
+name = "Équipe AT4"
+
+["dbs:ground:spike-firefly-team"]
+name = "Équipe Firefly"

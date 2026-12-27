@@ -1,0 +1,39 @@
+key = "9m111"
+name = "9M111 Fagot"
+kind = "anti-tank-missile"
+nations = ["RU"]
+manufacturer = "KBP"
+
+[range_max]
+value = 1500
+class = "E"
+like = "dbs:munition:9m14m"
+why = "Équivalence de jeu arrondie pour la résolution des engagements. Aucune valeur de performance réelle."
+unit = "m"
+
+[mass]
+value = 10
+class = "E"
+like = "dbs:munition:9m14m"
+why = "Équivalence de jeu arrondie pour la résolution des engagements. Aucune valeur de performance réelle."
+unit = "kg"
+
+[speed_cruise]
+value = 125
+class = "E"
+like = "dbs:munition:9m14m"
+why = "Équivalence de jeu arrondie pour la résolution des engagements. Aucune valeur de performance réelle."
+unit = "m/s"
+
+[penetration_shaped]
+value = 0.25
+class = "E"
+like = "dbs:munition:9m14m"
+why = "Équivalence de jeu arrondie pour la résolution des engagements. Aucune valeur de performance réelle."
+unit = "m"
+
+[description]
+sources = ["wikipedia-9k111-fagot"]
+updated = "2026-12-27"
+en = "The 9M111 belongs to the Soviet 9K111 Fagot system. STORM uses an abstract anti-armour profile."
+fr = "Le 9M111 appartient au système soviétique 9K111 Fagot. Dans STORM, il utilise un profil antichar abstrait."
