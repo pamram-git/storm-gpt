@@ -8,7 +8,7 @@ Le module est **facultatif**. Il n'agit que dans les scénarios qui ont une sect
 
 ### 9.0.1 Les territoires
 
-Chaque camp possède un **territoire** : les terres des pays de ses unités et de son alliance, découpées au cadre du théâtre (frontières de fait), plus les polygones ajoutés par le scénario (zones occupées, par exemple). Les terres des autres pays sont **neutres** ; la mer et l'espace aérien hors des terres n'appartiennent à personne. La couche « Territoires » de la carte les montre, et le panneau indique « Territoire bleu : {0} · rouge : {1} ».
+Chaque camp possède un **territoire** : les terres des pays de ses unités et de son alliance, découpées au cadre du théâtre (frontières de fait), plus les polygones ajoutés par le scénario (zones occupées, par exemple). Les terres des autres pays sont **neutres** ; la mer et l'espace aérien hors des terres n'appartiennent à personne. Un scénario peut aussi placer des unités d'un **camp neutre** : elles ne tirent jamais, aucun tir automatique ne les vise, et un tir que vous leur ordonnez compte comme une frappe sur un pays neutre, où qu'elles soient. La couche « Territoires » de la carte les montre, et le panneau indique « Territoire bleu : {0} · rouge : {1} ».
 
 Le territoire est connu à environ 1 km près (maille de 0,01°). C'est la position **réelle** de la cible au moment du tir qui compte, non celle que croit le tireur.
 
@@ -26,9 +26,9 @@ Quatre niveaux, du plus bas au plus haut :
 L'arme nucléaire reste hors de la simulation. La défense contre une munition en vol (interception d'un missile, d'une bombe) est toujours permise, à tout niveau. Une frappe sur un **pays neutre** n'est permise à aucun niveau.
 
 :::fiche Niveau qu'exige un tir
-**Déclenchement** : chaque tir d'une unité de l'un des deux camps (départ d'une munition ou tir direct), chaque emploi d'une arme spatiale, chaque opération cyber attribuée (9.1).
-**Ce que fait l'unité** : le moteur détermine le niveau que l'acte exige, dans cet ordre : cible en pays neutre, hors échelle ; cible qui a tiré sur le camp depuis moins de 10 min, niveau 1 ; cible hors du territoire adverse, niveau 2 ; cible sur le territoire adverse, niveau 3 ; installation fixe sur le territoire adverse, niveau 4.
-**Valeurs** : fenêtre de légitime défense 10 min ; armes spatiales réversibles 2, tir antisatellite 4 (hypothèses STORM).
+**Déclenchement** : chaque tir d'une unité de l'un des deux camps (départ d'une munition ou tir direct), chaque mine posée, chaque emploi d'une arme spatiale, chaque opération cyber attribuée (9.1).
+**Ce que fait l'unité** : le moteur détermine le niveau que l'acte exige, dans cet ordre : cible en pays neutre ou unité du camp neutre, hors échelle ; cible qui a tiré sur le camp depuis moins de 10 min, niveau 1 ; cible hors du territoire adverse, niveau 2 ; cible sur le territoire adverse, niveau 3 ; installation fixe sur le territoire adverse, niveau 4.
+**Valeurs** : fenêtre de légitime défense 10 min ; armes spatiales réversibles 2, tir antisatellite 4 ; une mine compte comme un acte à son point de pose : 2 hors du territoire adverse, 3 dedans, une seule fois par poseur et par seconde (hypothèses STORM).
 **Réglage** : automatique.
 **IA** : identique.
 **Journal** : aucun pour un acte permis ; voir le dépassement (9.0.5).
@@ -201,5 +201,5 @@ Les événements géopolitiques apparaissent au Journal des engagements (filtre 
 - Pas d'arme nucléaire, d'arme chimique ni de seuil nucléaire.
 - Pas de négociation, de cessez-le-feu, de sanctions ni d'économie de guerre.
 - Pas de population civile, de pertes civiles ni de dommages collatéraux : la frappe d'une ville n'a d'autre coût que celui de son niveau.
-- Les neutres ne réagissent pas d'eux-mêmes ; ils ne changent de camp que par un événement du scénario.
+- Les pays neutres ne réagissent pas d'eux-mêmes ; ils ne changent de camp que par un événement du scénario. Les unités du camp neutre sont passives : elles ne tirent pas et leurs pertes ne comptent pour aucun camp.
 - L'autorité politique ne tient compte que de la légitimité ; elle ne refuse jamais une descente.

@@ -85,5 +85,5 @@ Les lignes citées proviennent de trois endroits :
 - les grandes constellations commerciales ne sont pas simulées satellite par satellite : Starlink, par exemple, est réputé couvrir partout (7.4) ;
 - un satellite détruit ne laisse pas de débris (7.5) ;
 - pas de météorologie spatiale (éruptions solaires, perturbations de l'ionosphère) ;
-- les « passages au-dessus du théâtre » sont calculés pour un seul **point de référence** du théâtre (7.1), et non pour chaque unité.
+- les « passages au-dessus du théâtre » sont calculés pour un seul **point de référence** du théâtre (7.1), et non pour chaque unité ; la fenêtre Espace peut seulement afficher, pour information, les passages sur la zone d'un de vos objectifs (7.1.4).
 :::

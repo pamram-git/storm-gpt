@@ -58,11 +58,11 @@ Avec un seul satellite optique et beaucoup de demandes, les quotas se remplissen
 :::fiche Prise de vue
 **Déclenchement** : l'heure prévue d'une demande est atteinte (contrôle toutes les 10 s).
 **Ce que fait l'unité** : le satellite regarde la scène, dans cet ordre :
-1. **Nuages** : si la couverture nuageuse au centre de la zone atteint la moitié du ciel, une vue optique est gâchée, voie infrarouge comprise. La demande repart au passage suivant (7.2.2). Le radar n'est jamais gêné.
+1. **Nuages** : si la couverture nuageuse au centre de la zone dépasse la moitié du ciel, une vue optique est gâchée, voie infrarouge comprise. La demande repart au passage suivant (7.2.2). Le radar n'est jamais gêné.
 2. **Contre-espace** : un laser d'éblouissement ou un brouilleur adverse peut faire perdre la vue (7.5). La demande repart au passage suivant.
 3. **Stations sol** : si le camp n'a plus aucune station sol en état, la vue est prise mais perdue ; la demande est close.
 4. Sinon, la vue est prise : la **scène** est le cercle demandé, réduit au besoin à la demi-fauchée du satellite ; la **résolution** est celle du satellite de jour, ou celle de sa voie infrarouge de nuit.
-**Valeurs** : seuil de nuages de 50 % (hypothèse STORM) ; résolution de jour et de nuit, fauchée : données de la base. Par exemple, d'après la base, un satellite CSO voit à 0,35 m de jour et à 2,2 m de nuit par sa voie infrarouge.
+**Valeurs** : seuil de nuages : plus de 50 % (hypothèse STORM) ; résolution de jour et de nuit, fauchée : données de la base. Par exemple, d'après la base, un satellite CSO voit à 0,35 m de jour et à 2,2 m de nuit par sa voie infrarouge.
 **Réglage** : automatique.
 **IA** : mêmes règles.
 **Journal** :
@@ -134,7 +134,7 @@ Les satellites d'écoute électronique (CERES ou Lotos-S1 dans la base, par exem
 **Ce que fait l'unité** : à cet instant, le satellite écoute toutes les unités des autres camps qui le voient à plus de **5°** au-dessus de leur horizon et qui **émettent** :
 - radars allumés et brouilleurs de radars allumés ;
 - radios et liaisons de données tactiques en émission, hors silence radio (les liaisons filaires ne rayonnent pas ; les radios discrètes, à faible probabilité d'interception, sont fortement atténuées) ;
-- brouilleurs de communications et brouilleurs GNSS allumés.
+- brouilleurs de communications, brouilleurs GNSS et brouilleurs de liaisons satellite allumés (pour ces derniers, faute de donnée publiée, STORM prend 1 kW rayonnés en bande X, hypothèse STORM).
 Pour chaque unité, STORM fait le bilan de liaison de son émetteur le plus fort : puissance, gain d'antenne, fréquence, distance au satellite. Un radar concentre son lobe principal jusqu'à 30° au-dessus de l'horizon : un satellite plus haut dans son ciel n'entend que ses **lobes secondaires**, 25 dB plus faibles ; un satellite hors du secteur balayé par le radar perd encore 30 dB.
 L'émetteur est entendu avec une chance qui croît de 0 à 1 quand le signal passe de 3 dB sous le seuil du récepteur à 3 dB au-dessus. Il est alors localisé à **10 km** près au seuil, plus finement quand le signal est fort, **1 km** au mieux.
 Un émetteur de type radar est **reconnu** : le genre de plateforme qui le porte s'affiche (« radar (…) »). Une radio est seulement **repérée** (« émetteur radio »).

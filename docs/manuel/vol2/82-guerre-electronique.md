@@ -12,10 +12,10 @@ Tous les brouilleurs d'une unité partent **éteints**. Ils s'allument et s'éte
 |---|---|---|
 | Brouilleur de radar | les radars ennemis | non |
 | Brouilleur de communications | les liaisons ennemies dans sa bande | non |
-| Brouilleur de liaisons satellite | **tous** les terminaux satellite proches, et un satellite ennemi | **oui** |
+| Brouilleur de liaisons satellite | **tous** les terminaux satellite proches, et un satellite ennemi si la règle « armes spatiales » le permet | **oui** |
 | Brouilleur GNSS | **tous** les récepteurs de navigation de sa zone | **oui** |
 
-Tout brouilleur allumé est un **émetteur** : un brouilleur de radar est entendu par tous les détecteurs d'émissions ennemis ; un brouilleur de communications ou GNSS par ceux qui écoutent les communications (5.2.1).
+Tout brouilleur allumé est un **émetteur** : un brouilleur de radar est entendu par tous les détecteurs d'émissions ennemis ; un brouilleur de communications ou GNSS par ceux qui écoutent les communications (5.2.1) ; un brouilleur de liaisons satellite seulement par les satellites d'écoute électronique (7.2.6). Tous sont aussi entendus par ces satellites.
 
 ### 8.2.2 Le brouillage des radars
 
@@ -65,6 +65,8 @@ où P est la puissance de l'émetteur le plus faible des deux extrémités (50 W
 | 0,1 à 1 | **dégradée** : un niveau de qualité de moins (jamais sous « position générale »), délai doublé |
 | ≥ 1 | **coupée** |
 
+**Drones pilotés par radio.** Un drone piloté par la radio ou la radio FPV de son opérateur, dont la liaison est coupée par le brouillage, suit la procédure de perte de liaison (2.1.4) : maintien sur position 5 min, puis retour à sa base ou à son point de mise en œuvre ; il reprend son dernier ordre si la liaison revient.
+
 **Poste HF.** La liaison HF d'une unité au nœud central est évaluée comme une liaison de 300 km : un brouilleur HF puissant au-dessus de l'horizon la coupe.
 
 **Liaisons satellite.** Elles ne sont pas gênées par les brouilleurs de communications, seulement par les brouilleurs de liaisons satellite (8.2.4).
@@ -90,7 +92,7 @@ Ce brouillage n'existe que si le **domaine spatial** est activé. Les sources ac
 | Intensité sur un terminal | pleine jusqu'au tiers du rayon du brouilleur, puis décroissance linéaire jusqu'à zéro au rayon |
 | Terminal coupé | intensité de 0,5 ou plus |
 | Qui est touché | **tous** les terminaux de la zone, de tous les camps |
-| Satellite neutralisé | chaque brouilleur (pas une zone) neutralise aussi le satellite de communications militaire d'un autre camp le plus haut dans son ciel (au-dessus de 10°) : plus aucun terminal ne passe par lui |
+| Satellite neutralisé | si la règle « armes spatiales » de son camp est au moins « Réversibles » (7.5.1), chaque brouilleur (pas une zone) neutralise aussi le satellite de communications militaire d'un autre camp le plus haut dans son ciel (au-dessus de 10°) : plus aucun terminal ne passe par lui |
 | Terminaux Starlink | brouillables seulement avec l'option Starlink du scénario |
 
 Avec la pleine intensité jusqu'au tiers du rayon et une coupure à 0,5, **un terminal est coupé jusqu'aux deux tiers du rayon** du brouilleur.
@@ -107,7 +109,7 @@ Avec la pleine intensité jusqu'au tiers du rayon et une coupure à 0,5, **un te
 
 :::fiche Brouilleur de liaisons satellite (IA)
 **Déclenchement** : chaque cycle du commandant de l'IA, pour chaque unité joignable portant un brouilleur de liaisons satellite.
-**Ce que fait l'unité** : l'IA l'allume tant qu'un contact ennemi est connu à moins de 1,5 fois son rayon, et l'éteint quand il n'y en a plus. Elle le laisse éteint tant que ses propres drones pilotés par satellite opèrent dans son rayon, sauf menace aérienne. Avec le module de géopolitique, elle ne l'allume pas sous le niveau d'escalade 2. Une unité qui porte aussi un brouilleur GNSS suit la règle GNSS (8.3.5).
+**Ce que fait l'unité** : l'IA l'allume tant qu'un contact ennemi est connu à moins de 1,5 fois son rayon, et l'éteint quand il n'y en a plus. Elle le laisse éteint tant que ses propres drones pilotés par satellite opèrent dans son rayon, sauf menace aérienne. Avec le module de géopolitique, elle ne l'allume pas sous le niveau d'escalade 2. Une unité qui porte aussi un brouilleur GNSS a un interrupteur par famille : chaque brouilleur suit sa propre règle.
 **Valeurs** : 1,5 fois le rayon (hypothèse STORM).
 **Réglage** : sans objet.
 **IA** : c'est un comportement de l'IA.

@@ -19,7 +19,7 @@ Chaque camp a une règle d'engagement « armes spatiales », distincte de ses r�
 **Réglage** : fenêtre Espace, onglet Satellites, section **Contre-espace** : « Armes spatiales : » Interdites, Réversibles ou Tout. Dans le fichier de scénario, bloc `[space]`, clé `roe` (par exemple `roe = { red = "tout" }`, avec les valeurs `interdites`, `reversibles` ou `tout`).
 **IA** : l'IA ne change jamais sa règle : elle applique celle que lui donne le scénario (7.6.8). Avec la géopolitique active, elle n'allume pas ses brouilleurs de liaisons satellites tant que le niveau d'escalade autorisé est inférieur à 2, et ne tire pas de missile antisatellite au-dessous du niveau 4.
 **Journal** : aucun pour la règle elle-même.
-**Limites** : la règle ne concerne pas l'effet d'un brouilleur de liaisons satellites sur les **terminaux** et sur les satellites de télécommunications (7.4.3) : cet effet joue dès que le brouilleur est allumé, quelle que soit la règle. Elle ne concerne que la perte des prises de vue.
+**Limites** : la règle ne concerne pas l'effet d'un brouilleur de liaisons satellites sur les **terminaux** proches (7.4.3) : cet effet joue dès que le brouilleur est allumé, quelle que soit la règle. Elle commande en revanche la neutralisation d'un satellite de télécommunications par ce brouilleur (7.4.3) et la perte des prises de vue (7.5.4).
 :::
 
 ### 7.5.2 Le missile antisatellite
@@ -55,8 +55,8 @@ Le laser d'éblouissement de la base est le Peresvet russe.
 **Déclenchement** : un satellite **optique** d'un autre camp prend une vue dont le centre est à moins de **90 km** du laser, alors que le laser est allumé et que la règle « armes spatiales » de son camp est au moins « Réversibles ».
 **Ce que fait l'unité** : si le satellite vole entre **200 km** et le plafond du laser, il est ébloui : la prise de vue ne rapporte rien et la demande repart au passage suivant (7.2.2). Le passage suivant est normal : l'éblouissement n'abîme pas le satellite.
 **Valeurs** : rayon de 90 km autour du laser (un complexe couvre une zone d'environ 180 km de diamètre selon les sources ouvertes) ; plancher de 200 km ; plafond : donnée de la base (1 100 km d'après la base).
-**Réglage** : le laser est **éteint au début de la simulation** ; le bouton **Brouillage** de la fiche d'unité l'allume ou l'éteint (une ligne par brouilleur quand l'unité en porte plusieurs). L'IA l'allume une minute avant le passage d'un satellite d'observation ou d'écoute adverse qu'elle connaît, si sa règle « armes spatiales » le permet, et l'éteint après.
-**IA** : l'IA ne commande pas ses lasers en propre : ils restent allumés, et n'agissent que si la règle de son camp le permet.
+**Réglage** : le laser est **éteint au début de la simulation** ; le bouton **Brouillage** de la fiche d'unité (onglet Tactique) l'allume ou l'éteint (une ligne par famille quand l'unité porte plusieurs brouilleurs).
+**IA** : l'IA allume ses lasers une minute avant le passage d'un satellite d'imagerie ou d'écoute adverse qu'elle connaît, seulement si la règle « armes spatiales » de son camp est au moins « Réversibles », et les éteint après le passage (7.6.5).
 **Journal** :
 - pour le camp qui demandait la vue : « Prise de vue de {0} perdue : satellite ébloui par un laser (demande {1}) ; nouvelle tentative au prochain passage » ; le produit indique « Ébloui : rien vu » ;
 - pour le camp du laser : « {1} : satellite {0} ébloui pendant son passage ».

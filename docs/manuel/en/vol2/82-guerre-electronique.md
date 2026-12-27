@@ -12,10 +12,10 @@ All of a unit's jammers start **off**. They are switched on and off with the “
 |---|---|---|
 | Radar jammer | enemy radars | no |
 | Communications jammer | enemy links in its band | no |
-| Satellite link jammer | **all** nearby satellite terminals, and one enemy satellite | **yes** |
+| Satellite link jammer | **all** nearby satellite terminals, and one enemy satellite if the “space weapons” rule allows it | **yes** |
 | GNSS jammer | **all** navigation receivers in its zone | **yes** |
 
-Every jammer switched on is an **emitter**: a radar jammer is heard by all enemy emission detectors; a communications or GNSS jammer by those that intercept communications (5.2.1).
+Every jammer switched on is an **emitter**: a radar jammer is heard by all enemy emission detectors; a communications or GNSS jammer by those that intercept communications (5.2.1); a satellite link jammer only by electronic intelligence satellites (7.2.6). All of them are also heard by those satellites.
 
 ### 8.2.2 Radar jamming
 
@@ -65,6 +65,8 @@ where P is the power of the weaker transmitter of the two ends (50 W for a radio
 | 0.1 to 1 | **degraded**: one quality level lower (never below “general position”), delay doubled |
 | ≥ 1 | **cut** |
 
+**Radio-steered drones.** A drone steered by its operator's radio or FPV radio whose link is cut by jamming follows the lost-link procedure (2.1.4): it holds its position for 5 min, then returns to its base or to the point it was put to work from; it takes up its last order again if the link comes back.
+
 **HF set.** A unit's HF link to the central node is evaluated as a 300 km link: a powerful HF jammer above the horizon cuts it.
 
 **Satellite links.** They are not hampered by communications jammers, only by satellite link jammers (8.2.4).
@@ -90,7 +92,7 @@ This jamming exists only if the **space domain** is enabled. Active sources (jam
 | Intensity on a terminal | full up to one third of the jammer's radius, then linear decrease to zero at the radius |
 | Terminal cut | intensity of 0.5 or more |
 | Who is affected | **all** terminals in the zone, of all sides |
-| Satellite neutralised | each jammer (not a zone) also neutralises the military communications satellite of another side highest in its sky (above 10°): no terminal goes through it any more |
+| Satellite neutralised | if its side's “space weapons” rule is at least “Reversible” (7.5.1), each jammer (not a zone) also neutralises the military communications satellite of another side highest in its sky (above 10°): no terminal goes through it any more |
 | Starlink terminals | jammable only with the scenario's Starlink option |
 
 With full intensity up to one third of the radius and a cut at 0.5, **a terminal is cut up to two thirds of the jammer's radius**.
@@ -107,7 +109,7 @@ With full intensity up to one third of the radius and a cut at 0.5, **a terminal
 
 :::fiche Satellite link jammer (AI)
 **Trigger**: each AI commander cycle, for each reachable unit carrying a satellite link jammer.
-**What the unit does**: the AI switches it on as long as an enemy contact is known within 1.5 times its radius, and switches it off when there is none left. It leaves it off while its own satellite-steered drones operate within its radius, unless there is an airborne threat. With the geopolitics module, it does not switch it on below escalation level 2. A unit that also carries a GNSS jammer follows the GNSS rule (8.3.5).
+**What the unit does**: the AI switches it on as long as an enemy contact is known within 1.5 times its radius, and switches it off when there is none left. It leaves it off while its own satellite-steered drones operate within its radius, unless there is an airborne threat. With the geopolitics module, it does not switch it on below escalation level 2. A unit that also carries a GNSS jammer has one switch per family: each jammer follows its own rule.
 **Values**: 1.5 times the radius (STORM assumption).
 **Setting**: not applicable.
 **AI**: this is an AI behaviour.

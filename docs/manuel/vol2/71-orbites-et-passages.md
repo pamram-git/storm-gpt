@@ -34,7 +34,7 @@ Un satellite est **au-dessus du théâtre** quand il est à plus de **10°** au-
 **Réglage** : automatique.
 **IA** : l'IA lit les mêmes passages, limités à ce que son camp connaît (7.0.4).
 **Journal** : aucun directement ; voir l'alerte de passage (7.1.5).
-**Limites** : un passage est défini pour le point de référence seul. Sur un théâtre très étendu, un satellite peut voir une unité éloignée de ce point sans être « au-dessus du théâtre », et inversement. Les fonctions qui visent un point précis (une prise de vue, l'écoute d'un émetteur, l'alerte avancée, la couverture d'un terminal) calculent, elles, la géométrie au point concerné. L'élévation est calculée pour un observateur au niveau de la mer, sans masque du relief.
+**Limites** : un passage est défini pour le point de référence seul. Sur un théâtre très étendu, un satellite peut voir une unité éloignée de ce point sans être « au-dessus du théâtre », et inversement. Les fonctions qui visent un point précis (une prise de vue, l'écoute d'un émetteur, l'alerte avancée, la couverture d'un terminal) calculent, elles, la géométrie au point concerné. Le menu **Passages sur** de la fenêtre Espace (7.1.4) recalcule pour l'affichage les passages sur la zone d'un objectif, sans changer les alertes ni le comportement de l'IA. L'élévation est calculée pour un observateur au niveau de la mer, sans masque du relief.
 :::
 
 :::attention
@@ -52,8 +52,9 @@ Le seuil de 10° sert aux passages, aux alertes et à la plupart des couvertures
 
 Menu **Fenêtres › Espace (satellites)**.
 
-- **Familles** : Renseignement (optique, radar, écoute, surveillance océanique), Alerte avancée, Navigation, Télécoms. Par défaut, renseignement et alerte seulement ; ce choix vaut aussi pour la carte.
+- **Familles** : Renseignement (optique, radar, écoute, surveillance océanique), Alerte avancée, Navigation, Télécoms (militaires et constellations commerciales), Autres. Par défaut, renseignement et alerte seulement ; ce choix vaut aussi pour la carte.
 - **Camp** : tous, bleu ou rouge.
+- **Passages sur** (seulement si votre camp a des objectifs à zone) : « le point de référence du théâtre » par défaut, ou la zone d'un de vos objectifs. La frise et la liste montrent alors les passages au-dessus de 10° vus depuis le centre de cette zone ; le bandeau d'alerte et l'arrêt automatique restent calculés au point de référence.
 - **Seulement sur la carte** (coché par défaut) : ne garder que les satellites dont la zone vue à plus de 10° touche la partie de la Terre affichée, ou dont la trace la traverse.
 - **Frise** : une ligne par satellite, une barre par passage au-dessus du théâtre, d'une heure en arrière à 24 h devant ; le trait blanc est l'heure actuelle. Survolez une barre pour ses heures.
 - **Liste** : satellite, système, camp, altitude, prochain passage, élévation maximale. « en permanence » désigne un satellite géostationnaire toujours visible ; ◆ marque un satellite sans élément public, inconnu de l'adversaire.
