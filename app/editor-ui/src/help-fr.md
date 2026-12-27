@@ -56,7 +56,7 @@ La **pastille des contrôles** est verte (« Checks pass »), orange (points à 
 
 - **Default** est l'emport par défaut de la base ; les autres boutons sont les configurations publiées de l'avion et vos gabarits (★) ;
 - **Edit the stations** : glissez une arme sur un groupe de points d'emport (ou double-cliquez dessus) pour en ajouter une ; cliquez dessus dans le groupe pour en retirer une. La masse est comparée à la charge utile. Les armes qui ne se rangent sur aucun groupe de points d'emport sont listées sous « Active stores » ;
-- **Save as template** écrit l'emport dans `Documents\STORM\gabarits-emports.toml`. Le gabarit est proposé pour tous les avions du même modèle, ici et dans l'éditeur intégré à STORM (liste « Gabarit d'emport »).
+- **Save as template** écrit l'emport dans `Documents\STORM\gabarits-emports.toml` (Windows) ou `Documents/STORM/gabarits-emports.toml` (Mac). Le gabarit est proposé pour tous les avions du même modèle, ici et dans l'éditeur intégré à STORM (liste « Gabarit d'emport »).
 
 **Troupes à bord au départ.** Une unité terrestre unique peut commencer à bord d'un véhicule, d'un navire ou d'un aéronef unique de son camp : glissez sa ligne de l'ordre de bataille sur celle du porteur, ou clic droit › **Embark in (start)** (**Not embarked** l'en fait descendre). Sa ligne porte « ▣ » et le nom du porteur. Le porteur reçoit alors dans son clic droit **Set units down at…** (**Drop units at…** pour un aéronef) : un point de sa route ou sa destination ; **Nowhere (by order in play)** laisse la dépose aux ordres pendant la partie. La place à bord est vérifiée au chargement du scénario, pas dans l'éditeur.
 
@@ -118,7 +118,7 @@ Glissez un repère (pas de 5 min) pour changer son heure ; Ctrl+Z annule. Dépos
 |---|---|
 | `<scénario>.toml` | le scénario, lu par STORM |
 | `<scénario>.editor.json` | les données propres de l'éditeur à côté : théâtre, étape, vue, notes de conception |
-| `Documents\STORM\gabarits-emports.toml` | gabarits d'emport, partagés avec STORM |
+| `Documents\STORM\gabarits-emports.toml` (Mac : `Documents/STORM/gabarits-emports.toml`) | gabarits d'emport, partagés avec STORM |
 
 Si l'éditeur s'arrête avant l'enregistrement, il propose au démarrage suivant de **restaurer** (Restore) le travail non enregistré.
 

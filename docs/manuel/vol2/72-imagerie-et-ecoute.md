@@ -116,7 +116,7 @@ Ces seuils sont calés sur l'échelle civile d'interprétabilité des images (NI
 Le produit arrive après son délai (7.2.1), allongé de 2 h si une partie des stations sol du camp est hors service (7.5) ou si une opération cyber adverse vise ses produits spatiaux.
 
 - Le journal l'annonce : « Produit spatial n° {0} reçu ({1}) : {2} objet(s) repéré(s) ».
-- Sur la carte, la scène est un **cercle jaune** et les objets des **points** : cyan pour un objet repéré, orange reconnu, rouge identifié. Les demandes en attente sont des cercles en pointillés.
+- Sur la carte, la scène est un **cercle couleur sable** et les objets des **points** : cyan pour un objet repéré, ambre reconnu, rouge identifié. Les demandes en attente sont des cercles en tirets, couleur sable.
 - Un clic sur un objet, ou sur la ligne du produit dans l'onglet Renseignement, ouvre la fenêtre **Produit spatial** : capteur, heure de prise de vue, scène (rayon couvert et demandé), résolution, élévation du satellite, couverture nuageuse, résultat, liste des objets et une **image composée** de la scène.
 
 L'image composée est fabriquée par STORM à partir des données de la carte, floutée à la résolution de la prise de vue : grise et granuleuse pour un radar, objets « chauds » en blanc pour l'infrarouge de nuit. Elle suit la saison et la neige du moment (champs labourés en automne, nus en hiver, sol blanc par temps de neige). C'est une illustration : seule la liste des objets fait foi.

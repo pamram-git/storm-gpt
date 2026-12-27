@@ -56,7 +56,7 @@ The **checks pill** turns green (« Checks pass »), orange (points to review) o
 
 - **Default** is the base's loadout; the other buttons are the published configurations of the aircraft, and your templates (★);
 - **Edit the stations**: drag a store onto a station group (or double-click it) to add one, click it in the group to take one off. The mass is compared with the payload. Stores that do not hang on a station group are listed under « Active stores »;
-- **Save as template** writes the loadout in `Documents\STORM\gabarits-emports.toml`. The template is offered for every aircraft of the same model, here and in STORM's own editor (list « Loadout template »).
+- **Save as template** writes the loadout in `Documents\STORM\gabarits-emports.toml` (Windows) or `Documents/STORM/gabarits-emports.toml` (Mac). The template is offered for every aircraft of the same model, here and in STORM's own editor (list « Loadout template »).
 
 **Troops aboard at the start.** A single ground unit can start aboard a single vehicle, ship or aircraft of its side: drag its row of the order of battle onto the carrier's, or right-click › **Embark in (start)** (**Not embarked** takes it off). Its row shows « ▣ » and the carrier's name. The carrier then gets **Set units down at…** in its right-click menu (**Drop units at…** for an aircraft): a point of its route, or its destination; **Nowhere (by order in play)** leaves the set-down to orders during the game. Room aboard is checked when the scenario loads, not in the editor.
 
@@ -118,7 +118,7 @@ Drag a marker (5 min steps) to change its time; Ctrl+Z undoes. Drop a platform o
 |---|---|
 | `<scenario>.toml` | the scenario, read by STORM |
 | `<scenario>.editor.json` | the editor's own data beside it: theatre, step, view, design notes |
-| `Documents\STORM\gabarits-emports.toml` | loadout templates, shared with STORM |
+| `Documents\STORM\gabarits-emports.toml` (Mac: `Documents/STORM/gabarits-emports.toml`) | loadout templates, shared with STORM |
 
 If the editor stops before you save, it offers to **Restore** the unsaved work at the next start.
 
