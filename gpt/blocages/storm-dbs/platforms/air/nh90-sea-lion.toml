@@ -30,3 +30,59 @@ sources = ["airbus-first-nh90-sea-tiger", "wikipedia-fr-nh90"]
 updated = "2026-12-27"
 en = "The Sea Lion is the utility and search-and-rescue member of the NH90 family in German naval service. It replaced the Sea King in that role. Airbus reports that the 18 aircraft were delivered between 2019 and 2023. The Sea Tiger is a separate maritime variant."
 fr = "Le Sea Lion est la version du NH90 employée par la marine allemande pour le transport et la recherche et le sauvetage. Il reprend ce rôle du Sea King. Airbus indique que les 18 appareils ont été livrés entre 2019 et 2023. Le Sea Tiger est une autre variante navale."
+
+[rcs_front]
+value = 6.21
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille hélicoptère (facteur de forme 1)"
+
+[rcs_side]
+value = 12.4
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 2 (famille hélicoptère)"
+
+[rcs_rear]
+value = 7.45
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,2 (famille hélicoptère)"
+
+[rcs_top]
+value = 18.6
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 3 (famille hélicoptère)"
+
+[visual_range]
+value = 9100.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[chaff_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[flare_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"

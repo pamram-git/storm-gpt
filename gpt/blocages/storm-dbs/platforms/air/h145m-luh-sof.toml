@@ -4,6 +4,22 @@ category = "utility-helicopter"
 nations = ["DE"]
 manufacturer = "Airbus Helicopters"
 
+[chaff_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[flare_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
 [[engine]]
 key = "dbs:engine:arriel-2e"
 count = 2

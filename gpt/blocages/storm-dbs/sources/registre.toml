@@ -22482,3 +22482,12 @@ url = "https://www.naval-technology.com/projects/raptor-project-03160-high-speed
 kind = "press"
 consulted = "2026-12-27"
 lang = "en"
+
+[[source]]
+id = "airbus-h145m-technical"
+title = "H145M technical information"
+publisher = "Airbus"
+url = "https://www.airbus.com/en/products-services/helicopters/military-helicopters/h145m/h145m-technical-information"
+kind = "manufacturer"
+consulted = "2026-12-27"
+lang = "en"

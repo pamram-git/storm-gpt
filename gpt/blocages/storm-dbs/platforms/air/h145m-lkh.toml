@@ -4,6 +4,29 @@ category = "attack-helicopter"
 nations = ["DE"]
 manufacturer = "Airbus Helicopters"
 
+[chaff_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[flare_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[mass_max]
+value = 3800
+unit = "kg"
+class = "P"
+source = "airbus-h145m-technical"
+ref = "Characteristics, published MTOW for the current H145M"
+
 [[engine]]
 key = "dbs:engine:arriel-2e"
 count = 2

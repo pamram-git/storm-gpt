@@ -9,3 +9,11 @@ sources = ["uvision-hero-120", "rheinmetall-hero-family"]
 updated = "2026-12-27"
 en = "Hero-120 is a member of UVision’s Hero family of loitering munitions. UVision and Rheinmetall present it under the same designation."
 fr = "Le Hero-120 appartient à la famille de munitions rôdeuses Hero d’UVision. UVision et Rheinmetall le présentent sous la même désignation."
+
+[tnt_factor]
+value = 1.17
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["kind"]
+note = "missile : explosif à liant polymère RDX et aluminium usuel (type PBXN-109)"

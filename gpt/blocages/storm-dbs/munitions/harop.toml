@@ -9,3 +9,11 @@ sources = ["wikipedia-iai-harop"]
 updated = "2026-12-27"
 en = "Harop is a loitering munition developed by Israel Aerospace Industries. It is related to the earlier Harpy programme."
 fr = "Le Harop est une munition rôdeuse développée par Israel Aerospace Industries. Il est apparenté au programme antérieur Harpy."
+
+[tnt_factor]
+value = 1.17
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["kind"]
+note = "missile : explosif à liant polymère RDX et aluminium usuel (type PBXN-109)"
