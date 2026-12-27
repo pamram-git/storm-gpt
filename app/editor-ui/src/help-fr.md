@@ -33,7 +33,7 @@ La **pastille des contrôles** est verte (« Checks pass »), orange (points à 
 - **Weather** : vent, température, visibilité, nuages, précipitations. **Fronts** : froid, chaud, occlus ou stationnaire, posés sur la carte et déplacés par leurs poignées.
 - **Sides** : le bleu est le joueur ou une IA ; le rouge est scripté ou une IA (profil et difficulté). **Geopolitics** ajoute territoires et escalade. Les pays se glissent entre les colonnes Blue, Neutral et Red.
 - **Description** : le résumé affiché dans la liste de STORM. **Briefing** : un texte par camp (*Blue*, *Red*) et par langue (*English*, *Français*) ; STORM montre celui du camp du joueur dans la langue de son interface.
-- **Objectives and victory** : Hold (tenir), Take (prendre), Deny (interdire), Destroy (détruire), Protect (protéger), Endure (durer), pour un camp, avec une valeur en points et une phase. Leurs zones se dessinent sur la carte et se déplacent par leurs poignées.
+- **Objectives and victory** : Hold (tenir), Take (prendre), Deny (interdire), Destroy (détruire), Neutralise (neutraliser), Protect (protéger), Endure (durer), pour un camp, avec une valeur en points et une phase. Pour Deny, choisissez les domaines et la **Tolerance (enemy units allowed)** (unités ennemies admises dans la zone, 0 par défaut). Les zones se dessinent sur la carte et se déplacent par leurs poignées.
 - **Fin** : durée, objectifs qui terminent le scénario, marge de score, graine du hasard.
 - **Design notes** : vos notes, gardées à côté du scénario ; STORM ne les lit pas.
 
@@ -44,7 +44,7 @@ La **pastille des contrôles** est verte (« Checks pass »), orange (points à 
 - glisser une plateforme sur la carte ;
 - **Place**, puis un clic sur la carte. Case **Place several** cochée, tracez une ligne sur la carte pour poser une rangée d'unités.
 
-**Air base** (en tête du catalogue) : déposée sur la carte, elle prend le nom de la ville ou de l'aérodrome le plus proche. Son panneau donne l'altitude, les stocks de carburant et de munitions, et les avions qui y sont basés.
+**Air base** (en tête du catalogue) : déposée sur la carte, elle prend le nom de la ville ou de l'aérodrome le plus proche. Son panneau donne l'altitude (**Elevation**), le stock de carburant (**Fuel stock (kg)**), le stock de munitions (**Add a munition**) et les avions qui y sont basés. Sans stock de munitions, les avions se réarment librement ; sans stock de carburant, ils se ravitaillent librement (ou reçoivent dix pleins dès que la base a un stock de munitions).
 
 **Order of battle.** Les unités en arbre : camps, bases aériennes et leurs avions, navires et les aéronefs qu'ils portent. Glissez une ligne sur un camp (changement de camp), une base (base de rattachement), un navire (embarquement), une autre unité (ordre), la carte, une zone de mission ou la frise.
 
@@ -58,6 +58,8 @@ La **pastille des contrôles** est verte (« Checks pass »), orange (points à 
 - **Edit the stations** : glissez une arme sur un groupe de points d'emport (ou double-cliquez dessus) pour en ajouter une ; cliquez dessus dans le groupe pour en retirer une. La masse est comparée à la charge utile. Les armes qui ne se rangent sur aucun groupe de points d'emport sont listées sous « Active stores » ;
 - **Save as template** écrit l'emport dans `Documents\STORM\gabarits-emports.toml`. Le gabarit est proposé pour tous les avions du même modèle, ici et dans l'éditeur intégré à STORM (liste « Gabarit d'emport »).
 
+**Troupes à bord au départ.** Une unité terrestre unique peut commencer à bord d'un véhicule, d'un navire ou d'un aéronef unique de son camp : glissez sa ligne de l'ordre de bataille sur celle du porteur, ou clic droit › **Embark in (start)** (**Not embarked** l'en fait descendre). Sa ligne porte « ▣ » et le nom du porteur. Le porteur reçoit alors dans son clic droit **Set units down at…** (**Drop units at…** pour un aéronef) : un point de sa route ou sa destination ; **Nowhere (by order in play)** laisse la dépose aux ordres pendant la partie. La place à bord est vérifiée au chargement du scénario, pas dans l'éditeur.
+
 ## Étape 3 · Missions
 
 **Outils de mission.** Choisissez le camp, puis **+ CAP**, **+ Strike**, **+ Recon**, **+ Naval patrol**, **+ Tanker track**, **+ AEW** ou **+ Resupply** : la mission est posée au centre de la carte avec sa forme habituelle (hippodrome, rectangle ou cercle). Ses **poignées** :
@@ -70,7 +72,7 @@ La **pastille des contrôles** est verte (« Checks pass »), orange (points à 
 | poignée orange au-dessus d'une zone | la fait tourner |
 | bord d'un cercle | change son rayon |
 
-**Unités en mission.** Déposez un avion, un navire, un ravitailleur ou des escorteurs sur la zone (depuis la liste « Units without a mission » ou depuis la carte) : un menu demande le rôle (affecter, escorter, ravitailler). Le panneau de la mission affiche **What it takes** : avions nécessaires pour le nombre en station (avec relève ; en rouge, et signalé par les contrôles, quand les avions affectés ne peuvent pas le tenir), carburant par sortie, ravitailleurs. Il règle aussi le type, l'altitude, le départ, l'heure sur l'objectif, la relève et le ravitaillement.
+**Unités en mission.** Déposez un avion, un navire, un ravitailleur ou des escorteurs sur la zone (depuis la liste « Units without a mission » ou depuis la carte) : un menu demande le rôle (affecter, escorter, ravitailler). Le panneau de la mission affiche **What it takes** : avions nécessaires pour le nombre en station (avec relève ; en rouge, et signalé par les contrôles, quand les avions affectés ne peuvent pas le tenir), carburant par sortie, ravitailleurs. Il règle aussi le type (CAP, Sweep, Strike, SEAD, Recon, AEW, Tanker, Naval patrol, ASW), l'altitude, les cibles d'une frappe (Ships, Land), le nombre d'avions **On station** (− / +, de 1 à 12, écrit dans le scénario et affiché par STORM dans sa fenêtre Missions) et la relève (**Relief**) d'une mission permanente, le ravitaillement en vol (**Refuelling from tankers**), le départ (**Starts (min)**) et l'heure sur l'objectif d'une frappe ou d'une suppression.
 
 **Ravitaillement d'une base.** **+ Resupply** relie par une ligne en tirets une base qui a un stock de munitions à la base la plus proche. Choisissez à droite les bases et le chargement par rotation (pris dans le stock de la base de départ), puis déposez un avion de transport (A400M, C-130…) sur la ligne : il charge au départ et livre l'autre base, en rotations jusqu'à la fin.
 
@@ -89,13 +91,24 @@ La **pastille des contrôles** est verte (« Checks pass »), orange (points à 
 
 « Show the TOML of the section » donne le texte des événements, pour ce que le constructeur n'affiche pas.
 
+## Ce qui se règle ailleurs
+
+L'éditeur garde dans le fichier tout ce qu'il ne montre pas. Ces réglages se font dans l'éditeur intégré à STORM (manuel, volume 4, chapitre 2) :
+
+- **En alerte au sol** (fiche d'unité, avion basé) : l'avion attend armé à sa base et décolle sur ordre ;
+- **Ligne de largage stricte** (mission de frappe) : les avions tirent depuis une ligne autour de la zone, avec **Distance de largage (km)**, **Vol des munitions (min)** et **Règle de largage** ;
+- **Axe de l'hippodrome** d'une mission de soutien électronique (deux points à 10 km au moins, **Tracer sur la carte**) ;
+- onglet **Fichier** › **Sections avancées (texte TOML)** : batteries, cibles planifiées, **Réserve de feu**, **Économie des munitions**, tactiques aériennes, zones d'engagement, etc. **Appliquer** remplace la section entière ; un texte vide la retire. Les guillemets typographiques (“ ”, « ») saisis par le système redeviennent des guillemets droits en quittant le champ et avant l'application.
+
+Le paragraphe 13.12 du manuel (« Quel éditeur choisir ? ») et le paragraphe 2.16 (« Ce qui se règle dans le fichier ») font le point.
+
 ## Frise
 
 Glissez un repère (pas de 5 min) pour changer son heure ; Ctrl+Z annule. Déposez une plateforme ou une unité sur la frise pour en faire un renfort à cette heure. Un clic sur un nom ouvre l'élément.
 
 ## Carte
 
-- **Clic droit** sur une unité, une formation, une base, une zone de mission, une route ou un point vide : les actions possibles à cet endroit (modifier, renommer, camp, règles d'engagement, émissions, emport, base de rattachement, embarquement, missions, routes, délai, copier, dupliquer, supprimer ; sur la carte : ajouter une plateforme ou une base, nouvelle mission, tracer une route, coller, centrer).
+- **Clic droit** sur une unité, une formation, une base, une zone de mission, une route ou un point vide : les actions possibles à cet endroit (modifier, renommer, camp, règles d'engagement, émissions, emport, base de rattachement, embarquement, troupes à bord et point de dépose, missions, routes, délai, copier, dupliquer, supprimer ; sur la carte : ajouter une plateforme ou une base, nouvelle mission, tracer une route, coller, centrer).
 - **Recherche** (Ctrl+F) : lieux des paquets de carte installés, unités, formations et bases du scénario, coordonnées (« 55.2 18.4 », « 55°12'N 18°24'E »).
 - **Legend** : ce que veut dire chaque trait, cercle et point.
 

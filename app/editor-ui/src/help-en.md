@@ -33,7 +33,7 @@ The **checks pill** turns green (« Checks pass »), orange (points to review) o
 - **Weather**: wind, temperature, visibility, cloud, precipitation. **Fronts**: cold, warm, occluded or stationary, laid on the map and moved by their handles.
 - **Sides**: Blue is the player or an AI; Red is scripted or an AI (profile and difficulty). **Geopolitics** adds territories and escalation. Countries are dragged between the Blue, Neutral and Red columns.
 - **Description**: the summary shown in STORM's list. **Briefing**: one text per side (*Blue*, *Red*) and per language (*English*, *Français*); STORM shows the player's side's in the language of its interface.
-- **Objectives and victory**: Hold, Take, Deny, Destroy, Protect, Endure, for one side, with a value in points and a phase. Their zones are drawn on the map and moved by their handles.
+- **Objectives and victory**: Hold, Take, Deny, Destroy, Neutralise, Protect, Endure, for one side, with a value in points and a phase. For Deny, choose the domains and the **Tolerance (enemy units allowed)** (enemy units admitted in the zone, 0 by default). The zones are drawn on the map and moved by their handles.
 - **End**: duration, objectives that end the scenario, score margin, random seed.
 - **Design notes**: your own notes, kept beside the scenario; STORM does not read them.
 
@@ -44,7 +44,7 @@ The **checks pill** turns green (« Checks pass »), orange (points to review) o
 - drag a platform onto the map;
 - **Place**, then click the map. With **Place several** ticked, drag a line on the map to lay a row of units.
 
-**Air base** (top of the catalogue): dropped on the map, it takes the name of the nearest town or airfield. Its panel holds the elevation, fuel and munition stocks, and the aircraft based there.
+**Air base** (top of the catalogue): dropped on the map, it takes the name of the nearest town or airfield. Its panel holds the **Elevation**, the **Fuel stock (kg)**, the munition stock (**Add a munition**) and the aircraft based there. Without a munition stock, aircraft rearm freely; without a fuel stock, they refuel freely (or get ten full loads once the base has a munition stock).
 
 **Order of battle.** The units as a tree: sides, air bases with their aircraft, ships with the aircraft they carry. Drag a row onto a side (change of side), an air base (home base), a ship (embark), another unit (order), the map, a mission zone or the timeline.
 
@@ -56,7 +56,9 @@ The **checks pill** turns green (« Checks pass »), orange (points to review) o
 
 - **Default** is the base's loadout; the other buttons are the published configurations of the aircraft, and your templates (★);
 - **Edit the stations**: drag a store onto a station group (or double-click it) to add one, click it in the group to take one off. The mass is compared with the payload. Stores that do not hang on a station group are listed under « Active stores »;
-- **Save as template** writes the loadout in `Documents\STORM\gabarits-emports.toml`. The template is offered for every aircraft of the same model, here and in STORM's own editor (list « Gabarit d'emport »).
+- **Save as template** writes the loadout in `Documents\STORM\gabarits-emports.toml`. The template is offered for every aircraft of the same model, here and in STORM's own editor (list « Loadout template »).
+
+**Troops aboard at the start.** A single ground unit can start aboard a single vehicle, ship or aircraft of its side: drag its row of the order of battle onto the carrier's, or right-click › **Embark in (start)** (**Not embarked** takes it off). Its row shows « ▣ » and the carrier's name. The carrier then gets **Set units down at…** in its right-click menu (**Drop units at…** for an aircraft): a point of its route, or its destination; **Nowhere (by order in play)** leaves the set-down to orders during the game. Room aboard is checked when the scenario loads, not in the editor.
 
 ## Step 3 · Missions
 
@@ -70,7 +72,7 @@ The **checks pill** turns green (« Checks pass »), orange (points to review) o
 | orange handle above an area | turns it |
 | edge of a circle | changes its radius |
 
-**Units on a mission.** Drop an aircraft, a ship, a tanker or escorts on the zone (from the list « Units without a mission » or from the map): a menu asks the role (assign, escort, tanker). The mission panel shows **What it takes**: aircraft needed for the number on station (with relief; in red, and flagged by the checks, when the aircraft assigned cannot keep it), fuel per sortie, tankers. It also sets the kind, altitude, start, time on target, relief and refuelling.
+**Units on a mission.** Drop an aircraft, a ship, a tanker or escorts on the zone (from the list « Units without a mission » or from the map): a menu asks the role (assign, escort, tanker). The mission panel shows **What it takes**: aircraft needed for the number on station (with relief; in red, and flagged by the checks, when the aircraft assigned cannot keep it), fuel per sortie, tankers. It also sets the kind (CAP, Sweep, Strike, SEAD, Recon, AEW, Tanker, Naval patrol, ASW), the altitude, a strike's targets (Ships, Land), the number of aircraft **On station** (− / +, 1 to 12, written to the scenario and shown by STORM in its Missions window) and the **Relief** of a standing mission, **Refuelling from tankers**, the start (**Starts (min)**) and the time on target of a strike or a suppression.
 
 **Resupplying a base.** **+ Resupply** joins a base that has a munition stock to the nearest base with a dashed line. Choose the bases and the load per rotation on the right (taken from the departure base's stock), then drop a transport aircraft (A400M, C-130…) on the line: it loads at the departure and delivers to the other base, in rotations until the end.
 
@@ -89,13 +91,24 @@ The **checks pill** turns green (« Checks pass »), orange (points to review) o
 
 « Show the TOML of the section » gives the text of the events, for what the builder does not show.
 
+## Set elsewhere
+
+The editor keeps in the file everything it does not show. These settings are made in STORM's own editor (manual, volume 4, chapter 2):
+
+- **On ground alert** (unit card, based aircraft): the aircraft waits armed at its base and takes off on order;
+- **Strict release line** (strike mission): the aircraft fire from a line around the zone, with **Release distance (km)**, **Munition flight (min)** and **Release policy**;
+- **Racetrack axis** of an electronic support mission (two points 10 km apart at least, **Draw on the map**);
+- **File** tab › **Advanced sections (TOML text)**: batteries, planned targets, **Fire reserve**, **Ammunition economy**, air tactics, engagement zones, and so on. **Apply** replaces the whole section; an empty text removes it. Typographic quotes (“ ”, « ») typed by the system become straight quotes when you leave the field and before it is applied.
+
+Section 13.12 of the manual (« Which editor? ») and section 2.16 (« What is set in the file ») sum it up.
+
 ## Timeline
 
 Drag a marker (5 min steps) to change its time; Ctrl+Z undoes. Drop a platform or a unit on the timeline to make it a reinforcement at that time. A click on a name opens the item.
 
 ## Map
 
-- **Right-click** a unit, a formation, an air base, a mission zone, a route or an empty point: the actions that apply there (edit, rename, side, rules of engagement, emissions, loadout, home base, embark, missions, routes, delay, copy, duplicate, delete; on the map: add a platform or an air base, new mission, draw route, paste, centre).
+- **Right-click** a unit, a formation, an air base, a mission zone, a route or an empty point: the actions that apply there (edit, rename, side, rules of engagement, emissions, loadout, home base, embark, troops aboard and set-down point, missions, routes, delay, copy, duplicate, delete; on the map: add a platform or an air base, new mission, draw route, paste, centre).
 - **Search** (Ctrl+F): places of the installed map packs, the scenario's units, formations and bases, coordinates (« 55.2 18.4 », « 55°12'N 18°24'E »).
 - **Legend**: what each line, ring and dot means.
 
