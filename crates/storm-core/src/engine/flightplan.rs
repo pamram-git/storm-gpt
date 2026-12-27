@@ -481,15 +481,20 @@ impl Engine {
     }
 
     /// Lot M31d: time (s) an aircraft of a strike or SEAD mission with a custom plan takes from its
-    /// base to the edge of the zone along the plan (None otherwise: the straight way is used).
+    /// base to the edge of the zone (of its release line, rule `PLAN_FIRST`) along the plan (None
+    /// otherwise: the straight way is used).
     pub(crate) fn plan_transit_s(&self, m: &MissionRec, u: &Unit) -> Option<f64> {
         if !matches!(m.kind, MissionKind::Strike { .. } | MissionKind::Sead { .. }) { return None; }
-        if self.release_line(m.id).is_some() { return None; }
+        // Registry 48.17: with a strict release line, the plan is flown only under the rule
+        // `airtactics::PLAN_FIRST`, up to the line (the straight way otherwise, as before).
+        let line = self.release_line(m.id);
+        if line.is_some() && !self.air_rule_on(m.side, u.id, super::airtactics::PLAN_FIRST) { return None; }
         let p = self.custom_flight_plan(m.id)?;
         let g = p.goal()?;
         let zone = m.kind.zone()?;
+        let edge = line.map_or(zone.radius, |l| l.radius_m);
         let from = u.home.map_or((u.lat, u.lon), |(la, lo, _)| (la, lo));
-        Some((time_to(p, Some(from), g) - zone.radius / p.leg_to(g).1.max(1.0)).max(0.0))
+        Some((time_to(p, Some(from), g) - edge / p.leg_to(g).1.max(1.0)).max(0.0))
     }
 
     /// After a change of plan, the aircraft of the mission pick their next point again.

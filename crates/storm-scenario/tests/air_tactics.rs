@@ -34,3 +34,23 @@ fn the_table_sets_side_and_unit_options() {
     assert!(load(&duel("\n[[air_tactics]]\nside = \"red\"\nunit = \"Sachsen\"\ncrank = false\n"), &b).is_err());
     assert!(load(&duel("\n[[air_tactics]]\nside = \"red\"\nfoo = false\n"), &b).is_err());
 }
+
+/// Registry 48.15 / 48.17: the game rules `radar_battery` and `plan_first`, off by default, set
+/// by the same table for a side or a unit.
+#[test]
+fn the_table_sets_the_game_rules() {
+    let b = base();
+    let lines = "\n[[air_tactics]]\nside = \"blue\"\nradar_battery = true\n\n\
+                 [[air_tactics]]\nside = \"blue\"\nunit = \"Sachsen\"\nplan_first = true\nradar_battery = false\n";
+    let mut e = load(&duel(lines), &b).unwrap().engine;
+    for _ in 0..5 { e.step(); }
+    let blue = e.units().into_iter().find(|u| u.side == 0).unwrap().id;
+    let red = e.units().into_iter().find(|u| u.side == 1).unwrap().id;
+    assert!(e.air_tactic_on(blue, at::PLAN_FIRST) && !e.air_tactic_on(blue, at::RADAR_BATTERY));
+    assert!(e.air_rules().enabled(0, storm_core::engine::UnitId(u32::MAX), at::RADAR_BATTERY));
+    assert!(!e.air_tactic_on(red, at::PLAN_FIRST) && !e.air_tactic_on(red, at::RADAR_BATTERY), "off by default");
+    assert!(e.air_tactics().is_empty(), "the behaviours' options are untouched");
+    let mut plain = load(&duel(""), &b).unwrap().engine;
+    for _ in 0..5 { plain.step(); }
+    assert!(plain.air_rules().is_empty());
+}

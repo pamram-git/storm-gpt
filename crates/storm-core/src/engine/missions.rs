@@ -1566,6 +1566,17 @@ impl Engine {
         // ends there even when no contact or launcher qualifies.
         if air && let MissionKind::Strike { zone, domains, alt } = m.kind
             && let Some(line) = self.release_line(m.id) {
+            // Registry 48.17 (rule `airtactics::PLAN_FIRST`, off by default): with a custom flight
+            // plan, the plan steers the aircraft up to the release line; reaching it (or the plan
+            // heading for its target point) starts the strict release below. Waypoints inside the
+            // circle are cut: the aircraft is held at the line by the motion step.
+            if leg.stage == 0 && self.custom_flight_plan(m.id).is_some() && self.air_rule_on(m.side, u.id, super::airtactics::PLAN_FIRST) {
+                if zone.dist(u.lat, u.lon) <= line.radius_m + 1.0 {
+                    *leg = Leg { stage: 1, since: t, wp: 0, rounds: self.rounds_for(u.id, domains) };
+                    return;
+                }
+                if self.follow_plan(m, u, leg, t, out) { return; }
+            }
             if leg.stage == 0 {
                 out.push(Command::SetAltitude { unit: u.id, alt });
                 out.push(Command::SetRoe { unit: u.id, level: super::weapons::RoeLevel::Free });
