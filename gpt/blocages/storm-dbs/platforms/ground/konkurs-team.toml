@@ -1,31 +1,15 @@
 key = "konkurs-team"
 name = "Équipe Konkurs"
 category = "infantry-team"
-nations = ["RU"]
+nations = ["BG", "RO", "SK"]
 
 [crew]
-value = 2
-class = "E"
-like = "dbs:ground:tow-team"
-why = "Effectif de jeu basé sur un rôle d’infanterie comparable, hors organisation réelle."
+value = 1.0
 unit = "persons"
-
-[rangefinder]
-value = "optical"
-class = "E"
-like = "dbs:ground:tow-team"
-why = "Visée générique du moteur pour une unité débarquée."
-
-[[store]]
-key = "dbs:munition:9m113"
-source = "wikipedia-9m113-konkurs"
-
-[store.count]
-value = 2
-class = "E"
-like = "dbs:ground:tow-team"
-why = "Dotation de départ de la simulation pour un élément comparable."
-unit = "1"
+class = "C"
+model = "crew-category-v1"
+inputs = ["category"]
+note = "médiane des équipages publiés de 11 véhicule(s) de la même catégorie"
 
 [[comm]]
 key = "dbs:comm:cnr-average"
@@ -34,5 +18,9 @@ note = "Radio générique de la simulation."
 [description]
 sources = ["wikipedia-9m113-konkurs"]
 updated = "2026-12-27"
-en = "The dismounted Konkurs team in STORM. The 9P148 vehicle belongs to a separate configuration."
-fr = "Équipe d’infanterie équipée du Konkurs dans STORM. Le véhicule 9P148 appartient à une configuration distincte."
+en = "The Konkurs is a Soviet missile system. Bulgaria, Romania and Slovakia are listed as users."
+fr = "Le Konkurs est un système antichar d’origine soviétique. La Bulgarie, la Roumanie et la Slovaquie figurent parmi ses utilisateurs."
+
+[[store]]
+key = "dbs:munition:9m113"
+source = "wikipedia-9m113-konkurs"

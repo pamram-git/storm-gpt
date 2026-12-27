@@ -1,7 +1,7 @@
 key = "global-6000-pegasus"
 name = "Global 6000 PEGASUS"
 category = "reconnaissance"
-nations = []
+nations = ["DE"]
 manufacturer = "Bombardier"
 
 [crew]
@@ -145,15 +145,6 @@ model = "decoy-load-v1"
 inputs = ["crew"]
 note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
 
-[[engine]]
-key = "dbs:engine:br710-a2-20"
-note = "Lien vers un modèle de jeu existant par analogie de rôle. Équipement réel de cette version non attesté."
-count = 2
-
-[[sensor]]
-key = "dbs:sensor:rc-135-sigint"
-note = "Lien vers un modèle de jeu existant par analogie de rôle. Équipement réel de cette version non attesté."
-
 [[comm]]
 key = "dbs:comm:milsatcom-terminal"
 note = "Radio générique de la simulation."
@@ -169,5 +160,9 @@ note = "Radio générique de la simulation."
 [description]
 sources = ["hensoldt-pegasus-programme", "wikipedia-hensoldt-pegasus", "wikipedia-bombardier-global-6000"]
 updated = "2026-12-27"
-en = "PEGASUS is a German airborne reconnaissance programme based on the Bombardier Global 6000. The first flight was announced in 2024. The 2027 milestone is planned. STORM represents an evaluation airframe with a substitute game sensor."
-fr = "PEGASUS est un programme allemand de reconnaissance aéroportée sur cellule Bombardier Global 6000. Le premier vol a été annoncé en 2024. L’échéance 2027 est prévisionnelle. STORM représente une cellule en évaluation et utilise un capteur de jeu de substitution."
+en = "PEGASUS is a German airborne reconnaissance programme based on the Bombardier Global 6000. The first flight was announced in 2024. The aircraft has not yet been delivered and the 2027 milestone is planned."
+fr = "PEGASUS est un programme allemand de reconnaissance aéroportée sur cellule Bombardier Global 6000. Le premier vol a été annoncé en 2024. L’appareil n’a pas encore été livré et l’échéance 2027 est prévisionnelle."
+
+[[sensor]]
+key = "dbs:sensor:pegasus-kalaetron-integral"
+source = "hensoldt-pegasus-programme"

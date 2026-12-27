@@ -292,3 +292,6 @@ name = "Brouilleur de communications de l'EA-37B Compass Call"
 
 ["dbs:sensor:sea-tiger-eo"]
 name = "Optronique NH90 Sea Tiger"
+
+["dbs:sensor:lira-677"]
+name = "Lira (projet 677)"

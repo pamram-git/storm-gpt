@@ -4,65 +4,11 @@ kind = "loitering-munition"
 nations = ["IL"]
 manufacturer = "Rafael"
 
-[range_max]
-value = 1800
-class = "E"
-like = "dbs:munition:lancet-3"
-why = "Valeur d’équilibrage arrondie pour la recherche sur zone dans STORM."
-unit = "m"
-
-[endurance]
-value = 360
-class = "E"
-like = "dbs:munition:lancet-3"
-why = "Valeur d’équilibrage arrondie pour la recherche sur zone dans STORM."
-unit = "s"
-
-[speed_cruise]
-value = 15
-class = "E"
-like = "dbs:munition:lancet-3"
-why = "Valeur d’équilibrage arrondie pour la recherche sur zone dans STORM."
-unit = "m/s"
-
-[mass]
-value = 4
-class = "E"
-like = "dbs:munition:lancet-3"
-why = "Valeur d’équilibrage arrondie pour la recherche sur zone dans STORM."
-unit = "kg"
-
-[explosive_mass]
-value = 0.15
-class = "E"
-like = "dbs:munition:lancet-3"
-why = "Valeur d’équilibrage arrondie pour la recherche sur zone dans STORM."
-unit = "kg"
-
-[speed_max]
-value = 15
-class = "E"
-like = "dbs:munition:lancet-3"
-why = "Valeur d’équilibrage arrondie pour la recherche sur zone dans STORM."
-unit = "m/s"
-
-[propulsion]
-value = "electric gameplay template"
-class = "E"
-like = "dbs:munition:lancet-3"
-why = "Valeur d’équilibrage arrondie pour la recherche sur zone dans STORM."
-
-[guidance]
-value = "television game template"
-class = "E"
-like = "dbs:munition:lancet-3"
-why = "Valeur d’équilibrage arrondie pour la recherche sur zone dans STORM."
-
 [description]
 sources = ["rafael-spike-firefly-brochure", "wikipedia-spike-firefly"]
 updated = "2026-12-27"
-en = "Firefly is a Spike family product presented by Rafael as a miniature loitering munition. STORM uses fictional balance parameters for reach, search time and effects."
-fr = "Le Firefly est un produit de la famille Spike présenté par Rafael comme une munition miniature. Le rayon d’emploi, la durée de recherche et l’effet dans STORM sont des paramètres d’équilibrage fictifs."
+en = "Firefly is a miniature member of Rafael’s Spike family."
+fr = "Le Firefly est un modèle miniature de la famille Spike de Rafael."
 
 [tnt_factor]
 value = 1.17
@@ -71,11 +17,3 @@ class = "C"
 model = "tnt-equivalence-v1"
 inputs = ["kind"]
 note = "missile : explosif à liant polymère RDX et aluminium usuel (type PBXN-109)"
-
-[warhead_mass]
-value = 1.01
-unit = "kg"
-class = "C"
-model = "warhead-fraction-v1"
-inputs = ["mass"]
-note = "25,3 % de la masse au lancement, moyenne des munitions de la même famille : 3m-14, 3m-54, 9m112, 9m119-svir, 9m120-ataka, 9m133m-2-kornet-em, 9m14m, 9m22u, 9m27f, 9m55k, 9m723, accular-122, agm-119-penguin, agm-65e, agm-65f, agm-65g, agm-88-harm, atacms-m39, atmaca, brimstone-2, cirit, eryx, exocet-am39, exocet-mm40-b3, exocet-sm39, extra-306, fgm-148-javelin, fp-1, geran-2, geran-3, geran-5, harpoon-block-2, helsing-hx2, hot-3, jassm-er, kemankes-1, kh-101, kh-22, kh-29l, kh-31a, kh-31p, kh-35u, kh-47m2, kh-555, kh-59mk2, lancet-3, liutyi, m21-feniks-z, marte-mk2s, martlet, mdcn, nlaw, nsm, p-15-termit, p-700-granit, p-800-oniks, palianytsia, panzerfaust-3, predator-hawk, r-360-neptune, ram-ii, rbs-15-mk1, rbs-15-mk3, sea-venom, som-a, storm-shadow, teseo-mk2a, tomahawk-block-4, tow-2a, tr-122, trg-300, uj-26-bober, warmate"

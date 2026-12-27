@@ -2,76 +2,7 @@ key = "project-677"
 name = "Sous-marin Lada"
 category = "ssk"
 nations = ["RU"]
-
-[power]
-value = 3000000
-class = "E"
-like = "dbs:subsurface:project-636-3"
-why = "Gabarit sous-marin de jeu. Valeur arrondie et volontairement distincte de toute performance du projet réel."
-unit = "W"
-
-[speed_max_surfaced]
-value = 5
-class = "E"
-like = "dbs:subsurface:project-636-3"
-why = "Gabarit sous-marin de jeu. Valeur arrondie et volontairement distincte de toute performance du projet réel."
-unit = "m/s"
-
-[speed_max_submerged]
-value = 8
-class = "E"
-like = "dbs:subsurface:project-636-3"
-why = "Gabarit sous-marin de jeu. Valeur arrondie et volontairement distincte de toute performance du projet réel."
-unit = "m/s"
-
-[depth_max]
-value = 210
-class = "E"
-like = "dbs:subsurface:project-636-3"
-why = "Gabarit sous-marin de jeu. Valeur arrondie et volontairement distincte de toute performance du projet réel."
-unit = "m"
-
-[depth_operational]
-value = 140
-class = "E"
-like = "dbs:subsurface:project-636-3"
-why = "Gabarit sous-marin de jeu. Valeur arrondie et volontairement distincte de toute performance du projet réel."
-unit = "m"
-
-[range_snorkel]
-value = 2000000
-class = "E"
-like = "dbs:subsurface:project-636-3"
-why = "Gabarit sous-marin de jeu. Valeur arrondie et volontairement distincte de toute performance du projet réel."
-unit = "m"
-
-[range_snorkel_speed]
-value = 3
-class = "E"
-like = "dbs:subsurface:project-636-3"
-why = "Gabarit sous-marin de jeu. Valeur arrondie et volontairement distincte de toute performance du projet réel."
-unit = "m/s"
-
-[range_submerged]
-value = 30000
-class = "E"
-like = "dbs:subsurface:project-636-3"
-why = "Gabarit sous-marin de jeu. Valeur arrondie et volontairement distincte de toute performance du projet réel."
-unit = "m"
-
-[range_submerged_speed]
-value = 2
-class = "E"
-like = "dbs:subsurface:project-636-3"
-why = "Gabarit sous-marin de jeu. Valeur arrondie et volontairement distincte de toute performance du projet réel."
-unit = "m/s"
-
-[endurance]
-value = 1728000
-class = "E"
-like = "dbs:subsurface:project-636-3"
-why = "Gabarit sous-marin de jeu. Valeur arrondie et volontairement distincte de toute performance du projet réel."
-unit = "s"
+manufacturer = "Admiralty Shipyards"
 
 [crew]
 value = 35
@@ -123,6 +54,34 @@ class = "P"
 source = "wikipedia-lada-class"
 ref = "Class overview, in service"
 
+[power]
+value = 1985846.625
+unit = "W"
+class = "P"
+source = "russianships-project-677"
+ref = "Project 677 — excluding export 677E"
+
+[speed_max_surfaced]
+value = 5.658888888888889
+unit = "m/s"
+class = "P"
+source = "russianships-project-677"
+ref = "Project 677 — excluding export 677E"
+
+[speed_max_submerged]
+value = 9.260000000000002
+unit = "m/s"
+class = "P"
+source = "russianships-project-677"
+ref = "Project 677 — excluding export 677E"
+
+[endurance]
+value = 2592000
+unit = "s"
+class = "P"
+source = "russianships-project-677"
+ref = "Project 677 — excluding export 677E"
+
 [rcs_mean]
 value = 211.0
 unit = "m2"
@@ -171,19 +130,21 @@ model = "sonar-ts-v1"
 inputs = ["category"]
 note = "indice de cible typique d'un sous-marin par le travers, même valeur pour tous les aspects (version 1)"
 
-[[store]]
-key = "dbs:munition:test-71"
+[range_snorkel]
+value = 17300000.0
+unit = "m"
+class = "C"
+model = "snorkel-range-v1"
+inputs = ["displacement_submerged"]
+note = "distance par tonne de déplacement en plongée, moyenne géométrique des sous-marins galerna-class, project-636-3, project-877, s-80-plus, type-209, type-212a, type-214, ula-class, walrus"
 
-[store.count]
-value = 4
-class = "E"
-like = "dbs:subsurface:project-636-3"
-why = "Dotation de départ de la simulation pour un élément comparable."
-unit = "1"
-
-[[sensor]]
-key = "dbs:sensor:mgk-400em"
-note = "Lien vers un modèle de jeu existant par analogie de rôle. Équipement réel de cette version non attesté."
+[range_snorkel_speed]
+value = 4.37
+unit = "m/s"
+class = "C"
+model = "snorkel-range-v1"
+inputs = []
+note = "moyenne des vitesses au schnorchel publiées de galerna-class, project-636-3, type-209, type-212a, ula-class, walrus"
 
 [[comm]]
 key = "dbs:comm:hf-average"
@@ -194,3 +155,21 @@ sources = ["wikipedia-lada-class", "russianships-project-677"]
 updated = "2026-12-27"
 en = "Lada is a Russian diesel-electric submarine class. The game uses a substitute conventional-submarine movement and equipment profile."
 fr = "Le Lada est une classe de sous-marins russes à propulsion diesel-électrique. Le jeu utilise une courbe de déplacement et des équipements de substitution communs aux sous-marins conventionnels."
+
+[[sensor]]
+key = "dbs:sensor:lira-677"
+source = "russianships-project-677"
+
+[[ship]]
+name = "Kronshtadt"
+pennant = "B-586"
+commissioned = 2024
+status = "active"
+source = "wikipedia-lada-class"
+
+[[ship]]
+name = "Velikiye Luki"
+pennant = "B-587"
+commissioned = 2025
+status = "active"
+source = "wikipedia-lada-class"

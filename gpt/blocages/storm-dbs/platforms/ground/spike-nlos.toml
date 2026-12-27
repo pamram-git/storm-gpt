@@ -1,98 +1,98 @@
 key = "spike-nlos"
 name = "Porteur terrestre Spike NLOS"
 category = "tank-destroyer"
-nations = []
+nations = ["GR"]
 
 [length]
 value = 5.58
+unit = "m"
 class = "E"
 like = "dbs:ground:fennek-mrat"
-why = "Gabarit au sol d’un porteur léger comparable pour la simulation, sans identification du châssis réel."
-unit = "m"
+why = "Gabarit du porteur comparable Fennek MRAT, repris à l’identique en attendant l’identification précise du véhicule grec."
 
 [width]
 value = 2.55
+unit = "m"
 class = "E"
 like = "dbs:ground:fennek-mrat"
-why = "Gabarit au sol d’un porteur léger comparable pour la simulation, sans identification du châssis réel."
-unit = "m"
+why = "Gabarit du porteur comparable Fennek MRAT, repris à l’identique en attendant l’identification précise du véhicule grec."
 
 [height]
 value = 2.29
+unit = "m"
 class = "E"
 like = "dbs:ground:fennek-mrat"
-why = "Gabarit au sol d’un porteur léger comparable pour la simulation, sans identification du châssis réel."
-unit = "m"
+why = "Gabarit du porteur comparable Fennek MRAT, repris à l’identique en attendant l’identification précise du véhicule grec."
 
 [mass_combat]
 value = 10400.0
+unit = "kg"
 class = "E"
 like = "dbs:ground:fennek-mrat"
-why = "Gabarit au sol d’un porteur léger comparable pour la simulation, sans identification du châssis réel."
-unit = "kg"
+why = "Gabarit du porteur comparable Fennek MRAT, repris à l’identique en attendant l’identification précise du véhicule grec."
 
 [crew]
 value = 3
+unit = "persons"
 class = "E"
 like = "dbs:ground:fennek-mrat"
-why = "Gabarit au sol d’un porteur léger comparable pour la simulation, sans identification du châssis réel."
-unit = "persons"
+why = "Gabarit du porteur comparable Fennek MRAT, repris à l’identique en attendant l’identification précise du véhicule grec."
 
 [power]
 value = 179000.0
+unit = "W"
 class = "E"
 like = "dbs:ground:fennek-mrat"
-why = "Gabarit au sol d’un porteur léger comparable pour la simulation, sans identification du châssis réel."
-unit = "W"
+why = "Gabarit du porteur comparable Fennek MRAT, repris à l’identique en attendant l’identification précise du véhicule grec."
 
 [speed_max_road]
 value = 31.94
+unit = "m/s"
 class = "E"
 like = "dbs:ground:fennek-mrat"
-why = "Gabarit au sol d’un porteur léger comparable pour la simulation, sans identification du châssis réel."
-unit = "m/s"
+why = "Gabarit du porteur comparable Fennek MRAT, repris à l’identique en attendant l’identification précise du véhicule grec."
 
 [range_road]
 value = 860000.0
+unit = "m"
 class = "E"
 like = "dbs:ground:fennek-mrat"
-why = "Gabarit au sol d’un porteur léger comparable pour la simulation, sans identification du châssis réel."
-unit = "m"
+why = "Gabarit du porteur comparable Fennek MRAT, repris à l’identique en attendant l’identification précise du véhicule grec."
 
 [armour_hull_front_ke]
 value = 0.0096
+unit = "m"
 class = "E"
 like = "dbs:ground:fennek-mrat"
-why = "Gabarit au sol d’un porteur léger comparable pour la simulation, sans identification du châssis réel."
-unit = "m"
+why = "Gabarit du porteur comparable Fennek MRAT, repris à l’identique en attendant l’identification précise du véhicule grec."
 
 [armour_hull_front_ce]
 value = 0.0096
+unit = "m"
 class = "E"
 like = "dbs:ground:fennek-mrat"
-why = "Gabarit au sol d’un porteur léger comparable pour la simulation, sans identification du châssis réel."
-unit = "m"
+why = "Gabarit du porteur comparable Fennek MRAT, repris à l’identique en attendant l’identification précise du véhicule grec."
 
 [armour_hull_side]
 value = 0.0096
+unit = "m"
 class = "E"
 like = "dbs:ground:fennek-mrat"
-why = "Gabarit au sol d’un porteur léger comparable pour la simulation, sans identification du châssis réel."
-unit = "m"
+why = "Gabarit du porteur comparable Fennek MRAT, repris à l’identique en attendant l’identification précise du véhicule grec."
 
 [smoke_salvos]
 value = 2
+unit = "1"
 class = "E"
 like = "dbs:ground:fennek-mrat"
-why = "Gabarit au sol d’un porteur léger comparable pour la simulation, sans identification du châssis réel."
-unit = "1"
+why = "Gabarit du porteur comparable Fennek MRAT, repris à l’identique en attendant l’identification précise du véhicule grec."
 
 [thermal_generation]
 value = 2.0
+unit = "1"
 class = "E"
 like = "dbs:ground:fennek-mrat"
-why = "Gabarit au sol d’un porteur léger comparable pour la simulation, sans identification du châssis réel."
-unit = "1"
+why = "Gabarit du porteur comparable Fennek MRAT, repris à l’identique en attendant l’identification précise du véhicule grec."
 
 [visual_range]
 value = 3900.0
@@ -134,16 +134,6 @@ model = "rcs-aspect-v1"
 inputs = ["rcs_front"]
 note = "SER par le dessus : SER de face × 1,5"
 
-[[store]]
-key = "dbs:munition:spike-nlos"
-
-[store.count]
-value = 2
-class = "E"
-like = "dbs:ground:fennek-mrat"
-why = "Dotation de départ de la simulation pour un élément comparable."
-unit = "1"
-
 [[comm]]
 key = "dbs:comm:cnr-average"
 note = "Radio générique de la simulation."
@@ -151,5 +141,9 @@ note = "Radio générique de la simulation."
 [description]
 sources = ["wikipedia-spike", "protothema-greece-spike-2023"]
 updated = "2026-12-27"
-en = "Greece announced procurement of Spike systems. This entry represents a generic STORM ground carrier based on an existing light vehicle profile."
-fr = "La Grèce a annoncé l’acquisition de systèmes Spike. La fiche représente un porteur terrestre générique de STORM, fondé sur un profil de véhicule léger de la base."
+en = "This entry represents a generic ground carrier for Spike NLOS. Greece signed an acquisition agreement in 2023. The carrier properties use the Fennek MRAT as a reference."
+fr = "Cette fiche représente un porteur générique de Spike NLOS. La Grèce a signé un accord d’acquisition en 2023. Les propriétés du porteur sont reprises du Fennek MRAT."
+
+[[store]]
+key = "dbs:munition:spike-nlos"
+source = "protothema-greece-spike-2023"

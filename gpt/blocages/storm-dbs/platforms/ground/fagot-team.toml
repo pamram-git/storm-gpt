@@ -1,31 +1,15 @@
 key = "fagot-team"
 name = "Équipe Fagot"
 category = "infantry-team"
-nations = ["RU"]
+nations = ["BG", "GR"]
 
 [crew]
-value = 2
-class = "E"
-like = "dbs:ground:tow-team"
-why = "Effectif de jeu basé sur un rôle d’infanterie comparable, hors organisation réelle."
+value = 1.0
 unit = "persons"
-
-[rangefinder]
-value = "optical"
-class = "E"
-like = "dbs:ground:tow-team"
-why = "Visée générique du moteur pour une unité débarquée."
-
-[[store]]
-key = "dbs:munition:9m111"
-source = "wikipedia-9k111-fagot"
-
-[store.count]
-value = 2
-class = "E"
-like = "dbs:ground:tow-team"
-why = "Dotation de départ de la simulation pour un élément comparable."
-unit = "1"
+class = "C"
+model = "crew-category-v1"
+inputs = ["category"]
+note = "médiane des équipages publiés de 11 véhicule(s) de la même catégorie"
 
 [[comm]]
 key = "dbs:comm:cnr-average"
@@ -34,5 +18,9 @@ note = "Radio générique de la simulation."
 [description]
 sources = ["wikipedia-9k111-fagot"]
 updated = "2026-12-27"
-en = "Infantry team associated with the 9K111 Fagot system. This entry represents the dismounted game unit."
-fr = "Équipe d’infanterie dotée du système 9K111 Fagot. La fiche représente l’élément débarqué dans la simulation."
+en = "The Fagot is a Soviet infantry missile system. Bulgaria and Greece are listed as users of the Fagot system."
+fr = "Le Fagot est un système antichar d’infanterie d’origine soviétique. La Bulgarie et la Grèce figurent parmi les utilisateurs de ce système."
+
+[[store]]
+key = "dbs:munition:9m111"
+source = "wikipedia-9k111-fagot"

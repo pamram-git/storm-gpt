@@ -2,13 +2,7 @@ key = "grachonok"
 name = "Patrouilleur Grachonok"
 category = "patrol-vessel"
 nations = ["RU"]
-
-[range_cruise_speed]
-value = 6
-class = "E"
-like = "dbs:surface:project-22160"
-why = "Profil naval générique de STORM par analogie de rôle, sans profil opérationnel réel."
-unit = "m/s"
+manufacturer = "Zelenodolsk, Vostochnaya Verf, Vympel"
 
 [length]
 value = 31.04
@@ -31,20 +25,6 @@ class = "P"
 source = "russianships-project-21980"
 ref = "Project 21980, dimensions"
 
-[displacement_full]
-value = 138000
-class = "E"
-like = "dbs:surface:project-22160"
-why = "Profil naval générique de STORM par analogie de rôle, sans profil opérationnel réel."
-unit = "kg"
-
-[power]
-value = 1200000
-class = "E"
-like = "dbs:surface:project-22160"
-why = "Profil naval générique de STORM par analogie de rôle, sans profil opérationnel réel."
-unit = "W"
-
 [speed_max]
 value = 11.83
 unit = "m/s"
@@ -66,19 +46,19 @@ class = "P"
 source = "wikipedia-grachonok-class"
 ref = "Class overview, in commission"
 
-[range_cruise]
-value = 240000
-class = "E"
-like = "dbs:surface:project-22160"
-why = "Profil naval générique de STORM par analogie de rôle, sans profil opérationnel réel."
-unit = "m"
+[power]
+value = 2680157.445
+unit = "W"
+class = "P"
+source = "russianships-project-21980"
+ref = "Project 21980 — baseline MTU engine and autonomy"
 
 [endurance]
-value = 86400
-class = "E"
-like = "dbs:surface:project-22160"
-why = "Profil naval générique de STORM par analogie de rôle, sans profil opérationnel réel."
+value = 432000
 unit = "s"
+class = "P"
+source = "russianships-project-21980"
+ref = "Project 21980 — baseline MTU engine and autonomy"
 
 [visual_range]
 value = 9500.0
@@ -88,54 +68,6 @@ model = "visual-johnson-v1"
 inputs = ["height"]
 note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
 
-[rcs_mean]
-value = 146.0
-unit = "m2"
-class = "C"
-model = "rcs-ship-skolnik-v1"
-inputs = ["displacement_full"]
-note = "médiane à incidence rasante, à 3 GHz ; varie comme la racine de la fréquence ; déplacement hors du domaine d'ajustement (2 à 17 kt)"
-
-[rcs_front]
-value = 73.0
-unit = "m2"
-class = "C"
-model = "rcs-aspect-v1"
-inputs = ["rcs_mean"]
-note = "SER de face : SER médiane × 0,5"
-
-[rcs_side]
-value = 292.0
-unit = "m2"
-class = "C"
-model = "rcs-aspect-v1"
-inputs = ["rcs_mean"]
-note = "SER par le travers : SER médiane × 2"
-
-[rcs_rear]
-value = 87.6
-unit = "m2"
-class = "C"
-model = "rcs-aspect-v1"
-inputs = ["rcs_mean"]
-note = "SER par l'arrière : SER médiane × 0,6"
-
-[rcs_top]
-value = 146.0
-unit = "m2"
-class = "C"
-model = "rcs-aspect-v1"
-inputs = ["rcs_mean"]
-note = "SER par le dessus : SER médiane × 1"
-
-[noise_spectrum_1khz]
-value = 113.3
-unit = "dB"
-class = "C"
-model = "noise-ross-v1"
-inputs = ["displacement_full"]
-note = "niveau spectral re 1 µPa²/Hz à 1 m, à 1 kHz et 10 nœuds ; varie en +60 log(V/10 nœuds) et −20 log f ; hélice cavitante"
-
 [height]
 value = 5.5
 unit = "m"
@@ -143,22 +75,6 @@ class = "C"
 model = "height-length-v1"
 inputs = ["length"]
 note = "longueur × rapport hauteur / longueur médian (0.177) de 2 plateforme(s) du même milieu"
-
-[chaff_load]
-value = 12.0
-unit = "1"
-class = "C"
-model = "decoy-load-v1"
-inputs = ["displacement_full"]
-note = "navire de moins de 2 000 t : deux lanceurs, 12 munitions"
-
-[[weapon]]
-key = "dbs:weapon:kpv"
-note = "Lien vers un modèle de jeu existant par analogie de rôle. Équipement réel de cette version non attesté."
-
-[[sensor]]
-key = "dbs:sensor:ship-thermal-sight"
-note = "Lien vers un modèle de jeu existant par analogie de rôle. Équipement réel de cette version non attesté."
 
 [[comm]]
 key = "dbs:comm:vuhf-average"
@@ -173,3 +89,188 @@ sources = ["russianships-project-21980", "wikipedia-grachonok-class", "globalmil
 updated = "2026-12-27"
 en = "Project 21980 Grachonok is a Russian class of harbour protection patrol vessels. Its published displacement provides a mass reference for the lightweight STORM template."
 fr = "Le projet 21980 Grachonok est une série russe de patrouilleurs de protection portuaire. Son déplacement publié sert de repère de masse au gabarit léger utilisé dans STORM."
+
+[[weapon]]
+key = "dbs:weapon:kpv"
+source = "russianships-project-21980"
+
+[[sensor]]
+key = "dbs:sensor:mtk-201m3"
+source = "russianships-project-21980"
+
+[[ship]]
+name = "P-104 Nakhimovets"
+commissioned = 2009
+status = "active"
+source = "wikipedia-grachonok-class"
+
+[[ship]]
+name = "P-350 Kursant Kirovets"
+pennant = "842"
+commissioned = 2013
+status = "active"
+source = "wikipedia-grachonok-class"
+
+[[ship]]
+name = "P-377"
+pennant = "996"
+commissioned = 2013
+status = "active"
+source = "wikipedia-grachonok-class"
+
+[[ship]]
+name = "P-351 Yunarmeets Kaspiya"
+commissioned = 2013
+status = "active"
+source = "wikipedia-grachonok-class"
+
+[[ship]]
+name = "P-420 Yunarmeets Primorya"
+pennant = "997"
+commissioned = 2014
+status = "active"
+source = "wikipedia-grachonok-class"
+
+[[ship]]
+name = "P-355 Yunarmeets Kryma"
+pennant = "836"
+commissioned = 2015
+status = "active"
+source = "wikipedia-grachonok-class"
+
+[[ship]]
+name = "P-417 Yunarmeets Kamchatki"
+pennant = "998"
+commissioned = 2014
+status = "active"
+source = "wikipedia-grachonok-class"
+
+[[ship]]
+name = "P-424 Kinel"
+pennant = "837"
+commissioned = 2014
+status = "active"
+source = "wikipedia-grachonok-class"
+
+[[ship]]
+name = "P-340 Yunarmeets Zapolyarya"
+commissioned = 2016
+status = "active"
+source = "wikipedia-grachonok-class"
+
+[[ship]]
+name = "P-421 Yunarmeets Belomorya"
+commissioned = 2016
+status = "active"
+source = "wikipedia-grachonok-class"
+
+[[ship]]
+name = "P-429 Sergey Preminin"
+pennant = "936"
+commissioned = 2017
+status = "active"
+source = "wikipedia-grachonok-class"
+
+[[ship]]
+name = "P-433 Pavel Silaev"
+pennant = "844"
+commissioned = 2017
+status = "active"
+source = "wikipedia-grachonok-class"
+
+[[ship]]
+name = "P-431 Yunarmeets Chukotki"
+pennant = "994"
+commissioned = 2017
+status = "active"
+source = "wikipedia-grachonok-class"
+
+[[ship]]
+name = "P-430 Valeriy Fedyanin"
+pennant = "941"
+commissioned = 2017
+status = "active"
+source = "wikipedia-grachonok-class"
+
+[[ship]]
+name = "Yunarmeets Tatarstana"
+pennant = "601"
+commissioned = 2018
+status = "active"
+source = "wikipedia-grachonok-class"
+
+[[ship]]
+name = "P-445"
+pennant = "973"
+commissioned = 2019
+status = "active"
+source = "wikipedia-grachonok-class"
+
+[[ship]]
+name = "P-449 Yunarmeets Dagestana"
+pennant = "602"
+commissioned = 2019
+status = "active"
+source = "wikipedia-grachonok-class"
+
+[[ship]]
+name = "P-450 Yunarmeets Sakhalina"
+pennant = "969"
+commissioned = 2021
+status = "active"
+source = "wikipedia-grachonok-class"
+
+[[ship]]
+name = "P-468"
+pennant = "651"
+commissioned = 2022
+status = "active"
+source = "wikipedia-grachonok-class"
+
+[[ship]]
+name = "P-471 Vladimir Nosov"
+pennant = "652"
+commissioned = 2022
+status = "active"
+source = "wikipedia-grachonok-class"
+
+[[ship]]
+name = "P-474"
+pennant = "695"
+commissioned = 2022
+status = "active"
+source = "wikipedia-grachonok-class"
+
+[[ship]]
+name = "P-475 Denis Vasilchenko"
+commissioned = 2024
+status = "active"
+source = "wikipedia-grachonok-class"
+
+[[ship]]
+name = "PDKA No. 478"
+pennant = "478"
+commissioned = 2019
+status = "active"
+source = "wikipedia-grachonok-class"
+
+[[ship]]
+name = "PDKA No. 479"
+pennant = "479"
+commissioned = 2019
+status = "active"
+source = "wikipedia-grachonok-class"
+
+[[ship]]
+name = "PDKA No. 480"
+pennant = "480"
+commissioned = 2020
+status = "active"
+source = "wikipedia-grachonok-class"
+
+[[ship]]
+name = "PDKA No. 481"
+pennant = "481"
+commissioned = 2020
+status = "active"
+source = "wikipedia-grachonok-class"
