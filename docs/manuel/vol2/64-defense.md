@@ -2,14 +2,14 @@
 
 Un navire ou une unité terrestre qui voit arriver un missile, une bombe guidée ou une munition rôdeuse se défend de lui-même : il tire ses missiles sol-air et ses canons sur la munition, sans attendre votre ordre et quelles que soient ses règles d'engagement. Ce sous-chapitre décrit comment cette défense voit la menace, choisit son arme, tire et réussit ou échoue, puis ce qui la limite : c'est en dépassant ces limites qu'une attaque **sature** une défense.
 
-Les règles sont les mêmes pour tous les camps. La défense des aéronefs, qui ne tirent pas sur les munitions mais les esquivent et les leurrent, est décrite au chapitre 2.5 ; la protection active des véhicules blindés, au chapitre 4.3.6.
+Les règles sont les mêmes pour tous les camps. Les avions en vol prennent aussi à partie les munitions lentes et basses, missiles de croisière et drones d'attaque (2.8.4) ; contre les autres, un aéronef esquive et leurre (2.5). La protection active des véhicules blindés est décrite au chapitre 4.3.6.
 
 ### 6.4.1 Qui se défend, contre quoi
 
 | | Défense automatique contre les munitions |
 |---|---|
-| Se défendent | navires de surface et unités terrestres (batteries, véhicules, sites) dotés d'un missile ou d'un canon qui porte contre les avions |
-| Ne se défendent pas | aéronefs (esquive et leurres, 2.5), sous-marins |
+| Se défendent | navires de surface et unités terrestres (batteries, véhicules, sites) dotés d'un missile ou d'un canon qui porte contre les avions ; avions en vol armés d'un missile air-air ou d'un canon, contre les seules munitions lentes et basses (2.8.4) |
+| Ne se défendent pas | hélicoptères, aéronefs face aux munitions rapides ou hautes (esquive et leurres, 2.5), sous-marins |
 | Munitions engagées | missiles (balistiques compris), bombes, roquettes hors tir indirect, munitions rôdeuses, munitions guidées du tir indirect, d'un autre camp, qui volent vers une cible de surface, terrestre ou sous-marine |
 | Munitions jamais engagées | missiles air-air et sol-air (ils visent des aéronefs), intercepteurs, obus de canon, obus et roquettes non guidés du tir indirect, torpilles |
 | Règles d'engagement | sans effet : la défense tire même en armes tenues |
@@ -80,20 +80,32 @@ Seule exception à la limite commune du camp : une batterie sol-air dont le post
 
 :::fiche Choix de l'intercepteur
 **Déclenchement** : une munition à engager (6.4.3).
-**Ce que fait l'unité** : elle ne retient que ses missiles et ses canons, à l'exclusion des leurres, des roquettes et des torpilles. Une arme convient si :
+**Ce que fait l'unité** : elle ne retient que ses missiles et ses canons, à l'exclusion des leurres, des roquettes, des torpilles et des mitrailleuses de chars. Une arme convient si :
 - elle porte contre les avions (portée publiée contre avions non nulle) ;
 - la munition est au-delà de sa portée minimale contre avions ;
 - la munition est dans le secteur de tir de son affût ;
 - son lanceur est prêt (au moins une munition prête et aucun tir déjà en attente) ;
 - la distance ne dépasse pas sa limite de tir : pour un missile, 90 % de la plus courte de sa portée publiée et de sa portée cinématique (6.2.2), calculée pour l'altitude de la munition et sa vitesse de rapprochement ; pour un canon, 90 % de sa portée publiée ;
-- pour un missile qui demande une conduite de tir (semi-actif ou guidé par commande), un canal de conduite de tir est libre (6.4.6).
+- pour un missile qui demande une conduite de tir (semi-actif ou guidé par commande), un canal de conduite de tir est libre (6.4.7, 6.4.8) ;
+- pour un missile à autodirecteur infrarouge, la munition n'est pas trop petite : sa surface au catalogue atteint 0,05 m² (un missile antichar ou une roquette restent en dessous) ; un intercepteur infrarouge d'une unité terrestre, d'au plus 20 km de portée aérienne, accepte dès 0,02 m² une munition lente sans retour (drone d'attaque à hélice) ;
+- l'économie des munitions, si elle est active, ne l'écarte pas (fiche suivante).
 
 Parmi les armes qui conviennent, elle prend celle dont la portée publiée contre avions est **la plus longue**.
-**Valeurs** : portées, portées minimales, secteurs de tir : données de la base ; 90 % et 40 % : hypothèses STORM.
+**Valeurs** : portées, portées minimales, secteurs de tir : données de la base ; 90 % et 40 % : hypothèses STORM ; 0,05 m² et 0,02 m² : règles du jeu.
 **Réglage** : automatique.
 **IA** : identique.
 **Journal** : aucun propre (voir 6.4.3).
-**Limites** : l'unité ne garde pas ses missiles à longue portée pour les menaces lointaines : contre une munition proche, elle tire encore son arme la plus longue si elle est prête et au-delà de sa portée minimale.
+**Limites** : l'unité ne garde pas ses missiles à longue portée pour les menaces lointaines : contre une munition proche, elle tire encore son arme la plus longue si elle est prête et au-delà de sa portée minimale. Seule l'économie des munitions, contre les cibles bon marché, retient les missiles coûteux.
+:::
+
+:::fiche Économie des munitions
+**Déclenchement** : choix de l'intercepteur (ou de l'arme d'un tir automatique) d'une unité pour laquelle la règle est active, face à une **cible bon marché** : une munition lente sans retour (drone d'attaque : moins de 100 m/s en vol et au catalogue), ou un aéronef de la catégorie « drone leurre » de la base (le Gerbera, par exemple).
+**Ce que fait l'unité** : elle écarte ses **missiles coûteux** (missiles guidés de plus de 100 kg au lancement, ou de plus de 20 km de portée contre les aéronefs), sauf si la cible est une **menace proche** : à moins de 5 km, en distance oblique, du tireur ou d'une unité vivante qu'un objectif « protéger » de son camp couvre. Ses autres armes restent disponibles : canon, missile léger. Une unité qui n'a que des missiles coûteux attend que la cible devienne une menace proche.
+**Valeurs** : 100 kg ; 20 km ; 5 km ; 100 m/s (règle du jeu, hypothèses STORM, sans prix des matériels).
+**Réglage** : désactivée par défaut. Fenêtre Doctrine et ROE, partie « Économie des munitions » (camp, puis réglage par unité, qui l'emporte) ; table `[[ammo_economy]]` du scénario (volume 4, 7.9).
+**IA** : l'IA ne l'active pas d'elle-même ; un scénario peut l'activer pour son camp.
+**Journal** : aucun propre.
+**Limites** : vos ordres d'attaque avec une arme choisie ne sont pas concernés ; un ordre « Attaquer » sans arme choisie l'est (volume 1, 8.3.1).
 :::
 
 Cette règle produit une défense en couches. Contre une munition lointaine, seul le missile à longue portée convient. Quand son lanceur est occupé (tir en attente), ou quand la munition est passée sous sa portée minimale, le missile à courte portée prend le relais, puis le canon dans les derniers kilomètres.
@@ -116,7 +128,7 @@ Exemple : une frégate Horizon emporte, selon la base, 32 Aster 30 (portée 120 
 Tant que l'intercepteur garde au moins 9 g de manœuvre, l'erreur due à la manœuvre de la munition ajoute environ 3,3 m (le quart pour un intercepteur à impact direct). En dessous, elle croît comme le carré de 9 g divisé par la manœuvre restante.
 **Réglage** : automatique.
 **IA** : identique.
-**Journal** : « {0} de {1} abat {2} (passage {3} m) » ou « {0} de {1} manque {2} (passage {3} m) » ; pour le camp dont la munition est détruite : « {0} de {1} abattu en vol ». Un intercepteur qui arrive sur une munition déjà détruite par un autre : « {0} de {1} : manqué ».
+**Journal** : « {0} de {1} abat {2} (passage {3} m) » ou « {0} de {1} manque {2} (passage {3} m) » ; pour le camp dont la munition est détruite : « {0} de {1} abattu en vol ». Un intercepteur qui arrive sur une munition déjà détruite par un autre : « {0} de {1} : cible disparue ».
 **Limites** : la munition ne fait pas d'esquive propre : sa manœuvre est résumée par les 3 g. L'intercepteur ne se laisse pas leurrer.
 :::
 
@@ -205,7 +217,7 @@ Une défense est saturée quand des munitions arrivent sans qu'aucun intercepteu
 | Portée minimale | sous la portée minimale des missiles, seuls les canons tirent | donnée de la base |
 | Stock | un intercepteur tiré est consommé ; un lanceur vide ne tire plus | donnée de la base, scénario |
 
-C'est pourquoi, par défaut, une unité qui tire d'elle-même sur un navire lui envoie une salve de 4 munitions, contre 1 sur une cible terrestre (6.2.3, fenêtre Doctrine et ROE, rubrique « Emploi des armes »).
+Contre un navire bien défendu, une munition isolée a donc peu de chances de passer. Par défaut, une unité qui tire d'elle-même n'envoie qu'un coup par cible : pour saturer, réglez « Coups par cible » contre la surface à 4 ou plus (6.1.5, fenêtre Doctrine et ROE, rubrique « Emploi des armes »).
 
 Exemple, calculé selon ces règles. Une frégate Admiral Gorshkov ne publie pas de canaux de conduite de tir : elle en a 2 (hypothèse STORM). Ses 9M96 sont semi-actifs : jamais plus de deux à la fois en vol, quel que soit le nombre de missiles qui arrivent. Contre quatre missiles arrivant ensemble, deux attendent leur premier intercepteur qu'un canal se libère, chaque tir ne détruisant sa cible qu'environ trois fois sur dix. Une frégate Horizon, dont les Aster sont à radar actif, n'a pas cette limite : elle peut avoir huit intercepteurs en vol contre la même salve, mais ses deux lanceurs ne tirent chacun qu'un missile toutes les 2 s. Contre une salve de P-800 Oniks, vue à 29 km et à 39 s de l'impact, chaque lanceur ne peut tirer qu'une vingtaine de fois pour toute la salve, les derniers départs trop tard pour intercepter, et jamais plus de deux intercepteurs à la fois sur un même missile.
 
@@ -234,5 +246,5 @@ Pour saturer une défense adverse, faites arriver vos munitions ensemble (heure 
 - pas de défense contre les obus, roquettes et mortiers non guidés, ni contre les torpilles ;
 - pas d'évaluation du tir : l'unité ne regarde pas si son premier intercepteur a touché avant d'en tirer un second (dans la limite de deux à la fois) ;
 - pas de priorité selon la cible de la munition : une munition qui vise un pétrolier est servie comme celle qui vise le porte-avions, dans l'ordre des distances ;
-- peu de réglages : vous ne pouvez pas désactiver la défense d'une unité, et la réserve de feu (volume 1, 6.2.3) ne la retient pas ; seule la doctrine « Coups par cible » aérienne ramène la limite à un intercepteur par munition.
+- peu de réglages : vous ne pouvez pas désactiver la défense d'une unité, et la réserve de feu (volume 1, 6.2.4) ne la retient pas ; la doctrine « Coups par cible » aérienne ramène la limite à un intercepteur par munition, et l'économie des munitions (6.4.4) retient les missiles coûteux face aux drones lents.
 :::

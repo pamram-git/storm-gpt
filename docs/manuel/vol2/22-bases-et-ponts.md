@@ -6,23 +6,23 @@ Chaque aéronef a une **base de rattachement** : une base aérienne fixée par l
 
 :::fiche Remise en œuvre
 **Déclenchement** : un avion se pose à sa base.
-**Ce que fait l'unité** : il reste au sol le temps de sa remise en œuvre (ravitaillement, réarmement, contrôles), puis redécolle avec les pleins pour reprendre sa patrouille, son transit ou sa mission.
+**Ce que fait l'unité** : il reste au sol le temps de sa remise en œuvre (ravitaillement, réarmement, contrôles), puis redécolle avec les pleins pour reprendre sa patrouille, son transit ou sa mission. Un avion d'une base terrestre qui n'a rien à voler (ni mission, ni patrouille, ni transit) reste au sol.
 **Valeurs** :
 
 | Grandeur | Valeur |
 |---|---|
 | Durée de remise en œuvre | 45 min (hypothèse STORM) |
 | Décollage | l'avion apparaît 300 m au-dessus de sa base, à sa vitesse d'attente, réservoirs pleins |
-| Avion au sol affecté à une mission | prêt dans 15 min au plus (alerte) |
+| Avion au sol affecté à une mission | prêt dans 10 min au plus (alerte) |
 
-**Réglage** : automatique. L'affectation d'un avion au sol à une mission raccourcit son attente à 15 min au plus.
+**Réglage** : automatique. L'affectation d'un avion au sol à une mission raccourcit son attente à 10 min au plus. Ordres **Rester au sol** et **Décoller** du menu radial d'un aéronef (volume 1, 6.3).
 **IA** : identique ; l'IA retient au sol pendant 2 h les avions qu'elle n'emploie pas plutôt que de les laisser décoller.
 **Journal** : tâche « au sol · départ dans {0} min » ; Raisonnement de l'unité : « Au sol, ravitaillement : repart dans {0} min. »
 **Limites** : la durée est la même pour tous les types, du chasseur au ravitailleur.
 :::
 
 :::attention
-Un avion de votre camp qui n'a ni mission ni patrouille redécolle quand même à la fin de sa remise en œuvre, puis tourne en attente au-dessus de sa base jusqu'à son bingo, et ainsi de suite. Vous n'avez pas d'ordre « rester au sol » : pour garder un avion disponible sans le faire voler, affectez-le à une mission en attente de déclenchement (2.3.5), ou à une patrouille continue dont il formera la réserve (2.6.3).
+Un avion d'une base terrestre qui n'a ni mission, ni patrouille, ni transit reste au sol après sa remise en œuvre. Pour le faire voler sans mission, donnez-lui l'ordre **Décoller** : il part après sa remise en œuvre, si une piste de la base est en service, puis tourne au-dessus de sa base. Un ordre « Aller à » donné à un avion au sol devient son transit, volé après sa remise en œuvre. L'ordre **Rester au sol** retire l'avion de sa mission, abandonne sa patrouille ou son transit et le fait rentrer s'il vole. Les avions embarqués suivent les règles du pont (2.2.5).
 :::
 
 ### 2.2.2 Pistes, réservoirs et déroutement
@@ -94,19 +94,19 @@ Un navire doté d'un pont d'envol sert de base mobile : la base de rattachement 
 
 :::fiche Catapultage et décollage du pont
 **Déclenchement** : un avion du pont, prêt, reçoit une mission, une patrouille ou un ordre de transit.
-**Ce que fait l'unité** : les avions sont lancés un par un, à la cadence du navire ; les autres attendent leur tour sur le pont. Les hélicoptères décollent de leurs spots sans attendre. Un avion revenu d'un transit sans mission reste sur le pont jusqu'à ce que vous lui donniez un ordre.
-**Valeurs** : cadence de lancement, nombre de catapultes et capacité, données de la base :
+**Ce que fait l'unité** : les avions sont lancés un par un ; les autres attendent leur tour sur le pont. L'intervalle entre deux lancements est le plus long de la cadence publiée du navire et du cycle de ses catapultes (60 s partagées entre elles) ; sans catapulte (tremplin ou pont plat), un décollage roulé toutes les 60 s au plus tôt, et l'avion part avec une masse limitée à 90 % de sa masse à vide plus les pleins, la perte prise sur le carburant. Les hélicoptères décollent de leurs spots sans attendre. Un avion revenu d'un transit sans mission reste sur le pont jusqu'à ce que vous lui donniez un ordre.
+**Valeurs** : cadence de lancement, nombre de catapultes et capacité, données de la base ; cycle d'une catapulte 60 s, décollage roulé 60 s, masse au décollage sans catapulte 90 % (hypothèses STORM) :
 
 | Navire | Catapultes | Intervalle entre deux lancements | Aéronefs |
 |---|---|---|---|
 | Charles de Gaulle | 2 | 30 s | 40 |
-| Queen Elizabeth | 0 (tremplin) | 30 s | 48 |
-| Cavour | 0 (tremplin) | 30 s | 30 |
+| Queen Elizabeth | 0 (tremplin) | 60 s | 48 |
+| Cavour | 0 (tremplin) | 60 s | 30 |
 
 **Réglage** : donnez un ordre ou une mission à l'avion sur le pont. Le scénario place les avions à bord (embarquement).
 **IA** : identique.
 **Journal** : aucun ; l'avion apparaît en vol.
-**Limites** : le nombre de catapultes ne joue pas : seule compte la cadence du navire. Un tremplin et une catapulte se valent ; aucune restriction de masse au décollage n'est appliquée sur tremplin.
+**Limites** : l'armement emporté n'est pas pesé au décollage sans catapulte ; les avions électriques ne sont pas limités.
 :::
 
 :::fiche Appontage

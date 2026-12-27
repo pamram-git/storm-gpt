@@ -6,23 +6,23 @@ Each aircraft has a **home base**: an air base set by the scenario, or the deck 
 
 :::fiche Turnaround
 **Trigger**: an aircraft lands at its base.
-**What the unit does**: it stays on the ground for the duration of its turnaround (refuelling, rearming, checks), then takes off again with full tanks to resume its patrol, its transit or its mission.
+**What the unit does**: it stays on the ground for the duration of its turnaround (refuelling, rearming, checks), then takes off again with full tanks to resume its patrol, its transit or its mission. An aircraft of a land base with nothing to fly (no mission, no patrol, no transit) stays on the ground.
 **Values**:
 
 | Quantity | Value |
 |---|---|
 | Turnaround time | 45 min (STORM assumption) |
 | Take-off | the aircraft appears 300 m above its base, at its loiter speed, tanks full |
-| Aircraft on the ground assigned to a mission | ready within 15 min at most (alert) |
+| Aircraft on the ground assigned to a mission | ready within 10 min at most (alert) |
 
-**Setting**: automatic. Assigning an aircraft on the ground to a mission shortens its wait to 15 min at most.
+**Setting**: automatic. Assigning an aircraft on the ground to a mission shortens its wait to 10 min at most. Orders **Stay on the ground** and **Take off** of an aircraft's radial menu (volume 1, 6.3).
 **AI**: identical; the AI holds on the ground for 2 h the aircraft it is not using rather than letting them take off.
 **Log**: task “on the ground · take-off in {0} min”; Unit reasoning: “On the ground, refuelling: off again in {0} min.”
 **Limits**: the time is the same for all types, from fighter to tanker.
 :::
 
 :::attention
-An aircraft of your side that has neither a mission nor a patrol takes off again anyway at the end of its turnaround, then loiters over its base until its bingo, and so on. You have no “stay on the ground” order: to keep an aircraft available without making it fly, assign it to a mission waiting for its trigger (2.3.5), or to a continuous patrol of which it will form the reserve (2.6.3).
+An aircraft of a land base with no mission, no patrol and no transit stays on the ground after its turnaround. To make it fly without a mission, give it the **Take off** order: it leaves after its turnaround, if a runway of the base is in action, then circles over its base. A “Go to” order given to an aircraft on the ground becomes its transit, flown after its turnaround. The **Stay on the ground** order takes the aircraft out of its mission, drops its patrol or transit and sends it home if it is flying. Carrier aircraft follow the deck rules (2.2.5).
 :::
 
 ### 2.2.2 Runways, fuel tanks and diversion
@@ -94,19 +94,19 @@ A ship with a flight deck serves as a mobile base: the home base of its aircraft
 
 :::fiche Catapult launch and take-off from the deck
 **Trigger**: a ready aircraft on the deck receives a mission, a patrol or a transit order.
-**What the unit does**: aircraft are launched one by one, at the ship's rate; the others wait their turn on the deck. Helicopters take off from their spots without waiting. An aircraft that has returned from a transit without a mission stays on the deck until you give it an order.
-**Values**: launch rate, number of catapults and capacity, database values:
+**What the unit does**: aircraft are launched one by one; the others wait their turn on the deck. The interval between two launches is the longer of the ship's published rate and the cycle of its catapults (60 s shared among them); without a catapult (ski-jump or flat deck), one rolling take-off every 60 s at the soonest, and the aircraft leaves with a mass limited to 90 % of its dry mass plus full tanks, the loss taken on the fuel. Helicopters take off from their spots without waiting. An aircraft that has returned from a transit without a mission stays on the deck until you give it an order.
+**Values**: launch rate, number of catapults and capacity, database values; catapult cycle 60 s, rolling take-off 60 s, take-off mass without catapult 90 % (STORM assumptions):
 
 | Ship | Catapults | Interval between two launches | Aircraft |
 |---|---|---|---|
 | Charles de Gaulle | 2 | 30 s | 40 |
-| Queen Elizabeth | 0 (ski-jump) | 30 s | 48 |
-| Cavour | 0 (ski-jump) | 30 s | 30 |
+| Queen Elizabeth | 0 (ski-jump) | 60 s | 48 |
+| Cavour | 0 (ski-jump) | 60 s | 30 |
 
 **Setting**: give an order or a mission to the aircraft on the deck. The scenario places the aircraft on board (embarkation).
 **AI**: identical.
 **Log**: none; the aircraft appears in the air.
-**Limits**: the number of catapults plays no part: only the ship's rate counts. A ski-jump and a catapult are equivalent; no take-off mass restriction is applied on a ski-jump.
+**Limits**: stores carried are not weighed at a take-off without catapult; electric aircraft are not limited.
 :::
 
 :::fiche Deck landing

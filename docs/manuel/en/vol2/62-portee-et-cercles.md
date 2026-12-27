@@ -95,14 +95,14 @@ The published range always bounds automatic fire: even if the calculated kinemat
 | Air-to-air missile fired by an aircraft at an aircraft | shortest of published range and kinematic range, × 45% on a closing target, × 25% on an opening one (2.8.1) |
 
 It never fires below minimum range.
-**Values**: default firing distance (STORM assumption): 85% vs aircraft (which can still evade), 90% vs ship, ground target, or submarine; an aircraft firing at an aircraft follows its own shares, 45% and 25% (2.8.1). Adjustable 30–100%; against air, the value set also replaces an aircraft's 45%.
+**Values**: default firing distance (STORM assumption): 60% vs aircraft (which can still evade) or ship, 90% vs ground target or submarine; an aircraft firing at an aircraft follows its own shares, 45% and 25% (2.8.1). Adjustable 30–100%; against air, the value set also replaces an aircraft's 45%.
 **Adjustment**: Doctrine & ROE window, “Weapon Employment” section, row “Firing Distance (% of range)” per target domain; scenario table `[[weapon_doctrine]]` (keys `side`, optional `unit`, `domain`, `rounds`, `range_pct`), unit setting overriding faction setting.
 **AI**: identical, same defaults.
 **Log**: Unit Reasoning window, e.g., “Free weapons: engages {0} contact(s) in range.”.
 **Limitations**: wireless torpedo heads to where the target was at firing time; thus launched close so its seeker can find it there.
 :::
 
-“Per target domain: engagements fired at a contact and firing distance (% of weapon range). Default: 2 rounds vs aircraft at 85%, 4-round salvo vs ship, 1 round otherwise at 90%.”
+By default, a unit fires 1 round per target, at 60% of the reach against an aircraft or a ship and at 90% against a ground target or a submarine (6.1.5).
 
 Two special cases follow their own rules:
 

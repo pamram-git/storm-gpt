@@ -15,7 +15,8 @@ Ces réglages se posent à quatre niveaux, du plus large au plus proche de l'uni
 | Case « Appliquer à toutes les unités concernées (écraser les réglages unité par unité) » | voir 6.1.3 |
 | « Camp » › « Toutes les unités du camp » | règles d'engagement générales du camp, règles par milieu de contact, émissions |
 | « Emploi des armes » | coups par cible et distance de tir, par domaine de la cible (6.1.5) |
-| « Tactiques aériennes » | crank, notch, silence par menace, profil d'attaque (2.5) |
+| « Économie des munitions » | règle facultative, pour le camp puis par unité (6.4.4) |
+| « Tactiques aériennes » | crank, notch, silence par menace, profil d'attaque (2.5), puis les deux règles de jeu aériennes (2.5.9) |
 | « Immersion des sous-marins » | immersion automatique (3.4.5) |
 | « Artillerie » | tirer et partir (4.4) |
 | « Logistique aérienne » | configuration automatique, patrouille continue, ravitaillement en vol, relève par la base (2.6.1) |
@@ -45,7 +46,7 @@ Les trois niveaux de règles d'engagement (« armes libres », « armes restrein
 | « armes restreintes » | seulement un contact **identifié**, ou un contact aérien jugé **hostile par l'IFF** (5.1.8) ; une cible planifiée du scénario n'est pas tirée d'office : elle l'est par les frappes planifiées, à leur heure |
 | « armes tenues » | aucun |
 
-Quelle que soit la règle, un navire ou une unité terrestre se défend contre les munitions qui l'attaquent, même en armes tenues (6.4). Un contact neutre n'est jamais engagé d'office, même en armes libres : seulement sur ordre d'attaque.
+Quelle que soit la règle, un navire ou une unité terrestre se défend contre les munitions qui l'attaquent, même en armes tenues (6.4) ; un avion en vol prend de même à partie les munitions lentes et basses (2.8.4). Les munitions gardées en **réserve de feu** (volume 1, 6.2.4 ; volume 4, 7.8) ne partent pas en tir automatique : seulement sur votre ordre d'attaque. Un contact neutre n'est jamais engagé d'office, même en armes libres : seulement sur ordre d'attaque.
 
 Sans réglage, un camp est en « armes restreintes ».
 
@@ -161,7 +162,7 @@ La rubrique « Emploi des armes » fixe, pour le camp et par domaine de la cible
 | « Coups par cible » | « défaut ({0}) », puis « 1 coup(s) » à « 8 coup(s) » |
 | « Distance de tir (part de la portée) » | « défaut ({0} %) », puis 100 %, 90 %, 80 %, 70 %, 60 %, 50 %, 40 %, 30 % |
 
-Les valeurs par défaut (hypothèses STORM) : 2 coups contre un aéronef, une salve de 4 contre un navire, 1 coup contre une cible terrestre ou un sous-marin ; 85 % de la portée contre un aéronef, 90 % sinon ; un avion qui tire sur un avion prend 45 % de la portée face à lui et 25 % en poursuite (2.8.1). Leur effet sur la distance d'ouverture du feu est décrit en 6.2.3.
+Les valeurs par défaut (hypothèses STORM, doctrine prudente depuis le 9 décembre 2026) : 1 coup par cible dans tous les domaines (2 sur un contact dont la position n'est pas mesurée) ; 60 % de la portée contre un aéronef ou un navire, 90 % contre une cible terrestre ou un sous-marin ; un avion qui tire sur un avion prend 45 % de la portée face à lui et 25 % en poursuite (2.8.1). Leur effet sur la distance d'ouverture du feu est décrit en 6.2.3.
 
 Le réglage d'une unité l'emporte sur celui du camp ; il ne se fixe que dans le fichier de scénario (6.1.7). Il n'y a pas de niveau mission ni formation pour l'emploi des armes.
 

@@ -75,7 +75,7 @@ Three game rules set what your aircraft do against slow targets: cruise missiles
 **Setting**: the air “Rounds per target” doctrine caps the interceptors per munition, as for ships (6.4.3).
 **AI**: identical.
 **Log**: as for the defence against munitions (6.4.3).
-**Limits**: an aircraft sees only what its side sees; a cruise missile hugging the ground outside radar cover is not engaged.
+**Limits**: an aircraft sees only what its side sees; a cruise missile hugging the ground outside radar cover is not engaged. An infrared missile does not aim at a munition of less than 0.05 m²; the ammunition economy, if on, holds expensive missiles back against slow drones (6.4.4).
 :::
 
 :::fiche Air-to-air missile of an aircraft against a munition
@@ -96,4 +96,58 @@ Three game rules set what your aircraft do against slow targets: cruise missiles
 **AI**: identical.
 **Log**: the bursts of one shooter at one target are folded into one row (volume 1, 8.2).
 **Limits**: fast aircraft remain a matter for missiles; a contact that gathers a slow decoy and a fast aircraft is judged on the aircraft it names.
+:::
+
+### 2.8.5 Close air support: designation, guns and rockets
+
+Five game rules govern the fire of aircraft against the ground and the fire of tanks at aircraft. They are STORM simplifications, which model no real system; they apply to all sides. Their lines go to the AI decisions window (filter “automatic” for your side).
+
+:::fiche Laser designation
+**Trigger**: fire of a laser-guided weapon (bomb, missile; the database says it for each weapon: GBU-12, AGM-65E, Hellfire…) at a ground target, by an aircraft or by any other unit.
+**What the unit does**: the shot leaves only if a **designator** of its side lights the target: a live aircraft carrying a designation pod or turret (the database says it for each sensor: Sniper, AN/AAS-52, EOTS, TADS…), within 15 km of the target by day, 7.5 km at night. At night, only a designator with an infrared channel will do. It must see the target at the moment of the shot: the relief must not mask it. The shooter designates for itself if it can; otherwise, the friendly aircraft with the lowest number that qualifies. During the flight, every second, a designator must stay within reach of the aim point; otherwise the munition misses. A direct-fire missile (a helicopter's Hellfire) also needs the designator to see the target on arrival.
+**Values**: 15 km by day, 7.5 km at night, horizontal distance (STORM assumptions). Night is counted with the sun below the horizon at the aim point.
+**Setting**: automatic; place a designating aircraft near the target.
+**AI**: identical.
+**Log**: “Unit {0} — passive laser mark from unit {1} (15 km). Visibility checked at release and arrival.”; at night, “thermal night mark from unit {1} (7.5 km)”; “Unit {0} — {1} withheld, no friendly mark.”; “Unit {0} — mark lost in flight, {1} misses.”
+**Limits**: no designation by a ground team, no laser code, no jamming of the beam. A designator need not emit: it does not show on enemy receivers.
+:::
+
+:::fiche Aircraft gun burst against the ground
+**Trigger**: an aircraft fires its gun at a ground target.
+**What the unit does**: it fires only on a low pass, at most 500 m above the target, and if it still has at least one full burst. The burst hits with a flat 40 % chance, halved at night; a hit follows the target's damage model.
+**Values**: burst of 20 rounds; 500 m above the target; 40 % by day, 20 % at night (game rule, STORM assumptions).
+**Setting**: rules of engagement; attack order.
+**AI**: identical.
+**Log**: “Unit {0} — low pass, 20-round burst from {1}.”; at night, “Unit {0} — night fire, reduced accuracy for {1}.”
+**Limits**: the low pass exposes the aircraft to all the close-in defence.
+:::
+
+:::fiche Rockets and guns of an aircraft at night
+**Trigger**: an aircraft fires rockets at a ground target, or a helicopter fires the autocannon of its direct-fire kit, at night at the aim point.
+**What the unit does**: a rocket fired at night misses outright one time in two; otherwise it follows its ordinary model. The gun and the rockets of a helicopter's kit have their chance to hit halved.
+**Values**: half (game rule, STORM assumption).
+**Setting**: automatic.
+**AI**: identical.
+**Log**: “Unit {0} — night fire, reduced accuracy for {1}.”
+**Limits**: guided missiles and bombs are not affected; a laser-guided weapon follows the designation rule.
+:::
+
+:::fiche Attack helicopter: firing distance
+**Trigger**: a helicopter (or an aircraft with a direct-fire kit) engages a ground vehicle.
+**What the unit does**: beyond 1.5 km, it uses its missiles first; its autocannon does not fire beyond 1.5 km. Within that distance, it follows the ordinary order of direct fire (4.3).
+**Values**: 1.5 km (STORM assumption).
+**Setting**: rules of engagement; attack order.
+**AI**: identical.
+**Log**: “Unit {0} — ranged fire with {1}, exposed to air defence.” or “Unit {0} — close fire with {1}, exposed to air defence.”: a reminder only, with no effect on the shot.
+**Limits**: the rule does not take the reach of the enemy defences into account.
+:::
+
+:::fiche Tank machine gun against an aircraft
+**Trigger**: a tank's machine gun fires at an aircraft.
+**What the unit does**: it fires only within 1 km, slant distance (height included), or less if its published range is shorter. Each burst that arrives damages the aircraft with a 2 % chance; it does not shoot it down. Tank machine guns never fire at munitions in flight.
+**Values**: 1 km; 2 % (game rule, STORM assumptions).
+**Setting**: rules of engagement.
+**AI**: identical.
+**Log**: Engagement log.
+**Limits**: a damaged aircraft abandons its mission and goes home (2.8.1).
 :::

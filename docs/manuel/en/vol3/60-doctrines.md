@@ -126,7 +126,8 @@ On land, the AI plans by **formations**. An isolated land unit, attached to no f
 |---|---|
 | Zone of the main-effort patrol | sector zone, at least 30 km radius |
 | Strike and suppression zone | sector zone enlarged by 20 km |
-| Reconnaissance | 1 aircraft per land sector, zone enlarged by 15 km, renewed continuously |
+| Support strike (close air support) | size of a strike (`strike_size`), without escort, over each land sector where enemy ground forces are located (zone enlarged by 20 km) and that has no strike yet |
+| Reconnaissance | 1 aircraft, zone enlarged by 15 km, renewed continuously, over the land sectors of the main and secondary efforts, and over the other land sectors the side's sensors do not cover |
 | Naval patrol of a zone to deny at sea | 2 ships |
 | Strike of opportunity (aggressive and opportunist profiles) | 2 aircraft on any enemy ship seen within 400 km of a free attack aircraft |
 | Long-range launchers in a strike | 4 at most |
@@ -164,6 +165,8 @@ These four settings control automatic crew behaviours, described in volume 2 (2.
 | Attack profile `attack_profile` | Low-altitude penetration, routing around known defences and final pull-up of strikes | *yes* | *yes* |
 
 If a doctrine switched one of them off, the AI would write it to the log at its taking of command: “Side doctrine: air behaviour "{0}" switched off.”
+
+The two **air game rules** (“batteries known by their radar” and “flight plan before the release line”, volume 2, 2.5.9) are not in the doctrines: off by default, they are switched on only by the scenario (keys `radar_battery` and `plan_first` of `[[air_tactics]]`, 8.5.1) or by the player for their side.
 
 :::attention
 In a scenario, the same settings are called `crank`, `notch`, `emcon` and `profile` (table `[[air_tactics]]`, chapter 8). Both names are accepted on both sides: `emcon` and `profile` in a doctrine, `emcon_threat` and `attack_profile` in a scenario.

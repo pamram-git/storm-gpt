@@ -126,7 +126,8 @@ L'IA planifie au sol par **formations**. Une unité terrestre isolée, rattaché
 |---|---|
 | Zone de la patrouille de l'effort principal | zone du secteur, au moins 30 km de rayon |
 | Zone de frappe et de suppression | zone du secteur agrandie de 20 km |
-| Reconnaissance | 1 avion par secteur terrestre, zone agrandie de 15 km, renouvelée sans cesse |
+| Frappe d'appui (appui aérien rapproché) | taille d'une frappe (`strike_size`), sans escorte, sur chaque secteur terrestre où l'ennemi au sol est localisé (zone agrandie de 20 km) et qui n'a pas déjà sa frappe |
+| Reconnaissance | 1 avion, zone agrandie de 15 km, renouvelée sans cesse, au-dessus des secteurs terrestres de l'effort principal et de l'effort secondaire, et des autres secteurs terrestres que les capteurs du camp ne couvrent pas |
 | Patrouille navale d'une zone à interdire en mer | 2 navires |
 | Frappe d'opportunité (profils agressif et opportuniste) | 2 avions sur tout navire ennemi vu à moins de 400 km d'un avion d'attaque libre |
 | Lanceurs à longue portée dans une frappe | 4 au plus |
@@ -164,6 +165,8 @@ Ces quatre réglages commandent des comportements automatiques des équipages, d
 | Profil d'attaque `attack_profile` | Pénétration à basse altitude, contournement des défenses connues et ressource finale des frappes | *oui* | *oui* |
 
 Si une doctrine désactivait l'un d'eux, l'IA l'écrirait au journal à sa prise de commandement : « Doctrine du camp : comportement aérien « {0} » désactivé. »
+
+Les deux **règles de jeu aériennes** (« batteries connues par leur radar » et « plan de vol avant la ligne de largage », volume 2, 2.5.9) ne figurent pas dans les doctrines : inactives par défaut, elles ne s'activent que par le scénario (clés `radar_battery` et `plan_first` de `[[air_tactics]]`, 8.5.1) ou par le joueur pour son camp.
 
 :::attention
 Dans un scénario, les mêmes réglages s'appellent `crank`, `notch`, `emcon` et `profile` (table `[[air_tactics]]`, chapitre 8). Les deux noms sont acceptés des deux côtés : `emcon` et `profile` dans une doctrine, `emcon_threat` et `attack_profile` dans un scénario.

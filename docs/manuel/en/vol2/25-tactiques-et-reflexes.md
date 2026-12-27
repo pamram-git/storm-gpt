@@ -5,21 +5,24 @@ Crews act on their own, without waiting for your orders, in two families of beha
 - **reflexes** (missile evasion, decoys, return when out of weapons), common to all domains;
 - **air tactics** (shoot and crank, beaming, emissions according to the threat, attack profile), specific to aircraft.
 
+Two **air game rules**, off by default, complete these tactics (2.5.9).
+
 They apply to the units of all sides, yours as well as the AI's, and rely on what the side knows (its tactical picture), except for the warning from the radar warning receiver and the missile approach warner, which informs the targeted crew directly.
 
 ### 2.5.1 Settings
 
 | Setting | Where | Scope |
 |---|---|---|
-| Reflexes of my units | Options › Realism (fixed when the simulation starts) | all reflexes **and** all air tactics of your side |
+| Reflexes of my units | Options › Realism (fixed when the simulation starts) | all reflexes of your side; no effect on the air tactics |
 | Side air tactics | Doctrine and ROE window, “Air tactics” section: on, off, default (on) | each tactic, for the whole side |
 | Tactics of an aircraft | unit card, “Air tactics” section: inherited, on, off | each tactic, for this aircraft; takes precedence over the side setting |
-| Scenario | table `[[air_tactics]]`: `side`, `unit` (optional), `crank`, `notch`, `emcon`, `profile` | the same |
+| Air game rules | Doctrine and ROE window, “Air tactics” section (under the note on game rules), and unit card: on, off, default (off) | each rule, for the side or the aircraft (2.5.9) |
+| Scenario | table `[[air_tactics]]`: `side`, `unit` (optional), `crank`, `notch`, `emcon`, `profile`, `radar_battery`, `plan_first` | the same |
 
-“Behaviours of the side's crews, on by default; an aircraft's own setting (unit card) wins over the side's.”
+“Behaviours of the side's crews, on by default; an aircraft's own setting (unit card) wins over the side's. Independent of the option "Reflexes of my units".”
 
 :::attention
-Disabling reflexes in the realism options also switches off the four air tactics, whatever their setting per side or per aircraft.
+Reflexes and air tactics are two separate settings. Disabling reflexes in the realism options switches off missile evasion, going home without rounds, turning away from a torpedo and smoke, but not the four air tactics: these follow only their side and aircraft settings.
 :::
 
 ### 2.5.2 Evasion and decoys
@@ -135,7 +138,7 @@ The notch and the crank work against each other: the shooter who cranks at 50° 
 
 :::fiche Silence under threat
 **Trigger**: every second, for an aircraft with an air radar that it does not need for its task, when the side's picture places it within a threat: an enemy air or surface defence (range of its type if it is identified, otherwise 40 km for a surface unit and 8 km for a land unit, plus a 20 km margin), an enemy aircraft within 150 km, or an enemy unit whose type carries a radar warning receiver, within 300 km and below its horizon.
-**What the unit does**: it switches off its radars and flies on its passive sensors and on the picture shared by its side. It switches them back on to fire, when a hostile air contact enters 115 % of the range of its air-to-air weapons (when weapons free or on an attack order), or to guide a missile (crank). Out of the threat, it returns to its previous posture. It keeps in memory the threat it no longer sees: 15 min for a defence or a radar warning receiver, 2 min for an aircraft.
+**What the unit does**: it switches off its radars and flies on its passive sensors and on the picture shared by its side. It switches them back on to fire, when a hostile air contact enters 115 % of its air-to-air firing distance (45 % of the reach of its missiles, 2.8.1), weapons free against air or on an attack order, and keeps them on while a target stays within one and a half times that distance; it also switches them on to guide a missile (crank). Out of the threat, it returns to its previous posture. It keeps in memory the threat it no longer sees: 15 min for a defence or a radar warning receiver, 10 min for an aircraft, as long as it has not moved 30 km farther away than the distance that silenced it.
 **Values**:
 
 | Threat | Radius |
@@ -150,7 +153,7 @@ Never need to switch off: combat air patrol, route patrol, reconnaissance, airbo
 **Setting**: Doctrine and ROE window › Air tactics › “Silence under threat”; unit card; key `emcon`.
 **AI**: on.
 **Log**: “Aircraft {0}: radars off, {1} (contact {2}); flying on passive sensors and the shared picture.” with {1} = “known air defence within reach”, “enemy fighters within 150 km” or “enemy passive receivers within reach”; “Aircraft {0}: radar switched on to fire at contact {1}.”; “Aircraft {0}: emission posture restored (out of the threat).” (or “behaviour switched off”, “radar needed by the mission”).
-**Limits**: an aircraft you have made silent is never switched back on. The threat is the one the side knows: an undetected defence does not silence your radars.
+**Limits**: an aircraft you have made silent is never switched back on. The threat is the one the side knows: an undetected defence does not silence your radars. A battery of which only the radar or the command post is identified counts only with the game rule “Batteries known by their radar” (2.5.9); the same holds for the attack profile.
 :::
 
 ### 2.5.7 Aircraft signatures as seen by the enemy
@@ -184,7 +187,7 @@ Never need to switch off: combat air patrol, route patrol, reconnaissance, airbo
 **Setting**: Doctrine and ROE window › Air tactics › “Attack profile”; unit card; key `profile`.
 **AI**: on.
 **Log**: “Aircraft {0}: approach route around the known air defence (contact {1}).”
-**Limits**: only one bubble is routed around at a time (the first on the path); the profile applies neither to patrols nor to escorts.
+**Limits**: only one bubble is routed around at a time (the first on the path); the profile applies neither to patrols nor to escorts. Medium-altitude long-endurance drones (database class “male-drone”) get the profile switched off at loading: they keep their mission altitude (“Drone {0} — mission altitude retained, low attack profile disabled.”).
 :::
 
 :::fiche Attack profile: low-altitude penetration
@@ -209,4 +212,28 @@ Never need to switch off: combat air patrol, route patrol, reconnaissance, airbo
 
 :::conseil
 The attack profile knows only the defences in your tactical picture. A reconnaissance or electronic intelligence gathering before the strike gives it something to route around; without them, your aircraft fly straight to the zone at the mission altitude.
+:::
+
+### 2.5.9 Air game rules
+
+Two game rules complete the tactics. They are **off by default**: without them, aircraft behave as before the rules existed. They are set like the tactics, for the side (Doctrine and ROE window) or for an aircraft (unit card), and in the scenario (keys `radar_battery` and `plan_first` of `[[air_tactics]]`). The AI does not switch them on by itself.
+
+:::fiche Batteries known by their radar
+**Trigger**: permanent, for an aircraft with the rule on.
+**What the unit does**: a surface-to-air battery whose radar or command post your side has identified, but none of its launchers, counts as a known air defence for silence under threat (2.5.6) and for the attack profile (2.5.8): radars off, low flight, detour. Its bubble is centred on the identified unit, with the air reach of the battery's launchers (the largest of their types). As soon as a launcher of the battery is identified, only its own bubble counts.
+**Values**: launcher reach: database data; threat margin 20 km, as for the other defences.
+**Setting**: “Battery known by its radar”; key `radar_battery`.
+**AI**: off, unless set by the scenario.
+**Log**: that of silence under threat and of the attack profile.
+**Limits**: without the rule, these batteries count only for escort jamming (2.4.6), which always takes them into account.
+:::
+
+:::fiche Flight plan before the release line
+**Trigger**: aircraft of a stand-off strike (2.3.7) whose mission has an edited flight plan (2.4.3), with the rule on.
+**What the unit does**: it flies the flight plan up to the release line; the plan's points inside the line are ignored. On the line, the stand-off release applies: firing window, then return. The departure time is computed on the duration of the plan up to the line.
+**Values**: not applicable.
+**Setting**: “Flight plan before the release line”; key `plan_first`.
+**AI**: the AI does not create stand-off strikes.
+**Log**: that of the stand-off release (2.3.7).
+**Limits**: without the rule, the line comes before the plan: the aircraft fly straight towards the centre of the zone and ignore the edited plan.
 :::

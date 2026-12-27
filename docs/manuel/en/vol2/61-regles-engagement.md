@@ -15,7 +15,8 @@ These settings are made at four levels, from the widest to the closest to the un
 | Box "Apply to every unit concerned (overwrite the unit-by-unit settings)" | see 6.1.3 |
 | "Side" › "All the units of the side" | general rules of engagement of the side, rules by domain of contact, emissions |
 | "Weapon employment" | rounds per target and firing distance, by target domain (6.1.5) |
-| "Air tactics" | crank, notch, silence under threat, attack profile (2.5) |
+| "Ammunition economy" | optional rule, for the side then by unit (6.4.4) |
+| "Air tactics" | crank, notch, silence under threat, attack profile (2.5), then the two air game rules (2.5.9) |
 | "Submarine depth" | automatic depth (3.4.5) |
 | "Artillery" | shoot and scoot (4.4) |
 | "Air logistics" | automatic loadout, continuous patrol, air-to-air refuelling, relief from the base (2.6.1) |
@@ -45,7 +46,7 @@ The three levels of rules of engagement ("weapons free", "weapons tight", "weapo
 | "weapons tight" | only an **identified** contact, or an air contact judged **hostile by IFF** (5.1.8); a planned target of the scenario is not fired at on the unit's own: it is struck by the planned strikes, at their time |
 | "weapons hold" | none |
 
-Whatever the rule, a ship or a land unit defends itself against the munitions attacking it, even under weapons hold (6.4). A neutral contact is never engaged on the unit's own, even under weapons free: only on an attack order.
+Whatever the rule, a ship or a land unit defends itself against the munitions attacking it, even under weapons hold (6.4); an aircraft in flight likewise engages slow, low munitions (2.8.4). The rounds kept in the **fire reserve** (volume 1, 6.2.4; volume 4, 7.8) are not spent by automatic fire: only on your attack order. A neutral contact is never engaged on the unit's own, even under weapons free: only on an attack order.
 
 With no setting, a side is on "weapons tight".
 
@@ -161,7 +162,7 @@ The "Weapon employment" section sets, for the side and by target domain ("air", 
 | "Rounds per target" | "default ({0})", then "1 round(s)" to "8 round(s)" |
 | "Firing distance (share of the reach)" | "default ({0} %)", then 100 %, 90 %, 80 %, 70 %, 60 %, 50 %, 40 %, 30 % |
 
-The default values (STORM assumptions): 2 rounds against an aircraft, a salvo of 4 against a ship, 1 round against a land target or a submarine; 85 % of the reach against an aircraft, 90 % otherwise; an aircraft firing at an aircraft takes 45 % of the reach head-on and 25 % in a tail chase (2.8.1). Their effect on the distance at which fire opens is described in 6.2.3.
+The default values (STORM assumptions, cautious doctrine since 9 December 2026): 1 round per target in every domain (2 at a contact whose position is not measured); 60 % of the reach against an aircraft or a ship, 90 % against a land target or a submarine; an aircraft firing at an aircraft takes 45 % of the reach head-on and 25 % in a tail chase (2.8.1). Their effect on the distance at which fire opens is described in 6.2.3.
 
 A unit's setting wins over the side's; it can only be set in the scenario file (6.1.7). There is no mission or formation level for weapon employment.
 

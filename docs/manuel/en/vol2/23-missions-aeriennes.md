@@ -240,13 +240,13 @@ For a complete raid: create the suppression, the strike (chained “after the su
 :::
 
 :::fiche Effect of an anti-radiation missile
-**Trigger**: an anti-radiation missile bursts within its lethal radius of a **transmitting** radar.
-**What the unit does**: on land, the site carrying the radar is put **out of action** (it stays so until its repair is over). At sea, the ship loses only that radar: its other systems are separate.
-**Values**: lethal radius of the missile model (database data).
+**Trigger**: an anti-radiation missile arrives within 2.5 times its lethal radius of a unit with a radar **transmitting**, or whose radar it homed on went silent less than 10 s ago.
+**What the unit does**: on land, the unit carrying the radar is **destroyed**. At sea, the ship loses all its radars: its other systems are separate and take only the ordinary damage of the hit.
+**Values**: 2.5 lethal radii of the missile model; 10 s memory (game rule, STORM assumption: the fragments of a HARM arriving 19 or 20 m from a radar, beyond its lethal radius of about 12 m, used to leave it intact).
 **Setting**: automatic.
 **AI**: identical.
 **Log**: Engagement log; damage assessment (6.5).
-**Limits**: a radar that fell silent before the missile arrived is not hit by this effect.
+**Limits**: a radar that fell silent more than 10 s before the missile arrived is not hit by this effect; the missile then does only the ordinary damage of its warhead.
 :::
 
 ### 2.3.7 Stand-off release
@@ -255,12 +255,12 @@ A strike can be given a **release line**: its aircraft fire their weapons from a
 
 :::fiche Stand-off release
 **Trigger**: strike whose **stand-off release** is switched on (Missions and objectives window, Planning section; volume 1, 9.1.6).
-**What the unit does**: it climbs to the mission altitude, switches to weapons free and flies towards the centre of the zone. The **release line** is a circle of the chosen distance around that centre. Once on the line, and the release time come, it opens a single firing window: automatic engagement fires at the targets of the targeted domains known in the zone (planned targets first, 2.3.6), then the aircraft turns round and goes home, without crossing the line. Outside this window, it does not fire at surface or ground targets, neither on the way in nor on the way back. An aircraft already inside the line goes home without firing.
-**Values**: release distance from 1 to 2,000 km; munition flight time from 0 to 600 min, optional. With a time on target, the release time is the time on target less the munition flight time, and the departures are computed so that the aircraft reach the line at that time.
+**What the unit does**: it climbs to the mission altitude, switches to weapons free and flies towards the centre of the zone. The **release line** is a circle of the chosen distance around that centre. Once on the line, and the release time come, it opens a single firing window, of 2 min at most, while it has rounds left for the targeted domains: automatic engagement fires at the targets of the targeted domains known in the zone (planned targets first, 2.3.6), then the aircraft turns round and goes home, without crossing the line. Outside this window, it does not fire at surface or ground targets, neither on the way in nor on the way back. An aircraft already inside the line goes home without firing.
+**Values**: firing window of 2 min (STORM assumption); release distance from 1 to 2,000 km; munition flight time from 0 to 600 min, optional. With a time on target, the release time is the time on target less the munition flight time, and the departures are computed so that the aircraft reach the line at that time.
 **Setting**: Missions and objectives window; scenario keys `standoff`, `release_distance_km`, `munition_transit_min` (volume 4, 6.3.2).
 **AI**: the AI does not create stand-off strikes.
 **Log**: AI decisions window: “Aircraft {0} ({1}) — departing for the release line.”, “— release line reached.”, “— released, returning to base.” or “— returning without release.”; on the map, the “Release line” circle.
-**Limits**: the distance is yours: STORM derives it neither from the reach of the weapons nor from the known defences. Choose it within the reach of your weapons against the zone's targets, and beyond that of the defences: an aircraft none of whose weapons reaches a target from the line goes home without firing. The flight plan of such a strike cannot be edited: its aircraft fly straight towards the centre of the zone, and attack profiles do not apply. Switching the stand-off release off during the mission sends the aircraft waiting on the line on into an ordinary strike in the zone.
+**Limits**: the distance is yours: STORM derives it neither from the reach of the weapons nor from the known defences. Choose it within the reach of your weapons against the zone's targets, and beyond that of the defences: an aircraft none of whose weapons reaches a target from the line goes home without firing. By default, its aircraft fly straight towards the centre of the zone, even if the mission has an edited flight plan; with the game rule “Flight plan before the release line” (2.5.9), they fly that plan up to the line. Attack profiles do not apply. Switching the stand-off release off during the mission sends the aircraft waiting on the line on into an ordinary strike in the zone.
 :::
 
 Example: a command post is known 40 km behind an S-400 battery. Create a strike on a 5 km zone around it, arm your aircraft with cruise missiles reaching 250 km, switch the stand-off release on with a release distance of 150 km and, if you aim at a precise time, a munition flight time of 12 min. The aircraft leave so as to reach the line 12 min before the time on target, fire, and go home without entering the battery's bubble.

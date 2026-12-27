@@ -75,7 +75,7 @@ Trois règles du jeu fixent ce que font vos avions face aux cibles lentes : miss
 **Réglage** : la doctrine « Coups par cible » aérienne limite les intercepteurs par munition, comme pour les navires (6.4.3).
 **IA** : identique.
 **Journal** : comme pour la défense contre les munitions (6.4.3).
-**Limites** : un avion ne voit que ce que voit son camp ; un missile de croisière au ras du sol hors de la couverture radar n'est pas engagé.
+**Limites** : un avion ne voit que ce que voit son camp ; un missile de croisière au ras du sol hors de la couverture radar n'est pas engagé. Un missile infrarouge ne vise pas une munition de moins de 0,05 m² ; l'économie des munitions, si elle est active, retient les missiles coûteux face aux drones lents (6.4.4).
 :::
 
 :::fiche Missile air-air d'un avion contre une munition
@@ -96,4 +96,58 @@ Trois règles du jeu fixent ce que font vos avions face aux cibles lentes : miss
 **IA** : identique.
 **Journal** : les rafales d'un même tireur sur une même cible sont regroupées en une ligne (volume 1, 8.2).
 **Limites** : les avions rapides restent à la charge des missiles ; un contact qui réunit un leurre lent et un avion rapide est jugé sur l'aéronef qu'il nomme.
+:::
+
+### 2.8.5 Appui aérien rapproché : désignation, canons et roquettes
+
+Cinq règles du jeu encadrent le tir des aéronefs contre le sol et le tir des chars contre les aéronefs. Ce sont des simplifications de STORM, qui ne modélisent aucun système réel ; elles valent pour tous les camps. Leurs lignes vont à la fenêtre Décisions de l'IA (filtre « automatismes » pour votre camp).
+
+:::fiche Désignation laser
+**Déclenchement** : tir d'une arme à guidage laser (bombe, missile ; la base le dit pour chaque arme : GBU-12, AGM-65E, Hellfire…) sur une cible terrestre, par un aéronef ou par toute autre unité.
+**Ce que fait l'unité** : le tir ne part que si un **désignateur** de son camp éclaire la cible : un aéronef vivant qui porte une nacelle ou une tourelle de désignation (la base le dit pour chaque capteur : Sniper, AN/AAS-52, EOTS, TADS…), à moins de 15 km de la cible le jour, 7,5 km la nuit. La nuit, seul un désignateur à voie infrarouge convient. Il doit voir la cible au moment du tir : le relief ne doit pas la masquer. Le tireur se désigne lui-même s'il le peut ; sinon, l'aéronef ami de plus petit numéro qui convient. Pendant le vol, chaque seconde, un désignateur doit rester à portée du point visé ; sinon la munition manque sa cible. Un missile de tir direct (Hellfire d'un hélicoptère) demande en plus que le désignateur voie la cible à l'arrivée.
+**Valeurs** : 15 km de jour, 7,5 km de nuit, en distance horizontale (hypothèses STORM). La nuit est comptée au soleil sous l'horizon, au point visé.
+**Réglage** : automatique ; placez un aéronef désignateur près de la cible.
+**IA** : identique.
+**Journal** : « Unité {0} — désignation laser passive par l'unité {1} (15 km). Visibilité vérifiée au tir et à l'arrivée. » ; la nuit, « désignation thermique de nuit par l'unité {1} (7,5 km) » ; « Unité {0} — tir de {1} refusé, aucune désignation alliée. » ; « Unité {0} — désignation perdue en vol, {1} manque sa cible. »
+**Limites** : pas de désignation par une équipe au sol, ni de code laser, ni de brouillage du faisceau. Un désignateur n'a pas à émettre : il n'apparaît pas aux détecteurs adverses.
+:::
+
+:::fiche Rafale de canon d'un avion contre le sol
+**Déclenchement** : un avion tire au canon sur une cible terrestre.
+**Ce que fait l'unité** : il ne tire qu'en passe basse, à 500 m au plus au-dessus de la cible, et s'il lui reste au moins une rafale entière. La rafale porte avec une chance forfaitaire de 40 %, divisée par deux la nuit ; un coup au but suit le modèle de dégâts de la cible.
+**Valeurs** : rafale de 20 obus ; 500 m au-dessus de la cible ; 40 % de jour, 20 % de nuit (règle du jeu, hypothèses STORM).
+**Réglage** : règles d'engagement ; ordre d'attaque.
+**IA** : identique.
+**Journal** : « Unité {0} — passe basse, rafale de 20 obus de {1}. » ; la nuit, « Unité {0} — tir de nuit, précision réduite pour {1}. »
+**Limites** : la passe basse expose l'avion à toute la défense rapprochée.
+:::
+
+:::fiche Roquettes et canons d'un aéronef la nuit
+**Déclenchement** : un aéronef tire des roquettes sur une cible terrestre, ou un hélicoptère tire au canon automatique de sa trousse de tir direct, de nuit au point visé.
+**Ce que fait l'unité** : une roquette tirée de nuit manque une fois sur deux d'office ; sinon, elle suit son modèle ordinaire. Le canon et les roquettes de la trousse d'un hélicoptère voient leur chance de toucher divisée par deux.
+**Valeurs** : la moitié (règle du jeu, hypothèse STORM).
+**Réglage** : automatique.
+**IA** : identique.
+**Journal** : « Unité {0} — tir de nuit, précision réduite pour {1}. »
+**Limites** : les missiles guidés et les bombes ne sont pas concernés ; une arme à guidage laser suit la règle de désignation.
+:::
+
+:::fiche Hélicoptère d'attaque : distance de tir
+**Déclenchement** : un hélicoptère (ou un aéronef doté d'une trousse de tir direct) engage un véhicule terrestre.
+**Ce que fait l'unité** : au-delà de 1,5 km, il emploie d'abord ses missiles ; son canon automatique ne tire pas au-delà de 1,5 km. En deçà, il suit l'ordre ordinaire du tir direct (4.3).
+**Valeurs** : 1,5 km (hypothèse STORM).
+**Réglage** : règles d'engagement ; ordre d'attaque.
+**IA** : identique.
+**Journal** : « Unité {0} — tir à distance de {1}, riposte antiaérienne possible. » ou « Unité {0} — tir rapproché de {1}, riposte antiaérienne possible. » : simple rappel, sans effet sur le tir.
+**Limites** : la règle ne tient pas compte de la portée des défenses adverses.
+:::
+
+:::fiche Mitrailleuse de char contre un aéronef
+**Déclenchement** : la mitrailleuse d'un char tire sur un aéronef.
+**Ce que fait l'unité** : elle ne tire qu'à 1 km au plus, en distance oblique (hauteur comprise), ou moins si sa portée publiée est plus courte. Chaque rafale arrivée endommage l'aéronef avec une chance de 2 % ; elle ne l'abat pas. Les mitrailleuses des chars ne tirent jamais sur les munitions en vol.
+**Valeurs** : 1 km ; 2 % (règle du jeu, hypothèses STORM).
+**Réglage** : règles d'engagement.
+**IA** : identique.
+**Journal** : Journal des engagements.
+**Limites** : un aéronef endommagé abandonne sa mission et rentre (2.8.1).
 :::

@@ -85,7 +85,7 @@ This loss applies to surface ships and to submarines at less than 20 m depth (su
 **Trigger**: automatic, sea state at the unit's position above the threshold of its hull.
 **What the unit does**: its maximum speed is reduced; a higher ordered speed is capped without a message.
 **Values**: threshold 3 + length/50; −15 % per degree beyond; floor 30 % (STORM assumptions). Length: database value (50 m if the database does not give it).
-**Setting**: automatic. The scenario weather (wind) sets the sea state.
+**Setting**: automatic. The scenario weather (wind) sets the sea state, with the distance over which the wind raises the sea (fetch) by basin: 250 km in the Baltic, 400 km in the Black Sea, 2,000 km in the open sea (STORM assumptions for the last two).
 **AI**: suffered in the same way; the AI does not take the sea into account in its plans.
 **Log**: no line.
 **Limits**: no effect of the sea on weapon employment, sensor performance (apart from sonar ambient noise) or crew fatigue; no heading imposed by the swell.

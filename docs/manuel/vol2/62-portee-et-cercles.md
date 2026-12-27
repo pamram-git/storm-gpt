@@ -95,14 +95,14 @@ La portée publiée borne toujours le tir automatique : même si la portée cin�
 | Missile air-air tiré par un avion sur un avion | la plus courte de la portée publiée et de la portée cinématique, × 45 % sur une cible qui se rapproche, × 25 % sur une cible qui s'éloigne (2.8.1) |
 
 Elle ne tire jamais sous la portée minimale.
-**Valeurs** : distance de tir par défaut (hypothèse STORM) : 85 % contre un aéronef (qui peut encore se dérober), 90 % contre un navire, une cible terrestre ou un sous-marin ; un avion qui tire sur un avion suit ses propres parts, 45 % et 25 % (2.8.1). Réglable de 30 à 100 % ; contre l'aérien, la valeur réglée remplace aussi les 45 % d'un avion.
+**Valeurs** : distance de tir par défaut (hypothèse STORM) : 60 % contre un aéronef (qui peut encore se dérober) ou un navire, 90 % contre une cible terrestre ou un sous-marin ; un avion qui tire sur un avion suit ses propres parts, 45 % et 25 % (2.8.1). Réglable de 30 à 100 % ; contre l'aérien, la valeur réglée remplace aussi les 45 % d'un avion.
 **Réglage** : fenêtre Doctrine et ROE, rubrique « Emploi des armes », ligne « Distance de tir (part de la portée) » par domaine de la cible ; table de scénario `[[weapon_doctrine]]` (clés `side`, `unit` facultative, `domain`, `rounds`, `range_pct`), le réglage d'une unité l'emportant sur celui du camp.
 **IA** : identique, avec les mêmes valeurs par défaut.
 **Journal** : fenêtre Raisonnement de l'unité, par exemple « Armes libres : engage les {0} contact(s) à portée. ».
 **Limites** : la torpille sans fil court vers le point où était la cible au moment du tir ; elle est donc tirée près, pour que son autodirecteur la retrouve là.
 :::
 
-« Par domaine de la cible : coups tirés sur une cible et distance de tir (part de la portée de l'arme). Défaut : 2 coups contre un aéronef à 85 %, une salve de 4 contre un navire et 1 coup sinon, à 90 %. »
+Par défaut, une unité tire 1 coup par cible, à 60 % de la portée contre un aéronef ou un navire et à 90 % contre une cible terrestre ou un sous-marin (6.1.5).
 
 Deux cas particuliers suivent leurs propres règles :
 

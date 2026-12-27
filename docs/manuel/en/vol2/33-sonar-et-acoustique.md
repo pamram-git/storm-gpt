@@ -54,7 +54,7 @@ Propagation uses the season, not the exact month: a scenario on 28 February uses
 
 **Ambient noise.** It adds together:
 - wind noise, according to the sea state (Knudsen curves: 44.5 dB at 1 kHz in a calm sea, 64.5 in sea 3, 70 in sea 6, decreasing by 17 dB per decade above 1 kHz, roughly flat below 500 Hz);
-- heavy shipping noise below 1 kHz (75 dB at 100 Hz, decreasing by 20 dB per decade).
+- shipping noise below 1 kHz, by basin (Wenz curves): 75 dB at 100 Hz in the Baltic (heavy traffic), 70 dB in the Black Sea, 65 dB in the open sea (STORM assumptions for the last two), decreasing by 20 dB per decade.
 
 The sea state used is that at the midpoint of the path. A rough sea makes all passive sonars deafer, especially at medium and high frequencies.
 

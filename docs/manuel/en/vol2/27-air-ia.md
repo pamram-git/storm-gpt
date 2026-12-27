@@ -27,12 +27,13 @@ At each operational cycle, the AI draws up the list of missions it wants, keeps 
 **What the unit does**: the AI wants, in this order:
 1. a **patrol** over its main effort (zone of at least 30 km radius);
 2. if surface or ground targets are known there: a **suppression** when the doctrine requires it and an air defence is known there, a **strike** (zone enlarged by 20 km), a **long-range launchers** mission with the free ships, submarines and land units whose weapons reach the sector, and an **escort** if the opponent has aircraft;
-3. in NATO doctrine, a **patrol** over each defended zone threatened from the air (known enemy aircraft, or enemy unit whose weapons can reach ships within 300 km of the zone);
-4. an **airborne early warning** mission behind the main effort, if it has early warning aircraft;
-5. **tankers**, if it has any (2.7.3);
-6. a one-aircraft **reconnaissance** over each land sector (zone enlarged by 15 km), renewed continuously;
-7. with an aggressive or opportunist profile, a two-aircraft **strike of opportunity** on any enemy ship seen within 400 km of a free attack aircraft.
-It chooses the aircraft closest to the zone according to their role: attack aircraft if it carries a weapon against surface or ground, fighter if it carries only air-to-air weapons, reconnaissance if it sees the ground; tankers and early warning aircraft are reserved for their missions. For lack of fighters, attack aircraft complete a patrol. The aircraft it does not use go home to their base and stay there for 2 h.
+3. a **support strike** (close air support, without escort) over each land sector where enemy ground forces are located, in the sector or within 20 km of it, unless it already has its strike;
+4. in NATO doctrine, a **patrol** over each defended zone threatened from the air (known enemy aircraft, or enemy unit whose weapons can reach ships within 300 km of the zone);
+5. an **airborne early warning** mission behind the main effort, if it has early warning aircraft;
+6. **tankers**, if it has any (2.7.3);
+7. a one-aircraft **reconnaissance** (zone enlarged by 15 km), renewed continuously, over the land sectors of the main and secondary efforts, and over the other land sectors its sensors do not cover; a flight under way goes on to its end;
+8. with an aggressive or opportunist profile, a two-aircraft **strike of opportunity** on any enemy ship seen within 400 km of a free attack aircraft.
+It chooses the aircraft closest to the zone according to their role: attack aircraft if it carries a weapon against surface or ground, fighter if it carries only air-to-air weapons, reconnaissance if it sees the ground; tankers and early warning aircraft are reserved for their missions. For lack of fighters, attack aircraft complete a patrol. An attack helicopter counts for strikes against the ground with the weapons of its direct-fire kit (missiles, rockets, gun). It assigns neither an aircraft at its bingo nor a drone whose satellite link is cut. The aircraft it does not use go home to their base and stay there for 2 h.
 **Values**: sizes and altitudes from the doctrine:
 
 | Parameter | NATO | Russia |
