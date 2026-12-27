@@ -4166,7 +4166,7 @@ function Help() {
 }
 
 // ---- Unit card (moved from the map window; rebuilt with the doctrine panel in P9.3) ---------------
-const CARD = { timer: null, pending: new Map(), last: null, focus: null, tab: 'situation' };
+const CARD = { timer: null, pending: new Map(), last: null, focus: null, tab: 'situation', held: 0 };
 /** Shows the card's tab `CARD.tab` without waiting for a redraw. The tab chosen is kept from one
  *  unit to the next (P, 19/12/2026); a card without it (a group has no Platform tab) shows its
  *  first tab. The photo block (`.c-fig`) shows on the Platform tab only. */
@@ -4702,6 +4702,15 @@ async function refreshCard() {
   clearTimeout(CARD.timer);
   CARD.timer = setTimeout(refreshCard, 500);
   const s = ST.ui;
+  // Registry 53.10 (P, 27/12/2026): a choice list of the card closed itself at the next redraw
+  // (twice a second). While a list of the card has the focus, the card is not redrawn, up to 15 s
+  // (a list left focused without a choice); a choice blurs it (listener in the card setup).
+  const ae = document.activeElement;
+  if (el && ae && ae.tagName === 'SELECT' && el.contains(ae)) {
+    CARD.held = CARD.held || Date.now();
+    if (Date.now() - CARD.held < 15000) return;
+  }
+  CARD.held = 0;
   try {
     if (s.formation != null || s.selected.length > 1) {
       // Lot V0d: not redrawn while a choice list of the group is open.
@@ -5547,6 +5556,8 @@ function startCard() {
     const out = card.querySelector(`[data-out="${r.dataset.slider}"]`);
     if (out) out.textContent = fmtSlider(r);
   });
+  // Registry 53.10: once a list of the card is chosen, it lets the card be redrawn again.
+  card.addEventListener('change', (ev) => { if (ev.target.tagName === 'SELECT') setTimeout(() => ev.target.blur(), 0); }, true);
   card.addEventListener('input', (ev) => {
     const r = ev.target;
     if (r.matches('input[data-galt]')) { CARD.sliding = true; const o = card.querySelector('[data-gout-alt]'); const v = Number(r.value); if (o) o.textContent = `${n0(v)} m · FL${String(Math.round(v / 30.48)).padStart(3, '0')}`; return; }
