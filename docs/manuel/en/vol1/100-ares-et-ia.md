@@ -111,6 +111,8 @@ To go further on the AI itself:
 
 **Command › Delegate to the AI…** opens the **Delegation to the AI** box. Its title tells you whether a delegation is **active** or whether there is **none**.
 
+![The Delegation to the AI box, with no delegation under way: components, allied nations and AI commander (doctrine, profile, level)](img/delegation.webp)
+
 | Part | What it holds |
 |---|---|
 | Components given | three boxes: **air**, **sea**, **land** |

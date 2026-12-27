@@ -284,7 +284,7 @@ Une base n'est qu'un point de rattachement : elle ne peut pas être frappée. Po
 
 ## 2.6 Onglet Carte
 
-![L'onglet Carte : un itinéraire de quatre points suivi par une unité, un champ de mines rouge, aucune zone de brouillage](img/ed-map-tab.webp)
+![L'onglet Carte de Crépuscule sur la Baltique : huit itinéraires de patrouille, le premier ouvert (nom, tracé de deux points, suivi par une unité)](img/ed-map-tab.webp)
 
 Cet onglet rassemble ce qui se dessine sur la carte en plus des unités. Chaque section a son bouton Ajouter ; on dessine par **Sur la carte**, puis des clics (ou un clic tiré pour un rayon) sur la carte.
 
@@ -398,7 +398,7 @@ Sous les groupes de coordination, deux sections complètent l'onglet :
 
 ## 2.9 Onglet Chronologie
 
-![La chronologie : deux avions partent à T+30, deux missions sont données au départ, fin à 18:00](img/ed-timeline.webp)
+![La chronologie de Crépuscule sur la Baltique : six départs différés de T+5 à T+30, une formation à T+180, fin à 19:00](img/ed-timeline.webp)
 
 La frise montre tout ce qui est daté : unités et formations à départ différé, missions (toutes, même au départ), objectifs « durer », étapes de la météo (au-delà de l'heure de début) et fin du scénario. La ligne de tête compte les unités présentes dès le départ. **Faites glisser un repère** pour changer son heure, par pas de 5 minutes ; `Ctrl+Z` annule ; un clic sur un nom ouvre l'élément dans son onglet. Le repère carré de la fin se déplace de la même façon (pas avant 5 minutes). Les phases des objectifs, qui sont des numéros et non des heures, n'y figurent pas.
 
@@ -406,7 +406,7 @@ Sous la frise, la section **Événements du scénario** construit les événemen
 
 ## 2.10 Onglet Commandement
 
-![L'onglet Commandement : bleu au joueur, rouge à l'IA avec la doctrine russe, le profil prudent et le niveau vétéran, sans délai d'ordres](img/ed-command.webp)
+![L'onglet Commandement : bleu au joueur, rouge à l'IA avec la doctrine russe, le profil prudent et le niveau vétéran](img/ed-command.webp)
 
 Pour chaque camp :
 

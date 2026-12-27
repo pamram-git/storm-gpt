@@ -111,6 +111,8 @@ Pour aller plus loin sur l'IA elle-même :
 
 **Commandement › Déléguer à l'IA…** ouvre la boîte **Délégation à l'IA**. Son titre dit si une délégation est **active** ou s'il n'y en a **aucune**.
 
+![La boîte Délégation à l'IA (Delegation to the AI), sans délégation en cours : composantes, nations alliées et commandant IA (doctrine, profil, niveau)](img/delegation.webp)
+
 | Partie | Ce qu'elle contient |
 |---|---|
 | Composantes confiées | trois cases : **air**, **mer**, **terre** |

@@ -178,6 +178,8 @@ A **Transport** entry appears on a unit that can carry troops or vehicles, when 
 
 For aircraft, the **Return, ground, take-off** entry offers **Return / land on deck**, **Stay on the ground** and **Take off** (section 11.4), and the **Rearm with…** entry chooses the loadout of their next rearmings (section 11.4.4). On a ship carrying underwater drones, the **Underwater drone** entry offers **Launch** (about 15 min, ship at 5 knots at most, sea state 4 at most) and **Recover on board** (about 20 min, the drone joins its ship on the surface).
 
+![The radial menu of an aircraft: the Return, ground, take-off entry opens Return / land on deck, Stay on the ground and Take off](img/radial-air.webp)
+
 ### 6.3.3 On a point of the map (radial menu only)
 
 The title gives the coordinates of the point. The entries:

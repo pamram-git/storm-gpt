@@ -178,6 +178,8 @@ Une entrée **Transport** apparaît sur une unité qui peut porter des troupes o
 
 Pour des aéronefs, l'entrée **Rentrer, sol, décollage** propose **Rentrer / apponter**, **Rester au sol** et **Décoller** (section 11.4), et l'entrée **Réarmer avec…** choisit la configuration de leurs prochains réarmements (section 11.4.4). Sur un navire qui porte des drones sous-marins, l'entrée **Drone sous-marin** propose **Mettre à l'eau** (environ 15 min, navire à 5 nœuds au plus, mer 4 au plus) et **Récupérer à bord** (environ 20 min, le drone rejoint son navire en surface).
 
+![Le menu radial d'un avion : l'entrée Rentrer, sol, décollage (Return, ground, take-off) ouvre Rentrer / apponter, Rester au sol et Décoller](img/radial-air.webp)
+
 ### 6.3.3 Sur un point de la carte (menu radial seulement)
 
 Le titre donne les coordonnées du point. Les entrées :

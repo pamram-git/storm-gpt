@@ -284,7 +284,7 @@ A base is only an attachment point: it cannot be struck. For it to be strikable,
 
 ## 2.6 Map tab
 
-![The Map tab: a four-point route followed by one unit, a red minefield, no jamming zone](img/ed-map-tab.webp)
+![The Map tab of Dusk over the Baltic: eight patrol routes, the first one open (name, two-point path, followed by one unit)](img/ed-map-tab.webp)
 
 This tab gathers what is drawn on the map besides the units. Each section has its Add button; you draw with **On the map**, then clicks (or a drag for a radius) on the map.
 
@@ -398,7 +398,7 @@ Below the coordination groups, two sections complete the tab:
 
 ## 2.9 Timeline tab
 
-![The timeline: two aircraft leave at T+30, two missions are given at the start, end at 18:00](img/ed-timeline.webp)
+![The timeline of Dusk over the Baltic: six delayed starts from T+5 to T+30, a formation at T+180, end at 19:00](img/ed-timeline.webp)
 
 The strip shows everything that is timed: units and formations with a delayed start, missions (all of them, even those at the start), “endure” objectives, weather steps (beyond the start time) and the end of the scenario. The top line counts the units present from the start. **Drag a marker** to change its time, in steps of 5 minutes; `Ctrl+Z` undoes; a click on a name opens the element in its tab. The square end marker moves in the same way (not before 5 minutes). Objective phases, which are numbers and not times, do not appear in it.
 
@@ -406,7 +406,7 @@ Below the strip, the **Scenario events** section builds the events of chapter 9 
 
 ## 2.10 Command tab
 
-![The Command tab: blue to the player, red to the AI with the Russian doctrine, the cautious profile and the veteran level, no order delays](img/ed-command.webp)
+![The Command tab: blue to the player, red to the AI with the Russian doctrine, the cautious profile and the veteran level](img/ed-command.webp)
 
 For each side:
 
