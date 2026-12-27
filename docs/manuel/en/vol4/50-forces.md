@@ -193,12 +193,12 @@ Other capabilities come from the platform alone, without a key: a transport airc
 | Message | Cause |
 |---|---|
 | `unit …: no platform "…" in the base` | unknown platform key or name |
-| `unit …: side "…" (red or blue)` | side other than `blue` or `red` (`bleu` and `rouge` are refused here) |
+| `unit …: unknown side "…" (blue or red; bleu, rouge)` | side other than `blue`, `red`, `neutral` or their French forms (4.3.3) |
 | `unit …: no base "…"` | `base` names no `[[base]]` |
 | `unit …: give a base or a ship, not both` | `base` and `ship` together |
 | `unit …: no ship named "…" before it in the file` | unknown ship or one written further down |
 | `unit …: … has no flight deck` | the ship cited has no flight deck |
-| `unit …: only an aircraft can be embarked on a ship` | `ship` on a unit that is not an aircraft |
+| `unit …: only an aircraft or an underwater vehicle can be embarked on a ship` | `ship` on a unit that is neither an aircraft nor an underwater vehicle |
 | `unit …: give lat/lon or a base` | no position |
 | `unit …: … has no flight model`, `… has no sea model` | platform without a flight or navigation model in the database |
 | `unit …: unknown emcon "…"`, `unit …: unknown roe "…"` | value not accepted (5.2.5) |

@@ -108,7 +108,7 @@ The conditions of a zone or a front are written in dated **steps**: each `[[weat
 | `at_min` | number | min | time of the step, required |
 | `wind_from`, `wind_kt`, `cloud_cover`, `cloud_base_m`, `cloud_top_m`, `precip`, `precip_mm_h`, `visibility_km`, `temperature_c` | as in 11.1.1 | — | conditions that change |
 
-Always write a first step at `at_min = 0`: it sets the conditions of the zone from the start. The editor only sets this first step; it keeps the following ones, and their time can be moved in the timeline.
+Always write a first step at `at_min = 0`: it sets the conditions of the zone from the start. The editor sets each step (**Add a step**, 2.4.3), and their time can also be moved in the timeline.
 
 ```toml
 # (extract)
@@ -243,15 +243,15 @@ roe = { red = "tout" }
 
 | Message | Cause |
 |---|---|
-| `space: unknown side "…"` | unknown side in `[[space.side]]` |
+| `space: side: unknown side "…"` | unknown side in `[[space.side]]` |
 | `space: no satellite system "…" in the base` | unknown system in `add` or `remove` |
 | `space: no unit and no [space] area` | neither units nor reference point |
-| `space: roe: side "…" (red or blue)` | unknown side in `roe` (`bleu` and `rouge` are refused here) |
+| `space: roe: unknown side "…"` | unknown side in `roe` (`bleu` and `rouge` are accepted, 4.3.3) |
 | `space: roe …: "…" (interdites, reversibles or tout)` | unknown rule |
 | `space: gnss zone …: radius_ground_km must be positive` | zero or negative radius |
 | `space: satcom zone …: radius_km must be positive` | zero or negative radius |
 
-These checks only take place if space is active; the editor's check, which builds the scenario without space, does not perform them (2.11).
+These checks only take place if space is active. The editor's check always performs them, unless `[space] enabled = false` (2.11).
 
 ## 11.3 GNSS and satellite jamming
 

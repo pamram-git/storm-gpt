@@ -41,12 +41,12 @@ Under the header, eight tabs. A tab that contains a point to review carries a ba
 |---|---|---|
 | General | name, description, date and time, seed; starting weather, weather fronts and areas; space and jamming; end of the scenario | 2.4 |
 | Forces | equipment catalogue, group templates, order of battle and unit cards, formations, air bases and their stocks | 2.5 |
-| Map | routes, minefields, GNSS and satellite communications jamming zones | 2.6 |
+| Map | routes, minefields, channels, GNSS and satellite communications jamming zones | 2.6 |
 | Objectives | objectives of each side, circle or polygon zones | 2.7 |
-| Missions | missions given by the scenario, links between missions, planning, air logistics, coordination groups | 2.8 |
-| Timeline | strip of everything that is timed | 2.9 |
-| Command | who commands each side; AI doctrine, profile and level; order delays; air logistics of the sides | 2.10 |
-| File | file name, check, save, try it; new scenario, start from an existing scenario | 2.11 |
+| Missions | missions given by the scenario, links between missions, planning, flight plan, air logistics, coordination groups, planned targets, batteries | 2.8 |
+| Timeline | strip of everything that is timed; scenario events | 2.9 |
+| Command | who commands each side; AI doctrine, profile, level and intelligence; command post and reflexes; order delays; air logistics of the sides; weapon employment, air tactics, dive reflex; geopolitics | 2.10 |
+| File | file name, check, save, try it; new scenario, start from an existing scenario; advanced sections | 2.11 |
 
 At the bottom of the window, a line recalls that “Positions and zones are chosen on the map; saving writes a TOML file in the scenarios folder.”, and the **Help: creating a scenario** button opens the built-in help. This line also shows the editor's messages (units copied, template saved, file saved, error).
 
@@ -99,14 +99,14 @@ Create the scenario builds the header (with a randomly drawn seed), the theatre'
 
 ### 2.4.2 Starting weather
 
-**Wind from (°)**, the direction the wind blows from; **Wind (kt)**; **Cloud cover (/8)**, in eighths of sky covered; **Cloud base (m)**; **Visibility (km)**; **Temperature (°C)**; **Precipitation** (none, rain, snow). This is the background weather of the whole theatre; it acts on optical and infrared sensors, radar attenuation, sea state and flight. A field left empty takes the engine's default value (11.1.1). Cloud cover entered in eighths is written in the file as a fraction: 3/8 becomes `cloud_cover = 0.375`.
+**Wind from (°)**, the direction the wind blows from; **Wind (kt)**; **Cloud cover (/8)**, in eighths of sky covered; **Cloud base (m)**; **Cloud top (m)**; **Visibility (km)**; **Temperature (°C)**; **Precipitation** (none, rain, snow). This is the background weather of the whole theatre; it acts on optical and infrared sensors, radar attenuation, sea state and flight. A field left empty takes the engine's default value (11.1.1). Cloud cover entered in eighths is written in the file as a fraction: 3/8 becomes `cloud_cover = 0.375`.
 
 ### 2.4.3 Weather fronts and areas
 
 Two lists, each with its **Add** button, add weather that varies in space and moves:
 
-- **Weather fronts**: a line of points drawn on the map (**Front line**, On the map button). The **Kind of front** (cold, warm, occluded, stationary) gives its usual values; changing the kind resets them. You then touch up the **Band behind (km)** and the **Band ahead (km)** (empty: width according to the kind), **Moving towards (°)** and **Speed (kt)**, the **Soft edge (km)**, the **Showers (0 to 1)**, then the conditions under the front: precipitation and its rate in mm/h, visibility, cloud cover, cloud base, wind, temperature.
-- **Weather areas**: a polygon drawn on the map (**Outline**). A **Preset** (Showers, Snow, Fog, Overcast) gives its conditions, which are touched up in the same way.
+- **Weather fronts**: a line of points drawn on the map (**Front line**, On the map button). The **Kind of front** (cold, warm, occluded, stationary) gives its usual values; changing the kind resets them. You then touch up the **Band behind (km)** and the **Band ahead (km)** (empty: width according to the kind), **Moving towards (°)** and **Speed (kt)**, the **Soft edge (km)**, the **Showers (0 to 1)**, then the conditions under the front: precipitation and its rate in mm/h, visibility, cloud cover, cloud base and top, wind, temperature.
+- **Weather areas**: a polygon drawn on the map (**Outline**). A **Preset** (Showers, Snow, Fog, Overcast) gives its conditions, which are touched up in the same way. **Cell size (km)** shows when the area has showers.
 
 | Front preset | Movement | Edge | Showers | Conditions |
 |---|---|---|---|---|
@@ -124,7 +124,7 @@ Two lists, each with its **Add** button, add weather that varies in space and mo
 
 While drawing, the banner of the main window guides you: click the points of the front or the corners of the area, double-click or `Enter` to finish, `Backspace` to remove the last point, `Esc` to give up. A front needs at least two points, an area at least three.
 
-The editor only sets the **first step** of a front or area, that is, its conditions at the start. The following steps (an area that changes over time, 11.1.3) are written in the file; the editor keeps them and says so (“1 later step(s) kept as they are”). Their times appear in the timeline, where they can be moved with the mouse.
+**Steps.** The conditions of a front or area make its first step, the one at the start. **Add a step** adds another one, an hour after the last, with the same conditions to touch up; **Start (min after the start)** sets its time, and the cross deletes it. Conditions change gradually from one step to the next; the kind of precipitation changes at the next step; an empty field takes the value of the previous step (11.1.4). The times of the steps also appear in the timeline, where they can be moved with the mouse.
 
 ### 2.4.4 Space and GNSS jamming
 
@@ -133,6 +133,8 @@ The editor only sets the **first step** of a front or area, that is, its conditi
 - **Starlink**: not modelled (every terminal works), or blue side only (the red side's Starlink terminals do not work; blue's can be jammed).
 
 Jamming only works if space is active. The note under these fields counts the GNSS jamming zones drawn in the Map tab.
+
+Then come the **Reference point of the passes** (**latitude**, **Longitude**), the point for which satellite passes are computed (empty: the centre of the units), then, for each side, the **Space weapons** (default, Forbidden, Reversible, Everything) and the **Satellite systems added** or **removed**, database keys separated by commas; by default, each side has the satellites of its nations and of its alliance (11.2).
 
 ### 2.4.5 End of the scenario
 
@@ -205,7 +207,7 @@ The card only shows what applies to the platform type:
 | Home base | air base the aircraft belongs to; “none (position)”: the aircraft starts airborne at its position | aircraft | `base` |
 | Patrol (loop) | route from the Map tab travelled in a loop | any mobile platform, if a route exists | `patrol` |
 | Route (once) | route followed once, point after point; the unit stops at the last one | any mobile platform, if a route exists | `route` |
-| Position | On the map, then a click; the coordinates are shown underneath (“not placed” otherwise) | all | `lat`, `lon` |
+| Position | On the map, then a click; the coordinates are shown underneath (“not placed” otherwise); the cross clears the position | all | `lat`, `lon` |
 | Altitude (m) | flight altitude | aircraft | `alt_m` |
 | Depth (m) | starting and patrol depth | submarines | `depth_m` |
 | Speed (kt) | ordered speed | mobile platforms | `speed_kt` |
@@ -213,9 +215,14 @@ The card only shows what applies to the platform type:
 | Starts after (min) | delay before the unit receives its orders | all | `delay_min` |
 | ROE | rules of engagement: default, Free, Tight, Hold | all | `roe` |
 | Emissions | default, silent, navigation, radars, all active | all | `emcon` |
+| Facing (°) | direction the unit faces at the start | ships, submarines, vehicles | `heading` |
+| Carrier | surface ship of the side, written before the unit in the file, on board which the aircraft starts | aircraft | `ship` |
+| Carrier ship | surface ship of the side, written before the unit, that carries the underwater drone at the start | submarines | `ship` |
 | Nation | nation of the unit, among those that operate the platform; “— from the side —”: chosen at loading | platforms of several nations | `nation` |
 | Published configuration | published loadout configuration of the platform (for example a fighter's air superiority configuration) | platforms that have them | `loadout` |
 | Stores | number of each compatible weapon; **Base default** goes back to the default numbers | all | `stores` |
+| Loadout template | applies a saved template; **Save as template** saves the current loadout (13.4.5) | aircraft | `stores` |
+| Magazine | munitions carried for the aircraft on board: **Add a munition**, then the number | single surface ship | `stock` |
 
 Patrol, route and destination are mutually exclusive: choosing one removes the others.
 
@@ -256,7 +263,9 @@ Templates are written in the file `Documents\STORM\modeles-groupes.toml` (the en
 - **Formation of the base**: the key (`dbs:formation:…`), with a search field by name or by nation code;
 - **Composition**: the list of its members, sub-formations unfolded;
 - **Position**: the head of the formation; **Facing (°)**: the direction it faces, its vehicles lining up behind the head;
-- **Destination**, **Speed (kt)**, **Starts after (min)**, **ROE**.
+- **Destination**, **Speed (kt)**, **Starts after (min)**, **ROE**, **Emissions**;
+- **Nation**: ISO code of the formation, needed when it is given by its exact name;
+- **Vehicles replaced**: **Replace** a vehicle of the formation with another equipment (name or key).
 
 For a **squadron** (formation of aircraft), the card also offers a **Home base** or a **Carrier** (a surface ship of the scenario): the squadron waits there on the ground and takes off on its first order. With neither, it starts airborne above its position, at the **Altitude (m)** given. Chapter 5 describes how vehicles are arranged.
 
@@ -275,11 +284,12 @@ This tab gathers what is drawn on the map besides the units. Each section has it
 | Section | Contents | Drawing |
 |---|---|---|
 | Routes (patrols and corridors) | name, path; the heading shows the number of points and of units that use it | points clicked one by one, double-click to finish |
-| Minefields | side, mine (search in the database), number of mines, centre and radius | click at the centre, drag for the radius |
+| Minefields | side, mine (search in the database), number of mines, centre and radius; **Fire at the n-th ship (1 to 10)**, **Moored mines: case depth (2 to 50 m)**, **Dangerous to their own side** | click at the centre, drag for the radius |
+| Channels through the mines | side, line, **Width (m, 50 to 5,000)**, **Also known to the other side** | points clicked one by one, double-click to finish |
 | GNSS jamming zones | name, centre, radius against the ground, radius against aircraft, spoofing (offset in km) | click at the centre, drag for the radius |
 | Satellite communications jamming zones | name, centre, radius | click at the centre, drag for the radius |
 
-Renaming a route updates the units that follow it; deleting it removes it from their cards. The mines of a field are laid before the start, where the depth suits the chosen mine. Jamming zones only work if space is active. Objective and mission zones are drawn in their own tabs.
+Renaming a route updates the units that follow it; deleting it removes it from their cards. The mines of a field are laid before the start, where the depth suits the chosen mine. In a channel, the side's mines spare the units of the sides that know it (7.6). Jamming zones only work if space is active. Objective and mission zones are drawn in their own tabs.
 
 ## 2.7 Objectives tab
 
@@ -291,7 +301,7 @@ Each objective has a **Name**, a **Side**, a **Kind**, a **Value** (1 by default
 |---|---|---|
 | hold | no enemy land unit in the zone | zone |
 | take | land units of the side are in the zone and the enemy has none left there | zone |
-| deny | no enemy unit of the ticked domains in the zone | zone, Domains |
+| deny | no enemy unit of the ticked domains in the zone, or no more than the number tolerated | zone, Domains, Enemy units tolerated |
 | destroy | no enemy unit left in the zone | zone, Platforms targeted |
 | neutralise | no enemy unit of the zone is in action: all are destroyed or out of action | zone, Platforms targeted |
 | protect | the ticked units are still alive | Units |
@@ -304,7 +314,7 @@ Each objective has a **Name**, a **Side**, a **Kind**, a **Value** (1 by default
 
 ![Drawing a polygon on the map: three corners placed, the polygon closes on the pointer, the instruction at the top right](img/ed-draw-polygon.webp)
 
-The umpire judges the objective on the exact polygon. The **value** weighs in the score; the **phase** chains objectives (phase 1, then 2…). A “destroy” or “neutralise” objective targets all the enemy units in the zone; to target only certain platforms, tick them in **Platforms targeted** (`platforms` key of the file, 10.2.1). Chapter 10 details how objectives are judged, the score and the verdict.
+The umpire judges the objective on the exact polygon. The **value** weighs in the score; the **phase** chains objectives (phase 1, then 2…). A “destroy” or “neutralise” objective targets all the enemy units in the zone; to target only certain platforms, tick them in **Platforms targeted** (`platforms` key of the file, 10.2.1). **Enemy units tolerated** (“deny” only) is the number of enemy units allowed in the zone without the objective being lost (`allowed` key, 0 by default). Chapter 10 details how objectives are judged, the score and the verdict.
 
 ## 2.8 Missions tab
 
@@ -313,18 +323,28 @@ A mission is a standing order given from the start, or after a delay, to named u
 | Kind | Specific fields |
 |---|---|
 | combat air patrol, fighter sweep, airborne early warning, air-to-air refuelling | zone, Altitude (m) |
-| strike | zone, Altitude (m), Domains targeted (surface, land) |
+| strike | zone, Altitude (m), Domains (air, surface, subsurface, land) |
 | suppression of air defences | zone, Altitude (m) |
 | escort | Escorted mission (no zone) |
 | surface patrol, anti-submarine patrol, attack, defence, reconnaissance | zone |
 | delaying action | zone, Fallback zone |
+| electronic support | zone, Altitude (m), Speed (kt), Jammers on at (min), End at (min); an axis written in the file is recalled |
+| mine laying | zone, Mines, Spacing (m) |
+| mine clearance | zone or Channel (drawn on the map) and Channel width (m), Sweeping (instead of hunting) |
+| convoy | Gathering point, destination, Itinerary, Speed (kt), Loss threshold (%), Escorts (no zone) |
+| screen | Line held (two points), Fallback zone, Depth (m), Fall-back ratio (no zone) |
+| fire support | Mission supported (no zone) |
 | resupply | Base of departure, Base of arrival, Load per rotation, Rotations until cancelled (no zone) |
 
 All missions also have a **Starts after (min)**: the mission is only given to its units at the end of this delay (an aircraft at its base waits for it on the ground). The delay can also be set by dragging its marker in the timeline.
 
 **Resupply.** The load per rotation is chosen weapon by weapon, within the limit of the stock of the base of departure, shown next to each weapon (“aim-120c (≤ 60)”); a base of departure with no stock says so. Changing the base of departure empties the load.
 
-**Renaming a mission** updates the missions that cite it (escort, chaining, linked cancellation).
+**Escort.** The **Escort jamming** box makes the escort's aircraft switch their jammers on when the escorted package enters a known air defence (`escort_jam`, 6.3).
+
+**Flight plan.** For air missions and reconnaissance, **Waypoints**, then **On the map**, draws the points flown in order, each with its kind (transit, initial point, racetrack, egress), its altitude (m) and its speed (kt); the departure, the target (centre of the zone) and the return remain the engine's (6.4). Without points, the engine computes the flight plan.
+
+**Renaming a mission** updates the missions that cite it (escort, chaining, linked cancellation, fire support).
 
 ### 2.8.1 Links with other missions
 
@@ -355,11 +375,20 @@ For air missions and reconnaissance, the **Air logistics** heading sets, for thi
 
 Under the list of missions, the **Coordination groups (chosen time)** section sets the time on target of a group: **Side**, **Group** (the name cited by the missions) and **Time on target (min after start)**. This time overrides the missions' own time within the group.
 
+### 2.8.5 Planned targets and batteries
+
+Below the coordination groups, two sections complete the tab:
+
+- **Planned targets**: for a **Side**, the **Targeted units (other side)**, fixed enemy installations located before the start; every unit of the side knows them as identified contacts until they are destroyed (5.9);
+- **Air-defence batteries**: **Name**, **Command post** and **Members**, ticked among the side's land units; the launchers fire through their members' fire-control channels as long as an air radar of the battery emits (5.7).
+
 ## 2.9 Timeline tab
 
 ![The timeline: two aircraft leave at T+30, two missions are given at the start, end at 18:00](img/ed-timeline.webp)
 
 The strip shows everything that is timed: units and formations with a delayed start, missions (all of them, even those at the start), “endure” objectives, weather steps (beyond the start time) and the end of the scenario. The top line counts the units present from the start. **Drag a marker** to change its time, in steps of 5 minutes; `Ctrl+Z` undoes; a click on a name opens the element in its tab. The square end marker moves in the same way (not before 5 minutes). Objective phases, which are numbers and not times, do not appear in it.
+
+Below the strip, the **Scenario events** section builds the events of chapter 9 (9.5): **Add** creates an event, with its **Name**, its **Trigger** (time, units lost, side losses, zone entered, objective) and its values; **Add a condition** adds an “And if”, which must hold too. The **Actions (in this order)** are: message in French and in English, missions cancelled, missions activated (held until then), reinforcements (out of the world until then), rules of engagement given to a side, end of the scenario. Trigger zones are drawn like objective zones. The random time of a trigger (`jitter_min`) has no field: it is set in the file or in the Advanced sections (2.11).
 
 ## 2.10 Command tab
 
@@ -374,7 +403,15 @@ The **Orders** section sets the scenario's **Order delays**: none, simplified (t
 
 The **Air logistics** section sets, for each side, the automatic loadout, the continuous patrol, air-to-air refuelling and relief from the base. Each field is set to the engine's default (“default (on)” or “default (off)”), on or off. A mission can replace these settings with its own (2.8.3).
 
-The AI's initial intelligence, the command posts and the reflexes of the sides are written in the file (chapters 5 and 8).
+Also for each side: **Command post** (a unit of the side, or none; 5.8) and **Tactical reflexes** (what crews do without orders; on by default). For an AI side, **Components the AI commands** (air, sea, land; the components left unticked stay with the player) and **Nations the AI commands** (ISO codes; empty: all), then the **AI initial intelligence**: each estimated enemy group has a position (On the map), a domain, an **Estimated number of units** and an **Uncertainty (km)** (8.2).
+
+Three sections set the behaviour tables, by side or by unit (“(whole side)” or a **Unit**); a “(default)” field keeps the side's value, otherwise the engine's (chapter 7):
+
+- **Weapon employment doctrine**: **Targets** (air, ships, land, submarines), **Rounds per target** (1 to 8), **Firing distance (% of reach)** (30 to 100);
+- **Air tactics**: turn after firing (crank), beam (notch), radars off under threat, attack profile;
+- **Submarine dive reflex**: yes or no.
+
+The **Geopolitics** section (chapter 11.4) turns geopolitics on for this scenario (when it is on in Options) and sets the political delay, the least legitimacy, the box of the territories, then for each side the starting level, the gauges, the cyber teams, the countries added or removed and the areas drawn on the map; last come the **Geopolitical events** (9.1).
 
 ## 2.11 File tab
 
@@ -389,8 +426,10 @@ The AI's initial intelligence, the command posts and the reflexes of the sides a
 Under the **Open** heading: **New with the assistant…** (2.3), **New (empty)**, and **Start from a scenario…**, which opens the copy of a built-in scenario or one of your files. **New from a template…** opens a copy of one of your scenario templates as a new scenario (the template is left as it is): set the start time, only a suggestion of the template, then save.
 
 :::attention
-The editor's check builds the scenario without space or geopolitics. An error in `[space]` (space weapons rule, jamming zone, added satellites) or in `[geopolitics]` only shows up when the simulation is launched, if the corresponding option is on for the player. The ten-minute test, on the other hand, turns on geopolitics, and space if `[space] enabled = true`: run it after writing these sections by hand.
+The editor's check builds the scenario with space and geopolitics, whatever your options: an error in `[space]` (space weapons rule, jamming zone, added satellites) or in `[geopolitics]` shows up at once. One exception: a section switched off by `enabled = false` is not read. The ten-minute test turns on geopolitics, but space only if `[space] enabled = true`.
 :::
+
+**Advanced sections (TOML text)**, at the bottom of the tab, sets what the editor does not show as fields, one section at a time, in the file format (chapters 4 to 11): batteries, planned targets, channels, weapon employment, air tactics, depth reflex, engagement zones, geopolitics, and the whole of space, weather, command, AI sides and events. **Apply** replaces the whole section; an empty text removes it; **Discard changes** goes back to the section's text. A section present in the scenario is marked with a dot (•). The fire reserve (`[[fire_reserve]]`, 7.8) and the ammunition economy (`[[ammo_economy]]`, 7.9) are not there: write them in the file, the editor keeps them.
 
 ## 2.12 Live checks
 
@@ -478,8 +517,8 @@ The history keeps the last 200 changes since the scenario was opened; it starts 
 
 ## 2.16 What is set in the file
 
-The editor keeps everything it does not set itself. The table in paragraph 1.3 lists these settings; chapters 4 to 11 describe them. Three cases are worth remembering:
+The editor keeps everything it does not set itself. The table in paragraph 1.3 lists these settings; chapters 4 to 11 describe them. A few cases are worth remembering:
 
-- **weather steps** beyond the first are modified in the file, but their time is moved in the timeline;
-- the **AI intelligence** entries (`[[ai.intel]]`) cannot be edited, but the editor keeps them when the doctrine, profile or level of a side is changed;
-- switching an AI side back to “player” or “scripted” in the Command tab **deletes** its `[[ai]]` table, initial intelligence included.
+- the **fire reserve** (`[[fire_reserve]]`), the **ammunition economy** (`[[ammo_economy]]`), the air game rules (`radar_battery`, `plan_first`) and the random time of an event (`jitter_min`) have no field: write them in the file; the air game rules and the random time can also be set in the Advanced sections (2.11), with the air tactics and the events;
+- **engagement zones** (`[[roe_zone]]`) are set in the Advanced sections;
+- switching an AI side back to “player” or “scripted” in the Command tab **deletes** its `[[ai]]` table, initial intelligence included; as long as the scenario stays open, switching it back to the AI restores its settings.

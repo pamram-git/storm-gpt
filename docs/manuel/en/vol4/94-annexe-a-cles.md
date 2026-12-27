@@ -1,6 +1,6 @@
 # Appendix A. Alphabetical reference of keys
 
-This appendix lists every key that the loader accepts in a scenario file: 358 lines, one per key and table, aliases included, spread across the tables and sub-tables. A key missing from this list is rejected on loading (4.3.1).
+This appendix lists every key that the loader accepts in a scenario file: 347 lines, one per key and table (tables with the same keys share a line), aliases included, spread across the tables and sub-tables. A key missing from this list is rejected on loading (4.3.1).
 
 ## A.1 How to read this appendix
 

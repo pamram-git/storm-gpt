@@ -51,11 +51,11 @@ The first setting makes the red side fire a single missile per aircraft, and clo
 | Message | Cause |
 |---|---|
 | `weapon_doctrine: unknown side "…"` | unknown side |
-| `weapon_doctrine: unknown domain "…" (air, surface, land, subsurface)` | unknown domain |
+| `weapon_doctrine: unknown domain "…" (air, surface, land, subsurface; terre, sous-marin)` | unknown domain |
 | `weapon_doctrine: no unit named "…"` | unknown unit |
 | `weapon_doctrine: rounds … (1 to 8)` | more than 8 rounds |
 | `weapon_doctrine: range_pct … (30 to 100)` | range out of bounds |
-| `weapon_doctrine: unit Some("…") is not of side …` | the unit is not of this side |
+| `weapon_doctrine: unit "…" is not of side …` | the unit is not of this side |
 
 ## 7.2 Air tactics: `[[air_tactics]]`
 
@@ -112,7 +112,7 @@ Here, the blue aircraft also avoid the batteries known by their radar alone, and
 |---|---|
 | `air_tactics: unknown side "…"` | unknown side |
 | `air_tactics: no unit named "…"` | unknown unit |
-| `air_tactics: unit Some("…") is not of side …` | the unit is not of this side |
+| `air_tactics: unit "…" is not of side …` | the unit is not of this side |
 | `air_tactics: two lines for side …` | two lines for the same side, or the same unit |
 
 ## 7.3 Air logistics: `[[air_logistics]]`
@@ -177,7 +177,7 @@ depth = false
 |---|---|
 | `sub_reflex: unknown side "…"` | unknown side |
 | `sub_reflex: no unit named "…"` | unknown unit |
-| `sub_reflex: unit Some("…") is not of side …` | the unit is not of this side |
+| `sub_reflex: unit "…" is not of side …` | the unit is not of this side |
 
 ## 7.5 Minefields: `[[minefield]]`
 
@@ -205,7 +205,7 @@ The mines are placed at random in the circle, where the bottom suits the chosen 
 
 By default, a side's mines never target its own vessels: the laying side knows its fields. With `own_risk = true`, they also threaten the ships and submarines of their side, anywhere in the field except in a channel of their side.
 
-The editor lays the fields (side, mine, centre, radius, number); the three options can only be written in the file.
+The editor sets all these fields, options included (Map tab, 2.6).
 
 ```toml
 # (extract)
@@ -222,11 +222,11 @@ own_risk = true
 
 | Message | Cause |
 |---|---|
-| `minefield: unknown side "…"` | unknown side |
-| `minefield: unknown weapon "…"` | unknown weapon |
-| `… is not a mine` | the named weapon is not a mine (the message begins with the name of the weapon) |
-| `minefield: ship_count … (1 to 10)` | counter out of bounds |
-| `minefield: moored_depth_m … (2 to 50)` | mooring depth out of bounds |
+| `minefield … (…): unknown side "…"` | unknown side; every message names the field by its rank in the file and its weapon: `minefield 2 (dbs:munition:…)` |
+| `minefield … (…): unknown weapon "…"` | unknown weapon |
+| `minefield … (…): … is not a mine` | the named weapon is not a mine |
+| `minefield … (…): ship_count … (1 to 10)` | counter out of bounds |
+| `minefield … (…): moored_depth_m … (2 to 50)` | mooring depth out of bounds |
 
 ## 7.6 Channels: `[[mine_channel]]`
 
@@ -258,9 +258,9 @@ width_m = 600
 
 | Message | Cause |
 |---|---|
-| `mine_channel: unknown side "…"` | unknown side or side in `known_by` |
-| `channel: at least two points` | fewer than two points |
-| `channel: width … m (50 to 5000)` | width out of bounds |
+| `mine_channel … (…): unknown side "…"` | unknown side or side in `known_by` |
+| `mine_channel … (…): at least two points` | fewer than two points |
+| `mine_channel … (…): width … m (50 to 5000)` | width out of bounds |
 
 ## 7.7 Zones of engagement: `[[roe_zone]]`
 

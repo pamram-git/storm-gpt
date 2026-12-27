@@ -87,6 +87,10 @@ REVISIONS = [
         ("vol4", "Nouvelle table [[ammo_economy]] (7.9) ; clés radar_battery et plan_first de [[air_tactics]] (7.2) ; annexe A à jour.",
          "New table [[ammo_economy]] (7.9); keys radar_battery and plan_first of [[air_tactics]] (7.2); appendix A updated."),
     ]),
+    (7, "27 DÉC 2026", "27 DEC 2026", [
+        ("vol4", "Audit : l'éditeur intégré décrit avec ses formulaires (étapes météo, espace, chenaux, plan de vol, missions navales et terrestres, cibles planifiées, batteries, événements, renseignement de l'IA, tables de comportement, géopolitique) et ses Sections avancées (2.4 à 2.16, 1.3) ; la vérification de l'éditeur lit l'espace et la géopolitique (2.11, 12.1) ; 27 tables et ordre d'écriture (4.2, 4.6) ; messages du chargeur corrigés (5.2.8, 7.1 à 7.6, 8.2, 10.6, 11.2, 12.2.2) ; menus de STORM Editor (13.5.1).",
+         "Audit: the built-in editor described with its forms (weather steps, space, channels, flight plan, naval and ground missions, planned targets, batteries, events, AI intelligence, behaviour tables, geopolitics) and its Advanced sections (2.4 to 2.16, 1.3); the editor's check reads space and geopolitics (2.11, 12.1); 27 tables and writing order (4.2, 4.6); loader messages corrected (5.2.8, 7.1 to 7.6, 8.2, 10.6, 11.2, 12.2.2); STORM Editor menus (13.5.1)."),
+    ]),
 ]
 MONTHS_UP = ["JAN", "FÉV", "MAR", "AVR", "MAI", "JUIN", "JUIL", "AOÛT", "SEPT", "OCT", "NOV", "DÉC"]
 MONTHS_EN = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"]

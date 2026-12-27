@@ -87,7 +87,7 @@ An aircraft placed from the catalogue receives the position of the click: it wou
 The Su-35Ss will wait on the ground at Chkalovsk for thirty minutes, then take off towards their destination. They are not in a scenario mission: the red AI remains free to use them for its own missions (volume 3, 8.6.1).
 
 :::conseil
-A unit that has a position keeps it: the editor cannot clear it. If you placed an aircraft from the catalogue by mistake, delete it and recreate it with Add, or remove its `lat` and `lon` keys in the file.
+An aircraft that has a position starts airborne, even if it has a base. If you placed it from the catalogue by mistake, clear its position with the cross next to **Position**, in its card: it then waits on the ground, at its base.
 :::
 
 ### 3.8.1 A group template, for later

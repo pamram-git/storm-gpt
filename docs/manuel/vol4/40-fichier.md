@@ -75,7 +75,7 @@ Tout ce qui suit `#` sur une ligne est un commentaire. Le fichier est en UTF-8 :
 
 ## 4.2 Les tables d'un scénario
 
-Un scénario compte au plus vingt-trois tables de premier niveau. Six sont des tables simples, les autres des tableaux de tables :
+Un scénario compte au plus vingt-sept tables de premier niveau. Six sont des tables simples, les autres des tableaux de tables :
 
 | Table | Forme | Rôle | Chapitre |
 |---|---|---|---|
@@ -102,6 +102,10 @@ Un scénario compte au plus vingt-trois tables de premier niveau. Six sont des t
 | `[[air_tactics]]` | tableau | tactiques aériennes | 7.2 |
 | `[[air_logistics]]` | tableau | logistique aérienne des camps | 7.3 |
 | `[[sub_reflex]]` | tableau | immersion automatique des sous-marins | 7.4 |
+| `[[roe_zone]]` | tableau | zones d'engagement | 7.7 |
+| `[[fire_reserve]]` | tableau | réserve de feu | 7.8 |
+| `[[ammo_economy]]` | tableau | économie des munitions | 7.9 |
+| `[[event]]` | tableau | événements du scénario | 9.5 |
 
 L'ordre des tables dans le fichier est libre, à deux exceptions près, qui tiennent à l'ordre de lecture :
 
@@ -235,10 +239,10 @@ Livrez toujours le `.toml` et le `.html` ensemble. La fiche illustrée n'est pas
 Quand l'éditeur enregistre un fichier, il le relit, puis le réécrit entièrement :
 
 - une ligne de commentaire en tête rappelle que le fichier vient de l'éditeur ; **tous les autres commentaires disparaissent** ;
-- les tables sont écrites dans un ordre fixe : en-tête, météo, bases, itinéraires, unités, formations, batteries, commandement, IA, objectifs, missions, groupes de coordination, cibles planifiées, fin, champs de mines, chenaux, espace, géopolitique, emploi des armes, tactiques aériennes, logistique aérienne, immersion ;
+- les tables sont écrites dans un ordre fixe : en-tête, météo, bases, itinéraires, unités, formations, batteries, commandement, IA, objectifs, missions, groupes de coordination, cibles planifiées, fin, champs de mines, chenaux, espace, géopolitique, emploi des armes, tactiques aériennes, économie des munitions, réserve de feu, logistique aérienne, immersion, zones d'engagement, événements, briefings ;
 - les nombres décimaux sont écrits avec leur partie décimale (`12.0`) ;
 - les tables en ligne deviennent des sous-tables (`[objective.zone]`, `[[base.stock]]`) ;
-- les listes vides et les clés facultatives absentes ne sont pas écrites ; quelques clés le sont toujours avec leur valeur par défaut : `count` et `delay_min` d'une unité, `heading` et `delay_min` d'une formation, `value` et `phase` d'un objectif, `seed` et `description` de l'en-tête ;
+- les listes vides et les clés facultatives absentes ne sont pas écrites ; quelques clés le sont toujours avec leur valeur par défaut : `count` et `delay_min` d'une unité, `heading` et `delay_min` d'une formation, `value` et `phase` d'un objectif, `seed` et `description` de l'en-tête, `elevation_m` d'une base, `lat`, `lon` et `radius_km` d'une zone de mission ou d'objectif (même quand c'est un polygone) ;
 - les valeurs sont gardées telles quelles : un type de mission écrit `cap` reste `cap` tant qu'on ne le change pas dans l'éditeur, qui l'affiche sous son nom français.
 
 Le fichier réécrit est équivalent à l'original : il se charge de la même façon. Seule la présentation change.

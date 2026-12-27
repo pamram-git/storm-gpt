@@ -85,7 +85,7 @@ Note that the altitude of a mission is written `alt`, not `alt_m` as for a unit 
 
 The editor writes the French form; it displays an English form read from a file under its French name, and keeps it as it is as long as the type is not changed.
 
-**Domains of a strike.** `domains` lists the domains of the targets: `air`, `surface`, `sous-marin` (or `subsurface`), `terre` (or `land`). Without the key, a strike targets surface and land. The editor only offers surface and land.
+**Domains of a strike.** `domains` lists the domains of the targets: `air`, `surface`, `sous-marin` (or `subsurface`), `terre` (or `land`). Without the key, a strike targets surface and land. The editor offers the four domains.
 
 **The escort** has no zone: it follows the mission designated by `lead`, which must be written **before** it in the file. Likewise, the mission named by a fire support's `supported` must be written before it.
 
@@ -666,4 +666,4 @@ All mission messages begin with `mission` followed by the name of the mission.
 | `mission …: axis, start_min and end_min are for electronic support missions (soutien-electronique)` | electronic support key on another type |
 | `mission …: speed_kt is for convoy (convoi) and electronic support missions (soutien-electronique)` | `speed_kt` on a type other than the convoy or the electronic support |
 
-For links and planning, the name of the mission can appear twice in the message (`mission Frappe: mission Frappe: the chain loops back to it`): the first comes from the loader, the second from the engine.
+For links and planning, the message comes from the engine; the loader does not add the mission's name when the engine has already written it: `mission Frappe: the chain loops back to it`.

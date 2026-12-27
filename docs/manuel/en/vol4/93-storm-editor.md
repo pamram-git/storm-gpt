@@ -150,11 +150,11 @@ Choose the side (*Blue* or *Red*), then a tool. The mission is laid at the centr
 | *+ Strike* | `frappe` | 40 × 30 km box | 7,000 m, ship and land targets |
 | *+ Recon* | `reconnaissance` | 25 km circle | 6,000 m |
 | *+ Naval patrol* | `patrouille-navale` | 80 × 60 km box | |
-| *+ Tanker track* | `ravitailleur` | 80 km racetrack | 8,000 m |
-| *+ AEW* | `guet-aerien` | 60 km racetrack | 9,000 m |
+| *+ Tanker track* | `ravitailleur` | 80 km racetrack | 8,000 m, 1 aircraft on station |
+| *+ AEW* | `guet-aerien` | 60 km racetrack | 9,000 m, 1 aircraft on station |
 | *+ Resupply* | `ravitaillement` | line from base to base | rotations until the end (13.5.5) |
 
-A right-click on the map, *New mission here*, also lays a mission of one of the eleven kinds of the built-in editor, with a 20 km circle. Chapter 6 describes each kind.
+A right-click on the map, *New blue mission here* (or *red*, after the side chosen), also lays a mission of one of these eleven kinds, with a 20 km circle: *Combat air patrol*, *Fighter sweep*, *Strike*, *SEAD*, *Airborne early warning*, *Air refuelling*, *Reconnaissance*, *Sea patrol*, *ASW patrol*, *Ground attack*, *Ground defence*. Chapter 6 describes each kind.
 
 ### 13.5.2 Handles
 
@@ -244,7 +244,7 @@ The timeline, at the bottom of the window, shows everything that has a time: del
 | a mission zone | edit, rename, kind, side, units assigned, centre, delete |
 | a route, a route point | 13.5.6 |
 | resupply a base by air | 13.5.5 |
-| an empty point | add a platform or an air base here, new mission here, draw route from here, paste the copied unit, centre the map |
+| an empty point | add a platform or an air base here, new mission of the chosen side here, draw route from here, paste the copied unit, centre the map |
 
 Each action is a single undo step.
 

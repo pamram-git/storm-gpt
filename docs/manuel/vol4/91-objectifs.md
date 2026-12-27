@@ -190,7 +190,7 @@ Exemple : bleu a deux objectifs de valeur 10 et 5, rouge un objectif de valeur 5
 | `end: objectives "…" (blue, red, any, both)` | camp inconnu |
 | `end: score_margin must be positive` | écart nul ou négatif |
 | `end: attrition_pct … (0 to 100)` | part hors bornes (0 exclu) |
-| `end attrition_domains: unknown domain "…" (air, surface, sous-marin, terre)` | milieu inconnu |
+| `end attrition_domains: unknown domain "…" (air, surface, subsurface, land; sous-marin, terre)` | milieu inconnu |
 | `end: quiet_hours must be positive` | durée nulle ou négative |
 | `bad UTC time "…" (expected YYYY-MM-DDTHH:MM:SSZ)` | `at` illisible |
 

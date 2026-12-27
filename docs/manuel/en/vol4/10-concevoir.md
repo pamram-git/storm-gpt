@@ -149,30 +149,22 @@ An outcome that changes completely from one seed to another signals a fragile sc
 
 ## 1.3 Editor or file?
 
-The editor covers the essentials: header, weather and fronts, space, end, units and formations, bases and stocks, routes, minefields, jamming zones, objectives, missions and their links, coordination groups, command of the sides, order delays, air logistics of the sides. It checks, measures and tests.
+The editor covers nearly everything: header, weather, fronts and their steps, space, end, units and formations, bases and stocks, routes, minefields and channels, jamming zones, objectives, missions, their links and their flight plans, coordination groups, planned targets, batteries, command of the sides and AI intelligence, order delays, air logistics, weapon employment, air tactics, dive reflex, geopolitics, scenario events. It checks, measures and tests.
 
-Other settings can only be written in the file. The editor **keeps** them when it opens and then resaves a file (it only loses the comments):
+A few settings have no field. They are written in the file, or in the **Advanced sections** of the File tab (2.11), which show a table as TOML text. The editor **keeps** them when it opens and then resaves a file (it only loses the comments):
 
-| Setting | Table or key | Chapter |
-|---|---|---|
-| AI initial intelligence | `[[ai.intel]]` | 8 |
-| Air defence batteries | `[[battery]]` | 5 |
-| Command post, reflexes of a side | `[[command]]`: `post`, `reflexes` | 5 |
-| Planned targets | `[[planned_target]]` | 5 |
-| Platforms targeted by a “destroy” objective | `[[objective]]`: `platforms` | 10 |
-| Waypoints of an air mission | `[[mission.waypoints]]` | 6 |
-| Relief from the base, mission by mission | `[[mission]]`: `relief_pool` | 6 |
-| Embarked aircraft, aircraft carrier magazine | `[[unit]]`: `ship`, `stock` | 5 |
-| Facing of a unit, nation of a single unit | `[[unit]]`: `heading`, `nation` | 5 |
-| Vehicle replacement, nation, emissions of a formation | `[[formation]]`: `replace`, `nation`, `emcon` | 5 |
-| Minefield options, channels | `ship_count`, `moored_depth_m`, `own_risk`, `[[mine_channel]]` | 7 |
-| Weapon employment, air tactics, depth | `[[weapon_doctrine]]`, `[[air_tactics]]`, `[[sub_reflex]]` | 7 |
-| Ammunition economy, air game rules | `[[ammo_economy]]`, `[[air_tactics]]`: `radar_battery`, `plan_first` | 7 |
-| Zones of engagement | `[[roe_zone]]` | 7 |
-| Weather changes over time | steps beyond the first, `cloud_top_m`, `cell_km` | 11 |
-| Satellites added or removed, reference point, space weapons | `[space]`: `side`, `area`, `roe` | 11 |
-| Geopolitics, events, cyber | `[geopolitics]` | 9, 11 |
-| Scenario events: trigger, conditions, actions | `[[event]]` | 9 |
+| Setting | Table or key | Chapter | Advanced sections |
+|---|---|---|---|
+| Briefings of the sides | `[briefing]` | 4 | no (STORM Editor sets them, 13.3) |
+| Troops on board at the start, set-down, ground alert | `[[unit]]`: `embarked_in`, `disembark_at`, `airdrop_at`, `alert` | 5 | no (STORM Editor sets the first three, 13.4.6) |
+| Aircraft wanted on station | `[[mission]]`: `on_station` | 6 | no (STORM Editor, 13.5.4) |
+| Axis of an electronic support | `[[mission]]`: `axis` | 6 | no |
+| Strict release line of a strike | `[[mission]]`: `standoff`, `release_distance_km`, `release_policy`, `munition_transit_min` | 6 | no |
+| Fuel stock of a base | `[[base]]`: `fuel_kg` | 5 | no (STORM Editor, 13.4.1) |
+| Air game rules | `[[air_tactics]]`: `radar_battery`, `plan_first` | 7 | yes |
+| Zones of engagement | `[[roe_zone]]` | 7 | yes |
+| Fire reserve, ammunition economy | `[[fire_reserve]]`, `[[ammo_economy]]` | 7 | no |
+| Random time of an event | `[[event]]`: `jitter_min` | 9 | yes |
 
 The safest method combines the two: build the scenario in the editor, save, add in the file what the editor does not set, then reopen it in the editor to check and test.
 

@@ -190,7 +190,7 @@ Balance the values between the sides. If only one side has objectives, the other
 | `end: objectives "…" (blue, red, any, both)` | unknown side |
 | `end: score_margin must be positive` | zero or negative margin |
 | `end: attrition_pct … (0 to 100)` | share out of bounds (0 excluded) |
-| `end attrition_domains: unknown domain "…" (air, surface, sous-marin, terre)` | unknown domain |
+| `end attrition_domains: unknown domain "…" (air, surface, subsurface, land; sous-marin, terre)` | unknown domain |
 | `end: quiet_hours must be positive` | zero or negative duration |
 | `bad UTC time "…" (expected YYYY-MM-DDTHH:MM:SSZ)` | unreadable `at` |
 

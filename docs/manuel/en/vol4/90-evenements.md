@@ -168,7 +168,7 @@ message = "Les deux parties acceptent un cessez-le-feu sous l'égide de l'ONU"
 | `geopolitics: event …: no country "…"` | unknown country code |
 | `geopolitics: event …: end "…" (blue, red or draw)` | unknown end |
 
-These errors only appear with geopolitics active: the editor's check does not see them, but the ten-minute test and the launch of the simulation do (2.11).
+These errors only appear with geopolitics active: the editor's check and the ten-minute test always turn it on; at launch, the option must be on for the player (2.11).
 
 ## 9.5 Scenario events: `[[event]]`
 
@@ -265,7 +265,7 @@ trigger = { type = "objective", objective = "Protect the bridge", outcome = "fai
 end = "red"
 ```
 
-In the editor, the section is set as text in the File tab, **Advanced sections**, entry "Scenario events [[event]]"; the live checks verify the result.
+In the editor, events are built in the Timeline tab, **Scenario events** section (2.9); the random time (`jitter_min`) is set in the File tab, **Advanced sections**, entry "Scenario events [[event]]". The live checks verify the result. In STORM Editor, it is the Events step (13.6).
 
 ### 9.5.4 Error messages
 

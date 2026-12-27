@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
-"""Checks that annex A of the volume 4 (docs/manuel/vol4/94-annexe-a-cles.md) lists the keys
+"""Checks that annex A of the volume 4 (docs/manuel/vol4/94-annexe-a-cles.md and its English
+twin docs/manuel/en/vol4/94-annexe-a-cles.md) lists the keys
 the scenario loader accepts (crates/storm-scenario/src/file.rs), table by table.
 
 Each annex table label maps to the loader structs that read its keys. Exit status 1 when a
 mapped table has a key missing from the annex, or a key listed in the annex that the loader does
-not read (aliases are accepted in the annex only when the loader declares them).
+not read (aliases are accepted in the annex only when the loader declares them), or a table of
+the annex that TABLES does not map.
 
 Usage: python3 tools/manual/check_annex.py
 """
@@ -13,6 +15,7 @@ import collections, pathlib, re, sys
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 LOADER = ROOT / "crates/storm-scenario/src/file.rs"
 ANNEX = ROOT / "docs/manuel/vol4/94-annexe-a-cles.md"
+ANNEX_EN = ROOT / "docs/manuel/en/vol4/94-annexe-a-cles.md"
 
 # annex table label -> loader structs whose fields are its keys
 TABLES = {
@@ -28,7 +31,7 @@ TABLES = {
     "[[base.stock]]": ["StockSpec"],
     "[[route]]": ["RouteSpec"],
     "[[unit]]": ["UnitFileSpec"],
-    "[[unit.stock]]": ["StoreSpec"],
+    "[[unit.stock]]": ["StockSpec"],
     "[[unit.stores]]": ["StoreSpec"],
     "[[formation]]": ["FormationFileSpec"],
     "[[battery]]": ["BatteryFileSpec"],
@@ -37,8 +40,11 @@ TABLES = {
     "[[ai.intel]]": ["IntelFileSpec"],
     "[[objective]]": ["ObjectiveFileSpec"],
     "[[mission]]": ["MissionFileSpec"],
-    "[[mission.load]]": ["StoreSpec"],
+    "[[mission.load]]": ["StockSpec"],
     "[[mission.waypoints]]": ["WaypointFileSpec"],
+    "[mission.zone]": ["ZoneFileSpec"],
+    "[mission.fallback]": ["ZoneFileSpec"],
+    "[objective.zone]": ["ZoneFileSpec"],
     "[[coord_group]]": ["CoordGroupFileSpec"],
     "[[planned_target]]": ["PlannedFileSpec"],
     "[[minefield]]": ["MinefieldFileSpec"],
@@ -59,6 +65,7 @@ TABLES = {
     "[[fire_reserve]]": ["FireReserveFileSpec"],
     "[[ammo_economy]]": ["AmmoEconomyFileSpec"],
     "[[event]]": ["EventFileSpec"],
+    "[event.trigger]": ["EventCondFileSpec"],
     "[[event.condition]]": ["EventCondFileSpec"],
     "[event.message]": ["EventMessageFileSpec"],
     "[event.roe]": ["EventRoeFileSpec"],
@@ -114,7 +121,22 @@ def annex_keys(text):
 
 def main():
     structs = loader_structs(LOADER.read_text(encoding='utf-8'))
-    annex = annex_keys(ANNEX.read_text(encoding='utf-8'))
+    failures = 0
+    for path in (ANNEX, ANNEX_EN):
+        print(f"--- {path.relative_to(ROOT)}")
+        text = path.read_text(encoding='utf-8')
+        failures += check(structs, annex_keys(text))
+        # the count of key lines announced in the introduction
+        said = re.search(r'(\d+) (?:lignes|lines), ', text)
+        rows = sum(1 for l in text[text.index('A.3'):].split('\n') if l.startswith('| `'))
+        if not said or int(said.group(1)) != rows:
+            print(f"nombre de lignes annoncé {said.group(1) if said else '?'}, compté {rows}")
+            failures += 1
+    print("annexe A : concordance parfaite (FR et EN)" if failures == 0 else f"annexe A : {failures} table(s) en écart")
+    return 1 if failures else 0
+
+
+def check(structs, annex):
     failures = 0
     for label, names in TABLES.items():
         missing_struct = [n for n in names if n not in structs]
@@ -142,8 +164,8 @@ def main():
     unchecked = sorted(t for t in annex if t not in TABLES)
     if unchecked:
         print(f"tables de l'annexe non vérifiées (à ajouter à TABLES) : {', '.join(unchecked)}")
-    print("annexe A : concordance parfaite" if failures == 0 else f"annexe A : {failures} table(s) en écart")
-    return 1 if failures else 0
+        failures += 1
+    return failures
 
 
 if __name__ == '__main__':

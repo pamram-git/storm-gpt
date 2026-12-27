@@ -14,7 +14,7 @@ Un scénario passe par plusieurs contrôles avant d'être joué : la lecture du 
 La construction s'arrête à la **première erreur** : corrigez-la, puis relancez la vérification pour voir la suivante. L'ordre de construction est celui du paragraphe 1.1.1 : en-tête et fin, météo, itinéraires, formations, unités, batteries, bases et stocks, champs de mines, chenaux, magasins, commandement, objectifs, missions et leurs liens, groupes de coordination, réglages par camp, cibles planifiées, IA, espace, géopolitique.
 
 :::attention
-La vérification de l'éditeur et ses contrôles en direct construisent le scénario **sans l'espace ni la géopolitique**. Les erreurs de `[space]` et de `[geopolitics]` n'apparaissent qu'au test de dix minutes (géopolitique toujours, espace si `enabled = true`) et au lancement de la simulation avec les options correspondantes. Testez toujours un scénario qui contient ces sections.
+La vérification de l'éditeur et ses contrôles en direct construisent le scénario **avec l'espace et la géopolitique**, quelles que soient vos options : les erreurs de `[space]` et de `[geopolitics]` s'y affichent. Une section coupée par `enabled = false` n'est pas lue. Le test de dix minutes active la géopolitique, et l'espace seulement si `[space] enabled = true`. Le joueur qui a coupé l'espace ou la géopolitique dans ses options joue le scénario sans ces sections.
 :::
 
 ## 12.2 Lire un message du chargeur
@@ -60,9 +60,11 @@ Chaque fiche des chapitres 5 à 11 se termine par la liste de ses messages :
 | Missions, points de route | `mission …:` | 6.9 |
 | Groupes de coordination | `coord_group …:` | 6.7.2 |
 | Emploi des armes, tactiques, immersion, logistique | `weapon_doctrine:`, `air_tactics:`, `sub_reflex:`, `air_logistics:` | 7.1 à 7.4 |
-| Champs de mines, chenaux | `minefield:`, `mine_channel:`, `channel:` | 7.5, 7.6 |
+| Champs de mines, chenaux | `minefield … (…):`, `mine_channel … (…):` | 7.5, 7.6 |
+| Zones d'engagement, réserve de feu, économie des munitions | `roe_zone:`, `roe_zone …:`, `fire_reserve:`, `ammo_economy:` | 7.7 à 7.9 |
 | IA | `ai:`, `ai intel:` | 8.1, 8.2 |
-| Événements | `geopolitics: event …:` | 9.4 |
+| Événements de la géopolitique | `geopolitics: event …:` | 9.4 |
+| Événements du scénario | `event …:` | 9.5.4 |
 | Objectifs, fin | `objective …:`, `end:` | 10.6 |
 | Météo | `precip`, `weather zone …:`, `weather front …:` | 11.1 |
 | Espace, brouillage | `space:` | 11.2.5 |
@@ -87,7 +89,7 @@ Le chargeur refuse beaucoup d'erreurs, mais en laisse passer d'autres, qui donne
 | `delay_min` négatif | compté comme 0 | — |
 | groupe de coordination sans mission | aucun effet | contrôles de l'éditeur |
 
-Le chargeur **refuse** : zone de rayon nul ou polygone de moins de trois points ; objectif de valeur négative ou de phase 0 ; `drift_to` sans `drift_kt` (ou l'inverse) ; `loadout` avec `stores` ; `patrol` avec `goto` ; points de route ou logistique aérienne sur un ravitaillement, logistique aérienne sur une mission navale ou terrestre ; deux unités, formations ou missions de même nom ; deux `[[ai]]` pour un camp ; plusieurs `delays` ou deux postes de commandement pour un camp ; deux lignes `[[weapon_doctrine]]`, `[[air_tactics]]`, `[[sub_reflex]]` ou `[[air_logistics]]` de même clé ; code de pays inconnu dans `remove` ; plus de 10 équipes `cyber`. Il **signale** au chargement, sans refuser : un `delay_min` d'unité sans ordre de départ, un `min_launch` supérieur au nombre d'avions affectés, des renforts de géopolitique quand l'option est coupée. Un objectif « interdire » sans `domains` interdit tous les milieux ; « tenir » et « interdire » comptent pour les phases et pour la fin sur objectifs tranchés après une heure tenue (10.3, 10.4).
+Le chargeur **refuse** : zone de rayon nul ou polygone de moins de trois points ; objectif de valeur négative ou de phase 0 ; `drift_to` sans `drift_kt` (ou l'inverse) ; `loadout` avec `stores` ; `patrol` avec `goto` ; points de route ou logistique aérienne sur un ravitaillement, logistique aérienne sur une mission navale ou terrestre ; deux unités, formations ou missions de même nom ; deux `[[ai]]` pour un camp ; plusieurs `delays` ou deux postes de commandement pour un camp ; deux lignes `[[weapon_doctrine]]`, `[[air_tactics]]`, `[[sub_reflex]]`, `[[air_logistics]]` ou `[[ammo_economy]]` de même clé ; code de pays inconnu dans `remove` ; plus de 10 équipes `cyber`. Il **signale** au chargement, sans refuser : un `delay_min` d'unité sans ordre de départ, un `min_launch` supérieur au nombre d'avions affectés, des renforts de géopolitique quand l'option est coupée. Un objectif « interdire » sans `domains` interdit tous les milieux ; « tenir » et « interdire » comptent pour les phases et pour la fin sur objectifs tranchés après une heure tenue (10.3, 10.4).
 
 ## 12.5 Bonnes pratiques
 

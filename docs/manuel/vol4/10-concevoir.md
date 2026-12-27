@@ -149,30 +149,22 @@ Une issue qui change du tout au tout d'une graine à l'autre signale un scénari
 
 ## 1.3 Éditeur ou fichier ?
 
-L'éditeur couvre l'essentiel : en-tête, météo et fronts, espace, fin, unités et formations, bases et stocks, itinéraires, champs de mines, zones de brouillage, objectifs, missions et leurs liens, groupes de coordination, commandement des camps, délais d'ordres, logistique aérienne des camps. Il vérifie, mesure et teste.
+L'éditeur couvre presque tout : en-tête, météo, fronts et leurs étapes, espace, fin, unités et formations, bases et stocks, itinéraires, champs de mines et chenaux, zones de brouillage, objectifs, missions, leurs liens et leurs plans de vol, groupes de coordination, cibles planifiées, batteries, commandement des camps et renseignement de l'IA, délais d'ordres, logistique aérienne, emploi des armes, tactiques aériennes, réflexe de plongée, géopolitique, événements du scénario. Il vérifie, mesure et teste.
 
-D'autres réglages ne s'écrivent que dans le fichier. L'éditeur les **conserve** quand il ouvre puis réenregistre un fichier (il ne perd que les commentaires) :
+Quelques réglages n'ont pas de champ. Ils s'écrivent dans le fichier, ou dans les **Sections avancées** de l'onglet Fichier (2.11), qui présentent une table en texte TOML. L'éditeur les **conserve** quand il ouvre puis réenregistre un fichier (il ne perd que les commentaires) :
 
-| Réglage | Table ou clé | Chapitre |
-|---|---|---|
-| Renseignement initial de l'IA | `[[ai.intel]]` | 8 |
-| Batteries de défense aérienne | `[[battery]]` | 5 |
-| Poste de commandement, réflexes d'un camp | `[[command]]` : `post`, `reflexes` | 5 |
-| Cibles planifiées | `[[planned_target]]` | 5 |
-| Plateformes visées par un objectif « détruire » | `[[objective]]` : `platforms` | 10 |
-| Points de route d'une mission aérienne | `[[mission.waypoints]]` | 6 |
-| Relève par la base, mission par mission | `[[mission]]` : `relief_pool` | 6 |
-| Aéronef embarqué, magasin d'un porte-avions | `[[unit]]` : `ship`, `stock` | 5 |
-| Orientation d'une unité, nation d'une unité unique | `[[unit]]` : `heading`, `nation` | 5 |
-| Remplacement de véhicules, nation, émissions d'une formation | `[[formation]]` : `replace`, `nation`, `emcon` | 5 |
-| Options d'un champ de mines, chenaux | `ship_count`, `moored_depth_m`, `own_risk`, `[[mine_channel]]` | 7 |
-| Emploi des armes, tactiques aériennes, immersion | `[[weapon_doctrine]]`, `[[air_tactics]]`, `[[sub_reflex]]` | 7 |
-| Économie des munitions, règles de jeu aériennes | `[[ammo_economy]]`, `[[air_tactics]]` : `radar_battery`, `plan_first` | 7 |
-| Zones d'engagement | `[[roe_zone]]` | 7 |
-| Évolution de la météo dans le temps | étapes au-delà de la première, `cloud_top_m`, `cell_km` | 11 |
-| Satellites ajoutés ou retirés, point de référence, armes spatiales | `[space]` : `side`, `area`, `roe` | 11 |
-| Géopolitique, événements, cyber | `[geopolitics]` | 9, 11 |
-| Événements du scénario : déclencheur, conditions, actions | `[[event]]` | 9 |
+| Réglage | Table ou clé | Chapitre | Sections avancées |
+|---|---|---|---|
+| Briefings des camps | `[briefing]` | 4 | non (STORM Editor les règle, 13.3) |
+| Troupes à bord au départ, dépose, alerte au sol | `[[unit]]` : `embarked_in`, `disembark_at`, `airdrop_at`, `alert` | 5 | non (STORM Editor règle les trois premières, 13.4.6) |
+| Avions voulus en station | `[[mission]]` : `on_station` | 6 | non (STORM Editor, 13.5.4) |
+| Axe d'un soutien électronique | `[[mission]]` : `axis` | 6 | non |
+| Ligne de largage stricte d'une frappe | `[[mission]]` : `standoff`, `release_distance_km`, `release_policy`, `munition_transit_min` | 6 | non |
+| Stock de carburant d'une base | `[[base]]` : `fuel_kg` | 5 | non (STORM Editor, 13.4.1) |
+| Règles de jeu aériennes | `[[air_tactics]]` : `radar_battery`, `plan_first` | 7 | oui |
+| Zones d'engagement | `[[roe_zone]]` | 7 | oui |
+| Réserve de feu, économie des munitions | `[[fire_reserve]]`, `[[ammo_economy]]` | 7 | non |
+| Heure aléatoire d'un événement | `[[event]]` : `jitter_min` | 9 | oui |
 
 La méthode la plus sûre combine les deux : construisez le scénario dans l'éditeur, enregistrez, ajoutez dans le fichier ce que l'éditeur ne règle pas, puis rouvrez-le dans l'éditeur pour vérifier et tester.
 

@@ -87,7 +87,7 @@ Un aéronef posé depuis le catalogue reçoit la position du clic : il commencer
 Les Su-35S attendront au sol à Chkalovsk pendant trente minutes, puis décolleront vers leur destination. Ils ne sont pas dans une mission du scénario : l'IA rouge reste libre de les employer à ses propres missions (volume 3, 8.6.1).
 
 :::conseil
-Une unité qui a une position la garde : l'éditeur ne sait pas l'effacer. Si vous avez posé un aéronef depuis le catalogue par erreur, supprimez-le et recréez-le avec Ajouter, ou retirez ses clés `lat` et `lon` dans le fichier.
+Un aéronef qui a une position commence en vol, même s'il a une base. Si vous l'avez posé depuis le catalogue par erreur, effacez sa position par la croix à côté de **Position**, dans sa fiche : il attend alors au sol, à sa base.
 :::
 
 ### 3.8.1 Un modèle de groupe, pour plus tard
