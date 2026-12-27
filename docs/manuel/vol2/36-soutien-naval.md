@@ -128,7 +128,7 @@ Hypothèses STORM sauf l'intervalle de lancement.
 **Réglage** : automatique ; vitesse et cap du navire sont libres.
 **IA** : identique pour ses porte-aéronefs.
 **Journal** : voir le chapitre aérien.
-**Limites** : le vent sur le pont n'est pas modélisé (le navire n'a pas besoin de se mettre face au vent) ; pas de limite de vitesse ni de cap pendant les opérations ; le tremplin des porte-aéronefs qui en ont un n'est qu'un dessin du schéma « Compartiments ».
+**Limites** : le vent sur le pont n'est pas modélisé (le navire n'a pas besoin de se mettre face au vent) ; pas de limite de vitesse ni de cap pendant les opérations ; sans catapulte (tremplin ou pont plat), les décollages sont plus espacés et la masse au décollage est limitée (2.2.5).
 :::
 
 :::attention

@@ -67,7 +67,7 @@ The AI pursues only the objectives of its side **in the current phase** (`[[obje
 |---|---|---|---|---|
 | `tenir` (`hold`) | the zone | defensive | land | garrisons; defence by the free formations if it becomes the main effort; fighter patrol (NATO); reconnaissance |
 | `prendre` (`take`) | the zone | offensive | land | ground attack if the force ratio allows; strikes on the known land targets; reconnaissance |
-| `interdire` (`deny`) | the zone | defensive | those of the `domains` key | at sea (`surface`, `sous-marin`): naval patrol (anti-submarine with `sous-marin`), defensive mining, mine hunting; on land: as “hold”; in the air alone: fighter patrol (NATO) |
+| `interdire` (`deny`), with or without the tolerance `allowed` | the zone | defensive | those of the `domains` key | at sea (`surface`, `sous-marin`): naval patrol (anti-submarine with `sous-marin`), defensive mining, mine hunting; on land: as “hold”; in the air alone: fighter patrol (NATO) |
 | `detruire` (`destroy`) | the zone | offensive | surface if the zone is at sea, land if ashore (both when the side's map does not tell) | strikes on the targets of these domains; offensive mining if the zone is at sea and escalation allows; ground attack by the free formations if ashore |
 | `neutraliser` (`neutralise`) | the zone | offensive | as `detruire` | as `detruire`: the AI makes no difference between destroying and putting out of action |
 | `proteger` (`protect`) | circle of 20 km around the barycentre of the units to protect still alive | defensive | those of the protected units | garrisons (at the start), fighter patrol (NATO), naval patrol, defensive mining if the centre is at sea, reconnaissance |
@@ -134,8 +134,10 @@ Several tables set automatic behaviours **for an entire side or a unit**, whatev
 | `notch` | beaming (notch) |
 | `emcon` | emissions according to the threat |
 | `profile` | attack profile of strikes |
+| `radar_battery` | game rule “batteries known by their radar” |
+| `plan_first` | game rule “flight plan before the release line” |
 
-Each behaviour is `true` or `false`; a missing key keeps the side's setting, or the default (all active). The detail is in volume 2 (2.5).
+Each key is `true` or `false`; a missing key keeps the side's setting, or the default (the four tactics on, the two game rules off). The AI does not touch the game rules. The detail is in volume 2 (2.5 and 2.5.9).
 
 ### 8.5.2 Air logistics: `[[air_logistics]]`
 
@@ -168,7 +170,7 @@ Without a line, the reflex is active for all sides. An explicit depth order from
 | `rounds` | rounds fired per target, from 1 to 8 |
 | `range_pct` | firing distance as a percentage of range, from 30 to 100 |
 
-These settings apply to the AI's units as to yours; the AI does not modify them.
+These settings apply to the AI's units as to yours; the AI does not modify them. The same holds for the fire reserve (`[[fire_reserve]]`, volume 4, 7.8) and the ammunition economy (`[[ammo_economy]]`, volume 4, 7.9; volume 2, 6.4.4): the AI does not set them by itself, but its units apply them if the scenario sets them for those units or for its side.
 
 ### 8.5.5 Command: `[[command]]`
 

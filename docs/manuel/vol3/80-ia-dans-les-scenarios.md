@@ -67,7 +67,7 @@ L'IA ne poursuit que les objectifs de son camp **dans la phase en cours** (table
 |---|---|---|---|---|
 | `tenir` (`hold`) | la zone | défensif | terre | garnisons ; défense par les formations libres s'il devient l'effort principal ; patrouille de chasse (OTAN) ; reconnaissance |
 | `prendre` (`take`) | la zone | offensif | terre | attaque terrestre si le rapport de forces le permet ; frappes sur les cibles terrestres connues ; reconnaissance |
-| `interdire` (`deny`) | la zone | défensif | ceux de la clé `domains` | en mer (`surface`, `sous-marin`) : patrouille navale (anti-sous-marine avec `sous-marin`), minage défensif, chasse aux mines ; sur terre : comme « tenir » ; en l'air seul : patrouille de chasse (OTAN) |
+| `interdire` (`deny`), avec ou sans tolérance `allowed` | la zone | défensif | ceux de la clé `domains` | en mer (`surface`, `sous-marin`) : patrouille navale (anti-sous-marine avec `sous-marin`), minage défensif, chasse aux mines ; sur terre : comme « tenir » ; en l'air seul : patrouille de chasse (OTAN) |
 | `detruire` (`destroy`) | la zone | offensif | surface si la zone est en mer, terre si elle est à terre (les deux si la carte du camp ne le dit pas) | frappes sur les cibles de ces domaines ; minage offensif si la zone est en mer et l'escalade le permet ; attaque terrestre par les formations libres si elle est à terre |
 | `neutraliser` (`neutralise`) | la zone | offensif | comme `detruire` | comme `detruire` : l'IA ne fait pas de différence entre détruire et mettre hors de combat |
 | `proteger` (`protect`) | cercle de 20 km autour du barycentre des unités à protéger encore vivantes | défensif | ceux des unités protégées | garnisons (au départ), patrouille de chasse (OTAN), patrouille navale, minage défensif si le centre est en mer, reconnaissance |
@@ -134,8 +134,10 @@ Plusieurs tables règlent des automatismes **pour un camp entier ou une unité**
 | `notch` | mise en faisceau |
 | `emcon` | émissions selon la menace |
 | `profile` | profil d'attaque des frappes |
+| `radar_battery` | règle de jeu « batteries connues par leur radar » |
+| `plan_first` | règle de jeu « plan de vol avant la ligne de largage » |
 
-Chaque comportement vaut `true` ou `false` ; une clé absente garde le réglage du camp, ou le défaut (tout actif). Le détail est au volume 2 (2.5).
+Chaque clé vaut `true` ou `false` ; une clé absente garde le réglage du camp, ou le défaut (les quatre tactiques actives, les deux règles de jeu inactives). L'IA ne touche pas aux règles de jeu. Le détail est au volume 2 (2.5 et 2.5.9).
 
 ### 8.5.2 Logistique aérienne : `[[air_logistics]]`
 
@@ -168,7 +170,7 @@ Sans ligne, le réflexe est actif pour tous les camps. Un ordre d'immersion expl
 | `rounds` | munitions tirées par cible, de 1 à 8 |
 | `range_pct` | distance de tir en pourcentage de la portée, de 30 à 100 |
 
-Ces réglages valent pour les unités de l'IA comme pour les vôtres ; l'IA ne les modifie pas.
+Ces réglages valent pour les unités de l'IA comme pour les vôtres ; l'IA ne les modifie pas. Il en va de même pour la réserve de feu (`[[fire_reserve]]`, volume 4, 7.8) et l'économie des munitions (`[[ammo_economy]]`, volume 4, 7.9 ; volume 2, 6.4.4) : l'IA ne les règle pas d'elle-même, mais ses unités les appliquent si le scénario les fixe pour elles ou pour son camp.
 
 ### 8.5.5 Commandement : `[[command]]`
 

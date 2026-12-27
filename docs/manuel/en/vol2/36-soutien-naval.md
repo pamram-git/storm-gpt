@@ -128,7 +128,7 @@ STORM assumptions except the launch interval.
 **Setting**: automatic; the ship's speed and heading are free.
 **AI**: identical for its aircraft carriers.
 **Log**: see the air chapter.
-**Limits**: wind over the deck is not modelled (the ship does not need to turn into the wind); no speed or heading limit during operations; the ski-jump of carriers that have one is only a drawing in the “Compartments” diagram.
+**Limits**: wind over the deck is not modelled (the ship does not need to turn into the wind); no speed or heading limit during operations; without a catapult (ski-jump or flat deck), take-offs are further apart and the take-off mass is limited (2.2.5).
 :::
 
 :::attention

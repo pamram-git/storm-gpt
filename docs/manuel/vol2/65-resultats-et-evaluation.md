@@ -61,6 +61,7 @@ Une ligne de résultat d'un tir de missile, de bombe, de roquette, de torpille o
 | « aucun obus au but sur {0} tirés » | aucun obus de la rafale n'a porté (pas de distance de passage pour une rafale) |
 | « sans effet (pas de modèle d'effet de cette arme contre cette cible) » | arme qui n'a pas de modèle d'effet contre ce domaine : elle ne fait rien |
 | « {0} de {1} : manqué » | aucune unité du domaine visé à l'arrivée |
+| « {0} de {1} : cible disparue » | la cible visée (unité, unité derrière le contact, ou munition à intercepter) a déjà été détruite par un autre tir |
 | « {0} de {1} : à court d'énergie », « … : hors de portée », « … : écrasé au sol » | munition épuisée ou perdue avant d'arriver (6.2.2) |
 | « {0} de {1} : leurré », « {0} de {1} détourné par un leurre » | munition attirée par un leurre (6.4.6) |
 | « {0} de {1} abattu en vol » | munition détruite par la défense adverse (6.4) |

@@ -27,12 +27,13 @@ Il raisonne sur trois niveaux :
 **Ce que fait l'unité** : l'IA veut, dans cet ordre :
 1. une **patrouille** au-dessus de son effort principal (zone d'au moins 30 km de rayon) ;
 2. si des cibles de surface ou au sol y sont connues : une **suppression** quand la doctrine la demande et qu'une défense aérienne y est connue, une **frappe** (zone agrandie de 20 km), une mission de **lanceurs à longue portée** avec les navires, sous-marins et unités terrestres libres dont les armes portent jusqu'au secteur, et une **escorte** si l'adversaire a des avions ;
-3. en doctrine OTAN, une **patrouille** au-dessus de chaque zone défendue menacée par air (avion ennemi connu, ou unité ennemie dont les armes portent contre les navires à moins de 300 km de la zone) ;
-4. un **guet aérien** en arrière de l'effort principal, s'il dispose d'avions de guet ;
-5. des **ravitailleurs**, s'il en dispose (2.7.3) ;
-6. une **reconnaissance** d'un avion au-dessus de chaque secteur terrestre (zone agrandie de 15 km), renouvelée en continu ;
-7. avec un profil agressif ou opportuniste, une **frappe d'opportunité** de deux avions sur tout navire ennemi vu à moins de 400 km d'un avion d'attaque libre.
-Elle choisit les avions les plus proches de la zone selon leur rôle : avion d'attaque s'il porte une arme contre la surface ou le sol, chasseur s'il ne porte que des armes air-air, reconnaissance s'il voit le sol ; ravitailleurs et avions de guet sont réservés à leurs missions. Faute de chasseurs, des avions d'attaque complètent une patrouille. Les avions qu'elle n'emploie pas rentrent à leur base et y restent 2 h.
+3. une **frappe d'appui** (appui aérien rapproché, sans escorte) au-dessus de chaque secteur terrestre où des forces terrestres ennemies sont localisées, dans le secteur ou à 20 km autour, s'il n'a pas déjà sa frappe ;
+4. en doctrine OTAN, une **patrouille** au-dessus de chaque zone défendue menacée par air (avion ennemi connu, ou unité ennemie dont les armes portent contre les navires à moins de 300 km de la zone) ;
+5. un **guet aérien** en arrière de l'effort principal, s'il dispose d'avions de guet ;
+6. des **ravitailleurs**, s'il en dispose (2.7.3) ;
+7. une **reconnaissance** d'un avion (zone agrandie de 15 km), renouvelée en continu, au-dessus des secteurs terrestres de l'effort principal et de l'effort secondaire, et des autres secteurs terrestres que ses capteurs ne couvrent pas ; un vol en cours va à son terme ;
+8. avec un profil agressif ou opportuniste, une **frappe d'opportunité** de deux avions sur tout navire ennemi vu à moins de 400 km d'un avion d'attaque libre.
+Elle choisit les avions les plus proches de la zone selon leur rôle : avion d'attaque s'il porte une arme contre la surface ou le sol, chasseur s'il ne porte que des armes air-air, reconnaissance s'il voit le sol ; ravitailleurs et avions de guet sont réservés à leurs missions. Faute de chasseurs, des avions d'attaque complètent une patrouille. Un hélicoptère d'attaque compte pour les frappes contre le sol avec les armes de sa trousse de tir direct (missiles, roquettes, canon). Elle n'affecte ni un avion à son bingo, ni un drone dont la liaison par satellite est coupée. Les avions qu'elle n'emploie pas rentrent à leur base et y restent 2 h.
 **Valeurs** : tailles et altitudes de la doctrine :
 
 | Paramètre | OTAN | Russie |

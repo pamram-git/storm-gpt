@@ -5,21 +5,24 @@ Les équipages agissent d'eux-mêmes, sans attendre vos ordres, dans deux famill
 - les **réflexes** (esquive d'un missile, leurres, retour sans munitions), communs à tous les domaines ;
 - les **tactiques aériennes** (tir puis dégagement, mise en faisceau, émissions selon la menace, profil d'attaque), propres aux avions.
 
+Deux **règles de jeu aériennes**, inactives par défaut, complètent ces tactiques (2.5.9).
+
 Ils valent pour les unités de tous les camps, les vôtres comme celles de l'IA, et s'appuient sur ce que sait le camp (son image tactique), sauf l'alerte du détecteur de radar et du détecteur d'approche de missile, qui renseigne directement l'équipage visé.
 
 ### 2.5.1 Réglages
 
 | Réglage | Où | Portée |
 |---|---|---|
-| Réflexes de mes unités | Options › Réalisme (fixé au lancement de la simulation) | tous les réflexes **et** toutes les tactiques aériennes de votre camp |
+| Réflexes de mes unités | Options › Réalisme (fixé au lancement de la simulation) | tous les réflexes de votre camp ; sans effet sur les tactiques aériennes |
 | Tactiques aériennes du camp | fenêtre Doctrine et ROE, rubrique « Tactiques aériennes » : actif, inactif, défaut (actif) | chaque tactique, pour tout le camp |
 | Tactiques d'un aéronef | fiche d'unité, rubrique « Tactiques aériennes » : hérité, actif, inactif | chaque tactique, pour cet aéronef ; l'emporte sur le réglage du camp |
-| Scénario | table `[[air_tactics]]` : `side`, `unit` (facultatif), `crank`, `notch`, `emcon`, `profile` | idem |
+| Règles de jeu aériennes | fenêtre Doctrine et ROE, rubrique « Tactiques aériennes » (sous la note des règles de jeu), et fiche d'unité : actif, inactif, défaut (inactif) | chaque règle, pour le camp ou l'aéronef (2.5.9) |
+| Scénario | table `[[air_tactics]]` : `side`, `unit` (facultatif), `crank`, `notch`, `emcon`, `profile`, `radar_battery`, `plan_first` | idem |
 
-« Comportements des équipages du camp, actifs par défaut ; le réglage propre d'un aéronef (fiche d'unité) l'emporte sur celui du camp. »
+« Comportements des équipages du camp, actifs par défaut ; le réglage propre d'un aéronef (fiche d'unité) l'emporte sur celui du camp. Indépendants de l'option « Réflexes de mes unités ». »
 
 :::attention
-Désactiver les réflexes dans les options de réalisme coupe aussi les quatre tactiques aériennes, quel que soit leur réglage par camp ou par avion.
+Les réflexes et les tactiques aériennes sont deux réglages distincts. Désactiver les réflexes dans les options de réalisme coupe l'esquive des missiles, le retour sans munitions, le dégagement devant une torpille et les fumigènes, mais pas les quatre tactiques aériennes : celles-ci ne suivent que leur réglage de camp et d'avion.
 :::
 
 ### 2.5.2 Esquive et leurres
@@ -135,7 +138,7 @@ Le notch et le crank se combattent : le tireur qui crank à 50° garde la vitess
 
 :::fiche Silence par menace
 **Déclenchement** : chaque seconde, pour un avion doté d'un radar air qui n'en a pas besoin pour sa tâche, quand l'image du camp le place dans une menace : une défense sol-air ou de surface adverse (portée de son type si elle est identifiée, sinon 40 km pour une unité de surface et 8 km pour une unité terrestre, plus 20 km de marge), un avion adverse à moins de 150 km, ou une unité adverse dont le type porte un détecteur de radar, à moins de 300 km et sous son horizon.
-**Ce que fait l'unité** : il coupe ses radars et vole sur ses capteurs passifs et sur l'image transmise par son camp. Il les rallume pour tirer, quand un contact aérien hostile entre dans 115 % de la portée de ses armes air-air (en armes libres ou sur ordre d'attaque), ou pour guider un missile (crank). Hors de la menace, il revient à sa posture antérieure. Il garde en mémoire la menace qu'il ne voit plus : 15 min pour une défense ou un détecteur de radar, 2 min pour un avion.
+**Ce que fait l'unité** : il coupe ses radars et vole sur ses capteurs passifs et sur l'image transmise par son camp. Il les rallume pour tirer, quand un contact aérien hostile entre dans 115 % de sa distance de tir air-air (45 % de la portée de ses missiles, 2.8.1), en armes libres contre l'aérien ou sur ordre d'attaque, et les garde allumés tant qu'une cible reste à moins d'une fois et demie cette distance ; il les rallume aussi pour guider un missile (crank). Hors de la menace, il revient à sa posture antérieure. Il garde en mémoire la menace qu'il ne voit plus : 15 min pour une défense ou un détecteur de radar, 10 min pour un avion, tant qu'il ne s'en est pas éloigné de 30 km de plus que la distance qui l'a fait taire.
 **Valeurs** :
 
 | Menace | Rayon |
@@ -150,7 +153,7 @@ N'ont jamais besoin de couper : patrouille aérienne, patrouille sur route, reco
 **Réglage** : fenêtre Doctrine et ROE › Tactiques aériennes › « Silence par menace » ; fiche d'unité ; clé `emcon`.
 **IA** : actif.
 **Journal** : « Aéronef {0} : radars coupés, {1} (contact {2}) ; vol sur capteurs passifs et image transmise. » avec {1} = « défense sol-air connue à portée », « chasse adverse à moins de 150 km » ou « détecteurs passifs adverses à portée » ; « Aéronef {0} : radar allumé pour tirer sur le contact {1}. » ; « Aéronef {0} : posture d'émission rétablie (hors de la menace). » (ou « comportement désactivé », « radar nécessaire à la mission »).
-**Limites** : un avion que vous avez rendu silencieux n'est jamais rallumé. La menace est celle que connaît le camp : une défense non détectée ne fait pas taire vos radars.
+**Limites** : un avion que vous avez rendu silencieux n'est jamais rallumé. La menace est celle que connaît le camp : une défense non détectée ne fait pas taire vos radars. Une batterie dont seul le radar ou le poste de commandement est identifié ne compte qu'avec la règle de jeu « Batteries connues par leur radar » (2.5.9) ; il en va de même pour le profil d'attaque.
 :::
 
 ### 2.5.7 Signatures de l'avion vues par l'ennemi
@@ -184,7 +187,7 @@ N'ont jamais besoin de couper : patrouille aérienne, patrouille sur route, reco
 **Réglage** : fenêtre Doctrine et ROE › Tactiques aériennes › « Profil d'attaque » ; fiche d'unité ; clé `profile`.
 **IA** : actif.
 **Journal** : « Aéronef {0} : route d'approche contournant la défense sol-air connue (contact {1}). »
-**Limites** : une seule bulle est contournée à la fois (la première sur le chemin) ; le profil ne s'applique ni aux patrouilles ni aux escortes.
+**Limites** : une seule bulle est contournée à la fois (la première sur le chemin) ; le profil ne s'applique ni aux patrouilles ni aux escortes. Les drones de moyenne altitude et longue endurance (catégorie « male-drone » de la base) reçoivent au chargement un profil désactivé : ils gardent l'altitude de leur mission (« Drone {0} — altitude de mission conservée, profil de passe basse désactivé. »).
 :::
 
 :::fiche Profil d'attaque : pénétration à basse altitude
@@ -209,4 +212,28 @@ N'ont jamais besoin de couper : patrouille aérienne, patrouille sur route, reco
 
 :::conseil
 Le profil d'attaque ne connaît que les défenses de votre image tactique. Une reconnaissance ou une écoute électronique avant la frappe lui donne de quoi contourner ; sans elles, vos avions volent droit sur la zone à l'altitude de la mission.
+:::
+
+### 2.5.9 Règles de jeu aériennes
+
+Deux règles de jeu complètent les tactiques. Elles sont **inactives par défaut** : sans elles, les avions se comportent comme avant leur création. Elles se règlent comme les tactiques, pour le camp (fenêtre Doctrine et ROE) ou pour un aéronef (fiche d'unité), et dans le scénario (clés `radar_battery` et `plan_first` de `[[air_tactics]]`). L'IA ne les active pas d'elle-même.
+
+:::fiche Batteries connues par leur radar
+**Déclenchement** : permanent, pour un avion dont la règle est active.
+**Ce que fait l'unité** : une batterie sol-air dont votre camp a identifié le radar ou le poste de commandement, mais aucun lanceur, compte comme une défense connue pour le silence par menace (2.5.6) et pour le profil d'attaque (2.5.8) : coupure des radars, vol bas, contournement. Sa bulle est centrée sur l'unité identifiée, avec la portée aérienne des lanceurs de la batterie (la plus grande de leurs types). Dès qu'un lanceur de la batterie est identifié, seule sa propre bulle compte.
+**Valeurs** : portée des lanceurs : donnée de la base ; marge de menace 20 km, comme pour les autres défenses.
+**Réglage** : « Batterie connue par son radar » ; clé `radar_battery`.
+**IA** : inactive, sauf réglage du scénario.
+**Journal** : celui du silence par menace et du profil d'attaque.
+**Limites** : sans la règle, ces batteries ne comptent que pour le brouillage d'accompagnement (2.4.6), qui les prend toujours en compte.
+:::
+
+:::fiche Plan de vol avant la ligne de largage
+**Déclenchement** : avion d'une frappe à distance de sécurité (2.3.7) dont la mission a un plan de vol modifié (2.4.3), la règle active.
+**Ce que fait l'unité** : il suit le plan de vol jusqu'à la ligne de largage ; les points du plan situés à l'intérieur de la ligne sont ignorés. Sur la ligne, le largage à distance de sécurité s'applique : fenêtre de tir, puis retour. Le calcul de l'heure de départ suit la durée du plan jusqu'à la ligne.
+**Valeurs** : sans objet.
+**Réglage** : « Plan de vol avant la ligne de largage » ; clé `plan_first`.
+**IA** : l'IA ne crée pas de frappe à distance de sécurité.
+**Journal** : celui du tir à distance de sécurité (2.3.7).
+**Limites** : sans la règle, la ligne passe avant le plan : les avions vont droit vers le centre de la zone et ignorent le plan modifié.
 :::

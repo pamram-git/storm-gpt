@@ -54,7 +54,7 @@ La propagation utilise la saison, pas le mois exact : un scénario du 28 févrie
 
 **Bruit ambiant.** Il additionne :
 - le bruit de vent, selon l'état de la mer (courbes de Knudsen : 44,5 dB à 1 kHz par mer calme, 64,5 par mer 3, 70 par mer 6, décroissant de 17 dB par décade au-dessus de 1 kHz, à peu près plat sous 500 Hz) ;
-- le bruit de trafic maritime intense sous 1 kHz (75 dB à 100 Hz, décroissant de 20 dB par décade).
+- le bruit de trafic maritime sous 1 kHz, selon le bassin (courbes de Wenz) : 75 dB à 100 Hz en Baltique (trafic intense), 70 dB en mer Noire, 65 dB en haute mer (hypothèses STORM pour les deux derniers), décroissant de 20 dB par décade.
 
 L'état de la mer retenu est celui du milieu du trajet. Une mer forte rend tous les sonars passifs plus sourds, surtout en moyennes et hautes fréquences.
 

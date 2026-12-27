@@ -58,7 +58,7 @@ The afterburner is very expensive. With the database tables, its fuel flow is co
 
 :::fiche Climb and descent
 **Trigger**: difference between the ordered altitude and the actual altitude.
-**What the unit does**: the vertical speed requested is proportional to the difference (5 % of the difference per second), bounded between a descent of 25 % of the speed and a climb of 60 % of the speed. The climb only gets the excess power left once the requested acceleration has been paid for: speed comes first. A descent gives its energy back to speed. When slowing down and climbing are requested at the same time, the energy released by slowing down goes to the climb.
+**What the unit does**: the vertical speed requested is proportional to the difference (5 % of the difference per second), bounded between a descent of 25 % of the speed and a climb of 60 % of the speed. The climb only gets the excess power left once the requested acceleration has been paid for: speed comes first. A descent gives its energy back to speed. When slowing down and climbing are requested at the same time, the energy released by slowing down goes to the climb. An aircraft that must climb more than 300 m while its ordered speed takes 90 % of its thrust or more climbs at its cruise speed, then speeds up once at the wanted altitude.
 **Values**: 1,000 m below the ordered altitude, the aircraft requests 50 m/s of climb; at 250 m/s (486 kt), it descends at no more than 62 m/s. At the ceiling, the climb stops.
 **Setting**: altitude in the unit card, altitude of the mission, altitude of each leg of the flight plan.
 **AI**: identical.
@@ -76,14 +76,24 @@ The afterburner is very expensive. With the database tables, its fuel flow is co
 **Limits**: the thrust, which decreases with altitude, reduces the climb well before the ceiling in any case.
 :::
 
+:::fiche Minimum safe height
+**Trigger**: aircraft or helicopter in flight over land.
+**What the unit does**: it does not go below 150 m above the highest ground read under it, 2 km and 5 km ahead, even if the ordered altitude is lower. It is a floor on the ordered altitude, not a collision: the relief does not bring the aircraft down.
+**Values**: 150 m (STORM assumption, about 500 ft, the usual minimum height over open country).
+**Setting**: automatic.
+**AI**: identical.
+**Log**: none.
+**Limits**: over water, no floor: a dipping helicopter or a maritime patrol aircraft flies as low as ordered. The low-level flight of the attack profile (2.5.8) keeps its own terrain following, at 100 m.
+:::
+
 :::fiche Turn
 **Trigger**: difference between the ordered heading and the actual heading.
-**What the unit does**: the turn rate requested is proportional to the heading difference; it is limited by three ceilings: the load factor the pilot accepts, the structural load factor of the aircraft (database value) and lift (the load factor cannot exceed the square of the ratio between the speed and the stall speed). In navigation, the turn is also limited to what military-power thrust can sustain, so that the aircraft does not lose its speed. Turning increases induced drag, and therefore fuel consumption.
+**What the unit does**: the turn rate requested is proportional to the heading difference; it is limited by three ceilings: the load factor the pilot accepts, the structural load factor of the aircraft (database value) and lift (the load factor cannot exceed the square of the ratio between the speed and the stall speed). In navigation, the turn is also limited to what the thrust in use can sustain, so that the aircraft does not lose its speed: military power, or afterburner when the aircraft flies faster than military power holds, and never less than 1.15 g. An aircraft sent by a “Go to” order towards a point inside its turning circle cannot reach it by turning: it flies straight on until the point is out of the circle, then turns back towards it. Turning increases induced drag, and therefore fuel consumption.
 **Values**:
 
 | Situation | Accepted load factor |
 |---|---|
-| Navigation (routes, patrols, return) | 2.5 g (bank of about 66°), within the limit of what dry thrust sustains |
+| Navigation (routes, patrols, return) | 2.5 g (bank of about 66°), within the limit of what the thrust in use sustains (1.15 g at least) |
 | Air tactics (crank, notch) | 4 g |
 | Missile evasion | structural load factor of the aircraft (9 g for a Rafale or an F-16, database value) |
 
@@ -234,7 +244,7 @@ Drones fly with the same model as the aircraft and helicopters of their category
 
 :::fiche Operator link
 **Trigger**: permanent, for a drone that carries no communication means of its own in the database.
-**What the unit does**: the drone is connected to its side by its operator's link. As long as the link holds, it receives orders and passes what it sees to the side's tactical picture. Out of reach, it keeps its last task, its orders remain waiting and its detections no longer reach the side.
+**What the unit does**: the drone is connected to its side by its operator's link. As long as the link holds, it receives orders and passes what it sees to the side's tactical picture. Out of reach, its orders remain waiting and its detections no longer reach the side. A drone steered over a radio, FPV radio or fibre link then follows a lost-link procedure: it holds its position for 5 min (idle orbit, hover or stop), its mission giving it no order; then, still without a link, it returns to its base or its launch point, and waits there. If the link comes back while holding or returning, it takes up its last order again (task, mission, speed). A fibre drone does not go farther from its launch point than the length of its fibre: an order beyond is cut short at the fibre's circle, and it stops before crossing it.
 **Values**:
 
 | Link | Range | Conditions |
@@ -246,8 +256,8 @@ Drones fly with the same model as the aircraft and helicopters of their category
 
 **Setting**: automatic; enemy jammers and yours act on these links.
 **AI**: the AI does not commit a drone whose satellite link is cut, keeps its drones away from a zone where satellite positioning jamming is known, and switches off its own jammers when its drones operate nearby with no air threat.
-**Log**: unit card, Network section; Unit reasoning for waiting orders.
-**Limits**: a drone that loses its link follows no lost-link procedure (automatic return, loiter): it continues its task until its bingo. A fibre-optic drone is not physically held back by its spool: beyond it, it only loses the link.
+**Log**: unit card, Network section; Unit reasoning for waiting orders and the lost link; Log: “{0}: operator link lost, holding its position ({1} min before returning)”, “… returning to its base or launch point”, “{0}: operator link back, last order taken up again”, “{0}: at the end of its fibre ({1} km from its launch point), stops”.
+**Limits**: underwater drones and decoy drones, which operate on their own, do not follow the lost-link procedure, nor does a drone linked by satellite only. 5 min hold: STORM assumption.
 :::
 
 :::fiche Drone on reconnaissance

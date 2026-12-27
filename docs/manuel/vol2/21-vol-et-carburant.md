@@ -58,7 +58,7 @@ La postcombustion coûte très cher. Avec les tables de la base, son débit vaut
 
 :::fiche Montée et descente
 **Déclenchement** : écart entre l'altitude commandée et l'altitude réelle.
-**Ce que fait l'unité** : la vitesse verticale demandée est proportionnelle à l'écart (5 % de l'écart par seconde), bornée entre une descente de 25 % de la vitesse et une montée de 60 % de la vitesse. La montée n'obtient que l'excédent de puissance qui reste une fois l'accélération demandée payée : la vitesse passe d'abord. Une descente rend son énergie à la vitesse. Quand on demande de ralentir et de monter à la fois, l'énergie libérée par le ralentissement va à la montée.
+**Ce que fait l'unité** : la vitesse verticale demandée est proportionnelle à l'écart (5 % de l'écart par seconde), bornée entre une descente de 25 % de la vitesse et une montée de 60 % de la vitesse. La montée n'obtient que l'excédent de puissance qui reste une fois l'accélération demandée payée : la vitesse passe d'abord. Une descente rend son énergie à la vitesse. Quand on demande de ralentir et de monter à la fois, l'énergie libérée par le ralentissement va à la montée. Un avion qui doit monter de plus de 300 m alors que sa vitesse commandée prend 90 % de sa poussée ou plus monte à sa vitesse de croisière, puis accélère une fois à l'altitude voulue.
 **Valeurs** : 1 000 m sous l'altitude commandée, l'avion demande 50 m/s de montée ; à 250 m/s (486 kt), il ne descend pas à plus de 62 m/s. Au plafond, la montée s'arrête.
 **Réglage** : altitude dans la fiche d'unité, altitude de la mission, altitude de chaque branche du plan de vol.
 **IA** : identique.
@@ -76,14 +76,24 @@ La postcombustion coûte très cher. Avec les tables de la base, son débit vaut
 **Limites** : la poussée qui décroît avec l'altitude réduit de toute façon la montée bien avant le plafond.
 :::
 
+:::fiche Hauteur minimale de sécurité
+**Déclenchement** : avion ou hélicoptère en vol au-dessus de la terre.
+**Ce que fait l'unité** : il ne descend pas sous 150 m au-dessus du plus haut relief lu sous lui, à 2 km et à 5 km devant lui, même si l'altitude commandée est plus basse. C'est un plancher sur l'altitude commandée, pas une collision : le relief n'abat pas l'avion.
+**Valeurs** : 150 m (hypothèse STORM, environ 500 ft, la hauteur minimale usuelle en rase campagne).
+**Réglage** : automatique.
+**IA** : identique.
+**Journal** : aucun.
+**Limites** : au-dessus de l'eau, pas de plancher : un hélicoptère au sonar trempé ou un patrouilleur maritime vole aussi bas qu'on le lui demande. Le vol à basse altitude du profil d'attaque (2.5.8) garde son propre suivi de terrain, à 100 m.
+:::
+
 :::fiche Virage
 **Déclenchement** : écart entre le cap commandé et le cap réel.
-**Ce que fait l'unité** : le taux de virage demandé est proportionnel à l'écart de cap ; il est limité par trois plafonds : le facteur de charge que le pilote accepte, le facteur de charge structural de l'avion (donnée de la base) et la portance (le facteur de charge ne peut dépasser le carré du rapport entre la vitesse et la vitesse de décrochage). En navigation, le virage est en outre limité à ce que la poussée plein gaz sec soutient, pour que l'avion ne perde pas sa vitesse. Virer augmente la traînée induite, donc la consommation.
+**Ce que fait l'unité** : le taux de virage demandé est proportionnel à l'écart de cap ; il est limité par trois plafonds : le facteur de charge que le pilote accepte, le facteur de charge structural de l'avion (donnée de la base) et la portance (le facteur de charge ne peut dépasser le carré du rapport entre la vitesse et la vitesse de décrochage). En navigation, le virage est en outre limité à ce que la poussée en usage soutient, pour que l'avion ne perde pas sa vitesse : la poussée plein gaz sec, ou la postcombustion quand l'avion vole plus vite que ce que la poussée sèche tient, et jamais moins de 1,15 g. Un avion envoyé par un ordre « Aller à » vers un point situé à l'intérieur de son cercle de virage ne peut l'atteindre en virant : il poursuit tout droit jusqu'à ce que le point en sorte, puis revient vers lui. Virer augmente la traînée induite, donc la consommation.
 **Valeurs** :
 
 | Situation | Facteur de charge accepté |
 |---|---|
-| Navigation (routes, patrouilles, retour) | 2,5 g (inclinaison d'environ 66°), dans la limite de ce que la poussée sèche soutient |
+| Navigation (routes, patrouilles, retour) | 2,5 g (inclinaison d'environ 66°), dans la limite de ce que la poussée en usage soutient (1,15 g au moins) |
 | Tactiques aériennes (crank, notch) | 4 g |
 | Esquive d'un missile | facteur de charge structural de l'avion (9 g pour un Rafale ou un F-16, donnée de la base) |
 
@@ -234,7 +244,7 @@ Les drones volent avec le même modèle que les avions et hélicoptères de leur
 
 :::fiche Liaison de l'opérateur
 **Déclenchement** : permanent, pour un drone qui ne porte pas de moyen de communication propre dans la base.
-**Ce que fait l'unité** : le drone est relié à son camp par la liaison de son opérateur. Tant qu'elle tient, il reçoit les ordres et transmet ce qu'il voit à l'image tactique du camp. Hors de portée, il garde sa dernière tâche, ses ordres restent en attente et sa détection ne parvient plus au camp.
+**Ce que fait l'unité** : le drone est relié à son camp par la liaison de son opérateur. Tant qu'elle tient, il reçoit les ordres et transmet ce qu'il voit à l'image tactique du camp. Hors de portée, ses ordres restent en attente et sa détection ne parvient plus au camp. Un drone piloté par radio, radio FPV ou fibre suit alors une procédure de perte de liaison : il se maintient sur position 5 min (orbite d'attente, vol stationnaire ou arrêt), sa mission ne lui donne aucun ordre ; puis, toujours sans liaison, il rentre à sa base ou à son point de mise en œuvre, et y attend. Si la liaison revient pendant le maintien ou le retour, il reprend son dernier ordre (tâche, mission, vitesse). Un drone à fibre ne s'éloigne pas de son point de mise en œuvre au-delà de la longueur de sa fibre : un ordre plus lointain est raccourci au cercle de la fibre, et il s'arrête avant de le franchir.
 **Valeurs** :
 
 | Liaison | Portée | Conditions |
@@ -246,8 +256,8 @@ Les drones volent avec le même modèle que les avions et hélicoptères de leur
 
 **Réglage** : automatique ; les brouilleurs adverses et les vôtres agissent sur ces liaisons.
 **IA** : l'IA n'engage pas un drone dont la liaison satellite est coupée, écarte ses drones d'une zone où le brouillage du positionnement par satellite est connu, et éteint ses propres brouilleurs quand ses drones opèrent à proximité sans menace aérienne.
-**Journal** : fiche d'unité, rubrique Réseau ; Raisonnement de l'unité pour les ordres en attente.
-**Limites** : un drone qui perd sa liaison ne suit aucune procédure de perte de liaison (retour automatique, attente) : il poursuit sa tâche jusqu'à son bingo. Un drone à fibre n'est pas physiquement retenu par sa bobine : au-delà, il perd seulement la liaison.
+**Journal** : fiche d'unité, rubrique Réseau ; Raisonnement de l'unité pour les ordres en attente et la perte de liaison ; Journal : « {0} : liaison avec l'opérateur perdue, maintien sur position ({1} min avant le retour) », « … retour à sa base ou à son point de mise en œuvre », « {0} : liaison avec l'opérateur rétablie, reprise du dernier ordre », « {0} : au bout de sa fibre ({1} km de son point de mise en œuvre), arrêt ».
+**Limites** : les drones sous-marins et les drones leurres, qui opèrent seuls, ne suivent pas la procédure de perte de liaison, pas plus qu'un drone relié seulement par satellite. Maintien de 5 min : hypothèse STORM.
 :::
 
 :::fiche Drone en reconnaissance

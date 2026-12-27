@@ -240,13 +240,13 @@ Pour un raid complet : créez la suppression, la frappe (enchaînée « après l
 :::
 
 :::fiche Effet d'un missile antiradar
-**Déclenchement** : un missile antiradar éclate à moins de son rayon létal d'un radar **en émission**.
-**Ce que fait l'unité** : à terre, le site qui porte le radar est mis **hors de combat** (il le reste jusqu'à la fin de sa remise en état). En mer, le navire perd seulement ce radar : ses autres systèmes sont distincts.
-**Valeurs** : rayon létal du modèle de missile (donnée de la base).
+**Déclenchement** : un missile antiradar arrive à moins de 2,5 fois son rayon létal d'une unité dont un radar est **en émission**, ou dont le radar qu'il suivait s'est tu depuis moins de 10 s.
+**Ce que fait l'unité** : à terre, l'unité qui porte le radar est **détruite**. En mer, le navire perd tous ses radars : ses autres systèmes sont distincts et ne subissent que les dégâts ordinaires du coup.
+**Valeurs** : 2,5 rayons létaux du modèle de missile ; mémoire de 10 s (règle du jeu, hypothèse STORM : les éclats d'un HARM arrivé à 19 ou 20 m d'un radar, au-delà de son rayon létal d'environ 12 m, le laissaient intact).
 **Réglage** : automatique.
 **IA** : identique.
 **Journal** : Journal des engagements ; évaluation des coups (6.5).
-**Limites** : un radar qui s'est tu avant l'arrivée du missile n'est pas touché par cet effet.
+**Limites** : un radar qui s'est tu plus de 10 s avant l'arrivée du missile n'est pas touché par cet effet ; le missile ne fait alors que les dégâts ordinaires de sa charge.
 :::
 
 ### 2.3.7 Tir à distance de sécurité
@@ -255,12 +255,12 @@ Une frappe peut recevoir une **ligne de largage** : ses avions tirent leurs arme
 
 :::fiche Tir à distance de sécurité
 **Déclenchement** : frappe dont le **tir à distance de sécurité** est activé (fenêtre Missions et objectifs, rubrique Planification ; volume 1, 9.1.6).
-**Ce que fait l'unité** : il monte à l'altitude de la mission, passe en armes libres et vole vers le centre de la zone. La **ligne de largage** est un cercle de la distance choisie autour de ce centre. Arrivé sur la ligne, et l'heure de largage venue, il ouvre une seule fenêtre de tir : l'engagement automatique tire sur les cibles des domaines visés connues dans la zone (cibles planifiées d'abord, 2.3.6), puis l'avion fait demi-tour et rentre, sans franchir la ligne. Hors de cette fenêtre, il ne tire pas sur la surface ni au sol, ni à l'aller ni au retour. Un avion déjà à l'intérieur de la ligne rentre sans tirer.
-**Valeurs** : distance de largage de 1 à 2 000 km ; durée de vol des munitions de 0 à 600 min, facultative. Avec une heure sur l'objectif, l'heure de largage est l'heure sur l'objectif moins la durée de vol des munitions, et les départs sont calculés pour que les avions atteignent la ligne à cette heure.
+**Ce que fait l'unité** : il monte à l'altitude de la mission, passe en armes libres et vole vers le centre de la zone. La **ligne de largage** est un cercle de la distance choisie autour de ce centre. Arrivé sur la ligne, et l'heure de largage venue, il ouvre une seule fenêtre de tir, de 2 min au plus, tant qu'il lui reste des munitions pour les domaines visés : l'engagement automatique tire sur les cibles des domaines visés connues dans la zone (cibles planifiées d'abord, 2.3.6), puis l'avion fait demi-tour et rentre, sans franchir la ligne. Hors de cette fenêtre, il ne tire pas sur la surface ni au sol, ni à l'aller ni au retour. Un avion déjà à l'intérieur de la ligne rentre sans tirer.
+**Valeurs** : fenêtre de tir de 2 min (hypothèse STORM) ; distance de largage de 1 à 2 000 km ; durée de vol des munitions de 0 à 600 min, facultative. Avec une heure sur l'objectif, l'heure de largage est l'heure sur l'objectif moins la durée de vol des munitions, et les départs sont calculés pour que les avions atteignent la ligne à cette heure.
 **Réglage** : fenêtre Missions et objectifs ; clés de scénario `standoff`, `release_distance_km`, `munition_transit_min` (volume 4, 6.3.2).
 **IA** : l'IA ne crée pas de frappe à distance de sécurité.
 **Journal** : fenêtre Décisions de l'IA : « Aéronef {0} ({1}) — départ vers la ligne de largage. », « — ligne de largage atteinte. », « — largage effectué, retour à la base. » ou « — retour sans largage. » ; sur la carte, le cercle « Ligne de largage ».
-**Limites** : la distance est la vôtre : STORM ne la déduit ni de la portée des armes ni des défenses connues. Choisissez-la en deçà de la portée de vos armes contre les cibles de la zone, et au-delà de celle des défenses : un avion dont aucune arme n'atteint une cible depuis la ligne rentre sans tirer. Le plan de vol d'une telle frappe n'est pas modifiable : ses avions vont droit vers le centre de la zone, et les profils d'attaque ne s'appliquent pas. Retirer le tir à distance de sécurité en cours de mission envoie les avions qui attendaient sur la ligne poursuivre une frappe ordinaire dans la zone.
+**Limites** : la distance est la vôtre : STORM ne la déduit ni de la portée des armes ni des défenses connues. Choisissez-la en deçà de la portée de vos armes contre les cibles de la zone, et au-delà de celle des défenses : un avion dont aucune arme n'atteint une cible depuis la ligne rentre sans tirer. Par défaut, ses avions vont droit vers le centre de la zone, même si la mission a un plan de vol modifié ; avec la règle de jeu « Plan de vol avant la ligne de largage » (2.5.9), ils suivent ce plan jusqu'à la ligne. Les profils d'attaque ne s'appliquent pas. Retirer le tir à distance de sécurité en cours de mission envoie les avions qui attendaient sur la ligne poursuivre une frappe ordinaire dans la zone.
 :::
 
 Exemple : une base de commandement est connue à 40 km derrière une batterie S-400. Créez une frappe sur une zone de 5 km autour d'elle, armez vos avions de missiles de croisière portant à 250 km, activez le tir à distance de sécurité avec une distance de largage de 150 km et, si vous visez une heure précise, une durée de vol des munitions de 12 min. Les avions partent pour atteindre la ligne 12 min avant l'heure sur l'objectif, tirent, et rentrent sans entrer dans la bulle de la batterie.

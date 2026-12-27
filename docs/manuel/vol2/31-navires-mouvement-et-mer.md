@@ -85,7 +85,7 @@ Cette perte s'applique aux navires de surface et aux sous-marins à moins de 20 
 **Déclenchement** : automatique, état de la mer à la position de l'unité au-dessus du seuil de sa coque.
 **Ce que fait l'unité** : sa vitesse maximale est réduite ; une vitesse ordonnée plus haute est plafonnée sans message.
 **Valeurs** : seuil 3 + longueur/50 ; −15 % par degré au-delà ; plancher 30 % (hypothèses STORM). Longueur : donnée de la base (50 m si la base ne la donne pas).
-**Réglage** : automatique. La météo du scénario (vent) fixe l'état de la mer.
+**Réglage** : automatique. La météo du scénario (vent) fixe l'état de la mer, avec la longueur sur laquelle le vent lève la mer (fetch) selon le bassin : 250 km en Baltique, 400 km en mer Noire, 2 000 km en haute mer (hypothèses STORM pour les deux derniers).
 **IA** : subie de la même façon ; l'IA ne tient pas compte de la mer dans ses plans.
 **Journal** : aucune ligne.
 **Limites** : pas d'effet de la mer sur l'emploi des armes, la tenue des capteurs (hors bruit ambiant des sonars) ou la fatigue des équipages ; pas de cap imposé par la houle.

@@ -61,6 +61,7 @@ A result line for a missile, bomb, rocket, torpedo or gun shot reads “{weapon}
 | “no round on target out of {0} fired” | no round of the burst struck (no miss distance for a burst) |
 | “no effect (no effect model for this weapon against this target)” | a weapon with no effect model against this domain: it does nothing |
 | “{0} from {1}: missed” | no unit of the aimed domain at arrival |
+| “{0} from {1}: target gone” | the aimed target (unit, unit behind the contact, or munition to intercept) has already been destroyed by another shot |
 | “{0} from {1}: out of energy”, “…: out of range”, “…: crashed into the ground” | munition spent or lost before arriving (6.2.2) |
 | “{0} from {1}: decoyed”, “{0} from {1} seduced by a decoy” | munition drawn by a decoy (6.4.6) |
 | “{0} from {1} shot down in flight” | munition destroyed by the enemy defence (6.4) |

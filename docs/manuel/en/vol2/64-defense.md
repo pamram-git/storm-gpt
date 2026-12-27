@@ -2,14 +2,14 @@
 
 A ship or ground unit that detects an incoming missile, guided bomb, or loitering munition defends itself automatically: it fires its surface-to-air missiles and guns at the threat without waiting for your orders and regardless of its rules of engagement. This subsection describes how this defense perceives threats, selects weapons, fires, succeeds or fails, and what limits it: attacking beyond these limits is what **saturates** a defense.
 
-The rules are identical for all factions. Air defense for aircraft, which evade and decoy munitions rather than intercept them, is covered in Chapter 2.5; active protection systems for armored vehicles in Chapter 4.3.6.
+The rules are identical for all factions. Aircraft in flight also engage slow, low munitions, cruise missiles and attack drones (2.8.4); against the others, an aircraft evades and decoys (2.5). Active protection systems for armored vehicles are covered in Chapter 4.3.6.
 
 ### 6.4.1 Who Defends Against What
 
 | | Automatic Anti-Munition Defense |
 |---|---|
-| Defending units | Surface ships and ground units (batteries, vehicles, facilities) equipped with missiles or cannons effective against aircraft |
-| Non-defending units | Aircraft (evasion & decoys, 2.5), submarines |
+| Defending units | Surface ships and ground units (batteries, vehicles, facilities) equipped with missiles or cannons effective against aircraft; aircraft in flight armed with an air-to-air missile or a gun, against slow, low munitions only (2.8.4) |
+| Non-defending units | Helicopters, aircraft against fast or high munitions (evasion & decoys, 2.5), submarines |
 | Engaged munitions | Missiles (including ballistic), bombs, non-indirect-fire rockets, loitering munitions, guided munitions from indirect fire or other factions flying toward a surface, ground, or submarine target |
 | Never engaged munitions | Air-to-air and surface-to-air missiles (target aircraft), interceptors, artillery shells, unguided indirect-fire mortar rounds, torpedoes |
 | Rules of Engagement | Irrelevant: defense fires even if weapons are held |
@@ -80,20 +80,32 @@ The only exception to the faction-wide cap: a SAM battery whose command post is 
 
 :::fiche Interceptor Choice
 **Trigger**: A munition to engage (6.4.3).
-**What the unit does**: It considers only missiles and cannons, excluding decoys, rockets, and torpedoes. A weapon is eligible if:
+**What the unit does**: It considers only missiles and cannons, excluding decoys, rockets, torpedoes, and tank machine guns. A weapon is eligible if:
 - It is effective against aircraft (non-zero published range vs aircraft);
 - The munition is beyond its minimum range vs aircraft;
 - The munition is within the launcher's engagement sector;
 - The launcher is ready (at least one round loaded and no pending shots);
 - Distance does not exceed firing limit: for missiles, 90% of the shorter of published range and kinematic range (6.2.2), calculated for munition altitude and closing speed; for guns, 90% of published range;
-- For missiles requiring fire control (semi-active or command-guided), a fire control channel is free (6.4.6).
+- For missiles requiring fire control (semi-active or command-guided), a fire control channel is free (6.4.7, 6.4.8);
+- For an infrared-seeker missile, the munition is not too small: its catalogue area reaches 0.05 m² (an anti-tank missile or a rocket stays below); an infrared interceptor of a ground unit, of at most 20 km air range, accepts a slow one-way munition (propeller attack drone) from 0.02 m²;
+- The ammunition economy, if on, does not set it aside (next card).
 
 Among eligible weapons, it selects the one with the **longest** published range vs aircraft.
-**Values**: ranges, minimums, sectors: database data; 90% and 40%: STORM assumptions.
+**Values**: ranges, minimums, sectors: database data; 90% and 40%: STORM assumptions; 0.05 m² and 0.02 m²: game rules.
 **Adjustment**: Automatic.
 **AI**: Identical.
 **Log**: None specific (see 6.4.3).
-**Limits**: Units do not reserve long-range missiles for distant threats: against a close munition, they still fire their longest ready weapon if it exceeds minimum range.
+**Limits**: Units do not reserve long-range missiles for distant threats: against a close munition, they still fire their longest ready weapon if it exceeds minimum range. Only the ammunition economy, against cheap targets, holds expensive missiles back.
+:::
+
+:::fiche Ammunition economy
+**Trigger**: choice of the interceptor (or of the weapon of an automatic shot) of a unit for which the rule is on, against a **cheap target**: a slow one-way munition (attack drone: under 100 m/s in flight and in the catalogue), or an aircraft of the database class “decoy drone” (the Gerbera, for instance).
+**What the unit does**: it sets aside its **expensive missiles** (guided missiles of more than 100 kg at launch, or of more than 20 km range against aircraft), unless the target is a **close threat**: within 5 km, slant distance, of the shooter or of a live unit covered by a “protect” objective of its side. Its other weapons remain available: gun, light missile. A unit that has only expensive missiles waits until the target becomes a close threat.
+**Values**: 100 kg; 20 km; 5 km; 100 m/s (game rule, STORM assumptions, with no equipment prices).
+**Adjustment**: off by default. Doctrine and ROE window, “Ammunition economy” part (side, then unit setting, which wins); scenario table `[[ammo_economy]]` (volume 4, 7.9).
+**AI**: the AI does not switch it on by itself; a scenario may switch it on for its side.
+**Log**: none specific.
+**Limits**: your attack orders with a chosen weapon are not affected; an “Attack” order without a chosen weapon is (volume 1, 8.3.1).
 :::
 
 This rule produces layered defense. Against a distant munition, only the long-range missile fits. When its launcher is busy (pending shot), or when the munition drops below minimum range, short-range missiles take over, followed by guns in the final kilometers.
@@ -116,7 +128,7 @@ Example: A Horizon-class frigate carries, per database: 32 Aster 30 (range 120 k
 As long as the interceptor retains ≥9 g maneuver, munition evasive action adds ~3.3 m error (¼ for direct-hit). Below that, error grows as the square of (9 g / remaining g).
 **Adjustment**: Automatic.
 **AI**: Identical.
-**Log**: “{0} from {1} kills {2} (pass {3} m)” or “{0} from {1} misses {2} (pass {3} m)”; for the losing faction: “{0} from {1} shot down”. Interceptor arriving at already destroyed munition: “{0} from {1}: miss”.
+**Log**: “{0} from {1} kills {2} (pass {3} m)” or “{0} from {1} misses {2} (pass {3} m)”; for the losing faction: “{0} from {1} shot down”. Interceptor arriving at already destroyed munition: “{0} from {1}: target gone”.
 **Limits**: Munitions do not perform dedicated evasion: their effort is summarized by 3 g. Interceptors cannot be decoyed.
 :::
 
@@ -205,7 +217,7 @@ A defense is saturated when munitions arrive with no interceptors available to f
 | Minimum range | Below missile minimums, only guns fire | Database |
 | Ammo stock | Fired interceptor consumed; empty launcher stops firing | Database, Scenario |
 
-Hence, by default, a unit auto-firing at a ship sends a salvo of 4 munitions, vs 1 at a ground target (6.2.3, Doctrine & ROE window, “Weapon Employment” tab).
+Against a well-defended ship, a single munition therefore has little chance of getting through. By default, a unit firing on its own sends only one round per target: to saturate, set “Rounds per target” against surface to 4 or more (6.1.5, Doctrine & ROE window, “Weapon Employment” tab).
 
 Example, calculated per rules. An Admiral Gorshkov frigate doesn't publish FC channels: defaults to 2 (STORM assumption). Its 9M96s are semi-active: max two in flight regardless of incoming volume. vs four simultaneous missiles, two wait for an open FC channel; each shot kills target only ~30% of the time. A Horizon, with active-radar Asters, lacks this bottleneck: up to eight interceptors in flight against same salvo, but its two launchers fire only one missile every 2 s each. vs a P-800 Oniks salvo, sighted at 29 km, 39 s from impact, each launcher fires ~20 times total across salvo; last launches too late; max two interceptors per missile at any time.
 
@@ -234,5 +246,5 @@ To saturate enemy defense, arrive simultaneously (time on target, 2.3) rather th
 - No defense against unguided artillery, rockets, mortars, or torpedoes;
 - No fire assessment: unit does not check if first interceptor hit before launching second (within 2-cap);
 - No target priority: munition targeting tanker treated same as carrier, sorted by distance;
-- Few adjustments: you cannot disable a unit's defense, and the fire reserve (volume 1, 6.2.3) does not hold it back; only the air “Rounds per target” doctrine brings the cap down to one interceptor per munition.
+- Few adjustments: you cannot disable a unit's defense, and the fire reserve (volume 1, 6.2.4) does not hold it back; the air “Rounds per target” doctrine brings the cap down to one interceptor per munition, and the ammunition economy (6.4.4) holds expensive missiles back against slow drones.
 :::
