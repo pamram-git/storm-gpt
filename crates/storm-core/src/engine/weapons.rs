@@ -248,10 +248,6 @@ impl AmmoEconomy {
     pub fn on(&self, side: u8, unit: UnitId) -> bool {
         self.units.get(&unit).copied().unwrap_or_else(|| self.sides.contains(&side))
     }
-
-    pub(crate) fn is_empty(&self) -> bool {
-        self.sides.is_empty() && self.units.is_empty() && self.decoys.is_empty()
-    }
 }
 
 /// STORM game thresholds, independent of the catalogue's financial cost.
@@ -1055,7 +1051,6 @@ impl Arsenal {
             + self.stores.iter().filter(|s| s.weapon == weapon).map(|s| s.count).sum::<u32>()
     }
 	
-
 
     /// Rounds of `weapon` available to automatic offensive fire: 50 % of the
     /// current total, leaving at least one quarter as a self-defence reserve.
@@ -3197,7 +3192,6 @@ pub(crate) fn auto_engage(q: Query<&Unit, Without<super::transport::Aboard>>, cl
                 };
 
 
-
                 // --- Fire-observe-fire pour les missiles ---
                 let missile = models.0.get(l.weapon as usize).is_some_and(|m| m.kind == WeaponKind::Missile);
                 if missile
@@ -3218,7 +3212,6 @@ pub(crate) fn auto_engage(q: Query<&Unit, Without<super::transport::Aboard>>, cl
                 if arm { arm_homing.insert((u.side, tr.src)); }
                 if missile && let Some(o) = truth { air_homing.insert((u.side, o.id)); }
 			
-
 
 			
             }
@@ -3242,7 +3235,6 @@ enum Aim2 { Contact(u32), Munition(u32) }
 impl Aim2 {
     fn of(a: Aim) -> Option<Aim2> { match a { Aim::Contact(c) => Some(Aim2::Contact(c)), Aim::Munition(m) => Some(Aim2::Munition(m)), _ => None } }
 }
-
 
 /// Target key used only by the fire-observe-fire protocol.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]

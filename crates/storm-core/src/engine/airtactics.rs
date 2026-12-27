@@ -105,7 +105,7 @@ pub const RULE_NAMES: [&str; RULES] = ["radar_battery", "plan_first"];
 pub const RULE_DEFAULTS: [bool; RULES] = [false, false];
 
 /// Options of the game rules by side and by unit: 0 inherited, 1 on, 2 off, by rule (index minus
-/// `TACTICS`). Not in the save yet (needs a save format bump); in the fingerprint once not empty.
+/// `TACTICS`). In the save from format 67; in the fingerprint once not empty.
 #[derive(Resource, Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct AirRules {
     pub sides: BTreeMap<u8, [u8; RULES]>,

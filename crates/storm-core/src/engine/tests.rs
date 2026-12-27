@@ -5701,8 +5701,12 @@ fn p39_save_67_keeps_the_ammo_economy_and_reads_format_66() {
     e.submit(Command::SetAmmoEconomy { side: 0, unit: None, on: Some(true) });
     e.submit(Command::SetAmmoEconomy { side: 0, unit: Some(UnitId(1)), on: Some(false) });
     e.submit(Command::SetAmmoEconomy { side: 1, unit: Some(UnitId(2)), on: Some(true) });
+    // Game rules of the air tactics (48.15, 48.17), also in format 67.
+    e.submit(Command::SetAirTactic { side: 0, unit: None, tactic: airtactics::RADAR_BATTERY as u8, on: Some(true) });
+    e.submit(Command::SetAirTactic { side: 1, unit: Some(UnitId(2)), tactic: airtactics::PLAN_FIRST as u8, on: Some(false) });
     e.run_until(Tick(40));
     let snap = e.snapshot();
+    assert!(!snap.air_rules.is_empty());
     assert_eq!(snap.ammo_economy.sides.iter().copied().collect::<Vec<_>>(), vec![0]);
     assert_eq!(snap.ammo_economy.units.get(&UnitId(1)), Some(&false));
     assert_eq!(snap.ammo_economy.units.get(&UnitId(2)), Some(&true));
@@ -5722,12 +5726,16 @@ fn p39_save_67_keeps_the_ammo_economy_and_reads_format_66() {
     let plain = p39_old_save(&snap, 66, Some("ammo_economy"), &[]);
     let read = Snapshot::from_bytes(&plain).unwrap();
     assert_eq!(read.ammo_economy, weapons::AmmoEconomy::default());
+    assert!(read.air_rules.is_empty());
     assert_eq!(read.laser, snap.laser);
     assert_eq!(read.units, snap.units);
     // Format 66 of the provisional P39b branch: economy appended after the laser capabilities.
     let ext = bincode::serialize(&snap.ammo_economy).unwrap();
     let provisional = p39_old_save(&snap, 66, Some("ammo_economy"), &ext);
-    assert_eq!(Snapshot::from_bytes(&provisional).unwrap(), snap);
+    let read = Snapshot::from_bytes(&provisional).unwrap();
+    assert_eq!(read.ammo_economy, snap.ammo_economy);
+    assert!(read.air_rules.is_empty());
+    assert_eq!(Snapshot { air_rules: snap.air_rules.clone(), ..read }, snap);
     // Format 65 (before the laser capabilities) still reads with no economy.
     let older = p39_old_save(&snap, 65, Some("laser"), &[]);
     assert_eq!(Snapshot::from_bytes(&older).unwrap().ammo_economy, weapons::AmmoEconomy::default());
@@ -5748,6 +5756,7 @@ fn p39_replay_keeps_the_ammo_economy_settings() {
     e.submit(Command::SetAmmoEconomy { side: 1, unit: Some(UnitId(2)), on: Some(true) });
     e.run_until(Tick(30));
     e.submit(Command::SetAmmoEconomy { side: 1, unit: Some(UnitId(2)), on: None });
+    e.submit(Command::SetAirTactic { side: 0, unit: Some(UnitId(1)), tactic: airtactics::PLAN_FIRST as u8, on: Some(true) });
     e.run_until(Tick(50));
     let journal = e.journal().to_vec();
     let land = e.land();
@@ -5756,6 +5765,7 @@ fn p39_replay_keeps_the_ammo_economy_settings() {
     assert!(r.ammo_economy().on(0, UnitId(3)));
     assert!(!r.ammo_economy().on(0, UnitId(1)));
     assert!(!r.ammo_economy().on(1, UnitId(2)));
+    assert_eq!(r.world.resource::<airtactics::AirRules>(), e.world.resource::<airtactics::AirRules>());
     assert_eq!(r.fingerprint(), e.fingerprint());
     // Resume from a save taken in the middle, then carry on: same settings, same state.
     let mid = Engine::replay(&initial, &journal, Tick(25), &land, None).unwrap();
