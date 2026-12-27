@@ -1,0 +1,39 @@
+key = "milan"
+name = "MILAN 2 (profil STORM)"
+kind = "anti-tank-missile"
+nations = []
+manufacturer = "MBDA"
+
+[range_max]
+value = 1700
+class = "E"
+like = "dbs:munition:spike-lr"
+why = "Équivalence de jeu arrondie pour la résolution des engagements. Aucune valeur de performance réelle."
+unit = "m"
+
+[mass]
+value = 10
+class = "E"
+like = "dbs:munition:spike-lr"
+why = "Équivalence de jeu arrondie pour la résolution des engagements. Aucune valeur de performance réelle."
+unit = "kg"
+
+[speed_cruise]
+value = 125
+class = "E"
+like = "dbs:munition:spike-lr"
+why = "Équivalence de jeu arrondie pour la résolution des engagements. Aucune valeur de performance réelle."
+unit = "m/s"
+
+[penetration_shaped]
+value = 0.3
+class = "E"
+like = "dbs:munition:spike-lr"
+why = "Équivalence de jeu arrondie pour la résolution des engagements. Aucune valeur de performance réelle."
+unit = "m"
+
+[description]
+sources = ["wikipedia-milan-system"]
+updated = "2026-12-27"
+en = "MILAN 2 is a version of the Franco-German MILAN family that appeared in the 1980s. The game parameters represent an abstract anti-armour effect."
+fr = "MILAN 2 est une version de la famille franco-allemande MILAN, apparue dans les années 1980. Les paramètres du jeu représentent un effet antichar abstrait."

@@ -1,0 +1,39 @@
+key = "m72"
+name = "M72 LAW (profil STORM)"
+kind = "anti-tank-missile"
+nations = ["FI"]
+manufacturer = "Nammo"
+
+[range_max]
+value = 225
+class = "E"
+like = "dbs:munition:at4"
+why = "Équivalence de jeu arrondie pour la résolution des engagements. Aucune valeur de performance réelle."
+unit = "m"
+
+[mass]
+value = 4
+class = "E"
+like = "dbs:munition:at4"
+why = "Équivalence de jeu arrondie pour la résolution des engagements. Aucune valeur de performance réelle."
+unit = "kg"
+
+[speed_cruise]
+value = 100
+class = "E"
+like = "dbs:munition:at4"
+why = "Équivalence de jeu arrondie pour la résolution des engagements. Aucune valeur de performance réelle."
+unit = "m/s"
+
+[penetration_shaped]
+value = 0.2
+class = "E"
+like = "dbs:munition:at4"
+why = "Équivalence de jeu arrondie pour la résolution des engagements. Aucune valeur de performance réelle."
+unit = "m"
+
+[description]
+sources = ["wikipedia-m72-law"]
+updated = "2026-12-27"
+en = "M72 LAW is a light anti-armour system of US origin. The Finnish 66 KES 12 designation identifies a variant of the family. Engagement values here are gameplay parameters."
+fr = "Le M72 LAW est un système antichar léger d’origine américaine. La désignation finlandaise 66 KES 12 distingue une variante de cette famille. Les valeurs d’engagement de la fiche sont des paramètres de jeu."

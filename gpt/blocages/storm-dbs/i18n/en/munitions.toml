@@ -196,3 +196,12 @@ name = "Spike Firefly"
 
 ["dbs:munition:spike-nlos"]
 name = "Spike NLOS (STORM profile)"
+
+["dbs:munition:m72"]
+name = "M72 LAW (STORM profile)"
+
+["dbs:munition:rgw-90"]
+name = "RGW 90 (STORM profile)"
+
+["dbs:munition:milan"]
+name = "MILAN 2 (STORM profile)"

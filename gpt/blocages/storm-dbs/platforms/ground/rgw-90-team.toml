@@ -1,0 +1,46 @@
+key = "rgw-90-team"
+name = "Équipe RGW 90"
+category = "infantry-team"
+nations = []
+
+[in_service]
+value = 2000
+unit = "year"
+class = "P"
+source = "wikipedia-rgw90-matador"
+ref = "Family or variant introduction"
+note = "Repère d’introduction de la famille MATADOR. Les versions nationales peuvent être postérieures."
+
+[crew]
+value = 2
+class = "E"
+like = "dbs:ground:panzerfaust-3-team"
+why = "Effectif de jeu basé sur un rôle d’infanterie comparable, hors organisation réelle."
+unit = "persons"
+
+[rangefinder]
+value = "optical"
+class = "E"
+like = "dbs:ground:panzerfaust-3-team"
+why = "Visée générique du moteur pour une unité débarquée."
+
+[[store]]
+key = "dbs:munition:rgw-90"
+source = "wikipedia-rgw90-matador"
+
+[store.count]
+value = 2
+class = "E"
+like = "dbs:ground:panzerfaust-3-team"
+why = "Dotation de départ de la simulation pour un élément comparable."
+unit = "1"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+note = "Radio générique de la simulation."
+
+[description]
+sources = ["wikipedia-rgw90-matador", "dnd-rgw90", "gdots-rgw90-brochure"]
+updated = "2026-12-27"
+en = "STORM infantry team representing the RGW 90 role. The configuration and inventory are gameplay choices."
+fr = "Équipe d’infanterie de STORM représentant le rôle du RGW 90. La configuration et la dotation sont celles du jeu."

@@ -1268,3 +1268,12 @@ name = "Porteur terrestre Spike NLOS"
 
 ["dbs:aircraft:global-6000-pegasus"]
 name = "Global 6000 PEGASUS"
+
+["dbs:ground:m72-team"]
+name = "Équipe M72 LAW"
+
+["dbs:ground:rgw-90-team"]
+name = "Équipe RGW 90"
+
+["dbs:ground:milan-team"]
+name = "Équipe MILAN 2"

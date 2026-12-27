@@ -1,0 +1,46 @@
+key = "m72-team"
+name = "Équipe M72 LAW"
+category = "infantry-team"
+nations = ["FI"]
+
+[in_service]
+value = 1963
+unit = "year"
+class = "P"
+source = "wikipedia-m72-law"
+ref = "Family or variant introduction"
+note = "Date d’introduction de la famille américaine. L’adoption de la version finlandaise est distincte."
+
+[crew]
+value = 2
+class = "E"
+like = "dbs:ground:panzerfaust-3-team"
+why = "Effectif de jeu basé sur un rôle d’infanterie comparable, hors organisation réelle."
+unit = "persons"
+
+[rangefinder]
+value = "optical"
+class = "E"
+like = "dbs:ground:panzerfaust-3-team"
+why = "Visée générique du moteur pour une unité débarquée."
+
+[[store]]
+key = "dbs:munition:m72"
+source = "wikipedia-m72-law"
+
+[store.count]
+value = 2
+class = "E"
+like = "dbs:ground:panzerfaust-3-team"
+why = "Dotation de départ de la simulation pour un élément comparable."
+unit = "1"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+note = "Radio générique de la simulation."
+
+[description]
+sources = ["wikipedia-m72-law"]
+updated = "2026-12-27"
+en = "Light infantry team with the M72 LAW game profile. The entry represents the Finnish 66 KES 12 role."
+fr = "Équipe d’infanterie légère dotée du profil M72 LAW dans le jeu. L’entrée permet de représenter le rôle du 66 KES 12 finlandais."

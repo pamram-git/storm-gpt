@@ -1,0 +1,39 @@
+key = "rgw-90"
+name = "RGW 90 (profil STORM)"
+kind = "anti-tank-missile"
+nations = []
+manufacturer = "Dynamit Nobel Defence"
+
+[range_max]
+value = 400
+class = "E"
+like = "dbs:munition:panzerfaust-3"
+why = "Équivalence de jeu arrondie pour la résolution des engagements. Aucune valeur de performance réelle."
+unit = "m"
+
+[mass]
+value = 4
+class = "E"
+like = "dbs:munition:panzerfaust-3"
+why = "Équivalence de jeu arrondie pour la résolution des engagements. Aucune valeur de performance réelle."
+unit = "kg"
+
+[speed_cruise]
+value = 100
+class = "E"
+like = "dbs:munition:panzerfaust-3"
+why = "Équivalence de jeu arrondie pour la résolution des engagements. Aucune valeur de performance réelle."
+unit = "m/s"
+
+[penetration_shaped]
+value = 0.3
+class = "E"
+like = "dbs:munition:panzerfaust-3"
+why = "Équivalence de jeu arrondie pour la résolution des engagements. Aucune valeur de performance réelle."
+unit = "m"
+
+[description]
+sources = ["wikipedia-rgw90-matador", "dnd-rgw90", "gdots-rgw90-brochure"]
+updated = "2026-12-27"
+en = "RGW 90 belongs to a family of portable systems marketed by Dynamit Nobel Defence. This entry is a generic engagement equivalent for STORM."
+fr = "Le RGW 90 fait partie d’une famille de systèmes portables commercialisée par Dynamit Nobel Defence. L’entrée est un équivalent d’engagement générique pour STORM."

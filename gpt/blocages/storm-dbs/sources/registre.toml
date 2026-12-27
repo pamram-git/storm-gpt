@@ -22635,3 +22635,48 @@ url = "https://en.wikipedia.org/wiki/Hensoldt_Pegasus"
 kind = "encyclopedia"
 consulted = "2026-12-27"
 lang = "en"
+
+[[source]]
+id = "wikipedia-m72-law"
+title = "M72 LAW"
+publisher = "Wikipedia"
+url = "https://en.wikipedia.org/wiki/M72_LAW"
+kind = "encyclopedia"
+consulted = "2026-12-27"
+lang = "en"
+
+[[source]]
+id = "wikipedia-rgw90-matador"
+title = "MATADOR"
+publisher = "Wikipedia"
+url = "https://en.wikipedia.org/wiki/MATADOR"
+kind = "encyclopedia"
+consulted = "2026-12-27"
+lang = "en"
+
+[[source]]
+id = "dnd-rgw90"
+title = "RGW 90"
+publisher = "Dynamit Nobel Defence"
+url = "https://dn-defence.com/de/rgw-90/"
+kind = "manufacturer"
+consulted = "2026-12-27"
+lang = "de"
+
+[[source]]
+id = "gdots-rgw90-brochure"
+title = "RGW90 and RGW60"
+publisher = "General Dynamics Ordnance and Tactical Systems"
+url = "https://www.gdots.com/wp-content/uploads/2021/12/400000583-RGW90-RGW60-DND-GD-OTS-Brochure-2021.pdf"
+kind = "manufacturer"
+consulted = "2026-12-27"
+lang = "en"
+
+[[source]]
+id = "wikipedia-milan-system"
+title = "MILAN"
+publisher = "Wikipedia"
+url = "https://en.wikipedia.org/wiki/MILAN"
+kind = "encyclopedia"
+consulted = "2026-12-27"
+lang = "en"
