@@ -337,7 +337,7 @@ Le bouton **✎** (**Modifier cet objectif**) n'apparaît que sur les objectifs 
 **Appliquer** envoie les changements et referme le formulaire, **Annuler** le referme sans rien changer ; après un nouveau tracé de la zone, la zone de messages confirme « Objectif modifié ». Un nouveau rayon ou une nouvelle zone remet à zéro le temps tenu d'un objectif tenir ou interdire : l'heure sans interruption recommence. Un changement que la simulation refuse est expliqué dans la barre du bas.
 ## 9.4 Doctrine et ROE
 
-La fenêtre **Doctrine et ROE** règle les consignes à trois niveaux : le **camp**, chaque **mission** et chaque **formation**. Le quatrième niveau, l'unité, se règle dans sa fiche (onglet Tactique, section 6.2.4). Son titre indique combien d'unités ont un réglage propre.
+La fenêtre **Doctrine et ROE** règle les consignes à trois niveaux : le **camp**, chaque **mission** et chaque **formation**. Le quatrième niveau, l'unité, se règle dans sa fiche (onglet Tactique, section 6.2.4). Son titre indique combien d'unités ont un réglage propre et, s'il y en a, combien de réglages sont **en attente** : un réglage changé part au moteur quand l'horloge avance ; horloge arrêtée, il attend la reprise. Sa ligne reste marquée jusque-là, et sa bulle le rappelle.
 
 ### 9.4.1 L'héritage
 
@@ -356,10 +356,12 @@ Les lignes qui portent un réglage propre sont mises en évidence.
 | Partie | Ce qu'elle contient |
 |---|---|
 | Camp | la ligne **Toutes les unités du camp**, avec trois boutons **Libres**, **Restreintes**, **Tenues** ; une liste par milieu (**hériter**, **Libres**, **Restreintes**, **Tenues**) ; une ligne **Émissions** à quatre boutons : **Silence**, **Nav.**, **Radars**, **Tout actif** |
+| Zones d'engagement | une note, trois boutons **Libres**, **Restreintes**, **Tenues** pour la règle de la prochaine zone, puis **Tracer un cercle** (appuyer au centre et faire glisser jusqu'au rayon) et **Tracer un polygone** ; ensuite une ligne par zone : son nom, sa forme, sa règle (modifiable), **◎** pour centrer la carte et **✕** pour la supprimer. La règle d'une zone vaut pour les contacts qui s'y trouvent ; elle prime sur celles du camp, de la formation et de la mission, jamais sur le réglage propre d'une unité ; là où des zones se chevauchent, la plus restrictive s'applique. La couche **Affichage › Zones d'engagement** les montre sur la carte (section 5.4) |
 | Emploi des armes | une ligne par domaine de cible (aérien, surface, terrestre, sous-marin) : **Coups par cible** (« défaut », puis 1 à 8 coups) et **Distance de tir (part de la portée)** (« défaut », puis 100 % à 30 %) |
 | Économie des munitions | une note, la case **camp**, puis la liste **Réglage par unité** et, l'unité choisie, **hériter**, **actif** ou **inactif** (section 8.3.1) |
 | Tactiques aériennes | **Crank**, **Notch**, **Silence par menace**, **Profil d'attaque** : chacun sur **défaut (actif)**, **actif** ou **inactif** |
 | Immersion des sous-marins | **Immersion automatique** : **défaut (actif)**, **actif** ou **inactif** |
+| Artillerie | **Tirer et partir** : **défaut (inactif)**, **actif** ou **inactif** ; actif, une batterie change de position (0,5 à 2 km) après chaque mission de tir, puis se remet en batterie |
 | Logistique aérienne | **Configuration automatique**, **Patrouille continue**, **Ravitaillement en vol**, **Relève par la base** : chacun sur son défaut, **actif** ou **inactif** |
 | Missions en cours | une ligne par mission, avec son nombre d'unités, quatre boutons **hériter**, **Libres**, **Restreintes**, **Tenues**, le choix par milieu et les émissions (avec **hériter**) |
 | Formations | les mêmes lignes, une par formation de votre camp |

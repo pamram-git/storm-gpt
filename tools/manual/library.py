@@ -11,7 +11,7 @@ import argparse, datetime, html, json, pathlib, re, unicodedata
 
 import build as vb
 
-EDITION = 6
+EDITION = 7
 # Volume code: spine colour (base, light, dark), cover line (fr, en), English title.
 SPINES = {
     "vol1": ("#46657d", "#86a6bf", "#22323f", "Interface, ordres, temps, carte, débriefing, options",
@@ -86,6 +86,9 @@ REVISIONS = [
          "Ammunition economy, set in Doctrine and ROE (8.3.1, 9.4.2); infrared missiles against small munitions and slow drones (8.3); air game rules “batteries known by their radar” and “flight plan first” (9.4.3); new Sounds window: profiles, domains, levels, your own files (17.8); briefing forces counted by nature, facilities apart (1.5.4); glossary."),
         ("vol4", "Nouvelle table [[ammo_economy]] (7.9) ; clés radar_battery et plan_first de [[air_tactics]] (7.2) ; annexe A à jour.",
          "New table [[ammo_economy]] (7.9); keys radar_battery and plan_first of [[air_tactics]] (7.2); appendix A updated."),
+    ]),    (7, "27 DÉC 2026", "27 DEC 2026", [
+        ("vol1", "Audit des lots antérieurs : menus complétés (Rejeu, Exagération du relief, Vol vers une vue mémorisée, Zones d'engagement, Rechercher sur la carte, Déléguer à l'IA, Postes de commandement et délais, Émissions du camp : 3.2) ; groupe date-heure « 15·1043Z » (3.3) ; sauvegardes automatiques et de secours, base de matériels d'une sauvegarde (3.7, 17.4.2) ; menu radial : Rentrer, sol, décollage, drone sous-marin, chenal (6.3) ; décoller et rentrer (11.4) ; zones d'engagement, ordres en attente et artillerie dans Doctrine et ROE (9.4) ; délégation à l'IA (10.4) ; lignes de communication par onglet de la fiche (13.2) ; Raid sur Sébastopol (B.2) ; dossiers (1.3.5) ; glossaire.",
+         "Audit of earlier lots: menus completed (Replay, Relief exaggeration, Camera flight to a kept view, Zones of engagement, Search the map, Delegate to the AI, Command posts and delays, Side emissions: 3.2); date-time group “15·1043Z” (3.3); automatic and rescue saves, equipment base of a save (3.7, 17.4.2); radial menu: Return, ground, take-off, underwater drone, channel (6.3); taking off and returning (11.4); zones of engagement, pending orders and artillery in Doctrine and ROE (9.4); delegation to the AI (10.4); communication lines by card tab (13.2); Raid on Sevastopol (B.2); folders (1.3.5); glossary."),
     ]),
 ]
 MONTHS_UP = ["JAN", "FÉV", "MAR", "AVR", "MAI", "JUIN", "JUIL", "AOÛT", "SEPT", "OCT", "NOV", "DÉC"]

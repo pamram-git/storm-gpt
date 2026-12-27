@@ -11,7 +11,7 @@ Ce chapitre montre où l'interface vous donne ces informations : la couche **Ré
 | Fiche d'unité, ligne **Délais d'ordres** | le niveau de délai en vigueur dans la simulation |
 | Fiche d'unité, ligne **Communications** | les moyens de liaison de l'unité |
 | Fiche d'unité, ligne **Brouillage** | l'état du brouilleur de l'unité et le bouton pour le changer |
-| Fenêtre **Raisonnement de l'unité** (F10) | les ordres en attente de transmission |
+| Fenêtre **Raisonnement de l'unité** (Shift+F10) | les ordres en attente de transmission |
 | Options › **Réalisme** | le niveau de calcul des réseaux et des délais |
 
 ## 13.1 La couche Réseaux de communication
@@ -64,7 +64,7 @@ Si la couche est allumée mais que la carte reste vide de traits, plusieurs cas 
 
 ## 13.2 L'état d'une unité dans sa fiche
 
-La fiche d'unité (F2, section 6.2) regroupe tout ce qui concerne les communications d'une unité dans quatre lignes de son tableau. Elles n'apparaissent que si l'unité a des moyens de communication décrits.
+La fiche d'unité (F2, section 6.2) donne les communications d'une unité en quatre lignes, réparties dans ses onglets : **Réseau** et **Délais d'ordres** sous **Situation**, **Communications** sous **Matériel**, **Brouillage** sous **Tactique**. Elles n'apparaissent que si l'unité a des moyens de communication décrits.
 
 ### 13.2.1 La ligne Réseau
 
@@ -98,7 +98,7 @@ Les liaisons propres aux armes (guidage d'un missile après son tir) ne figurent
 
 ### 13.2.4 La ligne Brouillage
 
-Une unité qui porte un brouilleur de communications a une ligne **Brouillage**. Pour une unité de votre camp, cette ligne est un bouton qui donne l'état du brouilleur et l'inverse au clic : « arrêté — mettre en marche » ou « en marche — arrêter » (section 6.7). Pour une unité adverse vue en mode Ares, la ligne indique seulement « en marche » ou « arrêté ».
+Une unité qui porte un brouilleur de communications a une ligne **Brouillage**. Pour une unité de votre camp, cette ligne est un bouton qui donne l'état du brouilleur et l'inverse au clic : « arrêté — mettre en marche » ou « en marche — arrêter » (section 6.7). Une unité qui porte plusieurs familles de brouilleurs a un bouton général (« tous arrêtés — tout mettre en marche » ou « en marche — tout arrêter »), puis une ligne et un bouton par famille. Pour une unité adverse vue en mode Ares, la ligne indique seulement « en marche » ou « arrêté ».
 
 Un brouilleur mis en marche fait apparaître le grand cercle orange de la couche Réseaux autour de l'unité. Ce qu'il gêne, à quelle distance et à quel prix pour vos propres liaisons est expliqué au volume 2, section 8.2.
 
@@ -110,7 +110,7 @@ Quand les délais d'ordres sont actifs, un ordre ne part pas instantanément : i
 
 L'interface vous le signale de trois façons :
 
-- **Dans la fenêtre Raisonnement de l'unité** (F10, section 9.6) : en tête de liste, une ligne d'avertissement « N ordre(s) en attente : unité hors de portée de son réseau, transmis dès que la liaison revient. » C'est l'endroit le plus sûr pour savoir si une unité a reçu ce que vous lui avez demandé.
+- **Dans la fenêtre Raisonnement de l'unité** (Shift+F10, section 9.6) : en tête de liste, une ligne d'avertissement « N ordre(s) en attente : unité hors de portée de son réseau, transmis dès que la liaison revient. » C'est l'endroit le plus sûr pour savoir si une unité a reçu ce que vous lui avez demandé.
 - **Sur la carte** : l'unité continue ce qu'elle faisait tant que l'ordre n'est pas arrivé. Une unité isolée est entourée du petit cercle rouge si la couche Réseaux est allumée.
 - **Dans la fiche** : les boutons d'émission (section 6.7) restent marqués comme en attente, soulignés, tant que l'unité n'a pas pris l'état demandé. Une note « ordre envoyé : appliqué à la reprise du temps si la simulation est en pause » s'affiche sous la ligne des émissions pendant ce temps.
 

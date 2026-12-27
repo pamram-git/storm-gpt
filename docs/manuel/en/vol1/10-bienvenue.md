@@ -118,6 +118,9 @@ STORM stores your personal files in your Documents folder:
 | `Documents\STORM\scenarios` | Your scenarios (`.toml` files), created with the editor or copied there |
 | `Documents\STORM\sauvegardes` | Your saves (`.stormsav` files) |
 | `Documents\STORM\journaux` | The diagnostic log, which you can view with **Help › Diagnostic log…** |
+| `Documents\STORM\orbites` | The satellite orbits downloaded from CelesTrak (section 14.1.1) |
+| `Documents\STORM\sons` | The alert sounds, which you can replace with your own (section 17.8.3) |
+| `Documents\STORM\musique` | Your own background music, if you put one there (section 17.8.1) |
 
 You do not have to create these folders yourself: STORM does so the first time they are needed.
 
@@ -144,7 +147,7 @@ Once loading has finished:
 - if no theatre is installed, the **Geographic data** window opens by itself (section 1.3.3);
 - otherwise, the **home screen** opens over the map (section 1.5).
 
-The home screen opens automatically once each time STORM is launched. Once it is closed, you can reopen it with **STORM › Home**.
+The home screen opens automatically once each time STORM is launched. Once it is closed, you can reopen it with **STORM › Home**. At the first launch, STORM also offers to download the satellite orbits, in the **Satellite orbits** window (section 14.1.1).
 
 ### 1.4.3 Language and initial settings
 

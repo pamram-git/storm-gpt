@@ -118,6 +118,9 @@ STORM range vos fichiers personnels dans votre dossier Documents :
 | `Documents\STORM\scenarios` | Vos scénarios (fichiers `.toml`), créés avec l'éditeur ou copiés là |
 | `Documents\STORM\sauvegardes` | Vos sauvegardes (fichiers `.stormsav`) |
 | `Documents\STORM\journaux` | Le journal de diagnostic, consultable par **Aide › Journal de diagnostic…** |
+| `Documents\STORM\orbites` | Les orbites des satellites téléchargées depuis CelesTrak (section 14.1.1) |
+| `Documents\STORM\sons` | Les sons des alertes, que vous pouvez remplacer par les vôtres (section 17.8.3) |
+| `Documents\STORM\musique` | Votre propre musique d'ambiance, si vous en déposez une (section 17.8.1) |
 
 Vous n'avez pas à créer ces dossiers vous-même : STORM s'en charge au premier besoin.
 
@@ -144,7 +147,7 @@ Une fois le chargement terminé :
 - si aucun théâtre n'est installé, la fenêtre **Données géographiques** s'ouvre d'elle-même (section 1.3.3) ;
 - sinon, l'**écran d'accueil** s'ouvre par-dessus la carte (section 1.5).
 
-L'écran d'accueil s'ouvre automatiquement une fois à chaque lancement de STORM. Une fois fermé, vous le rouvrez par **STORM › Accueil**.
+L'écran d'accueil s'ouvre automatiquement une fois à chaque lancement de STORM. Une fois fermé, vous le rouvrez par **STORM › Accueil**. Au premier lancement, STORM propose aussi de télécharger les orbites des satellites, dans la fenêtre **Orbites des satellites** (section 14.1.1).
 
 ### 1.4.3 Langue et réglages de départ
 

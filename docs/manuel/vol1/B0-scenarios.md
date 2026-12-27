@@ -1,6 +1,6 @@
 # B. Scénarios intégrés
 
-STORM est livré avec douze scénarios et un tutoriel. Les scénarios figurent sur l'écran d'accueil sous l'onglet **Scénarios**, dans l'ordre de cette annexe (section 1.5.2) ; le tutoriel, sous l'onglet **Tutoriels** (section B.3). Tous se déroulent en Baltique, autour de Kaliningrad et du couloir de Suwałki : le pack de données géographiques « Europe du Nord – flanc nord de l'OTAN » les couvre tous (section 1.3.2).
+STORM est livré avec treize scénarios et un tutoriel. Les scénarios figurent sur l'écran d'accueil sous l'onglet **Scénarios**, dans l'ordre de cette annexe (section 1.5.2) ; le tutoriel, sous l'onglet **Tutoriels** (section B.3). Tous se déroulent en Baltique, autour de Kaliningrad et du couloir de Suwałki : le pack de données géographiques « Europe du Nord – flanc nord de l'OTAN » les couvre tous (section 1.3.2).
 
 Un scénario intégré ne se modifie pas. **Modifier une copie** l'ouvre dans l'éditeur sous la forme d'une copie enregistrée dans votre dossier (volume 4).
 
@@ -22,6 +22,7 @@ Les heures de début sont données en heure Zulu (UTC). L'écran d'accueil les a
 | Tempête sur la Baltique — IA contre IA, 2 × 1 000 unités | 14 oct. 2027, 02:30 Z | 24 h | IA | les deux camps à l'IA |
 | Espace sur la Baltique | 15 juin 2027, 06:00 Z | 24 h | IA | terre, air, installation |
 | Crise sur la Baltique | 15 sept. 2027, 05:00 Z | 12 h | IA | terre, air |
+| Raid sur Sébastopol | 10 mars 2027, 00:30 Z | 3 h | IA | mer, air, terre |
 
 Le résumé de l'écran d'accueil compte vos forces en **unités** et en **formations**. Une formation (une compagnie de chars, une batterie d'artillerie…) compte pour une ligne, même si elle regroupe plusieurs véhicules. Les fiches ci-dessous reprennent ce décompte, milieu par milieu. Les forces du camp rouge ne sont jamais révélées par le résumé : il indique seulement « forces adverses scriptées » ou « commandé par l'IA, forces inconnues ». Cette annexe fait de même.
 
@@ -171,6 +172,17 @@ Chaque fiche donne ce que montrent l'écran d'accueil et le briefing, puis ce qu
 
 :::attention
 **Crise sur la Baltique** demande le réglage **Géopolitique et cyber** sur « oui » (section 17.2), réglage par défaut. Sur « non », la simulation se déroule sans échelle d'escalade, sans jauges et sans opérations cyber.
+:::
+
+:::fiche Raid sur Sébastopol
+**Situation** : en mer Noire, de nuit, l'Ukraine lance des drones de surface et des missiles contre le groupe naval russe mouillé devant Sébastopol.
+**Début** : 10 mars 2027, 00:30 Z.
+**Fin prévue** : au bout de 3 h.
+**Votre camp** : 18 unités. En mer, 10 drones de surface Magura V5 en trois groupes, le dernier parti 20 minutes après les autres ; en l'air, 2 drones Bayraktar TB2 en orbite, 2 Su-24M armés de Storm Shadow et 2 MiG-29 d'escorte ; au sol, 2 lanceurs de missiles antinavires Neptune.
+**Camp rouge** : commandé par l'IA (doctrine Russie, profil prudent, niveau vétéran).
+**Vos objectifs** : couler les navires de débarquement ; frapper l'escorte ; frapper le poste de commandement de la flotte.
+**Fonctions** : liaisons Starlink pour votre camp (espace), missions préparées (une frappe sur une cible planifiée et son escorte, 30 min après le début).
+**À découvrir** : la défense des navires contre les drones de surface, la frappe planifiée et le plan des missions (chapitre 9), le journal des engagements de nuit (chapitre 8).
 :::
 
 ## B.3 Le tutoriel intégré

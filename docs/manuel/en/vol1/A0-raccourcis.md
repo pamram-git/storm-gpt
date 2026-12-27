@@ -81,7 +81,7 @@ The two attack commands target the contact the mouse is hovering over at the mom
 | Order of battle | F6 | F6 |
 | Formation view | F7 | F7 |
 | To do | Shift+F8 | F8 |
-| Missions | F11 | F9 |
+| Missions and objectives | F11 | F9 |
 | Doctrine and ROE | Ctrl+F9 (or Ctrl+Shift+F9) | F11 |
 | Unit reasoning | Shift+F10 | F10 |
 | Losses summary | F12 | F12 |

@@ -106,3 +106,17 @@ Pour aller plus loin sur l'IA elle-même :
 | Ce qu'il fait dans chaque milieu | chapitre 5 |
 | Les doctrines, paramètre par paramètre | chapitre 6 |
 | Le journal des décisions, ligne par ligne | chapitre 7 |
+
+## 10.4 Déléguer une partie de votre camp à l'IA
+
+**Commandement › Déléguer à l'IA…** ouvre la boîte **Délégation à l'IA**. Son titre dit si une délégation est **active** ou s'il n'y en a **aucune**.
+
+| Partie | Ce qu'elle contient |
+|---|---|
+| Composantes confiées | trois cases : **air**, **mer**, **terre** |
+| Nations confiées, alliés | une case par nation de votre camp, avec son nombre d'unités |
+| Commandant IA | trois listes : la doctrine (**OTAN** ou **Russie**), le profil et le niveau ; par défaut OTAN, méthodique, vétéran |
+
+Cochez au moins une composante ou une nation, puis **Confier**. Un commandant IA commande alors les unités choisies et leurs missions. Il compte les unités que vous gardez comme amies (couverture, appui), sans leur donner d'ordre. Vous gardez le reste, les règles d'engagement du camp et l'escalade. Une unité confiée porte, dans sa fiche, la ligne **Commandement : commandé par l'IA**.
+
+**Reprendre la main** rend tout votre camp à votre commandement. Les listes du commandant ne se changent pas pendant une délégation : reprenez la main, puis déléguez de nouveau. La délégation et la reprise sont des ordres enregistrés : le rejeu les joue au même instant. Leur effet est détaillé au volume 3, chapitre 8.

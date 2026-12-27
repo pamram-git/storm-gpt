@@ -49,6 +49,7 @@ The first menu bears the name of the software. It groups what concerns the simul
 | Save | Ctrl+S | saves the current simulation (section 3.7) |
 | Load… | Ctrl+O | opens the list of saves (section 3.7) |
 | Debriefing | | opens the debriefing window (chapter 16) |
+| Replay | | opens the replay bar (chapter 16, section 16.7) |
 | Quit | Alt+F4 | closes STORM |
 
 The home screen and starting a scenario are described in chapter 1; creating scenarios is the subject of volume 4.
@@ -79,6 +80,8 @@ This is the longest menu: it sets the appearance of the map and the information 
 | Map theme › | Ctrl+→ / Ctrl+← | Standard, Modern military, Futuristic military, Day (light), Graphite night, Graphite day; next or previous theme |
 | Symbols › | | NTDS or APP-6 |
 | 3D relief | | tilts the map and shows the relief in volume |
+| Relief exaggeration › | | ×1, ×1.5, ×2 (default), ×3 or ×5 (section 5.5) |
+| Camera flight to a kept view › | | Quick (0.6 s) or Cinematic (6, 10 or 15 s): length of the movement to a stored view (section 5.1.2) |
 | Aircraft at altitude (tilted view) | | in tilted view, places aircraft at their altitude above the ground |
 | Night and twilight | | shades the part of the theatre where it is night |
 | Weather | | displays the weather zones of the scenario |
@@ -88,11 +91,13 @@ This is the longest menu: it sets the appearance of the map and the information 
 | Jamming (GNSS and satellites) | | shows the known jamming zones (chapter 14) |
 | Space (satellites) | | shows the ground tracks of the satellites (chapter 14) |
 | Territories | | colours the territories of the countries (chapter 15) |
+| Zones of engagement | | draws your side's zones of engagement (section 9.4) |
 | Missions | | in Ares mode, draws the zones of the opposing missions (chapter 9) |
 | Ranges of the selected unit | | draws the range circles of its sensors and weapons |
 | Legend | | shows or hides the map legend |
 | Ares mode (the truth, all units) | Ctrl+Shift+A | shows all the units as they are (chapter 10) |
 | Exercise banner | | shows or hides the banner at the top of the screen |
+| Search the map (place, unit, coordinates) | Ctrl+F | puts the cursor in the map's search field (section 5.1.5) |
 | Ruler, compass and distance | R | measures a distance and a bearing on the map |
 | Line of sight and viewshed | V | tells whether one point sees another and draws the viewshed of a point (section 5.7.1) |
 | Follow the selected unit | T | keeps the selected unit at the centre of the map |
@@ -121,9 +126,9 @@ This menu opens the information and command windows. Choosing a window that is a
 | Space (satellites) | | the satellites of the theatre | 14 |
 | Geopolitics and cyber | Shift+F12 | escalation, the gauges and cyber operations | 15 |
 | Search the database (sheet) | Ctrl+I | the sheet of an item of equipment from the database, with a search | 6 |
-| Missions | F11 | the missions and objectives of your side | 9 |
+| Missions and objectives | F11 | the missions and objectives of your side | 9 |
 | Mission plan (timeline) | | the missions on a timeline | 9 |
-| Objectives and phases | | the same window as Missions, which brings together missions and objectives | 9 |
+| Objectives and phases | | the same window as Missions and objectives, which brings together missions and objectives | 9 |
 | Doctrine and ROE | Ctrl+F9 | doctrine and rules of engagement | 9 |
 | Unit reasoning | Shift+F10 | why the selected unit is acting as it does | 9 |
 
@@ -133,7 +138,7 @@ The engagement log also opens with **Ctrl+Shift+M**, the doctrine with **Ctrl+Sh
 
 ![The Command menu: missions, objectives, doctrine, delegation, then the orders to the selection](img/menu-command.webp)
 
-This menu groups the orders. The first four commands open planning windows; the following ones apply to the current selection.
+This menu groups the orders. The first seven commands open planning or command windows; the following ones apply to the current selection.
 
 | Command | Shortcut | Effect |
 |---|---|---|
@@ -141,6 +146,9 @@ This menu groups the orders. The first four commands open planning windows; the 
 | Mission plan… | | opens the chronological plan of the missions |
 | Objectives and phases… | | opens the missions and objectives window |
 | Side doctrine and ROE… | | opens the doctrine window |
+| Delegate to the AI… | | opens the “Delegation to the AI” box: give components or allied nations of your side to an AI commander (section 10.4) |
+| Command posts and delays… | | tells you in a message which is your command post and the order delay setting, and centres the map on the post (chapter 13) |
+| Side emissions… | | opens the Doctrine and ROE window, where the side's emissions are set (section 9.4) |
 | Go to (click the destination) | Insert | the next click on the map sets the destination of the selection; Esc cancels it |
 | Attack the contact under the cursor | F1 | the selection attacks the contact the mouse is hovering over |
 | Attack with… (weapon and salvo) | Shift+F1 | the same, choosing the weapon and the salvo in a menu |
@@ -221,7 +229,7 @@ Checking for updates works only if STORM was installed by its installer. Otherwi
 
 The left-hand part of the bar is devoted to time.
 
-**The date-time group.** In large characters, the simulation time is written in military style: day, hours and minutes, time zone letter, month and year, for example `151043Z FEB 27`, followed by the seconds in small type. The letter **Z** stands for Zulu time (universal time); if you have chosen local time in the options, the letter changes (A for UTC+1, B for UTC+2…). Under the time, a small line gives the time elapsed since the start of the scenario: `T+05:42:10`, then `T+1 d 02:03:04` beyond one day. A scenario without a start date displays the elapsed time in the form `D+0 00:00:00`.
+**The date-time group.** In large characters, the simulation time is written in military style: day, middle dot, hours and minutes, time zone letter, month and year, for example `15·1043Z FEB 27`, followed by the seconds in small type. The letter **Z** stands for Zulu time (universal time); if you have chosen local time in the options, the letter changes (A for UTC+1, B for UTC+2…). Under the time, a small line gives the time elapsed since the start of the scenario: `T+05:42:10`, then `T+1 d 02:03:04` beyond one day. A scenario without a start date displays the elapsed time in the form `D+0 00:00:00`.
 
 **The three buttons.** In the centre, **▶** starts the clock and becomes **❚❚** while time is running; a click suspends it. The **−** and **+** buttons frame this button and lower or raise the compression by one step, like the − and + keys.
 
@@ -311,11 +319,17 @@ The arrows **↑** and **↓** move the choice, **Enter** runs it, **Esc** close
 
 Saves are stored in the folder `Documents\STORM\sauvegardes`.
 
+**Automatic saves.** STORM also saves by itself, every 15 minutes of simulated time by default (**Automatic save** setting, section 17.4.2). It keeps the last three, `storm-auto-1` to `storm-auto-3`, the oldest being replaced. The first of the session is announced in the message area; the later ones only in the diagnostic log.
+
+**The rescue save.** If the engine stops on an error, STORM writes a `storm-secours-…` save of the state at the time of the error and says so in a message. Load it with care, or go back to an older save.
+
 ### 3.7.2 Loading
 
 **STORM › Load…** (Ctrl+O) opens the “Load a save” box. It lists the saves from the most recent to the oldest, with their name, their date and their size. A click on a row resumes it; **the current simulation is then replaced**, without further confirmation. The box closes with its ✕ button, with Esc or with a click outside.
 
 The home screen also offers to load a save (chapter 1).
+
+A save keeps the fingerprint of the equipment base it was made with. Made with another base, it is loaded with a warning (some equipment may have changed since), or refused if the current base cannot read it back. A save of an older format, without a fingerprint, is loaded with a warning.
 
 :::attention
 Loading a save immediately replaces the current simulation. Save the current one first if you want to be able to return to it.

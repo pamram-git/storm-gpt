@@ -28,7 +28,7 @@ Glisser en maintenant **Maj** ne déplace pas la carte : cela trace un rectangle
 
 **Suivre une unité.** Avec **T** (ou **Affichage › Suivre l'unité sélectionnée**), la carte se recentre en permanence sur la sélection ; si vous avez sélectionné plusieurs unités, elle suit leur position moyenne. Un message le confirme dans le bandeau. Le suivi s'arrête si vous appuyez de nouveau sur **T**, si vous faites glisser la carte, ou si l'unité suivie disparaît.
 
-**Les vues retenues.** Une vue mémorise le centre de la carte, le zoom, l'orientation et l'inclinaison. **Ctrl** et un chiffre du pavé numérique la retiennent ; le chiffre seul y ramène la carte en un court mouvement. Les touches fonctionnent que le verrouillage numérique soit actif ou non, et même quand une autre fenêtre de STORM a le clavier. Les vues sont conservées d'une session à l'autre. Si aucune vue n'est retenue sous un chiffre, un message vous l'indique.
+**Les vues retenues.** Une vue mémorise le centre de la carte, le zoom, l'orientation et l'inclinaison. **Ctrl** et un chiffre du pavé numérique la retiennent ; le chiffre seul y ramène la carte en un court mouvement. Les touches fonctionnent que le verrouillage numérique soit actif ou non, et même quand une autre fenêtre de STORM a le clavier. Les vues sont conservées d'une session à l'autre. Si aucune vue n'est retenue sous un chiffre, un message vous l'indique. **Affichage › Vol vers une vue mémorisée** règle la durée de ce mouvement : **Rapide (0,6 s)**, par défaut, ou **Cinématique (6 s)**, **(10 s)** ou **(15 s)**, un vol lent et adouci, pratique pour filmer. Le choix est conservé.
 
 :::conseil
 Retenez dès le début d'une simulation deux ou trois vues : l'ensemble du théâtre, votre zone principale, la zone ennemie. Le passage de l'une à l'autre devient instantané.
@@ -120,6 +120,7 @@ Le menu **Affichage** allume ou éteint chaque couche ; la case est cochée quan
 | Espace (satellites) | les satellites et leurs traces au sol ; la carte passe en globe | chapitre 14 |
 | Territoires | les territoires contrôlés par chaque pays | chapitre 15 |
 | Missions | les zones des missions de l'adversaire, en mode Ares ; les zones de vos propres missions sont dessinées en permanence | chapitre 9 |
+| Zones d'engagement | les zones d'engagement de votre camp, en tirets, vert pour Libres, ambre pour Restreintes, rouge pour Tenues, avec leur nom et leur règle | section 9.4 ; affichée par défaut |
 | Portées de l'unité sélectionnée | les cercles de portée de ses capteurs et de ses armes | ci-dessous |
 
 ### 5.4.1 La ligne d'environnement
@@ -140,7 +141,7 @@ Deux éléments dépendent des données géographiques installées pour le thé�
 
 ## 5.5 Le relief en 3D et les avions en altitude
 
-**Affichage › Relief en 3D** incline la carte et montre le relief en volume, avec une exagération verticale modérée qui rend les vallées et les crêtes lisibles. Un second choix de la même commande remet la carte à plat et le nord en haut. Une fois en 3D, **Ctrl + glisser** change l'inclinaison et l'orientation, comme sur la carte plate.
+**Affichage › Relief en 3D** incline la carte et montre le relief en volume, avec une exagération verticale qui rend les vallées et les crêtes lisibles. **Affichage › Exagération du relief** la choisit, de **×1** à **×5** (**×2** par défaut) ; le choix est conservé. Un second choix de la même commande remet la carte à plat et le nord en haut. Une fois en 3D, **Ctrl + glisser** change l'inclinaison et l'orientation, comme sur la carte plate.
 
 **Affichage › Avions en altitude (vue inclinée)** agit seulement quand la carte est inclinée. Chaque aéronef (les vôtres, les groupes aériens et les contacts aériens) est alors dessiné à son altitude au-dessus du sol, relié au sol par un fil léger, avec son nom. La commande est cochée par défaut ; elle existe aussi dans les Options, sous le nom **Fil d'altitude des aéronefs**.
 

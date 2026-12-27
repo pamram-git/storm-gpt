@@ -172,9 +172,11 @@ Le titre est le nom de l'unité. Si elle fait partie de la sélection, le menu a
 
 Quand la sélection compte d'autres aéronefs, navires ou sous-marins que l'unité visée, l'entrée **Escorter *Nom* (N unités)** les met en escorte de celle-ci (section 6.9).
 
-Une entrée supplémentaire, **Ravitailler N bâtiment(s) à couple**, apparaît sur un bâtiment qui transporte du carburant : les autres bâtiments de surface de la sélection viennent se ravitailler auprès de lui.
+Une entrée supplémentaire, **Ravitailler N bâtiment(s) à couple**, apparaît sur un bâtiment qui transporte du carburant ou des munitions : les autres bâtiments de surface de la sélection viennent se ravitailler auprès de lui.
 
 Une entrée **Transport** apparaît sur une unité qui peut porter des troupes ou des véhicules, quand la sélection contient des unités qui peuvent monter à bord, ou quand une unité de la sélection a des unités à bord : **Embarquer la sélection (N)** et **Débarquer (à l'arrêt)** (section 12.8).
+
+Pour des aéronefs, l'entrée **Rentrer, sol, décollage** propose **Rentrer / apponter**, **Rester au sol** et **Décoller** (section 11.4), et l'entrée **Réarmer avec…** choisit la configuration de leurs prochains réarmements (section 11.4.4). Sur un navire qui porte des drones sous-marins, l'entrée **Drone sous-marin** propose **Mettre à l'eau** (environ 15 min, navire à 5 nœuds au plus, mer 4 au plus) et **Récupérer à bord** (environ 20 min, le drone rejoint son navire en surface).
 
 ### 6.3.3 Sur un point de la carte (menu radial seulement)
 
@@ -190,6 +192,8 @@ Le titre donne les coordonnées du point. Les entrées :
 Quand une seule unité est sélectionnée, trois entrées peuvent s'ajouter selon ce qu'elle emporte : **Rôder sur zone** (une munition rôdeuse, avec un rayon de 1 à 5 km), **Mouiller des mines ici** (rayon de 0,5 à 2 km) et **Tremper le sonar ici** (hélicoptère à sonar trempé). Une unité terrestre, sur un point à moins de 300 m d'un pont intact, a aussi **Faire sauter le pont** : le pont saute 15 min après réception de l'ordre si elle est alors encore à moins de 300 m de lui. L'emploi de ces moyens est décrit au volume 2.
 
 Quand la sélection contient des porteurs qui ont des unités à bord, **Débarquer ici (N)** s'ajoute, et **Larguer ici (N)** pour les aéronefs chargés (section 12.8.2).
+
+L'entrée **Chenal : début ici** pose le début d'un chenal à travers les champs de mines de votre camp. Ouvrez ensuite le menu radial au point d'arrivée : **Chenal : fin ici** propose une largeur (**Largeur 0,5 km**, **1 km** ou **2 km**) ou **Annuler le chenal**. Dans le chenal, vos mines épargnent les unités de votre camp.
 
 ## 6.4 Cap, vitesse et altitude
 

@@ -50,7 +50,7 @@ Chaque réglage occupe une ligne : son libellé à gauche, ses choix à droite, 
 | Espace (orbites des satellites) | au chargement du **prochain** scénario |
 | Affichage | immédiatement |
 | Arrêts automatiques | immédiatement |
-| Fin de simulation | au lancement de la **prochaine** simulation |
+| Fin de simulation | durée maximale : au lancement de la **prochaine** simulation ; sauvegarde automatique : immédiatement |
 | Unités et heure | immédiatement, dans toutes les fenêtres |
 | Dossiers | au **prochain lancement** de STORM |
 | Son | immédiatement, dans toutes les fenêtres |
@@ -141,6 +141,8 @@ Les deux endroits agissent sur les mêmes réglages. Seul l'arrêt « Tir balist
 Le champ **Durée maximale sans fin prévue** fixe, en heures simulées, la durée au bout de laquelle une simulation s'arrête quand son scénario ne prévoit aucune fin. La valeur par défaut est 96 heures ; 0 signifie « jamais ». Les flèches du champ avancent de 12 heures en 12 heures, et vous pouvez aussi taper une valeur.
 
 Ce réglage s'applique à la **prochaine** simulation lancée. Le chapitre 4 (section 4.4.4) explique cette fin de sécurité et le chapitre 16 montre où la lire dans le débriefing.
+
+Le champ **Sauvegarde automatique** fixe, en minutes simulées, l'intervalle des sauvegardes automatiques : 15 par défaut, 0 pour n'en faire aucune, 1 440 au plus. Les trois dernières sont gardées dans le dossier des sauvegardes (`storm-auto-1` à `storm-auto-3`). Le réglage prend effet dans les secondes qui suivent (section 3.7.1).
 
 ## 17.5 Unités et heure
 

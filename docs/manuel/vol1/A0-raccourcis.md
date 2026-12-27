@@ -81,7 +81,7 @@ Les deux commandes d'attaque visent le contact que survole la souris au moment o
 | Ordre de bataille | F6 | F6 |
 | Vue formation | F7 | F7 |
 | À traiter | Shift+F8 | F8 |
-| Missions | F11 | F9 |
+| Missions et objectifs | F11 | F9 |
 | Doctrine et ROE | Ctrl+F9 (ou Ctrl+Shift+F9) | F11 |
 | Raisonnement de l'unité | Shift+F10 | F10 |
 | Bilan des pertes | F12 | F12 |

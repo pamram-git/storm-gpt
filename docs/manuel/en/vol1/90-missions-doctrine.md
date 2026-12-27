@@ -337,7 +337,7 @@ The **✎** button (**Edit this objective**) appears only on the objectives you 
 **Apply** sends the changes and closes the form, **Cancel** closes it without changing anything; after the zone is redrawn, the message area confirms “Objective edited”. A new radius or a new zone resets the time held of a hold or deny objective: the hour without a break starts again. A change the simulation refuses is explained in the bottom bar.
 ## 9.4 Doctrine and ROE
 
-The **Doctrine and ROE** window sets the instructions at three levels: the **side**, each **mission** and each **formation**. The fourth level, the unit, is set in its card (Tactic tab, section 6.2.4). Its title indicates how many units have their own setting.
+The **Doctrine and ROE** window sets the instructions at three levels: the **side**, each **mission** and each **formation**. The fourth level, the unit, is set in its card (Tactic tab, section 6.2.4). Its title indicates how many units have their own setting and, if there are any, how many settings are **pending**: a changed setting reaches the engine when the clock moves on; with the clock stopped, it waits for the restart. Its row stays marked until then, and its tooltip says so.
 
 ### 9.4.1 Inheritance
 
@@ -356,10 +356,12 @@ Rows that carry their own setting are highlighted.
 | Part | What it contains |
 |---|---|
 | Side | the **All the units of the side** row, with three buttons **Free**, **Tight**, **Hold**; one list per domain (**inherit**, **Free**, **Tight**, **Hold**); an **Emissions** row with four buttons: **Silent**, **Nav.**, **Radars**, **All active** |
+| Zones of engagement | a note, three buttons **Free**, **Tight**, **Hold** for the rule of the next zone, then **Draw a circle** (press at the centre and drag to the radius) and **Draw a polygon**; then one row per zone: its name, its shape, its rule (which you can change), **◎** to centre the map and **✕** to remove it. A zone's rule applies to the contacts inside it; it comes before the side's, the formation's and the mission's rules, never before a unit's own setting; where zones overlap, the most restrictive applies. The **View › Zones of engagement** layer shows them on the map (section 5.4) |
 | Weapon employment | one row per target domain (air, surface, land, subsurface): **Rounds per target** (“default”, then 1 to 8 rounds) and **Firing distance (share of the reach)** (“default”, then 100 % to 30 %) |
 | Ammunition economy | a note, the **side** box, then the **Unit setting** list and, once the unit is chosen, **inherit**, **on** or **off** (section 8.3.1) |
 | Air tactics | **Crank**, **Notch**, **Silence under threat**, **Attack profile**: each on **default (on)**, **on** or **off** |
 | Submarine depth | **Automatic depth**: **default (on)**, **on** or **off** |
+| Artillery | **Shoot and scoot**: **default (off)**, **on** or **off**; on, a battery moves to a new position (0.5 to 2 km) after each fire mission, then sets up again |
 | Air logistics | **Automatic loadout**, **Continuous patrol**, **Air-to-air refuelling**, **Relief from the base**: each on its default, **on** or **off** |
 | Active missions | one row per mission, with its number of units, four buttons **inherit**, **Free**, **Tight**, **Hold**, the choice per domain and the emissions (with **inherit**) |
 | Formations | the same rows, one per formation of your side |

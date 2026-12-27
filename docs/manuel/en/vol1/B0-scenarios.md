@@ -1,6 +1,6 @@
 # B. Built-in scenarios
 
-STORM comes with twelve scenarios and one tutorial. The scenarios appear on the home screen under the **Scenarios** tab, in the order of this appendix (section 1.5.2); the tutorial under the **Tutorials** tab (section B.3). All take place in the Baltic, around Kaliningrad and the Suwałki corridor: the geographic data pack “Northern Europe – NATO northern flank” covers them all (section 1.3.2).
+STORM comes with thirteen scenarios and one tutorial. The scenarios appear on the home screen under the **Scenarios** tab, in the order of this appendix (section 1.5.2); the tutorial under the **Tutorials** tab (section B.3). All take place in the Baltic, around Kaliningrad and the Suwałki corridor: the geographic data pack “Northern Europe – NATO northern flank” covers them all (section 1.3.2).
 
 A built-in scenario cannot be modified. **Edit a copy** opens it in the editor as a copy saved in your folder (volume 4).
 
@@ -22,6 +22,7 @@ Start times are given in Zulu time (UTC). The home screen shows them in Zulu or 
 | Storm over the Baltic — AI against AI, 2 × 1,000 units | 14 Oct. 2027, 02:30 Z | 24 h | AI | both sides under AI |
 | Space over the Baltic | 15 June 2027, 06:00 Z | 24 h | AI | land, air, installation |
 | Crisis over the Baltic | 15 Sept. 2027, 05:00 Z | 12 h | AI | land, air |
+| Raid on Sevastopol | 10 Mar. 2027, 00:30 Z | 3 h | AI | sea, air, land |
 
 The home screen summary counts your forces in **units** and **formations**. A formation (a tank company, an artillery battery…) counts as one line, even if it groups several vehicles. The cards below follow this count, domain by domain. The red side's forces are never revealed by the summary: it only states “scripted opposing forces” or “commanded by the AI, forces unknown”. This appendix does the same.
 
@@ -171,6 +172,17 @@ Each card gives what the home screen and the briefing show, then what the scenar
 
 :::attention
 **Crisis over the Baltic** requires the **Geopolitics and cyber** setting on “on” (section 17.2), the default setting. On “off”, the simulation runs without an escalation ladder, without gauges and without cyber operations.
+:::
+
+:::fiche Raid on Sevastopol
+**Situation**: in the Black Sea, at night, Ukraine launches surface drones and missiles against the Russian naval group moored off Sevastopol.
+**Start**: 10 March 2027, 00:30 Z.
+**Planned end**: after 3 h.
+**Your side**: 18 units. At sea, 10 Magura V5 surface drones in three groups, the last one leaving 20 minutes after the others; in the air, 2 Bayraktar TB2 drones in orbit, 2 Su-24M armed with Storm Shadow and 2 escorting MiG-29; on land, 2 Neptune anti-ship missile launchers.
+**Red side**: commanded by the AI (Russia doctrine, cautious profile, veteran level).
+**Your objectives**: sink the landing ships; strike the escort; strike the fleet command post.
+**Features**: Starlink links for your side (space), prepared missions (a strike on a planned target and its escort, 30 min after the start).
+**To discover**: ship defence against surface drones, the planned strike and the mission plan (chapter 9), the engagement log at night (chapter 8).
 :::
 
 ## B.3 The built-in tutorial

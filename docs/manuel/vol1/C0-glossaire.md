@@ -76,6 +76,8 @@ Ce glossaire définit les termes que vous rencontrez à l'écran et dans ce volu
 
 **Décisions de l'IA** — Fenêtre (**Shift+F5**) qui montre ce que décide le camp adverse ; elle demande le mode Ares. Chapitre 10 ; volume 3.
 
+**Délégation à l'IA** — Ordre qui confie des composantes (air, mer, terre) ou des nations alliées de votre camp à un commandant IA, par **Commandement › Déléguer à l'IA…** ; **Reprendre la main** l'annule. Section 10.4 ; volume 3, chapitre 8.
+
 **Destination** — Point vers lequel une unité se rend après un ordre **Aller à**. Une unité seule reçoit une destination à la fois ; les itinéraires à plusieurs points sont ceux des plans de vol. Section 6.5.
 
 **Détecté** — Premier stade de connaissance d'un contact : sa présence est établie, sans plus. Chapitre 7.
@@ -130,7 +132,7 @@ Ce glossaire définit les termes que vous rencontrez à l'écran et dans ce volu
 
 **Groupe** — Plusieurs unités sélectionnées ensemble. Un groupe peut être retenu sous un chiffre (**Ctrl** + 1 à 9). Section 6.1. Désigne aussi un groupe formé en cours de simulation, commandé comme une formation. Section 6.8.3.
 
-**Groupe date-heure** — Heure de la simulation écrite à la manière militaire : jour, heure et minutes, lettre du fuseau, mois et année, par exemple `151043Z FEB 27`. Section 3.3.
+**Groupe date-heure** — Heure de la simulation écrite à la manière militaire : jour, point médian, heure et minutes, lettre du fuseau, mois et année, par exemple `15·1043Z FEB 27`. Section 3.3.
 
 #### H
 
@@ -254,7 +256,7 @@ Ce glossaire définit les termes que vous rencontrez à l'écran et dans ce volu
 
 #### S
 
-**Sauvegarde** — Fichier qui enregistre la simulation en cours pour la reprendre plus tard (**Ctrl+S**, **Ctrl+O** pour charger). Section 3.7.
+**Sauvegarde** — Fichier qui enregistre la simulation en cours pour la reprendre plus tard (**Ctrl+S**, **Ctrl+O** pour charger). STORM en fait aussi d'automatiques (`storm-auto-1` à `3`, toutes les 15 minutes simulées par défaut) et une de secours si le moteur s'arrête sur une erreur. Sections 3.7 et 17.4.2.
 
 **Scénario intégré** — Scénario livré avec STORM et proposé sur l'écran d'accueil. Annexe B.
 
@@ -296,6 +298,6 @@ Ce glossaire définit les termes que vous rencontrez à l'écran et dans ce volu
 
 #### Z
 
-**Zone d'engagement** — Portion de la carte où une règle d'engagement de votre camp vaut pour les contacts qui s'y trouvent. Volume 2, 6.1.8.
+**Zone d'engagement** — Portion de la carte où une règle d'engagement de votre camp vaut pour les contacts qui s'y trouvent. Elle se trace dans la fenêtre **Doctrine et ROE** et s'affiche par **Affichage › Zones d'engagement**. Sections 5.4 et 9.4 ; volume 2, 6.1.8.
 
 **Zulu** — Heure universelle (UTC), notée Z dans le groupe date-heure. Les options proposent aussi l'heure locale. Sections 3.3 et 17.5.

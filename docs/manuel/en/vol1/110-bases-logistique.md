@@ -93,15 +93,21 @@ The **To do** window (**Shift+F8**, section 9.5) flags the aircraft that need yo
 
 ## 11.4 Taking off, returning, changing loadout
 
-The interface has no “Take off” button, no “Return to base” order and no command for changing stores. These three actions go through ordinary orders, missions and air logistics settings.
+These actions go through ordinary orders, missions and air logistics settings. The radial menu of an aircraft of your side (section 6.3.2) also has a **Return, ground, take-off** entry, which acts on it and on the aircraft of the selection:
+
+| Entry | Effect |
+|---|---|
+| Return / land on deck | the aircraft returns to its base or lands on its ship, then resumes its mission after its turnaround |
+| Stay on the ground | the aircraft leaves its mission and drops its patrol or transit; in the air, it returns to its base and stays there |
+| Take off | an aircraft on the ground takes off at the end of its turnaround, if a runway of its base is in action, then circles over its base |
 
 ### 11.4.1 Sending an aircraft off
 
-An aircraft on the ground leaves when it has something to do: an order given as in flight (“Go to”, steering, attack: chapter 6) or a mission to which you assign it (chapter 9). The **Task** line of its card's status band shows how many minutes it still needs before it can leave. For a planned strike, each aircraft's departure time appears in the **mission plan** (section 9.2).
+An aircraft without a mission stays on the ground at its base: it no longer takes off by itself at the end of its turnaround. It leaves when it has something to do: a **Go to** order (chapter 6), a mission to which you assign it (chapter 9) or the **Take off** order (above). A Go to given to an aircraft on the ground waits for the end of its turnaround and for a runway in action; a heading order or a stop does not make it take off. The **Task** line of its card's status band shows how many minutes it still needs before it can leave. For a planned strike, each aircraft's departure time appears in the **mission plan** (section 9.2).
 
 ### 11.4.2 The return
 
-Return to base is **automatic**: an aircraft returns on its own when its fuel reaches its return threshold, displayed on the **Return to base** line, or when it has no munitions left, if the side's reflexes are active (**Reflexes** line of the card; chapter 17 for the setting). During the return flight, the Task line displays “returning to base”.
+You can send an aircraft home at any time with **Return / land on deck** (above). Otherwise, return to base is **automatic**: an aircraft returns on its own when its fuel reaches its return threshold, displayed on the **Return to base** line, or when it has no munitions left, if the side's reflexes are active (**Reflexes** line of the card; chapter 17 for the setting). During the return flight, the Task line displays “returning to base”.
 
 An **air-to-air refuelling** mission can divert an aircraft short of fuel to a tanker instead of sending it home; the **Air logistics** line of its card shows this (“joining tanker *Name*”). Creating this mission is described in chapter 9, and how it works in volume 2, section 2.6.4.
 
@@ -119,7 +125,7 @@ The change appears in the card's **Weapons** list after rearming. If the imposed
 You can also choose the weapons of one aircraft, whatever its mission. Two ways:
 
 - in the aircraft's card, the **Rearming** line: a list with **Automatic (for the mission)**, the published loadouts of its type and your **loadout templates** (marked "template"); under the list, the rounds of the loadout chosen;
-- in an aircraft's radial menu (hold the right button), **Rearm with…**: the same list, applied to this aircraft and to the aircraft of the same type in the selection.
+- in an aircraft's radial menu (hold the left button), **Rearm with…**: the same list, applied to this aircraft and to the aircraft of the same type in the selection.
 
 Loadout templates are those you saved in an editor (STORM Editor or STORM's editor, **Save as template** button): STORM reads them when the scenario starts. A template too heavy for the aircraft, or with a store that does not fit it, is not offered. A loadout or template used by another nation than the aircraft's is greyed out.
 

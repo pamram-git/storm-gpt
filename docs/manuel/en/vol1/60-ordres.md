@@ -172,9 +172,11 @@ The title is the name of the unit. If it is part of the selection, the menu acts
 
 When the selection holds aircraft, ships or submarines other than the unit pointed at, the entry **Escort *Name* (N units)** sets them to escort it (section 6.9).
 
-An additional entry, **Replenish N ship(s) alongside**, appears on a ship carrying fuel: the other surface ships of the selection come alongside it to replenish.
+An additional entry, **Replenish N ship(s) alongside**, appears on a ship carrying fuel or munitions: the other surface ships of the selection come alongside it to replenish.
 
 A **Transport** entry appears on a unit that can carry troops or vehicles, when the selection holds units that can board, or when a unit of the selection has units aboard: **Board the selection (N)** and **Disembark (once stopped)** (section 12.8).
+
+For aircraft, the **Return, ground, take-off** entry offers **Return / land on deck**, **Stay on the ground** and **Take off** (section 11.4), and the **Rearm with…** entry chooses the loadout of their next rearmings (section 11.4.4). On a ship carrying underwater drones, the **Underwater drone** entry offers **Launch** (about 15 min, ship at 5 knots at most, sea state 4 at most) and **Recover on board** (about 20 min, the drone joins its ship on the surface).
 
 ### 6.3.3 On a point of the map (radial menu only)
 
@@ -190,6 +192,8 @@ The title gives the coordinates of the point. The entries:
 When a single unit is selected, three entries may be added depending on what it carries: **Loiter over zone** (a loitering munition, with a radius of 1 to 5 km), **Lay mines here** (radius of 0.5 to 2 km) and **Dip the sonar here** (helicopter with dipping sonar). A land unit, on a point within 300 m of an intact bridge, also has **Blow the bridge**: the bridge blows 15 min after the order is received if the unit is then still within 300 m of it. The use of these means is described in volume 2.
 
 When the selection holds carriers with units aboard, **Set down here (N)** is added, and **Drop here (N)** for loaded aircraft (section 12.8.2).
+
+The **Channel: start here** entry sets the start of a channel through your side's minefields. Then open the radial menu at its end point: **Channel: end here** offers a width (**Width 0.5 km**, **1 km** or **2 km**) or **Cancel the channel**. In the channel, your mines spare the units of your side.
 
 ## 6.4 Heading, speed and altitude
 

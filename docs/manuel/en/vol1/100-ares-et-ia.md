@@ -106,3 +106,17 @@ To go further on the AI itself:
 | What it does in each domain | chapter 5 |
 | Doctrines, parameter by parameter | chapter 6 |
 | The decision log, line by line | chapter 7 |
+
+## 10.4 Delegating part of your side to the AI
+
+**Command › Delegate to the AI…** opens the **Delegation to the AI** box. Its title tells you whether a delegation is **active** or whether there is **none**.
+
+| Part | What it holds |
+|---|---|
+| Components given | three boxes: **air**, **sea**, **land** |
+| Nations given, allies | one box per nation of your side, with its number of units |
+| AI commander | three lists: the doctrine (**NATO** or **Russian**), the profile and the level; by default NATO, methodical, veteran |
+
+Tick at least one component or nation, then **Delegate**. An AI commander then commands the chosen units and their missions. It counts the units you keep as friends (cover, support), without giving them orders. You keep the rest, the side's rules of engagement and escalation. A delegated unit shows, on its card, the line **Command: commanded by the AI**.
+
+**Take back command** returns your whole side to your command. The commander's lists cannot be changed during a delegation: take back command, then delegate again. Delegating and taking back are recorded orders: the replay plays them at the same moment. Their effect is detailed in volume 3, chapter 8.

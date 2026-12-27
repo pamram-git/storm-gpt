@@ -93,15 +93,21 @@ La fenêtre **À traiter** (**Maj+F8**, section 9.5) signale les avions qui dema
 
 ## 11.4 Décoller, rentrer, changer d'armement
 
-L'interface n'a ni bouton « Décoller », ni ordre « Rentrer à la base », ni commande de changement d'emport. Ces trois gestes passent par les ordres ordinaires, par les missions et par les réglages de logistique aérienne.
+Ces gestes passent par les ordres ordinaires, par les missions et par les réglages de logistique aérienne. Le menu radial d'un aéronef de votre camp (section 6.3.2) a en plus une entrée **Rentrer, sol, décollage**, qui agit sur lui et sur les aéronefs de la sélection :
+
+| Entrée | Effet |
+|---|---|
+| Rentrer / apponter | l'aéronef rentre à sa base ou se pose sur son navire, puis reprend sa mission après sa remise en œuvre |
+| Rester au sol | l'aéronef quitte sa mission et abandonne sa patrouille ou son transit ; en vol, il rentre à sa base et y reste |
+| Décoller | un aéronef au sol décolle à la fin de sa remise en œuvre, si une piste de sa base est en service, puis tourne au-dessus de sa base |
 
 ### 11.4.1 Faire partir un avion
 
-Un avion au sol part quand il a quelque chose à faire : un ordre donné comme en vol (« Aller à », conduite, attaque : chapitre 6) ou une mission à laquelle vous l'affectez (chapitre 9). La ligne **Tâche** de sa fiche indique combien de minutes il lui faut encore avant de pouvoir partir. Pour une frappe planifiée, l'heure de départ de chaque avion apparaît dans le **plan des missions** (section 9.2).
+Un avion sans mission reste au sol à sa base : il ne décolle plus de lui-même à la fin de sa remise en œuvre. Il part quand il a quelque chose à faire : un ordre **Aller à** (chapitre 6), une mission à laquelle vous l'affectez (chapitre 9) ou l'ordre **Décoller** (ci-dessus). Un « Aller à » donné à un avion au sol attend la fin de sa remise en œuvre et une piste en service ; un ordre de cap ou un arrêt ne le fait pas décoller. La ligne **Tâche** de sa fiche indique combien de minutes il lui faut encore avant de pouvoir partir. Pour une frappe planifiée, l'heure de départ de chaque avion apparaît dans le **plan des missions** (section 9.2).
 
 ### 11.4.2 Le retour
 
-Le retour à la base est **automatique** : un avion rentre seul quand son carburant atteint son seuil de retour, affiché à la ligne **Retour à la base**, ou quand il n'a plus de munitions, si les réflexes du camp sont actifs (ligne **Réflexes** de la fiche, chapitre 17 pour le réglage). Pendant le vol de retour, la ligne Tâche affiche « retour à la base ».
+Vous pouvez faire rentrer un avion à tout moment par **Rentrer / apponter** (ci-dessus). Sinon, le retour à la base est **automatique** : un avion rentre seul quand son carburant atteint son seuil de retour, affiché à la ligne **Retour à la base**, ou quand il n'a plus de munitions, si les réflexes du camp sont actifs (ligne **Réflexes** de la fiche, chapitre 17 pour le réglage). Pendant le vol de retour, la ligne Tâche affiche « retour à la base ».
 
 Une mission de **ravitaillement en vol** peut détourner un avion à court de carburant vers un ravitailleur au lieu de le faire rentrer ; la ligne **Logistique aérienne** de sa fiche l'indique (« rejoint le ravitailleur *Nom* »). La création de cette mission est décrite au chapitre 9, son fonctionnement au volume 2, section 2.6.4.
 
@@ -119,7 +125,7 @@ Le changement apparaît dans la liste **Armement** de la fiche après le réarme
 Vous pouvez aussi choisir l'armement d'un avion précis, quelle que soit sa mission. Deux chemins :
 
 - dans la fiche de l'avion, la ligne **Réarmement** : une liste avec **Automatique (selon la mission)**, les configurations publiées de son type et vos **gabarits d'emport** (marqués « gabarit ») ; sous la liste, les munitions de la configuration choisie ;
-- au menu radial d'un avion (clic droit maintenu), **Réarmer avec…** : la même liste, appliquée à cet avion et aux avions du même type de la sélection.
+- au menu radial d'un avion (bouton gauche maintenu), **Réarmer avec…** : la même liste, appliquée à cet avion et aux avions du même type de la sélection.
 
 Les gabarits d'emport sont ceux que vous avez enregistrés dans un éditeur (STORM Editor ou l'éditeur de STORM, bouton **Save as template**) : STORM les lit au lancement du scénario. Un gabarit trop lourd pour l'avion ou dont une munition ne lui convient pas n'est pas proposé. Une configuration ou un gabarit qu'emploie une autre nation que celle de l'avion est grisé.
 

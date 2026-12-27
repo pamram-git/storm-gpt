@@ -28,7 +28,7 @@ Dragging while holding **Shift** does not move the map: it draws a selection rec
 
 **Following a unit.** With **T** (or **View › Follow the selected unit**), the map constantly recentres on the selection; if you have selected several units, it follows their average position. A message confirms this in the bar. Following stops if you press **T** again, if you drag the map, or if the followed unit disappears.
 
-**Stored views.** A view memorises the centre of the map, the zoom, the orientation and the tilt. **Ctrl** and a number on the numeric keypad store it; the number alone brings the map back to it in a short movement. The keys work whether Num Lock is on or not, and even when another STORM window has the keyboard. Views are kept from one session to the next. If no view is stored under a number, a message tells you so.
+**Stored views.** A view memorises the centre of the map, the zoom, the orientation and the tilt. **Ctrl** and a number on the numeric keypad store it; the number alone brings the map back to it in a short movement. The keys work whether Num Lock is on or not, and even when another STORM window has the keyboard. Views are kept from one session to the next. If no view is stored under a number, a message tells you so. **View › Camera flight to a kept view** sets the length of this movement: **Quick (0.6 s)**, the default, or **Cinematic (6 s)**, **(10 s)** or **(15 s)**, a slow, eased flight that is handy for filming. The choice is kept.
 
 :::conseil
 From the start of a simulation, store two or three views: the whole theatre, your main area, the enemy area. Moving from one to another becomes instantaneous.
@@ -120,6 +120,7 @@ The **View** menu turns each layer on or off; the box is ticked when the layer i
 | Space (satellites) | the satellites and their ground tracks; the map switches to a globe | chapter 14 |
 | Territories | the territories controlled by each country | chapter 15 |
 | Missions | the zones of the adversary's missions, in Ares mode; the zones of your own missions are always drawn | chapter 9 |
+| Zones of engagement | your side's zones of engagement, dashed, green for Free, amber for Tight, red for Hold, with their name and rule | section 9.4; shown by default |
 | Ranges of the selected unit | the range circles of its sensors and weapons | below |
 
 ### 5.4.1 The environment line
@@ -140,7 +141,7 @@ Two elements depend on the geographic data installed for the theatre (chapter 1)
 
 ## 5.5 3D relief and aircraft at altitude
 
-**View › 3D relief** tilts the map and shows the relief in volume, with a moderate vertical exaggeration that makes valleys and ridges legible. Choosing the same command a second time puts the map back flat with north at the top. Once in 3D, **Ctrl + drag** changes the tilt and the orientation, as on the flat map.
+**View › 3D relief** tilts the map and shows the relief in volume, with a vertical exaggeration that makes valleys and ridges legible. **View › Relief exaggeration** chooses it, from **×1** to **×5** (**×2** by default); the choice is kept. Choosing the same command a second time puts the map back flat with north at the top. Once in 3D, **Ctrl + drag** changes the tilt and the orientation, as on the flat map.
 
 **View › Aircraft at altitude (tilted view)** acts only when the map is tilted. Each aircraft (yours, the air groups and the air contacts) is then drawn at its altitude above the ground, linked to the ground by a light line, with its name. The command is ticked by default; it also exists in the Options, under the name **Aircraft altitude stalks**.
 

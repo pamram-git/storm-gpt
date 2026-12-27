@@ -64,9 +64,11 @@ This glossary defines the terms you meet on screen and in this volume, as the in
 
 #### D
 
-**Date-time group** — Simulation time written in the military manner: day, hours and minutes, time zone letter, month and year, for example `151043Z FEB 27`. Section 3.3.
+**Date-time group** — Simulation time written in the military manner: day, middle dot, hours and minutes, time zone letter, month and year, for example `15·1043Z FEB 27`. Section 3.3.
 
 **Debriefing** — Summary window: result, losses and ammunition, chronology, intentions of the AI. It opens through **STORM › Debriefing** or from the end inset. Chapter 16.
+
+**Delegation to the AI** — Order that gives components (air, sea, land) or allied nations of your side to an AI commander, through **Command › Delegate to the AI…**; **Take back command** cancels it. Section 10.4; volume 3, chapter 8.
 
 **Depth** — Depth of a submarine, set in the **Conduct** part of the card (surface, periscope, 50 m, 100 m, 200 m, max). Section 6.4.
 
@@ -230,7 +232,7 @@ This glossary defines the terms you meet on screen and in this volume, as the in
 
 #### S
 
-**Save** — File that records the current simulation so it can be resumed later (**Ctrl+S**, **Ctrl+O** to load). Section 3.7.
+**Save** — File that records the current simulation so it can be resumed later (**Ctrl+S**, **Ctrl+O** to load). STORM also makes automatic ones (`storm-auto-1` to `3`, every 15 simulated minutes by default) and a rescue one if the engine stops on an error. Sections 3.7 and 17.4.2.
 
 **Scenario editor** — Window for creating and modifying scenarios, opened from the **Editors** menu. Section 3.2.6; volume 4.
 
@@ -304,6 +306,6 @@ This glossary defines the terms you meet on screen and in this volume, as the in
 
 #### Z
 
-**Zone of engagement** — Area of the map where a rule of engagement of your side applies to the contacts in it. Volume 2, 6.1.8.
+**Zone of engagement** — Area of the map where a rule of engagement of your side applies to the contacts in it. It is drawn in the **Doctrine and ROE** window and shown by **View › Zones of engagement**. Sections 5.4 and 9.4; volume 2, 6.1.8.
 
 **Zulu** — Universal time (UTC), written Z in the date-time group. The options also offer local time. Sections 3.3 and 17.5.

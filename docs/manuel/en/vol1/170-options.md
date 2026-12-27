@@ -50,7 +50,7 @@ Each setting occupies one line: its label on the left, its choices on the right,
 | Space (satellite orbits) | when the **next** scenario is loaded |
 | Display | immediately |
 | Automatic stops | immediately |
-| End of the simulation | when the **next** simulation starts |
+| End of the simulation | maximum duration: when the **next** simulation starts; automatic save: immediately |
 | Units and time | immediately, in all windows |
 | Folders | at the **next start** of STORM |
 | Sound | immediately, in all windows |
@@ -141,6 +141,8 @@ The two places act on the same settings. Only the “Ballistic launch detected�
 The **Maximum duration without a planned end** field sets, in simulated hours, the duration after which a simulation stops when its scenario provides no end. The default value is 96 hours; 0 means “never”. The arrows of the field advance in steps of 12 hours, and you can also type a value.
 
 This setting applies to the **next** simulation started. Chapter 4 (section 4.4.4) explains this safety end and chapter 16 shows where to read it in the debriefing.
+
+The **Automatic save** field sets, in simulated minutes, the interval between automatic saves: 15 by default, 0 for none, 1,440 at most. The last three are kept in the saves folder (`storm-auto-1` to `storm-auto-3`). The setting takes effect within seconds (section 3.7.1).
 
 ## 17.5 Units and time
 

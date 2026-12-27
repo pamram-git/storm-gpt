@@ -11,7 +11,7 @@ This chapter shows where the interface gives you this information: the map's **C
 | Unit card, **Order delays** line | the delay level in force in the simulation |
 | Unit card, **Communications** line | the unit's means of communication |
 | Unit card, **Jamming** line | the state of the unit's jammer and the button to change it |
-| **Unit reasoning** window (F10) | orders waiting to be transmitted |
+| **Unit reasoning** window (Shift+F10) | orders waiting to be transmitted |
 | Options › **Realism** | the level of calculation for networks and delays |
 
 ## 13.1 The Communication networks layer
@@ -64,7 +64,7 @@ If the layer is switched on but the map shows no lines, several cases are possib
 
 ## 13.2 A unit's state in its card
 
-The unit card (F2, section 6.2) groups everything concerning a unit's communications in four lines of its table. They appear only if the unit has means of communication described.
+The unit card (F2, section 6.2) gives a unit's communications in four lines, spread over its tabs: **Network** and **Order delays** under **Situation**, **Communications** under **Platform**, **Jamming** under **Tactic**. They appear only if the unit has means of communication described.
 
 ### 13.2.1 The Network line
 
@@ -98,7 +98,7 @@ Links specific to weapons (guidance of a missile after launch) do not appear in 
 
 ### 13.2.4 The Jamming line
 
-A unit carrying a communications jammer has a **Jamming** line. For a unit of your side, this line is a button that shows the jammer's state and toggles it when clicked: “off — switch on” or “on — switch off” (section 6.7). For an opposing unit seen in Ares mode, the line shows only “on” or “off”.
+A unit carrying a communications jammer has a **Jamming** line. For a unit of your side, this line is a button that shows the jammer's state and toggles it when clicked: “off — switch on” or “on — switch off” (section 6.7). A unit carrying several kinds of jammers has a general button (“all off — switch all on” or “on — switch all off”), then one line and one button per kind. For an opposing unit seen in Ares mode, the line shows only “on” or “off”.
 
 A jammer that is switched on makes the large orange circle of the Networks layer appear around the unit. What it disrupts, at what distance and at what cost to your own links is explained in volume 2, section 8.2.
 
@@ -110,7 +110,7 @@ When order delays are active, an order does not leave instantly: it takes the ti
 
 The interface tells you this in three ways:
 
-- **In the Unit reasoning window** (F10, section 9.6): at the top of the list, a warning line “N order(s) waiting: unit out of reach of its network, sent as soon as the link is back.” This is the most reliable place to find out whether a unit has received what you asked of it.
+- **In the Unit reasoning window** (Shift+F10, section 9.6): at the top of the list, a warning line “N order(s) waiting: unit out of reach of its network, sent as soon as the link is back.” This is the most reliable place to find out whether a unit has received what you asked of it.
 - **On the map**: the unit carries on with what it was doing until the order arrives. An isolated unit is surrounded by the small red circle if the Networks layer is switched on.
 - **In the card**: the emission buttons (section 6.7) remain marked as pending, underlined, until the unit has taken the requested state. A note “order sent: applied when time resumes if the simulation is paused” is displayed under the emissions line during this time.
 
