@@ -22311,3 +22311,30 @@ url = "https://de.wikipedia.org/wiki/Eurocopter_Tiger"
 kind = "encyclopedia"
 consulted = "2026-12-27"
 lang = "de"
+
+[[source]]
+id = "airbus-first-nh90-sea-tiger"
+title = "German Navy takes over first NH90 Sea Tiger"
+publisher = "Airbus"
+url = "https://www.airbus.com/en/newsroom/press-releases/2025-12-german-navy-takes-over-first-nh90-sea-tiger"
+kind = "manufacturer"
+consulted = "2026-12-27"
+lang = "en"
+
+[[source]]
+id = "wikipedia-westland-lynx"
+title = "Westland Lynx"
+publisher = "Wikipedia"
+url = "https://en.wikipedia.org/wiki/Westland_Lynx"
+kind = "encyclopedia"
+consulted = "2026-12-27"
+lang = "en"
+
+[[source]]
+id = "wikipedia-heron-tp-de"
+title = "IAI Heron TP"
+publisher = "Wikipedia"
+url = "https://de.wikipedia.org/wiki/IAI_Heron_TP"
+kind = "encyclopedia"
+consulted = "2026-12-27"
+lang = "de"

@@ -1,0 +1,89 @@
+key = "heron-tp"
+name = "Heron TP"
+category = "male-drone"
+nations = ["DE", "IL"]
+manufacturer = "Israel Aerospace Industries"
+
+[length]
+value = 14
+unit = "m"
+class = "P"
+source = "wikipedia-heron-tp-de"
+ref = "Technische Daten"
+
+[span]
+value = 26
+unit = "m"
+class = "P"
+source = "wikipedia-heron-tp-de"
+ref = "Technische Daten"
+
+[description]
+sources = ["wikipedia-heron-tp-de"]
+updated = "2026-12-27"
+en = "The Heron TP, also known as Eitan, is a larger turboprop development of the Heron family. It uses a twin-boom tail and a pusher propeller and is operated by Israel and Germany."
+fr = "Le Heron TP, aussi appelé Eitan, est un dérivé agrandi de la famille Heron à turbopropulseur. Il adopte un empennage bipoutre et une hélice propulsive. Israël et l’Allemagne l’utilisent."
+
+[rcs_front]
+value = 1.91
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille drone (facteur de forme 1)"
+
+[rcs_side]
+value = 7.66
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 4 (famille drone)"
+
+[rcs_rear]
+value = 2.87
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,5 (famille drone)"
+
+[rcs_top]
+value = 9.57
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 5 (famille drone)"
+
+[visual_range]
+value = 7400.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[height]
+value = 4.28
+unit = "m"
+class = "C"
+model = "height-length-v1"
+inputs = ["length"]
+note = "longueur × rapport hauteur / longueur médian (0.306) de 141 plateforme(s) du même milieu"
+
+[chaff_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[flare_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"

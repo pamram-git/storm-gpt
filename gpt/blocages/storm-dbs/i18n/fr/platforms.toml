@@ -1199,3 +1199,12 @@ name = "Tornado ECR"
 
 ["dbs:aircraft:tiger-uht"]
 name = "Tigre UHT"
+
+["dbs:aircraft:nh90-sea-tiger"]
+name = "NH90 Sea Tiger"
+
+["dbs:aircraft:sea-lynx-mk88a"]
+name = "Sea Lynx Mk 88A"
+
+["dbs:aircraft:heron-tp"]
+name = "Heron TP"
