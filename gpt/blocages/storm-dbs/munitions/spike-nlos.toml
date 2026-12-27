@@ -1,0 +1,39 @@
+key = "spike-nlos"
+name = "Spike NLOS (profil STORM)"
+kind = "anti-tank-missile"
+nations = []
+manufacturer = "Rafael"
+
+[range_max]
+value = 3000
+class = "E"
+like = "dbs:munition:spike-lr"
+why = "Équivalence de jeu arrondie pour la résolution des engagements. Aucune valeur de performance réelle."
+unit = "m"
+
+[mass]
+value = 10
+class = "E"
+like = "dbs:munition:spike-lr"
+why = "Équivalence de jeu arrondie pour la résolution des engagements. Aucune valeur de performance réelle."
+unit = "kg"
+
+[speed_cruise]
+value = 125
+class = "E"
+like = "dbs:munition:spike-lr"
+why = "Équivalence de jeu arrondie pour la résolution des engagements. Aucune valeur de performance réelle."
+unit = "m/s"
+
+[penetration_shaped]
+value = 0.35
+class = "E"
+like = "dbs:munition:spike-lr"
+why = "Équivalence de jeu arrondie pour la résolution des engagements. Aucune valeur de performance réelle."
+unit = "m"
+
+[description]
+sources = ["wikipedia-spike", "protothema-greece-spike-2023"]
+updated = "2026-12-27"
+en = "Spike NLOS is a member of Rafael’s Spike family. The entry represents only its abstract anti-armour equivalent in STORM."
+fr = "Le Spike NLOS est une variante de la famille Spike proposée par Rafael. La fiche renseigne uniquement son équivalent antichar abstrait dans STORM."

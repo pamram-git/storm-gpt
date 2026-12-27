@@ -1262,3 +1262,9 @@ name = "Patrouilleur Grachonok"
 
 ["dbs:subsurface:project-677"]
 name = "Sous-marin Lada"
+
+["dbs:ground:spike-nlos"]
+name = "Porteur terrestre Spike NLOS"
+
+["dbs:aircraft:global-6000-pegasus"]
+name = "Global 6000 PEGASUS"

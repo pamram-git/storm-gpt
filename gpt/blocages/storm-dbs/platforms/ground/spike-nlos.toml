@@ -1,0 +1,115 @@
+key = "spike-nlos"
+name = "Porteur terrestre Spike NLOS"
+category = "tank-destroyer"
+nations = []
+
+[length]
+value = 5.58
+class = "E"
+like = "dbs:ground:fennek-mrat"
+why = "Gabarit au sol d’un porteur léger comparable pour la simulation, sans identification du châssis réel."
+unit = "m"
+
+[width]
+value = 2.55
+class = "E"
+like = "dbs:ground:fennek-mrat"
+why = "Gabarit au sol d’un porteur léger comparable pour la simulation, sans identification du châssis réel."
+unit = "m"
+
+[height]
+value = 2.29
+class = "E"
+like = "dbs:ground:fennek-mrat"
+why = "Gabarit au sol d’un porteur léger comparable pour la simulation, sans identification du châssis réel."
+unit = "m"
+
+[mass_combat]
+value = 10400.0
+class = "E"
+like = "dbs:ground:fennek-mrat"
+why = "Gabarit au sol d’un porteur léger comparable pour la simulation, sans identification du châssis réel."
+unit = "kg"
+
+[crew]
+value = 3
+class = "E"
+like = "dbs:ground:fennek-mrat"
+why = "Gabarit au sol d’un porteur léger comparable pour la simulation, sans identification du châssis réel."
+unit = "persons"
+
+[power]
+value = 179000.0
+class = "E"
+like = "dbs:ground:fennek-mrat"
+why = "Gabarit au sol d’un porteur léger comparable pour la simulation, sans identification du châssis réel."
+unit = "W"
+
+[speed_max_road]
+value = 31.94
+class = "E"
+like = "dbs:ground:fennek-mrat"
+why = "Gabarit au sol d’un porteur léger comparable pour la simulation, sans identification du châssis réel."
+unit = "m/s"
+
+[range_road]
+value = 860000.0
+class = "E"
+like = "dbs:ground:fennek-mrat"
+why = "Gabarit au sol d’un porteur léger comparable pour la simulation, sans identification du châssis réel."
+unit = "m"
+
+[armour_hull_front_ke]
+value = 0.0096
+class = "E"
+like = "dbs:ground:fennek-mrat"
+why = "Gabarit au sol d’un porteur léger comparable pour la simulation, sans identification du châssis réel."
+unit = "m"
+
+[armour_hull_front_ce]
+value = 0.0096
+class = "E"
+like = "dbs:ground:fennek-mrat"
+why = "Gabarit au sol d’un porteur léger comparable pour la simulation, sans identification du châssis réel."
+unit = "m"
+
+[armour_hull_side]
+value = 0.0096
+class = "E"
+like = "dbs:ground:fennek-mrat"
+why = "Gabarit au sol d’un porteur léger comparable pour la simulation, sans identification du châssis réel."
+unit = "m"
+
+[smoke_salvos]
+value = 2
+class = "E"
+like = "dbs:ground:fennek-mrat"
+why = "Gabarit au sol d’un porteur léger comparable pour la simulation, sans identification du châssis réel."
+unit = "1"
+
+[thermal_generation]
+value = 2.0
+class = "E"
+like = "dbs:ground:fennek-mrat"
+why = "Gabarit au sol d’un porteur léger comparable pour la simulation, sans identification du châssis réel."
+unit = "1"
+
+[[store]]
+key = "dbs:munition:spike-nlos"
+
+[store.count]
+value = 2
+class = "E"
+like = "dbs:ground:fennek-mrat"
+why = "Dotation de départ de la simulation pour un élément comparable."
+unit = "1"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+note = "Radio générique de la simulation."
+
+[description]
+sources = ["wikipedia-spike", "protothema-greece-spike-2023"]
+updated = "2026-12-27"
+en = "Greece announced procurement of Spike systems. This entry represents a generic STORM ground carrier based on an existing light vehicle profile."
+fr = "La Grèce a annoncé l’acquisition de systèmes Spike. La fiche représente un porteur terrestre générique de STORM, fondé sur un profil de véhicule léger de la base."

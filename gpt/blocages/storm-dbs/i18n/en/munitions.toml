@@ -193,3 +193,6 @@ name = "9M113 Konkurs"
 
 ["dbs:munition:spike-firefly"]
 name = "Spike Firefly"
+
+["dbs:munition:spike-nlos"]
+name = "Spike NLOS (STORM profile)"

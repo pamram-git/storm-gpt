@@ -1,0 +1,109 @@
+key = "global-6000-pegasus"
+name = "Global 6000 PEGASUS"
+category = "reconnaissance"
+nations = []
+manufacturer = "Bombardier"
+
+[crew]
+value = 7
+class = "E"
+like = "dbs:aircraft:globaleye"
+why = "Gabarit de vol STORM d’un appareil de même famille ; la modification de mission n’est pas calibrée."
+unit = "persons"
+
+[length]
+value = 30.3
+class = "E"
+like = "dbs:aircraft:globaleye"
+why = "Gabarit de vol STORM d’un appareil de même famille ; la modification de mission n’est pas calibrée."
+unit = "m"
+
+[span]
+value = 28.65
+class = "E"
+like = "dbs:aircraft:globaleye"
+why = "Gabarit de vol STORM d’un appareil de même famille ; la modification de mission n’est pas calibrée."
+unit = "m"
+
+[height]
+value = 7.77
+class = "E"
+like = "dbs:aircraft:globaleye"
+why = "Gabarit de vol STORM d’un appareil de même famille ; la modification de mission n’est pas calibrée."
+unit = "m"
+
+[wing_area]
+value = 94.9
+class = "E"
+like = "dbs:aircraft:globaleye"
+why = "Gabarit de vol STORM d’un appareil de même famille ; la modification de mission n’est pas calibrée."
+unit = "m2"
+
+[mass_empty]
+value = 24690.0
+class = "E"
+like = "dbs:aircraft:globaleye"
+why = "Gabarit de vol STORM d’un appareil de même famille ; la modification de mission n’est pas calibrée."
+unit = "kg"
+
+[mass_max]
+value = 45100.0
+class = "E"
+like = "dbs:aircraft:globaleye"
+why = "Gabarit de vol STORM d’un appareil de même famille ; la modification de mission n’est pas calibrée."
+unit = "kg"
+
+[speed_max]
+value = 261.4
+class = "E"
+like = "dbs:aircraft:globaleye"
+why = "Gabarit de vol STORM d’un appareil de même famille ; la modification de mission n’est pas calibrée."
+unit = "m/s"
+
+[range_ferry]
+value = 10200000.0
+class = "E"
+like = "dbs:aircraft:globaleye"
+why = "Gabarit de vol STORM d’un appareil de même famille ; la modification de mission n’est pas calibrée."
+unit = "m"
+
+[ceiling]
+value = 12497.0
+class = "E"
+like = "dbs:aircraft:globaleye"
+why = "Gabarit de vol STORM d’un appareil de même famille ; la modification de mission n’est pas calibrée."
+unit = "m"
+
+[fuel_internal]
+value = 20430.0
+class = "E"
+like = "dbs:aircraft:globaleye"
+why = "Gabarit de vol STORM d’un appareil de même famille ; la modification de mission n’est pas calibrée."
+unit = "kg"
+
+[[engine]]
+key = "dbs:engine:br710-a2-20"
+note = "Lien vers un modèle de jeu existant par analogie de rôle. Équipement réel de cette version non attesté."
+count = 2
+
+[[sensor]]
+key = "dbs:sensor:rc-135-sigint"
+note = "Lien vers un modèle de jeu existant par analogie de rôle. Équipement réel de cette version non attesté."
+
+[[comm]]
+key = "dbs:comm:milsatcom-terminal"
+note = "Radio générique de la simulation."
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+note = "Radio générique de la simulation."
+
+[[comm]]
+key = "dbs:comm:hf-average"
+note = "Radio générique de la simulation."
+
+[description]
+sources = ["hensoldt-pegasus-programme", "wikipedia-hensoldt-pegasus", "wikipedia-bombardier-global-6000"]
+updated = "2026-12-27"
+en = "PEGASUS is a German airborne reconnaissance programme based on the Bombardier Global 6000. The first flight was announced in 2024. The 2027 milestone is planned. STORM represents an evaluation airframe with a substitute game sensor."
+fr = "PEGASUS est un programme allemand de reconnaissance aéroportée sur cellule Bombardier Global 6000. Le premier vol a été annoncé en 2024. L’échéance 2027 est prévisionnelle. STORM représente une cellule en évaluation et utilise un capteur de jeu de substitution."

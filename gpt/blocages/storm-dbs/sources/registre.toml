@@ -22608,3 +22608,30 @@ url = "https://russianships.info/eng/submarines/project_677.htm"
 kind = "publication"
 consulted = "2026-12-27"
 lang = "en"
+
+[[source]]
+id = "protothema-greece-spike-2023"
+title = "Israel announces sale of Spike systems to Greece"
+publisher = "Proto Thema"
+url = "https://www.protothema.gr/politics/article/1359223/to-israil-anakoinose-tin-polisi-ton-puraulikon-sustimaton-spike-stin-ellada/"
+kind = "press"
+consulted = "2026-12-27"
+lang = "el"
+
+[[source]]
+id = "hensoldt-pegasus-programme"
+title = "PEGASUS"
+publisher = "Hensoldt"
+url = "https://www.hensoldt.net/programs/pegasus-persistent-german-airborne-surveillance-system"
+kind = "manufacturer"
+consulted = "2026-12-27"
+lang = "en"
+
+[[source]]
+id = "wikipedia-hensoldt-pegasus"
+title = "Hensoldt Pegasus"
+publisher = "Wikipedia"
+url = "https://en.wikipedia.org/wiki/Hensoldt_Pegasus"
+kind = "encyclopedia"
+consulted = "2026-12-27"
+lang = "en"

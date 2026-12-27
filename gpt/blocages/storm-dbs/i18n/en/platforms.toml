@@ -1262,3 +1262,9 @@ name = "Grachonok patrol vessel"
 
 ["dbs:subsurface:project-677"]
 name = "Lada-class submarine"
+
+["dbs:ground:spike-nlos"]
+name = "Spike NLOS ground carrier"
+
+["dbs:aircraft:global-6000-pegasus"]
+name = "Global 6000 PEGASUS"
