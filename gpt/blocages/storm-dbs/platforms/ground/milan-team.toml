@@ -2,38 +2,15 @@ key = "milan-team"
 name = "Équipe MILAN 2"
 category = "infantry-team"
 nations = []
-
-[in_service]
-value = 1984
-unit = "year"
-class = "P"
-source = "wikipedia-milan-system"
-ref = "Family or variant introduction"
-note = "Repère d’introduction du MILAN 2. La version MILAN 3 relève d’une autre configuration."
+manufacturer = "MBDA"
 
 [crew]
-value = 2
-class = "E"
-like = "dbs:ground:spike-lr-team"
-why = "Effectif de jeu basé sur un rôle d’infanterie comparable, hors organisation réelle."
+value = 1.0
 unit = "persons"
-
-[rangefinder]
-value = "optical"
-class = "E"
-like = "dbs:ground:spike-lr-team"
-why = "Visée générique du moteur pour une unité débarquée."
-
-[[store]]
-key = "dbs:munition:milan"
-source = "wikipedia-milan-system"
-
-[store.count]
-value = 2
-class = "E"
-like = "dbs:ground:spike-lr-team"
-why = "Dotation de départ de la simulation pour un élément comparable."
-unit = "1"
+class = "C"
+model = "crew-category-v1"
+inputs = ["category"]
+note = "médiane des équipages publiés de 11 véhicule(s) de la même catégorie"
 
 [[comm]]
 key = "dbs:comm:cnr-average"
@@ -42,5 +19,9 @@ note = "Radio générique de la simulation."
 [description]
 sources = ["wikipedia-milan-system"]
 updated = "2026-12-27"
-en = "Infantry team representing MILAN 2. The STORM profile can stand in for period national variants without assigning current inventories to specific countries."
-fr = "Équipe d’infanterie représentant le MILAN 2. Le profil de STORM peut servir à représenter les versions nationales de cette époque sans attribuer un parc actuel à un pays."
+en = "This entry represents a dismounted team with the MILAN 2, a variant of the European MILAN family."
+fr = "Cette fiche représente une équipe débarquée équipée du MILAN 2, une version de la famille européenne MILAN."
+
+[[store]]
+key = "dbs:munition:milan"
+source = "wikipedia-milan-system"

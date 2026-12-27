@@ -2,55 +2,7 @@ key = "project-949a"
 name = "Sous-marin Oscar II (projet 949A)"
 category = "ssgn"
 nations = ["RU"]
-
-[power]
-value = 22000000
-class = "E"
-like = "dbs:subsurface:project-885m"
-why = "Gabarit sous-marin de jeu. Valeur arrondie et volontairement distincte de toute performance du projet réel."
-unit = "W"
-
-[speed_max_surfaced]
-value = 7
-class = "E"
-like = "dbs:subsurface:project-885m"
-why = "Gabarit sous-marin de jeu. Valeur arrondie et volontairement distincte de toute performance du projet réel."
-unit = "m/s"
-
-[speed_max_submerged]
-value = 13
-class = "E"
-like = "dbs:subsurface:project-885m"
-why = "Gabarit sous-marin de jeu. Valeur arrondie et volontairement distincte de toute performance du projet réel."
-unit = "m/s"
-
-[depth_max]
-value = 330
-class = "E"
-like = "dbs:subsurface:project-885m"
-why = "Gabarit sous-marin de jeu. Valeur arrondie et volontairement distincte de toute performance du projet réel."
-unit = "m"
-
-[depth_operational]
-value = 220
-class = "E"
-like = "dbs:subsurface:project-885m"
-why = "Gabarit sous-marin de jeu. Valeur arrondie et volontairement distincte de toute performance du projet réel."
-unit = "m"
-
-[endurance]
-value = 3888000
-class = "E"
-like = "dbs:subsurface:project-885m"
-why = "Gabarit sous-marin de jeu. Valeur arrondie et volontairement distincte de toute performance du projet réel."
-unit = "s"
-
-[in_service]
-value = 1986
-class = "E"
-like = "dbs:subsurface:project-885m"
-why = "Repère de jeu du début de la série 949A. Le millésime de commissionnement du projet 949, antérieur, n’est pas repris."
-unit = "year"
+manufacturer = "Sevmash"
 
 [length]
 value = 154.7
@@ -103,6 +55,27 @@ class = "P"
 source = "nti-project-949a"
 ref = "Project 949A, propulsion type"
 
+[speed_max_surfaced]
+value = 7.510888888888889
+unit = "m/s"
+class = "P"
+source = "nti-project-949a"
+ref = "Project 949A data table"
+
+[speed_max_submerged]
+value = 17.182444444444446
+unit = "m/s"
+class = "P"
+source = "nti-project-949a"
+ref = "Project 949A data table"
+
+[in_service]
+value = 1986
+unit = "year"
+class = "P"
+source = "wikipedia-oscar-class"
+ref = "List of boats — K-148 Krasnodar"
+
 [rcs_mean]
 value = 2320.0
 unit = "m2"
@@ -151,29 +124,13 @@ model = "sonar-ts-v1"
 inputs = ["category"]
 note = "indice de cible typique d'un sous-marin par le travers, même valeur pour tous les aspects (version 1)"
 
-[[store]]
-key = "dbs:munition:test-71"
-
-[store.count]
-value = 4
-class = "E"
-like = "dbs:subsurface:project-885m"
-why = "Dotation fictive de STORM associée au rôle du bâtiment."
-unit = "1"
-
-[[store]]
-key = "dbs:munition:p-700-granit"
-
-[store.count]
-value = 4
-class = "E"
-like = "dbs:subsurface:project-885m"
-why = "Dotation fictive de STORM associée au rôle du bâtiment."
-unit = "1"
-
-[[sensor]]
-key = "dbs:sensor:mgk-540-skat-3"
-note = "Lien vers un modèle de jeu existant par analogie de rôle. Équipement réel de cette version non attesté."
+[power]
+value = 59600000.0
+unit = "W"
+class = "C"
+model = "admiralty-power-v1"
+inputs = ["displacement_submerged", "speed_max_submerged"]
+note = "coefficient de l'Amirauté, moyenne géométrique des sous-marins astute, galerna-class, project-636-3, project-677, project-877, project-885m, project-955, project-955a, project-971, rubis, s-80-plus, sauro-class, suffren, triomphant, type-209, type-212a, type-214, ula-class, vanguard-class, walrus"
 
 [[comm]]
 key = "dbs:comm:hf-average"
@@ -182,5 +139,51 @@ note = "Radio générique de la simulation."
 [description]
 sources = ["wikipedia-oscar-class", "nti-project-949a"]
 updated = "2026-12-27"
-en = "Oscar II denotes the Soviet and later Russian Project 949A Antey, developed from Project 949. The profile represents the original series before 949AM refits. Underwater movement and inventory use STORM assumptions."
-fr = "Oscar II désigne le projet soviétique puis russe 949A Antey, dérivé du projet 949. Le profil représente la série d’origine, avant les refontes 949AM. Les paramètres de déplacement en plongée et la dotation sont des hypothèses STORM."
+en = "Project 949A is the Oscar II nuclear-powered submarine class. This entry describes the original project, before the separate 949AM modernisation."
+fr = "Le projet 949A correspond à la classe de sous-marins nucléaires Oscar II. La fiche représente le projet d’origine, avant la modernisation distincte 949AM."
+
+[[store]]
+key = "dbs:munition:p-700-granit"
+source = "wikipedia-oscar-class"
+
+[[ship]]
+name = "Smolensk"
+pennant = "K-410"
+commissioned = 1990
+status = "active"
+source = "wikipedia-oscar-class"
+
+[[ship]]
+name = "Orel"
+pennant = "K-266"
+commissioned = 1992
+status = "active"
+source = "wikipedia-oscar-class"
+
+[[ship]]
+name = "Omsk"
+pennant = "K-186"
+commissioned = 1993
+status = "active"
+source = "wikipedia-oscar-class"
+
+[[ship]]
+name = "Tomsk"
+pennant = "K-150"
+commissioned = 1996
+status = "active"
+source = "wikipedia-oscar-class"
+
+[[ship]]
+name = "Voronezh"
+pennant = "K-119"
+commissioned = 1989
+status = "reserve"
+source = "wikipedia-oscar-class"
+
+[[ship]]
+name = "Tver"
+pennant = "K-456"
+commissioned = 1992
+status = "reserve"
+source = "wikipedia-oscar-class"

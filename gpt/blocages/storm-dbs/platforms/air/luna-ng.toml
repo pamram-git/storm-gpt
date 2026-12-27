@@ -1,7 +1,7 @@
 key = "luna-ng"
 name = "LUNA NG"
 category = "tactical-drone"
-nations = []
+nations = ["DE"]
 manufacturer = "Rheinmetall"
 
 [crew]
@@ -39,33 +39,12 @@ class = "P"
 source = "army-technology-luna-ng"
 ref = "Maximum take-off weight"
 
-[mass_empty]
-value = 75
-class = "E"
-like = "dbs:aircraft:hermes-900"
-why = "Gabarit de déplacement et de capteurs de STORM pour un drone de reconnaissance comparable. Valeur arrondie pour le jeu."
-unit = "kg"
-
-[fuel_internal]
-value = 12
-class = "E"
-like = "dbs:aircraft:hermes-900"
-why = "Gabarit de déplacement et de capteurs de STORM pour un drone de reconnaissance comparable. Valeur arrondie pour le jeu."
-unit = "kg"
-
 [speed_max]
 value = 41.67
 unit = "m/s"
 class = "P"
 source = "army-technology-luna-ng"
 ref = "Aircraft maximum speed, SI conversion of 150 km/h"
-
-[speed_cruise]
-value = 22
-class = "E"
-like = "dbs:aircraft:vector-qs"
-why = "Gabarit de déplacement et de capteurs de STORM pour un drone de reconnaissance comparable. Valeur arrondie pour le jeu."
-unit = "m/s"
 
 [ceiling]
 value = 5000
@@ -74,33 +53,20 @@ class = "P"
 source = "army-technology-luna-ng"
 ref = "Aircraft maximum altitude"
 
-[endurance]
-value = 7200
-class = "E"
-like = "dbs:aircraft:vector-qs"
-why = "Gabarit de déplacement et de capteurs de STORM pour un drone de reconnaissance comparable. Valeur arrondie pour le jeu."
-unit = "s"
-
-[range_combat]
-value = 28000
-class = "E"
-like = "dbs:aircraft:vector-qs"
-why = "Gabarit de déplacement et de capteurs de STORM pour un drone de reconnaissance comparable. Valeur arrondie pour le jeu."
-unit = "m"
-
-[range_ferry]
-value = 130000
-class = "E"
-like = "dbs:aircraft:vector-qs"
-why = "Gabarit de déplacement et de capteurs de STORM pour un drone de reconnaissance comparable. Valeur arrondie pour le jeu."
-unit = "m"
-
 [propulsion]
 value = "piston"
 class = "P"
 source = "army-technology-luna-ng"
 ref = "Engine and performance"
 note = "Identification générique du moteur à pistons, sans choix de référence constructeur."
+
+[speed_cruise]
+value = 25.0
+unit = "m/s"
+class = "P"
+source = "army-technology-luna-ng"
+ref = "Engine and performance"
+note = "Vitesse publiée en vol de reconnaissance."
 
 [rcs_front]
 value = 0.131
@@ -134,14 +100,6 @@ model = "rcs-air-shape-v1"
 inputs = ["length", "category"]
 note = "SER par le dessus : SER de face classique × 5 (famille drone)"
 
-[fuel_per_distance]
-value = 0.0000923
-unit = "kg/m"
-class = "C"
-model = "fuel-per-distance-v1"
-inputs = ["fuel_internal", "range_ferry"]
-note = "consommation moyenne sur range_ferry"
-
 [visual_range]
 value = 1900.0
 unit = "m"
@@ -155,10 +113,6 @@ key = "dbs:engine:luna-ng-piston"
 count = 1
 source = "army-technology-luna-ng"
 
-[[sensor]]
-key = "dbs:sensor:vector-eo"
-note = "Lien vers un modèle de jeu existant par analogie de rôle. Équipement réel de cette version non attesté."
-
 [[comm]]
 key = "dbs:comm:vuhf-average"
 note = "Radio générique de la simulation."
@@ -166,5 +120,5 @@ note = "Radio générique de la simulation."
 [description]
 sources = ["army-technology-luna-ng", "esut-luna-ng-trials-2026"]
 updated = "2026-12-27"
-en = "LUNA NG is a German uncrewed reconnaissance aircraft. The HUSAR programme and Bundeswehr trials distinguish it from the LUNA X-2000. Sensors and mission parameters use a gameplay template."
-fr = "LUNA NG est un drone allemand de reconnaissance sans équipage à bord. Le programme HUSAR et les essais de la Bundeswehr distinguent ce modèle du LUNA X-2000. Le capteur et les paramètres de mission sont ceux du jeu."
+en = "LUNA NG is a German uncrewed reconnaissance aircraft. The HUSAR programme and Bundeswehr trials distinguish it from the LUNA X-2000. It is still described as a trial aircraft here."
+fr = "LUNA NG est un drone allemand de reconnaissance sans équipage à bord. Le programme HUSAR et les essais de la Bundeswehr distinguent ce modèle du LUNA X-2000. La fiche décrit l’appareil au stade des essais."

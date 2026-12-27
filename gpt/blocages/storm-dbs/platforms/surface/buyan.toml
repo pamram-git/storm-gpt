@@ -2,34 +2,7 @@ key = "buyan"
 name = "Corvette Buyan (projet 21630)"
 category = "corvette"
 nations = ["RU"]
-
-[height]
-value = 6.57
-class = "E"
-like = "dbs:surface:buyan-m"
-why = "Profil naval générique de STORM par analogie de rôle, sans profil opérationnel réel."
-unit = "m"
-
-[range_cruise]
-value = 4630000.0
-class = "E"
-like = "dbs:surface:buyan-m"
-why = "Profil naval générique de STORM par analogie de rôle, sans profil opérationnel réel."
-unit = "m"
-
-[range_cruise_speed]
-value = 6.17
-class = "E"
-like = "dbs:surface:buyan-m"
-why = "Profil naval générique de STORM par analogie de rôle, sans profil opérationnel réel."
-unit = "m/s"
-
-[endurance]
-value = 864000
-class = "E"
-like = "dbs:surface:buyan-m"
-why = "Profil naval générique de STORM par analogie de rôle, sans profil opérationnel réel."
-unit = "s"
+manufacturer = "Almaz Shipbuilding"
 
 [in_service]
 value = 2006
@@ -73,22 +46,39 @@ class = "P"
 source = "naval-technology-buyan-21630"
 ref = "Propulsion, 28 knots converted to SI"
 
-[crew]
-value = 32
-class = "E"
-like = "dbs:surface:buyan-m"
-why = "Les publications donnent une fourchette de 29 à 36 personnes. La simulation utilise un effectif intermédiaire."
-unit = "persons"
-
 [power]
 value = 7940000
 unit = "W"
 class = "P"
 source = "naval-technology-buyan-21630"
-ref = "Propulsion, two M520 units, reported combined power"
+ref = "Propulsion"
+note = "Somme des puissances des deux moteurs principaux détaillés par Naval Technology ; le tableau Wikipédia indique 10 875 kW pour l’installation."
+
+[crew]
+value = 29
+unit = "persons"
+class = "P"
+source = "naval-technology-buyan-21630"
+ref = "Design and features"
+note = "Borne basse de la fourchette publiée de 29 à 36 personnes."
+
+[range_cruise]
+value = 2778000
+unit = "m"
+class = "P"
+source = "naval-technology-buyan-21630"
+ref = "Project 21630 technical characteristics"
+
+[endurance]
+value = 864000
+unit = "s"
+class = "P"
+source = "naval-technology-buyan-21630"
+ref = "Propulsion"
+note = "Naval Technology donne dix jours pour la mission ; Wikipédia en indique quinze sans préciser la configuration."
 
 [visual_range]
-value = 11300.0
+value = 18900.0
 unit = "m"
 class = "C"
 model = "visual-johnson-v1"
@@ -143,6 +133,14 @@ model = "noise-ross-v1"
 inputs = ["displacement_full"]
 note = "niveau spectral re 1 µPa²/Hz à 1 m, à 1 kHz et 10 nœuds ; varie en +60 log(V/10 nœuds) et −20 log f ; hélice cavitante"
 
+[height]
+value = 10.98
+unit = "m"
+class = "C"
+model = "height-length-v1"
+inputs = ["length"]
+note = "longueur × rapport hauteur / longueur médian (0.177) de 2 plateforme(s) du même milieu"
+
 [chaff_load]
 value = 12.0
 unit = "1"
@@ -159,14 +157,6 @@ source = "naval-technology-buyan-21630"
 key = "dbs:weapon:ak-630m"
 source = "naval-technology-buyan-21630"
 
-[[weapon]]
-key = "dbs:weapon:kpv"
-note = "Lien vers un modèle de jeu existant par analogie de rôle. Équipement réel de cette version non attesté."
-
-[[sensor]]
-key = "dbs:sensor:ship-thermal-sight"
-note = "Lien vers un modèle de jeu existant par analogie de rôle. Équipement réel de cette version non attesté."
-
 [[comm]]
 key = "dbs:comm:vuhf-average"
 note = "Radio générique de la simulation."
@@ -180,3 +170,37 @@ sources = ["wikipedia-buyan", "naval-technology-buyan-21630"]
 updated = "2026-12-27"
 en = "Buyan is a small Project 21630 corvette designed for coastal and river navigation. This entry represents the original 21630. Buyan-M, Project 21631, remains a separate class in STORM."
 fr = "Le Buyan est une petite corvette du projet 21630, conçue pour la navigation littorale et fluviale. Cette fiche représente le 21630 d’origine. Le Buyan-M, projet 21631, reste une classe différente dans STORM."
+
+[[weapon]]
+key = "dbs:weapon:kpv"
+source = "naval-technology-buyan-21630"
+
+[[sensor]]
+key = "dbs:sensor:pozitiv-m"
+source = "naval-technology-buyan-21630"
+
+[[sensor]]
+key = "dbs:sensor:mr-231"
+source = "naval-technology-buyan-21630"
+
+[[sensor]]
+key = "dbs:sensor:laska-5p-10"
+source = "naval-technology-buyan-21630"
+
+[[ship]]
+name = "Astrakhan"
+commissioned = 2006
+status = "active"
+source = "wikipedia-buyan"
+
+[[ship]]
+name = "Volgodonsk"
+commissioned = 2011
+status = "active"
+source = "wikipedia-buyan"
+
+[[ship]]
+name = "Makhachkala"
+commissioned = 2012
+status = "active"
+source = "wikipedia-buyan"

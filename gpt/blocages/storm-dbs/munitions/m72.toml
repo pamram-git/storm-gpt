@@ -4,39 +4,11 @@ kind = "anti-tank-missile"
 nations = ["FI"]
 manufacturer = "Nammo"
 
-[range_max]
-value = 225
-class = "E"
-like = "dbs:munition:at4"
-why = "Équivalence de jeu arrondie pour la résolution des engagements. Aucune valeur de performance réelle."
-unit = "m"
-
-[mass]
-value = 4
-class = "E"
-like = "dbs:munition:at4"
-why = "Équivalence de jeu arrondie pour la résolution des engagements. Aucune valeur de performance réelle."
-unit = "kg"
-
-[speed_cruise]
-value = 100
-class = "E"
-like = "dbs:munition:at4"
-why = "Équivalence de jeu arrondie pour la résolution des engagements. Aucune valeur de performance réelle."
-unit = "m/s"
-
-[penetration_shaped]
-value = 0.2
-class = "E"
-like = "dbs:munition:at4"
-why = "Équivalence de jeu arrondie pour la résolution des engagements. Aucune valeur de performance réelle."
-unit = "m"
-
 [description]
 sources = ["wikipedia-m72-law"]
 updated = "2026-12-27"
-en = "M72 LAW is a light anti-armour system of US origin. The Finnish 66 KES 12 designation identifies a variant of the family. Engagement values here are gameplay parameters."
-fr = "Le M72 LAW est un système antichar léger d’origine américaine. La désignation finlandaise 66 KES 12 distingue une variante de cette famille. Les valeurs d’engagement de la fiche sont des paramètres de jeu."
+en = "The M72 is a family of lightweight shoulder-fired launchers. Finland uses the designation 66 KES 12 for the M72 EC."
+fr = "Le M72 est une famille de lance-roquettes légers. La Finlande désigne le M72 EC sous le nom de 66 KES 12."
 
 [tnt_factor]
 value = 1.17
@@ -45,19 +17,3 @@ class = "C"
 model = "tnt-equivalence-v1"
 inputs = ["kind"]
 note = "missile : explosif à liant polymère RDX et aluminium usuel (type PBXN-109)"
-
-[warhead_mass]
-value = 1.01
-unit = "kg"
-class = "C"
-model = "warhead-fraction-v1"
-inputs = ["mass"]
-note = "25,3 % de la masse au lancement, moyenne des munitions de la même famille : 3m-14, 3m-54, 9m112, 9m119-svir, 9m120-ataka, 9m133m-2-kornet-em, 9m14m, 9m22u, 9m27f, 9m55k, 9m723, accular-122, agm-119-penguin, agm-65e, agm-65f, agm-65g, agm-88-harm, atacms-m39, atmaca, brimstone-2, cirit, eryx, exocet-am39, exocet-mm40-b3, exocet-sm39, extra-306, fgm-148-javelin, fp-1, geran-2, geran-3, geran-5, harpoon-block-2, helsing-hx2, hot-3, jassm-er, kemankes-1, kh-101, kh-22, kh-29l, kh-31a, kh-31p, kh-35u, kh-47m2, kh-555, kh-59mk2, lancet-3, liutyi, m21-feniks-z, marte-mk2s, martlet, mdcn, nlaw, nsm, p-15-termit, p-700-granit, p-800-oniks, palianytsia, panzerfaust-3, predator-hawk, r-360-neptune, ram-ii, rbs-15-mk1, rbs-15-mk3, sea-venom, som-a, storm-shadow, teseo-mk2a, tomahawk-block-4, tow-2a, tr-122, trg-300, uj-26-bober, warmate"
-
-[explosive_mass]
-value = 0.382
-unit = "kg"
-class = "C"
-model = "explosive-fraction-v1"
-inputs = ["warhead_mass"]
-note = "37,9 % de la charge, moyenne des charges publiées de la même famille : 9m27f, harpoon-block-2, m31-gmlrs, teseo-mk2a"
