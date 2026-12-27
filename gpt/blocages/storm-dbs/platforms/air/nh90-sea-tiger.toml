@@ -9,14 +9,14 @@ value = 16.13
 unit = "m"
 class = "P"
 source = "wikipedia-nh90"
-ref = "Specifications (NH90 NFH), shared airframe dimensions"
+ref = "Specifications (NH90), family airframe dimensions"
 
 [span]
 value = 16.3
 unit = "m"
 class = "P"
 source = "wikipedia-nh90"
-ref = "Specifications (NH90 NFH), shared airframe dimensions"
+ref = "Specifications (NH90), family airframe dimensions"
 
 [description]
 sources = ["airbus-first-nh90-sea-tiger", "wikipedia-nh90"]

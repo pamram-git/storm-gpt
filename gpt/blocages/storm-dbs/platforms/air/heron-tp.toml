@@ -4,6 +4,13 @@ category = "male-drone"
 nations = ["DE", "IL"]
 manufacturer = "Israel Aerospace Industries"
 
+[crew]
+value = 0
+unit = "persons"
+class = "P"
+source = "wikipedia-heron-tp-de"
+ref = "Unbemanntes Luftfahrzeug, no on-board crew"
+
 [length]
 value = 14
 unit = "m"
@@ -71,19 +78,3 @@ class = "C"
 model = "height-length-v1"
 inputs = ["length"]
 note = "longueur × rapport hauteur / longueur médian (0.306) de 141 plateforme(s) du même milieu"
-
-[chaff_load]
-value = 60.0
-unit = "1"
-class = "C"
-model = "decoy-load-v1"
-inputs = ["crew"]
-note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
-
-[flare_load]
-value = 60.0
-unit = "1"
-class = "C"
-model = "decoy-load-v1"
-inputs = ["crew"]
-note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"

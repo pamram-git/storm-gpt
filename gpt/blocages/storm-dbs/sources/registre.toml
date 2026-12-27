@@ -22374,3 +22374,12 @@ url = "https://www.globalmilitary.net/ships/parchim/"
 kind = "publication"
 consulted = "2026-12-27"
 lang = "en"
+
+[[source]]
+id = "wikipedia-iai-eitan"
+title = "IAI Eitan"
+publisher = "Wikipedia"
+url = "https://en.wikipedia.org/wiki/IAI_Eitan"
+kind = "encyclopedia"
+consulted = "2026-12-27"
+lang = "en"

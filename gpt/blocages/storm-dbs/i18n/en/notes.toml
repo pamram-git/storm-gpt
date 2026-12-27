@@ -17156,7 +17156,7 @@
 "rcs_top" = { note = "top RCS: conventional head-on RCS × 6 (combat aircraft family)", note_fr = "bee744b645538ef5" }
 
 ["dbs:aircraft:altius-u"]
-"height" = { note = "length × median height / length ratio (0.306) of 140 platform(s) of the same environment", note_fr = "337f23c3dbea84a2" }
+"height" = { note = "length × the median height-to-length ratio (0.306) of 141 platforms in the same domain", note_fr = "a2fb699f3e5c1e69" }
 "crew" = { note = "unmanned drone", note_fr = "e4180bb2afb56ce5" }
 "endurance" = { note = "48 hours", note_fr = "b31b7eaa78a7075b" }
 "range_ferry" = { note = "declared range, 10,000 km", note_fr = "32c08a091a82924b" }
@@ -17173,7 +17173,7 @@
 ["dbs:aircraft:anka"]
 "loadout[mam-c]" = { note = "maximum of 4 munitions, MAM-C among the options", note_fr = "7cec40fc33840aa8" }
 "loadout[mam-l]" = { note = "published load", note_fr = "64a4729b209ac5e0" }
-"height" = { note = "length × median height / length ratio (0.306) of 140 platform(s) of the same environment", note_fr = "337f23c3dbea84a2" }
+"height" = { note = "length × the median height-to-length ratio (0.306) of 141 platforms in the same domain", note_fr = "a2fb699f3e5c1e69" }
 "in_service" = { note = "Anka-S production version, satellite-controllable: first deliveries in early 2017; baseline Anka-A presented in 2010; 36 aircraft to the Turkish Air Force, 8 to the navy and 6 to the gendarmerie according to the article", note_fr = "c5175084a090647c" }
 "mass_max" = { note = "maximum take-off mass", note_fr = "7efd7020b121e78b" }
 "fuel_internal" = { why = "fuel not published; same share of maximum take-off mass as the TB2 (216 kg of petrol out of 700 kg, 31%), MALE drone with a piston engine of the same configuration; order of magnitude consistent with 30 h endurance at cruise speed", why_fr = "1a1b06c2c15721f5" }
@@ -17226,7 +17226,7 @@
 "rcs_top" = { note = "top RCS: conventional head-on RCS × 3 (helicopter family)", note_fr = "8c4eb549bbed422d" }
 
 ["dbs:aircraft:bayraktar-tb2"]
-"height" = { note = "length × median height / length ratio (0.306) of 140 platform(s) of the same environment", note_fr = "337f23c3dbea84a2" }
+"height" = { note = "length × the median height-to-length ratio (0.306) of 141 platforms in the same domain", note_fr = "a2fb699f3e5c1e69" }
 "in_service" = { note = "Turkey [2014], first flight in August 2014", note_fr = "ac36da540a639122" }
 "crew" = { note = "three operators per ground station", note_fr = "543faa82b2bf6e3c" }
 "fuel_volume" = { note = "300 litres", note_fr = "007f7dec3d12bcf3" }
@@ -17404,7 +17404,7 @@
 "store[dbs:munition:fuel-tank-150gal-t-50]" = { note = "three external tanks; carried as the scenario chooses", note_fr = "a6e9d4c019e6bb85" }
 
 ["dbs:aircraft:forpost-r"]
-"height" = { note = "length × median height / length ratio (0.306) of 140 platform(s) of the same environment", note_fr = "337f23c3dbea84a2" }
+"height" = { note = "length × the median height-to-length ratio (0.306) of 141 platforms in the same domain", note_fr = "a2fb699f3e5c1e69" }
 "in_service" = { note = "series deliveries from 2020", note_fr = "723d5edf6957f99d" }
 "crew" = { note = "unmanned drone", note_fr = "e4180bb2afb56ce5" }
 "length" = { note = "5.8 to 5.85 m (Forpost-RU)", note_fr = "8bebb52548230ba0" }
@@ -17425,7 +17425,7 @@
 "rcs_top" = { note = "top RCS: conventional head-on RCS × 5 (drone family)", note_fr = "ed0d4fa1142f5248" }
 
 ["dbs:aircraft:furia"]
-"height" = { note = "length × median height / length ratio (0.306) of 140 platform(s) of the same environment", note_fr = "337f23c3dbea84a2" }
+"height" = { note = "length × the median height-to-length ratio (0.306) of 141 platforms in the same domain", note_fr = "a2fb699f3e5c1e69" }
 "in_service" = { note = "adopted by the armed forces in 2020; production announced since 2014", note_fr = "5b80f53db3ab4076" }
 "crew" = { note = "unmanned drone", note_fr = "e4180bb2afb56ce5" }
 "length" = { note = "length given as 900 mm", note_fr = "71dbc4115661c325" }
@@ -17469,7 +17469,7 @@
 "rcs_top" = { note = "top RCS: conventional head-on RCS × 3 (attack helicopter family)", note_fr = "13f108226fb26e75" }
 
 ["dbs:aircraft:hermes-900"]
-"height" = { note = "length × median height / length ratio (0.306) of 140 platform(s) of the same environment", note_fr = "337f23c3dbea84a2" }
+"height" = { note = "length × the median height-to-length ratio (0.306) of 141 platforms in the same domain", note_fr = "a2fb699f3e5c1e69" }
 "crew" = { note = "remotely piloted aircraft", note_fr = "166c094040d8d22c" }
 "length" = { note = "8.3 m; same value on Wikipedia (data from Defense Update and Elbit Systems Australia)", note_fr = "861b6d271c46e6d3" }
 "span" = { note = "15 m; same value in Airforce Technology", note_fr = "77c5a18f4166f779" }
@@ -17513,7 +17513,7 @@
 "fuel_internal" = { note = "published volume × usual density (kerosene, 0.80 kg/L)", note_fr = "d37ee4b0218ede77" }
 
 ["dbs:aircraft:jas-39e"]
-"height" = { note = "length × median height / length ratio (0.306) of 140 platform(s) of the same environment", note_fr = "337f23c3dbea84a2" }
+"height" = { note = "length × the median height-to-length ratio (0.306) of 141 platforms in the same domain", note_fr = "a2fb699f3e5c1e69" }
 "in_service" = { note = "first Gripen E delivered to the Swedish Air Force on 20 October 2025; Brazil since 2022", note_fr = "60120b82812e5f8e" }
 "mass_empty" = { note = "basic empty mass", note_fr = "6b763ba49dcf5a7f" }
 "speed_max_sea_level" = { note = "more than 1,400 km/h", note_fr = "102da59fa6a18d16" }
@@ -17559,7 +17559,7 @@
 "rcs_top" = { note = "top RCS: conventional head-on RCS × 3 (helicopter family)", note_fr = "8c4eb549bbed422d" }
 
 ["dbs:aircraft:leleka-100"]
-"height" = { note = "length × median height / length ratio (0.306) of 140 platform(s) of the same environment", note_fr = "337f23c3dbea84a2" }
+"height" = { note = "length × the median height-to-length ratio (0.306) of 141 platforms in the same domain", note_fr = "a2fb699f3e5c1e69" }
 "crew" = { note = "unmanned drone", note_fr = "e4180bb2afb56ce5" }
 "mass_max" = { note = "maximum take-off mass given in the Ukrainian military handbook", note_fr = "945a629c7eac11e3" }
 "speed_cruise" = { note = "published cruise of 60 to 70 km/h; 65 km/h is the middle of the range", note_fr = "ffa9832d1371f30e" }
@@ -17647,7 +17647,7 @@
 "transport_mass" = { note = "internal cargo; 5,000 kg under sling; payload_max (computed, weapon stores) is a different quantity", note_fr = "2e44c2a8f0bcb046" }
 
 ["dbs:aircraft:mi-24"]
-"height" = { note = "length × median height / length ratio (0.306) of 140 platform(s) of the same environment", note_fr = "337f23c3dbea84a2" }
+"height" = { note = "length × the median height-to-length ratio (0.306) of 141 platforms in the same domain", note_fr = "a2fb699f3e5c1e69" }
 "ir_suppressor" = { note = "heat dissipation devices fitted to the exhausts to reduce the heat signature of the Mi-24", note_fr = "d0e4b55ba8970a7e" }
 "in_service" = { note = "date of introduction of the family (Mi-24A); Poland: Mi-24D and Mi-24W (Mi-24V), about 16 in 2025; Bulgaria: 4 Mi-24V in service and 6 Mi-24D in reserve", note_fr = "1a1e7bf594cdbf45" }
 "length" = { note = "fuselage only; 19.79 m including rotors", note_fr = "7d397b79e2aeeaf2" }
@@ -17670,7 +17670,7 @@
 "loadout[roquettes]" = { note = "published maximum load; S-8KOM variant not specified", note_fr = "9ab93b85e140382d" }
 "loadout[antichar]" = { note = "published maximum load", note_fr = "57a97b5216320a66" }
 "payload_max" = { note = "(maximum mass − empty mass) × median load / payload ratio (0.490) of 66 published aircraft; scenario payload bound", note_fr = "1a8d3d877df832ea" }
-"height" = { note = "length × median height / length ratio (0.306) of 140 platform(s) of the same environment", note_fr = "337f23c3dbea84a2" }
+"height" = { note = "length × the median height-to-length ratio (0.306) of 141 platforms in the same domain", note_fr = "a2fb699f3e5c1e69" }
 "ir_suppressor" = { note = "engine-exhaust IR suppressor listed among the countermeasures of the Mi-35M (manufacturer option according to Russian Helicopters)", note_fr = "1aa398de23992ec0" }
 "in_service" = { note = "first orders from the Russian Ministry of Defence in 2010 (22 aircraft, then 27 in 2011, 49 delivered by end 2014); series production at Rostvertol since 2010 (asianmilitaryreview-mi-35m)", note_fr = "c175279e2eafdff7" }
 "length" = { note = "airframe only of the Mi-24 family (19.79 m including rotors); the Mi-35M entry does not give its dimensions", note_fr = "256fb21b042206d2" }
@@ -17766,7 +17766,7 @@
 "store[dbs:munition:fuel-tank-1300l-mirage-2000]" = { note = "one 1,300-litre centreline tank; carried as the scenario chooses", note_fr = "07b6948cbbceaa9c" }
 
 ["dbs:aircraft:mohajer-6"]
-"height" = { note = "length × median height / length ratio (0.306) of 140 platform(s) of the same environment", note_fr = "337f23c3dbea84a2" }
+"height" = { note = "length × the median height-to-length ratio (0.306) of 141 platforms in the same domain", note_fr = "a2fb699f3e5c1e69" }
 "in_service" = { note = "unveiled in April 2017; series production reported from February 2018", note_fr = "c4142f31105b6fa4" }
 "crew" = { note = "unmanned drone", note_fr = "e4180bb2afb56ce5" }
 "mass_max" = { note = "mass given by the Iranian brochure; some secondary sources give a different value", note_fr = "71e908e008d65a1c" }
@@ -17786,7 +17786,7 @@
 "rcs_top" = { note = "top RCS: conventional head-on RCS × 5 (drone family)", note_fr = "ed0d4fa1142f5248" }
 
 ["dbs:aircraft:mq-9b"]
-"height" = { note = "length × median height / length ratio (0.306) of 140 platform(s) of the same environment", note_fr = "337f23c3dbea84a2" }
+"height" = { note = "length × the median height-to-length ratio (0.306) of 141 platforms in the same domain", note_fr = "a2fb699f3e5c1e69" }
 "in_service" = { note = "first deliveries of the British Protector RG Mk1 in 2023; entry-into-service dates differ by user and variant; Belgium, Poland and Denmark are customers (Denmark: order for four aircraft in July 2025)", note_fr = "7f14ea318c903053" }
 "crew" = { note = "remotely piloted aircraft", note_fr = "166c094040d8d22c" }
 "fuel_internal" = { note = "6,000 pounds; manufacturer value taken from the MQ-9B family", note_fr = "34352f7f4aa2a648" }
@@ -17809,7 +17809,7 @@
 ["dbs:aircraft:nh90-caiman-marine"]
 "loadout[asm]" = { note = "manufacturer sheet for the NH90 NFH", note_fr = "ebe996c998ce87ec" }
 "payload_max" = { note = "(maximum mass − empty mass) × median load / payload ratio (0.490) of 66 published aircraft; scenario payload bound", note_fr = "1a8d3d877df832ea" }
-"height" = { note = "length × median height / length ratio (0.306) of 140 platform(s) of the same environment", note_fr = "337f23c3dbea84a2" }
+"height" = { note = "length × the median height-to-length ratio (0.306) of 141 platforms in the same domain", note_fr = "a2fb699f3e5c1e69" }
 "ir_suppressor" = { note = "engine exhaust gases filtered through an infrared suppression system (NH90 family)", note_fr = "7c818ec1e9552a75" }
 "in_service" = { note = "first aircraft delivered to the French Navy in 2010; 27 ordered, the last delivered in December 2021 (flotillas 31F and 33F)", note_fr = "a15d734e7e1916e0" }
 "length" = { note = "airframe common to the TTH and NFH versions", note_fr = "68b0c58006a68165" }
@@ -17836,7 +17836,7 @@
 "rcs_top" = { note = "top RCS: conventional head-on RCS × 3 (helicopter family)", note_fr = "8c4eb549bbed422d" }
 
 ["dbs:aircraft:nh90-tth"]
-"height" = { note = "length × median height / length ratio (0.306) of 140 platform(s) of the same environment", note_fr = "337f23c3dbea84a2" }
+"height" = { note = "length × the median height-to-length ratio (0.306) of 141 platforms in the same domain", note_fr = "a2fb699f3e5c1e69" }
 "ir_suppressor" = { note = "engine exhaust gases filtered through an infrared suppression system", note_fr = "8ee8e6527b497f9b" }
 "in_service" = { note = "Germany late 2006, Finland from March 2008", note_fr = "669fc554cf40272c" }
 "mass_normal" = { note = "reference mass of the published performance", note_fr = "7f3d87e5515df829" }
@@ -17858,7 +17858,7 @@
 "troops" = { note = "20 fully equipped troops or 12 stretchers", note_fr = "e86c67fe229b1648" }
 
 ["dbs:aircraft:orion-inokhodets"]
-"height" = { note = "length × median height / length ratio (0.306) of 140 platform(s) of the same environment", note_fr = "337f23c3dbea84a2" }
+"height" = { note = "length × the median height-to-length ratio (0.306) of 141 platforms in the same domain", note_fr = "a2fb699f3e5c1e69" }
 "crew" = { note = "unmanned drone", note_fr = "e4180bb2afb56ce5" }
 "payload_max" = { note = "maximum payload (target load)", note_fr = "a53e92c4f0076296" }
 "fuel_internal" = { why = "value given by P, consistent with the published endurance × the engine consumption: 400 L of aviation gasoline, i.e. 288 kg at 0.72 kg/L (avgas density according to Wikipedia); endurance of 24 h with a 64 kg payload according to RedStar, i.e. 16.7 L/h (12.0 kg/h); the 115 hp Rotax 914 F, which RedStar gives as the Orion's engine (APD-115T in this database, same power class), burns 20.4 L/h at 75% continuous power, 27.2 L/h at maximum continuous power and 33.0 L/h at take-off according to its operator's manual: 16.7 L/h corresponds to loiter flight at about 60% power; no source read publishes both the endurance and the fuel consumption of the Orion", why_fr = "76b54678309f717e" }
@@ -17877,7 +17877,7 @@
 "rcs_top" = { note = "top RCS: conventional head-on RCS × 5 (drone family)", note_fr = "ed0d4fa1142f5248" }
 
 ["dbs:aircraft:orlan-10"]
-"height" = { note = "length × median height / length ratio (0.306) of 140 platform(s) of the same environment", note_fr = "337f23c3dbea84a2" }
+"height" = { note = "length × the median height-to-length ratio (0.306) of 141 platforms in the same domain", note_fr = "a2fb699f3e5c1e69" }
 "mass_max" = { note = "15 kg according to wikipedia-orlan-10", note_fr = "661455d521a89e1a" }
 "crew" = { note = "unmanned drone", note_fr = "e4180bb2afb56ce5" }
 "speed_max" = { note = "150 km/h", note_fr = "57e48b05de5b4888" }
@@ -17889,7 +17889,7 @@
 "fuel_internal" = { note = "whole payload, ferry configuration without load", note_fr = "ae0b997c5c8584a1" }
 
 ["dbs:aircraft:orlan-30"]
-"height" = { note = "length × median height / length ratio (0.306) of 140 platform(s) of the same environment", note_fr = "337f23c3dbea84a2" }
+"height" = { note = "length × the median height-to-length ratio (0.306) of 141 platforms in the same domain", note_fr = "a2fb699f3e5c1e69" }
 "crew" = { note = "unmanned drone", note_fr = "e4180bb2afb56ce5" }
 "mass_max" = { note = "take-off mass of 30 kg presented by Rosoboronexport at the ADEX 2024 show", note_fr = "359ded84c3748511" }
 "payload_max" = { note = "maximum target payload: 12 kg on the GUR page (7 kg in P's spreadsheet; 5 kg for the version presented by Rosoboronexport, EDR Magazine, 2024)", note_fr = "839e5977bc750d30" }
@@ -17906,7 +17906,7 @@
 "rcs_top" = { note = "top RCS: conventional head-on RCS × 5 (drone family)", note_fr = "ed0d4fa1142f5248" }
 
 ["dbs:aircraft:patroller"]
-"height" = { note = "length × median height / length ratio (0.306) of 140 platform(s) of the same environment", note_fr = "337f23c3dbea84a2" }
+"height" = { note = "length × the median height-to-length ratio (0.306) of 141 platforms in the same domain", note_fr = "a2fb699f3e5c1e69" }
 "in_service" = { note = "pre-production aircraft handed to the 61st Artillery Regiment in May 2023; 14 ordered in 2016, five systems (28 drones) planned by 2030", note_fr = "7fa8ff5fefb8abf8" }
 "crew" = { note = "drone flown from a ground station", note_fr = "cdb5deed06474035" }
 "payload_max" = { note = "of which 80 kg under each wing", note_fr = "5189a31d60145aca" }
@@ -17929,7 +17929,7 @@
 
 ["dbs:aircraft:protector-rg1"]
 "loadout[brimstone]" = { note = "published maximum (7 stations); another source gives 6 weapon hardpoints. Brimstone variant not specified", note_fr = "3ed44148d8f10837" }
-"height" = { note = "length × median height / length ratio (0.306) of 140 platform(s) of the same environment", note_fr = "337f23c3dbea84a2" }
+"height" = { note = "length × the median height-to-length ratio (0.306) of 141 platforms in the same domain", note_fr = "a2fb699f3e5c1e69" }
 "in_service" = { note = "first aircraft delivered on 30 September 2023; sixteen systems ordered; available for operations since March 2026 according to Think Defence; replaces the Reaper, withdrawn in September 2025", note_fr = "54d0069ace3ca687" }
 "crew" = { note = "remotely piloted aircraft", note_fr = "166c094040d8d22c" }
 "length" = { note = "MQ-9B SkyGuardian family", note_fr = "f5bd0a6459c5b961" }
@@ -18055,7 +18055,7 @@
 "rcs_top" = { note = "top RCS: conventional head-on RCS × 3 (helicopter family)", note_fr = "8c4eb549bbed422d" }
 
 ["dbs:aircraft:scaneagle"]
-"height" = { note = "length × median height / length ratio (0.306) of 140 platform(s) of the same environment", note_fr = "337f23c3dbea84a2" }
+"height" = { note = "length × the median height-to-length ratio (0.306) of 141 platforms in the same domain", note_fr = "a2fb699f3e5c1e69" }
 "in_service" = { note = "Spain: system delivered to the Armada in January 2015, 8 drones with the 11th Escuadrilla (Torregorda, Cádiz); Italy: first flight from the frigate Carlo Bergamini in November 2023 (navalnews-italian-navy-uas-2024), acceptance on the frigate Luigi Rizzo on 13 November 2024 (insitu-scaneagle-fremm-2025)", note_fr = "cd822389f66001b7" }
 "length" = { note = "up to 1.71 m; 1.5 m according to armada-scaneagle", note_fr = "72b9d5a37035b8cd" }
 "span" = { note = "3.2 m according to armada-scaneagle", note_fr = "0e99916527eff462" }
@@ -18139,7 +18139,7 @@
 "rcs_top" = { note = "top RCS: conventional head-on RCS × 3 (helicopter family)", note_fr = "8c4eb549bbed422d" }
 
 ["dbs:aircraft:supercam-s350"]
-"height" = { note = "length × median height / length ratio (0.306) of 140 platform(s) of the same environment", note_fr = "337f23c3dbea84a2" }
+"height" = { note = "length × the median height-to-length ratio (0.306) of 141 platforms in the same domain", note_fr = "a2fb699f3e5c1e69" }
 "crew" = { note = "unmanned drone", note_fr = "e4180bb2afb56ce5" }
 "length" = { why = "length not published; length-to-span ratio of the Orlan-10 (2.0 m for 3.1 m, i.e. 0.645), a Russian conventional-layout drone launched by catapult and recovered by parachute, applied to the 3.2 m span", why_fr = "de1a5b8d3c31b2af" }
 "mass_max" = { note = "manufacturer sheet; the GUR sheet gives 15.5 kg for a listed configuration, exact configuration to be checked", note_fr = "c69c16325b282d63" }
@@ -18187,7 +18187,7 @@
 "rcs_top" = { note = "top RCS: conventional head-on RCS × 3 (attack helicopter family)", note_fr = "13f108226fb26e75" }
 
 ["dbs:aircraft:tekever-ar3"]
-"height" = { note = "length × median height / length ratio (0.306) of 140 platform(s) of the same environment", note_fr = "337f23c3dbea84a2" }
+"height" = { note = "length × the median height-to-length ratio (0.306) of 141 platforms in the same domain", note_fr = "a2fb699f3e5c1e69" }
 "in_service" = { note = "Portuguese TEKEVER system; operational use reported in Ukraine since 2023; the sheet covers the AR3 Evolution, which may differ from the first series", note_fr = "8995be5936d2d5e0" }
 "crew" = { note = "unmanned drone", note_fr = "e4180bb2afb56ce5" }
 "mass_max" = { note = "25 kg, up to 30 kg in VTOL configuration", note_fr = "a167d2560465489d" }
@@ -18235,7 +18235,7 @@
 "rcs_top" = { note = "top RCS: conventional head-on RCS × 3 (attack helicopter family)", note_fr = "13f108226fb26e75" }
 
 ["dbs:aircraft:vector-qs"]
-"height" = { note = "length × median height / length ratio (0.306) of 140 platform(s) of the same environment", note_fr = "337f23c3dbea84a2" }
+"height" = { note = "length × the median height-to-length ratio (0.306) of 141 platforms in the same domain", note_fr = "a2fb699f3e5c1e69" }
 "in_service" = { note = "supplied to military users, notably Ukraine since 2022; adoption date varies by customer", note_fr = "5bb62560f9740a30" }
 "crew" = { note = "unmanned drone", note_fr = "e4180bb2afb56ce5" }
 "mass_max" = { note = "maximum take-off mass of the fixed-wing version", note_fr = "557a1e84d636a6a5" }
@@ -18252,7 +18252,7 @@
 "battery_energy" = { note = "423 Wh: 141 W at the loiter speed of 32 km/h over the published endurance (lift-to-drag ratio 10, efficiency 0.7 × 0.85), i.e. 1.7 kg of cells at 250 Wh/kg (18 % of the take-off mass)", note_fr = "7960c3027db0177e" }
 
 ["dbs:aircraft:watchkeeper"]
-"height" = { note = "length × median height / length ratio (0.306) of 140 platform(s) of the same environment", note_fr = "337f23c3dbea84a2" }
+"height" = { note = "length × the median height-to-length ratio (0.306) of 141 platforms in the same domain", note_fr = "a2fb699f3e5c1e69" }
 "in_service" = { note = "full operating capability reached 30 November 2018 (47th Regiment Royal Artillery); 54 built, 11 in service in November 2024; withdrawal planned for March 2027 (parliamentary answer, The Aviationist)", note_fr = "c8d1e75555950d74" }
 "speed_cruise" = { note = "77 knots", note_fr = "f8ecf344666b9db9" }
 "endurance" = { note = "about 14 hours", note_fr = "a7cd41140da82fe1" }
@@ -18301,7 +18301,7 @@
 "rcs_top" = { note = "top RCS: conventional head-on RCS × 3 (helicopter family)", note_fr = "8c4eb549bbed422d" }
 
 ["dbs:aircraft:zala-421-16e"]
-"height" = { note = "length × median height / length ratio (0.306) of 140 platform(s) of the same environment", note_fr = "337f23c3dbea84a2" }
+"height" = { note = "length × the median height-to-length ratio (0.306) of 141 platforms in the same domain", note_fr = "a2fb699f3e5c1e69" }
 "in_service" = { note = "introduction date and country of origin given by ODIN for the 421-16E HD variant", note_fr = "afbf9e85953fbfc4" }
 "crew" = { note = "unmanned drone", note_fr = "e4180bb2afb56ce5" }
 "length" = { note = "length published in a specialist directory; the GUR sheet does not give it", note_fr = "e8a5fdee80c18d81" }
@@ -18662,7 +18662,7 @@
 "battery_energy" = { note = "130 Wh: 519 W at the loiter speed of 142 km/h for the published endurance (multirotor, equivalent lift-to-drag ratio 4, efficiency 0.7 × 0.85), i.e. 0.5 kg of cells at 250 Wh/kg (16 % of the take-off mass)", note_fr = "9c90c7f20e6ffe77" }
 
 ["dbs:aircraft:coyote-block-2"]
-"height" = { note = "length × median height / length ratio (0.306) of 140 platform(s) of the same environment", note_fr = "337f23c3dbea84a2" }
+"height" = { note = "length × the median height-to-length ratio (0.306) of 141 platforms in the same domain", note_fr = "a2fb699f3e5c1e69" }
 "length" = { note = "span not published", note_fr = "d48f460c1f46e808" }
 "mass_max" = { note = "interceptor mass (Block 2)", note_fr = "d8c2bf1daeeacbf8" }
 "crew" = { note = "unmanned drone", note_fr = "e4180bb2afb56ce5" }
@@ -19011,7 +19011,7 @@
 "ceiling" = { note = "designed to operate up to 18,000 ft in standard atmosphere", note_fr = "e922cba0e7395d11" }
 
 ["dbs:aircraft:gerbera"]
-"height" = { note = "length × median height / length ratio (0.306) of 140 platform(s) of the same environment", note_fr = "337f23c3dbea84a2" }
+"height" = { note = "length × the median height-to-length ratio (0.306) of 141 platforms in the same domain", note_fr = "a2fb699f3e5c1e69" }
 "in_service" = { note = "first seen in Ukraine in July 2024", note_fr = "cd36beec891c7e31" }
 "span" = { note = "declared by Ukrainian intelligence; 2.5 m according to Wikipedia, about 2 m according to The War Zone", note_fr = "f70a532bfc72a9e5" }
 "mass_max" = { note = "declared maximum take-off mass; under 20 kg, made of foam and plywood, according to the Kyiv Independent", note_fr = "6ff7378cd45bdb57" }
@@ -19047,7 +19047,7 @@
 "battery_energy" = { note = "521 Wh: 1358 W at the loiter speed of 36 km/h for the published endurance (multirotor, equivalent lift-to-drag ratio 4, efficiency 0.7 × 0.85), i.e. 2.1 kg of cells at 250 Wh/kg (6 % of the take-off mass)", note_fr = "105130dff1325214" }
 
 ["dbs:aircraft:fpv-ru"]
-"height" = { note = "length × median height / length ratio (0.306) of 140 platform(s) of the same environment", note_fr = "337f23c3dbea84a2" }
+"height" = { note = "length × the median height-to-length ratio (0.306) of 141 platforms in the same domain", note_fr = "a2fb699f3e5c1e69" }
 "crew" = { note = "unmanned drone", note_fr = "e4180bb2afb56ce5" }
 "length" = { why = "dimension not published; overall length of an X quadcopter with 7-inch (0.178 m) propellers: wheelbase (distance between opposite motors) × cos 45° + propeller diameter = 0.28 × 0.707 + 0.178 = 0.38 m; wheelbase taken as 0.28 m, the upper bound of the 65 to 280 mm range quoted by IDSA for FPV frames and close to the geometric minimum (0.25 m) for neighbouring propellers not to overlap; same first-person-view quadcopter layout as the Sting", why_fr = "c25cc22ca8fec5e5" }
 "mass_max" = { note = "maximum take-off mass; 3.1 to 3.5 kg on the four GUR sheets that give it (Lun-7, Brus-1, Bumerang, 404 version)", note_fr = "3391ba7d9183a60c" }
@@ -19064,7 +19064,7 @@
 "in_service" = { note = "series production of Russian FPV drones from the second half of 2023 (Bumerang presented by the Russian ministry on 1 March 2023)", note_fr = "630ac30600bd9712" }
 
 ["dbs:aircraft:fpv-ua"]
-"height" = { note = "length × median height / length ratio (0.306) of 140 platform(s) of the same environment", note_fr = "337f23c3dbea84a2" }
+"height" = { note = "length × the median height-to-length ratio (0.306) of 141 platforms in the same domain", note_fr = "a2fb699f3e5c1e69" }
 "crew" = { note = "unmanned drone", note_fr = "e4180bb2afb56ce5" }
 "length" = { why = "dimension not published; same 7-inch propeller quadcopter, one of the sizes quoted by Euromaidan Press (7, 8 and 10 inches), as the Russian FPV drone; overall length of 0.38 m (0.28 m wheelbase plus propellers) justified on its sheet", why_fr = "2a40cc71e3c9e2cc" }
 "mass_max" = { why = "mass not published for the Ukrainian class; same class of 7-inch propeller quadcopter as the Russian GUR sheets (3.1 to 3.5 kg at take-off), the designs being comparable on both sides", why_fr = "d9bbb068c78e49e8" }
@@ -19973,3 +19973,82 @@
 ["dbs:sensor:an-alr-69"]
 "frequency_min" = { why = "frequency band not published in the sources consulted; taken from the AN/ALR-56 radar warning receiver of the same generation (2 to 20 GHz)", why_fr = "7984640a6c771905" }
 "frequency_max" = { why = "frequency band not published in the sources consulted; taken from the AN/ALR-56 radar warning receiver of the same generation (2 to 20 GHz)", why_fr = "7984640a6c771905" }
+
+["dbs:aircraft:tornado-ids"]
+"rcs_front" = { note = "head-on RCS from the length and the shape of the combat aircraft family (shape factor 1)", note_fr = "634f01acbe8c774a" }
+"rcs_side" = { note = "beam RCS: conventional head-on RCS × 5 (combat aircraft family)", note_fr = "841c5af2a92c7d6c" }
+"rcs_rear" = { note = "tail RCS: conventional head-on RCS × 1.5 (combat aircraft family)", note_fr = "904dc6ed9b839d0c" }
+"rcs_top" = { note = "top RCS: conventional head-on RCS × 6 (combat aircraft family)", note_fr = "bee744b645538ef5" }
+"visual_range" = { note = "maximum naked-eye detection range, clear weather and good contrast, rounded to 100 m", note_fr = "f323fbc2e81a6a42" }
+"chaff_load" = { note = "manned aircraft: four dispensers of 30 cartridges, half chaff and half infrared flares", note_fr = "b09221d1d4703237" }
+"flare_load" = { note = "manned aircraft: four dispensers of 30 cartridges, half chaff and half infrared flares", note_fr = "b09221d1d4703237" }
+
+["dbs:aircraft:tornado-ecr"]
+"visual_range" = { note = "maximum naked-eye detection range, clear weather and good contrast, rounded to 100 m", note_fr = "f323fbc2e81a6a42" }
+"chaff_load" = { note = "manned aircraft: four dispensers of 30 cartridges, half chaff and half infrared flares", note_fr = "b09221d1d4703237" }
+"flare_load" = { note = "manned aircraft: four dispensers of 30 cartridges, half chaff and half infrared flares", note_fr = "b09221d1d4703237" }
+
+["dbs:aircraft:tiger-uht"]
+"rcs_front" = { note = "head-on RCS from the length and the shape of the attack helicopter family (shape factor 0.5)", note_fr = "b9a463cf606f6dd9" }
+"rcs_side" = { note = "beam RCS: conventional head-on RCS × 2 (attack helicopter family)", note_fr = "ad6f10cae7cab40e" }
+"rcs_rear" = { note = "tail RCS: conventional head-on RCS × 1.2 (attack helicopter family)", note_fr = "b429cfdd775b3dae" }
+"rcs_top" = { note = "top RCS: conventional head-on RCS × 3 (attack helicopter family)", note_fr = "13f108226fb26e75" }
+"visual_range" = { note = "maximum naked-eye detection range, clear weather and good contrast, rounded to 100 m", note_fr = "f323fbc2e81a6a42" }
+"height" = { note = "length × the median height-to-length ratio (0.306) of 141 platforms in the same domain", note_fr = "a2fb699f3e5c1e69" }
+"chaff_load" = { note = "manned aircraft: four dispensers of 30 cartridges, half chaff and half infrared flares", note_fr = "b09221d1d4703237" }
+"flare_load" = { note = "manned aircraft: four dispensers of 30 cartridges, half chaff and half infrared flares", note_fr = "b09221d1d4703237" }
+
+["dbs:aircraft:nh90-sea-tiger"]
+"rcs_front" = { note = "head-on RCS from the length and the shape of the helicopter family (shape factor 1)", note_fr = "7581f897619f8659" }
+"rcs_side" = { note = "beam RCS: conventional head-on RCS × 2 (helicopter family)", note_fr = "d055a975aacc392a" }
+"rcs_rear" = { note = "tail RCS: conventional head-on RCS × 1.2 (helicopter family)", note_fr = "be51ad71a28c95ca" }
+"rcs_top" = { note = "top RCS: conventional head-on RCS × 3 (helicopter family)", note_fr = "8c4eb549bbed422d" }
+"visual_range" = { note = "maximum naked-eye detection range, clear weather and good contrast, rounded to 100 m", note_fr = "f323fbc2e81a6a42" }
+"height" = { note = "length × the median height-to-length ratio (0.306) of 141 platforms in the same domain", note_fr = "a2fb699f3e5c1e69" }
+"chaff_load" = { note = "manned aircraft: four dispensers of 30 cartridges, half chaff and half infrared flares", note_fr = "b09221d1d4703237" }
+"flare_load" = { note = "manned aircraft: four dispensers of 30 cartridges, half chaff and half infrared flares", note_fr = "b09221d1d4703237" }
+
+["dbs:aircraft:sea-lynx-mk88a"]
+"chaff_load" = { note = "manned aircraft: four dispensers of 30 cartridges, half chaff and half infrared flares", note_fr = "b09221d1d4703237" }
+"flare_load" = { note = "manned aircraft: four dispensers of 30 cartridges, half chaff and half infrared flares", note_fr = "b09221d1d4703237" }
+
+["dbs:aircraft:heron-tp"]
+"rcs_front" = { note = "head-on RCS from the length and the shape of the drone family (shape factor 1)", note_fr = "9ab09b51a4351022" }
+"rcs_side" = { note = "beam RCS: conventional head-on RCS × 4 (drone family)", note_fr = "ca96edc1f1eff7b3" }
+"rcs_rear" = { note = "tail RCS: conventional head-on RCS × 1.5 (drone family)", note_fr = "9fa6afd7ba702250" }
+"rcs_top" = { note = "top RCS: conventional head-on RCS × 5 (drone family)", note_fr = "ed0d4fa1142f5248" }
+"visual_range" = { note = "maximum naked-eye detection range, clear weather and good contrast, rounded to 100 m", note_fr = "f323fbc2e81a6a42" }
+"height" = { note = "length × the median height-to-length ratio (0.306) of 141 platforms in the same domain", note_fr = "a2fb699f3e5c1e69" }
+
+["dbs:surface:parchim-ii"]
+"visual_range" = { note = "maximum naked-eye detection range, clear weather and good contrast, rounded to 100 m", note_fr = "f323fbc2e81a6a42" }
+"rcs_mean" = { note = "median at grazing incidence, at 3 GHz; varies as the square root of frequency; displacement outside the fitting domain (2 to 17 kt)", note_fr = "af721ebf837c5f1e" }
+"rcs_front" = { note = "head-on RCS: median RCS × 0.5", note_fr = "7594250342e14716" }
+"rcs_side" = { note = "beam RCS: median RCS × 2", note_fr = "b1b92bc5cab515b0" }
+"rcs_rear" = { note = "tail RCS: median RCS × 0.6", note_fr = "2ba32898cbe2915d" }
+"rcs_top" = { note = "top RCS: median RCS × 1", note_fr = "b02180abf83b2fb1" }
+"noise_spectrum_1khz" = { note = "spectral level re 1 µPa²/Hz at 1 m, at 1 kHz and 10 knots; varies as +60 log(V/10 knots) and −20 log f; cavitating propeller", note_fr = "df97dca2dd00e30b" }
+"height" = { note = "length × median height / length ratio (0.177) of 2 platforms of the same domain", note_fr = "34b7082e1b144071" }
+"chaff_load" = { note = "ship under 2,000 t: two launchers, 12 rounds", note_fr = "5f13bc56deb559d8" }
+
+["dbs:surface:tarantul-iii"]
+"visual_range" = { note = "maximum naked-eye detection range, clear weather and good contrast, rounded to 100 m", note_fr = "f323fbc2e81a6a42" }
+"rcs_mean" = { note = "median at grazing incidence, at 3 GHz; varies as the square root of frequency; displacement outside the fitting domain (2 to 17 kt)", note_fr = "af721ebf837c5f1e" }
+"rcs_front" = { note = "head-on RCS: median RCS × 0.5", note_fr = "7594250342e14716" }
+"rcs_side" = { note = "beam RCS: median RCS × 2", note_fr = "b1b92bc5cab515b0" }
+"rcs_rear" = { note = "tail RCS: median RCS × 0.6", note_fr = "2ba32898cbe2915d" }
+"rcs_top" = { note = "top RCS: median RCS × 1", note_fr = "b02180abf83b2fb1" }
+"noise_spectrum_1khz" = { note = "spectral level re 1 µPa²/Hz at 1 m, at 1 kHz and 10 knots; varies as +60 log(V/10 knots) and −20 log f; cavitating propeller", note_fr = "df97dca2dd00e30b" }
+"height" = { note = "length × median height / length ratio (0.177) of 2 platforms of the same domain", note_fr = "34b7082e1b144071" }
+"chaff_load" = { note = "ship under 2,000 t: two launchers, 12 rounds", note_fr = "5f13bc56deb559d8" }
+
+["dbs:surface:nanuchka-iii"]
+"visual_range" = { note = "maximum naked-eye detection range, clear weather and good contrast, rounded to 100 m", note_fr = "f323fbc2e81a6a42" }
+"rcs_mean" = { note = "median at grazing incidence, at 3 GHz; varies as the square root of frequency; displacement outside the fitting domain (2 to 17 kt)", note_fr = "af721ebf837c5f1e" }
+"rcs_front" = { note = "head-on RCS: median RCS × 0.5", note_fr = "7594250342e14716" }
+"rcs_side" = { note = "beam RCS: median RCS × 2", note_fr = "b1b92bc5cab515b0" }
+"rcs_rear" = { note = "tail RCS: median RCS × 0.6", note_fr = "2ba32898cbe2915d" }
+"rcs_top" = { note = "top RCS: median RCS × 1", note_fr = "b02180abf83b2fb1" }
+"noise_spectrum_1khz" = { note = "spectral level re 1 µPa²/Hz at 1 m, at 1 kHz and 10 knots; varies as +60 log(V/10 knots) and −20 log f; cavitating propeller", note_fr = "df97dca2dd00e30b" }
+"height" = { note = "length × median height / length ratio (0.177) of 2 platforms of the same domain", note_fr = "34b7082e1b144071" }
+"chaff_load" = { note = "ship under 2,000 t: two launchers, 12 rounds", note_fr = "5f13bc56deb559d8" }

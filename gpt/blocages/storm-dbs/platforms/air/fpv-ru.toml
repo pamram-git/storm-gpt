@@ -135,4 +135,4 @@ unit = "m"
 class = "C"
 model = "height-length-v1"
 inputs = ["length"]
-note = "longueur × rapport hauteur / longueur médian (0.306) de 140 plateforme(s) du même milieu"
+note = "longueur × rapport hauteur / longueur médian (0.306) de 141 plateforme(s) du même milieu"
