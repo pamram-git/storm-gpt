@@ -1125,9 +1125,9 @@ function Missions() {
   const served = (o) => (o.missions || []).map((id) => v.missions.find((x) => x.id === id)).filter(Boolean);
   // Registry 48.2: edit an objective (value, phase, zone or unit, tolerance, duration); it keeps
   // its kind. The zone is redrawn on the map, or its radius changed here.
-  const startEdit = (o) => setOedit({ id: o.id, value: o.value, phase: o.phase, radius: o.zone ? o.zone[2] : null, allowed: o.allowed, minutes: o.minutes != null ? Math.max(1, Math.round(o.minutes)) : null, unit: null });
+  const startEdit = (o) => setOedit({ id: o.id, value: o.value, phase: o.phase, radius: o.zone ? Math.round(o.zone[2] * 10) / 10 : null, /* registry 53.11: shown to 0.1 km */ allowed: o.allowed, minutes: o.minutes != null ? Math.max(1, Math.round(o.minutes)) : null, unit: null });
   const editArgs = (o, f) => ({ seq: 0, id: o.id, value: f.value, phase: f.phase,
-    ...(o.zone && f.radius != null && Math.abs(f.radius - o.zone[2]) > 1e-6 ? { lat: o.zone[0], lon: o.zone[1], radiusKm: f.radius } : { lat: null, lon: null, radiusKm: null }),
+    ...(o.zone && f.radius != null && Math.abs(f.radius - Math.round(o.zone[2] * 10) / 10) > 1e-6 ? { lat: o.zone[0], lon: o.zone[1], radiusKm: f.radius } : { lat: null, lon: null, radiusKm: null }),
     unit: f.unit, allowed: o.allowed != null && f.allowed !== o.allowed ? f.allowed : null,
     minutes: o.minutes != null && f.minutes !== Math.max(1, Math.round(o.minutes)) ? f.minutes : null });
   const applyEdit = (o) => { invoke('sim_objective_edit', editArgs(o, oedit)).then(() => setOedit(null)).catch((x) => setRefused(String(x))); };
