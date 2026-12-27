@@ -37,6 +37,8 @@ These keys act only when the window has the focus and no text field is being typ
 
 ### 9.1.1 The objectives
 
+![The objectives column (Air 5 bis): kind, value, state, progress in figures and the missions serving each objective; at the bottom, an objective created by the player, with its ⌖, ✎ and × buttons](img/objectives-progress.webp)
+
 The left column, **Objectives**, carries the number of your side's objectives and the **+ Objective** button (section 9.3.2). The objectives are sorted by **phase**, in boxes that a click on their title folds or unfolds; the current phase is marked “current” and open by default.
 
 Each objective takes a few lines:
@@ -66,6 +68,8 @@ A destroy or neutralise objective with no target at all shows “no target in th
 **A click on an objective filters the missions**: the centre column then shows only those that serve it, and its title carries the name of the objective followed by **✕**, which removes the filter. A second click on the objective removes it too.
 
 ### 9.1.2 Creating a mission
+
+![The New mission panel: the mission types in three groups, Air, Sea and Land, the altitude and the button that draws the zone](img/mission-types.webp)
 
 The **+ Mission** button (or the **N** key) opens a **New mission** creation panel over the window. Its types are sorted in three groups, **Air**, **Sea** and **Land** (reconnaissance is with air, base resupply with land). The lit button is the type chosen. When units of your side are selected and the **assign the selection to it** box is ticked, only the types these units can carry out are offered; the others are greyed out.
 
@@ -115,6 +119,8 @@ The action button, at the bottom right, depends on the type; **Cancel** closes t
 The mission created receives a short name made of a code and a number, for example **CAP-1** for a combat air patrol; it takes its place in the list and its detail is shown. While you draw on the map, the window shrinks if it filled the whole screen. An **escort** or a **fire support** joins the package (coordination group, section 9.1.7) of the mission it follows.
 
 The panel also opens from the map. The radial menu, on a point of the map, offers **New mission here** (section 6.3.3), with fourteen types: combat air patrol, fighter sweep, strike, airborne early warning, air-to-air refuelling, electronic support, reconnaissance, surface patrol, anti-submarine patrol, mine laying, mine hunting, mine sweeping, attack and defence. Choosing a type opens this creation panel, on that type, with the point kept as the **centre of the zone**: the header carries its coordinates after the ⌖ sign (“⌖ 54°36′N 018°12′E”) and a **✕** button (**Draw the zone anywhere**) that forgets the point. You set the altitude, the targets or the **assign the selection to it** box as usual, then **Draw the zone on the map**: a dashed 20 km circle appears around the point, and a message recalls the gesture (“… mission centred on the chosen point: press anywhere for the radius, or drag (Escape: give up)”). The radius is the distance between the centre and the place where you press, or release after a drag, 2 km at least. The information bubble of a point of the map and the menu of one of your units also open the creation (section 9.1.9).
+
+![New mission here: the “⌖” header gives the coordinates of the point chosen on the map, the type is already chosen](img/mission-here.webp)
 
 #### Screen and fire support
 
@@ -182,6 +188,8 @@ The right column shows the mission chosen in the list (by default, the first act
 
 **Changing the zone or the altitude under way.** For a mission under way or waiting, the altitude is typed in its field and sent with the **Enter** key (**Escape** restores the value in force); the message area confirms “…: new altitude sent.”. Aircraft on their way or on station take the new altitude at once. **Redraw on map** has a new zone drawn, with the gesture of creation (press at the centre, drag to the edge, radius from 1 to 500 km; **Escape** cancels); the units already assigned head for it, and a zone drawn as a polygon becomes a circle again. A flight plan you have edited (section 9.1.6) is kept as it is. The zone of an escort, a resupply, a convoy, a screen, a fire support, a mine laying or mine clearing mission and an electronic support along an axis cannot be moved: the row keeps the mention “Set at creation”. An ended mission can no longer be changed.
 
+![The top of a mission's detail: the altitude is typed in its field, the Redraw on map button draws a new zone](img/mission-altitude.webp)
+
 **The state.** A line says whether all is well (“● Plan OK”, or what a waiting mission waits for) or lists what is wrong, after ⚠: lateness, missing aircraft, impossible condition, mission without units. A click unfolds it: time on target in force and where it comes from (chosen or computed by the departures), the mission's links, the progress of a naval mission, the launchers selected, the date-time group of the start.
 
 **The sections**, which fold, come next according to the type: **Planning**, **Air logistics**, **Flight plan** (section 9.1.6), **Links** (9.1.7), **Objective** (9.1.8), then **Units · n**, open by default. The latter carries the **Assign the selection (n)** and **Select its units** buttons, and a table of its units (**Unit**, **Fuel**, **Ammo**, **Task**); a click on a line selects the unit and centres the map on it. A mission that has ended shows only its units.
@@ -233,6 +241,8 @@ In the header of the detail, an attached mission shows the name of its objective
 The zones of your missions are drawn permanently on the map, in your side's colour, with a label at the centre: name, type, in brackets the number of units, then the radius (“CAP-1 · combat air patrol (2) · 16 km”). A zone without units is paler. A waiting mission is dashed, paler still, with the mention “waiting”. A thin dashed line links a mission's zone to that of each mission chained after it (section 9.1.7). Air-to-air refuelling and airborne early warning racetracks have their own outline, described by the map legend (section 5.8).
 
 **Objective zones.** The zones of your side's objectives are drawn dashed, with a label at the centre: “◎”, the name, the type and the progress (section 9.1.1), for instance “◎ Port of Gdynia · deny · 1 enemy in the zone, 2 allowed · held 12/60 min”.
+
+![The zone of a hold objective on the map: dashed circle and label in the centre, with the progress](img/objective-zone.webp)
 
 **The release line.** A stand-off strike (section 9.1.6) adds a thin dashed circle around the centre of its zone, at the radius of the release distance, with a small label at its northern point: “Release line · STRIKE-1 · 40 km”.
 
@@ -300,6 +310,8 @@ The current phase is recalled in the window's top bar. The scenario's objectives
 
 ### 9.3.2 Creating an objective
 
+![The New objective panel: the seven kinds, the value, the phase and the button that draws the zone](img/objective-new.webp)
+
 The **+ Objective** button (or the **O** key) opens the **New objective** creation panel. It offers seven types: **hold**, **take**, **deny**, **destroy**, **neutralise**, **protect** and **endure**. Two fields go with all of them: **Value** (0 to 1,000, in steps of 10; 100 by default), which weighs in the score, and **Phase** (0 to 9, the current phase by default). A line recalls what the type chosen asks for (“Keep the zone free of enemy ground units” for hold, for instance).
 
 - **hold**, **take**, **deny**, **destroy** and **neutralise** concern a zone: the **Draw the zone on the map** button has the zone drawn as for a mission (press at the centre, drag for the radius); the message area confirms “Objective created”. For **deny**, four boxes choose the domains denied (air, surface, subsurface, land) and the **Tolerance** field, from 0 to 1,000 (0 by default), the number of enemy units allowed in the zone (section 9.3.1). **Neutralise** targets all the enemy units of the zone, whatever their domain: they must be destroyed or out of action (“Put the enemy forces in the zone out of action”).
@@ -309,6 +321,8 @@ The **+ Objective** button (or the **O** key) opens the **New objective** creati
 The information bubble of a point of the map also offers **New objective here…** (section 9.1.9). **Cancel** or **Escape** closes the creation.
 
 ### 9.3.3 Editing an objective
+
+![The ✎ form of an objective created by the player: value, phase, radius and Redraw the zone](img/objective-edit.webp)
 
 The **✎** button (**Edit this objective**) appears only on the objectives you created, those that carry the **Mine** pill; the scenario's objectives, marked with a padlock, cannot be edited. It unfolds a small form under the objective; a second click on ✎ folds it. The objective keeps its type; the form offers what that type allows:
 
