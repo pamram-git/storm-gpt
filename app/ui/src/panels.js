@@ -1343,6 +1343,12 @@ function Why() {
 const DOM_ROE = [['air', 'dom.air'], ['surface', 'dom.surface'], ['subsurface', 'dom.subsurface'], ['land', 'dom.ground']];
 // Point 26.2: air tactics (engine names, dictionary keys), in the engine's order.
 const AIR_TACTICS = [['crank', 'tac.crank'], ['notch', 'tac.notch'], ['emcon', 'tac.emcon'], ['profile', 'tac.profile']];
+// Registry 53.2: game rules of the air tactics (48.15, 48.17), same command, off by default.
+const AIR_RULES = [['radar_battery', 'tac.radar_battery'], ['plan_first', 'tac.plan_first']];
+/** Registry 53.6: ticks an order of the Doctrine window may take before the engine's view shows
+ *  it: a setting of the side (or of a mission, a formation) is applied at the next tick; a unit's
+ *  own setting goes through the order delays of the network (here up to 10 simulated minutes). */
+const WAIT_SIDE = 2, WAIT_UNIT = 60000;
 const DOC_LEVELS = [['inherit', 'doc.inherit'], ['free', 'btn.roe_free'], ['tight', 'btn.roe_tight'], ['hold', 'btn.roe_hold']];
 function Doctrine() {
   useTick(1000);
@@ -1352,83 +1358,128 @@ function Doctrine() {
   const [economyUnit, setEconomyUnit] = useState('');
   const [overwrite, setOverwrite] = useState(false);
   const [zlevel, setZlevel] = useState('hold');
+  // Registry 53.6: the orders of this window wait for the next tick (the clock may be stopped):
+  // the setting asked is shown at once, marked "pending", until the engine's view shows it (or
+  // the engine has passed its tick without following it, or refused it).
+  const [pend, setPend] = useState({});
+  const seen = useRef({});
+  seen.current = {};
+  useEffect(() => {
+    if (!v) return;
+    const done = Object.entries(pend).filter(([k, p]) => seen.current[k] === p.want || (p.at != null && v.tick > p.at + p.wait)).map(([k]) => k);
+    if (done.length) setPend((p) => { const q = { ...p }; for (const k of done) if (q[k] === pend[k]) delete q[k]; return q; });
+  }, [v, pend]);
   if (!v) return html`<div class="pane"></div>`;
+  /** The value shown for setting `key`: the one asked while its order waits, else the engine's. */
+  const val = (key, now) => { seen.current[key] = String(now); return key in pend ? pend[key].want : String(now); };
+  const pc = (key, base = '') => `${base}${key in pend ? `${base ? ' ' : ''}pending` : ''}`;
+  const ptitle = (key, title = '') => (key in pend ? `${title ? `${title}\n` : ''}${t('doc.pending_hint')}` : title);
+  /** Sends an order of the window, keeping `want` shown for `key` until the engine shows it. */
+  const ask = (key, want, wait, call) => {
+    const w = String(want);
+    setPend((p) => ({ ...p, [key]: { want: w, at: null, wait } }));
+    const forget = () => setPend((p) => { if (!p[key] || p[key].want !== w) return p; const q = { ...p }; delete q[key]; return q; });
+    call().then(() => invoke('sim_doctrine', {}))
+      .then((d) => setPend((p) => (p[key] && p[key].want === w && p[key].at == null ? { ...p, [key]: { ...p[key], at: d.tick } } : p)))
+      .catch((e) => { forget(); report('doctrine', e); });
+  };
+  const npend = Object.keys(pend).length;
   const drawZone = (shape) => tauri.event.emitTo('main', 'draw_roe_zone', { level: zlevel, shape }).catch((e) => report('draw', e));
-  const zoneLevel = (z, level) => invoke('sim_roe_zone_set', { seq: 0, id: z.id, level, lat: z.lat, lon: z.lon, radiusKm: z.radius_km, polygon: z.polygon }).catch((e) => report('roe_zone', e));
-  const zoneRemove = (z) => invoke('sim_roe_zone_remove', { seq: 0, id: z.id }).catch((e) => report('roe_zone', e));
-  const zrow = (z) => html`<div class="drow" key=${`z${z.id}`}><b>${z.name || t('rz.zone_n', z.id)}</b>
+  const zoneLevel = (z, level) => ask(`zone:${z.id}`, level, WAIT_SIDE, () => invoke('sim_roe_zone_set', { seq: 0, id: z.id, level, lat: z.lat, lon: z.lon, radiusKm: z.radius_km, polygon: z.polygon }));
+  const zoneRemove = (z) => ask(`zdel:${z.id}`, 'gone', WAIT_SIDE, () => invoke('sim_roe_zone_remove', { seq: 0, id: z.id }));
+  const zrow = (z) => {
+    const kz = `zone:${z.id}`, cur = val(kz, (z.roe || '').replace(/^roe\./, '')), kd = `zdel:${z.id}`, gone = val(kd, 'present') === 'gone';
+    return html`<div class=${pc(kd, 'drow')} key=${`z${z.id}`} title=${ptitle(kd)}><b>${z.name || t('rz.zone_n', z.id)}</b>
     <span class="n">${z.polygon.length >= 3 ? t('rz.polygon_n', z.polygon.length) : t('rz.circle_km', fmtNum(z.radius_km, 0))}</span>
-    <span class="seg">${DOC_LEVELS.slice(1).map(([k, l]) => html`<button class=${z.roe === `roe.${k}` ? 'on' : ''} onClick=${() => zoneLevel(z, k)}>${t(l)}</button>`)}</span>
+    <span class=${pc(kz, 'seg')} title=${ptitle(kz)}>${DOC_LEVELS.slice(1).map(([k, l]) => html`<button class=${cur === k ? 'on' : ''} disabled=${gone} onClick=${() => zoneLevel(z, k)}>${t(l)}</button>`)}</span>
     <button class="mini" title=${t('rad.centre')} onClick=${() => tauri.event.emit('focus', { lon: z.lon, lat: z.lat })}>◎</button>
-    <button class="mini" title=${t('rz.remove')} onClick=${() => zoneRemove(z)}>✕</button></div>`;
-  const set = (scope, id, level) => invoke('sim_doctrine_set', { seq: 0, scope, id, level, overwrite }).catch((e) => report('doctrine', e));
-  const setDom = (scope, id, domain, level) => invoke('sim_doctrine_domain', { seq: 0, scope, id, domain, level }).catch((e) => report('doctrine', e));
+    <button class="mini" title=${t('rz.remove')} disabled=${gone} onClick=${() => zoneRemove(z)}>✕</button></div>`;
+  };
+  const set = (scope, id, level) => ask(`roe:${scope}:${id}`, level, WAIT_SIDE, () => invoke('sim_doctrine_set', { seq: 0, scope, id, level, overwrite }));
+  const setDom = (scope, id, domain, level) => ask(`dom:${scope}:${id}:${domain}`, level, WAIT_SIDE, () => invoke('sim_doctrine_domain', { seq: 0, scope, id, domain, level }));
   // Lot P9.5: emission posture kept by the level (applied to its units now, and to units that
   // join the mission later); 'inherit' removes a mission's or formation's posture.
-  const setEmc = (scope, id, emcon) => invoke('sim_doctrine_emcon', { seq: 0, scope, id, emcon }).catch((e) => report('doctrine', e));
-  const emc = (scope, id, cur) => html`<span class="seg emc"><span class="k">${t('card.emissions')}</span>${[...(scope === 'side' ? [] : [['inherit', 'doc.inherit']]), ['silent', 'btn.emcon_silent'], ['navigation', 'btn.emcon_nav'], ['radars', 'btn.emcon_radars'], ['active', 'btn.emcon_active']]
-    .map(([k, l]) => html`<button class=${(cur || 'emcon.inherit') === `emcon.${k}` ? 'on' : ''} onClick=${() => setEmc(scope, id, k)}>${t(l)}</button>`)}</span>`;
+  const setEmc = (scope, id, emcon) => ask(`emc:${scope}:${id}`, emcon, WAIT_SIDE, () => invoke('sim_doctrine_emcon', { seq: 0, scope, id, emcon }));
+  const emc = (scope, id, cur0) => {
+    const key = `emc:${scope}:${id}`, cur = val(key, (cur0 || 'emcon.inherit').replace(/^emcon\./, ''));
+    return html`<span class=${pc(key, 'seg emc')} title=${ptitle(key)}><span class="k">${t('card.emissions')}</span>${[...(scope === 'side' ? [] : [['inherit', 'doc.inherit']]), ['silent', 'btn.emcon_silent'], ['navigation', 'btn.emcon_nav'], ['radars', 'btn.emcon_radars'], ['active', 'btn.emcon_active']]
+      .map(([k, l]) => html`<button class=${cur === k ? 'on' : ''} onClick=${() => setEmc(scope, id, k)}>${t(l)}</button>`)}</span>`;
+  };
   // Lot P9.5: rules by domain of contact at this level (inherit: the general rules of the line).
-  const doms = (scope, id, codes) => html`<div class="ddom">${DOM_ROE.map(([k, l], i) => html`<label class=${codes[i] ? 'own' : ''}><span>${t(l)}</span>
-    <select value=${['inherit', 'free', 'tight', 'hold'][codes[i]]} onChange=${(e) => setDom(scope, id, k, e.target.value)}>${[['inherit', 'doc.inherit'], ['free', 'btn.roe_free'], ['tight', 'btn.roe_tight'], ['hold', 'btn.roe_hold']].map(([v, lb]) => html`<option value=${v}>${t(lb)}</option>`)}</select></label>`)}</div>`;
+  const doms = (scope, id, codes) => html`<div class="ddom">${DOM_ROE.map(([k, l], i) => {
+    const key = `dom:${scope}:${id}:${k}`, cur = val(key, ['inherit', 'free', 'tight', 'hold'][codes[i]]);
+    return html`<label class=${pc(key, cur !== 'inherit' ? 'own' : '')} title=${ptitle(key)}><span>${t(l)}</span>
+    <select value=${cur} onChange=${(e) => setDom(scope, id, k, e.target.value)}>${[['inherit', 'doc.inherit'], ['free', 'btn.roe_free'], ['tight', 'btn.roe_tight'], ['hold', 'btn.roe_hold']].map(([v, lb]) => html`<option value=${v}>${t(lb)}</option>`)}</select></label>`;
+  })}</div>`;
   // Point 7.1 (03/12/2026): weapon employment of the side by target domain: rounds per target
   // and firing distance (share of the weapon's reach); "default" keeps the engine's values.
   const W_DOMS = [['air', 'dom.air', 2, 85], ['surface', 'dom.surface', 4, 90], ['land', 'dom.ground', 1, 90], ['subsurface', 'dom.subsurface', 1, 90]];
-  const setW = (domain, rounds, pct) => invoke('sim_doctrine_weapons', { seq: 0, domain, rounds, rangePct: pct }).catch((e) => report('doctrine', e));
+  const setW = (domain, rounds, pct) => ask(`w:${domain}`, `${rounds}/${pct}`, WAIT_SIDE, () => invoke('sim_doctrine_weapons', { seq: 0, domain, rounds, rangePct: pct }));
   const wrow = ([k, l, r0, p0], i) => {
-    const [r, p] = (v.weapons || [])[i] || [0, 0];
-    return html`<label class=${r || p ? 'own' : ''}><span>${t(l)}</span>
+    const [r0v, p0v] = (v.weapons || [])[i] || [0, 0];
+    const key = `w:${k}`, [r, p] = val(key, `${r0v}/${p0v}`).split('/').map(Number);
+    return html`<label class=${pc(key, r || p ? 'own' : '')} title=${ptitle(key)}><span>${t(l)}</span>
       <select title=${t('doc.w_rounds')} value=${String(r)} onChange=${(e) => setW(k, Number(e.target.value), p)}>
         <option value="0">${t('doc.w_default', r0)}</option>${[1, 2, 3, 4, 5, 6, 7, 8].map((n) => html`<option value=${String(n)}>${t('doc.w_rounds_n', n)}</option>`)}</select>
       <select title=${t('doc.w_range')} value=${String(p)} onChange=${(e) => setW(k, r, Number(e.target.value))}>
         <option value="0">${t('doc.w_default_pct', p0)}</option>${[100, 90, 80, 70, 60, 50, 40, 30].map((n) => html`<option value=${String(n)}>${n} %</option>`)}</select></label>`;
   };
-  const setEconomy = (unit, on) => invoke('sim_ammo_economy', { seq: 0, unit, on }).catch((e) => report('doctrine', e));
+  const setEconomy = (unit, on) => ask(unit == null ? 'eco:side' : `eco:${unit}`, on ?? '', unit == null ? WAIT_SIDE : WAIT_UNIT, () => invoke('sim_ammo_economy', { seq: 0, unit, on }));
   const economyUnits = v.ammo_economy_units || [];
   const selectedEconomyUnit = economyUnits.find(([id]) => String(id) === economyUnit);
+  const ecoSide = val('eco:side', !!v.ammo_economy) === 'true';
+  const ecoUnitKey = selectedEconomyUnit ? `eco:${selectedEconomyUnit[0]}` : '';
+  const ecoUnit = selectedEconomyUnit ? val(ecoUnitKey, selectedEconomyUnit[2] ?? '') : '';
   // Point 26.2: air tactics of the side (default: all on); an aircraft's own setting wins.
-  const setTac = (tactic, on) => invoke('sim_air_tactic', { seq: 0, scope: 'side', id: 0, tactic, on }).catch((e) => report('doctrine', e));
-  const tacrow = ([k, l], i) => {
-    const c = (v.air_tactics || [])[i] || 0;
-    return html`<label class=${c ? 'own' : ''} title=${t(`${l}_hint`)}><span>${t(l)}</span>
-      <select value=${['inherit', 'on', 'off'][c]} onChange=${(e) => setTac(k, e.target.value)}>
-        <option value="inherit">${t('tac.default_on')}</option><option value="on">${t('tac.on')}</option><option value="off">${t('tac.off')}</option></select></label>`;
+  const setTac = (tactic, on) => ask(`tac:${tactic}`, on, WAIT_SIDE, () => invoke('sim_air_tactic', { seq: 0, scope: 'side', id: 0, tactic, on }));
+  const tacsel = (k, l, code, def) => {
+    const key = `tac:${k}`, cur = val(key, ['inherit', 'on', 'off'][code]);
+    return html`<label class=${pc(key, cur !== 'inherit' ? 'own' : '')} title=${ptitle(key, t(`${l}_hint`))}><span>${t(l)}</span>
+      <select value=${cur} onChange=${(e) => setTac(k, e.target.value)}>
+        <option value="inherit">${t(def)}</option><option value="on">${t('tac.on')}</option><option value="off">${t('tac.off')}</option></select></label>`;
   };
+  const tacrow = ([k, l], i) => tacsel(k, l, (v.air_tactics || [])[i] || 0, 'tac.default_on');
+  // Registry 53.2: game rules of the air tactics (48.15, 48.17), off by default.
+  const rulerow = ([k, l], i) => tacsel(k, l, (v.air_rules || [])[i] || 0, 'al.default_off');
   // Point 26.14: depth reflex of the side's submarines (default: on); a submarine's own setting
   // (unit card) wins, and a depth order switches it off for that submarine.
-  const setSub = (on) => invoke('sim_sub_reflex', { seq: 0, scope: 'side', id: 0, on }).catch((e) => report('doctrine', e));
+  const setSub = (on) => ask('sub', on, WAIT_SIDE, () => invoke('sim_sub_reflex', { seq: 0, scope: 'side', id: 0, on }));
   const subrow = () => {
-    const c = v.sub_reflex || 0;
-    return html`<label class=${c ? 'own' : ''} title=${t('sub.reflex_hint')}><span>${t('sub.reflex')}</span>
-      <select value=${['inherit', 'on', 'off'][c]} onChange=${(e) => setSub(e.target.value)}>
+    const cur = val('sub', ['inherit', 'on', 'off'][v.sub_reflex || 0]);
+    return html`<label class=${pc('sub', cur !== 'inherit' ? 'own' : '')} title=${ptitle('sub', t('sub.reflex_hint'))}><span>${t('sub.reflex')}</span>
+      <select value=${cur} onChange=${(e) => setSub(e.target.value)}>
         <option value="inherit">${t('tac.default_on')}</option><option value="on">${t('tac.on')}</option><option value="off">${t('tac.off')}</option></select></label>`;
   };
   // Lot M31d (point 26.22): shoot and scoot of the side's artillery (default: off); a unit's own
   // setting (unit card) wins.
-  const setScoot = (on) => invoke('sim_shoot_scoot', { seq: 0, scope: 'side', id: 0, on }).catch((e) => report('doctrine', e));
+  const setScoot = (on) => ask('scoot', on, WAIT_SIDE, () => invoke('sim_shoot_scoot', { seq: 0, scope: 'side', id: 0, on }));
   const scootrow = () => {
-    const c = v.shoot_scoot || 0;
-    return html`<label class=${c ? 'own' : ''} title=${t('art.scoot_hint')}><span>${t('art.scoot')}</span>
-      <select value=${['inherit', 'on', 'off'][c]} onChange=${(e) => setScoot(e.target.value)}>
+    const cur = val('scoot', ['inherit', 'on', 'off'][v.shoot_scoot || 0]);
+    return html`<label class=${pc('scoot', cur !== 'inherit' ? 'own' : '')} title=${ptitle('scoot', t('art.scoot_hint'))}><span>${t('art.scoot')}</span>
+      <select value=${cur} onChange=${(e) => setScoot(e.target.value)}>
         <option value="inherit">${t('al.default_off')}</option><option value="on">${t('tac.on')}</option><option value="off">${t('tac.off')}</option></select></label>`;
   };
   // Point 26.12: air logistics of the side (default: loadout and refuelling on, relief off); a
   // mission's own setting (Missions window) wins.
-  const setAl = (option, on) => invoke('sim_air_logistics', { seq: 0, scope: 'side', id: 0, option, on }).catch((e) => report('doctrine', e));
+  const setAl = (option, on) => ask(`al:${option}`, on, WAIT_SIDE, () => invoke('sim_air_logistics', { seq: 0, scope: 'side', id: 0, option, on }));
   const alrow = ([k, l, def], i) => {
-    const c = (v.air_logistics || [])[i] || 0;
-    return html`<label class=${c ? 'own' : ''} title=${t(`${l}_hint`)}><span>${t(l)}</span>
-      <select value=${['inherit', 'on', 'off'][c]} onChange=${(e) => setAl(k, e.target.value)}>
+    const key = `al:${k}`, cur = val(key, ['inherit', 'on', 'off'][(v.air_logistics || [])[i] || 0]);
+    return html`<label class=${pc(key, cur !== 'inherit' ? 'own' : '')} title=${ptitle(key, t(`${l}_hint`))}><span>${t(l)}</span>
+      <select value=${cur} onChange=${(e) => setAl(k, e.target.value)}>
         <option value="inherit">${t(def ? 'tac.default_on' : 'al.default_off')}</option><option value="on">${t('tac.on')}</option><option value="off">${t('tac.off')}</option></select></label>`;
   };
-  const row = (scope, r) => html`<div class="drow" key=${`${scope}${r.id}`}><b>${r.name}</b><span class="n">${t('mission.units', r.units)}</span>
-    <span class="seg">${DOC_LEVELS.map(([k, l]) => html`<button class=${(r.roe || 'roe.inherit') === (k === 'inherit' ? 'roe.inherit' : `roe.${k}`) ? 'on' : ''} onClick=${() => set(scope, r.id, k)}>${t(l)}</button>`)}</span></div>
+  const row = (scope, r) => {
+    const key = `roe:${scope}:${r.id}`, cur = val(key, (r.roe || 'roe.inherit').replace(/^roe\./, ''));
+    return html`<div class="drow" key=${`${scope}${r.id}`}><b>${r.name}</b><span class="n">${t('mission.units', r.units)}</span>
+    <span class=${pc(key, 'seg')} title=${ptitle(key)}>${DOC_LEVELS.map(([k, l]) => html`<button class=${cur === k ? 'on' : ''} onClick=${() => set(scope, r.id, k)}>${t(l)}</button>`)}</span></div>
     ${doms(scope, r.id, r.dom)}<div class="ddom">${emc(scope, r.id, r.emcon)}</div>`;
-  return html`<div class="pane" id="doctrine"><div class="hd"><b>${t('panel.doctrine')}</b><span>${t('doc.own_n', v.own)}</span></div>
+  };
+  const sideRoe = val('roe:side:0', (v.side || '').replace(/^roe\./, ''));
+  return html`<div class="pane" id="doctrine"><div class="hd"><b>${t('panel.doctrine')}</b><span>${npend ? html`<span class="pendn" title=${t('doc.pending_hint')}>${t('doc.pending_n', npend)}</span> · ` : ''}${t('doc.own_n', v.own)}</span></div>
     <div class="tools"><label><input type="checkbox" checked=${overwrite} onChange=${(e) => setOverwrite(e.target.checked)} /> ${t('doc.overwrite')}</label></div>
     <div class="note">${t('doc.rule')}</div>
     <div class="lab sect">${t('doc.side')}</div>
-    <div class="drow"><b>${t('doc.side_name')}</b><span class="seg">${DOC_LEVELS.slice(1).map(([k, l]) => html`<button class=${v.side === `roe.${k}` ? 'on' : ''} onClick=${() => set('side', 0, k)}>${t(l)}</button>`)}</span></div>
+    <div class="drow"><b>${t('doc.side_name')}</b><span class=${pc('roe:side:0', 'seg')} title=${ptitle('roe:side:0')}>${DOC_LEVELS.slice(1).map(([k, l]) => html`<button class=${sideRoe === k ? 'on' : ''} onClick=${() => set('side', 0, k)}>${t(l)}</button>`)}</span></div>
     ${doms('side', 0, v.side_dom)}<div class="ddom">${emc('side', 0, v.side_emcon)}</div>
     <div class="lab sect">${t('rz.title')}</div>
     <div class="note">${t('rz.note')}</div>
@@ -1440,14 +1491,14 @@ function Doctrine() {
     <div class="ddom wdoc">${W_DOMS.map(wrow)}</div>
     <div class="lab sect">${t('doc.ammo_economy')}</div>
     <div class="note">${t('doc.ammo_economy_hint')}</div>
-    <div class="ddom"><label><input type="checkbox" checked=${v.ammo_economy}
+    <div class="ddom"><label class=${pc('eco:side')} title=${ptitle('eco:side')}><input type="checkbox" checked=${ecoSide}
       onChange=${(e) => setEconomy(null, e.target.checked)} /> ${t('doc.from_side')}</label>
       <label>${t('doc.ammo_economy_unit')}
         <select value=${selectedEconomyUnit ? economyUnit : ''} onChange=${(e) => setEconomyUnit(e.target.value)}>
           <option value="">—</option>
           ${economyUnits.map(([id, name]) => html`<option value=${String(id)}>${name}</option>`)}
         </select>
-        ${selectedEconomyUnit && html`<select aria-label=${t('doc.ammo_economy')} value=${String(selectedEconomyUnit[2] ?? '')}
+        ${selectedEconomyUnit && html`<select class=${pc(ecoUnitKey)} title=${ptitle(ecoUnitKey)} aria-label=${t('doc.ammo_economy')} value=${ecoUnit}
           onChange=${(e) => setEconomy(selectedEconomyUnit[0], e.target.value === '' ? null : e.target.value === 'true')}>
           <option value="">${t('doc.inherit')}</option><option value="true">${t('tac.on')}</option>
           <option value="false">${t('tac.off')}</option>
@@ -1457,6 +1508,8 @@ function Doctrine() {
     <div class="lab sect">${t('tac.title')}</div>
     <div class="note">${t('tac.note')}</div>
     <div class="ddom">${AIR_TACTICS.map(tacrow)}</div>
+    <div class="note">${t('tac.rules_note')}</div>
+    <div class="ddom">${AIR_RULES.map(rulerow)}</div>
     <div class="lab sect">${t('sub.title')}</div>
     <div class="ddom">${subrow()}</div>
     <div class="lab sect">${t('art.title')}</div>
@@ -4776,7 +4829,11 @@ async function refreshCard() {
       const opts = (code) => [['inherit', 'doc.inherit', 0], ['on', 'tac.on', 1], ['off', 'tac.off', 2]]
         .map(([k, l, c]) => `<option value="${k}" ${code === c ? 'selected' : ''}>${t(l)}</option>`).join('');
       roe += `<div class="lab">${t('tac.title')}</div><div class="domroe airtac">${AIR_TACTICS.map(([k, l], i) => `<label class="${u.air_tactics_own[i] ? 'own' : ''}" title="${esc(t(`${l}_hint`))}"><span>${t(l)}</span><b>${t(u.air_tactics[i] ? 'tac.is_on' : 'tac.is_off')}</b>`
-        + `<select data-airtac="${k}" aria-label="${t(l)}">${opts(u.air_tactics_own[i])}</select></label>`).join('')}</div>`;
+        + `<select data-airtac="${k}" aria-label="${t(l)}">${opts(u.air_tactics_own[i])}</select></label>`).join('')}`
+        // Registry 53.2: the game rules of the air tactics (off by default), same command.
+        + (u.air_rules ? AIR_RULES.map(([k, l], i) => `<label class="${u.air_rules_own[i] ? 'own' : ''}" title="${esc(t(`${l}_hint`))}"><span>${t(l)}</span><b>${t(u.air_rules[i] ? 'tac.is_on' : 'tac.is_off')}</b>`
+          + `<select data-airtac="${k}" aria-label="${t(l)}">${opts(u.air_rules_own[i])}</select></label>`).join('') : '')
+        + '</div>';
     }
     // Point 26.14: depth reflex of a submarine (in force, and its own setting: inherit, on, off).
     if (own && u.sub_reflex != null) {

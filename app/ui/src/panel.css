@@ -667,6 +667,11 @@ body.panel[data-compact="1"] #options .orow{padding:2px 12px}
 #card .domroe{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;margin:4px 0 8px}
 #card .domroe b{font-weight:500;color:var(--t1);min-width:64px}
 #doctrine .emc .k{font-size:12px;color:var(--t4);margin-right:6px}#doctrine .emc button{height:22px;padding:0 8px;font-size:12px}
+/* Registry 53.6: a setting whose order waits for the engine's next tick (clock stopped). */
+#doctrine .pending{outline:1px dashed var(--act);outline-offset:2px;border-radius:5px}
+#doctrine .seg.pending button.on{opacity:.75}
+#doctrine .drow.pending{opacity:.6}
+#doctrine .pendn{color:var(--act);font-style:italic}
 #englog .l .times{color:var(--t3);font-weight:600;margin-left:4px;font-size:12px}
 /* Lot P9.4: the units being dragged onto a mission */
 .dragghost{position:fixed;z-index:50;pointer-events:none;padding:3px 8px;background:var(--panel,#222);border:1px solid var(--acc,#86a6bf);color:var(--t1,#ddd);font-size:12px}
