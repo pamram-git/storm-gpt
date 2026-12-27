@@ -458,6 +458,9 @@ pub enum Command {
     /// side (a re-attack keeps the outline of the mission it repeats). Planning at the
     /// headquarters: no order delay. Appended last (needs a save format bump).
     CopyMissionShape { id: u32, side: u8, from: u32 },
+    /// Registry 51.11: side or unit ammunition economy. None clears the override.
+    /// Appended last (needs save format bump).
+    SetAmmoEconomy { side: u8, unit: Option<UnitId>, on: Option<bool> },
 }
 
 /// Kinds of jammers of `Command::SetJammer` (lot M30a, point 27.22).
@@ -503,7 +506,7 @@ impl Command {
             | Command::CopyMissionShape { .. } | Command::EditObjective { .. } => UnitId(u32::MAX),
             | Command::SetMissionObjective { .. } | Command::FormGroup { .. } | Command::GroupAdd { .. } | Command::GroupRemove { .. }
             | Command::SetGroupLeader { .. } | Command::SetGroupStyle { .. } | Command::DissolveGroup { .. } => UnitId(u32::MAX),
-            Command::SetWeaponDoctrine { unit, .. } | Command::SetAirTactic { unit, .. } | Command::SetSubReflex { unit, .. } | Command::SetShootScoot { unit, .. } => unit.unwrap_or(UnitId(u32::MAX)),
+            Command::SetWeaponDoctrine { unit, .. } | Command::SetAirTactic { unit, .. } | Command::SetSubReflex { unit, .. } | Command::SetShootScoot { unit, .. } | Command::SetAmmoEconomy { unit, .. } => unit.unwrap_or(UnitId(u32::MAX)),
         }
     }
 }
@@ -735,6 +738,7 @@ impl Engine {
         world.insert_resource(follow::Follows::default());
         world.insert_resource(strikes::ReleaseLines::default());
         world.insert_resource(weapons::FireReserve::default());
+        world.insert_resource(weapons::AmmoEconomy::default());
         world.insert_resource(support::LaserFlags::default());
         world.insert_resource(weapons::Doctrine::default());
         world.insert_resource(weapons::DomainRoe::default());
@@ -1446,6 +1450,12 @@ impl Engine {
         self.set_fire_reserve(unit, pct);
         true
     }
+    pub fn ammo_economy(&self) -> &weapons::AmmoEconomy { self.world.resource() }
+
+    pub fn set_decoy_platform(&mut self, platform: u32) {
+        self.world.resource_mut::<weapons::AmmoEconomy>().decoys.insert(platform);
+    }
+
     pub fn fire_reserve(&self) -> &weapons::FireReserve { self.world.resource::<weapons::FireReserve>() }
     /// Registry 46.1: fuel (kg) the drop tanks fitted to a unit hold full.
     pub fn drop_tank_fuel(&self, unit: UnitId) -> f64 { weapons::drop_tanks(self.arsenal(unit), &self.world.resource::<weapons::WeaponModels>().0).0 }
@@ -2356,6 +2366,17 @@ impl Engine {
         if let Command::SetAirTactic { side, unit, tactic, on } = c { return self.set_air_tactic(side, unit, usize::from(tactic), on); }
         if let Command::SetAirLogistics { side, mission, option, on } = c { return self.set_air_logistics(side, mission, usize::from(option), on); }
         if let Command::SetSubReflex { side, unit, on } = c { return self.set_sub_reflex(side, unit, on); }
+        if let Command::SetAmmoEconomy { side, unit, on } = c {
+            if unit.is_some_and(|id| self.unit(id).is_none_or(|u| u.side != side)) { return false; }
+            let mut economy = self.world.resource_mut::<weapons::AmmoEconomy>();
+            match (unit, on) {
+                (Some(id), Some(value)) => { economy.units.insert(id, value); }
+                (Some(id), None) => { economy.units.remove(&id); }
+                (None, Some(true)) => { economy.sides.insert(side); }
+                (None, _) => { economy.sides.remove(&side); }
+            }
+            return true;
+        }
         if let Command::SetShootScoot { side, unit, on } = c { return self.set_shoot_scoot(side, unit, on); }
         if let Command::SetEscortJam { id, on } = c { return self.set_escort_jam(id, on); }
         if let Command::SetReleaseLine { id, line } = c { return self.order_release_line(id, line).is_ok(); }
@@ -2776,6 +2797,14 @@ impl Engine {
             f.add(u64::from_le_bytes(w));
         }
         for (t, seq) in self.world.resource::<Orders>().pending.keys() { f.add(t.0); f.add(*seq); }
+        let economy = self.ammo_economy();
+        if !economy.sides.is_empty() || !economy.units.is_empty() {
+            for b in bincode::serialize(economy).expect("ammo economy serialises").chunks(8) {
+                let mut w = [0u8; 8];
+                w[..b.len()].copy_from_slice(b);
+                f.add(u64::from_le_bytes(w));
+            }
+        }
         let laser = self.world.resource::<support::LaserFlags>();
         if !laser.is_empty() {
             for b in bincode::serialize(laser).expect("laser flags serialise").chunks(8) {
@@ -3235,7 +3264,7 @@ fn apply(u: &mut Unit, c: Command) {
         | Command::CyberStart { .. } | Command::CyberCancel { .. } | Command::SetCyberPosture { .. } | Command::SetWeaponDoctrine { .. } | Command::SetMissionLinks { .. } | Command::DefineCoordGroup { .. } | Command::Follow { .. }
         | Command::SetStrikePlan { .. } | Command::SetGroupTot { .. } | Command::SetAirTactic { .. } | Command::SetAirLogistics { .. } | Command::SetMissionLoadout { .. } | Command::SetSubReflex { .. } | Command::EditFlightPlan { .. } | Command::DemolishBridge { .. }
         | Command::DelegateUnit { .. } | Command::Delegate { .. } | Command::DeclareChannel { .. } | Command::RetaskMission { .. }
-        | Command::SetShootScoot { .. } | Command::SetEscortJam { .. } | Command::SetReleaseLine { .. } | Command::AirRefuel { .. }
+        | Command::SetShootScoot { .. } | Command::SetAmmoEconomy { .. } | Command::SetEscortJam { .. } | Command::SetReleaseLine { .. } | Command::AirRefuel { .. }
         | Command::StayOnGround { .. } | Command::TakeOff { .. } | Command::LaunchUuv { .. } | Command::RecoverUuv { .. } | Command::SetUnitLoadout { .. } | Command::Embark { .. } | Command::Disembark { .. } | Command::Airdrop { .. } | Command::DisembarkAt { .. }
         | Command::DefineRoeZone { .. } | Command::AddRoeZonePoint { .. } | Command::RemoveRoeZone { .. } | Command::SetPosture { .. } | Command::SetMissionArea { .. }
         | Command::SetFireReserve { .. } | Command::CopyMissionShape { .. } | Command::EditObjective { .. } => {} // applied by `exec`

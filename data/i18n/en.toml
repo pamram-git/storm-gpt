@@ -1164,6 +1164,9 @@
 "log.fold" = "Fold repeats"
 # Doctrine by level
 "panel.doctrine" = "Doctrine and ROE"
+"doc.ammo_economy" = "Ammunition economy"
+"doc.ammo_economy_hint" = "Saves expensive missiles against slow one-way drones and decoys. Threats within 5 km of the launcher or a protected unit remain eligible."
+"doc.ammo_economy_unit" = "Unit setting"
 "doc.inherit" = "inherit"
 "doc.inherit_hint" = "Drop its own setting and take its formation's, its mission's or its side's again"
 "doc.from_unit" = "own setting"

@@ -320,10 +320,17 @@ objective = "Neutraliser le QG de la 11e armée"
 side = "blue"
 name = "Suppression Kaliningrad"
 kind = "suppression"
-units = ["Tygrys 1", "Tygrys 2", "Tygrys 3", "Tygrys 4", "Tygrys 5", "Tygrys 6", "Tygrys 7", "Tygrys 8"]
+units = ["Tygrys 1", "Tygrys 2", "Tygrys 3", "Tygrys 4", "Tygrys 5", "Tygrys 6"]
 zone = { lat = 54.70, lon = 20.30, radius_km = 30 }
 alt = 6000
 tot_min = 70
+
+[[mission]]
+side = "blue"
+name = "Couverture de chasse"
+kind = "escorte"
+lead = "Suppression Kaliningrad"
+units = ["Tygrys 7", "Tygrys 8"]
 
 [[mission]]
 side = "blue"
@@ -363,8 +370,15 @@ en = "Open the Missions and objectives window (F11). Four Storm Shadow strikes a
 name = "Suppression"
 trigger = { type = "time", after_min = 3 }
 [event.message]
-fr = "Ouvrez la « Suppression Kaliningrad » : les huit F-16 « Tygrys » couvrent une zone de 30 km de rayon entre Ladouchkine et Kaliningrad, à 6 000 m, heure sur l'objectif 70 min, dix minutes après les Storm Shadow. Chaque F-16 emporte deux HARM : ils visent d'abord les radars qui guident les tirs à longue portée, puis la défense rapprochée."
-en = "Open “Suppression Kaliningrad”: the eight “Tygrys” F-16s cover a zone 30 km in radius between Ladushkin and Kaliningrad, at 6,000 m, time on target 70 min, ten minutes after the Storm Shadows. Each F-16 carries two HARMs: they go first for the radars that guide long-range fire, then for the close defence."
+fr = "Ouvrez la « Suppression Kaliningrad » : les six F-16 « Tygrys 1 » à « Tygrys 6 » couvrent une zone de 30 km de rayon entre Ladouchkine et Kaliningrad, à 6 000 m, heure sur l'objectif 70 min, dix minutes après les Storm Shadow. Chaque F-16 emporte deux HARM : ils visent d'abord les radars qui guident les tirs à longue portée, puis la défense rapprochée."
+en = "Open “Suppression Kaliningrad”: the six F-16s “Tygrys 1” to “Tygrys 6” cover a zone 30 km in radius between Ladushkin and Kaliningrad, at 6,000 m, time on target 70 min, ten minutes after the Storm Shadows. Each F-16 carries two HARMs: they go first for the radars that guide long-range fire, then for the close defence."
+
+[[event]]
+name = "Couverture"
+trigger = { type = "time", after_min = 4 }
+[event.message]
+fr = "La mission « Couverture de chasse » est prête. Tygrys 7 et Tygrys 8 escortent les six F-16 de « Suppression Kaliningrad » et assurent la défense aérienne du groupe."
+en = "The fighter cover mission is ready. Tygrys 7 and Tygrys 8 escort the six F-16s of “Suppression Kaliningrad” and provide air cover for the group."
 
 [[event]]
 name = "Brouillage"
@@ -413,7 +427,7 @@ fr = '''
 
 **Ce que ce tutoriel apprend.** Lire un réseau sol-air (calque des portées, relèvements passifs), tirer à distance de sécurité, user un système longue portée, aveugler une batterie en détruisant son radar, protéger un dispositif par le brouillage.
 
-**Variante.** Toutes les missions sont déjà préparées. Pour créer vous-même la suppression et l'escorte de brouillage, jouez « Aérien 5 : suppression des défenses sur Kaliningrad ».
+**Variante.** Toutes les missions sont déjà préparées. Tygrys 1 à 6 assurent la suppression, Tygrys 7 et 8 la couverture de chasse. Pour créer vous-même la suppression et l'escorte de brouillage, jouez « Aérien 5 : suppression des défenses sur Kaliningrad ».
 '''
 en = '''
 **Situation.** June 2027. Kaliningrad is covered by a layered surface-to-air network: an S-400 battalion north of the city, a Buk battalion to the west, a Tor and a Pantsir around the 11th Army headquarters, two Su-35Ss on patrol. While this network holds, no NATO aircraft can operate over the enclave.
@@ -426,5 +440,5 @@ en = '''
 
 **What this tutorial teaches.** Reading a surface-to-air network (ranges layer, passive bearings), firing from a safe distance, wearing down a long-range system, blinding a battery by destroying its radar, protecting a package with jamming.
 
-**Variant.** All missions are already prepared. To create the suppression and the jamming escort yourself, play “Air 5: suppression of air defences on Kaliningrad”.
+**Variant.** All missions are already prepared. Tygrys 1 through 6 fly suppression, and Tygrys 7 and 8 provide fighter cover. To create the suppression and the jamming escort yourself, play “Air 5: suppression of air defences on Kaliningrad”.
 '''

@@ -1349,6 +1349,7 @@ function Doctrine() {
   const v = usePoll('sim_doctrine', () => ({}), 1500);
   // F-34: zones of engagement of the side.
   const zones = usePoll('sim_roe_zones', () => ({}), 2000) || [];
+  const [economyUnit, setEconomyUnit] = useState('');
   const [overwrite, setOverwrite] = useState(false);
   const [zlevel, setZlevel] = useState('hold');
   if (!v) return html`<div class="pane"></div>`;
@@ -1382,6 +1383,9 @@ function Doctrine() {
       <select title=${t('doc.w_range')} value=${String(p)} onChange=${(e) => setW(k, r, Number(e.target.value))}>
         <option value="0">${t('doc.w_default_pct', p0)}</option>${[100, 90, 80, 70, 60, 50, 40, 30].map((n) => html`<option value=${String(n)}>${n} %</option>`)}</select></label>`;
   };
+  const setEconomy = (unit, on) => invoke('sim_ammo_economy', { seq: 0, unit, on }).catch((e) => report('doctrine', e));
+  const economyUnits = v.ammo_economy_units || [];
+  const selectedEconomyUnit = economyUnits.find(([id]) => String(id) === economyUnit);
   // Point 26.2: air tactics of the side (default: all on); an aircraft's own setting wins.
   const setTac = (tactic, on) => invoke('sim_air_tactic', { seq: 0, scope: 'side', id: 0, tactic, on }).catch((e) => report('doctrine', e));
   const tacrow = ([k, l], i) => {
@@ -1434,6 +1438,22 @@ function Doctrine() {
     <div class="lab sect">${t('doc.weapons')}</div>
     <div class="note">${t('doc.weapons_note')}</div>
     <div class="ddom wdoc">${W_DOMS.map(wrow)}</div>
+    <div class="lab sect">${t('doc.ammo_economy')}</div>
+    <div class="note">${t('doc.ammo_economy_hint')}</div>
+    <div class="ddom"><label><input type="checkbox" checked=${v.ammo_economy}
+      onChange=${(e) => setEconomy(null, e.target.checked)} /> ${t('doc.from_side')}</label>
+      <label>${t('doc.ammo_economy_unit')}
+        <select value=${selectedEconomyUnit ? economyUnit : ''} onChange=${(e) => setEconomyUnit(e.target.value)}>
+          <option value="">—</option>
+          ${economyUnits.map(([id, name]) => html`<option value=${String(id)}>${name}</option>`)}
+        </select>
+        ${selectedEconomyUnit && html`<select aria-label=${t('doc.ammo_economy')} value=${String(selectedEconomyUnit[2] ?? '')}
+          onChange=${(e) => setEconomy(selectedEconomyUnit[0], e.target.value === '' ? null : e.target.value === 'true')}>
+          <option value="">${t('doc.inherit')}</option><option value="true">${t('tac.on')}</option>
+          <option value="false">${t('tac.off')}</option>
+        </select>`}
+      </label>
+    </div>
     <div class="lab sect">${t('tac.title')}</div>
     <div class="note">${t('tac.note')}</div>
     <div class="ddom">${AIR_TACTICS.map(tacrow)}</div>

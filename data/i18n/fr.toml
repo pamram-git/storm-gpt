@@ -1164,6 +1164,9 @@
 "log.fold" = "Regrouper les répétitions"
 # Doctrine by level
 "panel.doctrine" = "Doctrine et ROE"
+"doc.ammo_economy" = "Économie des munitions"
+"doc.ammo_economy_hint" = "Réserve les missiles coûteux face aux drones lents sans retour et aux leurres. Une menace à moins de 5 km du lanceur ou d’une unité protégée reste prioritaire."
+"doc.ammo_economy_unit" = "Réglage par unité"
 "doc.inherit" = "hériter"
 "doc.inherit_hint" = "Abandonner son réglage propre et reprendre celui de sa formation, de sa mission ou du camp"
 "doc.from_unit" = "réglage propre"
