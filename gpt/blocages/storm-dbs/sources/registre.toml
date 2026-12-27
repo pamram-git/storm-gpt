@@ -22338,3 +22338,39 @@ url = "https://de.wikipedia.org/wiki/IAI_Heron_TP"
 kind = "encyclopedia"
 consulted = "2026-12-27"
 lang = "de"
+
+[[source]]
+id = "wikipedia-parchim"
+title = "Parchim-class corvette"
+publisher = "Wikipedia"
+url = "https://en.wikipedia.org/wiki/Parchim-class_corvette"
+kind = "encyclopedia"
+consulted = "2026-12-27"
+lang = "en"
+
+[[source]]
+id = "wikipedia-nanuchka"
+title = "Nanuchka-class corvette"
+publisher = "Wikipedia"
+url = "https://en.wikipedia.org/wiki/Nanuchka-class_corvette"
+kind = "encyclopedia"
+consulted = "2026-12-27"
+lang = "en"
+
+[[source]]
+id = "globalmilitary-tarantul-iii"
+title = "Project 1241.1 Molniya-class (Tarantul III) Corvette"
+publisher = "GlobalMilitary"
+url = "https://www.globalmilitary.net/ships/tarantul/"
+kind = "publication"
+consulted = "2026-12-27"
+lang = "en"
+
+[[source]]
+id = "globalmilitary-parchim"
+title = "Project 133-class (Parchim) Corvette"
+publisher = "GlobalMilitary"
+url = "https://www.globalmilitary.net/ships/parchim/"
+kind = "publication"
+consulted = "2026-12-27"
+lang = "en"

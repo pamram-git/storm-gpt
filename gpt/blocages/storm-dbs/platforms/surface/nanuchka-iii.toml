@@ -1,0 +1,103 @@
+key = "nanuchka-iii"
+name = "Corvette Nanuchka III"
+category = "corvette"
+nations = ["RU"]
+
+[length]
+value = 59.3
+unit = "m"
+class = "P"
+source = "wikipedia-nanuchka"
+ref = "General characteristics"
+
+[beam]
+value = 12.6
+unit = "m"
+class = "P"
+source = "wikipedia-nanuchka"
+ref = "General characteristics"
+
+[displacement_full]
+value = 671000
+unit = "kg"
+class = "P"
+source = "wikipedia-nanuchka"
+ref = "General characteristics, displacement at full load"
+
+[description]
+sources = ["wikipedia-nanuchka"]
+updated = "2026-12-27"
+en = "Nanuchka III is the NATO designation for the Soviet Project 1234.1. The design developed the earlier Project 1234 and remained in service with the Russian Navy, including in the Baltic."
+fr = "Nanuchka III est la désignation OTAN du projet soviétique 1234.1. Dérivée du projet 1234, cette variante est restée en service dans la marine russe, notamment en Baltique."
+
+[visual_range]
+value = 18000.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_mean]
+value = 1570.0
+unit = "m2"
+class = "C"
+model = "rcs-ship-skolnik-v1"
+inputs = ["displacement_full"]
+note = "médiane à incidence rasante, à 3 GHz ; varie comme la racine de la fréquence ; déplacement hors du domaine d'ajustement (2 à 17 kt)"
+
+[rcs_front]
+value = 785.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER de face : SER médiane × 0,5"
+
+[rcs_side]
+value = 3140.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le travers : SER médiane × 2"
+
+[rcs_rear]
+value = 942.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par l'arrière : SER médiane × 0,6"
+
+[rcs_top]
+value = 1570.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le dessus : SER médiane × 1"
+
+[noise_spectrum_1khz]
+value = 119.4
+unit = "dB"
+class = "C"
+model = "noise-ross-v1"
+inputs = ["displacement_full"]
+note = "niveau spectral re 1 µPa²/Hz à 1 m, à 1 kHz et 10 nœuds ; varie en +60 log(V/10 nœuds) et −20 log f ; hélice cavitante"
+
+[height]
+value = 10.5
+unit = "m"
+class = "C"
+model = "height-length-v1"
+inputs = ["length"]
+note = "longueur × rapport hauteur / longueur médian (0.177) de 2 plateforme(s) du même milieu"
+
+[chaff_load]
+value = 12.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["displacement_full"]
+note = "navire de moins de 2 000 t : deux lanceurs, 12 munitions"

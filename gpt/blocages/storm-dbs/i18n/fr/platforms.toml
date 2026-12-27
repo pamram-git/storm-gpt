@@ -1208,3 +1208,12 @@ name = "Sea Lynx Mk 88A"
 
 ["dbs:aircraft:heron-tp"]
 name = "Heron TP"
+
+["dbs:surface:parchim-ii"]
+name = "Corvette Parchim II"
+
+["dbs:surface:tarantul-iii"]
+name = "Corvette Tarantul III"
+
+["dbs:surface:nanuchka-iii"]
+name = "Corvette Nanuchka III"

@@ -1,0 +1,96 @@
+key = "tarantul-iii"
+name = "Corvette Tarantul III"
+category = "corvette"
+nations = ["RU"]
+
+[length]
+value = 56.0
+unit = "m"
+class = "P"
+source = "globalmilitary-tarantul-iii"
+ref = "Dimensions and specifications"
+
+[displacement_full]
+value = 549000
+unit = "kg"
+class = "P"
+source = "globalmilitary-tarantul-iii"
+ref = "Dimensions and specifications"
+
+[description]
+sources = ["wikipedia-tarantul", "globalmilitary-tarantul-iii"]
+updated = "2026-12-27"
+en = "The Tarantul III is the Russian Project 12411 branch of the Tarantul family. The family includes several similar-looking designs, including a distinct export version known as Tarantul I."
+fr = "Le Tarantul III correspond à la branche russe du projet 12411 dans la famille Tarantul. Celle-ci comprend plusieurs variantes d’aspect proche, dont une version d’exportation distincte appelée Tarantul I."
+
+[visual_range]
+value = 17100.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_mean]
+value = 1160.0
+unit = "m2"
+class = "C"
+model = "rcs-ship-skolnik-v1"
+inputs = ["displacement_full"]
+note = "médiane à incidence rasante, à 3 GHz ; varie comme la racine de la fréquence ; déplacement hors du domaine d'ajustement (2 à 17 kt)"
+
+[rcs_front]
+value = 580.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER de face : SER médiane × 0,5"
+
+[rcs_side]
+value = 2320.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le travers : SER médiane × 2"
+
+[rcs_rear]
+value = 696.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par l'arrière : SER médiane × 0,6"
+
+[rcs_top]
+value = 1160.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le dessus : SER médiane × 1"
+
+[noise_spectrum_1khz]
+value = 118.7
+unit = "dB"
+class = "C"
+model = "noise-ross-v1"
+inputs = ["displacement_full"]
+note = "niveau spectral re 1 µPa²/Hz à 1 m, à 1 kHz et 10 nœuds ; varie en +60 log(V/10 nœuds) et −20 log f ; hélice cavitante"
+
+[height]
+value = 9.92
+unit = "m"
+class = "C"
+model = "height-length-v1"
+inputs = ["length"]
+note = "longueur × rapport hauteur / longueur médian (0.177) de 2 plateforme(s) du même milieu"
+
+[chaff_load]
+value = 12.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["displacement_full"]
+note = "navire de moins de 2 000 t : deux lanceurs, 12 munitions"
