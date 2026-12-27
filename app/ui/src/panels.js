@@ -3098,7 +3098,9 @@ function endFields(d, change, nbr, sel) {
  *  and the whole of space, weather, command and AI for what their fields do not show). The live
  *  check says at once what the engine thinks of it. */
 /** Typographic quotes the system may substitute while typing (macOS smart quotes, French « »)
- * back to the straight quotes of TOML (seen on P's Mac, 27/12/2026). */
+ * back to the straight quotes of TOML (seen on P's Mac, 27/12/2026). Applied when the field
+ * loses focus and before parsing, never while typing: rewriting the value mid-typing made
+ * WebKit drop the keystrokes that followed. */
 const straightQuotes = (s) => s.replace(/«[\u00a0\u202f ]?/g, '"').replace(/[\u00a0\u202f ]?»/g, '"').replace(/[“”„‟″]/g, '"').replace(/[‘’‚‛′]/g, "'");
 const ED_SECTIONS = ['battery', 'planned_target', 'mine_channel', 'weapon_doctrine', 'fire_reserve', 'ammo_economy', 'air_tactics', 'sub_reflex', 'roe_zone', 'geopolitics', 'space', 'weather', 'command', 'ai', 'event'];
 function EdSections({ d, change }) {
@@ -3114,7 +3116,7 @@ function EdSections({ d, change }) {
     return () => { gone = true; };
   }, [key, curJson]);
   const present = (k) => { const v = d[k]; return v != null && !(Array.isArray(v) && !v.length); };
-  const apply = () => invoke('editor_section_parse', { key, text }).then((v) => {
+  const apply = () => invoke('editor_section_parse', { key, text: straightQuotes(text) }).then((v) => {
     change((x) => { if (v == null || (Array.isArray(v) && !v.length)) delete x[key]; else x[key] = v; });
     setErr(''); setTouched(false);
   }).catch((e) => setErr(String(e)));
@@ -3123,7 +3125,7 @@ function EdSections({ d, change }) {
     <div class="tools wrap"><select value=${key} onChange=${(e) => setKey(e.target.value)}>${ED_SECTIONS.map((k) => html`<option value=${k}>${t(`ed.sec_${k}`)}${present(k) ? ' •' : ''}</option>`)}</select>
       <button class="prim" disabled=${!touched} onClick=${apply}>${t('ed.sections_apply')}</button>
       <button disabled=${!touched} onClick=${() => { setKey(key); setTouched(false); setErr(''); invoke('editor_section_toml', { key, value: cur ?? null }).then(setText).catch(() => {}); }}>${t('ed.sections_revert')}</button></div>
-    <textarea class="ed-toml" rows="12" spellcheck="false" autocorrect="off" autocapitalize="off" autocomplete="off" placeholder=${`[[${key}]]`} value=${text} onInput=${(e) => { const v = straightQuotes(e.target.value); if (v !== e.target.value) { const at = e.target.selectionStart; e.target.value = v; e.target.selectionStart = e.target.selectionEnd = at; } setText(v); setTouched(true); }}></textarea>
+    <textarea class="ed-toml" rows="12" spellcheck="false" autocorrect="off" autocapitalize="off" autocomplete="off" placeholder=${`[[${key}]]`} value=${text} onInput=${(e) => { setText(e.target.value); setTouched(true); }} onBlur=${(e) => { const v = straightQuotes(e.target.value); if (v !== e.target.value) setText(v); }}></textarea>
     ${err ? html`<p class="bad">${err}</p>` : null}`;
 }
 
