@@ -102,7 +102,7 @@ function xeUnitActions(d, i, ops) {
     const bases = (d.base || []).map((b) => [b, xeDistKm(u.lat, u.lon, b.lat, b.lon)]).sort((a, b) => a[1] - b[1]);
     items.push({ label: 'Home base', sub: [
       { label: xeCheck(!u.base && !u.ship, 'None (airborne)'), run: () => ops.change((x) => { delete x.unit[i].base; }) },
-      ...bases.map(([b, km]) => ({ label: xeCheck(u.base === b.name, `${b.name} · ${Math.round(km)} km`), run: () => ops.change((x) => { const w = x.unit[i]; w.base = b.name; delete w.ship; w.lat = b.lat; w.lon = b.lon; }) })),
+      ...bases.map(([b, km]) => ({ label: xeCheck(u.base === b.name, `${b.name} · ${Math.round(km)} km`), run: () => ops.change((x) => { const w = x.unit[i]; w.base = b.name; delete w.ship; if (!w.alert) { w.lat = b.lat; w.lon = b.lon; } }) })),
     ] });
     // Carriers: one surface ship of the same side (the loader wants it before the aircraft).
     const ships = (d.unit || []).map((s, k) => [s, k]).filter(([s, k]) => k !== i && xeDom(s) === 'surface' && (s.count || 1) === 1 && xeSameSide(s.side, u.side));

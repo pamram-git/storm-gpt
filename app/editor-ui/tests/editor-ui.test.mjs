@@ -647,3 +647,11 @@ test('registry 50.1: an « interdire » objective takes a tolerance, dropped wit
   assert.equal(d.objective[0].kind, 'tenir');
   assert.equal(d.objective[0].allowed, undefined, 'a tolerance is for « interdire » only');
 });
+
+test('a placed or routed aircraft is no longer on ground alert (the loader refuses both)', () => {
+  const d = { unit: [{ name: 'A', base: 'B', alert: true }, { name: 'C', base: 'B', alert: true, lat: 54, lon: 19 }, { name: 'E', base: 'B', alert: true, route: 'R' }] };
+  page().edAlertClear(d);
+  assert.equal(d.unit[0].alert, true, 'at its base with no position: kept');
+  assert.equal(d.unit[1].alert, undefined, 'placed: cleared');
+  assert.equal(d.unit[2].alert, undefined, 'on a route: cleared');
+});

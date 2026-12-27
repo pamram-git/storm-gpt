@@ -302,4 +302,11 @@ function xeInLasso(poly, x, y) {
   return inside;
 }
 
-if (typeof module !== 'undefined') module.exports = { xeOobTree, xeCarrierOrder, xeOobDrop, xeApplyMany, xeCommon, xeDuplicateBy, xeSeriesPoints, xeInLasso, xeNewBase, xeRenameBase, xeDeleteBase, xeDistKm, xeSideFor, xeCountries, xeNearestBase, xeNewUnit, xeTimelineMinute, xeLoadoutMass, xeApplyTemplate, xeCheckState };
+if (typeof module !== 'undefined') module.exports = { xeOobTree, xeCarrierOrder, xeOobDrop, xeApplyMany, xeCommon, xeDuplicateBy, xeSeriesPoints, xeInLasso, xeNewBase, xeRenameBase, xeDeleteBase, xeDistKm, xeSideFor, xeCountries, xeNearestBase, xeNewUnit, xeTimelineMinute, xeLoadoutMass, xeApplyTemplate, xeCheckState, edAlertClear };
+
+/** An aircraft on ground alert (`alert`, set in STORM's built-in editor) waits at its base with no
+ *  position, patrol, route or goto, or the scenario is refused at loading. Placing it, or giving it
+ *  a way, means it is no longer on alert: the flag goes (P, 27/12/2026). */
+function edAlertClear(d) {
+  for (const u of d.unit || []) if (u.alert && (u.lat != null || u.goto || u.route || u.patrol)) delete u.alert;
+}

@@ -801,6 +801,7 @@ function App() {
   const change = (fn) => setDoc((cur) => {
     const next = clone(cur.data);
     fn(next);
+    edAlertClear(next);
     edHistPush(cur.data);
     setDirty(true);
     return { ...cur, data: next };
@@ -1036,7 +1037,7 @@ function App() {
     })() : change((x) => {
       const la = Math.round(lat * 1e4) / 1e4, lo = Math.round(lon * 1e4) / 1e4;
       // A base carries its aircraft along (they start there).
-      if (kind === 'base') { const b = x.base[i]; for (const u of x.unit || []) if (u.base === b.name) { u.lat = la; u.lon = lo; } b.lat = la; b.lon = lo; return; }
+      if (kind === 'base') { const b = x.base[i]; for (const u of x.unit || []) if (u.base === b.name && !u.alert) { u.lat = la; u.lon = lo; } b.lat = la; b.lon = lo; return; }
       edMoveTo(x, [kind === 'formation' ? `f:${i}` : i], la, lo);
     })),
     drop: (e, ll) => {
