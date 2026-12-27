@@ -22284,3 +22284,30 @@ url = "https://www.sprotyvg7.com.ua/wp-content/uploads/2023/11/COGINT_Analytic_I
 kind = "publication"
 consulted = "2026-12-27"
 lang = "en"
+
+[[source]]
+id = "wikipedia-panavia-tornado"
+title = "Panavia Tornado"
+publisher = "Wikipedia"
+url = "https://en.wikipedia.org/wiki/Panavia_Tornado"
+kind = "encyclopedia"
+consulted = "2026-12-27"
+lang = "en"
+
+[[source]]
+id = "wikipedia-panavia-tornado-de"
+title = "Panavia Tornado"
+publisher = "Wikipedia"
+url = "https://de.wikipedia.org/wiki/Panavia_Tornado"
+kind = "encyclopedia"
+consulted = "2026-12-27"
+lang = "de"
+
+[[source]]
+id = "wikipedia-tiger-de"
+title = "Eurocopter Tiger"
+publisher = "Wikipedia"
+url = "https://de.wikipedia.org/wiki/Eurocopter_Tiger"
+kind = "encyclopedia"
+consulted = "2026-12-27"
+lang = "de"

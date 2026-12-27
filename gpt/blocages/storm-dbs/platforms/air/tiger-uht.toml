@@ -1,0 +1,96 @@
+key = "tiger-uht"
+name = "Tigre UHT"
+category = "attack-helicopter"
+nations = ["DE"]
+manufacturer = "Airbus Helicopters"
+
+[crew]
+value = 2
+unit = "persons"
+class = "P"
+source = "wikipedia-tiger-de"
+ref = "Technische Daten, fuselage length and main rotor diameter"
+
+[length]
+value = 14.08
+unit = "m"
+class = "P"
+source = "wikipedia-tiger-de"
+ref = "Technische Daten, fuselage length and main rotor diameter"
+
+[span]
+value = 13.0
+unit = "m"
+class = "P"
+source = "wikipedia-tiger-de"
+ref = "Technische Daten, fuselage length and main rotor diameter"
+
+[description]
+sources = ["wikipedia-tiger", "wikipedia-tiger-de"]
+updated = "2026-12-27"
+en = "The UHT is the German member of the Franco-German Tiger family. Its two crew members sit in tandem, and its mast-mounted sight distinguishes it from the French HAP and HAD derivatives."
+fr = "L’UHT est la variante allemande de la famille franco-allemande Tigre. Ses deux membres d’équipage sont assis en tandem et son viseur de mât le distingue des variantes françaises HAP et HAD."
+
+[rcs_front]
+value = 0.964
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille hélicoptère d'attaque (facteur de forme 0,5)"
+
+[rcs_side]
+value = 1.93
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 2 (famille hélicoptère d'attaque)"
+
+[rcs_rear]
+value = 1.16
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,2 (famille hélicoptère d'attaque)"
+
+[rcs_top]
+value = 2.89
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 3 (famille hélicoptère d'attaque)"
+
+[visual_range]
+value = 7400.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[height]
+value = 4.31
+unit = "m"
+class = "C"
+model = "height-length-v1"
+inputs = ["length"]
+note = "longueur × rapport hauteur / longueur médian (0.306) de 141 plateforme(s) du même milieu"
+
+[chaff_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[flare_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"

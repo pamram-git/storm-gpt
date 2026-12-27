@@ -1190,3 +1190,12 @@ name = "Combat air patrol: 2 R-27ER, 4 R-73"
 
 ["dbs:aircraft:ah-64d#loadout:escorte-roquettes"]
 name = "Escort: 76 Hydra 70 rockets"
+
+["dbs:aircraft:tornado-ids"]
+name = "Tornado IDS"
+
+["dbs:aircraft:tornado-ecr"]
+name = "Tornado ECR"
+
+["dbs:aircraft:tiger-uht"]
+name = "Tiger UHT"

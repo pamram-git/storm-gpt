@@ -1,0 +1,109 @@
+key = "tornado-ids"
+name = "Tornado IDS"
+category = "attack"
+nations = ["DE"]
+manufacturer = "Panavia Aircraft"
+
+[span]
+value = 13.91
+unit = "m"
+class = "P"
+source = "wikipedia-panavia-tornado-de"
+ref = "Technische Daten, IDS"
+
+[height]
+value = 5.95
+unit = "m"
+class = "P"
+source = "wikipedia-panavia-tornado-de"
+ref = "Technische Daten, IDS"
+
+[crew]
+value = 2
+unit = "persons"
+class = "P"
+source = "wikipedia-panavia-tornado"
+ref = "Specifications (Tornado GR4) and Design, common tandem cockpit"
+
+[length]
+value = 17.23
+unit = "m"
+class = "P"
+source = "wikipedia-panavia-tornado-de"
+ref = "Technische Daten, IDS"
+
+[mass_empty]
+value = 14092
+unit = "kg"
+class = "P"
+source = "wikipedia-panavia-tornado-de"
+ref = "Technische Daten, IDS"
+
+[ceiling]
+value = 15240
+unit = "m"
+class = "P"
+source = "wikipedia-panavia-tornado-de"
+ref = "Technische Daten, IDS"
+
+[description]
+sources = ["wikipedia-panavia-tornado", "wikipedia-panavia-tornado-de"]
+updated = "2026-12-27"
+en = "The Tornado IDS is the strike member of the Panavia family. The aircraft emerged from a joint British, German and Italian programme and combines a tandem cockpit with variable-sweep wings."
+fr = "Le Tornado IDS est la version de frappe de la famille Panavia. Issu d’un programme britannique, allemand et italien, il associe un cockpit en tandem à une voilure à géométrie variable."
+
+[rcs_front]
+value = 3.83
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille avion de combat (facteur de forme 1)"
+
+[rcs_side]
+value = 19.2
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 5 (famille avion de combat)"
+
+[rcs_rear]
+value = 5.75
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,5 (famille avion de combat)"
+
+[rcs_top]
+value = 23.0
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 6 (famille avion de combat)"
+
+[visual_range]
+value = 10200.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[chaff_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[flare_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
