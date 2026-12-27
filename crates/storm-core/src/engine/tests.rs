@@ -5597,6 +5597,8 @@ fn p37b_save_65_defaults_to_legacy_flags() {
     let e = Engine::new(1);
     let mut image = e.snapshot().to_bytes();
     let mut raw = lz4_flex::decompress_size_prepended(&image[20..]).unwrap();
+    // Format 67 appended the ammunition economy after the laser capabilities.
+    raw.truncate(raw.len() - super::save::tail_len(&e.snapshot(), "ammo_economy"));
     let flags = bincode::serialize(&support::LaserFlags::default()).unwrap();
     assert!(raw.ends_with(&flags));
     raw.truncate(raw.len() - flags.len());
@@ -5675,4 +5677,90 @@ fn p39_short_range_ir_accepts_only_the_slow_drone_exception() {
         e.run_until(Tick(180));
         assert_eq!(p39_interceptor(&e, drone), expected.then_some(missile), "{area} {speed}");
     }
+}
+
+/// Save bytes of `snap` in an older format: the image without its tail from `cut` (or the whole
+/// image), plus `extra` bytes, under the format number `v`.
+fn p39_old_save(snap: &Snapshot, v: u32, cut: Option<&str>, extra: &[u8]) -> Vec<u8> {
+    let bytes = snap.to_bytes();
+    let mut raw = lz4_flex::decompress_size_prepended(&bytes[20..]).unwrap();
+    if let Some(field) = cut { raw.truncate(raw.len() - super::save::tail_len(snap, field)); }
+    raw.extend_from_slice(extra);
+    let mut old = bytes[..20].to_vec();
+    old[8..12].copy_from_slice(&v.to_le_bytes());
+    old.extend(lz4_flex::compress_prepend_size(&raw));
+    old
+}
+
+/// Save format 67 (registry 51.11): the ammunition economy by side and by unit is kept in the
+/// image; a plain format 66 save is read with none, and a format 66 save of the provisional P39b
+/// branch (economy appended as an optional extension) is read with its settings.
+#[test]
+fn p39_save_67_keeps_the_ammo_economy_and_reads_format_66() {
+    let (mut e, _, _) = p39_defence(7.0, false, 0.1, 50.0, false);
+    e.submit(Command::SetAmmoEconomy { side: 0, unit: None, on: Some(true) });
+    e.submit(Command::SetAmmoEconomy { side: 0, unit: Some(UnitId(1)), on: Some(false) });
+    e.submit(Command::SetAmmoEconomy { side: 1, unit: Some(UnitId(2)), on: Some(true) });
+    e.run_until(Tick(40));
+    let snap = e.snapshot();
+    assert_eq!(snap.ammo_economy.sides.iter().copied().collect::<Vec<_>>(), vec![0]);
+    assert_eq!(snap.ammo_economy.units.get(&UnitId(1)), Some(&false));
+    assert_eq!(snap.ammo_economy.units.get(&UnitId(2)), Some(&true));
+    let bytes = snap.to_bytes();
+    assert_eq!(u32::from_le_bytes(bytes[8..12].try_into().unwrap()), 67);
+    let back = Snapshot::from_bytes(&bytes).unwrap();
+    assert_eq!(back, snap);
+    let mut resumed = Engine::from_snapshot(&back).unwrap();
+    assert_eq!(resumed.ammo_economy(), e.ammo_economy());
+    assert_eq!(resumed.fingerprint(), e.fingerprint());
+    e.run_until(Tick(180));
+    resumed.run_until(Tick(180));
+    assert_eq!(e.engagements(), resumed.engagements());
+    assert_eq!(e.fingerprint(), resumed.fingerprint());
+
+    // Plain format 66: no economy in the image.
+    let plain = p39_old_save(&snap, 66, Some("ammo_economy"), &[]);
+    let read = Snapshot::from_bytes(&plain).unwrap();
+    assert_eq!(read.ammo_economy, weapons::AmmoEconomy::default());
+    assert_eq!(read.laser, snap.laser);
+    assert_eq!(read.units, snap.units);
+    // Format 66 of the provisional P39b branch: economy appended after the laser capabilities.
+    let ext = bincode::serialize(&snap.ammo_economy).unwrap();
+    let provisional = p39_old_save(&snap, 66, Some("ammo_economy"), &ext);
+    assert_eq!(Snapshot::from_bytes(&provisional).unwrap(), snap);
+    // Format 65 (before the laser capabilities) still reads with no economy.
+    let older = p39_old_save(&snap, 65, Some("laser"), &[]);
+    assert_eq!(Snapshot::from_bytes(&older).unwrap().ammo_economy, weapons::AmmoEconomy::default());
+}
+
+/// The economy settings by side and by unit, given as journaled orders, are found again by a
+/// replay from the initial image and kept by a resume in the middle of the replay.
+#[test]
+fn p39_replay_keeps_the_ammo_economy_settings() {
+    let mut e = Engine::new(7);
+    e.spawn(mover(1, 0, 55.0, 20.0, 0.0, 0.0, 0.0)).unwrap();
+    e.spawn(mover(2, 1, 55.2, 20.0, 0.0, 0.0, 0.0)).unwrap();
+    let initial = e.snapshot();
+    e.run_until(Tick(10));
+    e.submit(Command::SetAmmoEconomy { side: 0, unit: None, on: Some(true) });
+    e.run_until(Tick(20));
+    e.submit(Command::SetAmmoEconomy { side: 0, unit: Some(UnitId(1)), on: Some(false) });
+    e.submit(Command::SetAmmoEconomy { side: 1, unit: Some(UnitId(2)), on: Some(true) });
+    e.run_until(Tick(30));
+    e.submit(Command::SetAmmoEconomy { side: 1, unit: Some(UnitId(2)), on: None });
+    e.run_until(Tick(50));
+    let journal = e.journal().to_vec();
+    let land = e.land();
+    let r = Engine::replay(&initial, &journal, Tick(50), &land, None).unwrap();
+    assert_eq!(r.ammo_economy(), e.ammo_economy());
+    assert!(r.ammo_economy().on(0, UnitId(3)));
+    assert!(!r.ammo_economy().on(0, UnitId(1)));
+    assert!(!r.ammo_economy().on(1, UnitId(2)));
+    assert_eq!(r.fingerprint(), e.fingerprint());
+    // Resume from a save taken in the middle, then carry on: same settings, same state.
+    let mid = Engine::replay(&initial, &journal, Tick(25), &land, None).unwrap();
+    let mut resumed = Engine::from_snapshot(&Snapshot::from_bytes(&mid.snapshot().to_bytes()).unwrap()).unwrap();
+    resumed.run_until(Tick(50));
+    assert_eq!(resumed.ammo_economy(), e.ammo_economy());
+    assert_eq!(resumed.fingerprint(), e.fingerprint());
 }

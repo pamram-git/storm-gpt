@@ -459,7 +459,7 @@ pub enum Command {
     /// headquarters: no order delay. Appended last (needs a save format bump).
     CopyMissionShape { id: u32, side: u8, from: u32 },
     /// Registry 51.11: side or unit ammunition economy. None clears the override.
-    /// Appended last (needs save format bump).
+    /// Appended last (save format 67).
     SetAmmoEconomy { side: u8, unit: Option<UnitId>, on: Option<bool> },
 }
 

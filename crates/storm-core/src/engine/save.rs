@@ -139,7 +139,12 @@ const MAGIC: &[u8; 8] = b"STORMSAV";
 /// and `Command::CopyMissionShape`, and the player's objectives may be `PlayerObjective::Neutralize`
 /// or `PlayerObjective::DenyAtMost` (all appended last). Same layout as format 64, read unchanged.
 /// Format 66 (P37b): append explicit laser capabilities by model id.
-pub const SAVE_FORMAT: u32 = 66;
+/// Format 67 (lot P39b, registry 51.11): appends the ammunition economy by side and by unit
+/// (`weapons::AmmoEconomy`, the image's last field); the journal may hold
+/// `Command::SetAmmoEconomy` (appended last). Read as none for formats 38 to 66, except a
+/// format 66 save written by the provisional P39b branch, which carried it as an optional trailing
+/// extension after the laser capabilities, laid out as this field: read when present.
+pub const SAVE_FORMAT: u32 = 67;
 /// End mark of the trailer holding the initial image (format 54).
 const ORIGIN_MAGIC: &[u8; 8] = b"STORMORG";
 /// First format that may carry the initial image.
@@ -308,8 +313,7 @@ pub struct Snapshot {
     /// Rounds kept from automatic fire (format 63, TA-07).
     pub fire_reserve: super::weapons::FireReserve,
     pub laser: super::support::LaserFlags,
-    /// Optional trailing extension during P39b integration (needs save format bump).
-    #[serde(skip)]
+    /// Ammunition economy by side and by unit (format 67, registry 51.11).
     pub ammo_economy: super::weapons::AmmoEconomy,
 }
 
@@ -830,10 +834,7 @@ impl Snapshot {
     /// Save bytes with the base fingerprint and, when given, the initial image of the simulation
     /// (format 54: the bytes of a save of its first tick, for the replay from the start).
     pub fn to_bytes_with(&self, base: u64, origin: Option<&[u8]>) -> Vec<u8> {
-        let mut raw = bincode::serialize(self).expect("snapshot serialisation cannot fail");
-        if !self.ammo_economy.is_empty() {
-            bincode::serialize_into(&mut raw, &self.ammo_economy).expect("ammo economy serialises");
-        }
+        let raw = bincode::serialize(self).expect("snapshot serialisation cannot fail");
         let mut out = Vec::with_capacity(raw.len() / 2 + 24 + origin.map_or(0, |o| o.len() + 16));
         out.extend_from_slice(MAGIC);
         out.extend_from_slice(&SAVE_FORMAT.to_le_bytes());
@@ -1331,11 +1332,10 @@ impl Snapshot {
         if v < 66 {
             raw.extend(bincode::serialize(&super::support::LaserFlags::default()).expect("empty laser flags"));
         }
-        let mut image = std::io::Cursor::new(&raw);
-        let mut s: Snapshot = bincode::deserialize_from(&mut image).map_err(|e| SaveError::Corrupt(e.to_string()))?;
-        if v == SAVE_FORMAT && image.position() < raw.len() as u64 {
-            s.ammo_economy = bincode::deserialize_from(&mut image).map_err(|e| SaveError::Corrupt(e.to_string()))?;
-        }
+        // Format 67: none before. A format 66 save of the provisional P39b branch may already end
+        // with it (same layout): it is read first, and the default appended here stays unread.
+        if v < 67 { raw.extend(bincode::serialize(&super::weapons::AmmoEconomy::default()).expect("no ammo economy")); }
+        let mut s: Snapshot = bincode::deserialize_from(std::io::Cursor::new(&raw)).map_err(|e| SaveError::Corrupt(e.to_string()))?;
         // Registry 24.39: the covered objects go back into the tracks.
         s.track_cover.apply(&mut s.pictures);
         Ok(s)
@@ -1761,6 +1761,7 @@ pub(crate) fn tail_len(s: &Snapshot, from: &str) -> usize {
         ("nav_missions", n(&s.nav_missions)), ("group_ops", n(&s.group_ops)), ("land_missions", n(&s.land_missions)), ("uuv_ops", n(&s.uuv_ops)), ("sub_noise", n(&s.sub_noise)),
         ("track_cover", n(&s.track_cover)), ("damage_control", n(&s.damage_control)), ("unit_loadouts", n(&s.unit_loadouts)),
         ("carried", n(&s.carried)), ("lift", n(&s.lift)), ("follows", n(&s.follows)), ("release_lines", n(&s.release_lines)), ("fire_reserve", n(&s.fire_reserve)), ("laser", n(&s.laser)),
+        ("ammo_economy", n(&s.ammo_economy)),
     ];
     let i = fields.iter().position(|(k, _)| *k == from).expect("a trailing field of the image");
     fields[i..].iter().map(|(_, b)| b).sum()
